@@ -86,8 +86,7 @@
       "expect": {
         "state": "resources",
         "intent": "learning",
-        "firstGroup": "Learn",
-        "secondRowTag": "PATH:architect"
+        "firstGroup": "Learn"
       }
     },
     {

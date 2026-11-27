@@ -547,28 +547,48 @@ export interface StatTile {
 
 export interface StatTilesProps extends BlockBase {
   tiles: StatTile[]
+  /** Tiles across from 768 px (default 4): a row of 5 or 6 steps stays one row. */
+  columns?: 3 | 4 | 5 | 6
 }
 
-/** 4 across, 2 on a phone. */
-export function StatTiles({ tiles, ...frame }: StatTilesProps) {
+/** 4 across (or `columns`); on a phone one row of 4 (3 across when more), number and label only. */
+const TILE_COLUMNS = {
+  3: 'md:grid-cols-3',
+  4: 'md:grid-cols-4',
+  5: 'md:grid-cols-5',
+  6: 'md:grid-cols-6',
+} as const
+
+export function StatTiles({ tiles, columns = 4, ...frame }: StatTilesProps) {
   return (
     <BlockFrame
       {...frame}
       hideTitle={frame.hideTitle ?? true}
       skeleton={frame.skeleton ?? <BlockSkeleton rows={2} height={84} />}
     >
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {/* A phone keeps the tiles to one row where it can (number and label; the tile is the control),
+          so the first rows of the list stay on the first screen (decision 114). */}
+      <ul
+        className={cn(
+          'grid gap-3 max-md:gap-2',
+          // eslint-disable-next-line security/detect-object-injection -- columns is 3 to 6
+          TILE_COLUMNS[columns],
+          tiles.length <= 4 ? 'grid-cols-4' : 'grid-cols-3'
+        )}
+      >
         {tiles.map((t) => {
           const inner = (
             <>
               <span
-                className="text-[26px] font-bold leading-[1.15] font-display text-heading max-md:text-[22px]"
+                className="text-[26px] font-bold leading-[1.15] font-display text-heading max-md:text-[19px]"
                 data-tile-value
                 data-testid={t.valueTestId}
               >
                 {t.value}
               </span>
-              <span className="text-[12.5px] text-muted-foreground">{t.label}</span>
+              <span className="text-[12.5px] text-muted-foreground max-md:text-[11.5px] max-md:leading-tight">
+                {t.label}
+              </span>
               {/* A phone keeps the tile to number, label and action (the hint stays the hover note). */}
               {t.hint && (
                 <span className="type-small text-muted-foreground max-md:hidden">{t.hint}</span>
@@ -579,7 +599,10 @@ export function StatTiles({ tiles, ...frame }: StatTilesProps) {
                 </span>
               )}
               {t.onSelect && t.action && (
-                <span className="text-[11px] font-extrabold text-primary" data-tile-action>
+                <span
+                  className="text-[11px] font-extrabold text-primary max-md:hidden"
+                  data-tile-action
+                >
                   {t.action}
                 </span>
               )}
@@ -596,14 +619,14 @@ export function StatTiles({ tiles, ...frame }: StatTilesProps) {
                   aria-pressed={t.pressed}
                   title={t.title}
                   onClick={t.onSelect}
-                  className="flex min-h-[44px] w-full flex-col items-start gap-0 rounded-2xl border-2 border-ink bg-card px-3.5 py-2.5 text-left max-md:py-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight"
+                  className="flex min-h-[44px] w-full flex-col items-start gap-0 rounded-2xl border-2 border-ink bg-card px-3.5 py-2.5 text-left max-md:px-2 max-md:py-1.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight"
                 >
                   {inner}
                 </button>
               ) : (
                 <div
                   title={t.title}
-                  className="flex w-full flex-col items-start gap-0 rounded-2xl border-2 border-ink bg-card px-3.5 py-2.5"
+                  className="flex w-full flex-col items-start gap-0 rounded-2xl border-2 border-ink bg-card px-3.5 py-2.5 max-md:px-2 max-md:py-1.5"
                 >
                   {inner}
                 </div>

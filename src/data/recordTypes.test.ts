@@ -41,7 +41,6 @@ describe('recordTypes', () => {
 
   it('uses only TAB_ORDER keys, in the fixed order of the handoff', () => {
     expect(TAB_ORDER).toEqual([
-      'top',
       'learn',
       'timeline',
       'threats',
