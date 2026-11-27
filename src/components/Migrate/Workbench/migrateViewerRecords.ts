@@ -6,6 +6,7 @@
 import type { ReactNode } from 'react'
 import type { RelatedItem, ViewerFact, ViewerRecord } from '@/components/grammar'
 import { vendorMap } from '@/data/migrateData'
+import { productIndustryFacts } from '@/data/dimensionFacts'
 import { roadmapByVendorId } from '@/data/vendorRoadmapData'
 import type { SoftwareItem } from '@/types/MigrateTypes'
 import { productSupportWord } from './productStatus'
@@ -68,6 +69,7 @@ export function productViewerRecord(
   const facts: ViewerFact[] = []
   if (clean(product.categoryName)) facts.push({ key: 'category_name', value: product.categoryName })
   if (clean(product.licenseType)) facts.push({ key: 'license_type', value: product.licenseType })
+  facts.push(...productIndustryFacts(product))
   const related: RelatedItem[] = product.vendorId
     ? [
         {

@@ -6,6 +6,7 @@
  */
 import { firstSentence, type ChipProps, type ViewerRecord } from '@/components/grammar'
 import type { ThreatItem } from '@/data/threatsData'
+import { threatCountryFacts } from '@/data/dimensionFacts'
 import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRecordTypes'
 import { UNRATED_CRITICALITY } from '@/data/threatRowRules'
 import { THREAT_CLASS_DEFS, getThreatClass } from './threatClassification'
@@ -65,6 +66,7 @@ export function buildThreatViewerRecord(
     },
     facts: [
       { key: 'industry', value: threat.industry },
+      ...threatCountryFacts(threat),
       { key: 'record_type', value: THREAT_RECORD_TYPE_LABELS[getThreatRecordType(threat)] },
       { key: 'threat_class', value: THREAT_CLASS_DEFS[getThreatClass(threat)].full },
     ],
