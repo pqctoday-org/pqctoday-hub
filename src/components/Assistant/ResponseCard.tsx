@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useId, useMemo, type CSSProperties } from 'react'
+import { useId, useMemo, useState, type CSSProperties } from 'react'
+import { Archive, Trash2 } from 'lucide-react'
 import { Eyebrow, StickerCard, StoryButton } from '@/components/storybook'
 import { cn } from '@/lib/utils'
 import type { AssistantRow } from '@/services/assistant/contract'
@@ -23,19 +24,23 @@ import { ResourceStepper } from './ResourceStepper'
 import { ResourceTabBar } from './ResourceTabBar'
 import { recipeHeaderFor } from './recipes/RecipeHeader'
 import { ASSISTANT_HEADER_MAX, assistantRecipesOn } from './recipes/recipeFlag'
-import { buildResourceTabs, settleNav, START_NAV, type CardNav } from './resourceTabs'
+import { buildResourceTabs, settleNav, type CardNav } from './resourceTabs'
 
 export interface ResponseCardProps {
   turn: AssistantTurn
   /** True for the one open card; the others fold to one line. */
   open: boolean
   onOpen: () => void
-  /** The card's own tab and position; unset opens on "Top 5", first resource. */
+  /** The card's own tab and position; unset opens on the best-matching category tab, first resource. */
   nav: CardNav | undefined
   onNav: (nav: CardNav) => void
   /** The phone sheet: smaller tabs and a slightly shorter stepper. */
   sheet?: boolean
   onAction: (row: AssistantRow) => void
+  /** Remove this response from the conversation. */
+  onRemove?: () => void
+  /** Save this response to My work and remove it from the conversation; returns false when storage fails. */
+  onArchive?: () => boolean
 }
 
 /** The short link of the record the answer was drawn from, when the answer has one. */
@@ -61,51 +66,128 @@ export function ResponseCard({
   onNav,
   sheet = false,
   onAction,
+  onRemove,
+  onArchive,
 }: ResponseCardProps) {
   const id = useId()
   const cardId = `${id}-card`
   const panelId = `${id}-panel`
   const tabId = (key: string) => `${id}-tab-${key}`
+  const [archiveFailed, setArchiveFailed] = useState(false)
 
   const answer = turn.status === 'done' ? turn.answer : null
+  const prepared = useMemo(() => (answer ? prepareAnswer(answer) : null), [answer])
+  const canArchive = Boolean(
+    prepared && prepared.state !== 'not-held' && !prepared.held && onArchive
+  )
   const resources = useMemo(
     () => (answer ? buildResourceTabs(answer) : { tabs: [], total: 0, rankOf: {} }),
     [answer]
   )
 
+  const handleArchive = () => {
+    if (!onArchive) return
+    if (!onArchive()) setArchiveFailed(true)
+  }
+
   if (!open) {
-    const names = resources.tabs.filter((t) => t.key !== 'top').map((t) => t.label)
+    const names = resources.tabs.map((t) => t.label)
     const summary = !answer
       ? COPY.loading
       : resources.total === 0
         ? COPY.noResourcesSummary
         : COPY.earlierAnswerSummary(resources.total, names)
+    const openButton = (
+      <StoryButton
+        variant="secondary"
+        aria-expanded="false"
+        aria-controls={cardId}
+        onClick={onOpen}
+        className={cn(
+          'h-auto min-w-0 flex-1 flex-col items-start gap-0 whitespace-normal rounded-2xl px-3 py-2 text-left',
+          !onRemove && !canArchive && 'w-full',
+          sheet ? 'min-h-[48px]' : 'min-h-[52px]'
+        )}
+      >
+        <Eyebrow as="span">{COPY.earlierAnswer}</Eyebrow>
+        <span className="w-full truncate font-bold">{turn.question}</span>
+        <span className="w-full truncate text-xs font-normal text-muted-foreground">{summary}</span>
+      </StoryButton>
+    )
     return (
-      <article aria-label={turn.question}>
-        <StoryButton
-          variant="secondary"
-          aria-expanded="false"
-          aria-controls={cardId}
-          onClick={onOpen}
-          className={cn(
-            'h-auto w-full flex-col items-start gap-0 whitespace-normal rounded-2xl px-3 py-2 text-left',
-            sheet ? 'min-h-[48px]' : 'min-h-[52px]'
-          )}
-        >
-          <Eyebrow as="span">{COPY.earlierAnswer}</Eyebrow>
-          <span className="w-full truncate font-bold">{turn.question}</span>
-          <span className="w-full truncate text-xs font-normal text-muted-foreground">
-            {summary}
-          </span>
-        </StoryButton>
+      <article aria-label={turn.question} className="space-y-1">
+        {onRemove || canArchive ? (
+          <div className="flex items-center gap-1.5">
+            {openButton}
+            {canArchive && (
+              <StoryButton
+                variant="quiet"
+                onClick={handleArchive}
+                aria-label={COPY.archiveAnswerAria(turn.question)}
+                className="min-h-[36px] min-w-[36px] shrink-0 px-2"
+              >
+                <Archive size={15} aria-hidden="true" />
+              </StoryButton>
+            )}
+            {onRemove && (
+              <StoryButton
+                variant="quiet"
+                onClick={onRemove}
+                aria-label={COPY.deleteAnswerAria(turn.question)}
+                className="min-h-[36px] min-w-[36px] shrink-0 px-2"
+              >
+                <Trash2 size={15} aria-hidden="true" />
+              </StoryButton>
+            )}
+          </div>
+        ) : (
+          openButton
+        )}
+        {archiveFailed && (
+          <p role="alert" className="text-xs text-status-error">
+            {COPY.saveFailed}
+          </p>
+        )}
       </article>
     )
   }
 
-  if (!answer) {
+  const topRow = (
+    <div className="flex items-start justify-between gap-2">
+      {(canArchive || onRemove) && (
+        <div className="flex shrink-0 items-center gap-1">
+          {canArchive && (
+            <StoryButton
+              variant="quiet"
+              onClick={handleArchive}
+              aria-label={COPY.archiveAnswerAria(turn.question)}
+              className="min-h-[36px] gap-1 px-2 text-xs"
+            >
+              <Archive size={14} aria-hidden="true" />
+              {COPY.archiveAnswer}
+            </StoryButton>
+          )}
+          {onRemove && (
+            <StoryButton
+              variant="quiet"
+              onClick={onRemove}
+              aria-label={COPY.deleteAnswerAria(turn.question)}
+              className="min-h-[36px] gap-1 px-2 text-xs"
+            >
+              <Trash2 size={14} aria-hidden="true" />
+              {COPY.deleteAnswer}
+            </StoryButton>
+          )}
+        </div>
+      )}
+      <QuestionBlock question={turn.question} />
+    </div>
+  )
+
+  if (!answer || !prepared) {
     return (
       <article id={cardId} aria-label={turn.question} className="space-y-3">
-        <QuestionBlock question={turn.question} />
+        {topRow}
         <p role="status" className="text-sm text-muted-foreground">
           {COPY.loading}
         </p>
@@ -113,8 +195,8 @@ export function ResponseCard({
     )
   }
 
-  const p = prepareAnswer(answer)
-  const settled = settleNav(resources.tabs, nav ?? START_NAV)
+  const p = prepared
+  const settled = settleNav(resources.tabs, nav)
   const link = sourceLinkOf(answer)
   const shown = p.state !== 'not-held' && !p.held
   const style = {
@@ -154,7 +236,12 @@ export function ResponseCard({
   return (
     <article id={cardId} aria-label={turn.question} style={style}>
       <StickerCard padding="none" className={cn('space-y-2', sheet ? 'p-2' : 'p-3')}>
-        <QuestionBlock question={turn.question} />
+        {topRow}
+        {archiveFailed && (
+          <p role="alert" className="text-xs text-status-error">
+            {COPY.saveFailed}
+          </p>
+        )}
         {header}
         {shown && (
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0">

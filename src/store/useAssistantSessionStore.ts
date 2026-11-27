@@ -50,6 +50,10 @@ interface AssistantSessionState {
   ask: (question: string, context: AssistantContext) => Promise<void>
   /** Send the held question again. */
   retry: (context: AssistantContext) => Promise<void>
+  /** Remove one response from the conversation; if it was open, the newest remaining response opens. */
+  removeTurn: (id: string) => void
+  /** Clear all responses in the conversation while preserving any unsent draft text. */
+  clearTurns: () => void
   reset: () => void
 }
 
@@ -113,6 +117,28 @@ export const useAssistantSessionStore = create<AssistantSessionState>()((set, ge
     if (!held) return
     await get().ask(held, context)
   },
+
+  removeTurn: (id) =>
+    set((s) => {
+      const turns = s.turns.filter((t) => t.id !== id)
+      const nextNav = { ...s.cardNav }
+      delete nextNav[id]
+      return {
+        turns,
+        cardNav: nextNav,
+        ...(s.openTurnId === id ? { openTurnId: turns[turns.length - 1]?.id ?? null } : {}),
+        ...(turns.length === 0 ? { viewer: null } : {}),
+      }
+    }),
+
+  clearTurns: () =>
+    set({
+      turns: [],
+      openTurnId: null,
+      cardNav: {},
+      viewer: null,
+      failedQuestion: null,
+    }),
 
   reset: () =>
     set({
