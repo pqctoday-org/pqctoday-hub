@@ -79,6 +79,31 @@ export {
   type RelationWording,
 } from './relationPhrase'
 export {
+  DEFAULT_BLOCK_LEVEL,
+  Heading,
+  HeadingLevelBelow,
+  HeadingLevelProvider,
+  PageSection,
+  nextHeadingLevel,
+  useHeadingLevel,
+  type HeadingLevel,
+  type HeadingProps,
+  type PageSectionProps,
+} from './headingLevel'
+export {
+  relatedFromLinks,
+  relationTableOf,
+  useRelatedRecords,
+  type RelatedRecords,
+} from './relatedAdapter'
+export {
+  assistantShowing,
+  useRecordReturnStore,
+  useViewerReplaced,
+  type RecordReturnTarget,
+} from './recordReturn'
+export { RecordReturnBar } from './RecordReturnBar'
+export {
   KnowledgeRecordViewer,
   relatedOf,
   toViewerRecord,

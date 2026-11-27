@@ -9,8 +9,10 @@ import { ExternalLink } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { TAB_ORDER, recordTypeInfo, type ResourceTabKey } from '@/data/recordTypes'
+import { BlockSkeleton } from './BlockFrame'
 import { Chip } from './Chip'
 import { EmptyState } from './FixedLines'
+import { Heading } from './headingLevel'
 import { relationApproved, type RelationTable } from './relationPhrase'
 import { RoleButton } from './RoleButton'
 import { verbLabel } from './verbs'
@@ -40,6 +42,8 @@ export interface RelatedPanelProps {
   onOpen: (tag: string) => void
   /** Shown as the section heading; defaults to "Related". */
   title?: string
+  /** The links are still loading: the heading stays and a skeleton shows instead of the empty line. */
+  loading?: boolean
   className?: string
 }
 
@@ -60,13 +64,18 @@ export function RelatedPanel({
   relations,
   onOpen,
   title = 'Related',
+  loading,
   className,
 }: RelatedPanelProps) {
   const groups = groupRelated(items)
   return (
     <section data-page-part="I" aria-label={title} className={cn('flex flex-col gap-3', className)}>
-      <h3 className="type-block-title">{title}</h3>
-      {groups.length === 0 ? (
+      <Heading className="type-block-title">{title}</Heading>
+      {loading ? (
+        <div role="status" aria-label={`Loading ${title}`}>
+          <BlockSkeleton rows={2} />
+        </div>
+      ) : groups.length === 0 ? (
         <EmptyState thing="linked records" reason="not-recorded" />
       ) : (
         groups.map((g) => (

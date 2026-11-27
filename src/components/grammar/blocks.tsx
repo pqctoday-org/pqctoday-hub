@@ -16,6 +16,7 @@ import { StickerCard } from '@/components/storybook'
 import { BlockFrame, type BlockStateProps } from './BlockFrame'
 import { Chip } from './Chip'
 import type { ChipWord } from './chipRegistry'
+import { Heading } from './headingLevel'
 import { RecordRow, ListFooter, type RecordRowProps } from './parts'
 import { RoleButton } from './RoleButton'
 import { verbLabel } from './verbs'
@@ -519,7 +520,7 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
             {...c.dataAttrs}
             {...Object.fromEntries(Object.entries(c.data ?? {}).map(([k, v]) => [`data-${k}`, v]))}
           >
-            <h4 className="type-block-title">{c.title}</h4>
+            <Heading className="type-block-title">{c.title}</Heading>
             {c.chips}
             {c.body && <div className="type-body">{c.body}</div>}
             {c.action && (
@@ -612,7 +613,7 @@ export function AccordionGroup({
           const open = openId === it.id
           return (
             <div key={it.id} className="border-b border-border">
-              <h4>
+              <Heading>
                 {/* eslint-disable-next-line no-restricted-syntax -- the whole row is the control */}
                 <button
                   type="button"
@@ -624,7 +625,7 @@ export function AccordionGroup({
                   {it.title}
                   <span aria-hidden="true">{open ? '▴' : '▾'}</span>
                 </button>
-              </h4>
+              </Heading>
               <div id={`${base}-${it.id}`} role="region" hidden={!open} className="pb-3">
                 {(open || mountClosed) && it.content}
               </div>
@@ -709,7 +710,7 @@ export function TimelineLanes({ lanes, onOpen, ...frame }: TimelineLanesProps) {
       </ul>
       {undated.length > 0 && (
         <div data-undated>
-          <h4 className="type-block-title">No structured date recorded</h4>
+          <Heading className="type-block-title">No structured date recorded</Heading>
           <ul className="flex flex-wrap gap-x-3 gap-y-1 type-small">
             {undated.map((i) => (
               <li key={i.id}>{item(i)}</li>
@@ -904,9 +905,9 @@ export function ProseBlock({ sections, wide, ...frame }: ProseBlockProps) {
               {...s.dataAttrs}
             >
               {!s.hideHeading && (
-                <h4 id={`${s.id}-h`} className="type-section-title mb-2">
+                <Heading id={`${s.id}-h`} className="type-section-title mb-2">
                   {s.heading}
-                </h4>
+                </Heading>
               )}
               <div className="type-body">{s.body}</div>
             </section>

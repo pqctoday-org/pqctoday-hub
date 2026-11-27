@@ -21,6 +21,11 @@ export function fakeKnowledgeReaderModule() {
       extract: 'A record.',
       fields: {},
     }),
+    lookup: (tag: string) => ({
+      found: true as const,
+      record: reader.get(tag),
+      how: 'tag' as const,
+    }),
     linksOf: () => ({ out: [], in: [] }),
     core: { relations: {} },
   }

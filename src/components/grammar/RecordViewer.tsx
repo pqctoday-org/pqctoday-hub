@@ -5,7 +5,12 @@
  * the actions pinned. It replaces the nine viewer patterns; the page lanes switch to it one by one.
  *
  * Enter on a focused row opens it (RecordRow, DataTable). Esc closes it and returns focus to the
- * row that opened it. Ask Assistant hands over to the Assistant, which shows "Back to record".
+ * row that opened it. Ask Assistant replaces the viewer with the Assistant (one right panel), which
+ * shows "Back to record" (`recordReturn.ts`, `RecordReturnBar.tsx`).
+ *
+ * The viewer sits at the panel layer (`z-panel`) by default, above the top bar: a page passes no
+ * `className` for that. Its V8 slot is filled from the knowledge file's links through the shared
+ * adapter (`relatedAdapter.tsx`) when the record brings no `related` list of its own.
  */
 import * as React from 'react'
 import { MoreHorizontal } from 'lucide-react'
@@ -16,7 +21,10 @@ import { labelFor } from '@/data/recordTypes'
 import { Chip, type ChipProps } from './Chip'
 import { ProvenanceLine, type ProvenanceLineProps } from './FixedLines'
 import type { RelationTable } from './relationPhrase'
+import { HeadingLevelProvider, Heading } from './headingLevel'
 import { RelatedPanel, type RelatedItem } from './RelatedPanel'
+import { useRelatedRecords } from './relatedAdapter'
+import { useRecordReturnStore, useViewerReplaced } from './recordReturn'
 import { RoleButton } from './RoleButton'
 import { verbIcon, verbLabel } from './verbs'
 
@@ -50,7 +58,7 @@ export interface ViewerRecord {
   detail?: React.ReactNode
   /** V7: "Source & trust". */
   sourceAndTrust?: React.ReactNode
-  /** V8: related records. */
+  /** V8: related records. Left out, the viewer reads them from the knowledge file's links by tag (the shared adapter); a page gives a list only for a record the file does not hold. */
   related?: RelatedItem[]
   /** V9: the page of the record, for Open. */
   href?: string
@@ -98,6 +106,10 @@ export function RecordViewer({
   const [expanded, setExpanded] = React.useState(false)
   const [menu, setMenu] = React.useState(false)
   const tag = record?.tag ?? null
+  // Ask Assistant replaced the viewer: it steps aside while the Assistant shows, and comes back with "Back to record".
+  const replaced = useViewerReplaced(tag)
+  const own = record?.related
+  const adapted = useRelatedRecords(tag, own === undefined)
 
   // Remember what had focus (the row) when the record opens; hand focus back on close.
   React.useEffect(() => {
@@ -105,16 +117,20 @@ export function RecordViewer({
     opener.current =
       (document.querySelector(`[data-record-tag="${CSS.escape(tag)}"]`) as HTMLElement | null) ??
       (document.activeElement as HTMLElement | null)
-    panel.current?.focus()
     const rowToRestore = opener.current
     return () => rowToRestore?.focus?.()
   }, [tag])
 
-  // Esc closes the viewer, and focus returns to the row. The viewer joins the app's Escape stack, so
-  // one press closes only the topmost overlay.
-  useOverlayEscape(Boolean(tag), onClose, { rootRef: panel })
+  // Focus goes into the viewer when it shows (opening, and coming back from the Assistant).
+  React.useEffect(() => {
+    if (tag && !replaced) panel.current?.focus()
+  }, [tag, replaced])
 
-  if (!record) return null
+  // Esc closes the viewer, and focus returns to the row. The viewer joins the app's Escape stack, so
+  // one press closes only the topmost overlay. While the Assistant replaces it, Esc belongs to the Assistant.
+  useOverlayEscape(Boolean(tag) && !replaced, onClose, { rootRef: panel })
+
+  if (!record || replaced) return null
   const R = record
   const icon = (k: 'open' | 'ask' | 'close' | 'copyLink' | 'save') => {
     const I = verbIcon(k)
@@ -146,9 +162,9 @@ export function RecordViewer({
           {R.status && <Chip {...R.status} />}
           <code className="type-code text-muted-foreground">{R.tag}</code>
         </div>
-        <h2 className="type-section-title mt-1" data-slot="V2">
+        <Heading level={2} className="type-section-title mt-1" data-slot="V2">
           {R.title ?? R.tag}
-        </h2>
+        </Heading>
         {R.titleFromSummary && (
           <p className="type-small text-muted-foreground">Title taken from the summary.</p>
         )}
@@ -168,7 +184,19 @@ export function RecordViewer({
           </p>
         )}
         <div className="mt-2 flex flex-wrap items-center gap-2" data-slot="V9">
-          <RoleButton emphasis="primary" dense onClick={() => onAskAssistant(R.tag)}>
+          <RoleButton
+            emphasis="primary"
+            dense
+            onClick={() => {
+              onAskAssistant(R.tag)
+              // One right panel: the Assistant takes the viewer's place and offers the way back.
+              useRecordReturnStore.getState().begin({
+                tag: R.tag,
+                title: R.title ?? R.tag,
+                path: `${window.location.pathname}${window.location.search}`,
+              })
+            }}
+          >
             {icon('ask')}
             {verbLabel('ask')}
           </RoleButton>
@@ -238,32 +266,39 @@ export function RecordViewer({
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-3">
-        <div data-slot="V4" className="flex flex-col gap-1">
-          {R.summary ? <p className="type-body">{R.summary}</p> : null}
-          {R.provenance && <ProvenanceLine {...R.provenance} />}
+      <HeadingLevelProvider level={3}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-3">
+          <div data-slot="V4" className="flex flex-col gap-1">
+            {R.summary ? <p className="type-body">{R.summary}</p> : null}
+            {R.provenance && <ProvenanceLine {...R.provenance} />}
+          </div>
+          {R.facts && R.facts.length > 0 && (
+            <dl data-slot="V5" className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 type-small">
+              {R.facts.map((f) => (
+                <React.Fragment key={f.key}>
+                  <dt className="type-eyebrow">{labelFor(f.key)}</dt>
+                  <dd>{f.full ? f.value : firstSentence(f.value)}</dd>
+                </React.Fragment>
+              ))}
+            </dl>
+          )}
+          {R.detail && <div data-slot="V6">{R.detail}</div>}
+          {R.sourceAndTrust && (
+            <StickerCard padding="default" data-slot="V7">
+              <Heading className="type-block-title">Source &amp; trust</Heading>
+              {R.sourceAndTrust}
+            </StickerCard>
+          )}
+          <div data-slot="V8">
+            <RelatedPanel
+              items={own ?? adapted.items ?? []}
+              loading={own === undefined && adapted.items === null}
+              relations={relations ?? adapted.relations}
+              onOpen={onOpenRelated}
+            />
+          </div>
         </div>
-        {R.facts && R.facts.length > 0 && (
-          <dl data-slot="V5" className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 type-small">
-            {R.facts.map((f) => (
-              <React.Fragment key={f.key}>
-                <dt className="type-eyebrow">{labelFor(f.key)}</dt>
-                <dd>{f.full ? f.value : firstSentence(f.value)}</dd>
-              </React.Fragment>
-            ))}
-          </dl>
-        )}
-        {R.detail && <div data-slot="V6">{R.detail}</div>}
-        {R.sourceAndTrust && (
-          <StickerCard padding="default" data-slot="V7">
-            <h3 className="type-block-title">Source &amp; trust</h3>
-            {R.sourceAndTrust}
-          </StickerCard>
-        )}
-        <div data-slot="V8">
-          <RelatedPanel items={R.related ?? []} relations={relations} onOpen={onOpenRelated} />
-        </div>
-      </div>
+      </HeadingLevelProvider>
     </aside>
   )
 }

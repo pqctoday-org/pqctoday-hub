@@ -10,6 +10,7 @@ import { CheckCircle2, Loader2, MinusCircle, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatBytes, formatDuration, formatHex, formatSessionTime } from '@/lib/format'
 import { Chip, type ChipProps } from '../Chip'
+import { Heading } from '../headingLevel'
 import type { ChipFamily, ChipWord } from '../chipRegistry'
 import { RoleButton } from '../RoleButton'
 import { Expander } from '../FixedLines'
@@ -445,7 +446,7 @@ export function ValueCard({ label, value, note, onCopy, className }: ValueCardPr
   return (
     <article className={cn('rounded-2xl border border-border bg-card p-3', className)}>
       <div className="flex flex-wrap items-center gap-2">
-        <h4 className="type-eyebrow">{label}</h4>
+        <Heading className="type-eyebrow">{label}</Heading>
         <Chip family="category" word={formatBytes(hex.totalBytes)} />
       </div>
       <pre className="type-code mt-1 whitespace-pre-wrap break-all" data-value>

@@ -5,6 +5,7 @@
  */
 import * as React from 'react'
 import { cn } from '@/lib/utils'
+import { Heading, HeadingLevelBelow, useHeadingLevel } from './headingLevel'
 import { RoleButton } from './RoleButton'
 import { verbLabel } from './verbs'
 
@@ -32,7 +33,7 @@ export interface BlockStateProps {
 }
 
 export interface BlockFrameProps extends BlockStateProps {
-  /** The block's heading (H3 style). It stays in every state and names the block for assistive technology. */
+  /** The block's heading (block-title style; its level follows the heading contract in headingLevel.tsx). It stays in every state and names the block for assistive technology. */
   title: string
   /** Hides the heading visually but keeps it for assistive technology. */
   hideTitle?: boolean
@@ -66,6 +67,7 @@ export function BlockFrame({
   children,
 }: BlockFrameProps) {
   const headingId = React.useId()
+  const level = useHeadingLevel()
   return (
     <section
       aria-labelledby={headingId}
@@ -73,9 +75,9 @@ export function BlockFrame({
       data-block-status={status}
       className={cn('flex flex-col gap-3', className)}
     >
-      <h3 id={headingId} className={cn('type-block-title', hideTitle && 'sr-only')}>
+      <Heading id={headingId} className={cn('type-block-title', hideTitle && 'sr-only')}>
         {title}
-      </h3>
+      </Heading>
       {status === 'loading' && (
         <div role="status" aria-label={`Loading ${title}`}>
           {skeleton ?? <BlockSkeleton />}
@@ -113,7 +115,9 @@ export function BlockFrame({
           {partialNote}
         </p>
       )}
-      {(status === 'ready' || status === 'partial') && children}
+      {(status === 'ready' || status === 'partial') && (
+        <HeadingLevelBelow level={level}>{children}</HeadingLevelBelow>
+      )}
     </section>
   )
 }

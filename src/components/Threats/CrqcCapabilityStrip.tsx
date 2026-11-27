@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useMemo, useState } from 'react'
 import { Activity } from 'lucide-react'
-import { Chip, Expander, StatTiles, type StatTile } from '@/components/grammar'
+import {
+  Chip,
+  Expander,
+  HeadingLevelProvider,
+  StatTiles,
+  type StatTile,
+} from '@/components/grammar'
 import {
   CRQC_ESTIMATE_KIND_LABELS,
   CURRENT_QUANTUM_COMPUTERS,
@@ -203,10 +209,13 @@ export const CrqcCapabilityStrip: React.FC<{
         </div>
       </div>
 
-      <UnresolvedEstimatesNotice detail={showsClaims ? 'claimsShown' : 'sourcesListed'} />
+      {/* The strip's own H2 is above: the blocks inside it are H3. */}
+      <HeadingLevelProvider level={3}>
+        <UnresolvedEstimatesNotice detail={showsClaims ? 'claimsShown' : 'sourcesListed'} />
 
-      {/* Headline strip — always visible */}
-      <StatTiles title="CRQC Capability Watch tiles" tiles={tiles} />
+        {/* Headline strip — always visible */}
+        <StatTiles title="CRQC Capability Watch tiles" tiles={tiles} />
+      </HeadingLevelProvider>
 
       {/* Per-source + per-machine detail — collapsible */}
       <Expander title="Sources" open={expanded} onOpenChange={setExpanded}>
