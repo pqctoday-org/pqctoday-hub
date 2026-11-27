@@ -1,0 +1,235 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/**
+ * The record viewer (part H) filled from the knowledge file. A page that lists records by tag
+ * renders `<KnowledgeRecordViewer tag={open} onClose=... />` and gets the one viewer for every
+ * type: title, summary, key facts, provenance line, related records and the actions.
+ *
+ * It reads `knowledge-core.json` through the shared reader, so a page does not keep its own
+ * drawer for each type. A page may add facts, a source address or a type panel through `extra`.
+ */
+import * as React from 'react'
+import toast from 'react-hot-toast'
+import { useNavigate } from 'react-router'
+import { formatDate } from '@/lib/format'
+import { countryName, recordTypeInfo } from '@/data/recordTypes'
+import { useAskAssistant } from '@/hooks/useAskAssistant'
+import { loadKnowledgeReader, type KnowledgeReader } from '@/services/knowledge/knowledgeReader'
+import type { KnowledgeRecord } from '@/services/knowledge/knowledgeTypes'
+import { buildEndorsementUrl, buildFlagUrl, type EndorsementCategory } from '@/utils/endorsement'
+import { RecordViewer, type ViewerFact, type ViewerRecord } from './RecordViewer'
+import type { RelatedItem } from './RelatedPanel'
+import { goPath } from './url/recordUrl'
+
+/** What a page may add to the generic viewer for one record. */
+export interface ViewerExtra {
+  /** Where the record's source lives (the Source link of the provenance line). */
+  sourceHref?: string
+  /** Facts shown after the record's own fields (labels come from the dictionary). */
+  facts?: ViewerFact[]
+  /** The type's own detail panel (slot V6). */
+  detail?: React.ReactNode
+  /** The "Source & trust" body (slot V7). */
+  sourceAndTrust?: React.ReactNode
+}
+
+export interface KnowledgeRecordViewerProps {
+  /** The open record's tag, or null for closed. */
+  tag: string | null
+  onClose: () => void
+  /** Called once the file has loaded and holds no record with this tag. */
+  onNotFound?: (tag: string) => void
+  /** Opening a related record; the default goes to its address (`/go/<tag>`). */
+  onOpenRelated?: (tag: string) => void
+  /** Extras for one record. */
+  extra?: (record: KnowledgeRecord) => ViewerExtra | undefined
+  /** Which feedback discussion Endorse and Flag open. */
+  feedbackCategory?: EndorsementCategory
+  /** The page the record opens on, for Endorse and Flag: "/library". */
+  pagePath?: string
+}
+
+/** Fields that stand for the identity line, so the facts list does not repeat them. */
+const IDENTITY_KEYS = new Set([
+  'OrgName',
+  'authors_or_organization',
+  'assignee',
+  'StartYear',
+  'issue_date',
+  'initial_publication_date',
+])
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
+const YEAR = /^\d{4}$/
+
+function factValue(key: string, raw: string | string[]): string {
+  const text = Array.isArray(raw) ? raw.join(', ') : raw
+  if (ISO_DAY.test(text)) return formatDate(text, 'day', { relative: false })
+  if (key === 'Country' || key === 'countries' || key === 'hq_country') return countryName(text)
+  return text
+}
+
+function sentenceCase(text: string): string {
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : text
+}
+
+/** The identity line of a record: who issued it and when. */
+function identityOf(rec: KnowledgeRecord): { issuedBy?: string; date?: string } {
+  const f = rec.fields ?? {}
+  const pick = (k: string) => {
+    const v = f[k]
+    return Array.isArray(v) ? v.join(', ') : v
+  }
+  const issuedBy = pick('OrgName') ?? pick('authors_or_organization') ?? pick('assignee')
+  const raw = pick('StartYear') ?? pick('issue_date') ?? pick('initial_publication_date')
+  const date = !raw
+    ? undefined
+    : YEAR.test(raw)
+      ? formatDate(raw, 'year')
+      : ISO_DAY.test(raw)
+        ? formatDate(raw, 'day', { relative: false })
+        : raw
+  return { issuedBy: issuedBy || undefined, date }
+}
+
+/** The related records of one tag: links out and in, active records only, each once. */
+export function relatedOf(reader: KnowledgeReader, tag: string, max = 50): RelatedItem[] {
+  const { out, in: incoming } = reader.linksOf(tag)
+  const items: RelatedItem[] = []
+  const seen = new Set<string>([tag])
+  const add = (otherTag: string, rel: string, forward: boolean) => {
+    if (seen.has(otherTag) || items.length >= max) return
+    const other = reader.get(otherTag)
+    if (!other || other.active === false) return
+    seen.add(otherTag)
+    const def = reader.core.relations[rel] as
+      { forward?: string; inverse?: string; approved?: boolean } | undefined
+    // A sentence shows only for a relation whose phrase pair has been approved (D12).
+    const template = def?.approved === true ? (forward ? def.forward : def.inverse) : undefined
+    items.push({
+      tag: other.id,
+      title: other.label,
+      type: other.type,
+      phrase: template
+        ?.replace('{a}', forward ? 'This record' : other.label)
+        .replace('{b}', forward ? other.label : 'this record'),
+    })
+  }
+  for (const l of out) add(l[2], l[1], true)
+  for (const l of incoming) add(l[0], l[1], false)
+  return items
+}
+
+/** Builds the viewer's record from a knowledge record. */
+export function toViewerRecord(
+  reader: KnowledgeReader,
+  rec: KnowledgeRecord,
+  extra?: ViewerExtra
+): ViewerRecord {
+  const { issuedBy, date } = identityOf(rec)
+  const own: ViewerFact[] = Object.entries(rec.fields ?? {})
+    .filter(([k, v]) => !IDENTITY_KEYS.has(k) && (Array.isArray(v) ? v.length > 0 : v !== ''))
+    .map(([k, v]) => ({ key: k, value: factValue(k, v) }))
+  return {
+    tag: rec.id,
+    typeLabel: sentenceCase(rec.kind || recordTypeInfo(rec.type)?.type || rec.type),
+    title: rec.label || null,
+    titleFromSummary: !rec.label,
+    issuedBy,
+    date,
+    summary: rec.extract,
+    provenance: {
+      reviewed: Boolean(rec.verified),
+      verified: rec.verified ?? null,
+      sourceHref: extra?.sourceHref,
+    },
+    facts: [...own, ...(extra?.facts ?? [])],
+    detail: extra?.detail,
+    sourceAndTrust: extra?.sourceAndTrust,
+    related: relatedOf(reader, rec.id),
+    href: rec.link,
+  }
+}
+
+export function KnowledgeRecordViewer({
+  tag,
+  onClose,
+  onNotFound,
+  onOpenRelated,
+  extra,
+  feedbackCategory,
+  pagePath,
+}: KnowledgeRecordViewerProps) {
+  const navigate = useNavigate()
+  const ask = useAskAssistant()
+  const [loaded, setLoaded] = React.useState<{
+    tag: string
+    reader: KnowledgeReader
+  } | null>(null)
+  const [failed, setFailed] = React.useState<string | null>(null)
+
+  React.useEffect(() => {
+    if (!tag) return
+    let cancelled = false
+    loadKnowledgeReader()
+      .then((reader) => !cancelled && setLoaded({ tag, reader }))
+      .catch(() => !cancelled && setFailed(tag))
+    return () => {
+      cancelled = true
+    }
+  }, [tag])
+
+  const rec = tag && loaded?.tag === tag ? loaded.reader.get(tag) : undefined
+  const missing = Boolean(tag && loaded?.tag === tag && !rec)
+  React.useEffect(() => {
+    if (missing && tag) onNotFound?.(tag)
+  }, [missing, tag, onNotFound])
+
+  const record = React.useMemo(
+    () => (rec && loaded ? toViewerRecord(loaded.reader, rec, extra?.(rec)) : null),
+    [rec, loaded, extra]
+  )
+
+  if (tag && failed === tag) return null
+  if (tag && !record && !missing)
+    return (
+      <p role="status" className="sr-only">
+        Opening…
+      </p>
+    )
+
+  const copyLink = (t: string) => {
+    const url = `${window.location.origin}${goPath(t)}`
+    navigator.clipboard
+      ?.writeText(url)
+      .then(() => toast.success('Link copied'))
+      .catch(() => toast.error('Could not copy the link'))
+  }
+  const feedback = (kind: 'endorse' | 'flag') => (t: string) => {
+    if (!feedbackCategory || !record) return
+    const params = {
+      category: feedbackCategory,
+      title: `${kind === 'endorse' ? 'Endorse' : 'Flag'}: ${record.title ?? t}`,
+      resourceType: record.typeLabel,
+      resourceId: t,
+      resourceDetails: `**Record:** ${record.title ?? t}`,
+      pageUrl: pagePath ?? goPath(t),
+    }
+    window.open(
+      kind === 'endorse' ? buildEndorsementUrl(params) : buildFlagUrl(params),
+      '_blank',
+      'noopener,noreferrer'
+    )
+  }
+
+  return (
+    <RecordViewer
+      record={missing ? null : record}
+      onClose={onClose}
+      onAskAssistant={() => ask(record?.title ?? tag ?? '')}
+      onCopyLink={copyLink}
+      onOpenRelated={(t) => (onOpenRelated ? onOpenRelated(t) : navigate(goPath(t)))}
+      onEndorse={feedbackCategory ? feedback('endorse') : undefined}
+      onFlag={feedbackCategory ? feedback('flag') : undefined}
+    />
+  )
+}

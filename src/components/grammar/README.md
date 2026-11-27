@@ -40,6 +40,7 @@ optional prop, listed in the change log at the end of this file.
 | F    | `RecordRow`    | `tag`, `title`, `titleFromSummary`, `meta`, `chips`, `onOpen`, `selected`; keeps `data-record-tag`                                     |
 | G    | `ListFooter`   | `shown`, `total`, `onShowMore`                                                                                                         |
 | H    | `RecordViewer` | `record` (`ViewerRecord`, null is closed), `onClose`, `onAskAssistant`, `onCopyLink`, `onSave`, `onOpenRelated`, `onEndorse`, `onFlag` |
+| H    | `KnowledgeRecordViewer` | `tag`, `onClose`, `onOpenRelated`, `extra`, `feedbackCategory`: the viewer filled from the knowledge file by tag |
 | I    | `RelatedPanel` | `items` (`tag`, `title`, `type`, `phrase`), `onOpen`, `title`                                                                          |
 
 ## Section blocks 1 to 12 (section 4.2)
@@ -83,3 +84,7 @@ is block 12.
 ## Change log of published props
 
 - 4.229.0: first publication.
+- 4.229.0 (catalog pages): new optional `keepKeys` second argument of `useGrammarUrl` and third
+  argument of `rewriteRecordAliases`: old keys a page still uses as a filter are not rewritten to
+  `?open=` (Timeline keeps `?country=`). New component `KnowledgeRecordViewer` (part H filled from
+  the knowledge file by tag), with `relatedOf` and `toViewerRecord`.

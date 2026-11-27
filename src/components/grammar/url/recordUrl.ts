@@ -118,9 +118,16 @@ export interface AliasRewrite {
  * Rewrites an old record key to `?open=<value>`. When `?open=` is already present it wins and the
  * old key is dropped. Unrelated parameters keep their order.
  */
-export function rewriteRecordAliases(pathname: string, search: string): AliasRewrite {
+export function rewriteRecordAliases(
+  pathname: string,
+  search: string,
+  /** Old keys this page still uses as a filter, so they are not rewritten (a page names them; none by default). */
+  keep: readonly string[] = []
+): AliasRewrite {
   const params = new URLSearchParams(search)
-  const hit = RECORD_KEY_ALIASES.find((a) => pageMatches(pathname, a.page) && params.has(a.key))
+  const hit = RECORD_KEY_ALIASES.find(
+    (a) => pageMatches(pathname, a.page) && params.has(a.key) && !keep.includes(a.key)
+  )
   if (!hit) return { search: params.toString() ? `?${params.toString()}` : '', changed: false }
   const value = params.get(hit.key) ?? ''
   const next = new URLSearchParams()

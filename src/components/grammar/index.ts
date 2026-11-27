@@ -67,6 +67,13 @@ export {
   type ViewerRecord,
 } from './RecordViewer'
 export {
+  KnowledgeRecordViewer,
+  relatedOf,
+  toViewerRecord,
+  type KnowledgeRecordViewerProps,
+  type ViewerExtra,
+} from './KnowledgeRecordViewer'
+export {
   RelatedPanel,
   groupRelated,
   type RelatedItem,
