@@ -264,6 +264,23 @@ for (const [name, viewport] of [
           .getByRole('button', { name: /^Open / })
           .click()
         await expect(page.getByTestId('journey-step-bar')).toBeVisible({ timeout: 30_000 })
+        // The step bar shows before the lesson's code has loaded. Scan the finished page, not
+        // the loading placeholder while it fades in: axe reads half-faded text as low contrast.
+        // Wait for the lesson's own tabs first, so a placeholder not yet drawn cannot pass.
+        await expect(page.getByRole('tab', { name: 'Learn', exact: true })).toBeVisible({
+          timeout: 30_000,
+        })
+        await expect(page.getByText('Loading Module...')).toHaveCount(0, { timeout: 30_000 })
+        await page.waitForFunction(
+          () =>
+            document
+              .getAnimations()
+              .every(
+                (a) => a.effect?.getTiming().iterations === Infinity || a.playState !== 'running'
+              ),
+          undefined,
+          { timeout: 10_000 }
+        )
         await check('a module page with the step bar')
       })
     }

@@ -228,7 +228,7 @@ for (const [name, viewport] of [
       await page.goto('/learn?mode=journey')
       await expect(page.getByTestId('objective-workspace')).toBeVisible({ timeout: 30_000 })
       const required = cards(page).filter({ hasText: 'Curriculum changed' }).first()
-      await expect(required).toContainText('You completed this objective on 2 October 2026')
+      await expect(required).toContainText('You completed this objective on 2 Oct 2026')
       await expect(
         page.getByTestId('objective-workspace').getByRole('button', { name: 'Reopen', exact: true })
       ).toBeVisible()
@@ -249,7 +249,7 @@ for (const [name, viewport] of [
       await expect(page.getByTestId('objective-workspace')).toBeVisible({ timeout: 30_000 })
       const card = cards(page).filter({ hasText: 'Retired step' })
       await expect(card).toHaveCount(1)
-      await expect(card).toContainText('IoT & OT Security was retired on 1 October 2026')
+      await expect(card).toContainText('IoT & OT Security was retired on 1 Oct 2026')
       await expect(card.getByRole('button', { name: /^Swap in / })).toBeVisible()
       // Nothing was swapped on its own.
       await expect(barText(page).getByRole('button', { name: /^IoT & OT Security/ })).toBeVisible()

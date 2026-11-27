@@ -31,10 +31,6 @@ for (const width of [1280, 390]) {
           await expect(reference).toBeAttached()
           if ((await reference.getAttribute('open')) === null)
             await reference.locator('summary').click()
-        } else if (id === 'tls-basics') {
-          await page
-            .getByText('Visual reference: TLS handshake sizes and path budget', { exact: true })
-            .click()
         }
         await page
           .getByRole('heading', { name: 'In Simple Terms', exact: true })
