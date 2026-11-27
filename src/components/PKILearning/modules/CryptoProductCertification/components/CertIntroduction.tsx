@@ -139,7 +139,7 @@ export const CertIntroduction = ({
       {(manifest.learnSections ?? []).map((section, index) => {
         const entry = sections.get(section.id)
         if (!entry) return null
-        const { Component, group, steps } = entry
+        const { Component, group } = entry
         const Icon = GROUP_ICON.get(group) ?? Compass
         return (
           <LearnSection
@@ -148,7 +148,6 @@ export const CertIntroduction = ({
             title={section.label}
             icon={<Icon size={20} className="text-primary" />}
             defaultOpen={index === 0}
-            steps={steps}
           >
             <Component />
           </LearnSection>

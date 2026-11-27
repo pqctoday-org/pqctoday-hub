@@ -664,13 +664,13 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       id: 'model',
       label: 'Governance & RACI',
       content: <Step1WhyRaciPolicy />,
-      steps: true,
+      steps: 'auto' as const,
     },
     {
       id: 'policy',
       label: 'Escalation & KPIs',
       content: <Step2ModelsEscalationKpis />,
-      steps: true,
+      steps: 'auto' as const,
     },
     {
       id: 'kpi',

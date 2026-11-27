@@ -1,0 +1,44 @@
+{
+  "schema": "retro-tracked-sections/1",
+  "note": "Section ids that release 4.229.0 gave to headings a lesson already had, so progress, links and the Assistant can reach them. The text is not new, so an objective built before the release is not told that these sections were added. Keyed by lesson id.",
+  "lessons": {
+    "tls-basics": [
+      "before-you-start",
+      "what-is-tls-13",
+      "key-exchange",
+      "key-schedule",
+      "hello-retry-request",
+      "encrypted-client-hello"
+    ],
+    "vpn-ssh-pqc": [
+      "ikev2-handshake-overview",
+      "pure-ml-kem-ikev2",
+      "protocol-size-impact",
+      "authentication-missing-half"
+    ],
+    "quantum-threats": ["qubits-superposition", "shors-algorithm", "grovers-algorithm"],
+    "entropy-randomness": ["nist-sp-800-90-family"],
+    "data-asset-sensitivity": ["why-data-classification", "hndl-implications", "workshop-overview"],
+    "hsm-pqc": [
+      "hsm-architecture",
+      "cloud-hsm-deep-dive",
+      "side-channel-attack-surfaces",
+      "stateful-signature-state"
+    ],
+    "kms-pqc": ["kms-provider-landscape"],
+    "pki-workshop": [
+      "digital-signatures-in-pki",
+      "classical-vs-pqc-algorithms",
+      "merkle-tree-certificates"
+    ],
+    "code-signing": [
+      "why-code-signing-matters",
+      "supply-chain-risk",
+      "code-signing-certificate-chains"
+    ],
+    "crypto-agility": ["what-is-crypto-agility", "industry-case-studies"],
+    "pqc-risk-management": ["weight-by-quantum-vulnerability", "risk-management-process"],
+    "vendor-risk": ["fips-validation-tiers"],
+    "ops-quantum-impact": ["worked-operations-checks"]
+  }
+}

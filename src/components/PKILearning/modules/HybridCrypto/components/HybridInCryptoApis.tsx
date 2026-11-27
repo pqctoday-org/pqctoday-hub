@@ -244,7 +244,7 @@ const MATRIX: MatrixRow[] = [
 ]
 
 export const HybridInCryptoApis: React.FC = () => (
-  <ReaderSection sectionId="crypto-apis" steps="headings">
+  <ReaderSection sectionId="crypto-apis" steps="auto">
     <div className="flex items-center gap-3 mb-4">
       <div className="p-2 rounded-lg bg-primary/10">
         <Code2 size={24} className="text-primary" />

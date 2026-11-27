@@ -254,7 +254,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
       </section>
 
       {/* CRQC Timeline */}
-      <ReaderSection sectionId="crqc" steps>
+      <ReaderSection sectionId="crqc" steps="auto">
         <ReaderSubsection subsectionId="crqc-timeline-projections">
           <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
             <Clock size={20} /> CRQC Timeline Projections

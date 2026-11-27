@@ -23,6 +23,15 @@ test('EUCC names the November 2026 CSP guidance as non-binding at desktop and ph
     const link = page.getByRole('link', {
       name: 'CSP-based evaluation guidance for secure elements',
     })
+    // A section taller than one screen shows its parts as steps: go on to the part that holds the text.
+    const next = page
+      .locator('[data-section-id="eucc-scheme"] [data-testid="subsection-steps"]')
+      .getByRole('button', { name: 'Next' })
+    await expect(page.locator('[data-section-id="eucc-scheme"]')).toBeVisible({ timeout: 20_000 })
+    for (let i = 0; i < 12 && !(await link.isVisible()); i++) {
+      if (!(await next.isEnabled().catch(() => false))) break
+      await next.click()
+    }
     await expect(link).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText(/does not add a new legal certification requirement/)).toBeVisible()
     await page.waitForTimeout(300)

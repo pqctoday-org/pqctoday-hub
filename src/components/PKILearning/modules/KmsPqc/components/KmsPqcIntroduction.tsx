@@ -557,7 +557,6 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
       {/* Section 4: KMS Provider PQC Landscape */}
       <LearnSection
         sectionId="kms-provider-landscape"
-        steps
         icon={<Cloud size={24} className="text-primary" />}
         title="KMS Provider PQC Landscape"
         bodyClassName="text-sm text-foreground/80"
@@ -920,7 +919,6 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
 
       <LearnSection
         sectionId="cloud-responsibility"
-        steps="headings"
         title="Cloud Shared Responsibility & Key Ownership"
         icon={<Cloud size={20} className="text-primary" />}
       >

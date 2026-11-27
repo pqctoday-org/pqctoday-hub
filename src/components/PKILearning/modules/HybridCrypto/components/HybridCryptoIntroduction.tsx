@@ -97,7 +97,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
       <HybridPositions />
 
       {/* Hybrid KEMs */}
-      <ReaderSection sectionId="kem" steps="headings">
+      <ReaderSection sectionId="kem" steps="auto">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <Lock size={24} className="text-primary" />

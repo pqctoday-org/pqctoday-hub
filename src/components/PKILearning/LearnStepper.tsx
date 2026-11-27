@@ -117,7 +117,11 @@ export const LearnStepper = ({ steps }: LearnStepperProps) => {
             }}
             className={`glass-panel p-6 md:p-8 ${READER_SCROLL_MARGIN_CLASS}`}
           >
-            {step.steps ? <SubsectionSteps steps>{step.content}</SubsectionSteps> : step.content}
+            {step.steps ? (
+              <SubsectionSteps steps={step.steps}>{step.content}</SubsectionSteps>
+            ) : (
+              step.content
+            )}
             {moduleId ? <SectionReadControl moduleId={moduleId} sectionId={step.id} /> : null}
           </section>
         ))}

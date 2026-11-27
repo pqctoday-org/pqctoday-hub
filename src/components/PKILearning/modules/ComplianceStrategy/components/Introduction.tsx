@@ -722,7 +722,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       id: 'audit',
       label: 'Deadlines & Workshop',
       content: <Step3CountriesAndWorkshop onNavigateToWorkshop={onNavigateToWorkshop} />,
-      steps: true,
+      steps: 'auto' as const,
     },
   ]
 

@@ -879,7 +879,7 @@ export const SLHDSAIntroduction: React.FC<SLHDSAIntroductionProps> = ({ onNaviga
       id: 'advanced',
       label: 'HashSLH-DSA Modes',
       content: <Step4Advanced onNavigateToWorkshop={onNavigateToWorkshop} />,
-      steps: true,
+      steps: 'auto' as const,
     },
   ]
 

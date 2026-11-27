@@ -990,13 +990,13 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       id: 'app-pages-guide',
       label: 'App Pages Guide',
       content: <Step4AppPagesGuide />,
-      steps: true,
+      steps: 'auto' as const,
     },
     {
       id: 'ietf-process',
       label: 'IETF & RFC Process',
       content: <Step5IETFProcess onNavigateToWorkshop={onNavigateToWorkshop} />,
-      steps: true,
+      steps: 'auto' as const,
     },
   ]
 

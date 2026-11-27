@@ -614,7 +614,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       id: 'roi',
       label: 'Investment & Costs',
       content: <Step1WhyConceptsCosts />,
-      steps: true,
+      steps: 'auto' as const,
     },
     {
       id: 'board',

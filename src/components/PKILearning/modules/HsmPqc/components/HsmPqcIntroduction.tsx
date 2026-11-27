@@ -211,7 +211,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
       {/* Section 2: PKCS#11 v3.2 PQC Mechanisms */}
       <LearnSection
         sectionId="pkcs11"
-        steps="headings"
+
         title="PKCS#11 v3.2 PQC Mechanisms"
         icon={<Lock size={24} className="text-primary" />}
       >
@@ -334,7 +334,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
       {/* Section 3: On-Prem HSM PQC Deep Dive */}
       <LearnSection
         sectionId="vendors"
-        steps="headings"
+
         title="On-Prem HSM PQC Deep Dive"
         icon={<Cpu size={24} className="text-primary" />}
       >
@@ -621,7 +621,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
       {/* Section 4: Cloud HSM PQC Deep Dive */}
       <LearnSection
         sectionId="cloud-hsm-deep-dive"
-        steps="headings"
+
         title="Cloud HSM PQC Deep Dive"
         icon={<Cloud size={24} className="text-primary" />}
       >
@@ -1035,7 +1035,6 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
       {/* Section 5: Side-Channel Attack Surfaces */}
       <LearnSection
         sectionId="side-channel-attack-surfaces"
-        steps
         title="Side-Channel Attack Surfaces"
         icon={<Eye size={24} className="text-primary" />}
       >
@@ -1162,7 +1161,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
       {/* Section 6: HSM Firmware Migration */}
       <LearnSection
         sectionId="migration"
-        steps="headings"
+
         title="HSM Firmware Migration"
         icon={<RefreshCw size={24} className="text-primary" />}
       >
