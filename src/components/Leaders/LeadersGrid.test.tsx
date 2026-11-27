@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import '@testing-library/jest-dom'
+import { checkFirstScreen } from '@/components/grammar'
 import { LeadersGrid } from './LeadersGrid'
 import { leadersData } from '../../data/leadersData'
 import { usePersonaStore } from '@/store/usePersonaStore'
@@ -45,18 +46,20 @@ describe('LeadersGrid (Community)', () => {
   it('has one H1 and counts the people it lists', () => {
     renderAt()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Community')
-    expect(screen.getByText(`${CURATED.length.toLocaleString('en-GB')} people`)).toBeInTheDocument()
+    expect(
+      screen.getByText(`${leadersData.length.toLocaleString('en-GB')} people`)
+    ).toBeInTheDocument()
   })
 
-  it('lists people 25 at a time with the true total', () => {
+  it('lists everyone, 12 first and 25 more at a time, with the true total', () => {
     renderAt()
     const rows = () => document.querySelectorAll('[data-record-tag]')
-    expect(rows()).toHaveLength(25)
+    expect(rows()).toHaveLength(12)
     expect(
-      screen.getByText(`Showing 1–25 of ${CURATED.length.toLocaleString('en-GB')}`)
+      screen.getByText(`Showing 1–12 of ${leadersData.length.toLocaleString('en-GB')}`)
     ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Show 25 more' }))
-    expect(rows()).toHaveLength(50)
+    expect(rows()).toHaveLength(37)
   })
 
   it('the country chart has a table form that adds up to the people listed', () => {
@@ -64,7 +67,7 @@ describe('LeadersGrid (Community)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show as table' }))
     const rows = screen.getAllByRole('row').slice(1)
     const sum = rows.reduce((n, r) => n + Number(r.lastElementChild?.textContent ?? 0), 0)
-    expect(sum).toBeLessThanOrEqual(CURATED.length)
+    expect(sum).toBeLessThanOrEqual(leadersData.length)
     expect(sum).toBeGreaterThan(0)
   })
 
@@ -76,12 +79,40 @@ describe('LeadersGrid (Community)', () => {
 
   it('the category facet writes ?cat= and narrows the list', () => {
     renderAt()
-    fireEvent.click(
-      within(screen.getByRole('group', { name: 'Filter' })).getByRole('button', {
-        name: /^Government/,
-      })
-    )
+    const filter = within(screen.getByRole('group', { name: 'Filter' }))
+    // Four categories show; the rest are behind More filters (decision 114: one slim row).
+    fireEvent.click(filter.getByRole('button', { name: /^More filters/ }))
+    fireEvent.click(filter.getByRole('button', { name: /^Government/ }))
     expect(params().get('cat')).toBe('Government')
+  })
+
+  it('is the LIST shape with one filter row, the tiles and the chart before the list', () => {
+    const { container } = renderAt()
+    const root = container.querySelector('[data-page-shape="list"]') as HTMLElement
+    expect(root).not.toBeNull()
+    expect(checkFirstScreen(root, 'list')).toEqual([])
+    const slots = Array.from(root.querySelectorAll(':scope > [data-shape-slot]')).map((e) =>
+      e.getAttribute('data-shape-slot')
+    )
+    expect(slots).toEqual(['header', 'notice', 'filters', 'tiles', 'main'])
+    expect(root.querySelectorAll('[data-shape-slot="filters"] [data-page-part="E"]')).toHaveLength(
+      1
+    )
+  })
+
+  it('keeps the consent and removal actions under the notice band More', () => {
+    renderAt()
+    fireEvent.click(screen.getByRole('button', { name: 'More ›' }))
+    expect(
+      screen.getByRole('button', { name: /I consent to be listed in the PQC Community/ })
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Request removal/ })).toBeInTheDocument()
+  })
+
+  it('Document contributors is a quick view that writes ?curated=0', () => {
+    renderAt()
+    fireEvent.click(screen.getByRole('button', { name: /^Document contributors/ }))
+    expect(params().get('curated')).toBe('0')
   })
 
   it('a search with no match shows the empty state with Clear filters', () => {

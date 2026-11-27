@@ -1,28 +1,34 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The Community page, composed from the UX grammar: header (A), the country chart (block 5), the
- * category facet and search with the cards / table switch (E), the people as one list (block 1) or
- * table (block 2), 25 at a time (G), and the one record viewer (H). Filters and the open person
- * live in the address (?cat, ?country, ?q, ?view, ?open); ?leader= links still land on the person.
+ * The Community page on the LIST shape (decisions 113 to 118): header (eyebrow, count chip, For-you
+ * line) · notice band (the caveat; More holds the role guidance and the consent and removal
+ * actions) · ONE filter row (Geography lens, Category pills, search; on a phone the Filters sheet
+ * and the search) · At a glance tiles · the facet column (Quick views, Sector, Region, Country)
+ * beside the chart "Where they are" and the People list (sort; Rows, Cards, Table, By sector;
+ * 25 at a time) · a closed section for the executive overview · the one record viewer. Filters
+ * and the open person live in the address (?cat, ?country, ?region, ?sector, ?q, ?view, ?sort,
+ * ?curated, ?open); ?leader= links still land on the person.
  */
 import { useEffect, useRef, useState, useMemo, useCallback } from 'react'
 import type { useSearchParams } from 'react-router'
 import { useEmbedSearchParams } from '@/hooks/useEmbedSearchParams'
 import { useUrlBackedText } from '@/hooks/useUrlBackedText'
-import { Award, Info, ShieldX } from 'lucide-react'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { Award, ShieldX } from 'lucide-react'
 
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { leadersData, leadersMetadata, deprecatedLeaderSuccessors } from '../../data/leadersData'
 import type { Leader } from '../../data/leadersData'
 import { logEvent, logLeadersSearch } from '../../utils/analytics'
-import { PERSONA_LEADER_GUIDANCE } from './leadersConstants'
-import { PERSONAS } from '@/data/learningPersonas'
-import { LeadersExecutivePanel } from './LeadersExecutivePanel'
 import {
-  LEADERS_REGION_COUNTRIES,
+  PERSONA_LEADER_GUIDANCE,
   LEADER_CATEGORIES,
+  LEADERS_REGION_COUNTRIES,
+  LEADERS_REGION_LABELS,
   leaderMatchesCategory,
 } from './leadersConstants'
+import { PERSONAS } from '@/data/learningPersonas'
+import { LeadersExecutivePanel } from './LeadersExecutivePanel'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
@@ -32,32 +38,50 @@ import { LEADERS_CSV_COLUMNS } from '@/utils/csvExportConfigs'
 import { LeaderConsentModal } from './LeaderConsentModal'
 import { LeaderRemovalModal } from './LeaderRemovalModal'
 import { useSemanticSearch } from '@/services/search/useSemanticSearch'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
-import { LeaderKeyResources } from '@/components/common/LeaderKeyResources'
+import { FilterDrawer } from '@/components/common/FilterDrawer'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { leaderForwardedMessage, matchesLeaderSearch, planLeaderDeepLink } from './leaderDeepLink'
 import { compareLeaderCountries, compareLeaderNames, leaderMatchesIndustries } from './leadersSort'
 import { canonicalLeaderCountry } from '@/data/leaderCountry'
 import { formatDataSourceLine } from '@/lib/format'
 import {
   ChartPanel,
-  Chip,
+  CardGrid,
   DataTable,
-  FacetPill,
+  FacetColumn,
   FilterRow,
   KnowledgeRecordViewer,
   LensBar,
+  ListFooter,
+  ListPage,
+  NoticeLine,
   PageHeader,
   RecordList,
   RoleButton,
-  type DataColumn,
+  SortControl,
+  StatTiles,
+  ViewSwitch,
+  type ActiveFilter,
+  type FacetColumnGroup,
+  type ShapeSection,
+  type StatTile,
 } from '@/components/grammar'
+import {
+  LEADER_COLUMNS,
+  LEADER_SECTORS,
+  isCuratedLeader,
+  leaderCard,
+  leaderRichRow,
+  leaderTag,
+  leaderViewerExtra,
+} from './leadersPageParts'
 
-type FilterKey = 'region' | 'country' | 'sector' | 'category' | 'layer'
+type FilterKey = 'region' | 'country' | 'sector' | 'category'
 
 interface FilterSpec {
   defaultValue: string
-  urlParam: string // '' = not URL-synced
+  urlParam: string
 }
 
 const LEADER_FILTERS: Record<FilterKey, FilterSpec> = {
@@ -65,9 +89,6 @@ const LEADER_FILTERS: Record<FilterKey, FilterSpec> = {
   country: { defaultValue: 'All', urlParam: 'country' },
   sector: { defaultValue: 'All', urlParam: 'sector' },
   category: { defaultValue: 'All', urlParam: 'cat' },
-  // Stack-view sector layer (Leader.type). Written with replace like the others;
-  // unknown values render as 'All' (see activeLayer).
-  layer: { defaultValue: 'All', urlParam: 'layer' },
 }
 
 const FILTER_KEYS = Object.keys(LEADER_FILTERS) as FilterKey[]
@@ -87,7 +108,7 @@ function useLeaderFilters(
       Object.fromEntries(
         FILTER_KEYS.map((k) => {
           const { urlParam, defaultValue } = LEADER_FILTERS[k]
-          return [k, urlParam ? (searchParams.get(urlParam) ?? defaultValue) : defaultValue]
+          return [k, searchParams.get(urlParam) ?? defaultValue]
         })
       ) as FilterValues
   )
@@ -99,7 +120,6 @@ function useLeaderFilters(
       let changed = false
       for (const k of FILTER_KEYS) {
         const { urlParam, defaultValue } = LEADER_FILTERS[k]
-        if (!urlParam) continue
         const urlVal = searchParams.get(urlParam) ?? defaultValue
         if (prev[k] !== urlVal) {
           next[k] = urlVal
@@ -118,7 +138,6 @@ function useLeaderFilters(
           const next = new URLSearchParams(prev)
           for (const [k, v] of Object.entries(changes) as [FilterKey, string][]) {
             const { urlParam, defaultValue } = LEADER_FILTERS[k]
-            if (!urlParam) continue
             if (v !== defaultValue) next.set(urlParam, v)
             else next.delete(urlParam)
           }
@@ -140,10 +159,7 @@ function useLeaderFilters(
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev)
-          for (const k of FILTER_KEYS) {
-            const { urlParam } = LEADER_FILTERS[k]
-            if (urlParam) next.delete(urlParam)
-          }
+          for (const k of FILTER_KEYS) next.delete(LEADER_FILTERS[k].urlParam)
           for (const p of alsoDelete) next.delete(p)
           return next
         },
@@ -157,6 +173,7 @@ function useLeaderFilters(
 }
 
 type LeaderSortOption = 'name' | 'country' | 'category' | 'relevance'
+type LeaderView = 'rows' | 'cards' | 'table' | 'sector'
 
 // Executive lens: rank governance-relevant categories (regulators, standards
 // authors, suppliers) ahead of pure research contributors when 'relevance' is the
@@ -172,24 +189,29 @@ const EXEC_CATEGORY_PRIORITY: Record<string, number> = {
   'Skeptic/Critic': 7,
 }
 
-const leaderTag = (l: Leader) => `LDR:${l.leaderId}`
-
-const COLUMNS: DataColumn<Leader>[] = [
-  { key: 'name', header: 'Name', phone: 'title' },
-  {
-    key: 'organizations',
-    header: 'Organisation',
-    phone: 'meta',
-    render: (l) => l.organizations.join(', '),
-  },
-  { key: 'country', header: 'Country', phone: 'meta' },
-  {
-    key: 'category',
-    header: 'Category',
-    phone: 'status',
-    render: (l) => <Chip family="category" word={l.category} />,
-  },
+// Spellings that name one country. When the data holds two of them, the chart says so.
+const COUNTRY_ALIASES: [string, string][] = [
+  ['US', 'United States'],
+  ['USA', 'United States'],
+  ['UK', 'United Kingdom'],
+  ['GB', 'United Kingdom'],
 ]
+
+const VIEW_CHOICES: { value: LeaderView; label: string }[] = [
+  { value: 'rows', label: 'Rows' },
+  { value: 'cards', label: 'Cards' },
+  { value: 'table', label: 'Table' },
+  { value: 'sector', label: 'By sector' },
+]
+
+/** Reads ?view=, with the 4.228 names (?mode=table, ?mode=stack) still working. */
+function viewOf(searchParams: URLSearchParams): LeaderView {
+  const v = searchParams.get('view') ?? searchParams.get('mode')
+  if (v === 'table') return 'table'
+  if (v === 'cards') return 'cards'
+  if (v === 'sector' || v === 'stack') return 'sector'
+  return 'rows'
+}
 
 export const LeadersGrid = ({
   simEmbed = false,
@@ -199,6 +221,7 @@ export const LeadersGrid = ({
 } = {}) => {
   // On a phone the page takes its 16 px side gutter; the simulation embed keeps its own layout.
   const phoneGutter = usePhoneGutter(simEmbed)
+  const isPhone = useIsMobileShell()
   const [searchParams, setSearchParams] = useEmbedSearchParams()
   const filters = useLeaderFilters(searchParams, setSearchParams)
   const selectedRegion = filters.values.region
@@ -226,9 +249,9 @@ export const LeadersGrid = ({
     message: string
     undoParams?: string
   } | null>(null)
-  const view: 'cards' | 'table' =
-    (searchParams.get('view') ?? searchParams.get('mode')) === 'table' ? 'table' : 'cards'
+  const view = viewOf(searchParams)
   const { selectedIndustries, selectedPersona, experienceLevel } = usePersonaStore()
+  const forYou = usePersonaForYou('/leaders')
   const sortBy = ((): LeaderSortOption => {
     const s = searchParams.get('sort')
     return s === 'name' || s === 'country' || s === 'category' || s === 'relevance'
@@ -237,9 +260,14 @@ export const LeadersGrid = ({
         ? 'relevance'
         : 'name'
   })()
-  // Default view leads with the hand-curated profiles; the single-sentence library-authorship
-  // stubs are opt-in, so they do not dilute browsing.
-  const showAllContributors = searchParams.get('all') === '1'
+  // Every person is listed by default (the owner's "All 361" default); ?curated=1 narrows to the
+  // hand-written profiles.
+  const curatedView =
+    searchParams.get('curated') === '1'
+      ? 'curated'
+      : searchParams.get('curated') === '0'
+        ? 'contributors'
+        : null
   const [isConsentModalOpen, setIsConsentModalOpen] = useState(false)
   const [isRemovalModalOpen, setIsRemovalModalOpen] = useState(false)
   const open = searchParams.get('open')
@@ -251,13 +279,15 @@ export const LeadersGrid = ({
   const activeFilterCount =
     ['region', 'country', 'sector', 'category'].filter(
       (k) => filters.values[k as FilterKey] !== LEADER_FILTERS[k as FilterKey].defaultValue
-    ).length + (searchQuery ? 1 : 0)
+    ).length +
+    (searchQuery ? 1 : 0) +
+    (curatedView ? 1 : 0)
 
   // ONE navigation: filters.reset() and a second functional setSearchParams in the same tick would
   // each start from this render's URL, and the second would restore the filter params the first removed.
   const [searchFocus, setSearchFocus] = useState(0)
   const handleClearAll = useCallback(() => {
-    filters.reset({ alsoDelete: ['q'] })
+    filters.reset({ alsoDelete: ['q', 'curated', 'layer'] })
     resetSearch('')
     setSearchFocus((n) => n + 1)
   }, [filters, resetSearch])
@@ -273,6 +303,20 @@ export const LeadersGrid = ({
           return next
         },
         { replace: !tag }
+      ),
+    [setSearchParams]
+  )
+
+  const setParam = useCallback(
+    (key: string, value: string | null) =>
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+          if (value === null) next.delete(key)
+          else next.set(key, value)
+          return next
+        },
+        { replace: true }
       ),
     [setSearchParams]
   )
@@ -346,14 +390,16 @@ export const LeadersGrid = ({
     return countries
   }, [selectedRegion])
 
-  const curatedCount = useMemo(
-    () => leadersData.filter((l) => l.sourceKind === 'curated').length,
-    []
-  )
+  const curatedCount = useMemo(() => leadersData.filter(isCuratedLeader).length, [])
+  const contributorCount = leadersData.length - curatedCount
   const tierScopedLeaders = useMemo(
     () =>
-      showAllContributors ? leadersData : leadersData.filter((l) => l.sourceKind === 'curated'),
-    [showAllContributors]
+      curatedView === 'curated'
+        ? leadersData.filter(isCuratedLeader)
+        : curatedView === 'contributors'
+          ? leadersData.filter((l) => !isCuratedLeader(l))
+          : leadersData,
+    [curatedView]
   )
 
   // Semantic supplement: queries like "academic lattice researchers" surface relevant profiles.
@@ -453,6 +499,13 @@ export const LeadersGrid = ({
     return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   }, [filterLeaders])
 
+  // Two spellings of one country (the data as recorded): named in the chart, never merged silently.
+  const aliasSplit = useMemo(() => {
+    const names = new Set(countryCounts.map(([c]) => c))
+    return COUNTRY_ALIASES.find(([a, b]) => names.has(a) && names.has(b)) ?? null
+  }, [countryCounts])
+
+  // Facet counts: the same scope as the list's quick view, not narrowed by the other facets.
   const categoryFacets = useMemo(
     () =>
       LEADER_CATEGORIES.map((c) => ({
@@ -462,29 +515,128 @@ export const LeadersGrid = ({
       })),
     [tierScopedLeaders]
   )
+  const sectorFacets = useMemo(
+    () =>
+      LEADER_SECTORS.map((s) => ({
+        id: s,
+        label: `${s} sector`,
+        count: tierScopedLeaders.filter((l) => l.type === s).length,
+      })),
+    [tierScopedLeaders]
+  )
+  const regionFacets = useMemo(
+    () =>
+      Object.keys(LEADERS_REGION_LABELS).map((r) => {
+        // eslint-disable-next-line security/detect-object-injection -- r comes from the region label map
+        const set = new Set(LEADERS_REGION_COUNTRIES[r] ?? [])
+        return {
+          id: r,
+          // eslint-disable-next-line security/detect-object-injection -- r comes from the region label map
+          label: LEADERS_REGION_LABELS[r],
+          count: tierScopedLeaders.filter((l) => set.has(l.country)).length,
+        }
+      }),
+    [tierScopedLeaders]
+  )
+  const countryFacets = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const l of tierScopedLeaders) {
+      const c = l.country.trim()
+      if (c) counts.set(c, (counts.get(c) ?? 0) + 1)
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  }, [tierScopedLeaders])
 
-  const handleExportCsv = useCallback(() => {
-    downloadCsv(generateCsv(visibleLeaders, LEADERS_CSV_COLUMNS), csvFilename('pqc-leaders'))
-  }, [visibleLeaders])
-
-  const handleToggleShowAllContributors = useCallback(() => {
-    const next = !showAllContributors
-    setSearchParams(
-      (prev) => {
-        const params = new URLSearchParams(prev)
-        if (next) params.set('all', '1')
-        else params.delete('all')
-        return params
-      },
-      { replace: true }
-    )
-    logEvent('Leaders', 'Toggle Show All Contributors', next ? 'all' : 'curated')
-  }, [showAllContributors, setSearchParams])
-
+  const facetGroups: FacetColumnGroup[] = [
+    {
+      id: 'quick',
+      title: 'Quick views',
+      items: [
+        {
+          id: 'curated',
+          label: 'Curated profiles',
+          count: curatedCount,
+          pressed: curatedView === 'curated',
+          title: 'Hand-written profiles only; the rest are document contributors',
+          onToggle: (on) => setParam('curated', on ? '1' : null),
+        },
+        {
+          id: 'contributors',
+          label: 'Document contributors',
+          count: contributorCount,
+          pressed: curatedView === 'contributors',
+          onToggle: (on) => setParam('curated', on ? '0' : null),
+        },
+      ],
+    },
+    {
+      id: 'sector',
+      title: 'Sector',
+      active: selectedSector !== 'All',
+      items: sectorFacets.map((s) => ({
+        id: s.id,
+        label: s.label,
+        count: s.count,
+        pressed: selectedSector === s.id,
+        onToggle: (on) => {
+          filters.set({ sector: on ? s.id : 'All' })
+          logEvent('Leaders', 'Filter Sector', on ? s.id : 'All')
+        },
+      })),
+    },
+    {
+      id: 'region',
+      title: 'Region',
+      active: selectedRegion !== 'All',
+      items: regionFacets.map((r) => ({
+        id: r.id,
+        label: r.label,
+        count: r.count,
+        pressed: selectedRegion === r.id,
+        onToggle: (on) => filters.set({ region: on ? r.id : 'All', country: 'All' }),
+      })),
+    },
+    {
+      id: 'country',
+      title: 'Country',
+      defaultOpen: false,
+      active: selectedCountry !== 'All',
+      items: countryFacets.map(([c, n]) => ({
+        id: c,
+        label: c,
+        count: n,
+        pressed: selectedCountry === c,
+        onToggle: (on) => {
+          filters.set({ country: on ? c : 'All' })
+          logEvent('Leaders', 'Filter Country', on ? c : 'All')
+        },
+      })),
+    },
+  ]
   const handleCategorySelect = (category: string) => {
     filters.set({ category })
     logEvent('Leaders', 'Filter Category', category)
   }
+  // On a phone the Category facet sits in the Filters sheet with the others.
+  const phoneFacetGroups: FacetColumnGroup[] = [
+    {
+      id: 'category',
+      title: 'Category',
+      active: activeCategory !== 'All',
+      items: categoryFacets.map((c) => ({
+        id: c.slug,
+        label: c.label,
+        count: c.count,
+        pressed: activeCategory === c.slug,
+        onToggle: (on) => handleCategorySelect(on ? c.slug : 'All'),
+      })),
+    },
+    ...facetGroups,
+  ]
+
+  const handleExportCsv = useCallback(() => {
+    downloadCsv(generateCsv(visibleLeaders, LEADERS_CSV_COLUMNS), csvFilename('pqc-leaders'))
+  }, [visibleLeaders])
 
   // The global top bar carries Export, Endorse and Flag for this page.
   useEffect(() => {
@@ -523,235 +675,427 @@ export const LeadersGrid = ({
 
   const viewerExtra = useCallback((rec: { id: string }) => {
     const leader = leadersData.find((l) => leaderTag(l) === rec.id)
-    if (!leader) return undefined
-    return {
-      sourceHref: leader.roleSource?.url,
-      facts: [
-        ...(leader.title ? [{ key: 'Role', value: leader.title }] : []),
-        ...(leader.organizations.length
-          ? [{ key: 'Organization', value: leader.organizations.join(', ') }]
-          : []),
-        ...(leader.peerReviewed === 'yes'
-          ? [
-              {
-                key: 'Review',
-                label: 'Review',
-                value:
-                  'Review flag recorded in the source data; this does not establish endorsement.',
-              },
-            ]
-          : []),
-      ],
-      detail: <LeaderKeyResources leader={leader} />,
-      sourceAndTrust:
-        leader.vettingBody && leader.vettingBody.length > 0 ? (
-          <div className="flex flex-col gap-1" data-testid="leader-source-limits">
-            <p className="type-eyebrow">Institutions in source metadata</p>
-            <p className="type-small">{leader.vettingBody.join(', ')}</p>
-            <p className="type-small text-muted-foreground">
-              These recorded names do not establish institutional review or endorsement of this
-              profile.
-            </p>
-          </div>
-        ) : undefined,
-    }
+    return leader ? leaderViewerExtra(leader) : undefined
   }, [])
 
-  const toRow = (l: Leader) => ({
-    tag: leaderTag(l),
-    title: l.name,
-    meta: [l.organizations[0] ?? l.title, l.country].filter(Boolean),
-    chips: <Chip family="category" word={l.category} />,
-  })
   const total = visibleLeaders.length
-
-  return (
-    <div className={cn('flex flex-col gap-4', phoneGutter)}>
-      {!simEmbed && (
-        <PageHeader
-          title="Community"
-          summary="An evidence-linked directory of people and organizations appearing in post-quantum research, standards, policy, and implementation sources. Inclusion is not an endorsement or a ranking."
-          count={{ value: total, unit: total === 1 ? 'person' : 'people' }}
-          titleClassName="page-title"
+  const [cardsShown, setCardsShown] = useState(25)
+  const rowToggle = (v: LeaderView) => setParam('view', v === 'rows' ? null : v)
+  const sortOptions = [
+    { id: 'name' as LeaderSortOption, label: 'Name A–Z' },
+    { id: 'country' as LeaderSortOption, label: 'Country' },
+    { id: 'category' as LeaderSortOption, label: 'Category' },
+    ...(sortBy === 'relevance' || selectedPersona === 'executive'
+      ? [{ id: 'relevance' as LeaderSortOption, label: 'Relevance' }]
+      : []),
+  ]
+  const peopleTools = (
+    <>
+      <SortControl<LeaderSortOption>
+        value={sortBy}
+        onChange={(s) => setParam('sort', s)}
+        options={sortOptions}
+      />
+      <ViewSwitch options={VIEW_CHOICES} value={view} onChange={rowToggle} />
+    </>
+  )
+  const peopleEmptyClear = activeFilterCount > 0 ? handleClearAll : undefined
+  const rowsBlock = (
+    <RecordList
+      title="People"
+      hideTitle={false}
+      aside={peopleTools}
+      rows={visibleLeaders}
+      total={total}
+      toRow={leaderRichRow}
+      onOpen={setOpen}
+      openTag={openLeader ? leaderTag(openLeader) : null}
+      pageSize={25}
+      initialSize={12}
+      emptyThing="people"
+      onClearFilters={peopleEmptyClear}
+    />
+  )
+  const cardsBlock = (
+    <>
+      <CardGrid
+        title="People"
+        hideTitle={false}
+        aside={peopleTools}
+        emptyThing="people"
+        onClearFilters={peopleEmptyClear}
+        cards={visibleLeaders
+          .slice(0, cardsShown)
+          .map((l) => leaderCard(l, setOpen, openLeader?.leaderId === l.leaderId))}
+      />
+      {total > 0 && (
+        <ListFooter
+          shown={Math.min(cardsShown, total)}
+          total={total}
+          onShowMore={() => setCardsShown((n) => n + 25)}
         />
       )}
+    </>
+  )
+  const tableBlock = (
+    <DataTable
+      title="People"
+      hideTitle={false}
+      aside={peopleTools}
+      columns={LEADER_COLUMNS}
+      rows={visibleLeaders}
+      getTag={leaderTag}
+      onOpen={setOpen}
+      openTag={openLeader ? leaderTag(openLeader) : null}
+      pageSize={25}
+      emptyThing="people"
+      onClearFilters={peopleEmptyClear}
+    />
+  )
+  const sectorBlock = (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-end gap-2">{peopleTools}</div>
+      {LEADER_SECTORS.map((s) => {
+        const rows = visibleLeaders.filter((l) => l.type === s)
+        return (
+          <RecordList
+            key={s}
+            title={`${s} sector`}
+            hideTitle={false}
+            rows={rows}
+            total={rows.length}
+            toRow={leaderRichRow}
+            onOpen={setOpen}
+            openTag={openLeader ? leaderTag(openLeader) : null}
+            pageSize={25}
+            initialSize={12}
+            emptyThing={`${s.toLowerCase()} people`}
+            onClearFilters={peopleEmptyClear}
+          />
+        )
+      })}
+    </div>
+  )
 
-      {!simEmbed && <PersonaPageNote route="/leaders" />}
+  const lensBar = (
+    <LensBar
+      dimensions={[
+        { dimension: 'NICE area', available: false, options: [], value: null },
+        { dimension: 'Role', available: false, options: [], value: null },
+        { dimension: 'Industry', available: false, options: [], value: null },
+        { dimension: 'Proficiency', available: false, options: [], value: null },
+        {
+          dimension: 'Geography',
+          available: true,
+          options: countryOptions,
+          value: selectedCountry === 'All' ? null : selectedCountry,
+        },
+      ]}
+      onChange={(_d, value) => {
+        filters.set({ country: value ?? 'All' })
+        logEvent('Leaders', 'Filter Country', value ?? 'All')
+      }}
+    />
+  )
 
-      {/* Exec only; other roles see the directory unchanged. */}
-      {selectedPersona === 'executive' && (
+  const guidance =
+    selectedPersona && (PERSONA_LEADER_GUIDANCE[selectedPersona]?.length ?? 0) > 0 ? (
+      <div className="flex flex-col gap-2">
+        <p className="type-eyebrow">Where to start as {PERSONAS[selectedPersona].label}</p>
+        <ul className="flex flex-col gap-1">
+          {PERSONA_LEADER_GUIDANCE[selectedPersona].map((g) => (
+            <li key={g.category} className="type-small">
+              <RoleButton emphasis="quiet" dense onClick={() => handleCategorySelect(g.category)}>
+                {g.category}
+              </RoleButton>
+              <span className="text-muted-foreground"> — {g.why}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) : null
+  const curiousNote =
+    selectedPersona === 'curious' || experienceLevel === 'curious' ? (
+      <div className="type-small flex flex-col gap-1">
+        <p className="font-semibold">Who are these people?</p>
+        <p className="text-muted-foreground">
+          These are the researchers, engineers, and policymakers contributing to the advances of
+          post-quantum cryptography — authoring algorithms and standards, shipping implementations,
+          and shaping government policy.
+        </p>
+      </div>
+    ) : null
+
+  const clearCategory = () => handleCategorySelect('All')
+  const activeFilters: ActiveFilter[] = []
+  if (activeCategory !== 'All')
+    activeFilters.push({ id: 'cat', label: `Category: ${activeCategory}`, onClear: clearCategory })
+  if (selectedSector !== 'All')
+    activeFilters.push({
+      id: 'sector',
+      label: `Sector: ${selectedSector}`,
+      onClear: () => filters.set({ sector: 'All' }),
+    })
+  if (selectedRegion !== 'All')
+    activeFilters.push({
+      id: 'region',
+      label: `Region: ${LEADERS_REGION_LABELS[selectedRegion] ?? selectedRegion}`,
+      onClear: () => filters.set({ region: 'All' }),
+    })
+  if (selectedCountry !== 'All')
+    activeFilters.push({
+      id: 'country',
+      label: `Country: ${selectedCountry}`,
+      onClear: () => filters.set({ country: 'All' }),
+    })
+  if (curatedView)
+    activeFilters.push({
+      id: 'curated',
+      label: curatedView === 'curated' ? 'Curated profiles' : 'Document contributors',
+      onClear: () => setParam('curated', null),
+    })
+  if (searchQuery)
+    activeFilters.push({
+      id: 'q',
+      label: `Search: "${searchQuery}"`,
+      onClear: () => handleSearchChange(''),
+    })
+
+  const tiles: StatTile[] = [
+    {
+      id: 'people',
+      label: 'people',
+      value: leadersData.length.toLocaleString('en-GB'),
+      action: 'See the list ›',
+      pressed: !curatedView,
+      onSelect: () => setParam('curated', null),
+    },
+    {
+      id: 'curated',
+      label: 'curated profiles',
+      value: curatedCount.toLocaleString('en-GB'),
+      action: 'Filter the list ›',
+      pressed: curatedView === 'curated',
+      onSelect: () => setParam('curated', '1'),
+    },
+    {
+      id: 'contributors',
+      label: 'document contributors',
+      value: contributorCount.toLocaleString('en-GB'),
+      action: 'Filter the list ›',
+      pressed: curatedView === 'contributors',
+      onSelect: () => setParam('curated', '0'),
+    },
+    {
+      id: 'countries',
+      label: 'countries',
+      value: new Set(
+        leadersData.map((l) => canonicalLeaderCountry(l.country)).filter(Boolean)
+      ).size.toLocaleString('en-GB'),
+      action: 'See the chart ›',
+      onSelect: () =>
+        document.querySelector('[data-people-chart]')?.scrollIntoView?.({ block: 'start' }),
+    },
+  ]
+
+  const searchBox = {
+    value: searchQuery,
+    onChange: (q: string) => {
+      handleSearchChange(q)
+      if (q.length > 2) logLeadersSearch(q)
+    },
+    label: 'Search community by name or role',
+    focusToken: searchFocus,
+  }
+  const categoryRow = (
+    <FilterRow
+      facetKey="cat"
+      label="Category"
+      allLabel="All"
+      lens={lensBar}
+      maxVisible={4}
+      facets={categoryFacets}
+      value={activeCategory === 'All' ? null : activeCategory}
+      onFacetChange={(slug) => handleCategorySelect(slug ?? 'All')}
+      search={searchBox}
+    />
+  )
+
+  const header = simEmbed ? null : (
+    <PageHeader
+      eyebrow="Community"
+      title="Community"
+      summary="People appearing in post-quantum research, standards, policy and implementation sources."
+      count={{ value: total, unit: total === 1 ? 'person' : 'people' }}
+      forYou={forYou}
+      titleClassName="page-title"
+    />
+  )
+
+  const consentActions = (
+    <div data-testid="leader-consent-strip" className="flex flex-wrap items-center gap-2">
+      <RoleButton
+        onClick={() => {
+          setIsConsentModalOpen(true)
+          logEvent('Leaders', 'Open Consent Modal')
+        }}
+      >
+        <Award size={16} aria-hidden="true" />I consent to be listed in the PQC Community
+      </RoleButton>
+      <RoleButton
+        emphasis="quiet"
+        onClick={() => {
+          setIsRemovalModalOpen(true)
+          logEvent('Leaders', 'Open Removal Modal')
+        }}
+      >
+        <ShieldX size={16} aria-hidden="true" />
+        Request removal
+      </RoleButton>
+    </div>
+  )
+
+  const notice = simEmbed ? null : (
+    <>
+      <NoticeLine
+        about="a curated, evidence-linked directory of people and organizations"
+        notA="a census, a ranking or an endorsement"
+        more={
+          <div className="flex flex-col gap-3">
+            {guidance}
+            {curiousNote}
+            {consentActions}
+          </div>
+        }
+      />
+      {deepLinkNotice && (
+        <div data-notice>
+          <DeepLinkNotice
+            kind={deepLinkNotice.kind}
+            message={deepLinkNotice.message}
+            onUndo={deepLinkNotice.undoParams !== undefined ? handleUndoWiden : undefined}
+            onDismiss={() => setDeepLinkNotice(null)}
+          />
+        </div>
+      )}
+    </>
+  )
+
+  // Phone: one row, the Filters sheet and the search; the lens, the category and the groups are in the sheet.
+  const filtersRow = isPhone ? (
+    <div data-filter-part className="flex items-center gap-1.5">
+      <FilterDrawer
+        filterContent={
+          <>
+            {lensBar}
+            <FacetColumn groups={phoneFacetGroups} label="Filter the people" />
+          </>
+        }
+        activeFilterCount={activeFilterCount}
+        onClearAll={handleClearAll}
+      />
+      <div className="min-w-0 flex-1">
+        <FilterRow
+          facetKey="cat"
+          facets={[]}
+          value={null}
+          onFacetChange={() => {}}
+          search={searchBox}
+        />
+      </div>
+    </div>
+  ) : (
+    categoryRow
+  )
+
+  const tilesBlock = (
+    <StatTiles
+      title="At a glance"
+      hideTitle={false}
+      aside="people in the directory"
+      tiles={tiles}
+    />
+  )
+
+  const chartBlock = (
+    <ChartPanel
+      title="Where they are"
+      hideTitle={false}
+      dataAttrs={{ 'data-people-chart': '' }}
+      aside={
+        aliasSplit
+          ? `country as recorded: "${aliasSplit[0]}" and "${aliasSplit[1]}" are separate values today`
+          : undefined
+      }
+      bars={countryCounts.slice(0, 12).map(([label, value]) => ({ label, value }))}
+      layout="columns"
+      table={{ columns: ['Country', 'People'], rows: countryCounts }}
+      source="From the Country field"
+      note={aliasSplit ? 'Two spellings of one country split the largest group.' : undefined}
+      onSelectBar={(label) => filters.set({ country: selectedCountry === label ? 'All' : label })}
+      selectedBar={selectedCountry === 'All' ? null : selectedCountry}
+      status={countryCounts.length === 0 ? 'empty' : 'ready'}
+      emptyThing="countries"
+    />
+  )
+
+  const main = (
+    <div className="flex min-w-0 flex-col gap-4">
+      {chartBlock}
+      {view === 'table'
+        ? tableBlock
+        : view === 'cards'
+          ? cardsBlock
+          : view === 'sector'
+            ? sectorBlock
+            : rowsBlock}
+    </div>
+  )
+
+  const sections: ShapeSection[] = []
+  if (!simEmbed && selectedPersona === 'executive')
+    sections.push({
+      id: 'executive-overview',
+      title: 'Representation in this directory',
+      summary: 'Why each group matters to you',
+      content: (
         <LeadersExecutivePanel
           leaders={leadersData}
           onSelectCategory={handleCategorySelect}
           onSelectOrganization={handleSearchChange}
         />
-      )}
+      ),
+    })
 
-      {selectedPersona && (PERSONA_LEADER_GUIDANCE[selectedPersona]?.length ?? 0) > 0 && (
-        <section aria-label={`Where to start as ${PERSONAS[selectedPersona].label}`}>
-          <h2 className="type-eyebrow mb-2">Where to start as {PERSONAS[selectedPersona].label}</h2>
-          <ul className="flex flex-col gap-1">
-            {PERSONA_LEADER_GUIDANCE[selectedPersona].map((g) => (
-              <li key={g.category} className="type-small">
-                <RoleButton emphasis="quiet" dense onClick={() => handleCategorySelect(g.category)}>
-                  {g.category}
-                </RoleButton>
-                <span className="text-muted-foreground"> — {g.why}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {(selectedPersona === 'curious' || experienceLevel === 'curious') && (
-        <div className="type-small flex items-start gap-2">
-          <Info size={16} className="mt-0.5 shrink-0 text-secondary" aria-hidden="true" />
-          <div>
-            <p className="font-semibold">Who are these people?</p>
-            <p className="text-muted-foreground">
-              These are the researchers, engineers, and policymakers contributing to the advances of
-              post-quantum cryptography — authoring algorithms and standards, shipping
-              implementations, and shaping government policy.
-            </p>
-          </div>
-        </div>
-      )}
-
-      <div className="flex flex-wrap items-center gap-2">
-        <RoleButton
-          onClick={() => {
-            setIsConsentModalOpen(true)
-            logEvent('Leaders', 'Open Consent Modal')
-          }}
-        >
-          <Award size={16} aria-hidden="true" />I consent to be listed in the PQC Community
-        </RoleButton>
-        <RoleButton
-          emphasis="quiet"
-          onClick={() => {
-            setIsRemovalModalOpen(true)
-            logEvent('Leaders', 'Open Removal Modal')
-          }}
-        >
-          <ShieldX size={16} aria-hidden="true" />
-          Request removal
-        </RoleButton>
-      </div>
-
-      <ChartPanel
-        title="People by country"
-        bars={countryCounts.slice(0, 12).map(([label, value]) => ({ label, value }))}
-        table={{ columns: ['Country', 'People'], rows: countryCounts }}
-        source={`Data source: ${leadersMetadata ? formatDataSourceLine(leadersMetadata.filename, leadersMetadata.lastUpdate) : 'Community directory'}`}
-        status={countryCounts.length === 0 ? 'empty' : 'ready'}
-        emptyThing="countries"
+  return (
+    <>
+      <ListPage
+        className={cn(phoneGutter)}
+        header={header}
+        notice={notice}
+        filters={filtersRow}
+        activeFilters={{ filters: activeFilters, onClearAll: handleClearAll }}
+        tiles={tilesBlock}
+        facets={
+          isPhone ? undefined : <FacetColumn groups={facetGroups} label="Filter the people" />
+        }
+        facetsLabel="Filter the people"
+        main={main}
+        sections={sections}
+        viewer={
+          <KnowledgeRecordViewer
+            tag={openLeader ? leaderTag(openLeader) : null}
+            onClose={() => setOpen(null)}
+            onOpenRelated={(tag) => {
+              if (tag.startsWith('LDR:')) setOpen(tag)
+              else window.location.assign(`/go/${encodeURIComponent(tag)}`)
+            }}
+            extra={viewerExtra}
+            feedbackCategory="leader-endorsement"
+            pagePath="/leaders"
+          />
+        }
       />
-
-      <FilterRow
-        facetKey="cat"
-        facets={categoryFacets}
-        value={activeCategory === 'All' ? null : activeCategory}
-        onFacetChange={(slug) => handleCategorySelect(slug ?? 'All')}
-        search={{
-          value: searchQuery,
-          onChange: (q) => {
-            handleSearchChange(q)
-            if (q.length > 2) logLeadersSearch(q)
-          },
-          label: 'Search community by name or role',
-          focusToken: searchFocus,
-        }}
-        view={{
-          value: view,
-          onChange: (v) =>
-            setSearchParams(
-              (prev) => {
-                const next = new URLSearchParams(prev)
-                next.delete('mode')
-                if (v === 'table') next.set('view', 'table')
-                else next.delete('view')
-                return next
-              },
-              { replace: true }
-            ),
-        }}
-      />
-
-      <div className="flex flex-wrap items-center gap-3">
-        <LensBar
-          dimensions={[
-            {
-              dimension: 'Geography',
-              available: true,
-              options: countryOptions,
-              value: selectedCountry === 'All' ? null : selectedCountry,
-            },
-          ]}
-          onChange={(_d, value) => {
-            filters.set({ country: value ?? 'All' })
-            logEvent('Leaders', 'Filter Country', value ?? 'All')
-          }}
-        />
-        <FacetPill
-          label="Curated profiles only"
-          count={curatedCount}
-          pressed={!showAllContributors}
-          onToggle={handleToggleShowAllContributors}
-        />
-        {activeFilterCount > 0 && (
-          <RoleButton emphasis="quiet" dense onClick={handleClearAll}>
-            Clear filters
-          </RoleButton>
-        )}
-      </div>
-
-      {deepLinkNotice && (
-        <DeepLinkNotice
-          kind={deepLinkNotice.kind}
-          message={deepLinkNotice.message}
-          onUndo={deepLinkNotice.undoParams !== undefined ? handleUndoWiden : undefined}
-          onDismiss={() => setDeepLinkNotice(null)}
-        />
-      )}
-
-      {view === 'table' ? (
-        <DataTable
-          title="People"
-          hideTitle
-          columns={COLUMNS}
-          rows={visibleLeaders}
-          getTag={leaderTag}
-          onOpen={setOpen}
-          openTag={openLeader ? leaderTag(openLeader) : null}
-          emptyThing="people"
-          onClearFilters={activeFilterCount > 0 ? handleClearAll : undefined}
-        />
-      ) : (
-        <RecordList
-          title="People"
-          hideTitle
-          rows={visibleLeaders}
-          total={total}
-          toRow={toRow}
-          onOpen={setOpen}
-          openTag={openLeader ? leaderTag(openLeader) : null}
-          emptyThing="people"
-          onClearFilters={activeFilterCount > 0 ? handleClearAll : undefined}
-        />
-      )}
-
-      <KnowledgeRecordViewer
-        tag={openLeader ? leaderTag(openLeader) : null}
-        onClose={() => setOpen(null)}
-        onOpenRelated={(tag) => {
-          if (tag.startsWith('LDR:')) setOpen(tag)
-          else window.location.assign(`/go/${encodeURIComponent(tag)}`)
-        }}
-        extra={viewerExtra}
-        feedbackCategory="leader-endorsement"
-        pagePath="/leaders"
-      />
-
       <LeaderConsentModal
         isOpen={isConsentModalOpen}
         onClose={() => setIsConsentModalOpen(false)}
@@ -760,6 +1104,6 @@ export const LeadersGrid = ({
         isOpen={isRemovalModalOpen}
         onClose={() => setIsRemovalModalOpen(false)}
       />
-    </div>
+    </>
   )
 }
