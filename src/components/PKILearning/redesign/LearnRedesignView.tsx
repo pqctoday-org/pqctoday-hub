@@ -20,6 +20,7 @@ import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import { YourJourneyView } from '@/components/Journey/YourJourneyView'
 import { FirstVisitPrompt } from '@/components/Journey/FirstVisitPrompt'
 import { isFirstVisit } from '@/hooks/useJourney'
+import { learnModeParam, setLearnModeParam } from '@/lib/learnModeParam'
 
 /** 2026-08-02: 'guided' promoted from a separate `showRouter` toggle button
  *  into a real third mode, so the page offers one row of peers instead of a
@@ -78,7 +79,7 @@ export const LearnRedesignView = () => {
   // pick a role; landing on the dense Browse catalog instead read as "off". The
   // ?mode= deep-link (mypath|browse|guided) opens that view; the legacy ?view=nice opens Browse.
   const [mode, setMode] = useState<Mode>(() => {
-    const m = searchParams.get('mode')
+    const m = learnModeParam(searchParams)
     if (m === 'journey' || searchParams.get('view') === 'journey') return 'journey'
     if (m === 'browse') return 'browse'
     if (m === 'guided') return 'guided'
@@ -89,7 +90,7 @@ export const LearnRedesignView = () => {
   })
   // A link followed while this page is open (?mode=journey, ?view=journey, ?mode=browse ...) switches
   // the view. Adjusted during render, when the address changes, rather than in an effect.
-  const modeParam = searchParams.get('mode')
+  const modeParam = learnModeParam(searchParams)
   const viewParam = searchParams.get('view')
   const [seenLink, setSeenLink] = useState({ modeParam, viewParam })
   if (seenLink.modeParam !== modeParam || seenLink.viewParam !== viewParam) {
@@ -116,7 +117,7 @@ export const LearnRedesignView = () => {
       setSearchParams(
         (sp) => {
           const params = new URLSearchParams(sp)
-          params.set('mode', next === 'path' ? 'mypath' : next)
+          setLearnModeParam(params, next === 'path' ? 'mypath' : next)
           // The sub-view, objective and step belong to Your journey alone.
           if (next !== 'journey') {
             params.delete('jview')

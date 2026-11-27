@@ -14,6 +14,7 @@ import { LEARN_SECTIONS, WORKSHOP_STEPS } from '../components/PKILearning/module
 import {
   applyContentMoves,
   applyModuleRenames,
+  markCompletedLessonsRead,
   reconcileMovedContentStatus,
 } from '../components/PKILearning/manifest/contentVersion'
 import { MANIFEST_BY_ID } from '../components/PKILearning/manifest/registry'
@@ -23,7 +24,7 @@ import {
   type ScopeManifest,
 } from '../components/PKILearning/manifest/learnPathScope'
 
-const MODULE_STORE_VERSION = 19
+const MODULE_STORE_VERSION = 20
 const KPI_HISTORY_CAP = 30
 
 // Ephemeral session tracker — NOT in Zustand state, intentionally non-persisted.
@@ -953,6 +954,18 @@ export const useModuleStore = create<ModuleState>()(
           if (state.modules) {
             state.modules = reconcileMovedContentStatus(applyContentMoves(state.modules))
           }
+        }
+
+        // Version 19 → Version 20 (release 4.229.0, the Learn reader): every heading now sits in a
+        // tracked section, so lessons gained section ids. A lesson completed before 4.229 shows all
+        // its sections as read; sections new in 4.229 count only for new reads, so a partly read
+        // lesson keeps exactly the sections it had. Only ticks are added; nothing is removed.
+        if (version <= 19) {
+          if (state.modules) {
+            state.modules = markCompletedLessonsRead(state.modules)
+          }
+          state.version = '20.0.0'
+          state.timestamp = Date.now()
         }
 
         // B2: apply the DECLARATIVE id rename-map (generalises the one-off

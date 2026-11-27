@@ -115,24 +115,27 @@ const seedUnlockedAssessment = async (page: Page) => {
 }
 
 /** Answer whatever quiz dialog is currently open (learn gate or Brief check),
- *  trying each option in turn until Submit reveals a passing outcome. */
+ *  trying each option in turn until Check answer reveals a passing outcome. */
 async function passAnyOpenQuiz(page: Page): Promise<void> {
   // The topmost dialog: since 09-28 (WP3.6) the Brief sheet is itself a
   // dialog, and its check (QuizGateModal) opens inside it.
   const dialog = page.getByRole('dialog').last()
   if ((await dialog.count()) === 0) return
   for (let attempt = 0; attempt < 8; attempt++) {
-    const answerButtons: Locator[] = []
-    for (const b of await dialog.locator('button').all()) {
-      const text = (await b.innerText().catch(() => '')).trim()
-      if (text && !/^(submit|try again|mark complete|cancel)$/i.test(text)) answerButtons.push(b)
-    }
-    if (answerButtons.length === 0) return
-    await answerButtons[attempt % answerButtons.length]!.click().catch(() => {})
+    // The options are the shared Check yourself's radio buttons (check boxes for a multi-select).
+    const options = dialog.locator(
+      'input[type="radio"]:not([disabled]), input[type="checkbox"]:not([disabled])'
+    )
+    const count = await options.count()
+    if (count === 0) return
+    await options
+      .nth(attempt % count)
+      .check({ force: true })
+      .catch(() => {})
     await page.waitForTimeout(120)
-    const submitBtn = dialog.getByRole('button', { name: /^Submit$/i })
-    if (await submitBtn.count()) {
-      await submitBtn.click()
+    const checkBtn = dialog.getByRole('button', { name: /^Check answer$/i })
+    if (await checkBtn.count()) {
+      await checkBtn.click()
       await page.waitForTimeout(250)
     }
     if (await dialog.getByRole('button', { name: /Mark complete/i }).count()) {

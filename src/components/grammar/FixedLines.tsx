@@ -18,8 +18,11 @@ export interface ProvenanceLineProps {
   /** The text was drafted before review. The line then reads "Reviewed by PQC Today"
    *  and does not say how the draft was made (owner decision). */
   draftedByAi?: boolean
-  /** When the record was last verified. Without it the line reads "Not yet reviewed". */
+  /** When the record was last verified. Without it the line reads "Not yet reviewed" (unless `dateless`). */
   verified?: DateInput | null
+  /** A text reviewed as a whole, with no date kept for it: the line reads "✓ Reviewed by PQC Today"
+   *  (or "✓ Reviewed") without "verified <date>". A `verified` date, when given, still shows. */
+  dateless?: boolean
   /** Where the record comes from. */
   sourceHref?: string
   className?: string
@@ -27,12 +30,14 @@ export interface ProvenanceLineProps {
 
 /** "✓ Reviewed · verified 11 Aug 2026 · Source ›"; drafted text: "✓ Reviewed by PQC Today · verified …" */
 export function provenanceText(
-  p: Pick<ProvenanceLineProps, 'reviewed' | 'draftedByAi' | 'verified'>
+  p: Pick<ProvenanceLineProps, 'reviewed' | 'draftedByAi' | 'verified' | 'dateless'>
 ): string {
-  if (!p.reviewed || p.verified === null || p.verified === undefined) return 'Not yet reviewed'
-  const parts = [p.draftedByAi ? '✓ Reviewed by PQC Today' : '✓ Reviewed']
-  parts.push(`verified ${formatDate(p.verified, 'day')}`)
-  return parts.join(' · ')
+  if (!p.reviewed) return 'Not yet reviewed'
+  const lead = p.draftedByAi ? '✓ Reviewed by PQC Today' : '✓ Reviewed'
+  if (p.verified === null || p.verified === undefined) {
+    return p.dateless ? lead : 'Not yet reviewed'
+  }
+  return [lead, `verified ${formatDate(p.verified, 'day')}`].join(' · ')
 }
 
 export function ProvenanceLine({ className, sourceHref, ...p }: ProvenanceLineProps) {

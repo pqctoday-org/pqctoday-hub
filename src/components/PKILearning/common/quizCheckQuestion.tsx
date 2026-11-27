@@ -15,7 +15,15 @@ const difficultyWord = (d: string) => d.charAt(0).toUpperCase() + d.slice(1)
  * question; a right answer, a wrong one and the link to the lesson come from the question's own
  * explanation and `learnMorePath`; a wrong answer also offers its follow-up check.
  */
-export function toCheckQuestion(q: QuizQuestion): CheckQuestion {
+export const toCheckQuestion = (q: QuizQuestion): CheckQuestion => build(q, true)
+
+/**
+ * The same question for a completion check that costs nothing but a retry (the Simulation's gate on
+ * "Mark complete"): a wrong answer offers no follow-up check, only the link to the lesson.
+ */
+export const toCompletionCheckQuestion = (q: QuizQuestion): CheckQuestion => build(q, false)
+
+function build(q: QuizQuestion, followUp: boolean): CheckQuestion {
   const several = q.type === 'multi-select'
   return {
     id: q.id,
@@ -38,7 +46,7 @@ export function toCheckQuestion(q: QuizQuestion): CheckQuestion {
             Learn more (opens in a new tab)
           </Link>
         )}
-        {!correct && <RemediationCheck key={q.id} questionId={q.id} />}
+        {!correct && followUp && <RemediationCheck key={q.id} questionId={q.id} />}
       </>
     ),
   }

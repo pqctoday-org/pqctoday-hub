@@ -66,6 +66,21 @@ describe('readExplainer', () => {
 })
 
 describe('Visual tab', () => {
+  it('shows "✓ Reviewed by PQC Today" under the summary of every lesson that has one, and says nothing about a draft', () => {
+    for (const id of curiousSummaryModuleIds()) {
+      const { unmount } = view(id)
+      const lines = screen.getAllByText(/^(✓ Reviewed|Not yet reviewed)/)
+      expect(lines, id).toHaveLength(1)
+      expect(lines[0].textContent, id).toBe('✓ Reviewed by PQC Today')
+      unmount()
+    }
+  })
+
+  it('shows no provenance line where the lesson has no Visual part', () => {
+    view('no-such-lesson')
+    expect(screen.queryByText(/Reviewed by PQC Today/)).toBeNull()
+  })
+
   it('draws one figure with the five parts in order, when the summary has them all', () => {
     view('tls-basics')
     expect(partHeadings()).toEqual(ORDER)

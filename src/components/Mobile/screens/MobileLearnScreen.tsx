@@ -11,6 +11,7 @@ import { MobileGuidedRoutingView } from './MobileGuidedRoutingView'
 import { YourJourneyView } from '@/components/Journey/YourJourneyView'
 import { FirstVisitPrompt } from '@/components/Journey/FirstVisitPrompt'
 import { isFirstVisit } from '@/hooks/useJourney'
+import { learnModeParam, setLearnModeParam } from '@/lib/learnModeParam'
 import { MobileRoleSelection } from '../shell/MobileRoleSelection'
 import { MobileWorkshopEntry } from '../shell/MobileWorkshopEntry'
 
@@ -70,7 +71,7 @@ export function MobileLearnScreen() {
   // modules. Decided once, so choosing a role on the first screen does not move the learner.
   const [opening] = useState<LearnMode>(() => (isFirstVisit() ? 'browse' : 'journey'))
   const mode = modeOf(
-    params.get('mode'),
+    learnModeParam(params),
     niceLink,
     params.has('stage') || params.has('area'),
     params.get('view') === 'journey',
@@ -84,7 +85,7 @@ export function MobileLearnScreen() {
     setParams(
       (prev) => {
         const out = new URLSearchParams(prev)
-        out.set('mode', next)
+        setLearnModeParam(out, next)
         // The track and the search words belong to Browse all alone.
         if (next !== 'browse') {
           out.delete('track')

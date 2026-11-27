@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection, useActiveLearnPath } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import {
   BINANCE_AI_BRANCHES,
   BINANCE_INCIDENT_ATTRIBUTION,
@@ -315,27 +316,45 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
       {/* ── 6. ai-cryptanalysis ────────────────────────────────────────────── */}
       <LearnSection
         sectionId="ai-cryptanalysis"
+        steps
         title="6. AI-Enhanced Mathematical Cryptanalysis & Its Parameter Bounds"
         icon={<Sigma size={20} className="text-primary" />}
       >
-        <p className="text-muted-foreground">
-          Mathematical cryptanalysis with LLMs and neural networks has produced notable published
-          results—especially on an unstandardised signature candidate and on reduced-round or
-          sparse-secret academic benchmarks—yet as of <strong>2026-11-21</strong> none break
-          standardised FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), or full-round AES.
-          Every result below separates mathematical status from AI discovery provenance and states
-          full round/parameter constraints.
-        </p>
-
-        <ClaimLine id="AI-6.0a" chip="HAWK (Withdrawn 29 Jul 2026)" />
-        <ClaimLine id="AI-6.0b" chip="7 of 10 Rounds AES-128" />
-        <ClaimLine id="AI-6.1" chip="Neural Distinguishers (Speck32/64)" />
-        <ClaimLine id="AI-6.2" chip="SALSA (Abstract-Bounded)" />
-        <ClaimLine id="AI-6.6" chip="PICANTE, VERDE & SALSA FRESCA" />
-        <ClaimLine id="AI-6.3" chip="LWE Benchmarking (Sparse Secrets)" />
-        <ClaimLine id="AI-6.5" chip="Classical Lattice Baseline" />
-        <ClaimLine id="AI-6.7" chip="Search Protocol" />
-        <ClaimLine id="AI-6.4" chip="Bounded Negative Finding" />
+        <ReaderSubsection
+          subsectionId="ai-cryptanalysis-hawk-withdrawn-29-jul-2026"
+          title="HAWK (Withdrawn 29 Jul 2026)"
+          className="space-y-4"
+        >
+          <p className="text-muted-foreground">
+            Mathematical cryptanalysis with LLMs and neural networks has produced notable published
+            results—especially on an unstandardised signature candidate and on reduced-round or
+            sparse-secret academic benchmarks—yet as of <strong>2026-11-21</strong> none break
+            standardised FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), or full-round
+            AES. Every result below separates mathematical status from AI discovery provenance and
+            states full round/parameter constraints.
+          </p>
+          <ClaimLine id="AI-6.0a" chip="HAWK (Withdrawn 29 Jul 2026)" />
+          <ClaimLine id="AI-6.0b" chip="7 of 10 Rounds AES-128" />
+          <ClaimLine id="AI-6.1" chip="Neural Distinguishers (Speck32/64)" />
+        </ReaderSubsection>
+        <ReaderSubsection
+          subsectionId="ai-cryptanalysis-salsa-abstract-bounded"
+          title="SALSA (Abstract-Bounded)"
+          className="space-y-4"
+        >
+          <ClaimLine id="AI-6.2" chip="SALSA (Abstract-Bounded)" />
+          <ClaimLine id="AI-6.6" chip="PICANTE, VERDE & SALSA FRESCA" />
+          <ClaimLine id="AI-6.3" chip="LWE Benchmarking (Sparse Secrets)" />
+        </ReaderSubsection>
+        <ReaderSubsection
+          subsectionId="ai-cryptanalysis-classical-lattice-baseline"
+          title="Classical Lattice Baseline"
+          className="space-y-4"
+        >
+          <ClaimLine id="AI-6.5" chip="Classical Lattice Baseline" />
+          <ClaimLine id="AI-6.7" chip="Search Protocol" />
+          <ClaimLine id="AI-6.4" chip="Bounded Negative Finding" />
+        </ReaderSubsection>
       </LearnSection>
 
       {/* ── 7. defences ────────────────────────────────────────────────────── */}
