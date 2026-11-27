@@ -719,7 +719,12 @@ export default defineConfig({
       ],
       output: {
         manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'react-router'],
+          // React and its DOM renderer have no top-level await or dynamic import, so this chunk stays a
+          // plain module: every chunk that imports react-dom reads it as it starts up. The router
+          // loads route modules with import(), which makes the top-level-await plugin wrap its
+          // chunk, so it lives in a chunk of its own instead of wrapping React.
+          'vendor-react': ['react', 'react-dom'],
+          'vendor-router': ['react-router'],
           'vendor-ui': ['framer-motion', 'lucide-react', 'clsx'],
           'vendor-pqc': ['@oqs/liboqs-js', '@noble/hashes'],
           'vendor-zip': ['jszip'],

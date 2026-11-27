@@ -20,7 +20,7 @@ for (const width of [1280, 390]) {
     const output = sample.getByRole('status', { name: 'Token signing capability' })
     await expect(check).toBeDisabled()
     await page.getByRole('radio', { name: 'Rust', exact: true }).check()
-    await page.getByRole('button', { name: 'Enable', exact: true }).click()
+    await page.getByRole('switch', { name: 'Use the browser HSM' }).check()
     await expect(check).toBeEnabled({ timeout: 25_000 })
 
     await lookup.selectOption({ label: 'CKM_ML_KEM' })
@@ -30,7 +30,7 @@ for (const width of [1280, 390]) {
     await expect(output).toBeEmpty()
     await check.click()
     await expect(output).toContainText('CKM_ML_DSA is listed and advertises CKF_SIGN.')
-    await page.getByRole('button', { name: 'Disable', exact: true }).click()
+    await page.getByRole('switch', { name: 'Use the browser HSM' }).uncheck()
     await expect(check).toBeDisabled()
     await expect(output).toContainText('Enable the live HSM to read mechanism information.')
   })

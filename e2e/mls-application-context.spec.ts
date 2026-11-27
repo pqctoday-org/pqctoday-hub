@@ -24,7 +24,11 @@ for (const { route, width, useHsm } of [
     await expect(card).toBeVisible()
     const hsmMode = page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/).first()
     await expect(hsmMode).toBeVisible({ timeout: 20_000 })
-    if (!useHsm) await page.getByRole('button', { name: 'Disable', exact: true }).first().click()
+    if (!useHsm) {
+      const browserHsm = page.getByRole('switch', { name: 'Use the browser HSM' }).first()
+      await browserHsm.uncheck()
+      await expect(browserHsm).not.toBeChecked()
+    }
 
     const message = 'Quarterly exercise café'
     await card.getByLabel('Message:').fill(message)
