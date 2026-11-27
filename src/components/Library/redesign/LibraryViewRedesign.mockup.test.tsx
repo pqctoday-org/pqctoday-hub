@@ -7,7 +7,7 @@ import { usePersonaStore } from '@/store/usePersonaStore'
 import { libraryData } from '@/data/libraryData'
 import { LIBRARY_CATEGORIES } from '@/data/libraryData'
 import { slugify } from '@/components/grammar'
-import { documentTypeCounts, statusTileOf } from './libraryLens'
+import { documentTypeCounts } from './libraryLens'
 import { shownTotal } from './libraryTestHelpers'
 
 vi.mock('@/data/csvUtils', async (importOriginal) =>
@@ -54,7 +54,6 @@ describe('LibraryViewRedesign (mockup layout)', { timeout: 60_000 }, () => {
     expect(within(screen.getByRole('group', { name: 'Lens' })).getAllByRole('button')).toHaveLength(
       5
     )
-    expect(screen.getByRole('button', { name: /^Filters/ })).toBeInTheDocument() // the sheet for everything else
   })
 
   it('the For-you line opens the role text on demand', () => {
@@ -64,23 +63,75 @@ describe('LibraryViewRedesign (mockup layout)', { timeout: 60_000 }, () => {
     expect(screen.getByTestId('persona-page-note')).toBeInTheDocument()
   })
 
-  it('the four tiles count the library; a status tile filters the list and its chip clears it', () => {
+  it('the four doors are the tiles; a door opens its list and its chip clears it', () => {
     renderAt()
-    const published = libraryData.filter((d) => statusTileOf(d) === 'published').length
+    const learn = libraryData.filter((d) => d.purpose === 'education').length
     fireEvent.click(
       screen.getByRole('button', {
-        name: new RegExp(`${published.toLocaleString('en-GB')}\\s*published`),
+        name: new RegExp(`${learn.toLocaleString('en-GB')}\\s*Learn`),
       })
     )
-    expect(params().get('status')).toBe('published')
-    expect(shownTotal()).toBe(published)
+    expect(params().get('purpose')).toBe('education')
+    expect(params().get('prefs')).toBe('off')
+    expect(shownTotal()).toBe(learn)
     fireEvent.click(
       within(screen.getByRole('group', { name: 'Active filters' })).getByRole('button', {
-        name: 'published',
+        name: 'Learn',
       })
     )
-    expect(params().has('status')).toBe(false)
-    expect(shownTotal()).toBe(libraryData.length)
+    expect(params().has('purpose')).toBe(false)
+  })
+
+  it('a left column holds quick views, categories and lifecycle with counts, and closed groups for the rest', () => {
+    renderAt('?prefs=off')
+    const column = within(screen.getByRole('complementary', { name: 'Filter the documents' }))
+    for (const g of ['Quick views', 'Categories', 'Lifecycle status'])
+      expect(column.getByRole('button', { name: g, expanded: true })).toBeInTheDocument()
+    for (const g of [
+      'Organization',
+      'Algorithm family',
+      'Research topic',
+      'Purpose',
+      'NIST CSWP 39',
+    ])
+      expect(column.getByRole('button', { name: g, expanded: false })).toBeInTheDocument()
+    expect(
+      column.getByRole('button', { name: /^Certification starter set\s*\d+$/ })
+    ).toBeInTheDocument()
+    // a category row filters the list and shows its count
+    const cat = column
+      .getAllByRole('button', { pressed: false })
+      .find((b) => /^KEM\s*\d+$/.test(b.textContent ?? ''))!
+    fireEvent.click(cat)
+    expect(params().get('cat')).toBe('KEM')
+    expect(shownTotal()).toBe(libraryData.filter((d) => d.categories.includes('KEM')).length)
+  })
+
+  it('a row is rich: type chip, ID, publisher, date, summary, topics, Trust, bookmark and Open source', () => {
+    renderAt('?prefs=off')
+    const item = libraryData.find((d) => d.referenceId === 'FIPS 203')!
+    const row = document.querySelector(`[data-record-tag="LIB:${item.referenceId}"]`) as HTMLElement
+    expect(within(row).getByText(item.documentTitle)).toBeInTheDocument()
+    expect(within(row).getByText(new RegExp(`^${item.referenceId} · `))).toBeInTheDocument()
+    expect(within(row).getByText(item.shortDescription.trim())).toBeInTheDocument()
+    expect(within(row).getByText(/^Trust \d+$/)).toBeInTheDocument()
+    expect(within(row).getByText('Source process:')).toBeInTheDocument()
+    const box = row.closest('li')!
+    expect(within(box).getByRole('button', { name: /bookmark/ })).toBeInTheDocument()
+    expect(within(box).getByRole('link', { name: /./ })).toHaveAttribute('target', '_blank')
+  })
+
+  it('the sort control, the Rows/Cards/Table switch and Advanced search sit with the Documents heading', () => {
+    renderAt('?prefs=off')
+    const heading = () => screen.getByRole('heading', { name: 'Documents' }).parentElement!
+    expect(within(heading()).getByRole('button', { name: /Most referenced/ })).toBeInTheDocument()
+    fireEvent.click(within(heading()).getByRole('button', { name: 'Cards' }))
+    expect(params().get('view')).toBe('cards')
+    expect(document.querySelectorAll('[data-record-tag]').length).toBeGreaterThan(0)
+    fireEvent.click(within(heading()).getByRole('button', { name: 'Table' }))
+    expect(params().get('view')).toBe('table')
+    fireEvent.click(within(heading()).getByRole('button', { name: 'Advanced search' }))
+    expect(screen.getByRole('searchbox', { name: 'Advanced search' })).toBeInTheDocument()
   })
 
   it('?type=<document type> filters by type; an older ?type=<category> still reads as the category', () => {
@@ -130,7 +181,7 @@ describe('LibraryViewRedesign (mockup layout)', { timeout: 60_000 }, () => {
   it('a "New & updated" pill filters to new or updated documents; their rows carry a New or Updated chip', () => {
     renderAt('?prefs=off')
     const fresh = libraryData.filter((d) => d.status === 'New' || d.status === 'Updated')
-    const pill = screen.getByRole('button', { name: /^New & updated/ })
+    const pill = screen.getAllByRole('button', { name: /^New & updated/ })[0]
     fireEvent.click(pill)
     expect(params().get('qv')).toBe('new')
     expect(shownTotal()).toBe(fresh.length)
@@ -152,17 +203,13 @@ describe('LibraryViewRedesign (mockup layout)', { timeout: 60_000 }, () => {
     expect(shownTotal()).toBe(libraryData.length)
   })
 
-  it('the sort words follow the default order ("most linked first")', () => {
-    renderAt()
-    expect(screen.getByText('most linked first')).toBeInTheDocument()
-  })
-
   it('on a phone the Lens and Type rows move into the Filters sheet', () => {
     mockPhone.on = true
     renderAt()
     expect(screen.queryByRole('group', { name: 'Lens' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     expect(screen.getByRole('group', { name: 'Lens' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Filters' })).toBeInTheDocument()
     expect(screen.getByRole('searchbox', { name: 'Search library' })).toBeInTheDocument()
   })
 })

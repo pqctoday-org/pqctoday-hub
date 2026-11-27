@@ -30,7 +30,7 @@ const BORDER_CLASS: Record<ChipBorder, string> = {
 }
 
 export type ChipProps = ChipSpec & {
-  /** "Confidence 84": the number the Source family's Confidence chip shows. */
+  /** "Confidence 84" or "Trust 84": the number the Source family's Confidence or Trust chip shows. */
   value?: number
   /** "Verified 18 Nov 2026": the date the Freshness family's Verified chip shows. */
   date?: DateInput
@@ -47,6 +47,8 @@ export function chipLabel(
 ): string {
   if (p.family === 'source' && p.word === 'Confidence' && p.value !== undefined)
     return `Confidence ${p.value}`
+  if (p.family === 'source' && p.word === 'Trust' && p.value !== undefined)
+    return `Trust ${p.value}`
   if (p.family === 'freshness' && p.word === 'Verified' && p.date !== undefined)
     return `Verified ${formatDate(p.date, 'day')}`
   if (p.family === 'origin' && p.word === 'Seeded' && p.from) return `Seeded from ${p.from}`

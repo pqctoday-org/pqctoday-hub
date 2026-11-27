@@ -118,6 +118,13 @@ export {
   type RelatedPanelProps,
 } from './RelatedPanel'
 
+export {
+  FacetColumn,
+  type FacetColumnGroup,
+  type FacetColumnItem,
+  type FacetColumnProps,
+} from './FacetColumn'
+
 // Section blocks 1 to 12, and their four states
 export {
   BlockFrame,

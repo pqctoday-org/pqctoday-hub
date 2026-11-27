@@ -62,6 +62,11 @@ import { logLibrarySearch } from '@/utils/analytics'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { PERSONAS } from '@/data/learningPersonas'
+import { LIBRARY_DOORS } from '@/data/libraryPurposeDoors'
+import { LIFECYCLE_FILTER_OPTIONS } from '@/utils/libraryLifecycle'
+import { SemanticSearchHint } from '@/components/common/SemanticSearchHint'
+import { StoryInput } from '@/components/storybook'
+import { MISSING_REVIEWED_SUMMARY } from '../libraryClaimSemantics'
 import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { EvidenceBundlePanel } from '@/components/shared/EvidenceBundlePanel'
 import { BookmarksToCollection } from '@/components/shared/research/BookmarksToCollection'
@@ -76,10 +81,13 @@ import { ResearchTopicFilter } from './ResearchTopicFilter'
 import { formatDataSourceLine, formatDate } from '@/lib/format'
 import {
   Chip,
+  CardGrid,
   DataTable,
+  FacetColumn,
   FacetPill,
   FilterRow,
   LensBar,
+  ListFooter,
   PageHeader,
   RecordList,
   RoleButton,
@@ -87,28 +95,32 @@ import {
   slugify,
   type BlockStatus,
   type DataColumn,
+  type FacetColumnGroup,
 } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { LibraryRecordViewer, libraryTag } from '../LibraryRecordViewer'
-import { libraryFreshnessChip, libraryLifecycleChip } from './libraryChips'
+import { libraryLifecycleChip } from './libraryChips'
+import {
+  LibraryRowActions,
+  LibraryRowChips,
+  libraryDateText,
+  libraryIssuer,
+  libraryRichRow,
+} from './libraryRowParts'
 import {
   LENS_PARAMS,
-  STATUS_TILES,
   documentTypeCounts,
   lensOptions,
   pageFilterMisses,
-  statusTileOf,
   type LensKey,
-  type LibraryStatusTile,
 } from './libraryLens'
 
 type LibraryQuickView = 'all' | 'new' | 'cert' | 'bookmarked'
 type LibraryPurposeSelection = 'all' | LibraryPurpose
-type ViewMode = 'cards' | 'table'
+type ViewMode = 'rows' | 'cards' | 'table'
 
 const FILTER_PARAMS = [
   'type',
-  'status',
   'nice',
   'prof',
   'purpose',
@@ -185,6 +197,8 @@ export function LibraryViewRedesign({
   const isPhone = useIsMobileShell()
   // A block that could not load shows its error until the reader tries again.
   const [shownStatus, setShownStatus] = useState(blockStatus)
+  const [advancedOpen, setAdvancedOpen] = useState(false)
+  const [cardsShown, setCardsShown] = useState(25)
   const libraryBookmarks = useBookmarkStore((s) => s.libraryBookmarks)
   const toggleLibraryBookmark = useBookmarkStore((s) => s.toggleLibraryBookmark)
 
@@ -209,10 +223,6 @@ export function LibraryViewRedesign({
       : undefined) ??
     params.get('cat') ??
     'All'
-  const statusParam = params.get('status')
-  const activeStatus: LibraryStatusTile | null = STATUS_TILES.some((t) => t.id === statusParam)
-    ? (statusParam as LibraryStatusTile)
-    : null
   const lensValues: Record<LensKey, string | null> = {
     nice: params.get('nice'),
     prof: params.get('prof'),
@@ -232,7 +242,8 @@ export function LibraryViewRedesign({
   const quickView = (params.get('qv') as LibraryQuickView | null) ?? 'all'
   // The list is narrowed to the reader's chosen role (shown in the Role pill) unless ?prefs=off.
   const prefsOff = params.get('prefs') === 'off'
-  const view: ViewMode = params.get('view') === 'table' ? 'table' : 'cards'
+  const viewParam = params.get('view')
+  const view: ViewMode = viewParam === 'table' ? 'table' : viewParam === 'cards' ? 'cards' : 'rows'
   const sortExplicit = params.get('sort') !== null
   // A search is ranked by match quality ("Best match") unless the reader chose a
   // sort; 'relevance' has nothing to rank without a query, so it reads as the
@@ -338,9 +349,9 @@ export function LibraryViewRedesign({
   })
 
   const pageFilters = useMemo(
-    () => ({ docType: activeDocType, status: activeStatus, lens: lensValues }),
+    () => ({ docType: activeDocType, lens: lensValues }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- lensValues is rebuilt each render from the three strings
-    [activeDocType, activeStatus, lensValues.nice, lensValues.prof]
+    [activeDocType, lensValues.nice, lensValues.prof]
   )
   const displayedItems = useMemo(() => {
     const base = newOnly
@@ -597,12 +608,6 @@ export function LibraryViewRedesign({
       label: activeDocType,
       onClear: () => setParam('type', null),
     })
-  if (activeStatus)
-    activeFilterChips.push({
-      id: 'status',
-      label: STATUS_TILES.find((t) => t.id === activeStatus)?.label ?? activeStatus,
-      onClear: () => setParam('status', null),
-    })
   for (const k of LENS_PARAMS) {
     // eslint-disable-next-line security/detect-object-injection -- k is one of the three lens keys
     const v = lensValues[k]
@@ -714,17 +719,7 @@ export function LibraryViewRedesign({
   const chipOf = (item: LibraryItem) => {
     return <Chip {...libraryLifecycleChip(item)} />
   }
-  // A document new or updated in the recency window carries its freshness chip before its status.
-  const rowChips = (item: LibraryItem) => {
-    const fresh = libraryFreshnessChip(item)
-    return (
-      <>
-        {fresh && <Chip {...fresh} />}
-        {chipOf(item)}
-      </>
-    )
-  }
-  const issuer = (item: LibraryItem) => libraryCanonicalOrgs(item)[0] ?? item.authorsOrOrganization
+  const issuer = libraryIssuer
   const published = (item: LibraryItem) =>
     item.initialPublicationDate
       ? formatDate(item.initialPublicationDate, 'day', { relative: false })
@@ -746,11 +741,6 @@ export function LibraryViewRedesign({
     },
   ]
 
-  const categoryFacets = pipeline.categoryInfo.map((c) => ({
-    slug: slugify(c.name),
-    label: c.name,
-    count: c.count,
-  }))
   const quickViews: { id: LibraryQuickView; label: string; count: number }[] = [
     { id: 'new', label: QUICK_VIEW_LABELS.get('new')!, count: pipeline.purposeCounts.new },
     { id: 'cert', label: QUICK_VIEW_LABELS.get('cert')!, count: certificationStarterCount },
@@ -761,13 +751,6 @@ export function LibraryViewRedesign({
     },
   ]
   const purposes: LibraryPurposeSelection[] = ['education', 'reference', 'planning']
-  const lifecycleOptions = [
-    { id: 'All', label: 'All lifecycle states' },
-    ...Array.from(pipeline.purposeCounts.lifecycle.entries()).map(([id, n]) => ({
-      id,
-      label: `${id} (${n})`,
-    })),
-  ]
   const sortOptions = hasQuery ? LIBRARY_SEARCH_SORT_OPTIONS : LIBRARY_SORT_OPTIONS
   const total = displayedItems.length
   const clearAction = activeFilterChips.length > 0 ? resetFilters : undefined
@@ -882,65 +865,108 @@ export function LibraryViewRedesign({
     />
   )
 
-  // Controls the design has no place for on the first screen; they stay in the Filters sheet.
-  const moreFilters = (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <FilterDropdown
-          items={[
-            { id: 'All', label: 'All document types' },
-            ...documentTypes.map((t) => ({ id: t.slug, label: `${t.name} (${t.count})` })),
-          ]}
-          selectedId={activeDocType ? slugify(activeDocType) : 'All'}
-          onSelect={(slug) => setParam('type', slug)}
-          defaultLabel="Document type"
-          ariaLabel="Document type"
-        />
-        <FilterDropdown
-          items={[
-            { id: 'All', label: 'All categories' },
-            ...categoryFacets.map((c) => ({ id: c.label, label: `${c.label} (${c.count})` })),
-          ]}
-          selectedId={activeCategory}
-          onSelect={(name) => {
-            const next = new URLSearchParams(params)
-            if (!activeDocType) next.delete('type')
-            if (name === 'All') next.delete('cat')
-            else next.set('cat', name)
-            setParams(next, { replace: true })
-          }}
-          defaultLabel="Category"
-          ariaLabel="Category"
-        />
-      </div>
-      <div role="group" aria-label="Quick views" className="flex flex-wrap items-center gap-2">
-        {quickViews
-          .filter((q) => q.id !== 'new')
-          .map((q) => (
-            <FacetPill
-              key={q.id}
-              label={q.label}
-              count={q.count}
-              pressed={quickView === q.id}
-              onToggle={(on) => setParam('qv', on ? q.id : null)}
-            />
-          ))}
-        {purposes.map((p) => (
-          <FacetPill
-            key={p}
-            label={PURPOSE_LABELS[p as LibraryPurpose]}
-            count={purposeCounts[p]}
-            pressed={activePurpose === p}
-            onToggle={(on) => setParam('purpose', on ? p : null)}
-          />
-        ))}
-        <FacetPill
-          label="Mapped to NIST CSWP 39"
-          pressed={cswp39Only}
-          onToggle={(on) => setParam('cswp39', on ? '1' : null)}
-        />
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
+  const chooseCategory = (name: string | null) => {
+    const next = new URLSearchParams(params)
+    // An older ?type=<category slug> link is replaced by ?cat=; a document type stays.
+    if (!activeDocType) next.delete('type')
+    if (name === null) next.delete('cat')
+    else next.set('cat', name)
+    setParams(next, { replace: true })
+  }
+
+  // ── Left column: quick views, categories, lifecycle, then the groups that start closed ──
+  const facetGroups: FacetColumnGroup[] = [
+    {
+      id: 'quick',
+      title: 'Quick views',
+      items: [
+        { id: 'all', label: 'All documents', count: pipeline.purposeCounts.all },
+        ...quickViews,
+      ].map((q) => ({
+        id: q.id,
+        label: q.label,
+        count: q.count,
+        pressed: quickView === q.id,
+        onToggle: (on: boolean) => setParam('qv', on && q.id !== 'all' ? q.id : null),
+      })),
+    },
+    {
+      id: 'categories',
+      title: 'Categories',
+      items: [
+        {
+          id: 'All',
+          label: 'All categories',
+          count: pipeline.purposeCounts.all,
+          pressed: activeCategory === 'All',
+          onToggle: () => chooseCategory(null),
+        },
+        ...pipeline.categoryInfo.map((cat) => {
+          const preferred =
+            activeCategory === 'All' && pipeline.personaPreferredCategories.includes(cat.name)
+          return {
+            id: cat.name,
+            label: cat.name,
+            count: cat.count,
+            pressed: activeCategory === cat.name,
+            title: preferred ? 'Emphasized for your role' : undefined,
+            mark: cat.hasUpdates ? (
+              <span title="Has new or updated documents">
+                <span className="block h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
+                <span className="sr-only">Has new or updated documents</span>
+              </span>
+            ) : undefined,
+            onToggle: (on: boolean) => chooseCategory(on ? cat.name : null),
+          }
+        }),
+      ],
+    },
+    {
+      id: 'lifecycle',
+      title: 'Lifecycle status',
+      items: LIFECYCLE_FILTER_OPTIONS.map((opt) => ({
+        id: opt.id,
+        label: opt.label,
+        count:
+          opt.id === 'All'
+            ? pipeline.purposeCounts.all
+            : (pipeline.purposeCounts.lifecycle.get(opt.id) ?? 0),
+        pressed: lifecycleBucket === opt.id,
+        onToggle: (on: boolean) => setParam('lifecycle', on ? opt.id : null),
+      })),
+    },
+    {
+      id: 'doctype',
+      title: 'Document type',
+      defaultOpen: false,
+      active: !!activeDocType,
+      items: documentTypes.map((t) => ({
+        id: t.slug,
+        label: t.name,
+        count: t.count,
+        pressed: activeDocType === t.name,
+        onToggle: (on: boolean) => setParam('type', on ? t.slug : null),
+      })),
+    },
+    {
+      id: 'purpose',
+      title: 'Purpose',
+      defaultOpen: false,
+      active: activePurpose !== 'all',
+      items: purposes.map((p) => ({
+        id: p,
+        label: PURPOSE_LABELS[p as LibraryPurpose],
+        count: purposeCounts[p],
+        pressed: activePurpose === p,
+        onToggle: (on: boolean) => setParam('purpose', on ? p : null),
+      })),
+    },
+    {
+      id: 'org',
+      title: 'Organization',
+      defaultOpen: false,
+      active: activeOrg !== 'All',
+      children: (
         <FilterDropdown
           items={[
             { id: 'All', label: 'All organizations' },
@@ -952,47 +978,56 @@ export function LibraryViewRedesign({
           ariaLabel="Organization"
           searchable
         />
-        <FilterDropdown
-          items={lifecycleOptions}
-          selectedId={lifecycleBucket}
-          onSelect={(b) => setParam('lifecycle', b)}
-          defaultLabel="Lifecycle"
-          ariaLabel="Lifecycle"
-        />
-        <AlgorithmFamilyFilter params={params} setParams={setParams} />
-        <ResearchTopicFilter
-          topics={libraryTopics}
-          selectedId={topicFilter}
-          onSelect={(id) => setParam(RESEARCH_TOPIC_PARAM, id, { replace: true })}
-        />
-        <SortControl value={sortBy} onChange={(s) => setParam('sort', s)} options={sortOptions} />
-      </div>
-      <div role="group" aria-label="View" className="flex gap-2">
-        <FacetPill
-          label="Cards"
-          pressed={view === 'cards'}
-          onToggle={() => setParam('view', null)}
-        />
-        <FacetPill
-          label="Table"
-          pressed={view === 'table'}
-          onToggle={() => setParam('view', 'table')}
-        />
-      </div>
-    </div>
-  )
+      ),
+    },
+    {
+      id: 'algo',
+      title: 'Algorithm family',
+      defaultOpen: false,
+      active: algoFamilyFilter.length > 0,
+      children: <AlgorithmFamilyFilter params={params} setParams={setParams} />,
+    },
+    ...(libraryTopics.length > 0
+      ? [
+          {
+            id: 'topic',
+            title: 'Research topic',
+            defaultOpen: false,
+            active: topicFilter !== 'All',
+            children: (
+              <ResearchTopicFilter
+                topics={libraryTopics}
+                selectedId={topicFilter}
+                onSelect={(id) => setParam(RESEARCH_TOPIC_PARAM, id, { replace: true })}
+              />
+            ),
+          },
+        ]
+      : []),
+    {
+      id: 'cswp39',
+      title: 'NIST CSWP 39',
+      defaultOpen: false,
+      active: cswp39Only,
+      items: [
+        {
+          id: 'cswp39',
+          label: 'Mapped to NIST CSWP 39',
+          pressed: cswp39Only,
+          onToggle: (on: boolean) => setParam('cswp39', on ? '1' : null),
+        },
+      ],
+    },
+  ]
+  const facetColumn = <FacetColumn groups={facetGroups} />
 
   const filtersSheet = (
     <FilterDrawer
       filterContent={
         <>
-          {isPhone && (
-            <>
-              {lensBar}
-              {typeRow}
-            </>
-          )}
-          {moreFilters}
+          {lensBar}
+          {typeRow}
+          {facetColumn}
         </>
       }
       activeFilterCount={activeFilterChips.length}
@@ -1000,34 +1035,23 @@ export function LibraryViewRedesign({
     />
   )
 
-  // ── At a glance: the whole library by catalogue status ───────────────────────
-  const statusCounts = new Map<LibraryStatusTile | 'records', number>([['records', recordCount]])
-  for (const item of libraryData) {
-    const t = statusTileOf(item)
-    if (t) statusCounts.set(t, (statusCounts.get(t) ?? 0) + 1)
-  }
-  const tiles = [
-    { id: 'records', label: 'records', value: recordCount },
-    ...STATUS_TILES.map((t) => ({ ...t, value: statusCounts.get(t.id) ?? 0 })),
-  ].map((t) => ({
-    id: t.id,
-    label: t.label,
-    value: t.value.toLocaleString('en-GB'),
+  // ── At a glance: the four doors, each opening its list ──────────────────────
+  const tiles = LIBRARY_DOORS.map((d) => ({
+    id: d.id,
+    label: d.label,
+    value: purposeCounts[d.id].toLocaleString('en-GB'),
     action: 'See the list ›',
-    pressed: t.id === 'records' ? false : activeStatus === t.id,
-    // A tile shows the list it counts: all documents, not only the reader's role.
+    title: d.hint,
+    pressed: d.id !== 'all' && activePurpose === d.id,
+    // A door shows the list it counts: every document of its purpose, not only the reader's role.
     onSelect: () => {
       const next = new URLSearchParams(params)
-      if (t.id === 'records') next.delete('status')
-      else next.set('status', t.id)
+      if (d.id === 'all') next.delete('purpose')
+      else next.set('purpose', d.id)
       next.set('prefs', 'off')
       setParams(next, { replace: true })
     },
   }))
-  const sortWords =
-    sortBy === 'mostCited'
-      ? 'most linked first'
-      : (sortOptions.find((o) => o.id === sortBy)?.label ?? '')
   const documentsStatus = shownStatus?.documents
   const reportProblem = () =>
     window.open(
@@ -1042,8 +1066,146 @@ export function LibraryViewRedesign({
       '_blank',
       'noopener,noreferrer'
     )
-  const documentsAside =
-    documentsStatus === 'error' ? undefined : total === 0 ? '0 results' : sortWords
+  const bookmarkFor = (item: LibraryItem) => ({
+    bookmarked: libraryBookmarks.includes(item.referenceId),
+    onToggle: toggleLibraryBookmark,
+  })
+  const viewChoices: { id: ViewMode; label: string }[] = [
+    { id: 'rows', label: 'Rows' },
+    { id: 'cards', label: 'Cards' },
+    { id: 'table', label: 'Table' },
+  ]
+  const documentsTools = (
+    <>
+      <SortControl value={sortBy} onChange={(s) => setParam('sort', s)} options={sortOptions} />
+      <div role="group" aria-label="View" className="flex gap-1">
+        {viewChoices.map((v) => (
+          <FacetPill
+            key={v.id}
+            label={v.label}
+            pressed={view === v.id}
+            onToggle={() => setParam('view', v.id === 'rows' ? null : v.id)}
+          />
+        ))}
+      </div>
+      <FacetPill
+        label="Advanced search"
+        pressed={advancedOpen}
+        onToggle={() => setAdvancedOpen((o) => !o)}
+      />
+    </>
+  )
+  const advancedPanel = advancedOpen ? (
+    <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-3">
+      <StoryInput
+        type="search"
+        value={filterText}
+        onChange={(e) => setFilterText(e.target.value)}
+        placeholder={'Search — try "ML-KEM", "FIPS 203", or "hybrid TLS"'}
+        aria-label="Advanced search"
+        className="min-h-[44px]"
+      />
+      <SemanticSearchHint
+        mode={semantic.mode}
+        loading={semantic.loading}
+        query={filterText}
+        semanticHitCount={semantic.hits.length}
+      />
+    </div>
+  ) : undefined
+  const documentsAside = documentsStatus === 'error' ? undefined : documentsTools
+
+  const rowsBlock = (
+    <RecordList
+      title="Documents"
+      hideTitle={false}
+      aside={documentsAside}
+      description={advancedPanel}
+      status={documentsStatus}
+      rows={displayedItems}
+      total={total}
+      toRow={(item) => ({
+        tag: tagOf(item),
+        title: item.documentTitle,
+        ...libraryRichRow(item, bookmarkFor(item)),
+      })}
+      onOpen={(tag) => openDetail(tag.slice(4))}
+      openTag={openTag}
+      emptyThing="library records"
+      errorThing="documents"
+      onClearFilters={clearAction}
+      onRetry={() => setShownStatus(undefined)}
+      onReport={reportProblem}
+    />
+  )
+  const cardsBlock = (
+    <CardGrid
+      title="Documents"
+      hideTitle={false}
+      aside={documentsAside}
+      description={advancedPanel}
+      status={documentsStatus}
+      emptyThing="library records"
+      errorThing="documents"
+      onClearFilters={clearAction}
+      onRetry={() => setShownStatus(undefined)}
+      onReport={reportProblem}
+      cards={displayedItems.slice(0, cardsShown).map((item) => ({
+        id: item.referenceId,
+        tag: tagOf(item),
+        title: item.documentTitle,
+        selected: openTag === tagOf(item),
+        chips: (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {item.documentType && <Chip family="category" word={item.documentType} />}
+            <LibraryRowChips item={item} />
+          </div>
+        ),
+        body: (
+          <div className="flex flex-col gap-1">
+            <p className="type-small text-muted-foreground">
+              {[item.referenceId, libraryIssuer(item), libraryDateText(item)].join(' · ')}
+            </p>
+            <p className="type-small line-clamp-3">
+              {item.shortDescription?.trim() || MISSING_REVIEWED_SUMMARY}
+            </p>
+            <div className="flex flex-wrap items-center gap-1">
+              <LibraryRowActions
+                item={item}
+                bookmarked={libraryBookmarks.includes(item.referenceId)}
+                onToggleBookmark={toggleLibraryBookmark}
+              />
+            </div>
+          </div>
+        ),
+        action: {
+          label: 'Open',
+          onClick: () => openDetail(item.referenceId),
+          ariaLabel: `Open ${item.documentTitle}`,
+        },
+      }))}
+    />
+  )
+  const tableBlock = (
+    <DataTable
+      title="Documents"
+      hideTitle={false}
+      aside={documentsAside}
+      description={advancedPanel}
+      status={documentsStatus}
+      columns={columns}
+      rows={displayedItems}
+      getTag={tagOf}
+      onOpen={(tag) => openDetail(tag.slice(4))}
+      openTag={openTag}
+      pageSize={25}
+      emptyThing="library records"
+      errorThing="documents"
+      onClearFilters={clearAction}
+      onRetry={() => setShownStatus(undefined)}
+      onReport={reportProblem}
+    />
+  )
 
   return (
     <div className={cn('animate-fade-in flex flex-col gap-2 pb-24', phoneGutter)}>
@@ -1071,10 +1233,7 @@ export function LibraryViewRedesign({
         <div className="mt-1 flex items-center gap-1.5">{filtersSheet}</div>
       ) : (
         <>
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-            {lensBar}
-            {filtersSheet}
-          </div>
+          <div className="mt-2.5">{lensBar}</div>
           {typeRow}
         </>
       )}
@@ -1084,11 +1243,9 @@ export function LibraryViewRedesign({
           {activeFilterChips.map((chip) => (
             <FacetPill key={chip.id} label={chip.label} pressed onToggle={chip.onClear} />
           ))}
-          {activeFilterChips.length > 0 && (
-            <RoleButton emphasis="quiet" dense onClick={resetFilters}>
-              Clear filters
-            </RoleButton>
-          )}
+          <RoleButton emphasis="quiet" dense onClick={resetFilters}>
+            Clear filters
+          </RoleButton>
         </div>
       )}
 
@@ -1107,49 +1264,19 @@ export function LibraryViewRedesign({
         className="mt-3"
       />
 
-      {view === 'table' ? (
-        <DataTable
-          title="Documents"
-          hideTitle={false}
-          aside={documentsAside}
-          status={documentsStatus}
-          columns={columns}
-          rows={displayedItems}
-          getTag={tagOf}
-          onOpen={(tag) => openDetail(tag.slice(4))}
-          openTag={openTag}
-          pageSize={25}
-          emptyThing="library records"
-          onClearFilters={clearAction}
-          onRetry={() => setShownStatus(undefined)}
-          onReport={reportProblem}
-          className="mt-3"
-        />
-      ) : (
-        <RecordList
-          title="Documents"
-          hideTitle={false}
-          aside={documentsAside}
-          status={documentsStatus}
-          rows={displayedItems}
-          total={total}
-          toRow={(item) => ({
-            tag: tagOf(item),
-            title: item.documentTitle,
-            meta: [issuer(item), published(item)],
-            before: item.documentType ? <Chip family="category" word={item.documentType} /> : null,
-            chips: rowChips(item),
-          })}
-          onOpen={(tag) => openDetail(tag.slice(4))}
-          openTag={openTag}
-          emptyThing="library records"
-          errorThing="documents"
-          onClearFilters={clearAction}
-          onRetry={() => setShownStatus(undefined)}
-          onReport={reportProblem}
-          className="mt-3"
-        />
-      )}
+      <div className="mt-3 grid gap-4 lg:grid-cols-[224px_minmax(0,1fr)]">
+        {!isPhone && <aside aria-label="Filter the documents">{facetColumn}</aside>}
+        <div className="flex min-w-0 flex-col gap-2">
+          {view === 'table' ? tableBlock : view === 'cards' ? cardsBlock : rowsBlock}
+          {view === 'cards' && documentsStatus !== 'error' && total > 0 && (
+            <ListFooter
+              shown={Math.min(cardsShown, total)}
+              total={total}
+              onShowMore={() => setCardsShown((n) => n + 25)}
+            />
+          )}
+        </div>
+      </div>
 
       <LibraryRecordViewer
         item={detailItem}

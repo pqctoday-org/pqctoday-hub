@@ -46,12 +46,13 @@ export const CHIP_FAMILIES = {
     Superseded: w('mute', '○'),
     Expired: w('mute', '○'),
   },
-  // 3 Source (record provenance). "Confidence" takes a value: "Confidence 84".
+  // 3 Source (record provenance). "Confidence" and "Trust" take a value: "Confidence 84", "Trust 84".
   source: {
     'Authoritative source': w('ok'),
     Reviewed: w('info'),
     'Not yet reviewed': w('mute'),
     Confidence: w('neutral'),
+    Trust: w('neutral'),
   },
   // 4 Freshness. "Verified" takes a date: "Verified 18 Nov 2026".
   freshness: {

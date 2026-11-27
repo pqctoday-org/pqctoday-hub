@@ -61,7 +61,8 @@ export function SortControl<T extends string = SortOption>({
         onClick={() => setIsOpen(!isOpen)}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        className="flex items-center gap-1.5 px-3 py-1.5 max-md:min-h-[44px] max-md:min-w-[44px] rounded-lg bg-muted/30 hover:bg-muted/50 border border-border text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+        aria-label={`Sort: ${selected?.label ?? 'Sort'}`}
+        className="flex h-auto min-h-[32px] items-center gap-1.5 rounded-full border-2 border-ink bg-card px-3.5 py-1 text-[12.5px] font-bold text-foreground transition-colors hover:bg-muted max-md:min-h-[44px] max-md:min-w-[44px]"
       >
         <ArrowUpDown size={14} aria-hidden="true" />
         <span className="hidden sm:inline">{selected?.label ?? 'Sort'}</span>

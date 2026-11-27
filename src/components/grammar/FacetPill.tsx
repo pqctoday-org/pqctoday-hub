@@ -19,6 +19,8 @@ export interface FacetPillProps {
   disabled?: boolean
   /** `data-workshop-target`, for the guided cues that point at the pill. */
   targetId?: string
+  /** Full width, the label at the left and the count at the right: a row of a facet column. */
+  block?: boolean
 }
 
 /**
@@ -35,18 +37,33 @@ export function FacetPill({
   title,
   disabled,
   targetId,
+  block,
 }: FacetPillProps) {
   return (
     <ToggleChip
       pressed={pressed}
       onClick={() => onToggle(!pressed)}
-      className={cn('max-md:min-h-[44px]', disabled && 'opacity-60', className)}
+      className={cn(
+        'max-md:min-h-[44px]',
+        block && 'w-full justify-between text-left',
+        disabled && 'opacity-60',
+        className
+      )}
       title={title}
       data-workshop-target={targetId}
       {...(disabled ? ({ disabled: true } as object) : {})}
     >
-      {icon}
-      {label}
+      {block ? (
+        <span className="flex min-w-0 items-center gap-1.5">
+          {icon}
+          {label}
+        </span>
+      ) : (
+        <>
+          {icon}
+          {label}
+        </>
+      )}
       {count !== undefined && (
         <span className="font-semibold text-muted-foreground" data-facet-count>
           {count}

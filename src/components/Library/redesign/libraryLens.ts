@@ -2,7 +2,7 @@
 /**
  * The Library's lens (part D) and its page-level filters that the pipeline does not own: the NICE
  * area and proficiency a document is read for (the Role pill is the reader's own role: see the page) (taken from the lessons that cite it), the
- * document type (the Type row), and the status behind each "At a glance" tile.
+ * document type (the Type row),.
  *
  * A document with no lesson has no NICE area or proficiency: choosing one of those leaves it
  * out, never guesses it in.
@@ -56,22 +56,6 @@ export function lensOptions(items: LibraryItem[], key: LensKey): LensOption[] {
     : opts.sort((a, b) => a.label.localeCompare(b.label))
 }
 
-export type LibraryStatusTile = 'published' | 'active' | 'unreviewed'
-export const STATUS_TILES: { id: LibraryStatusTile; label: string }[] = [
-  { id: 'published', label: 'published' },
-  { id: 'active', label: 'active' },
-  { id: 'unreviewed', label: 'not yet reviewed' },
-]
-
-/** The tile a document's catalogue status counts under, or null for any other status. */
-export function statusTileOf(item: Pick<LibraryItem, 'documentStatus'>): LibraryStatusTile | null {
-  const s = item.documentStatus.trim()
-  if (s === 'Published') return 'published'
-  if (s === 'Active') return 'active'
-  if (s.startsWith('Unverified')) return 'unreviewed'
-  return null
-}
-
 /** Document types by how many documents they hold, most first. */
 export function documentTypeCounts(
   items: LibraryItem[]
@@ -88,7 +72,6 @@ export function documentTypeCounts(
 
 export interface PageFilters {
   docType: string | null
-  status: LibraryStatusTile | null
   lens: Record<LensKey, string | null>
 }
 
@@ -96,7 +79,6 @@ export interface PageFilters {
 export function pageFilterMisses(item: LibraryItem, f: PageFilters): string[] {
   const miss: string[] = []
   if (f.docType && item.documentType?.trim() !== f.docType) miss.push('type')
-  if (f.status && statusTileOf(item) !== f.status) miss.push('status')
   for (const k of LENS_PARAMS) {
     const v = f.lens[k]
     if (v && !lensIdsOf(item, k).includes(v)) miss.push(k)

@@ -111,18 +111,18 @@ export function BlockFrame({
           {title}
         </Heading>
       ) : (
-        <div className="flex items-baseline gap-2.5">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <Heading id={headingId} className="type-section-title flex-1 text-heading">
             {title}
           </Heading>
           {(status === 'loading' ? 'loading…' : aside) && (
-            <span className="type-small text-muted-foreground">
+            <div className="type-small flex flex-wrap items-center gap-2 text-muted-foreground">
               {status === 'loading' ? 'loading…' : aside}
-            </span>
+            </div>
           )}
         </div>
       )}
-      {description && <p className="type-small text-muted-foreground">{description}</p>}
+      {description && <div className="type-small text-muted-foreground">{description}</div>}
       {status === 'loading' && (
         <div role="status" aria-label={`Loading ${title}`}>
           {skeleton ?? <BlockSkeleton />}
