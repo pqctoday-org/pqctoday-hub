@@ -1694,6 +1694,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
             onBack()
           }
         }}
+        keepCompleteInLesson
         completeLabel={
           profile === 'A'
             ? 'Proceed to Profile B (P-256)'

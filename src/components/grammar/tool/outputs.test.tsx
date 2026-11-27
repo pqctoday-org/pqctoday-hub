@@ -24,19 +24,14 @@ describe('ToolOutput', () => {
     expect(screen.getByRole('status', { name: 'Running Signature' })).toBeInTheDocument()
   })
 
-  it('Error: names the cause, keeps the retry, adds Run without the HSM only when asked', () => {
+  it('Error: names the cause and offers Try again only, no software fallback', () => {
     const retry = vi.fn()
-    const without = vi.fn()
-    const { rerender } = render(
-      <ToolOutput state="error" error="Session not ready" onRetry={retry} />
-    )
+    render(<ToolOutput state="error" error="Session not ready" onRetry={retry} />)
     expect(screen.getByRole('alert')).toHaveTextContent('Session not ready')
     expect(screen.queryByRole('button', { name: 'Run without the HSM' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(retry).toHaveBeenCalled()
-    rerender(<ToolOutput state="error" error="Session not ready" onRunWithoutHsm={without} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Run without the HSM' }))
-    expect(without).toHaveBeenCalled()
+    expect(screen.getAllByRole('button')).toHaveLength(1)
   })
 
   it('Done: operation log, then value cards, then verdict rows, then the grid, then tables', () => {

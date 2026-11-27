@@ -6,6 +6,7 @@ import { ChevronDown, CheckCircle, Circle, Lock, Info, Loader2 } from 'lucide-re
 import { Button } from '@/components/ui/button'
 import { DeltaTable, Expander, StepStrip, Verdict, WizardFooter } from '@/components/grammar'
 import { useSkippedSteps } from '@/components/PKILearning/common/useSkippedSteps'
+import { useLessonFlowBar } from '@/components/PKILearning/common/lessonStepBar'
 import { formatRatio } from '@/lib/format'
 import {
   useSyncedToolParam,
@@ -992,6 +993,21 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
       setCurrentStep(currentStep + 1)
     }
   }
+  const skipCurrentStep = () => {
+    if (step) skip(step.id)
+    setCurrentStep(Math.min(ENVELOPE_ENCRYPTION_STEPS.length - 1, currentStep + 1))
+  }
+  // Inside a lesson the lesson's step bar steps through these steps (one Back, Skip step and
+  // Next step on the page); on its Playground page the flow keeps its own bar below.
+  const inLesson = useLessonFlowBar({
+    step: currentStep,
+    total: ENVELOPE_ENCRYPTION_STEPS.length,
+    nextDisabled: !executedSteps.has(currentStep),
+    onBack: () => setCurrentStep(Math.max(0, currentStep - 1)),
+    onSkip: skipCurrentStep,
+    onNext: markComplete,
+    onLast: markComplete,
+  })
 
   // Artifact size table values — computed dynamically from the selected KEK algorithm
   const ML_KEM_SIZES: Record<string, { pk: number; ct: number }> = {
@@ -1634,17 +1650,16 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
       <GateReason when={!executedSteps.has(currentStep)} className="mt-0">
         Run the live demo for this step to unlock Next step.
       </GateReason>
-      <WizardFooter
-        step={currentStep + 1}
-        total={ENVELOPE_ENCRYPTION_STEPS.length}
-        onBack={() => setCurrentStep(Math.max(0, currentStep - 1))}
-        onSkip={() => {
-          if (step) skip(step.id)
-          setCurrentStep(Math.min(ENVELOPE_ENCRYPTION_STEPS.length - 1, currentStep + 1))
-        }}
-        onNext={markComplete}
-        nextDisabled={!executedSteps.has(currentStep)}
-      />
+      {!inLesson && (
+        <WizardFooter
+          step={currentStep + 1}
+          total={ENVELOPE_ENCRYPTION_STEPS.length}
+          onBack={() => setCurrentStep(Math.max(0, currentStep - 1))}
+          onSkip={skipCurrentStep}
+          onNext={markComplete}
+          nextDisabled={!executedSteps.has(currentStep)}
+        />
+      )}
 
       {/* Hybrid migration callout — NIST SP 800-227 guidance */}
       <div className="glass-panel p-4 border border-primary/20">

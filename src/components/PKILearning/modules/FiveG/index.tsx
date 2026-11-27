@@ -12,6 +12,7 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { ModuleShell } from '@/components/PKILearning/common/ModuleShell'
 import { WorkshopStepHeader } from '../../common/WorkshopStepHeader'
 import { WorkshopStartOver, WorkshopStepFooter } from '../../common/WorkshopStepNav'
+import { LessonStepBarHost } from '../../common/lessonStepBar'
 import manifest from './manifest'
 import { getModuleDeepLink } from '@/hooks/useModuleDeepLink'
 
@@ -107,7 +108,7 @@ export const FiveGModule: React.FC = () => {
     }
   }
 
-  const workshopContent = (
+  const workshopSteps = (
     <div className="max-w-7xl mx-auto space-y-6">
       <WorkshopStartOver onClick={handleReset} />
 
@@ -146,6 +147,8 @@ export const FiveGModule: React.FC = () => {
       />
     </div>
   )
+  // The flows inside a part hand their own steps to the one step bar above.
+  const workshopContent = <LessonStepBarHost>{workshopSteps}</LessonStepBarHost>
 
   return (
     <ModuleShell

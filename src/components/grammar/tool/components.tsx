@@ -14,6 +14,7 @@ import { Chip, type ChipProps } from '../Chip'
 import { Heading } from '../headingLevel'
 import type { ChipFamily, ChipWord } from '../chipRegistry'
 import { RoleButton } from '../RoleButton'
+import { FacetPill } from '../FacetPill'
 import { Expander } from '../FixedLines'
 import { verbLabel } from '../verbs'
 
@@ -107,12 +108,47 @@ export function EngineBar({
 
 /* ------------------------------------------------------------------ Pkcs11Panel (T9) */
 
+/** Where a call came from: the Operate and Build surfaces, a Learn lesson, or the session set-up. */
+export type Pkcs11Origin = 'operate' | 'build' | 'learn' | 'setup'
+export type Pkcs11OriginFilter = 'all' | Pkcs11Origin
+
+/** The origin filter's choices, in the order the old HSM log had them. */
+export const PKCS11_ORIGIN_FILTERS: readonly { id: Pkcs11OriginFilter; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'operate', label: 'Operate' },
+  { id: 'build', label: 'Build' },
+  { id: 'learn', label: 'Learn' },
+  { id: 'setup', label: 'Setup' },
+]
+
+/** One decoded parameter of a call: its name, its value as decoded, and what the standard says it is. */
+export interface Pkcs11Param {
+  /** The group it belongs to (Mechanism, Template, Output); rows with the same section sit together. */
+  section?: string
+  name: string
+  value: string
+  /** What the standard says this parameter is, or what the engine added. */
+  note?: string
+}
+
+/** One run of a call, with its decoded parameters. */
+export interface Pkcs11CallDetail {
+  id: string
+  returned: string
+  /** The time of day the call ran, as the log stamped it. */
+  time?: string
+  ms?: number
+  params: Pkcs11Param[]
+}
+
 export interface Pkcs11Call {
   fn: string
   /** The return value, e.g. "CKR_OK". */
   returned: string
   count: number
   cryptographic?: boolean
+  /** Each run of this function with its decoded parameters; the row then opens to show them. */
+  details?: Pkcs11CallDetail[]
 }
 
 export interface Pkcs11Key {
@@ -129,11 +165,136 @@ export interface Pkcs11PanelProps {
   /** `?panel=calls` restores it. */
   tab: 'calls' | 'keys'
   onTabChange: (tab: 'calls' | 'keys') => void
+  /** The origin filter's value (default All). The filter shows when `onOriginChange` is given. */
+  origin?: Pkcs11OriginFilter
+  onOriginChange?: (origin: Pkcs11OriginFilter) => void
   className?: string
 }
 
-/** Two tabs: Calls (function, return, count) and Keys (handle, label, role, size). */
-export function Pkcs11Panel({ calls, keys, tab, onTabChange, className }: Pkcs11PanelProps) {
+const LONG_VALUE = 120
+/** A function that ran many times lists its first runs, then Show 25 more. */
+const RUNS_PER_PAGE = 25
+
+function Pkcs11Params({ detail }: { detail: Pkcs11CallDetail }) {
+  const sections: { name: string; rows: Pkcs11Param[] }[] = []
+  for (const p of detail.params) {
+    const name = p.section ?? ''
+    const last = sections[sections.length - 1]
+    if (last && last.name === name) last.rows.push(p)
+    else sections.push({ name, rows: [p] })
+  }
+  return (
+    <div data-pkcs11-decoded className="flex flex-col gap-2">
+      <p className="type-small text-muted-foreground">
+        <span className="type-code">{detail.returned}</span>
+        {detail.time ? ` · ${detail.time}` : ''}
+        {detail.ms !== undefined ? ` · ${formatDuration(detail.ms, 'ms')}` : ''}
+      </p>
+      {sections.map((sec, i) => (
+        <div key={`${sec.name}-${i}`} className="flex flex-col gap-1">
+          {sec.name && <p className="type-eyebrow">{sec.name}</p>}
+          <dl className="grid grid-cols-1 gap-x-3 gap-y-1 type-small sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]">
+            {sec.rows.map((r, j) => (
+              <React.Fragment key={`${r.name}-${j}`}>
+                <dt className="type-code text-muted-foreground break-all">{r.name}</dt>
+                <dd
+                  className="m-0 min-w-0"
+                  data-pkcs11-param={r.name}
+                  {...(r.value.length > LONG_VALUE
+                    ? {
+                        tabIndex: 0,
+                        role: 'group',
+                        'aria-label': r.name,
+                      }
+                    : {})}
+                >
+                  <span
+                    className={cn(
+                      'type-code break-all',
+                      r.value.length > LONG_VALUE && 'block max-h-20 overflow-y-auto'
+                    )}
+                  >
+                    {r.value}
+                  </span>
+                  {r.note && <span className="block text-muted-foreground">{r.note}</span>}
+                </dd>
+              </React.Fragment>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function Pkcs11CallRow({ call }: { call: Pkcs11Call }) {
+  const [open, setOpen] = React.useState(false)
+  const [shown, setShown] = React.useState(RUNS_PER_PAGE)
+  const id = React.useId()
+  const details = call.details ?? []
+  const decoded = details.some((d) => d.params.length > 0)
+  return (
+    <>
+      <tr className="border-t border-border">
+        <td className="type-code">
+          {decoded ? (
+            <RoleButton
+              emphasis="quiet"
+              dense
+              aria-expanded={open}
+              aria-controls={id}
+              onClick={() => setOpen((v) => !v)}
+              className="type-code"
+            >
+              {call.fn}
+            </RoleButton>
+          ) : (
+            call.fn
+          )}
+        </td>
+        <td className="type-code">{call.returned}</td>
+        <td className="text-right">{call.count}</td>
+      </tr>
+      {decoded && (
+        <tr id={id} hidden={!open} data-pkcs11-details={call.fn}>
+          <td colSpan={3} className="pb-2">
+            {open && (
+              <div className="flex flex-col gap-3">
+                {details.slice(0, shown).map((d) => (
+                  <Pkcs11Params key={d.id} detail={d} />
+                ))}
+                {details.length > shown && (
+                  <RoleButton
+                    emphasis="quiet"
+                    dense
+                    className="self-start"
+                    onClick={() => setShown((n) => n + RUNS_PER_PAGE)}
+                  >
+                    {verbLabel('showMore')}
+                  </RoleButton>
+                )}
+              </div>
+            )}
+          </td>
+        </tr>
+      )}
+    </>
+  )
+}
+
+/**
+ * Two tabs: Calls (function, return, count; each function opens to its decoded parameters, and an
+ * origin filter narrows the list) and Keys (handle, label, role, size).
+ */
+export function Pkcs11Panel({
+  calls,
+  keys,
+  tab,
+  onTabChange,
+  origin = 'all',
+  onOriginChange,
+  className,
+}: Pkcs11PanelProps) {
   const total = calls.reduce((n, c) => n + c.count, 0)
   const crypto = calls.filter((c) => c.cryptographic).reduce((n, c) => n + c.count, 0)
   return (
@@ -157,6 +318,23 @@ export function Pkcs11Panel({ calls, keys, tab, onTabChange, className }: Pkcs11
       </div>
       {tab === 'calls' ? (
         <>
+          {onOriginChange && (
+            <div
+              role="group"
+              aria-label="Filter calls by origin"
+              data-pkcs11-origin-filter
+              className="mb-2 flex flex-wrap items-center gap-2"
+            >
+              {PKCS11_ORIGIN_FILTERS.map((f) => (
+                <FacetPill
+                  key={f.id}
+                  label={f.label}
+                  pressed={origin === f.id}
+                  onToggle={() => onOriginChange(f.id)}
+                />
+              ))}
+            </div>
+          )}
           <p className="type-small text-muted-foreground">
             {total} calls · {crypto} cryptographic
           </p>
@@ -170,11 +348,7 @@ export function Pkcs11Panel({ calls, keys, tab, onTabChange, className }: Pkcs11
             </thead>
             <tbody>
               {calls.map((c) => (
-                <tr key={c.fn} className="border-t border-border">
-                  <td className="type-code">{c.fn}</td>
-                  <td className="type-code">{c.returned}</td>
-                  <td className="text-right">{c.count}</td>
-                </tr>
+                <Pkcs11CallRow key={c.fn} call={c} />
               ))}
             </tbody>
           </table>
@@ -241,6 +415,13 @@ export interface WizardFooterProps {
   finishLabel?: string
   /** Back also shows on step 1 (it leaves the flow); default only from step 2. */
   backOnFirst?: boolean
+  /**
+   * The page's own step bar holds Back, Skip step and Next step (a lesson that embeds the flow):
+   * this footer keeps only the step's run button, and draws nothing when the step has none.
+   */
+  runOnly?: boolean
+  /** More steps follow beyond this footer's own (the page's bar steps through an embedded flow first): Next step and Skip step show even on the last of its steps. */
+  more?: boolean
 }
 
 /**
@@ -263,8 +444,30 @@ export function WizardFooter({
   nextLabel,
   finishLabel,
   backOnFirst = false,
+  runOnly = false,
+  more = false,
 }: WizardFooterProps) {
-  const last = step >= total
+  const last = step >= total && !more
+  if (runOnly) {
+    if (!onRunStep) return null
+    return (
+      <div
+        className={cn('flex flex-wrap items-center gap-2', className)}
+        data-slot-part="wizard-footer"
+        data-run-only
+      >
+        <RoleButton
+          emphasis="primary"
+          onClick={onRunStep}
+          disabled={running}
+          aria-busy={running}
+          data-workshop-target={targets?.run}
+        >
+          {running ? 'Running…' : (runLabel ?? verbLabel('runStep'))}
+        </RoleButton>
+      </div>
+    )
+  }
   return (
     <div
       className={cn('flex flex-wrap items-center gap-2', className)}

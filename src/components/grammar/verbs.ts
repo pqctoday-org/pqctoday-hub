@@ -79,7 +79,6 @@ export const VERBS = {
   copySummary: { label: 'Copy summary' },
   download: { label: 'Download ▾' },
   tryAgain: { label: 'Try again' },
-  runWithoutHsm: { label: 'Run without the HSM' },
   reportProblem: { label: 'Report a problem' },
   clearFilters: { label: 'Clear filters' },
   suggestRecord: { label: 'Suggest a record' },

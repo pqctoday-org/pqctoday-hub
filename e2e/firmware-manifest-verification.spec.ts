@@ -15,7 +15,7 @@ for (const { route, width } of [
   { route: '/playground/firmware-signing', width: 1280 },
   { route: '/learn/secure-boot-pqc?tab=workshop&step=1', width: 390 },
 ]) {
-  test(`${route}: reject a changed firmware manifest and complete with the original`, async ({
+  test(`${route}: the tamper test rejects a changed manifest, and the original still verifies`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 })
@@ -34,40 +34,36 @@ for (const { route, width } of [
       timeout: 20_000,
     })
     await expectNoSeriousAxeViolations(page)
-    // In a Learn lesson the shell's step bar also says Next step; the wizard's comes first in the page.
-    const next = page.getByRole('button', { name: 'Next step', exact: true }).first()
+    // One Next step on the page: the lesson's own in a Learn lesson (the flow hands over its steps),
+    // the flow's own on its Playground page.
+    const next = page.getByRole('button', { name: 'Next step', exact: true })
+    await expect(next).toHaveCount(1)
     await next.click()
     await page.getByRole('button', { name: 'Generate Both Keys', exact: true }).first().click()
     await next.click()
     await page.getByRole('button', { name: 'Sign Both', exact: false }).first().click()
     await next.click()
 
+    // The changed-manifest toggle is gone: the tamper test is the one check of a changed copy.
+    await expect(page.getByRole('checkbox', { name: /received firmware manifest/ })).toHaveCount(0)
     const verify = page.getByRole('button', { name: 'Verify Both Signatures', exact: true }).first()
-    const changed = page.getByRole('checkbox', { name: 'Change the received firmware manifest' })
-    // The wizard's last button (a Learn lesson also has a Start over of its own, outside the footer).
-    const finished = page
-      .locator('[data-slot-part="wizard-footer"]')
-      .getByRole('button', { name: 'Start over', exact: true })
-    await changed.check()
-    await verify.click()
-    await expect(page.locator('[data-verdict="Invalid"]')).toHaveCount(2)
-    await expect(finished).toHaveCount(0)
-    const decision = page.getByRole('status', { name: 'Sample rollback decision' })
-    await expect(decision).toHaveText('Sample rejected because signature verification failed.')
-
-    await changed.uncheck()
     await verify.click()
     await expect(page.locator('[data-verdict="Valid"]')).toHaveCount(2)
-    await expect(finished).toBeEnabled()
+    const decision = page.getByRole('status', { name: 'Sample rollback decision' })
     await expect(decision).toHaveText(
       'Sample meets the sequence policy and both signatures verify.'
     )
+
+    // The first one is the verify step's own; the known-answer panel below has tamper buttons of its own.
+    await page.getByRole('button', { name: 'Run tamper test', exact: true }).first().click()
+    await expect(page.locator('[data-verdict="Rejected as expected"]')).toHaveCount(2)
     const minimum = page.getByLabel('Minimum manifest sequence')
     await minimum.fill('8')
     await expect(decision).toHaveText(
       'Sample rejected by the rollback policy. Both signatures still verify.'
     )
-    await expect(page.locator('[data-verdict="Valid"]')).toHaveCount(2)
+    // Two from Verify Both Signatures and four from the tamper test's original and restored rows.
+    await expect(page.locator('[data-verdict="Valid"]')).toHaveCount(6)
     await minimum.fill('7')
     await expect(decision).toHaveText(
       'Sample meets the sequence policy and both signatures verify.'
