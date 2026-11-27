@@ -155,3 +155,4 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
   that only names its sources) and `SeededFromLine.details` is new (what was seeded, closed until asked for); new exports `PairedSlider`, `PickerField`, `SwitchField`,
   `NO_CHOICE_LABEL`, `SEGMENTED_MAX` and `DOWNLOAD_FORMAT_LABELS`; new optional `PairedSlider.hideLabel` and `PairedSlider.rangeTarget`; new optional `Crumb.onNavigate`
   (a breadcrumb link that moves inside the app).
+- 4.229.0 (phone screens): `PageTabBar` leaves a key press with Alt, Ctrl or Cmd held to the browser (Alt+Left is Back); no prop change.
