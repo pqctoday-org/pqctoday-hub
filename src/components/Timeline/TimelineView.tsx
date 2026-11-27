@@ -1,38 +1,45 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The Timeline page, composed from the UX grammar: header (A), tiles by region (block 4), filter
- * row (E) with the Milestone / Phase facet, lens bar (D) with the country, lanes by phase
- * (block 8), the legend as prose (block 11) and the record viewer (H). Filters live in the
- * address: `?region=`, `?country=`, `?q=`, `?kind=` and `?open=`.
+ * The Timeline page on the LIST shape (decisions 113 to 118): header (eyebrow, count chip, For-you
+ * line) · notice (deep-link notes) · ONE filter row (Geography and Role lens, Milestone / Phase
+ * pills, search; on a phone the Filters sheet and the search) · At a glance tiles · the facet
+ * column beside the Countries chart (or the eight phase lanes) and the newest-first list of rich
+ * rows · closed sections (Compare, the executive deadline readout, "what is recorded for my
+ * country", the calendar download) · the one record viewer. Filters live in the address:
+ * `?region=`, `?country=`, `?q=`, `?kind=`, `?phase=`, `?deadlines=`, `?cat=`, `?sort=`, `?view=`
+ * and `?open=`.
  */
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import { useSearchParams } from 'react-router'
-import { AlertTriangle, CalendarPlus, Lightbulb } from 'lucide-react'
+import {
+  AlertTriangle,
+  Bookmark,
+  CalendarPlus,
+  Check,
+  Flag,
+  Lightbulb,
+  Link2,
+  Stamp,
+} from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
   timelineData,
   timelineMetadata,
   transformToGanttData,
-  eventLinkKey,
   findTimelineEvent,
   resolveCountryParam,
   readGanttViewParams,
-  GANTT_VIEW_PARAM_KEYS,
-  TIMELINE_PHASE_LANES,
-  timelineLaneOfPhase,
+  GANTT_PHASE_TYPES,
 } from '../../data/timelineData'
-import { filterGanttView, eventsInView } from '@/data/timelineViewFilter'
-import {
-  laneInTimelineRegion,
-  timelineRegionCountries,
-  timelineRegionOfLane,
-} from '@/data/timelineRegionCountries'
+import { filterGanttView, eventsInView, type GanttViewFilter } from '@/data/timelineViewFilter'
+import { laneInTimelineRegion } from '@/data/timelineRegionCountries'
 import { applyTimelineScope, applyTierFilter } from '@/data/timelineScope'
-import type { TimelineEvent } from '../../types/timeline'
+import type { CountryData, GanttCountryData, TimelineEvent } from '../../types/timeline'
 import { usePersonaStore } from '../../store/usePersonaStore'
-import { PERSONA_TIMELINE_REGION } from '../../data/personaConfig'
+import { PERSONA_TIMELINE_REGION, REGION_COUNTRY_MAP } from '../../data/personaConfig'
 import { TimelineExecutiveDeadline } from './TimelineExecutiveDeadline'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
+import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { useTrustTierFilter, matchesTrustTierFilter } from '../common/TrustTierFilter'
 import { useCategoryFilter } from './CategoryFilter'
@@ -44,26 +51,53 @@ import { eventsToIcs, downloadIcs } from '../../utils/timelineIcs'
 import { WhenDoesThisReachMe } from './WhenDoesThisReachMe'
 import { TimelineMilestoneComparison } from './TimelineMilestoneComparison'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { cn } from '@/lib/utils'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { TIMELINE_REGION_LABELS as REGION_LABELS } from './timelineRegions'
-import { formatDataSourceLine } from '@/lib/format'
+import { formatDataSourceLine, formatDate } from '@/lib/format'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
+import { FilterDrawer } from '@/components/common/FilterDrawer'
+import { Button } from '@/components/ui/button'
 import {
+  Chip,
+  FacetColumn,
   FilterRow,
   KnowledgeRecordViewer,
+  LanesChart,
   LensBar,
+  ListPage,
   PageHeader,
-  ProseBlock,
+  RecordList,
   RoleButton,
+  SortControl,
   StatTiles,
-  TimelineLanes,
+  ViewSwitch,
   useGrammarUrl,
-  type LaneItem,
+  type ActiveFilter,
+  type BlockStatus,
+  type FacetColumnGroup,
+  type LaneRow,
+  type LensDimensionState,
+  type ShapeSection,
   type StatTile,
-  type TimelineLane,
-  type ViewerExtra,
 } from '@/components/grammar'
+import {
+  countryRows,
+  fractionalYear,
+  laneRows,
+  regionDetail,
+  relativeYear,
+  sortEvents,
+  timelineTag,
+  TIMELINE_SORT_LABELS,
+  TIMELINE_SORTS,
+  yearWindow,
+  type TimelineSort,
+} from './timelinePresenter'
+import { timelineViewerExtra } from './timelineViewerExtra'
+import { PERSONAS } from '@/data/learningPersonas'
 
 export const TIMELINE_PERSONA_HINTS: Record<string, string> = {
   executive:
@@ -77,6 +111,18 @@ export const TIMELINE_PERSONA_HINTS: Record<string, string> = {
   ops: 'Use migration and deadline records as planning signals, then verify applicability and exact dates before changing fleet schedules.',
   curious:
     'Each row groups published records for one country or international body. Bars show stated phases and dates, not a readiness score.',
+}
+
+/** Per-block states a test or a storybook frame can hold (loading, empty, error); live data is always ready. */
+export interface TimelineBlockStatus {
+  glance?: BlockStatus
+  regions?: BlockStatus
+  countries?: BlockStatus
+  events?: BlockStatus
+}
+
+export interface TimelineViewProps {
+  blockStatus?: TimelineBlockStatus
 }
 
 /**
@@ -99,8 +145,26 @@ const KIND_KEY = 'kind'
 const KEEP_KEYS = ['country'] as const
 const EVENT_NOT_FOUND = (key: string) =>
   `The timeline event "${key}" linked here was not found — it may have been retired or renamed.`
+const GRAMMAR_OPEN = 'open'
+const CHART_VIEWS = [
+  { value: 'countries', label: 'Countries' },
+  { value: 'phases', label: 'Phases' },
+]
+const CATEGORY_LABELS: Record<string, string> = {
+  government: 'Government',
+  standards: 'Standards and consortia',
+}
 
-const eventTag = (e: TimelineEvent) => (e.eventId ? `TL:${e.eventId}` : undefined)
+/** Every record of the data set, once (the counts the tiles and the facets are read from). */
+const ALL_EVENTS: TimelineEvent[] = (timelineData ?? []).flatMap((c) =>
+  c.bodies.flatMap((b) => b.events)
+)
+const ALL_LANES: GanttCountryData[] = transformToGanttData(timelineData ?? [])
+const COUNTRY_BY_NAME = new Map<string, CountryData>(
+  (timelineData ?? []).map((c) => [c.countryName, c])
+)
+const YEARS = yearWindow(ALL_EVENTS)
+const countryData = (name: string) => COUNTRY_BY_NAME.get(name)
 
 /** The kind facet read from `?kind=` (or the older `?etype=`): 'Milestone', 'Phase' or 'All'. */
 function readKind(sp: URLSearchParams): string {
@@ -108,18 +172,45 @@ function readKind(sp: URLSearchParams): string {
   return KIND_FACETS.find((f) => f.slug === raw)?.label ?? 'All'
 }
 
-/** The event's own phase, shown in its details (a lane can hold more than one phase). */
-function phaseFact(rec: { id: string }): ViewerExtra | undefined {
-  const key = rec.id.startsWith('TL:') ? rec.id.slice(3) : rec.id
-  const event = findTimelineEvent(timelineData ?? [], key)
-  return event ? { facts: [{ key: 'phase', label: 'Phase', value: event.phase }] } : undefined
+/** The list's sort from `?sort=`: newest first unless another known sort is named. */
+function readSort(sp: URLSearchParams): TimelineSort {
+  const raw = sp.get('sort') ?? 'newest'
+  return (TIMELINE_SORTS as readonly string[]).includes(raw) ? (raw as TimelineSort) : 'newest'
 }
 
-export const TimelineView = () => {
+/** The kind of an event, read per record: a lane can hold both kinds, so the group's type is not enough. */
+const kindMatches = (e: TimelineEvent, etype: string) => etype === 'All' || e.type === etype
+const eventsOfLane = (lane: GanttCountryData) => eventsInView([lane])
+
+/** The Endorse and Flag addresses of one country's timeline. */
+function countryFeedbackUrls(name: string): { endorse: string; flag: string } {
+  const base = {
+    category: 'timeline-endorsement' as const,
+    resourceType: 'Timeline Country',
+    resourceId: name,
+    resourceDetails: `**Country:** ${name}`,
+    pageUrl: `/timeline?country=${encodeURIComponent(name)}`,
+  }
+  return {
+    endorse: buildEndorsementUrl({ ...base, title: `Endorse: ${name} timeline` }),
+    flag: buildFlagUrl({ ...base, title: `Flag: ${name} timeline` }),
+  }
+}
+
+const fmt = (n: number) => n.toLocaleString('en-GB')
+
+export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
   const phoneGutter = usePhoneGutter()
+  const isPhone = useIsMobileShell()
   useWorkflowPhaseTracker('timeline')
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const storeSelectedRegion = usePersonaStore((s) => s.selectedRegion)
+  const forYou = usePersonaForYou('/timeline')
+  const myCountries = useBookmarkStore((s) => s.myTimelineCountries)
+  const toggleMyCountry = useBookmarkStore((s) => s.toggleMyTimelineCountry)
+  const showOnlyStored = useBookmarkStore((s) => s.showOnlyTimelineCountries)
+  const setShowOnlyStored = useBookmarkStore((s) => s.setShowOnlyTimelineCountries)
+  const showOnlyMy = showOnlyStored && myCountries.length > 0
   const [searchParams, setSearchParams] = useSearchParams()
   const grammar = useGrammarUrl(KIND_KEY, KEEP_KEYS)
 
@@ -133,6 +224,13 @@ export const TimelineView = () => {
   const searchText = searchParams.get('q') ?? ''
   const kind = readKind(searchParams)
   const viewParams = readGanttViewParams(searchParams)
+  const sort = readSort(searchParams)
+  const chart = searchParams.get('view') === 'phases' ? 'phases' : 'countries'
+
+  // A milestone pick in the address opens the comparison section on arrival.
+  const compareOpen = searchParams.has('milestoneA') || searchParams.has('milestoneB')
+  const [localStatus, setLocalStatus] = useState<TimelineBlockStatus | undefined>(blockStatus)
+  const [copied, setCopied] = useState(false)
 
   // Region: ?region=, else All for a country link or ?prefs=off, else the stored or persona default.
   const regionFilter = useMemo(() => {
@@ -206,12 +304,65 @@ export const TimelineView = () => {
       }),
     [update]
   )
+  const setPhase = useCallback(
+    (phase: string | null) =>
+      update((next) => {
+        next.delete('phase')
+        next.delete('deadlines')
+        if (phase === 'Deadline') next.set('deadlines', '1')
+        else if (phase) next.set('phase', phase)
+      }),
+    [update]
+  )
+  const setCategories = useCallback(
+    (cats: string[]) =>
+      update((next) => {
+        next.delete('cat')
+        for (const c of cats) next.append('cat', c)
+      }),
+    [update]
+  )
+  const setSort = useCallback(
+    (s: TimelineSort) =>
+      update((next) => {
+        if (s === 'newest') next.delete('sort')
+        else next.set('sort', s)
+      }),
+    [update]
+  )
+  const setChart = useCallback(
+    (v: string) =>
+      update((next) => {
+        if (v === 'phases') next.set('view', 'phases')
+        else next.delete('view')
+      }),
+    [update]
+  )
+  const setRoleNarrowing = useCallback(
+    (on: boolean) =>
+      update((next) => {
+        if (on) next.delete('prefs')
+        else next.set('prefs', 'off')
+      }),
+    [update]
+  )
 
   const clearAllFilters = useCallback(
     () =>
       update((next) => {
-        for (const k of ['region', 'country', 'q', 'tier', 'cat', KIND_KEY]) next.delete(k)
-        for (const k of GANTT_VIEW_PARAM_KEYS) next.delete(k)
+        for (const k of [
+          'region',
+          'country',
+          'q',
+          'tier',
+          'cat',
+          KIND_KEY,
+          'phase',
+          'deadlines',
+          'etype',
+          'sort',
+        ])
+          next.delete(k)
         next.set('prefs', 'off')
       }),
     [update]
@@ -232,25 +383,32 @@ export const TimelineView = () => {
     [semantic.mode, semantic.hits]
   )
 
-  const baseFilter = useMemo(
+  const baseFilter = useMemo<GanttViewFilter>(
     () => ({
       query: searchText,
       semanticHits: semanticTitlesLc,
       phase: viewParams.phase,
-      etype: kind !== 'All' ? kind : viewParams.etype,
+      etype: 'All',
+      onlyMyCountries: showOnlyMy,
+      myCountries,
     }),
-    [searchText, semanticTitlesLc, viewParams.phase, viewParams.etype, kind]
+    [searchText, semanticTitlesLc, viewParams.phase, showOnlyMy, myCountries]
   )
   const viewData = useMemo(
     () =>
       filterGanttView(ganttData, { ...baseFilter, region: regionFilter, country: countryFilter }),
     [ganttData, baseFilter, regionFilter, countryFilter]
   )
-  const events = useMemo(() => eventsInView(viewData), [viewData])
+  const etype = kind !== 'All' ? kind : viewParams.etype
+  const events = useMemo(
+    () => eventsInView(viewData).filter((e) => kindMatches(e, etype)),
+    [viewData, etype]
+  )
+  const sortedEvents = useMemo(() => sortEvents(events, sort), [events, sort])
 
   // ?open= (or an older ?event=, rewritten to it): one tag, resolved against the unscoped data.
-  // An older ?event= link reads as the same record (the address helper rewrites it to ?open=).
-  const openRaw = grammar.open ?? searchParams.get('event')
+  // ?event= is rewritten to ?open= on arrival (the grammar hook), so the open value is the one to read.
+  const openRaw = grammar.open
   const [notice, setNotice] = useState<{
     kind: 'widened' | 'not-found' | 'moved'
     message: string
@@ -264,10 +422,13 @@ export const TimelineView = () => {
     const event = findTimelineEvent(timelineData ?? [], key)
     if (!event) {
       setNotice({ kind: 'not-found', message: EVENT_NOT_FOUND(key) })
-      grammar.setOpen(null)
+      update((next) => {
+        next.delete('event')
+        next.delete(GRAMMAR_OPEN)
+      })
       return
     }
-    const canonical = eventTag(event) ?? openRaw
+    const canonical = timelineTag(event)
     const reasons: string[] = []
     const lane = transformToGanttData(
       (timelineData ?? []).filter((c) => c.countryName === event.countryName)
@@ -275,6 +436,7 @@ export const TimelineView = () => {
     const hiddenByCategory = !categoryFilter.includes(event.entityType)
     const hiddenByTier =
       tierFilter.length > 0 && !matchesTrustTierFilter(tierFilter, 'timeline', event.title)
+    const hiddenByMine = showOnlyMy && !myCountries.includes(event.countryName)
     const hiddenByPlace =
       (countryFilter !== 'All' && countryFilter !== event.countryName) ||
       (countryFilter === 'All' && !laneInTimelineRegion(event.countryName, regionFilter))
@@ -285,6 +447,7 @@ export const TimelineView = () => {
       (viewParams.phase !== 'All' && viewParams.phase !== event.phase)
     if (hiddenByCategory) reasons.push('added its category')
     if (hiddenByTier) reasons.push('cleared the trust-tier filter')
+    if (hiddenByMine) reasons.push('turned off "My countries only"')
     if (hiddenByPlace) reasons.push(`switched to ${event.countryName}`)
     if (hiddenBySearch) reasons.push('cleared the search')
     if (hiddenByKind) reasons.push('cleared the phase/type filter')
@@ -307,8 +470,10 @@ export const TimelineView = () => {
           next.delete('phase')
           next.delete('deadlines')
         }
+        next.delete('event')
         next.set('open', canonical)
       })
+      if (hiddenByMine) setShowOnlyStored(false)
       setNotice({
         kind: 'widened',
         message: `"${event.title}" was hidden by your filters, so we ${reasons.join(', ')} to show it.`,
@@ -320,8 +485,12 @@ export const TimelineView = () => {
         },
       })
     } else if (canonical !== openRaw) {
-      grammar.setOpen(canonical)
-      if (eventLinkKey(event) !== key)
+      // The old ?event= key is dropped with the write: left in, it would rewrite ?open= back to the title.
+      update((next) => {
+        next.delete('event')
+        next.set(GRAMMAR_OPEN, canonical)
+      })
+      if (eventTagKey(event) !== key)
         setNotice({
           kind: 'moved',
           message: `The record this link named was retired; "${event.title}" replaced it, so it is shown instead.`,
@@ -332,7 +501,7 @@ export const TimelineView = () => {
 
   // The global top bar carries Export, Endorse and Flag for this page.
   const exportViewRef = useRef<TimelineEvent[]>([])
-  exportViewRef.current = events
+  exportViewRef.current = sortedEvents
   const handleExportCsv = useCallback(() => {
     if (exportViewRef.current.length === 0) return
     downloadCsv(
@@ -380,70 +549,490 @@ export const TimelineView = () => {
     return () => clearPageActions()
   }, [handleExportCsv])
 
-  // Tiles: the events of each region, counted over the lanes with every filter but the region.
-  const regionTiles = useMemo<StatTile[]>(() => {
-    const rows = filterGanttView(ganttData, { ...baseFilter, country: 'All', region: 'All' })
-    const total: Record<string, { events: number; lanes: number }> = {}
-    for (const row of rows) {
-      const r = timelineRegionOfLane(row.country.countryName) ?? 'other'
-      const n = eventsInView([row]).length
-      total[r] = { events: (total[r]?.events ?? 0) + n, lanes: (total[r]?.lanes ?? 0) + 1 }
+  // Counts for the facets: each facet counts what it would show, with every other filter in place.
+  const countWith = useCallback(
+    (patch: Partial<GanttViewFilter> & { kindOf?: string }) => {
+      const { kindOf, ...rest } = patch
+      const wanted = kindOf ?? etype
+      return eventsInView(
+        filterGanttView(ganttData, {
+          ...baseFilter,
+          region: regionFilter,
+          country: countryFilter,
+          ...rest,
+        })
+      ).filter((e) => kindMatches(e, wanted)).length
+    },
+    [ganttData, baseFilter, regionFilter, countryFilter, etype]
+  )
+  const facetCounts = useMemo(() => {
+    const regionCounts: Record<string, number> = {}
+    for (const id of Object.keys(REGION_LABELS))
+      regionCounts[id] = countWith({ region: id, country: 'All' })
+    const countryCounts: Record<string, number> = {}
+    for (const name of new Set(ALL_LANES.map((l) => l.country.countryName)))
+      countryCounts[name] = countWith({ country: name })
+    const phaseCounts: Record<string, number> = {}
+    for (const p of GANTT_PHASE_TYPES) phaseCounts[p] = countWith({ phase: p })
+    return {
+      all: countWith({ region: 'All', country: 'All' }),
+      regions: regionCounts,
+      countries: countryCounts,
+      phases: phaseCounts,
+      Milestone: countWith({ kindOf: 'Milestone' }),
+      Phase: countWith({ kindOf: 'Phase' }),
+      deadlines: countWith({ phase: 'Deadline' }),
     }
-    const tile = (id: string, label: string): StatTile => ({
-      id,
-      label,
-      value: (total[id]?.events ?? 0).toLocaleString('en-GB'),
-      hint: `${total[id]?.lanes ?? 0} ${total[id]?.lanes === 1 ? 'country or body' : 'countries and bodies'}`,
-      onSelect: id === 'other' ? undefined : () => setRegion(regionFilter === id ? 'All' : id),
-      pressed: id === 'other' ? undefined : regionFilter === id,
-    })
-    return [
-      ...Object.entries(REGION_LABELS).map(([id, label]) => tile(id, label)),
-      ...(total.other ? [tile('other', 'Other places')] : []),
-    ]
-  }, [ganttData, baseFilter, regionFilter, setRegion])
+  }, [countWith])
 
-  // Lanes: eight (Testing and proof of concept share one, Regulation joins Policy); each lane that
-  // has records in view, in the order of the Gantt phases. An event keeps its own phase in its details.
-  const lanes = useMemo<TimelineLane[]>(() => {
-    const byLane = new Map<string, LaneItem[]>()
-    for (const e of events) {
-      const laneId = timelineLaneOfPhase(e.phase)?.id ?? e.phase
-      const item: LaneItem = {
-        id: `${e.countryName}:${eventLinkKey(e)}`,
-        label: e.title,
-        date: String(e.startYear),
-        tag: eventTag(e),
+  const categoryCounts = useMemo(() => {
+    const out: Record<string, number> = { government: 0, standards: 0, vendor: 0 }
+    for (const e of ALL_EVENTS) out[e.entityType] = (out[e.entityType] ?? 0) + 1
+    return out
+  }, [])
+
+  // The Countries chart (or the eight phase lanes), with the record tools on each row.
+  const chartRows = useMemo<LaneRow[]>(() => {
+    const rows =
+      chart === 'phases'
+        ? laneRows(events)
+        : countryRows(
+            viewData,
+            (lane) => eventsOfLane(lane).filter((e) => kindMatches(e, etype)),
+            countryData
+          )
+    return rows.map((row) => {
+      if (chart === 'phases') return row
+      const name = row.label
+      const { endorse, flag } = countryFeedbackUrls(name)
+      const mine = myCountries.includes(name)
+      const bookmark = (
+        <Button
+          variant="ghost"
+          aria-label={mine ? `Remove ${name} from My countries` : `Add ${name} to My countries`}
+          aria-pressed={mine}
+          onClick={() => toggleMyCountry(name)}
+          className="h-6 min-h-6 w-6 min-w-6 p-0 max-md:min-h-[44px] max-md:min-w-[44px]"
+        >
+          <Bookmark
+            size={14}
+            aria-hidden="true"
+            className={mine ? 'fill-primary text-primary' : 'text-muted-foreground'}
+          />
+        </Button>
+      )
+      return {
+        ...row,
+        phoneActions: bookmark,
+        actions: (
+          <>
+            {bookmark}
+            <a
+              href={endorse}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Endorse ${name} timeline`}
+              title={`Endorse ${name} timeline`}
+              className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-[44px] max-md:min-w-[44px]"
+            >
+              <Stamp size={14} aria-hidden="true" />
+            </a>
+            <a
+              href={flag}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Flag ${name} timeline`}
+              title={`Flag ${name} timeline`}
+              className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-[44px] max-md:min-w-[44px]"
+            >
+              <Flag size={14} aria-hidden="true" />
+            </a>
+          </>
+        ),
       }
-      byLane.set(laneId, [...(byLane.get(laneId) ?? []), item])
-    }
-    return TIMELINE_PHASE_LANES.filter((l) => byLane.has(l.id)).map((l) => ({
-      id: l.id,
-      label: l.label,
-      items: byLane.get(l.id)!,
-    }))
-  }, [events])
+    })
+  }, [chart, events, viewData, myCountries, toggleMyCountry, etype])
 
   const countryOptions = useMemo(() => {
     const all = Array.from(new Set(ganttData.map((r) => r.country.countryName))).sort()
     if (regionFilter === 'All') return all
-    const inRegion = new Set(timelineRegionCountries(regionFilter))
-    return all.filter((c) => inRegion.has(c))
+    return all.filter((c) => laneInTimelineRegion(c, regionFilter))
   }, [ganttData, regionFilter])
 
-  const kindCounts = useMemo(() => {
-    const rows = filterGanttView(ganttData, {
-      ...baseFilter,
-      etype: 'All',
-      region: regionFilter,
-      country: countryFilter,
-    })
-    const all = eventsInView(rows)
+  // The reader's own country: an explicit country, else the stored region's representative country.
+  const readerCountry = useMemo<string | null>(() => {
+    if (countryFilter !== 'All') return countryFilter
+    return storeSelectedRegion ? (REGION_COUNTRY_MAP[storeSelectedRegion] ?? null) : null
+  }, [countryFilter, storeSelectedRegion])
+
+  // "At a glance": the four quick views, counted over the whole data set.
+  const glanceTiles: StatTile[] = useMemo(() => {
+    const milestones = ALL_EVENTS.filter((e) => e.type === 'Milestone').length
+    const phases = ALL_EVENTS.length - milestones
+    return [
+      {
+        id: 'events',
+        label: 'events',
+        value: fmt(ALL_EVENTS.length),
+        action: 'See the list ›',
+        onSelect: () => setKind(null),
+        pressed: kind === 'All',
+      },
+      {
+        id: 'milestones',
+        label: 'milestones',
+        value: fmt(milestones),
+        action: 'Filter the list ›',
+        onSelect: () => setKind('milestone'),
+        pressed: kind === 'Milestone',
+      },
+      {
+        id: 'phases',
+        label: 'phases',
+        value: fmt(phases),
+        action: 'Filter the list ›',
+        onSelect: () => setKind('phase'),
+        pressed: kind === 'Phase',
+      },
+      {
+        id: 'countries',
+        label: 'countries and bodies',
+        value: fmt(timelineData?.length ?? 0),
+        action: 'See the list ›',
+        onSelect: () =>
+          document.getElementById('timeline-all-events')?.scrollIntoView?.({ block: 'start' }),
+      },
+    ]
+  }, [kind, setKind])
+
+  // The lens row: Geography (with the copy link of a chosen country), the reader's Role, and the dimensions with no data.
+  const lensDimensions: LensDimensionState[] = [
+    {
+      dimension: 'Geography',
+      available: true,
+      options: countryOptions,
+      value: countryFilter === 'All' ? null : countryFilter,
+      control: (
+        <>
+          <FilterDropdown
+            pill="Geography"
+            items={[
+              { id: 'All', label: 'All countries' },
+              ...countryOptions.map((c) => ({ id: c, label: c })),
+            ]}
+            selectedId={countryFilter === 'All' ? 'All' : countryFilter}
+            onSelect={(id) => setCountry(id === 'All' ? null : id)}
+            defaultLabel="Geography"
+            ariaLabel="Geography"
+            searchable
+          />
+          {countryFilter !== 'All' && (
+            <Button
+              variant="ghost"
+              type="button"
+              aria-label="Copy country timeline link"
+              onClick={() => {
+                navigator.clipboard?.writeText(
+                  `${window.location.origin}/timeline?country=${encodeURIComponent(countryFilter)}`
+                )
+                toast.success('Link copied!')
+                setCopied(true)
+                setTimeout(() => setCopied(false), 2000)
+              }}
+              className="h-auto px-1.5 py-1 max-md:min-h-[44px] max-md:min-w-[44px]"
+            >
+              {copied ? (
+                <Check size={14} className="text-accent" aria-hidden="true" />
+              ) : (
+                <Link2 size={14} aria-hidden="true" />
+              )}
+            </Button>
+          )}
+          {countryFilter !== 'All' && (
+            <>
+              <a
+                href={countryFeedbackUrls(countryFilter).endorse}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Endorse ${countryFilter} timeline`}
+                title={`Endorse ${countryFilter} timeline`}
+                className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-[44px] max-md:min-w-[44px]"
+              >
+                <Stamp size={14} aria-hidden="true" />
+              </a>
+              <a
+                href={countryFeedbackUrls(countryFilter).flag}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Flag ${countryFilter} timeline`}
+                title={`Flag ${countryFilter} timeline`}
+                className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-[44px] max-md:min-w-[44px]"
+              >
+                <Flag size={14} aria-hidden="true" />
+              </a>
+            </>
+          )}
+        </>
+      ),
+    },
+    {
+      dimension: 'Role',
+      available: true,
+      options: [],
+      value: null,
+      // The reader's chosen role is the preset; "All roles" clears its narrowing.
+      control: (
+        <FilterDropdown
+          pill="Role"
+          disabled={!selectedPersona}
+          items={[
+            { id: 'All', label: 'All roles' },
+            ...(selectedPersona
+              ? [{ id: selectedPersona, label: PERSONAS[selectedPersona].label }]
+              : []),
+          ]}
+          selectedId={
+            selectedPersona && searchParams.get('prefs') !== 'off' ? selectedPersona : 'All'
+          }
+          onSelect={(id) => setRoleNarrowing(id !== 'All')}
+          defaultLabel="All roles"
+          ariaLabel="Role"
+        />
+      ),
+    },
+    { dimension: 'NICE area', available: false, options: [], value: null },
+    { dimension: 'Industry', available: false, options: [], value: null },
+    { dimension: 'Proficiency', available: false, options: [], value: null },
+  ]
+  const lensBar = <LensBar dimensions={lensDimensions} onChange={() => {}} />
+
+  // The ONE filter row (decision 114): the lens pills, the Milestone / Phase pills, the search.
+  const kindFacets = KIND_FACETS.map((f) => ({
+    ...f,
+    count: facetCounts[f.label as 'Milestone' | 'Phase'],
+  }))
+  const kindValue = KIND_FACETS.find((f) => f.label === kind)?.slug ?? null
+  const timelineSearch = { value: searchText, onChange: setSearch, label: 'Search timeline' }
+  const filterRow = (
+    <FilterRow
+      facetKey={KIND_KEY}
+      label="Kind"
+      lens={lensBar}
+      facets={kindFacets}
+      value={kindValue}
+      onFacetChange={setKind}
+      search={timelineSearch}
+    />
+  )
+  // The Filters sheet (phones) holds the lens, the kind pills and the facet groups.
+  const sheetKindRow = (
+    <FilterRow
+      facetKey={KIND_KEY}
+      label="Kind"
+      facets={kindFacets}
+      value={kindValue}
+      onFacetChange={setKind}
+    />
+  )
+
+  /** What a region holds: one visible line (size and migration records), the latest check as its hover note. */
+  const regionDetailFor = (id: string) => {
+    const d = regionDetail(id, ALL_LANES, countryData, eventsOfLane)
+    const latest = d.latest ? formatDate(d.latest, 'day', { relative: false }) : null
     return {
-      Milestone: all.filter((e) => e.type === 'Milestone').length,
-      Phase: all.filter((e) => e.type === 'Phase').length,
+      line: `${d.lanes} ${d.lanes === 1 ? 'country or body' : 'countries and bodies'} · ${d.migration} with migration records`,
+      title: `${latest ? `Latest sources check ${latest}. ` : ''}${d.migration} of ${d.lanes} with Migration/Standardization records.`,
     }
-  }, [ganttData, baseFilter, regionFilter, countryFilter])
+  }
+
+  // The facet column: quick views, region, category, country, phase and type, each with counts.
+  const facetGroups: FacetColumnGroup[] = [
+    {
+      id: 'quick',
+      title: 'Quick views',
+      items: [
+        {
+          id: 'all',
+          label: 'All events',
+          count: facetCounts.all,
+          pressed:
+            kind === 'All' &&
+            viewParams.phase === 'All' &&
+            !showOnlyMy &&
+            !searchText &&
+            countryFilter === 'All' &&
+            regionFilter === 'All',
+          onToggle: () => clearAllFilters(),
+        },
+        {
+          id: 'deadlines',
+          label: 'Deadlines',
+          count: facetCounts.deadlines,
+          pressed: viewParams.phase === 'Deadline',
+          title: 'Only the deadline phases',
+          onToggle: (on) => setPhase(on ? 'Deadline' : null),
+        },
+        {
+          id: 'mine',
+          label: 'My countries',
+          count: myCountries.length,
+          pressed: showOnlyMy,
+          title: 'Only the countries you bookmarked',
+          onToggle: (on) => setShowOnlyStored(on),
+        },
+      ],
+    },
+    {
+      id: 'region',
+      title: 'Region',
+      items: [
+        {
+          id: 'All',
+          label: 'All regions',
+          count: facetCounts.all,
+          pressed: regionFilter === 'All',
+          onToggle: () => setRegion('All'),
+        },
+        ...Object.entries(REGION_LABELS).map(([id, label]) => ({
+          id,
+          label,
+          count: facetCounts.regions[id] ?? 0,
+          pressed: regionFilter === id,
+          onToggle: (on: boolean) => setRegion(on ? id : 'All'),
+          detail: regionDetailFor(id).line,
+          title: regionDetailFor(id).title,
+        })),
+      ],
+    },
+    {
+      id: 'category',
+      title: 'Category',
+      items: (['government', 'standards'] as const).map((c) => ({
+        id: c,
+        label: CATEGORY_LABELS[c] ?? c,
+        count: categoryCounts[c] ?? 0,
+        pressed: categoryFilter.includes(c),
+        onToggle: (on: boolean) => {
+          const current = categoryFilter.filter((x) => x !== c)
+          setCategories(on ? [...current, c] : current)
+        },
+      })),
+    },
+    {
+      id: 'country',
+      title: 'Country',
+      defaultOpen: false,
+      active: countryFilter !== 'All',
+      items: [
+        {
+          id: 'All',
+          label: 'All countries',
+          count: facetCounts.all,
+          pressed: countryFilter === 'All',
+          onToggle: () => setCountry(null),
+        },
+        ...countryOptions.map((name) => ({
+          id: name,
+          label: name,
+          count: facetCounts.countries[name] ?? 0,
+          pressed: countryFilter === name,
+          onToggle: (on: boolean) => setCountry(on ? name : null),
+        })),
+      ],
+    },
+    {
+      id: 'phase',
+      title: 'Phase',
+      defaultOpen: false,
+      active: viewParams.phase !== 'All',
+      items: GANTT_PHASE_TYPES.map((p) => ({
+        id: p,
+        label: p,
+        count: facetCounts.phases[p] ?? 0,
+        pressed: viewParams.phase === p,
+        onToggle: (on: boolean) => setPhase(on ? p : null),
+      })),
+    },
+    {
+      id: 'type',
+      title: 'Type',
+      active: kind !== 'All',
+      items: KIND_FACETS.map((f) => ({
+        id: f.slug,
+        label: f.label,
+        count: facetCounts[f.label as 'Milestone' | 'Phase'],
+        pressed: kind === f.label,
+        onToggle: (on: boolean) => setKind(on ? f.slug : null),
+      })),
+    },
+  ]
+  const facetColumn = <FacetColumn groups={facetGroups} label="Filter the timeline" />
+
+  // Active filters, named in words, each cleared by a click.
+  const activeChips: ActiveFilter[] = []
+  if (regionFilter !== 'All')
+    activeChips.push({
+      id: 'region',
+      label: `Region: ${REGION_LABELS[regionFilter] ?? regionFilter}`,
+      onClear: () => setRegion('All'),
+    })
+  if (countryFilter !== 'All')
+    activeChips.push({
+      id: 'country',
+      label: `Country: ${countryFilter}`,
+      onClear: () => setCountry(null),
+    })
+  if (viewParams.phase !== 'All')
+    activeChips.push({
+      id: 'phase',
+      label: `Phase: ${viewParams.phase}`,
+      onClear: () => setPhase(null),
+    })
+  if (kind !== 'All')
+    activeChips.push({ id: 'kind', label: `Kind: ${kind}`, onClear: () => setKind(null) })
+  if (showOnlyMy)
+    activeChips.push({
+      id: 'mine',
+      label: 'My countries only',
+      onClear: () => setShowOnlyStored(false),
+    })
+  if (searchText)
+    activeChips.push({ id: 'q', label: `Search: "${searchText}"`, onClear: () => setSearch('') })
+  const activeFilterLabels = activeChips.map((c) => c.label)
+
+  const filtersSheet = (
+    <FilterDrawer
+      filterContent={
+        <>
+          {lensBar}
+          {sheetKindRow}
+          {facetColumn}
+        </>
+      }
+      activeFilterCount={activeChips.length}
+      onClearAll={clearAllFilters}
+    />
+  )
+
+  const openTag = grammar.open?.startsWith('TL:') ? grammar.open : null
+  const openRecord = useCallback((tag: string) => grammar.setOpen(tag), [grammar])
+  const nowYear = useMemo(() => new Date().getUTCFullYear(), [])
+  const today = useMemo(() => fractionalYear(), [])
+
+  const listTools = (
+    <SortControl
+      value={sort}
+      onChange={setSort}
+      options={TIMELINE_SORTS.map((id) => ({ id, label: TIMELINE_SORT_LABELS[id] }))}
+    />
+  )
+
+  const chartLegend = (
+    <>
+      ● milestone · ▬ phase · dashed line: today. Click a milestone to open it. Dates are each
+      record&rsquo;s start and end years.
+    </>
+  )
 
   // timelineData is parsed synchronously from a bundled CSV: empty means a parse failure.
   if (!timelineData || timelineData.length === 0) {
@@ -455,78 +1044,198 @@ export const TimelineView = () => {
       </div>
     )
   }
-  const activeFilterLabels: string[] = []
-  if (regionFilter !== 'All')
-    activeFilterLabels.push(`Region: ${REGION_LABELS[regionFilter] ?? regionFilter}`)
-  if (countryFilter !== 'All') activeFilterLabels.push(`Country: ${countryFilter}`)
-  if (kind !== 'All') activeFilterLabels.push(`Kind: ${kind}`)
-  if (searchText) activeFilterLabels.push(`Query: "${searchText}"`)
-  const openTag = grammar.open?.startsWith('TL:') ? grammar.open : null
 
-  const legend = [
-    {
-      id: 'phases',
-      heading: 'Phases',
-      body: (
-        <ul className="flex flex-col gap-1">
-          {lanes.map((l) => (
-            <li key={l.id}>
-              {l.label}: {l.items.length}
-            </li>
-          ))}
-        </ul>
-      ),
-    },
-    {
-      id: 'kinds',
-      heading: 'Milestone and Phase',
-      body: (
-        <ul className="flex flex-col gap-1">
-          {KIND_FACETS.map((f) => (
-            <li key={f.slug}>
-              {f.label}: {kindCounts[f.label as 'Milestone' | 'Phase']}
-            </li>
-          ))}
-        </ul>
-      ),
-    },
-  ]
+  const persona = forYou
+    ? {
+        role: forYou.role,
+        content: (
+          <>
+            {forYou.content}
+            {selectedPersona && TIMELINE_PERSONA_HINTS[selectedPersona] && (
+              <span className="mt-1 flex items-start gap-2 type-small text-muted-foreground">
+                <Lightbulb size={13} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                {/* eslint-disable-next-line security/detect-object-injection */}
+                <span>{TIMELINE_PERSONA_HINTS[selectedPersona]}</span>
+              </span>
+            )}
+          </>
+        ),
+      }
+    : undefined
 
-  return (
-    <div data-testid="timeline-view-root" className={cn('flex flex-col gap-4', phoneGutter)}>
-      <div data-testid="timeline-header">
-        <PageHeader
-          title="Global Migration Timeline"
-          summary="Compare published post-quantum migration milestones across jurisdictions and international bodies. Open each record to inspect its source, scope, and evidence status."
-          count={{ value: events.length, unit: 'events' }}
-          titleClassName="page-title"
+  const reportProblem = () =>
+    window.open(
+      buildFlagUrl({
+        category: 'timeline-endorsement',
+        title: 'Flag: Global PQC Migration Timeline',
+        resourceType: 'Timeline Page',
+        resourceId: 'Global Migration Timeline',
+        resourceDetails: '**Page:** Global Migration Timeline — the chart did not load.',
+        pageUrl: '/timeline',
+      }),
+      '_blank',
+      'noopener,noreferrer'
+    )
+  const regionEmpty = {
+    emptyNote: activeFilterLabels.length === 0 ? 'Nothing has been recorded here yet.' : undefined,
+  }
+  const clearAction = activeFilterLabels.length > 0 ? clearAllFilters : undefined
+  const activeFilterText = activeFilterLabels.join(' · ') || undefined
+
+  const header = (
+    <div data-testid="timeline-header">
+      <PageHeader
+        eyebrow="Timeline"
+        title="Global Migration Timeline"
+        summary="Compare published post-quantum migration milestones across jurisdictions and international bodies. Open each record to inspect its source, scope, and evidence status."
+        count={{ value: ALL_EVENTS.length, unit: 'records' }}
+        forYou={persona}
+        titleClassName="page-title"
+      />
+    </div>
+  )
+
+  const notices = notice ? (
+    <div data-notice>
+      <DeepLinkNotice
+        kind={notice.kind}
+        message={notice.message}
+        onUndo={notice.undo}
+        onDismiss={() => setNotice(null)}
+      />
+    </div>
+  ) : null
+
+  // Phone: one row, the Filters sheet and the search; everything else is in the sheet.
+  const filters = isPhone ? (
+    <div data-filter-part className="flex items-center gap-1.5">
+      {filtersSheet}
+      <div className="min-w-0 flex-1">
+        <FilterRow
+          facetKey="q"
+          facets={[]}
+          value={null}
+          onFacetChange={() => {}}
+          search={timelineSearch}
         />
       </div>
+    </div>
+  ) : (
+    filterRow
+  )
 
-      <PersonaPageNote route="/timeline" />
+  const tiles = (
+    <StatTiles
+      title="At a glance"
+      hideTitle={false}
+      aside={`from ${fmt(ALL_EVENTS.length)} event records`}
+      status={localStatus?.glance}
+      onRetry={() => setLocalStatus(undefined)}
+      tiles={glanceTiles}
+    />
+  )
 
-      {notice && (
-        <DeepLinkNotice
-          kind={notice.kind}
-          message={notice.message}
-          onUndo={notice.undo}
-          onDismiss={() => setNotice(null)}
-        />
-      )}
+  const chartBlock = (
+    <LanesChart
+      title={chart === 'phases' ? 'Phases' : 'Countries'}
+      hideTitle={false}
+      aside={
+        <ViewSwitch label="Chart view" options={CHART_VIEWS} value={chart} onChange={setChart} />
+      }
+      description={chart === 'countries' ? 'Top 10 by number of events' : undefined}
+      status={localStatus?.countries}
+      errorThing="countries"
+      onRetry={() => setLocalStatus(undefined)}
+      onReport={reportProblem}
+      rows={chartRows}
+      yearFrom={YEARS.from}
+      yearTo={YEARS.to}
+      today={today}
+      rowWord={chart === 'phases' ? 'Phase lane' : 'Country'}
+      countWord="dated items"
+      openTag={openTag}
+      onOpen={openRecord}
+      onSelectRow={chart === 'countries' ? (id) => setCountry(id) : undefined}
+      legend={chartLegend}
+      table={{
+        columns: [chart === 'phases' ? 'Phase lane' : 'Country', 'Records', 'Milestones', 'Phases'],
+        rows: chartRows.map((r) => [r.label, r.count, r.marks.length, r.bars.length]),
+      }}
+      emptyThing="timeline records"
+      emptyNote={regionEmpty.emptyNote}
+      activeFilter={activeFilterText}
+      onClearFilters={clearAction}
+    />
+  )
 
-      {/* eslint-disable-next-line security/detect-object-injection */}
-      {selectedPersona && TIMELINE_PERSONA_HINTS[selectedPersona] && (
-        <p className="type-small flex items-start gap-2 text-muted-foreground">
-          <Lightbulb size={13} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-          {/* eslint-disable-next-line security/detect-object-injection */}
-          <span>{TIMELINE_PERSONA_HINTS[selectedPersona]}</span>
-        </p>
-      )}
+  const listBlock = (
+    <div id="timeline-all-events" className="flex min-w-0 flex-col">
+      <RecordList
+        title="All events"
+        hideTitle={false}
+        aside={listTools}
+        rows={sortedEvents}
+        total={sortedEvents.length}
+        toRow={(e) => ({
+          tag: timelineTag(e),
+          title: e.title,
+          before: <Chip family="category" word={e.type} />,
+          meta: [e.orgName, e.countryName],
+          metaLimit: 2,
+          summary: e.description || undefined,
+          topics: [e.phase],
+          details: (
+            <span className="type-small text-muted-foreground md:hidden">
+              {relativeYear(e.startYear, nowYear)}
+            </span>
+          ),
+          chips: (
+            <span className="flex items-center gap-1.5">
+              <Chip family="category" word={String(e.startYear)} />
+              <span className="type-small text-muted-foreground max-md:hidden">
+                {relativeYear(e.startYear, nowYear)}
+              </span>
+            </span>
+          ),
+        })}
+        onOpen={openRecord}
+        openTag={openTag}
+        status={localStatus?.events}
+        errorThing="timeline records"
+        emptyThing="timeline records"
+        activeFilter={activeFilterText}
+        onClearFilters={clearAction}
+        {...regionEmpty}
+        onRetry={() => setLocalStatus(undefined)}
+      />
+    </div>
+  )
 
-      <TimelineMilestoneComparison />
+  const main = (
+    <div className="flex min-w-0 flex-col gap-4">
+      {chartBlock}
+      {listBlock}
+    </div>
+  )
 
-      {selectedPersona === 'executive' && (
+  // Closed sections after the list: nothing 4.228.2 shows is dropped (decision 48).
+  const sections: ShapeSection[] = [
+    {
+      id: 'compare',
+      title: 'Compare published milestones',
+      summary: 'Compare dates, issuers and binding status.',
+      defaultOpen: compareOpen,
+      content: <TimelineMilestoneComparison bare />,
+    },
+  ]
+  if (selectedPersona === 'executive')
+    sections.push({
+      id: 'nearest-deadline',
+      title: 'Nearest confirmed-binding milestone in this view',
+      summary: 'The soonest enforceable milestone, with the next steps',
+      content: (
         <TimelineExecutiveDeadline
+          bare
           ganttData={ganttData}
           regionFilter={regionFilter}
           regionLabel={REGION_LABELS[regionFilter] ?? regionFilter}
@@ -535,82 +1244,74 @@ export const TimelineView = () => {
           phaseFilter={viewParams.phase}
           eventTypeFilter={kind !== 'All' ? kind : viewParams.etype}
           semanticHits={semanticTitlesLc}
-          myCountries={[]}
-          showOnlyMyCountries={false}
+          myCountries={myCountries}
+          showOnlyMyCountries={showOnlyMy}
         />
-      )}
-
-      <StatTiles title="Events by region" tiles={regionTiles} />
-
-      <FilterRow
-        facetKey={KIND_KEY}
-        facets={KIND_FACETS.map((f) => ({
-          ...f,
-          count: kindCounts[f.label as 'Milestone' | 'Phase'],
-        }))}
-        value={KIND_FACETS.find((f) => f.label === kind)?.slug ?? null}
-        onFacetChange={setKind}
-        search={{
-          value: searchText,
-          onChange: setSearch,
-          label: 'Search countries or organizations',
-        }}
-      />
-
-      <LensBar
-        dimensions={[
-          {
-            dimension: 'Geography',
-            available: true,
-            options: countryOptions,
-            value: countryFilter === 'All' ? null : countryFilter,
-          },
-        ]}
-        onChange={(_d, value) => setCountry(value)}
-      />
-
-      {selectedPersona === 'curious' && (
+      ),
+    })
+  if (selectedPersona === 'curious' && readerCountry)
+    sections.push({
+      id: 'reach-me',
+      title: `What is recorded for ${readerCountry}?`,
+      summary: 'The phases recorded for the country, in date order',
+      content: (
         <WhenDoesThisReachMe
+          bare
           data={filterGanttView(ganttData, {
             region: regionFilter,
             country: countryFilter,
             query: searchText,
             semanticHits: semanticTitlesLc,
           })}
-          countryName={countryFilter !== 'All' ? countryFilter : null}
+          countryName={readerCountry}
         />
-      )}
-
-      {selectedPersona === 'ops' && events.length > 0 && (
+      ),
+    })
+  if (selectedPersona === 'ops' && events.length > 0)
+    sections.push({
+      id: 'calendar',
+      title: 'Calendar download',
+      summary: 'The matching records as an .ics file',
+      count: events.length,
+      content: (
         <div className="flex flex-wrap items-center gap-2">
           <CalendarPlus size={14} className="shrink-0 text-primary" aria-hidden="true" />
           <RoleButton dense onClick={handleExportIcs}>
             Download {events.length} matching records as .ics
           </RoleButton>
         </div>
-      )}
+      ),
+    })
 
-      <TimelineLanes
-        title="Timeline"
-        lanes={lanes}
-        status={events.length === 0 ? 'empty' : 'ready'}
-        activeFilter={activeFilterLabels.join(' · ')}
-        onClearFilters={clearAllFilters}
-        onOpen={(tag) => grammar.setOpen(tag)}
-      />
-
-      <ProseBlock title="Legend" sections={legend} />
-
-      <KnowledgeRecordViewer
-        tag={openTag}
-        onClose={() => grammar.setOpen(null)}
-        feedbackCategory="timeline-endorsement"
-        pagePath="/timeline"
-        extra={phaseFact}
-        onNotFound={(tag) =>
-          setNotice({ kind: 'not-found', message: EVENT_NOT_FOUND(tag.replace(/^TL:/, '')) })
-        }
-      />
-    </div>
+  return (
+    <ListPage
+      className={cn('animate-fade-in pb-24', phoneGutter)}
+      header={header}
+      notice={notices}
+      filters={filters}
+      activeFilters={{ filters: activeChips, onClearAll: clearAllFilters }}
+      tiles={tiles}
+      facets={isPhone ? undefined : facetColumn}
+      facetsLabel="Filter the timeline"
+      main={main}
+      sections={sections}
+      viewer={
+        <KnowledgeRecordViewer
+          tag={openTag}
+          onClose={() => grammar.setOpen(null)}
+          feedbackCategory="timeline-endorsement"
+          pagePath="/timeline"
+          extra={timelineViewerExtra}
+          onNotFound={(tag) =>
+            setNotice({ kind: 'not-found', message: EVENT_NOT_FOUND(tag.replace(/^TL:/, '')) })
+          }
+        />
+      }
+    />
   )
+}
+
+/** The key the record's link carries (its event id, else its title). */
+function eventTagKey(e: Pick<TimelineEvent, 'eventId' | 'title'>): string {
+  return e.eventId || e.title
 }
