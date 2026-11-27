@@ -61,12 +61,23 @@ describe('structured deadlines', () => {
   it('keeps a real commencement date on an in-force regulation', () => {
     // "In force 2026-01-15" is a genuine date the source stated; the obligation
     // is still open-ended, so the kind stays `ongoing` while the date survives.
-    const inForce = complianceFrameworks.filter(
+    const withDates = complianceFrameworks.filter(
       (f) => f.deadlineKind === 'ongoing' && (f.deadlineDates ?? []).length > 0
     )
-    for (const fw of inForce) {
-      expect(fw.deadlineDates![0].label).toBe('in force')
+    expect(withDates.length).toBeGreaterThan(0)
+    for (const fw of withDates) {
+      // Every kept date says what happened on it, in the source's own words
+      // ("applicable from", "effective", "entered into force", ...).
+      for (const date of fw.deadlineDates!) expect(date.label.length).toBeGreaterThan(0)
+      // A row whose deadline text says "In force" names that date "in force".
+      if (/^in force\b/i.test(fw.deadline)) {
+        expect(fw.deadlineDates![0].label).toBe('in force')
+      }
     }
+    // the five regulations written "In force <date>" are still among them
+    expect(withDates.filter((f) => /^in force\b/i.test(f.deadline)).length).toBeGreaterThanOrEqual(
+      5
+    )
   })
 
   it('keeps UK NCSC milestones as guidance targets without statutory phase labels', () => {

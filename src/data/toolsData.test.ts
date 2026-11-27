@@ -360,10 +360,30 @@ describe('the move changed nothing a page shows', () => {
   //  - 26 Nov 2026 (release 4.229.0, the UX grammar): every Business tool record gains its output kind
   //    and its layout, and the KPI worked examples take their numbers from the live calculation (a
   //    token filled when the page is drawn) instead of typed digits.
+  //  - 27 Nov 2026 (release 4.229.0, Playground index): a sandbox card shows the whole scenario
+  //    description instead of a 120-character cut ending in "...". The snapshot's cut text must be
+  //    exactly the start of the scenario's own text, so only the cut is lifted, never a rewrite.
   const intended = (key: string): unknown => {
     const snapshot = structuredClone(before[key])
     if (key === 'workshopTools') {
-      for (const tool of snapshot as { id: string; moduleLink: string; version: string }[]) {
+      for (const tool of snapshot as {
+        id: string
+        description: string
+        sandbox?: boolean
+        moduleLink: string
+        version: string
+      }[]) {
+        if (tool.sandbox) {
+          const scenario = SANDBOX_SCENARIOS.find(
+            (s) => `${SANDBOX_TOOL_PREFIX}${s.id}` === tool.id
+          )
+          const full = scenario!.useCase
+          const cut = full.length > 120 ? `${full.slice(0, 117)}...` : full
+          expect(tool.description, `${tool.id}: snapshot is the old cut of the scenario text`).toBe(
+            cut
+          )
+          tool.description = full
+        }
         // a changed lesson link is a change to the tool: its version goes up by a patch
         if (tool.id === 'cacp-kmip') {
           tool.moduleLink = '/learn/crypto-agility'
