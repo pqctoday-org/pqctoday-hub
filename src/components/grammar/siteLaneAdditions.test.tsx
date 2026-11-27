@@ -3,7 +3,16 @@
 // for pages shown in a drawer, the role-button class for links, and an empty state that names its thing.
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { AccordionGroup, CardGrid, PageHeader, ProseBlock, roleButtonClass } from './index'
+import {
+  AccordionGroup,
+  CardGrid,
+  NumberedProse,
+  NumberedSection,
+  PageHeader,
+  ProseBlock,
+  roleButtonClass,
+} from './index'
+import { MemoryRouter, useLocation } from 'react-router'
 
 const items = [
   { id: 'a', title: 'First', content: <p>Alpha</p> },
@@ -96,5 +105,33 @@ describe('ProseBlock options', () => {
     const section = document.getElementById('about-sbom')!
     expect(section).toHaveAttribute('data-workshop-target', 'section-sbom')
     expect(section).toHaveAttribute('aria-label', 'Software Bill of Materials')
+  })
+})
+
+describe('NumberedProse', () => {
+  const Where = () => <output data-testid="where">{useLocation().hash}</output>
+  const page = (hash: string) =>
+    render(
+      <MemoryRouter initialEntries={[`/policy${hash}`]}>
+        <NumberedProse title="Policy" oldAnchorPrefix="policy-">
+          <NumberedSection number={4} slug="requests" title="Requests to modify content">
+            <p>Body</p>
+          </NumberedSection>
+        </NumberedProse>
+        <Where />
+      </MemoryRouter>
+    )
+
+  it('names each section by the slug of its numbered heading', () => {
+    page('')
+    expect(document.getElementById('4-requests-to-modify-content')).not.toBeNull()
+    expect(
+      screen.getByRole('heading', { name: '4. Requests to modify content' })
+    ).toBeInTheDocument()
+  })
+
+  it('sends an older #policy-<slug> address to the new anchor', async () => {
+    page('#policy-requests')
+    expect(await screen.findByText('#4-requests-to-modify-content')).toBeInTheDocument()
   })
 })

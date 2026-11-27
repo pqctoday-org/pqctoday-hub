@@ -124,6 +124,14 @@ export {
   type WorkbenchProps,
 } from './blocks'
 
+export {
+  NumberedProse,
+  NumberedSection,
+  numberedSectionId,
+  type NumberedProseProps,
+  type NumberedSectionProps,
+} from './NumberedProse'
+
 // URL contract
 export {
   FACET_KEY_BY_PAGE,

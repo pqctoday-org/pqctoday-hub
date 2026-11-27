@@ -96,3 +96,4 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
 - 4.229.0 (site pages, Explore): `GridCard.action` takes an optional `ariaLabel` (a card whose action word repeats, such as Open, names its topic).
 - 4.229.0 (site pages, About): `ProseSection` takes optional `hideHeading` (the body brings its own heading) and `dataAttrs` (data attributes on the section); `ProseBlock` takes optional `wide` (no 72-character cap on the reading column).
 - 4.229.0 (site pages, Terms): `ProseBlock` sections are focusable targets (`tabIndex=-1`, a focus ring) so a `#slug` jump can focus its section.
+- 4.229.0 (site pages, Editorial independence): new `NumberedProse` and `NumberedSection` (a page of numbered sections as one prose block, with `#4-export-compliance-and-sanctions` anchors and an `oldAnchorPrefix` for older addresses), used by Terms and Editorial independence.

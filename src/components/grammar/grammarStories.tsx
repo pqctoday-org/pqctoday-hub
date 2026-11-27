@@ -6,6 +6,7 @@
  * covers; the test fails when an exported component has no story.
  */
 import * as React from 'react'
+import { MemoryRouter } from 'react-router'
 import {
   AccordionGroup,
   CardGrid,
@@ -30,6 +31,8 @@ import {
   OperationLog,
   OriginChip,
   OutputKindChip,
+  NumberedProse,
+  NumberedSection,
   PageHeader,
   PageTabBar,
   Pkcs11Panel,
@@ -382,6 +385,22 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
           ]}
         />
       </div>
+    ),
+  },
+  {
+    id: 'numbered-prose',
+    covers: ['NumberedProse', 'NumberedSection'],
+    render: () => (
+      <MemoryRouter>
+        <NumberedProse title="Policy" oldAnchorPrefix="policy-">
+          <NumberedSection number={1} slug="scope" title="Scope">
+            <p>What the policy covers.</p>
+          </NumberedSection>
+          <NumberedSection number={2} slug="use" title="Acceptable use">
+            <p>How the Hub may be used.</p>
+          </NumberedSection>
+        </NumberedProse>
+      </MemoryRouter>
     ),
   },
   {

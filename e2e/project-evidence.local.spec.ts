@@ -77,14 +77,22 @@ for (const width of [1280, 390]) {
 
     await page.getByRole('link', { name: 'Read the full policy' }).press('Enter')
     await expect(page).toHaveURL(
-      /\/editorial-independence#editorial-independence-what-sponsorship-buys$/
+      /\/editorial-independence#1-what-sponsorship-buys-and-what-it-does-not$/
     )
-    const benefits = page.locator('#editorial-independence-what-sponsorship-buys')
+    const benefits = page.locator('[id="1-what-sponsorship-buys-and-what-it-does-not"]')
     await expect(benefits).toBeFocused()
     await expect(benefits).toContainText('Sponsorship buys recognition.')
     await expect(benefits).toContainText('Sponsorship does not affect ordering')
-    await page.getByRole('link', { name: 'Requests to modify content', exact: true }).press('Enter')
-    const corrections = page.locator('#editorial-independence-requests-to-modify')
+    if (width < 768)
+      await page
+        .getByRole('navigation', { name: 'Contents' })
+        .locator('details')
+        .evaluate((el: HTMLDetailsElement) => (el.open = true))
+    await page
+      .getByRole('navigation', { name: 'Contents' })
+      .getByRole('link', { name: '4. Requests to modify content', exact: true })
+      .press('Enter')
+    const corrections = page.locator('[id="4-requests-to-modify-content"]')
     await expect(corrections).toBeFocused()
     await expect(corrections).toContainText('primary-source evidence')
     await expect(corrections.getByRole('link', { name: 'Data Suggestion issue' })).toHaveAttribute(

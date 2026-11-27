@@ -1,62 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import * as React from 'react'
-import { useEffect } from 'react'
 import { ExternalLink } from 'lucide-react'
-import { useLocation, useNavigate } from 'react-router'
 import { useScrollToHash } from '@/hooks/useScrollToHash'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
-import { PageHeader, ProseBlock, slugify } from '@/components/grammar'
+import { NumberedProse, NumberedSection, PageHeader } from '@/components/grammar'
 
 // Bump this date whenever a substantive edit is made to this file.
 const EFFECTIVE_DATE = 'October 4, 2026'
 const LAST_UPDATED = 'November 26, 2026'
-
-interface SectionProps {
-  number: number
-  slug: string
-  title: string
-  children: React.ReactNode
-}
-
-/** One numbered section. The page reads these as data and hands them to the prose block. */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- declarative: TermsProse reads the props
-function Section(_props: SectionProps): null {
-  return null
-}
-
-/** `#4-export-compliance-and-sanctions`: the slug of the numbered heading (handoff 3.2). */
-const sectionId = (n: number, title: string) => slugify(`${n}. ${title}`)
-
-/** The old `#terms-<slug>` addresses, which still land on their section. */
-const OLD_ANCHOR = /^#terms-(.+)$/
-
-function TermsProse({ children }: { children: React.ReactNode }) {
-  const items = React.Children.toArray(children).filter(
-    (c): c is React.ReactElement<SectionProps> => React.isValidElement(c)
-  )
-  const { hash } = useLocation()
-  const navigate = useNavigate()
-  useEffect(() => {
-    const old = OLD_ANCHOR.exec(hash)?.[1]
-    const hit = old ? items.find((el) => el.props.slug === old) : undefined
-    if (hit)
-      navigate(
-        { hash: `#${sectionId(hit.props.number, hit.props.title)}` },
-        { replace: true, preventScrollReset: true }
-      )
-  }, [hash, items, navigate])
-  return (
-    <ProseBlock
-      title="Terms of Service"
-      hideTitle
-      sections={items.map((el) => ({
-        id: sectionId(el.props.number, el.props.title),
-        heading: `${el.props.number}. ${el.props.title}`,
-        body: <div className="space-y-3 text-secondary">{el.props.children}</div>,
-      }))}
-    />
-  )
-}
 
 export function TermsView() {
   useScrollToHash({ focusTarget: true })
@@ -80,8 +30,8 @@ export function TermsView() {
         above.
       </p>
 
-      <TermsProse>
-        <Section number={1} slug="acceptance" title="Acceptance of Terms">
+      <NumberedProse title="Terms of Service" oldAnchorPrefix="terms-">
+        <NumberedSection number={1} slug="acceptance" title="Acceptance of Terms">
           <p>
             These Terms of Service (&ldquo;Terms&rdquo;) apply to your use of the PQC Today website
             at{' '}
@@ -101,9 +51,9 @@ export function TermsView() {
             Terms. Your rights to use, copy, modify and distribute it come from its licence (section
             2), and these Terms add no conditions to it.
           </p>
-        </Section>
+        </NumberedSection>
 
-        <Section number={2} slug="license" title="License">
+        <NumberedSection number={2} slug="license" title="License">
           <p>
             The Platform&apos;s source code is licensed under the{' '}
             <strong>GNU Affero General Public License v3.0 (AGPL-3.0-only)</strong>, with a
@@ -119,9 +69,9 @@ export function TermsView() {
             </a>
             . Nothing in these Terms restricts rights granted under the AGPL-3.0.
           </p>
-        </Section>
+        </NumberedSection>
 
-        <Section
+        <NumberedSection
           number={3}
           slug="educational-disclaimer"
           title="Educational Purpose and Cryptographic Disclaimer"
@@ -153,9 +103,13 @@ export function TermsView() {
               information, not professional legal, security, or regulatory advice.
             </li>
           </ul>
-        </Section>
+        </NumberedSection>
 
-        <Section number={4} slug="export-compliance" title="Export Compliance and Sanctions">
+        <NumberedSection
+          number={4}
+          slug="export-compliance"
+          title="Export Compliance and Sanctions"
+        >
           <div className="space-y-4">
             <p className="text-xs bg-accent/10 border border-accent/30 rounded px-3 py-2">
               Encryption export controls depend on the item, its distribution and the parties and
@@ -238,9 +192,9 @@ export function TermsView() {
               </p>
             </div>
           </div>
-        </Section>
+        </NumberedSection>
 
-        <Section number={5} slug="acceptable-use" title="Acceptable Use">
+        <NumberedSection number={5} slug="acceptable-use" title="Acceptable Use">
           <p>When using the website, you agree not to:</p>
           <ul className="list-disc pl-5 space-y-1">
             <li>
@@ -260,9 +214,9 @@ export function TermsView() {
             PQC Today, LLC does not endorse use of the Platform to develop weapons, conduct
             surveillance, or violate human rights.
           </p>
-        </Section>
+        </NumberedSection>
 
-        <Section number={6} slug="no-warranty" title="No Warranty">
+        <NumberedSection number={6} slug="no-warranty" title="No Warranty">
           <p className="uppercase font-medium text-foreground">
             The Platform is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo; without
             warranties of any kind, express or implied, including but not limited to warranties of
@@ -274,18 +228,22 @@ export function TermsView() {
             ISO/IEC, and others. Content may be inaccurate, incomplete, or outdated. You should
             independently verify all information before making decisions based on it.
           </p>
-        </Section>
+        </NumberedSection>
 
-        <Section number={7} slug="limitation-of-liability" title="Limitation of Liability">
+        <NumberedSection number={7} slug="limitation-of-liability" title="Limitation of Liability">
           <p className="uppercase font-medium text-foreground">
             To the maximum extent permitted by law, the maintainers, contributors, and affiliates of
             PQC Today shall not be liable for any indirect, incidental, special, consequential, or
             punitive damages, or any loss of profits, data, or goodwill, arising from your use of or
             inability to use the Platform.
           </p>
-        </Section>
+        </NumberedSection>
 
-        <Section number={8} slug="third-party-content" title="Third-Party Content and Attribution">
+        <NumberedSection
+          number={8}
+          slug="third-party-content"
+          title="Third-Party Content and Attribution"
+        >
           <p>
             The Platform references and aggregates content from third-party organizations including
             but not limited to:
@@ -319,9 +277,9 @@ export function TermsView() {
             organizations. All trademarks, service marks, and trade names are the property of their
             respective owners.
           </p>
-        </Section>
+        </NumberedSection>
 
-        <Section number={9} slug="intellectual-property" title="Intellectual Property">
+        <NumberedSection number={9} slug="intellectual-property" title="Intellectual Property">
           <ul className="list-disc pl-5 space-y-1">
             <li>The Platform&apos;s source code is licensed under AGPL-3.0-only.</li>
             <li>
@@ -333,9 +291,9 @@ export function TermsView() {
               subject to their respective licenses and copyright terms.
             </li>
           </ul>
-        </Section>
+        </NumberedSection>
 
-        <Section number={10} slug="privacy-analytics" title="Privacy and Analytics">
+        <NumberedSection number={10} slug="privacy-analytics" title="Privacy and Analytics">
           <p>
             The Platform has no user accounts and no login credentials, and no server of its own
             that processes your data. All cryptographic operations and assessments run entirely in
@@ -385,24 +343,24 @@ export function TermsView() {
             assessments on your device. We do not receive it. It leaves your browser only if you
             share a report link.
           </p>
-        </Section>
+        </NumberedSection>
 
-        <Section number={11} slug="modifications" title="Modifications">
+        <NumberedSection number={11} slug="modifications" title="Modifications">
           <p>
             We reserve the right to modify these Terms at any time. Changes will be indicated by
             updating the &ldquo;Last Updated&rdquo; date. Continued use of the Platform after
             changes constitutes acceptance of the modified Terms.
           </p>
-        </Section>
+        </NumberedSection>
 
-        <Section number={12} slug="governing-law" title="Governing Law">
+        <NumberedSection number={12} slug="governing-law" title="Governing Law">
           <p>
             These Terms are governed by and construed in accordance with the laws of the State of
             Texas, United States, without regard to its conflict of law provisions.
           </p>
-        </Section>
+        </NumberedSection>
 
-        <Section number={13} slug="contact" title="Contact">
+        <NumberedSection number={13} slug="contact" title="Contact">
           <p>
             For questions about these Terms, please open a discussion on{' '}
             <a
@@ -416,8 +374,8 @@ export function TermsView() {
             </a>{' '}
             or contact the maintainers through the repository.
           </p>
-        </Section>
-      </TermsProse>
+        </NumberedSection>
+      </NumberedProse>
 
       {/* Footer note */}
       <p className="type-small pb-8 text-center text-muted-foreground">

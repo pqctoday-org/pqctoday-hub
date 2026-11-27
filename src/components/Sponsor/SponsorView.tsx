@@ -208,7 +208,7 @@ function Hero() {
         className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-primary underline"
       >
         <Link to="#sponsorship-tiers">Compare sponsorship tiers</Link>
-        <Link to="/editorial-independence#editorial-independence-what-sponsorship-buys">
+        <Link to="/editorial-independence#1-what-sponsorship-buys-and-what-it-does-not">
           Editorial independence policy
         </Link>
       </nav>
@@ -419,7 +419,7 @@ function EditorialPromise() {
             sponsoring is worth what we charge.
           </p>
           <Link
-            to="/editorial-independence#editorial-independence-what-sponsorship-buys"
+            to="/editorial-independence#1-what-sponsorship-buys-and-what-it-does-not"
             className={buttonVariants({ variant: 'outline', size: 'sm', className: 'gap-2' })}
           >
             Read the full policy

@@ -36,10 +36,7 @@ describe('page-title style', () => {
     ['src/components/Explore/ExploreView.tsx', /titleClassName="page-title"/],
     ['src/components/About/AboutView.tsx', /titleClassName="page-title"/],
     ['src/components/Mobile/screens/MobileAboutView.tsx', /<h1 className="page-title"/],
-    [
-      'src/components/Editorial/EditorialIndependenceView.tsx',
-      /<h1 className="page-title">Editorial/,
-    ],
+    ['src/components/Editorial/EditorialIndependenceView.tsx', /titleClassName="page-title"/],
     ['src/components/Playground/PlaygroundWorkshop.tsx', /<h1 className="page-title">/],
     ['src/components/Playground/InteractivePlayground.tsx', /<h1 className="page-title /],
     ['src/components/Simulation/SimulationView.tsx', /<h1 className="page-title /],
