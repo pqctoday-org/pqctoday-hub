@@ -36,6 +36,8 @@ import {
   type HybridFormatId,
 } from '../constants'
 import { useHSM, type HsmKey } from '@/hooks/useHSM'
+import { OperationBar, RoleButton, Verdict } from '@/components/grammar'
+import { useToolParam } from '@/components/Playground/toolFrame/toolAddress'
 import { hsm_destroyObject, hsm_findAllObjects } from '@/wasm/softhsm'
 import { useOpenSSLStore } from '@/components/OpenSSLStudio/store'
 import type { HsmFamily, HsmKeyRole } from '@/components/Playground/hsm/HsmContext'
@@ -92,9 +94,12 @@ export const HybridCertFormats: React.FC = () => {
   // browser builds M' and the HSM signs each half. 'one-call' = the v3.3 working
   // draft: one combined key, one CKM_COMP_SIG call.
   const [compositeSigning, setCompositeSigning] = useState<'by-hand' | 'one-call'>('by-hand')
-  const [compositeOid, setCompositeOid] = useState<string>(
-    COMPOSITE_PROFILE_CHOICES[0].profile.compositeOid
-  )
+  // ?alg= is the composite profile the 'composite' format mints; the first has no parameter (P3).
+  const [oidParam, setCompositeOid] = useToolParam('alg', {
+    allowed: COMPOSITE_PROFILE_CHOICES.map((c) => c.profile.compositeOid),
+    initial: COMPOSITE_PROFILE_CHOICES[0].profile.compositeOid,
+  })
+  const compositeOid = oidParam ?? COMPOSITE_PROFILE_CHOICES[0].profile.compositeOid
   const compositeChoice =
     COMPOSITE_PROFILE_CHOICES.find((c) => c.profile.compositeOid === compositeOid) ??
     COMPOSITE_PROFILE_CHOICES[0]
@@ -749,18 +754,15 @@ export const HybridCertFormats: React.FC = () => {
                 {/* Verification — run with @noble, not the HSM that signed */}
                 {result.checks.length > 0 && (
                   <div className="rounded-lg border border-border p-2 space-y-1">
-                    <div
-                      className={`text-[10px] font-bold ${
-                        result.checks.every((c) => c.ok)
-                          ? 'text-status-success'
-                          : 'text-status-error'
-                      }`}
-                    >
-                      {result.checks.every((c) => c.ok)
-                        ? fmt.id === 'cert-discovery'
-                          ? `Selected discovery checks — ${result.checks.length}/${result.checks.length} passed`
-                          : `Verified — ${result.checks.length}/${result.checks.length} checks passed`
-                        : `${result.checks.filter((c) => !c.ok).length} of ${result.checks.length} checks failed`}
+                    <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold">
+                      <Verdict word={result.checks.every((c) => c.ok) ? 'Pass' : 'Fail'} />
+                      <span>
+                        {result.checks.every((c) => c.ok)
+                          ? fmt.id === 'cert-discovery'
+                            ? `Selected discovery checks — ${result.checks.length}/${result.checks.length} passed`
+                            : `Verified — ${result.checks.length}/${result.checks.length} checks passed`
+                          : `${result.checks.filter((c) => !c.ok).length} of ${result.checks.length} checks failed`}
+                      </span>
                     </div>
                     {fmt.id === 'cert-discovery' && (
                       <p className="text-xs text-muted-foreground">
@@ -771,14 +773,14 @@ export const HybridCertFormats: React.FC = () => {
                         as well.
                       </p>
                     )}
-                    <ul className="space-y-0.5">
+                    <ul className="space-y-1">
                       {result.checks.map((c, i) => (
-                        <li
-                          key={i}
-                          className={`text-[10px] ${c.ok ? 'text-muted-foreground' : 'text-status-error'}`}
-                        >
-                          {c.ok ? '✓' : '✗'} {c.name}
-                          {!c.ok && c.detail ? ` — ${c.detail}` : ''}
+                        <li key={i} className="flex flex-wrap items-center gap-2 text-[10px]">
+                          <Verdict word={c.ok ? 'Pass' : 'Fail'} />
+                          <span className={c.ok ? 'text-muted-foreground' : 'text-status-error'}>
+                            {c.name}
+                            {!c.ok && c.detail ? ` — ${c.detail}` : ''}
+                          </span>
                         </li>
                       ))}
                     </ul>
@@ -988,43 +990,38 @@ export const HybridCertFormats: React.FC = () => {
         )}
 
         {/* Generate All, Cancel, Clear */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="gradient"
-            onClick={generateAll}
-            disabled={generating !== null || !hsm.isReady}
-            className="flex items-center gap-2"
-          >
-            {generating === 'all' ? (
-              <>
-                <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-                Generating Current Formats...
-              </>
-            ) : (
-              <>
-                <Play size={18} fill="currentColor" />
-                Generate All Current Formats
-              </>
-            )}
-          </Button>
-          {generating === 'all' && (
-            <Button variant="outline" onClick={cancelRun} className="flex items-center gap-2">
-              <Square size={14} aria-hidden="true" />
-              Cancel
-            </Button>
-          )}
-          {generating === null && Object.keys(results).length > 0 && (
-            <Button
-              variant="ghost"
-              onClick={clearResults}
-              className="flex items-center gap-2 text-muted-foreground"
-              title="Remove the results and destroy every key these runs created in the HSM"
-            >
-              <Trash2 size={14} aria-hidden="true" />
-              Clear results
-            </Button>
-          )}
-        </div>
+        <OperationBar
+          runningId={generating === 'all' ? 'all' : null}
+          operations={[
+            {
+              id: 'all',
+              label: 'Generate All Current Formats',
+              onRun: () => void generateAll(),
+              done: Object.keys(results).length > 0,
+              disabled: generating !== null || !hsm.isReady,
+            },
+          ]}
+          extras={
+            <>
+              {generating === 'all' && (
+                <RoleButton onClick={cancelRun}>
+                  <Square size={14} aria-hidden="true" />
+                  Cancel
+                </RoleButton>
+              )}
+              {generating === null && Object.keys(results).length > 0 && (
+                <RoleButton
+                  emphasis="quiet"
+                  onClick={clearResults}
+                  title="Remove the results and destroy every key these runs created in the HSM"
+                >
+                  <Trash2 size={14} aria-hidden="true" />
+                  Clear results
+                </RoleButton>
+              )}
+            </>
+          }
+        />
 
         {/* Recommended starting point callout */}
         {Object.keys(results).filter((k) => !results[k].error).length === 0 && (

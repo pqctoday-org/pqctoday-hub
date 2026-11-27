@@ -4,6 +4,8 @@ import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
 import { ml_kem768 } from '@noble/post-quantum/ml-kem.js'
 import { Play, CheckCircle2, XCircle, Loader2, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Verdict, verbLabel, type VerdictWord } from '@/components/grammar'
+import { useToolOperation } from '@/components/Playground/toolFrame/toolSession'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { useHSM, type UseHSMResult } from '@/hooks/useHSM'
 import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
@@ -38,12 +40,14 @@ interface StepResult {
   error?: string
 }
 
-function useStep() {
+function useStep(label: string) {
   const [result, setResult] = useState<StepResult>({ status: 'idle', lines: [] })
+  // Inside a tool frame each run is one line of the frame's operation log.
+  const runOperation = useToolOperation()
   const run = async (fn: () => Promise<string[]>) => {
     setResult({ status: 'running', lines: [] })
     try {
-      const lines = await fn()
+      const lines = await runOperation(label, fn)
       setResult({ status: 'ok', lines })
     } catch (e) {
       setResult({ status: 'error', lines: [], error: String(e) })
@@ -60,6 +64,7 @@ function StepCard({
   subtitle,
   result,
   onRun,
+  outcome,
   children,
 }: {
   index: number
@@ -67,6 +72,8 @@ function StepCard({
   subtitle: string
   result: StepResult
   onRun: () => void
+  /** The word for a finished run; a failed run is Fail. */
+  outcome?: VerdictWord
   children?: React.ReactNode
 }) {
   const icon =
@@ -101,11 +108,15 @@ function StepCard({
           className="shrink-0"
         >
           <Play className="w-3 h-3 mr-1" />
-          Run
+          {verbLabel('runStep')}
         </Button>
       </div>
 
       {children}
+
+      {(result.status === 'ok' || result.status === 'error') && (
+        <Verdict word={result.status === 'error' ? 'Fail' : (outcome ?? 'Pass')} />
+      )}
 
       {result.status !== 'idle' && (
         <pre
@@ -126,7 +137,7 @@ function StepCard({
 // ── Step 1 — Credential signing key (ML-DSA-65) ──────────────────────────────
 
 function CredentialKeyStep({ hsm }: { hsm: UseHSMResult }) {
-  const { result, run } = useStep()
+  const { result, run } = useStep('Credential signing key')
 
   const handleRun = () =>
     run(async () => {
@@ -188,7 +199,7 @@ function CredentialKeyStep({ hsm }: { hsm: UseHSMResult }) {
 // ── Step 2 — TreeKEM node update (ML-KEM-768 HPKE encapsulate/decapsulate) ───
 
 function TreeKEMNodeStep({ hsm }: { hsm: UseHSMResult }) {
-  const { result, run } = useStep()
+  const { result, run } = useStep('TreeKEM node update')
 
   const handleRun = () =>
     run(async () => {
@@ -307,7 +318,7 @@ async function checkApplicationContext(
 function AppMessageStep({ hsm }: { hsm: UseHSMResult }) {
   const [plaintext, setPlaintext] = useState('Hello, MLS group! 🔐')
   const [receiverContext, setReceiverContext] = useState(applicationContext)
-  const { result, run } = useStep()
+  const { result, run } = useStep('Application message encryption')
 
   const handleRun = () =>
     run(async () => {
@@ -407,6 +418,7 @@ function AppMessageStep({ hsm }: { hsm: UseHSMResult }) {
       subtitle="Choose the receiver context and run AES-GCM. In MLS, the content key and nonce come from the sender’s ratchet. This exercise uses a fresh demo key and a readable encoding of the authenticated group, epoch and content type."
       result={result}
       onRun={handleRun}
+      outcome={receiverContext === applicationContext ? 'Pass' : 'Rejected as expected'}
     >
       <div className="flex items-center gap-2 mt-1">
         <label htmlFor="mls-app-plaintext" className="text-xs text-muted-foreground shrink-0">

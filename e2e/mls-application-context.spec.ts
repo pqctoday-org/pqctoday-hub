@@ -29,7 +29,7 @@ for (const { route, width, useHsm } of [
     const message = 'Quarterly exercise café'
     await card.getByLabel('Message:').fill(message)
     const context = card.getByRole('button', { name: 'Receiver context' })
-    const run = card.getByRole('button', { name: 'Run', exact: true })
+    const run = card.getByRole('button', { name: 'Run step', exact: true })
     const output = card.locator('pre')
     for (const label of ['Different epoch', 'Different group', 'Different content type']) {
       await context.click()
