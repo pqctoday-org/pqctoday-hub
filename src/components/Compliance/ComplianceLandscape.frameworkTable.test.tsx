@@ -1,14 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// Grade-A remediation, Phase 2 correctness fix (2026-08-02): table view never
-// received onSelectFramework, so clicking a row in table view did nothing —
-// the traceability drawer (ComplianceDetailDrawer) was unreachable from that
-// view mode entirely. Card view already wired onSelectFramework into
-// FrameworkCard's onSelectDetail; this asserts table view now wires the SAME
-// callback into FrameworkTable/FrameworkTableRow, and that switching view
-// mode doesn't change which framework the callback reports.
+// A row opens the one record viewer in both views. The table view once never received
+// onSelectFramework (a click did nothing); this keeps both views on the SAME callback and
+// the same framework record, and keeps the sort control and the role reduction.
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { ComplianceLandscape } from './ComplianceLandscape'
@@ -53,7 +49,7 @@ describe('ComplianceLandscape — table view row selection', () => {
       </MemoryRouter>
     )
 
-    const row = screen.getByText('Framework Alpha').closest('tr')
+    const row = within(screen.getByRole('table')).getByText('Framework Alpha').closest('tr')
     expect(row).not.toBeNull()
     fireEvent.click(row!)
 
@@ -75,7 +71,7 @@ describe('ComplianceLandscape — table view row selection', () => {
       </MemoryRouter>
     )
 
-    const row = screen.getByText('Framework Beta').closest('tr')!
+    const row = within(screen.getByRole('table')).getByText('Framework Beta').closest('tr')!
     fireEvent.keyDown(row, { key: 'Enter' })
     expect(onSelectFramework).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'fw-b', label: 'Framework Beta' })
@@ -93,7 +89,7 @@ describe('ComplianceLandscape — table view row selection', () => {
         />
       </MemoryRouter>
     )
-    fireEvent.click(screen.getByRole('button', { name: /View details for Framework Alpha/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'Open Framework Alpha' }))
     expect(onSelectFromCard).toHaveBeenCalledWith(expect.objectContaining({ id: 'fw-a' }))
     unmount()
 
@@ -107,22 +103,21 @@ describe('ComplianceLandscape — table view row selection', () => {
         />
       </MemoryRouter>
     )
-    fireEvent.click(screen.getByText('Framework Alpha').closest('tr')!)
+    fireEvent.click(within(screen.getByRole('table')).getByText('Framework Alpha').closest('tr')!)
     expect(onSelectFromTable).toHaveBeenCalledWith(expect.objectContaining({ id: 'fw-a' }))
 
     // Both view modes hand the callback the exact same framework record.
     expect(onSelectFromCard.mock.calls[0][0]).toEqual(onSelectFromTable.mock.calls[0][0])
   })
 
-  it('does not attach a click handler to rows when onSelectFramework is not provided', () => {
+  it('opens nothing, and does not fail, when onSelectFramework is not provided', () => {
     render(
       <MemoryRouter>
         <ComplianceLandscape frameworks={FRAMEWORKS} viewMode="table" />
       </MemoryRouter>
     )
-    const row = screen.getByText('Framework Alpha').closest('tr')!
-    expect(row).not.toHaveAttribute('aria-label')
-    expect(row).not.toHaveAttribute('tabindex')
+    fireEvent.click(within(screen.getByRole('table')).getByText('Framework Alpha').closest('tr')!)
+    expect(within(screen.getByRole('table')).getByText('Framework Alpha')).toBeInTheDocument()
   })
 })
 

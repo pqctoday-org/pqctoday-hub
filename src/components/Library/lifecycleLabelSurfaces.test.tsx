@@ -15,7 +15,6 @@ import { libraryData, type LibraryItem, type PriorRevision } from '@/data/librar
 import { LIFECYCLE_LABELS, type LifecycleLabel } from '@/utils/libraryLifecycle'
 import { lifecycleLabel, lifecyclePillClass } from './redesign/libraryPills'
 import { LibraryDetailDrawer } from './redesign/LibraryDetailDrawer'
-import { LibraryDetailPopover } from './LibraryDetailPopover'
 
 vi.mock('@/embed/platform', () => ({ isNativeApp: () => false }))
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn() } }))
@@ -53,8 +52,6 @@ function priorWith(label: LifecycleLabel): PriorRevision {
 
 /** The words the old vocabulary used that a reader must no longer see as a label. */
 const OLD_ONLY = /^(Published|Proposed|Superseded)$/
-
-const LABELS_THE_OLD_VOCABULARY_LACKED: LifecycleLabel[] = ['Historical', 'Research Paper', 'Misc']
 
 describe('the pill helpers', () => {
   it('give every label its own word and a badge', () => {
@@ -102,22 +99,5 @@ describe('Library detail drawer', () => {
       .getByText('Older edition Research Paper')
       .closest('div')?.parentElement
     expect(within(paper as HTMLElement).getByText('Research Paper')).toBeInTheDocument()
-  })
-})
-
-describe('Library detail pop-up', () => {
-  it.each(LABELS_THE_OLD_VOCABULARY_LACKED)('shows %s on an older revision', (label) => {
-    render(
-      <MemoryRouter>
-        <LibraryDetailPopover
-          isOpen
-          onClose={noop}
-          item={docWith('Released', { priorRevisions: [priorWith(label)] })}
-        />
-      </MemoryRouter>
-    )
-    const dialog = screen.getByRole('dialog')
-    expect(within(dialog).getByText(label)).toBeInTheDocument()
-    expect(within(dialog).queryByText(OLD_ONLY)).toBeNull()
   })
 })

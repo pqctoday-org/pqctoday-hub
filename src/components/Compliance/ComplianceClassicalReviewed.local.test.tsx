@@ -5,7 +5,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
-import { ComplianceDetailPopover } from './ComplianceDetailPopover'
+import { CertificateViewerHost } from './CertificateViewerHost'
 import { fetchStaticComplianceData } from './complianceDataLoader'
 import { MobileComplianceView } from '../Mobile/screens/MobileComplianceView'
 import type { ComplianceRecord } from './types'
@@ -149,7 +149,7 @@ describe('Own-ST classical parameters through the published loader and real cons
         render(
           <MemoryRouter initialEntries={[`/compliance?tab=records&rstatus=all&cert=${id}`]}>
             {viewport === 'desktop' ? (
-              <ComplianceDetailPopover isOpen onClose={() => {}} record={record} />
+              <CertificateViewerHost isOpen onClose={() => {}} record={record} />
             ) : (
               <MobileComplianceView records={[record]} recordsLoaded />
             )}
@@ -157,7 +157,7 @@ describe('Own-ST classical parameters through the published loader and real cons
         )
         const detail =
           viewport === 'desktop'
-            ? screen.getByRole('dialog')
+            ? screen.getByRole('complementary', { name: /^Record:/ })
             : screen.getByTestId('compliance-record-detail-sheet')
         expect(within(detail).getByText(value, { exact: true })).toBeVisible()
         expect(

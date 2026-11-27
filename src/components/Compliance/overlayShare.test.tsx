@@ -1,21 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Share inside every Compliance item overlay (deep-link PR 4): the icon sits in
-// the open overlay's header and Copy link writes the CLEAN canonical link —
-// never the reader's filters — without closing the overlay.
+// Share inside every Compliance item overlay (deep-link PR 4): the graph's Share and the record
+// viewer's Copy link write the CLEAN canonical link — never the reader's filters — without
+// closing the overlay.
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
-import { complianceFrameworks } from '@/data/complianceData'
-import { ComplianceDetailDrawer } from './redesign/ComplianceDetailDrawer'
-import { FrameworkDetailPopover } from './FrameworkDetailPopover'
-import { ComplianceDetailPopover } from './ComplianceDetailPopover'
+import { CertificateViewerHost } from './CertificateViewerHost'
 import { FrameworkConceptGraphModal } from './FrameworkConceptGraphModal'
 import type { ComplianceRecord } from './types'
 
 vi.mock('@/embed/platform', () => ({ isNativeApp: () => false }))
-vi.mock('react-hot-toast', () => ({ default: { success: vi.fn() } }))
-vi.mock('../ui/AskAssistantButton', () => ({ AskAssistantButton: () => null }))
+vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('./FrameworkConceptGraph', () => ({ FrameworkConceptGraph: () => null }))
 
 const FILTERED = '/compliance?tab=landscape&q=tls&industry=Finance'
@@ -47,28 +43,6 @@ describe('Compliance overlays — Share in the header', () => {
     })
   })
 
-  const fw = complianceFrameworks[0]!
-
-  it('ComplianceDetailDrawer shares /compliance?framework=<id>', async () => {
-    const onClose = vi.fn()
-    render(
-      <MemoryRouter initialEntries={[FILTERED]}>
-        <ComplianceDetailDrawer framework={fw} pillar="comply" onClose={onClose} />
-      </MemoryRouter>
-    )
-    await copyFromOverlay(/^Share /, `/compliance?framework=${encodeURIComponent(fw.id)}`, onClose)
-  })
-
-  it('FrameworkDetailPopover shares /compliance?framework=<id>', async () => {
-    const onClose = vi.fn()
-    render(
-      <MemoryRouter initialEntries={[FILTERED]}>
-        <FrameworkDetailPopover isOpen framework={fw} onClose={onClose} />
-      </MemoryRouter>
-    )
-    await copyFromOverlay(/^Share /, `/compliance?framework=${encodeURIComponent(fw.id)}`, onClose)
-  })
-
   it('FrameworkConceptGraphModal shares its parent framework link', async () => {
     const onClose = vi.fn()
     render(
@@ -85,7 +59,7 @@ describe('Compliance overlays — Share in the header', () => {
     await copyFromOverlay(/^Share CNSA 2\.0/, '/compliance?framework=CNSA%202', onClose)
   })
 
-  it('ComplianceDetailPopover shares /compliance?cert=<id>, surviving its outside-click handler', async () => {
+  it('CertificateViewerHost copies /compliance?cert=<id> from its Copy link action', async () => {
     const onClose = vi.fn()
     const record = {
       id: 'A 8273',
@@ -102,9 +76,18 @@ describe('Compliance overlays — Share in the header', () => {
     } as unknown as ComplianceRecord
     render(
       <MemoryRouter initialEntries={['/compliance?tab=records&status=Active&cert=A%208273']}>
-        <ComplianceDetailPopover isOpen onClose={onClose} record={record} />
+        <CertificateViewerHost isOpen onClose={onClose} record={record} />
       </MemoryRouter>
     )
-    await copyFromOverlay(/^Share Test Module/, '/compliance?cert=A%208273', onClose)
+    const viewer = screen.getByRole('complementary', { name: 'Record: Test Module' })
+    fireEvent.click(within(viewer).getByRole('button', { name: 'Copy link' }))
+    await vi.waitFor(() =>
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+        `${window.location.origin}/compliance?cert=A%208273`
+      )
+    )
+    // Copying the link never closes the viewer, and the link never carries the reader's filters.
+    expect(onClose).not.toHaveBeenCalled()
+    expect(viewer).toBeInTheDocument()
   })
 })

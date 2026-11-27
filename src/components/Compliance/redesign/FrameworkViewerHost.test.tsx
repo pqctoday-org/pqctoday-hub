@@ -9,7 +9,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { ComplianceDetailDrawer } from './ComplianceDetailDrawer'
+import { FrameworkViewerHost } from './FrameworkViewerHost'
 import {
   bindingDataPresent,
   complianceFrameworks,
@@ -40,17 +40,20 @@ function framework(overrides: Partial<ComplianceFramework>): ComplianceFramework
   }
 }
 
-describe('ComplianceDetailDrawer', () => {
+/** The viewer's links go through the router, as they do on the page. */
+const renderIn = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>)
+
+describe('FrameworkViewerHost', () => {
   it('renders nothing when framework is null', () => {
     const { container } = render(
-      <ComplianceDetailDrawer framework={null} pillar="comply" onClose={() => {}} />
+      <FrameworkViewerHost framework={null} pillar="comply" onClose={() => {}} />
     )
     expect(container).toBeEmptyDOMElement()
   })
 
   it('shows the Source & trust panel with website, publisher or scheme body, confidence, peer-review, and last-verified fields', () => {
-    render(
-      <ComplianceDetailDrawer
+    renderIn(
+      <FrameworkViewerHost
         framework={framework({
           label: 'Trust Panel Framework',
           website: 'https://example.gov/pqc',
@@ -77,14 +80,14 @@ describe('ComplianceDetailDrawer', () => {
   it('resolves a real trustedSourceId to a human-readable name, not the raw id', () => {
     const nist = complianceFrameworks.find((f) => f.id === 'NIST')
     expect(nist?.trustedSourceId).toBeTruthy() // guards against the fixture row disappearing later
-    render(<ComplianceDetailDrawer framework={nist!} pillar="comply" onClose={() => {}} />)
+    renderIn(<FrameworkViewerHost framework={nist!} pillar="comply" onClose={() => {}} />)
     expect(screen.getByText('Trusted source')).toBeInTheDocument()
     expect(screen.queryByText(nist!.trustedSourceId!)).not.toBeInTheDocument()
   })
 
   it('omits the Source & trust panel entirely when a framework has none of website, enforcementBody, or a resolvable trustedSourceId', () => {
-    render(
-      <ComplianceDetailDrawer
+    renderIn(
+      <FrameworkViewerHost
         framework={framework({ label: 'No Trust Fields', trustedSourceId: 'not-a-real-id' })}
         pillar="comply"
         onClose={() => {}}
@@ -94,8 +97,8 @@ describe('ComplianceDetailDrawer', () => {
   })
 
   it('still renders the traceability chain and footer actions unrelated to the trust panel', () => {
-    render(
-      <ComplianceDetailDrawer
+    renderIn(
+      <FrameworkViewerHost
         framework={framework({ label: 'Chain Check' })}
         pillar="comply"
         onClose={() => {}}
@@ -106,7 +109,7 @@ describe('ComplianceDetailDrawer', () => {
   })
 })
 
-describe('ComplianceDetailDrawer — learn backlink', () => {
+describe('FrameworkViewerHost — learn backlink', () => {
   // Traversal was one-way until 2026-07-31: a module could link out to
   // /compliance, but no compliance row could route a reader back into the
   // module that teaches it. Asserted here rather than in a browser because the
@@ -114,7 +117,7 @@ describe('ComplianceDetailDrawer — learn backlink', () => {
   const renderDrawer = (fw: ComplianceFramework) =>
     render(
       <MemoryRouter>
-        <ComplianceDetailDrawer framework={fw} pillar="comply" onClose={() => {}} />
+        <FrameworkViewerHost framework={fw} pillar="comply" onClose={() => {}} />
       </MemoryRouter>
     )
 
@@ -138,11 +141,11 @@ describe('ComplianceDetailDrawer — learn backlink', () => {
 
 // Executive journey remediation, section 7 (owner decision 16 Oct 2026): the
 // Compliance page says who a scoped framework binds, in the same words as the report.
-describe('ComplianceDetailDrawer — binding', () => {
+describe('FrameworkViewerHost — binding', () => {
   const show = (overrides: Partial<ComplianceFramework>) =>
     render(
       <MemoryRouter>
-        <ComplianceDetailDrawer
+        <FrameworkViewerHost
           framework={framework(overrides)}
           pillar="comply"
           onClose={() => {}}

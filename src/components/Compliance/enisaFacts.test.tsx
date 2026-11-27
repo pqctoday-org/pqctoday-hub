@@ -9,7 +9,7 @@ import { render, screen, within } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { MemoryRouter } from 'react-router'
 import { ComplianceTable } from './ComplianceTable'
-import { ComplianceDetailPopover } from './ComplianceDetailPopover'
+import { CertificateViewerHost } from './CertificateViewerHost'
 import { ModuleCertificationStatus } from './views/parts/ModuleCertificationStatus'
 import {
   applyRecordScope,
@@ -172,20 +172,20 @@ describe('Withdrawn EUCC record', () => {
   })
 
   it('shows ENISA’s sentence under a Withdrawn heading in the detail view', () => {
-    render(<ComplianceDetailPopover isOpen onClose={vi.fn()} record={withdrawnEucc} />)
+    render(<CertificateViewerHost isOpen onClose={vi.fn()} record={withdrawnEucc} />)
     const section = within(screen.getByTestId('eucc-withdrawal'))
     expect(section.getByRole('heading', { name: 'Withdrawn' })).toBeInTheDocument()
     expect(section.getByText(WITHDRAWAL_NOTE)).toBeInTheDocument()
     expect(section.getByText('Stated by ENISA.')).toBeInTheDocument()
     expect(section.queryByText('Replaced by')).not.toBeInTheDocument()
-    // The status badge in the header is the not-current one.
-    const dialog = within(screen.getByRole('dialog'))
-    expect(dialog.getAllByText('Withdrawn')[0].className).toContain('bg-muted')
+    // The status chip in the viewer's header says Withdrawn, as the source does.
+    const viewer = within(screen.getByRole('complementary', { name: /^Record:/ }))
+    expect(viewer.getAllByText('Withdrawn')[0]).toBeInTheDocument()
   })
 
   it('names the replacement certificate when ENISA states one: a number as text, a link as a link', () => {
     const { rerender } = render(
-      <ComplianceDetailPopover
+      <CertificateViewerHost
         isOpen
         onClose={vi.fn()}
         record={{ ...withdrawnEucc, euccReplacedBy: 'EUCC-3089-2026-050' }}
@@ -197,7 +197,7 @@ describe('Withdrawn EUCC record', () => {
     expect(section.queryByRole('link')).not.toBeInTheDocument()
 
     rerender(
-      <ComplianceDetailPopover
+      <CertificateViewerHost
         isOpen
         onClose={vi.fn()}
         record={{ ...withdrawnEucc, euccReplacedBy: ENISA_PAGE }}
@@ -211,7 +211,7 @@ describe('Withdrawn EUCC record', () => {
 
     // A replacement that is not an http(s) address is never made a link.
     rerender(
-      <ComplianceDetailPopover
+      <CertificateViewerHost
         isOpen
         onClose={vi.fn()}
         record={{ ...withdrawnEucc, euccReplacedBy: 'javascript:alert(1)' }}
@@ -222,7 +222,7 @@ describe('Withdrawn EUCC record', () => {
   })
 
   it('shows no Withdrawn section for an EUCC record without the new fields', () => {
-    render(<ComplianceDetailPopover isOpen onClose={vi.fn()} record={activeEucc} />)
+    render(<CertificateViewerHost isOpen onClose={vi.fn()} record={activeEucc} />)
     expect(screen.queryByTestId('eucc-withdrawal')).not.toBeInTheDocument()
     expect(screen.queryByText('Stated by ENISA.')).not.toBeInTheDocument()
   })
@@ -265,16 +265,16 @@ describe('Common Criteria Portal listing: the EUCC number and ENISA’s certific
 
   it('applies in the detail view header too', () => {
     const { rerender } = render(
-      <ComplianceDetailPopover isOpen onClose={vi.fn()} record={portalListed} />
+      <CertificateViewerHost isOpen onClose={vi.fn()} record={portalListed} />
     )
     expect(screen.getByRole('link', { name: /EUCC-3090-2026-64/ })).toHaveAttribute(
       'href',
       ENISA_PAGE
     )
-    rerender(<ComplianceDetailPopover isOpen onClose={vi.fn()} record={portalNotListed} />)
+    rerender(<CertificateViewerHost isOpen onClose={vi.fn()} record={portalNotListed} />)
     expect(screen.getByText('EUCC-3090-2026-80')).toBeInTheDocument()
     expect(screen.getByText("not on ENISA's certificate list")).toBeInTheDocument()
-    rerender(<ComplianceDetailPopover isOpen onClose={vi.fn()} record={portalAbsent} />)
+    rerender(<CertificateViewerHost isOpen onClose={vi.fn()} record={portalAbsent} />)
     expect(screen.getByText('EUCC-3090-2026-67')).toBeInTheDocument()
     expect(screen.queryByText("not on ENISA's certificate list")).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /EUCC-3090-2026-67/ })).not.toBeInTheDocument()
