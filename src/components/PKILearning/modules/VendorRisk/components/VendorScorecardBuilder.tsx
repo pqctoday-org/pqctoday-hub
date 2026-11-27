@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
-import { PairedSlider } from '@/components/grammar'
+import { PairedSlider, StatTiles, slugify, useToolUrlParamOrLocal } from '@/components/grammar'
+import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import React, { useState, useCallback, useMemo, useEffect } from 'react'
 import { ExportableArtifact } from '../../../common/executive'
 import { useModuleStore } from '@/store/useModuleStore'
@@ -24,7 +25,7 @@ import {
   Users,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { formatDateStamp } from '@/lib/format'
+import { formatDateStamp, formatScore } from '@/lib/format'
 
 const MODULE_ID = 'vendor-risk'
 
@@ -354,9 +355,17 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
   // Which dimension is expanded — open pqc-roadmap first when the user
   // reports heavy vendor dependency (so they immediately see roadmap risk),
   // otherwise let the user pick.
-  const [expandedDim, setExpandedDim] = useState<string | null>(
-    vendorDependency === 'heavy-vendor' ? 'pqc-roadmap' : null
-  )
+  // Inside the Business tool frame the open dimension is ?open=<dimension>; elsewhere the part keeps it.
+  const routed = useToolStartFrame()
+  const [openDim, setOpenDim] = useToolUrlParamOrLocal('open', undefined, routed)
+  const [dimTouched, setDimTouched] = useState(false)
+  const expandedDim =
+    DIMENSIONS.find((d) => slugify(d.id) === openDim)?.id ??
+    (!dimTouched && vendorDependency === 'heavy-vendor' ? 'pqc-roadmap' : null)
+  const setExpandedDim = (id: string | null) => {
+    setDimTouched(true)
+    setOpenDim(id === null ? null : slugify(id))
+  }
 
   // Auto-initialize checked products when selectedItems change
   useEffect(() => {
@@ -432,6 +441,11 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
       }),
     [selectedItems, checkedProducts, effectiveWeight, useSlider, sliderScores]
   )
+
+  const assessedDimensions = DIMENSIONS.filter((d) => getScore(d.id) !== null).length
+  const lowestVendor = vendorScorecards
+    .filter((r) => r.overall !== null)
+    .sort((x, y) => (x.overall ?? 0) - (y.overall ?? 0))[0]
 
   // Emit scorecard output to parent whenever vendor scores change
   useEffect(() => {
@@ -608,20 +622,49 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
         )}
       </div>
 
-      {/* Overall score */}
+      {/* Overall score: one headline, with the lens and the coverage it rests on. */}
+      <StatTiles
+        title="Vendor readiness"
+        tiles={[
+          {
+            id: 'headline',
+            label: 'PQC readiness',
+            value:
+              weightedTotal === null
+                ? 'Not assessed'
+                : formatScore(
+                    weightedTotal,
+                    hasProducts ? 'Portfolio average' : 'Manual assessment',
+                    (assessedDimensions / DIMENSIONS.length) * 100
+                  ),
+            valueTestId: 'vendor-score',
+            origin: { word: hasProducts ? 'Catalogue' : 'Yours' },
+          },
+          {
+            id: 'vendors',
+            label: 'Vendors',
+            value: String(vendorScorecards.length),
+            origin: { word: 'Catalogue' },
+          },
+          {
+            id: 'lowest',
+            label: 'Lowest vendor',
+            value:
+              lowestVendor?.overall === null || lowestVendor === undefined
+                ? 'Not assessed'
+                : `${lowestVendor.overall} / 100`,
+            hint: lowestVendor?.vendor,
+            origin: { word: 'Catalogue' },
+          },
+          {
+            id: 'dimensions',
+            label: 'Dimensions assessed',
+            value: `${assessedDimensions} of ${DIMENSIONS.length}`,
+            origin: { word: hasProducts ? 'Catalogue' : 'Yours' },
+          },
+        ]}
+      />
       <div className="glass-panel p-6 text-center">
-        <p className="text-sm text-muted-foreground mb-2">
-          {hasProducts
-            ? 'PQC Readiness — Portfolio average (across all products)'
-            : 'PQC Readiness — Manual assessment'}
-        </p>
-        <p
-          aria-live="polite"
-          className={`text-3xl md:text-5xl font-bold ${getScoreColor(weightedTotal)}`}
-        >
-          {weightedTotal ?? 'Not assessed'}
-        </p>
-        {weightedTotal !== null && <p className="text-sm text-muted-foreground mt-1">/100</p>}
         {vendorScorecards.length > 1 && (
           <p className="text-xs text-muted-foreground mt-2">
             This blends {vendorScorecards.length} vendors — see the per-vendor breakdown below for
