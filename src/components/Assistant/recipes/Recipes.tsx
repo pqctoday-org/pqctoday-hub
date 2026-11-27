@@ -60,7 +60,7 @@ export const NameCard: Recipe = ({ p, phone, onOpen }) => {
 
 /** 2. broad: how much the Hub holds, and how many records are on each of the biggest tabs. */
 export const OverviewBanner: Recipe = ({ p, answer, phone }) => {
-  const tabs = buildResourceTabs(answer).tabs.filter((t) => t.key !== 'top')
+  const tabs = buildResourceTabs(answer).tabs
   const total = resourceCount(answer)
   if (!total || !tabs.length || p.state === 'not-held') return null
   const biggest = [...tabs].sort((a, b) => b.rows.length - a.rows.length).slice(0, 3)
