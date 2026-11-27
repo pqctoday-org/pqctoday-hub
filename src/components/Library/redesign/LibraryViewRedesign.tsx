@@ -77,16 +77,15 @@ import {
   Expander,
   FacetPill,
   FilterRow,
-  KnowledgeRecordViewer,
   PageHeader,
   RecordList,
   RoleButton,
   slugify,
-  type ChipProps,
   type DataColumn,
 } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
-import { SuccessionLinks } from '@/components/common/SuccessionLinks'
+import { LibraryRecordViewer, libraryTag } from '../LibraryRecordViewer'
+import { libraryLifecycleChip } from './libraryChips'
 
 type LibraryQuickView = 'all' | 'new' | 'cert' | 'bookmarked'
 type LibraryPurposeSelection = 'all' | LibraryPurpose
@@ -633,30 +632,15 @@ export function LibraryViewRedesign({
     return <MobileLibraryView />
   }
 
-  const lifecycleChip = (item: LibraryItem): ChipProps | null => {
-    switch (item.lifecycleLabel) {
-      case 'Released':
-        return { family: 'lifecycle', word: 'Final' }
-      case 'Draft':
-        return { family: 'lifecycle', word: 'Draft' }
-      case 'Expired':
-        return { family: 'lifecycle', word: 'Expired' }
-      case 'Historical':
-        return { family: 'lifecycle', word: 'Superseded' }
-      default:
-        return { family: 'category', word: item.lifecycleLabel }
-    }
-  }
   const chipOf = (item: LibraryItem) => {
-    const c = lifecycleChip(item)
-    return c ? <Chip {...c} /> : null
+    return <Chip {...libraryLifecycleChip(item)} />
   }
   const issuer = (item: LibraryItem) => libraryCanonicalOrgs(item)[0] ?? item.authorsOrOrganization
   const published = (item: LibraryItem) =>
     item.initialPublicationDate
       ? formatDate(item.initialPublicationDate, 'day', { relative: false })
       : 'Published date not recorded'
-  const tagOf = (item: LibraryItem) => `LIB:${item.referenceId}`
+  const tagOf = libraryTag
   const openTag = detailItem ? tagOf(detailItem) : null
 
   const columns: DataColumn<LibraryItem>[] = [
@@ -870,48 +854,12 @@ export function LibraryViewRedesign({
         />
       )}
 
-      <KnowledgeRecordViewer
-        tag={openTag}
+      <LibraryRecordViewer
+        item={detailItem}
         onClose={closeDetail}
-        onOpenRelated={(tag) => {
-          if (tag.startsWith('LIB:')) openDetail(tag.slice(4))
-          else window.location.assign(`/go/${encodeURIComponent(tag)}`)
-        }}
-        onSave={(tag) => toggleLibraryBookmark(tag.slice(4))}
-        extra={(rec) => {
-          const item = libraryData.find((i) => tagOf(i) === rec.id)
-          return item
-            ? {
-                sourceHref: item.downloadUrl || undefined,
-                detail: (
-                  <>
-                    <SuccessionLinks item={item} onOpenRef={openDetail} />
-                    {item.priorRevisions && item.priorRevisions.length > 0 ? (
-                      <section aria-label="Previous revisions" className="flex flex-col gap-2">
-                        <h3 className="type-block-title">
-                          Previous revisions ({item.priorRevisions.length})
-                        </h3>
-                        <ul className="flex flex-col gap-1">
-                          {item.priorRevisions.map((rev) => (
-                            <li key={rev.referenceId} className="type-small">
-                              <a
-                                href={rev.downloadUrl}
-                                className="underline underline-offset-2 text-primary-legible"
-                              >
-                                {rev.documentTitle}
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      </section>
-                    ) : null}
-                  </>
-                ),
-              }
-            : undefined
-        }}
-        feedbackCategory="library-resource-endorsement"
-        pagePath="/library"
+        onOpenRef={openDetail}
+        onToggleBookmark={toggleLibraryBookmark}
+        bookmarked={detailItem ? libraryBookmarks.includes(detailItem.referenceId) : undefined}
       />
     </div>
   )

@@ -169,7 +169,6 @@
     "components/Leaders/LeaderRemovalModal.tsx": 1,
     "components/Leaders/LeadersExecutivePanel.tsx": 2,
     "components/Library/LibraryDetailPopover.tsx": 1,
-    "components/Library/redesign/LibraryDetailDrawer.tsx": 2,
     "components/Library/redesign/LibraryDocumentCard.tsx": 1,
     "components/Migrate/MobileFilterDrawer.tsx": 1,
     "components/Migrate/VendorRoadmapPanel.tsx": 2,

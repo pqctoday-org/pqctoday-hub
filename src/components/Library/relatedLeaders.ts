@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Community leaders related to a library document — shared by the detail
- * drawer and the legacy LibraryDetailPopover (Compliance still hosts it), so
+ * Community leaders related to a library document — shared by the record
+ * viewer and the legacy LibraryDetailPopover (Compliance still hosts it), so
  * both list the same people.
  */
 import type { LibraryItem } from '@/data/libraryData'

@@ -14,9 +14,12 @@ import '@testing-library/jest-dom'
 import { libraryData, type LibraryItem, type PriorRevision } from '@/data/libraryData'
 import { LIFECYCLE_LABELS, type LifecycleLabel } from '@/utils/libraryLifecycle'
 import { lifecycleLabel, lifecyclePillClass } from './redesign/libraryPills'
-import { LibraryDetailDrawer } from './redesign/LibraryDetailDrawer'
+import { openLibraryViewer } from '@/test/helpers/openLibraryViewer'
 import { LibraryDetailPopover } from './LibraryDetailPopover'
 
+vi.mock('@/services/knowledge/knowledgeReader', async () =>
+  (await import('@/test/fixtures/fakeKnowledgeReader')).fakeKnowledgeReaderModule()
+)
 vi.mock('@/embed/platform', () => ({ isNativeApp: () => false }))
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn() } }))
 const mockUseIsMobileShell = vi.hoisted(() => vi.fn(() => false))
@@ -65,43 +68,35 @@ describe('the pill helpers', () => {
   })
 })
 
-describe('Library detail drawer', () => {
-  function openDrawer(item: LibraryItem) {
-    render(
-      <MemoryRouter initialEntries={['/library?ref=x']}>
-        <LibraryDetailDrawer
-          item={item}
-          bookmarked={false}
-          onToggleBookmark={noop}
-          onClose={noop}
-        />
-      </MemoryRouter>
-    )
-    return screen.getByRole('dialog')
-  }
-
-  it.each(LIFECYCLE_LABELS)('shows %s in its header', (label) => {
-    const drawer = openDrawer(docWith(label))
-    expect(within(drawer).getAllByText(label).length).toBeGreaterThan(0)
-    expect(within(drawer).queryByText(OLD_ONLY)).toBeNull()
+describe('Library record viewer', () => {
+  it.each(LIFECYCLE_LABELS)('shows %s in its status row', async (label) => {
+    const { viewer } = await openLibraryViewer(docWith(label))
+    expect(
+      within(viewer).getAllByText(
+        label === 'Released' ? 'Final' : label === 'Historical' ? 'Superseded' : label
+      ).length
+    ).toBeGreaterThan(0)
+    expect(within(viewer).queryByText(/^(Published|Proposed)$/)).toBeNull()
   })
 
-  it("shows the current record's own label, and the label of each older revision", () => {
-    const drawer = openDrawer(
+  it("shows the current record's own label, and the label of each older revision", async () => {
+    const { viewer } = await openLibraryViewer(
       docWith('Draft', {
         priorRevisions: [priorWith('Released'), priorWith('Misc'), priorWith('Research Paper')],
       })
     )
-    // The header keeps Draft; Released appears only on the older revision's own row.
-    expect(within(drawer).getAllByText('Draft').length).toBeGreaterThan(0)
-    expect(within(drawer).getAllByText('Released')).toHaveLength(1)
-    const misc = within(drawer).getByText('Older edition Misc').closest('div')?.parentElement
-    expect(misc).not.toBeNull()
-    expect(within(misc as HTMLElement).getByText('Misc')).toBeInTheDocument()
-    const paper = within(drawer)
-      .getByText('Older edition Research Paper')
-      .closest('div')?.parentElement
-    expect(within(paper as HTMLElement).getByText('Research Paper')).toBeInTheDocument()
+    // The status row keeps Draft; each older revision shows its own label on its own row.
+    expect(
+      within(viewer.querySelector('[data-slot="V1"]') as HTMLElement).getByText('Draft')
+    ).toBeVisible()
+    for (const [title, word] of [
+      ['Older edition Released', 'Final'],
+      ['Older edition Misc', 'Misc'],
+      ['Older edition Research Paper', 'Research Paper'],
+    ]) {
+      const row = within(viewer).getByText(title).closest('li') as HTMLElement
+      expect(within(row).getByText(word)).toBeInTheDocument()
+    }
   })
 })
 

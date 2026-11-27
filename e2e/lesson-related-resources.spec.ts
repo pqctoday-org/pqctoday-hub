@@ -155,13 +155,13 @@ for (const viewport of VIEWPORTS) {
         await showAll.click()
         await expect(documents.getByRole('link')).toHaveCount(5)
 
-        // A document row opens its own Library record: the record's title is in the opened drawer or dialog.
+        // A document row opens its own Library record: the record's title is in the opened record viewer.
         const first = documents.getByRole('listitem').first()
         const title = (await first.locator('span.block.font-bold').innerText()).trim()
         expect(await first.getByRole('link').getAttribute('href')).toMatch(/^\/library\?ref=/)
         await first.getByRole('link').click()
         await expect(page).toHaveURL(/\/library\?.*ref=/)
-        const opened = page.getByRole('dialog').first()
+        const opened = page.locator('aside[data-record-viewer]').first()
         await expect(opened).toBeVisible({ timeout: 30_000 })
         await expect(opened.getByText(title, { exact: false }).first()).toBeVisible({
           timeout: 30_000,
@@ -288,7 +288,7 @@ for (const viewport of VIEWPORTS) {
         'Practical guidance on state, backup, and recovery for LMS/XMSS deployments'
       )
       await link.click()
-      const opened = page.getByRole('dialog').first()
+      const opened = page.locator('aside[data-record-viewer]').first()
       await expect(opened).toBeVisible({ timeout: 30_000 })
       await expect(opened.getByText('State and Backup Management').first()).toBeVisible({
         timeout: 30_000,

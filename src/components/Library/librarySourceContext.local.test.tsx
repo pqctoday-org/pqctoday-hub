@@ -6,8 +6,11 @@ import { MemoryRouter } from 'react-router'
 import { libraryData, type LibraryItem } from '@/data/libraryData'
 import { citedRfcNumber, cmsSourceRole, sourceReviewContext } from './librarySourceContext'
 import { CmsSourceGuide, LibraryReviewProcess } from '@/components/common/LibrarySourceLabels'
-import { LibraryDetailDrawer } from './redesign/LibraryDetailDrawer'
+import { openLibraryViewer } from '@/test/helpers/openLibraryViewer'
 import { LibraryDetailPopover } from './LibraryDetailPopover'
+vi.mock('@/services/knowledge/knowledgeReader', async () =>
+  (await import('@/test/fixtures/fakeKnowledgeReader')).fakeKnowledgeReaderModule()
+)
 vi.mock('@/embed/platform', () => ({ isNativeApp: () => false }))
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn() } }))
 vi.mock('@/hooks/useIsMobileShell', () => ({ useIsMobileShell: () => false }))
@@ -98,22 +101,12 @@ describe('Source review process without transferring authority between source ty
   })
 })
 describe('Actual Library source-label surfaces', () => {
-  it.each(['drawer', 'popover'] as const)(
+  it.each(['viewer', 'popover'] as const)(
     'renders the same useful CMS decision guide on the %s',
-    (surface) => {
+    async (surface) => {
       const item = real('RFC 5083')
-      wrapped(
-        surface === 'drawer' ? (
-          <LibraryDetailDrawer
-            item={item}
-            bookmarked={false}
-            onToggleBookmark={noop}
-            onClose={noop}
-          />
-        ) : (
-          <LibraryDetailPopover item={item} isOpen onClose={noop} />
-        )
-      )
+      if (surface === 'viewer') await openLibraryViewer(item)
+      else wrapped(<LibraryDetailPopover item={item} isOpen onClose={noop} />)
       const guide = screen.getByRole('region', { name: 'CMS specification roles' })
       expect(
         within(guide).getByRole('link', {
