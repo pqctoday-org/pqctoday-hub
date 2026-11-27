@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useCallback, useEffect, useId, useMemo, useRef } from 'react'
-import { Eye, Edit3 } from 'lucide-react'
 import {
   AccordionGroup,
   EvidenceChip,
@@ -8,7 +7,7 @@ import {
   Heading,
   PickerField,
   RecordExportBar,
-  RoleButton,
+  SegmentedControl,
   StatTiles,
   StepStrip,
   WizardStep,
@@ -405,7 +404,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
     return { items, selected, groups, started }
   }, [sections, formData])
 
-  const renderFields = (section: ArtifactSection) => (
+  const renderFields = (section: ArtifactSection, headed = false) => (
     <div className="space-y-4">
       {section.fields.map((field) => {
         // a11y (WS9, 2026-08-02): the label carried no `htmlFor` and no
@@ -467,7 +466,12 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
             {field.type !== 'select' && (
               <label
                 htmlFor={controlId}
-                className="block text-sm font-medium text-foreground mb-1.5"
+                className={
+                  // A lone field under its own section heading keeps its name for a screen reader only.
+                  headed && section.fields.length === 1
+                    ? 'sr-only'
+                    : 'block text-sm font-medium text-foreground mb-1.5'
+                }
               >
                 {field.label}
               </label>
@@ -532,23 +536,19 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
         </div>
       )}
       <div className="flex items-center gap-3 flex-wrap">
-        {/* The Edit | Preview lens (slot T4). */}
-        <RoleButton
-          emphasis={mode === 'edit' ? 'primary' : 'secondary'}
-          aria-pressed={mode === 'edit'}
-          onClick={() => handleSetMode('edit')}
-        >
-          <Edit3 size={14} />
-          <span className="ml-1.5">Edit</span>
-        </RoleButton>
-        <RoleButton
-          emphasis={mode === 'preview' ? 'primary' : 'secondary'}
-          aria-pressed={mode === 'preview'}
-          onClick={() => handleSetMode('preview')}
-        >
-          <Eye size={14} />
-          <span className="ml-1.5">Preview</span>
-        </RoleButton>
+        {/* The Edit | Preview lens (slot T4): one joined segmented control named Document. */}
+        <span id={`${fieldNamespace}-document-lens`} className="type-eyebrow">
+          Document
+        </span>
+        <SegmentedControl
+          labelledBy={`${fieldNamespace}-document-lens`}
+          options={[
+            { value: 'edit', label: 'Edit' },
+            { value: 'preview', label: 'Preview' },
+          ]}
+          value={mode}
+          onChange={(v) => handleSetMode(v as 'edit' | 'preview')}
+        />
         {/* In preview mode, ExportableArtifact below renders the export bar — only show this one
             in edit mode so there is exactly one bar (T12) at a time. */}
         {mode === 'edit' && (
@@ -680,7 +680,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
                     <p className="type-small text-muted-foreground">{section.description}</p>
                   )}
                 </div>
-                {renderFields(section)}
+                {renderFields(section, true)}
               </div>
             ))}
           </FramePanel>
