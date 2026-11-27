@@ -119,7 +119,7 @@ for (const theme of ['light', 'dark'] as const) {
         }
         await expect(next).toHaveAccessibleName('No more resources')
         await scan(page, 'resources, last resource')
-        await concept.getByRole('tab', { name: /^Top 5, / }).focus()
+        await concept.getByRole('tab').first().focus()
         await scan(page, 'resources, tab with its tooltip')
         await expect(
           drawer

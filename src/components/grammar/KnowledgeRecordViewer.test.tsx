@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { KnowledgeRecordViewer } from './KnowledgeRecordViewer'
@@ -19,8 +19,11 @@ describe('KnowledgeRecordViewer', () => {
     )
     const viewer = await screen.findByRole('complementary', { name: /^Record:/ })
     expect(viewer).toHaveTextContent('LIB:FIPS 203')
+    // The viewer joins the Escape stack in an effect after it first shows (the record loads
+    // asynchronously, outside act): wait until the registration is in place, then press once.
+    await waitFor(() => expect(viewer).toHaveFocus())
     fireEvent.keyDown(viewer, { key: 'Escape' })
-    expect(onClose).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
   })
 
   it('renders nothing for a closed viewer', () => {
