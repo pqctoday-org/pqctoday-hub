@@ -90,7 +90,10 @@ describe('BusinessToolsGrid — URL is the source of truth', () => {
     // A default view must produce a clean URL — ?zone=all&phase=all&audience=all
     // is not a shareable link, it is noise that looks like state.
     renderGrid(`/business/tools?cat=${encodeURIComponent(ROI.category)}`)
-    fireEvent.click(screen.getByRole('button', { name: /^All\s*\d+$/i }))
+    // The pressed category pill is the way out: pressing it again clears the facet.
+    // eslint-disable-next-line security/detect-non-literal-regexp -- category name from our own registry
+    const pill = screen.getByRole('button', { name: new RegExp(ROI.category, 'i'), pressed: true })
+    fireEvent.click(pill)
     expect(currentParams().get('cat')).toBeNull()
   })
 

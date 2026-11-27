@@ -257,7 +257,13 @@ export interface FilterRowProps {
   /** The active facet slug, or null for all. */
   value: string | null
   onFacetChange: (slug: string | null) => void
-  search?: { value: string; onChange: (v: string) => void; label: string }
+  search?: {
+    value: string
+    onChange: (v: string) => void
+    label: string
+    /** Data attributes on the input (a catalogue's search marker, where focus returns when no result is open). */
+    dataAttrs?: Record<`data-${string}`, string>
+  }
   /** The cards/table switch every catalog has. */
   view?: { value: 'cards' | 'table'; onChange: (v: 'cards' | 'table') => void }
   className?: string
@@ -296,6 +302,7 @@ export function FilterRow({
           placeholder={search.label}
           value={search.value}
           onChange={(e) => search.onChange(e.target.value)}
+          {...search.dataAttrs}
           className="min-h-[44px] max-md:text-base rounded-full border-2 border-ink bg-card px-4 type-small"
         />
       )}

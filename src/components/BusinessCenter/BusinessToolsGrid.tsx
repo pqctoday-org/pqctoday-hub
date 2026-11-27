@@ -1,30 +1,34 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo, useEffect, useCallback } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { businessToolRank } from '@/data/businessToolRank'
 import { filterBusinessTools } from '@/data/businessToolFilters'
 import { useCatalogResultFocus } from '@/hooks/useCatalogResultFocus'
 import type { BusinessToolsLinkState } from './lib/businessToolsBackLink'
-import { Search, Wrench, Filter } from 'lucide-react'
-import { PageHeader } from '../common/PageHeader'
-import { Input } from '../ui/input'
-import { EmptyState } from '../ui/empty-state'
 import {
   BUSINESS_TOOLS,
   BUSINESS_CATEGORIES,
   type BusinessToolAudience,
 } from './businessToolsRegistry'
-import { Button } from '@/components/ui/button'
+import {
+  CardGrid,
+  Chip,
+  FacetPill,
+  FilterRow,
+  OutputKindChip,
+  PageHeader,
+  StepStrip,
+  verbLabel,
+} from '@/components/grammar'
+import { outputKindOf } from './lib/outputKind'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { CSWP39_ZONE_ORDER, CSWP39_ZONE_DETAILS, type ZoneId } from '@/data/cswp39ZoneData'
 import { PHASE_ORDER, FRAMEWORK_PHASES, type PhaseId } from '@/data/frameworkPhases'
-import { Cswp39SectionBadge } from './widgets/Cswp39SectionBadge'
 import { logBusinessToolsSearch, logBusinessToolsFilter } from '@/utils/analytics'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { MobileBusinessToolsView } from '@/components/Mobile/screens/MobileBusinessToolsView'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { getBusinessRoleSequence } from '@/data/businessRoleConfig'
-import { BusinessToolEvidenceNotice } from '@/components/shared/BusinessToolEvidenceNotice'
 
 // Badge shown only for the non-default (technical) audiences, so an executive can
 // tell at a glance which tools are meant for architects/developers. Business/GRC
@@ -87,6 +91,7 @@ export const BusinessToolsGrid = () => {
   // so filtering does not stack history entries.
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
+  const navigate = useNavigate()
   useCatalogResultFocus(!isMobileShell && location.state?.focusBusinessTool, 'business')
 
   const searchQuery = searchParams.get(PARAM.q) ?? ''
@@ -208,251 +213,182 @@ export const BusinessToolsGrid = () => {
     return <MobileBusinessToolsView />
   }
 
+  const emptyFilters =
+    searchQuery.trim() || zoneFilter !== 'all' || phaseFilter !== 'all' || audienceFilter !== 'all'
+  const activeFilterWords = [
+    searchQuery.trim() ? `Search: “${searchQuery.trim()}”` : null,
+    activeCategory ? `Category: ${activeCategory}` : null,
+    zoneFilter !== 'all' ? `Zone: ${CSWP39_ZONE_DETAILS[zoneFilter].title}` : null,
+    phaseFilter !== 'all' ? `Phase: ${FRAMEWORK_PHASES[phaseFilter].name}` : null,
+    audienceFilter !== 'all'
+      ? `Audience: ${AUDIENCE_FILTER_ITEMS.find((i) => i.id === audienceFilter)?.label}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
-        icon={Wrench}
         title="Business Tools"
-        description="Interactive planning and governance tools for PQC migration — ROI calculators, RACI builders, vendor scorecards, and more."
+        titleClassName="page-title"
+        summary="Interactive planning and governance tools for PQC migration — ROI calculators, RACI builders, vendor scorecards, and more."
+        count={{ value: filteredTools.length, unit: filteredTools.length === 1 ? 'tool' : 'tools' }}
       />
 
-      {/* Search + filter */}
-      <div className="space-y-3">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-          <div className="relative flex-1 w-full sm:max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              placeholder="Search tools or keywords..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9"
-              aria-label="Search business tools"
-              data-business-search
-            />
-          </div>
-          <span className="text-sm text-muted-foreground">
-            {filteredTools.length} tool{filteredTools.length !== 1 ? 's' : ''}
-          </span>
-        </div>
+      {/* Search + category facet (?cat=) */}
+      <FilterRow
+        facetKey={PARAM.category}
+        facets={BUSINESS_CATEGORIES.map((cat) => ({
+          slug: cat,
+          label: cat,
+          count: BUSINESS_TOOLS.filter((t) => t.category === cat).length,
+        }))}
+        value={activeCategory}
+        onFacetChange={(next) => {
+          if (next !== activeCategory) logBusinessToolsFilter(next)
+          setActiveCategory(next)
+        }}
+        search={{
+          value: searchQuery,
+          onChange: setSearchQuery,
+          label: 'Search business tools',
+          dataAttrs: { 'data-business-search': '' },
+        }}
+      />
 
-        {/* Category filter pills */}
-        <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
-          <Button
-            variant="ghost"
-            onClick={() => {
-              if (activeCategory !== null) logBusinessToolsFilter(null)
-              setActiveCategory(null)
-            }}
-            aria-pressed={activeCategory === null}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
-              activeCategory === null
-                ? 'bg-primary/10 text-primary border-primary/30'
-                : 'text-muted-foreground border-border hover:text-foreground hover:border-border/60'
-            }`}
-          >
-            All
-            <span
-              className={`text-[10px] px-1 rounded ${activeCategory === null ? 'text-primary' : 'text-muted-foreground'}`}
-            >
-              {BUSINESS_TOOLS.length}
-            </span>
-          </Button>
-          {BUSINESS_CATEGORIES.map((cat) => {
-            const count = BUSINESS_TOOLS.filter((t) => t.category === cat).length
-            const isActive = activeCategory === cat
-            return (
-              <Button
-                variant="ghost"
-                key={cat}
-                onClick={() => {
-                  const next = isActive ? null : cat
-                  logBusinessToolsFilter(next)
-                  setActiveCategory(next)
-                }}
-                aria-pressed={isActive}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
-                  isActive
-                    ? 'bg-primary/10 text-primary border-primary/30'
-                    : 'text-muted-foreground border-border hover:text-foreground hover:border-border/60'
-                }`}
-              >
-                {cat}
-                <span
-                  className={`text-[10px] px-1 rounded ${isActive ? 'text-primary' : 'text-muted-foreground'}`}
-                >
-                  {count}
-                </span>
-              </Button>
-            )
-          })}
-        </div>
+      {/* Zone / phase / audience facets — same registry metadata each tool card
+          already carries, just exposed as filters (additive to category + text). */}
+      <div
+        role="group"
+        aria-label="Filter by zone, phase, or audience"
+        className="flex flex-wrap items-center gap-2"
+      >
+        <FilterDropdown
+          items={ZONE_FILTER_ITEMS}
+          selectedId={zoneFilter}
+          onSelect={(id) => {
+            logBusinessToolsFilter(id === 'all' ? null : `zone:${id}`)
+            setZoneFilter(id as 'all' | ZoneId)
+          }}
+          label="Zone"
+          size="sm"
+          noContainer
+          className="max-md:[&_button]:min-h-[44px]"
+        />
+        <FilterDropdown
+          items={PHASE_FILTER_ITEMS}
+          selectedId={phaseFilter}
+          onSelect={(id) => {
+            logBusinessToolsFilter(id === 'all' ? null : `phase:${id}`)
+            setPhaseFilter(id as 'all' | PhaseId)
+          }}
+          label="Phase"
+          size="sm"
+          noContainer
+          className="max-md:[&_button]:min-h-[44px]"
+        />
+        <FilterDropdown
+          items={AUDIENCE_FILTER_ITEMS}
+          selectedId={audienceFilter}
+          onSelect={(id) => {
+            logBusinessToolsFilter(id === 'all' ? null : `audience:${id}`)
+            setAudienceFilter(id as 'all' | BusinessToolAudience)
+          }}
+          label="Audience"
+          size="sm"
+          noContainer
+          className="max-md:[&_button]:min-h-[44px]"
+        />
+      </div>
 
-        {/* Zone / phase / audience facets — same registry metadata each tool card
-            already carries, just exposed as filters (additive to category + text). */}
-        <div
-          role="group"
-          aria-label="Filter by zone, phase, or audience"
-          className="flex flex-wrap items-center gap-2"
-        >
-          <Filter size={14} className="text-muted-foreground shrink-0" />
-          <FilterDropdown
-            items={ZONE_FILTER_ITEMS}
-            selectedId={zoneFilter}
-            onSelect={(id) => {
-              logBusinessToolsFilter(id === 'all' ? null : `zone:${id}`)
-              setZoneFilter(id as 'all' | ZoneId)
-            }}
-            label="Zone"
-            size="sm"
-            noContainer
-            className="max-md:[&_button]:min-h-[44px]"
+      {/* WS6c: how the grid is sectioned — independent of the facets above,
+          which narrow WHICH tools show; this changes how the remaining
+          ones are organized into headed groups. */}
+      <div role="group" aria-label="Group tools by" className="flex flex-wrap items-center gap-2">
+        <span className="type-eyebrow">Group by</span>
+        {GROUP_MODE_ITEMS.map((mode) => (
+          <FacetPill
+            key={mode.id}
+            label={mode.label}
+            pressed={groupBy === mode.id}
+            onToggle={() => setGroupBy(mode.id)}
           />
-          <FilterDropdown
-            items={PHASE_FILTER_ITEMS}
-            selectedId={phaseFilter}
-            onSelect={(id) => {
-              logBusinessToolsFilter(id === 'all' ? null : `phase:${id}`)
-              setPhaseFilter(id as 'all' | PhaseId)
-            }}
-            label="Phase"
-            size="sm"
-            noContainer
-            className="max-md:[&_button]:min-h-[44px]"
-          />
-          <FilterDropdown
-            items={AUDIENCE_FILTER_ITEMS}
-            selectedId={audienceFilter}
-            onSelect={(id) => {
-              logBusinessToolsFilter(id === 'all' ? null : `audience:${id}`)
-              setAudienceFilter(id as 'all' | BusinessToolAudience)
-            }}
-            label="Audience"
-            size="sm"
-            noContainer
-            className="max-md:[&_button]:min-h-[44px]"
-          />
-        </div>
-
-        {/* WS6c: how the grid is sectioned — independent of the facets above,
-            which narrow WHICH tools show; this changes how the remaining
-            ones are organized into headed groups. */}
-        <div role="group" aria-label="Group tools by" className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-muted-foreground shrink-0">Group by</span>
-          {GROUP_MODE_ITEMS.map((mode) => (
-            <Button
-              key={mode.id}
-              variant="ghost"
-              onClick={() => setGroupBy(mode.id)}
-              aria-pressed={groupBy === mode.id}
-              className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors max-md:min-h-[44px] ${
-                groupBy === mode.id
-                  ? 'bg-primary/10 text-primary border-primary/30'
-                  : 'text-muted-foreground border-border hover:text-foreground hover:border-border/60'
-              }`}
-            >
-              {mode.label}
-            </Button>
-          ))}
-        </div>
+        ))}
       </div>
 
       {/* Start-here sequence — only on the unfiltered view, so it reads as a
           suggested path without fighting an active search, category, zone,
           phase or audience filter. */}
       {isUnfilteredView && (
-        <div className="glass-panel p-4">
-          <p className="uppercase mb-2 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-            {startHere.heading}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            {startHere.steps.map((s, i) => (
-              <div key={s.id} className="flex items-center gap-2">
-                <Link
-                  to={`/business/tools/${s.id}`}
-                  state={toolLinkState}
-                  className="flex items-center gap-2 rounded-full border border-border px-3 py-1 text-sm text-foreground hover:border-primary/40 hover:text-primary transition-colors max-md:min-h-[44px]"
-                >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary">
-                    {s.step}
-                  </span>
-                  {s.label}
-                </Link>
-                {i < startHere.steps.length - 1 && (
-                  <span className="text-muted-foreground" aria-hidden="true">
-                    →
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
+        <section className="flex flex-col gap-2">
+          <h2 className="type-eyebrow">{startHere.heading}</h2>
+          <StepStrip
+            label={startHere.heading}
+            steps={startHere.steps.map((st) => ({ id: st.id, label: st.label }))}
+            currentId=""
+            onSelect={(id) => navigate(`/business/tools/${id}`, { state: toolLinkState })}
+          />
+        </section>
       )}
 
       {/* Empty state */}
       {Object.keys(groupedTools).length === 0 && (
-        <EmptyState
-          icon={<Search className="w-6 h-6" />}
-          title={
-            searchQuery.trim()
-              ? `No tools match \u201c${searchQuery}\u201d`
-              : 'No tools match the active filters'
+        <CardGrid
+          title="Business tools"
+          hideTitle
+          cards={[]}
+          emptyThing="tools"
+          activeFilter={activeFilterWords}
+          onClearFilters={
+            emptyFilters || activeCategory
+              ? () =>
+                  update({
+                    [PARAM.q]: null,
+                    [PARAM.category]: null,
+                    [PARAM.zone]: null,
+                    [PARAM.phase]: null,
+                    [PARAM.audience]: null,
+                  })
+              : undefined
           }
         />
       )}
 
-      {/* Tool grid, sectioned per the active Group-by mode */}
+      {/* Tool cards, sectioned per the active Group-by mode */}
       {groupSections.map((section) => {
         const tools = groupedTools[section.key]
         if (!tools) return null
         return (
           <div key={section.key} data-testid={`tool-group-${section.key}`}>
-            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-              {section.label}
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {tools.map((tool) => {
-                const Icon = tool.icon
-                return (
-                  <Link
-                    key={tool.id}
-                    to={`/business/tools/${tool.id}`}
-                    state={toolLinkState}
-                    data-business-result={tool.id}
-                    data-business-open
-                    className="glass-panel p-4 h-auto text-left hover:border-primary/40 transition-colors cursor-pointer group items-start justify-start flex"
-                  >
-                    <div className="flex items-start gap-3 w-full">
-                      <Icon className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <p className="font-medium text-foreground group-hover:text-primary transition-colors">
-                            {tool.name}
-                          </p>
-                          {tool.audience && tool.audience !== 'business' && (
-                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-secondary/10 text-secondary shrink-0">
-                              {}
-                              {AUDIENCE_BADGE[tool.audience]}
-                            </span>
-                          )}
-                          {/* Standards provenance — the registry comment's
-                              "small provenance chip on each tool card", which
-                              had never actually been rendered here. Renders
-                              spans only, so it stays a11y-safe inside the Link. */}
-                          <Cswp39SectionBadge
-                            sectionRef={tool.cswp39SectionRef}
-                            subSection={tool.cswp39SubSection}
-                          />
-                          <BusinessToolEvidenceNotice toolId={tool.id} compact />
-                        </div>
-                        <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
-                          {tool.description}
-                        </p>
-                      </div>
+            <CardGrid
+              title={section.label}
+              cards={tools.map((tool) => {
+                const kind = outputKindOf(tool.id)
+                return {
+                  id: tool.id,
+                  title: tool.name,
+                  dataAttrs: { 'data-business-result': tool.id },
+                  chips: (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {kind && <OutputKindChip word={kind} />}
+                      {tool.audience && tool.audience !== 'business' && (
+                        <Chip family="category" word={AUDIENCE_BADGE[tool.audience]} />
+                      )}
+                      <Chip family="category" word={`CSWP.39 ${tool.cswp39SectionRef}`} />
                     </div>
-                  </Link>
-                )
+                  ),
+                  body: tool.description,
+                  action: {
+                    label: verbLabel('open'),
+                    ariaLabel: `${verbLabel('open')} ${tool.name}`,
+                    href: `/business/tools/${tool.id}`,
+                    state: toolLinkState,
+                    dataAttrs: { 'data-business-open': '' },
+                  },
+                }
               })}
-            </div>
+            />
           </div>
         )
       })}

@@ -45,7 +45,7 @@ for (const width of [1280, 390]) {
       const search = page.getByLabel('Search business tools')
       await search.fill(query)
       const marker = `[data-business-result="${id}"]`
-      const opener = page.locator(width === 390 ? `${marker} [data-business-open]` : marker)
+      const opener = page.locator(`${marker} [data-business-open]`)
       await expect(opener).toBeVisible()
       await opener.press('Enter')
       if (width === 390) {
@@ -87,7 +87,7 @@ for (const width of [1280, 390]) {
     const search = page.getByLabel('Search business tools')
     await search.fill('Cost of Inaction')
     const marker = '[data-business-result="cost-of-inaction"]'
-    const opener = page.locator(width === 390 ? `${marker} [data-business-open]` : marker)
+    const opener = page.locator(`${marker} [data-business-open]`)
     await opener.press('Enter')
     if (width === 390) {
       await page.getByRole('dialog').getByRole('link', { name: 'Open tool' }).press('Enter')

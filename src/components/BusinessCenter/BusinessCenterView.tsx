@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import clsx from 'clsx'
 import { useState, useCallback, useEffect, useMemo } from 'react'
 import { flushSync } from 'react-dom'
 import {
@@ -43,6 +42,8 @@ import { usePhaseFilter } from '@/hooks/usePhaseFilter'
 import { FRAMEWORK_PHASES } from '@/data/frameworkPhases'
 import { useBusinessMetrics } from './hooks/useBusinessMetrics'
 import { BUSINESS_TOOLS } from './businessToolsRegistry'
+import { outputKindOf } from './lib/outputKind'
+import { CardGrid, OutputKindChip, verbLabel } from '@/components/grammar'
 import { TYPE_LABELS } from './ArtifactCard'
 import { CommandCenterStrategicPlan } from './sections/CommandCenterStrategicPlan'
 import { ApplicabilityPanel } from '../applicability/ApplicabilityPanel'
@@ -107,6 +108,30 @@ function topToolCountFor(persona: PersonaId | null): number {
 // walkthrough's jump link scroll here once the map is shown.
 const ZONE_MAP_ANCHOR = 'command-center-zone-map'
 
+/** The tool cards of this page: the tool's Output kind, what it is for, and one Open action. */
+function ToolCards({ tools, title }: { tools: typeof BUSINESS_TOOLS; title: string }) {
+  return (
+    <CardGrid
+      title={title}
+      hideTitle
+      cards={tools.map((tool) => {
+        const kind = outputKindOf(tool.id)
+        return {
+          id: tool.id,
+          title: tool.name,
+          chips: kind ? <OutputKindChip word={kind} /> : undefined,
+          body: tool.description,
+          action: {
+            label: verbLabel('open'),
+            ariaLabel: `${verbLabel('open')} ${tool.name}`,
+            href: `/business/tools/${tool.id}`,
+          },
+        }
+      })}
+    />
+  )
+}
+
 function WelcomeState({ onExploreZones }: { onExploreZones: () => void }) {
   const navigate = useNavigate()
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
@@ -158,38 +183,10 @@ function WelcomeState({ onExploreZones }: { onExploreZones: () => void }) {
       </div>
 
       {topTools.length > 0 && (
-        <div>
-          <p className="uppercase mb-3 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-            Start with these tools
-          </p>
-          <div
-            className={clsx(
-              'grid gap-3',
-              topTools.length % 2 === 0 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
-            )}
-          >
-            {topTools.map((tool) => {
-              const Icon = tool.icon
-              return (
-                <Link
-                  key={tool.id}
-                  to={`/business/tools/${tool.id}`}
-                  className="glass-panel p-4 hover:border-primary/40 transition-colors group flex items-start gap-3"
-                >
-                  <Icon className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                  <div className="min-w-0">
-                    <p className="font-medium text-foreground group-hover:text-primary transition-colors">
-                      {tool.name}
-                    </p>
-                    <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
-                      {tool.description}
-                    </p>
-                  </div>
-                </Link>
-              )
-            })}
-          </div>
-        </div>
+        <section className="space-y-3">
+          <h2 className="type-eyebrow">Start with these tools</h2>
+          <ToolCards tools={topTools} title="Business tools" />
+        </section>
       )}
 
       <div className="flex flex-wrap items-center justify-center gap-3">
@@ -308,30 +305,7 @@ function PhaseToolsView({ onClearPhase }: { onClearPhase: () => void }) {
           No business tools are tagged for this phase yet.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {phaseTools.map((tool) => {
-            const Icon = tool.icon
-            return (
-              <Link
-                key={tool.id}
-                to={`/business/tools/${tool.id}`}
-                className="glass-panel p-4 h-auto text-left hover:border-primary/40 transition-colors cursor-pointer group items-start justify-start flex"
-              >
-                <div className="flex items-start gap-3 w-full">
-                  <Icon className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-medium text-foreground group-hover:text-primary transition-colors">
-                      {tool.name}
-                    </p>
-                    <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
-                      {tool.description}
-                    </p>
-                  </div>
-                </div>
-              </Link>
-            )
-          })}
-        </div>
+        <ToolCards tools={phaseTools} title={phaseLabel} />
       )}
     </div>
   )

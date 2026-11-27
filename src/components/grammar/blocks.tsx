@@ -378,6 +378,8 @@ export interface GridCard {
   title: string
   body?: React.ReactNode
   chips?: React.ReactNode
+  /** Data attributes on the card (a catalogue's result marker, for returning focus to the card that was opened). */
+  dataAttrs?: Record<`data-${string}`, string>
   /** One action per card; a card that only informs has none. `external` opens `href` in a new tab. */
   action?: {
     label: string
@@ -385,6 +387,10 @@ export interface GridCard {
     href?: string
     ariaLabel?: string
     external?: boolean
+    /** Router state sent with a Hub link (where to come back to). */
+    state?: unknown
+    /** Data attributes on the action (a catalogue's opener marker). */
+    dataAttrs?: Record<`data-${string}`, string>
   }
 }
 
@@ -405,14 +411,20 @@ export function CardGrid({ cards, ...frame }: CardGridProps) {
     >
       <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {cards.map((c) => (
-          <StickerCard as="li" key={c.id} className="flex flex-col gap-2">
+          <StickerCard as="li" key={c.id} className="flex flex-col gap-2" {...c.dataAttrs}>
             <h4 className="type-block-title">{c.title}</h4>
             {c.chips}
             {c.body && <div className="type-body">{c.body}</div>}
             {c.action && (
               <div className="mt-auto pt-2">
                 {c.action.href && inRouter && !c.action.external && /^[/#]/.test(c.action.href) ? (
-                  <Link to={c.action.href} aria-label={c.action.ariaLabel} className={linkClass}>
+                  <Link
+                    to={c.action.href}
+                    state={c.action.state}
+                    aria-label={c.action.ariaLabel}
+                    className={linkClass}
+                    {...c.action.dataAttrs}
+                  >
                     {c.action.label}
                   </Link>
                 ) : c.action.href ? (
@@ -421,11 +433,16 @@ export function CardGrid({ cards, ...frame }: CardGridProps) {
                     aria-label={c.action.ariaLabel}
                     {...(c.action.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     className={linkClass}
+                    {...c.action.dataAttrs}
                   >
                     {c.action.label}
                   </a>
                 ) : (
-                  <RoleButton onClick={c.action.onClick} aria-label={c.action.ariaLabel}>
+                  <RoleButton
+                    onClick={c.action.onClick}
+                    aria-label={c.action.ariaLabel}
+                    {...c.action.dataAttrs}
+                  >
                     {c.action.label}
                   </RoleButton>
                 )}
