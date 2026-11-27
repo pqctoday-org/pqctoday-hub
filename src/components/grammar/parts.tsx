@@ -33,6 +33,9 @@ export interface PageHeaderProps {
   title: string
   /** One line under the title (text, or text with a link). */
   summary?: React.ReactNode
+  /** A small line under the summary (the Library's "1670 active · 325 deprecated"); `captionTitle` is its hover note. */
+  caption?: string
+  captionTitle?: string
   /** The count with its unit, from the knowledge file: "137 algorithms". */
   count?: { value: number; unit: string }
   /** "For you, <role>: what this means ▸" */
@@ -53,6 +56,8 @@ export function PageHeader({
   breadcrumb,
   title,
   summary,
+  caption,
+  captionTitle,
   count,
   forYou,
   titleClassName,
@@ -131,6 +136,11 @@ export function PageHeader({
       )}
       {meta}
       {summary && <p className="type-body text-muted-foreground">{summary}</p>}
+      {caption && (
+        <p className="type-small text-muted-foreground" title={captionTitle} data-caption>
+          {caption}
+        </p>
+      )}
       {forYou && (
         <details className="type-small max-md:hidden">
           <summary className="cursor-pointer min-h-[24px] list-none text-muted-foreground [&::-webkit-details-marker]:hidden">
@@ -416,7 +426,7 @@ export function FilterRow({
       )}
       {search && <span className="flex-1" aria-hidden="true" />}
       {search && (
-        <div className="relative">
+        <div className="relative max-md:w-full">
           <Search
             size={13}
             aria-hidden="true"
@@ -430,7 +440,7 @@ export function FilterRow({
             value={search.value}
             onChange={(e) => search.onChange(e.target.value)}
             {...search.dataAttrs}
-            className="min-h-[32px] max-md:min-h-[44px] w-[160px] max-md:text-base rounded-full border-2 border-ink bg-card pl-8 pr-3 type-small font-semibold"
+            className="min-h-[32px] max-md:min-h-[44px] w-[160px] max-md:w-full max-md:text-base rounded-full border-2 border-ink bg-card pl-8 pr-3 type-small font-semibold"
           />
         </div>
       )}

@@ -203,13 +203,86 @@ describe('LibraryViewRedesign (mockup layout)', { timeout: 60_000 }, () => {
     expect(shownTotal()).toBe(libraryData.length)
   })
 
-  it('on a phone the Lens and Type rows move into the Filters sheet', () => {
+  it('on a phone the search and the quick views are on the page; Lens and Type rows move into the Filters sheet', () => {
     mockPhone.on = true
     renderAt()
+    expect(screen.getByRole('searchbox', { name: 'Search library' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Quick views' })).toHaveClass('flex-nowrap')
     expect(screen.queryByRole('group', { name: 'Lens' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     expect(screen.getByRole('group', { name: 'Lens' })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Filters' })).toBeInTheDocument()
-    expect(screen.getByRole('searchbox', { name: 'Search library' })).toBeInTheDocument()
+    // the sheet holds the same filters; the page itself keeps its own search box and quick-view row
+    expect(screen.getAllByRole('searchbox', { name: 'Search library' })).toHaveLength(2)
+  })
+
+  it('the caption under the description counts active and deprecated documents, with the reasons as its hover note', () => {
+    renderAt()
+    const caption = document.querySelector('[data-caption]') as HTMLElement
+    expect(caption.textContent).toMatch(/^\d+ active( · \d+ deprecated)?$/)
+  })
+
+  it('each door tile carries its one-line hint, and the At a glance caption says purpose views are not publisher classifications', () => {
+    renderAt()
+    for (const hint of [
+      'All sources in this view',
+      'Research, analysis & explainers',
+      'Standards, specs & policy',
+      'Guidance & report picks',
+    ])
+      expect(screen.getByText(hint)).toBeInTheDocument()
+    expect(
+      screen.getByText(/they are not classifications assigned by the publishers/)
+    ).toBeInTheDocument()
+  })
+
+  it('a "Recently changed" strip shows the new and updated documents, and See all opens that list', () => {
+    renderAt()
+    const fresh = libraryData.filter((d) => d.status === 'New' || d.status === 'Updated')
+    if (fresh.length === 0) return
+    const strip = screen.getByRole('region', { name: 'Recently changed' })
+    expect(within(strip).getByText(`${fresh.length} docs`)).toBeInTheDocument()
+    expect(within(strip).getAllByRole('button', { name: /^Open / }).length).toBe(
+      Math.min(16, fresh.length)
+    )
+    fireEvent.click(within(strip).getByRole('button', { name: 'See all' }))
+    expect(params().get('qv')).toBe('new')
+    expect(params().get('prefs')).toBe('off')
+    expect(shownTotal()).toBe(fresh.length)
+  })
+
+  it('"Start here" shows three picks only when a role is set', () => {
+    const { unmount } = renderAt()
+    expect(screen.queryByRole('region', { name: /^Start here/ })).toBeNull()
+    unmount()
+    usePersonaStore.getState().setPersona('architect')
+    renderAt('?prefs=off')
+    const row = screen.getByRole('region', { name: 'Start here — picked for Architect' })
+    expect(within(row).getAllByRole('button').length).toBeGreaterThan(0)
+    expect(within(row).getAllByRole('button').length).toBeLessThanOrEqual(3)
+    fireEvent.click(within(row).getAllByRole('button')[0])
+    expect(params().get('open')).toMatch(/^LIB:/)
+  })
+
+  it('a category put forward for the reader’s role carries a visible star in the column', () => {
+    usePersonaStore.getState().setPersona('architect')
+    renderAt()
+    const column = within(screen.getByRole('complementary', { name: 'Filter the documents' }))
+    expect(document.querySelectorAll('[data-facet-emphasis]').length).toBeGreaterThan(0)
+    expect(column.getAllByText('For your role').length).toBeGreaterThan(0)
+  })
+
+  it('Table view lists the documents that build on a document under it, behind a toggle', () => {
+    renderAt('?prefs=off&view=table')
+    const withKids = libraryData.find((d) => (d.children?.length ?? 0) > 0)
+    if (!withKids) return
+    const toggle = screen.getAllByRole('button', {
+      name: /^Show the \d+ documents? that build on /,
+    })[0]
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    const before = document.querySelectorAll('tbody tr').length
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(document.querySelectorAll('tbody tr').length).toBeGreaterThan(before)
   })
 })

@@ -29,6 +29,8 @@ import {
   ChoiceChips,
   FacetColumn,
   FacetPill,
+  FacetStrip,
+  FeaturedRow,
   FormulaLine,
   FilterRow,
   FieldTable,
@@ -58,6 +60,7 @@ import {
   RecordList,
   RecordReturnBar,
   RecordRow,
+  RecordStrip,
   RecordViewer,
   RoleButton,
   SeededFromLine,
@@ -232,7 +235,7 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
   },
   {
     id: 'buttons',
-    covers: ['RoleButton', 'FacetPill', 'FacetColumn'],
+    covers: ['RoleButton', 'FacetPill', 'FacetColumn', 'FacetStrip'],
     render: () => (
       <div className="flex flex-wrap items-center gap-2">
         <RoleButton emphasis="primary">Try it</RoleButton>
@@ -241,6 +244,13 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
         <RoleButton dense>Dense</RoleButton>
         <RoleButton className="max-w-40">A long label that wraps onto more lines</RoleButton>
         <FacetPill label="High" pressed onToggle={noop} count={12} />
+        <FacetStrip
+          label="Quick views"
+          items={[
+            { id: 'all', label: 'All documents', count: 75, pressed: true, onToggle: noop },
+            { id: 'new', label: 'New & updated', count: 4, pressed: false, onToggle: noop },
+          ]}
+        />
         <FacetColumn
           groups={[
             {
@@ -451,7 +461,7 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
   },
   {
     id: 'blocks-lists',
-    covers: ['RecordList', 'DataTable', 'CompareBlock', 'StatTiles'],
+    covers: ['RecordList', 'DataTable', 'CompareBlock', 'StatTiles', 'RecordStrip', 'FeaturedRow'],
     render: () => (
       <div className="flex flex-col gap-4">
         <StatTiles
@@ -459,6 +469,34 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
           tiles={[
             { id: 'a', label: 'Threats', value: '75', onSelect: noop },
             { id: 'b', label: 'Critical', value: '9' },
+          ]}
+        />
+        <RecordStrip
+          title="Recently changed"
+          count="2 docs"
+          onSeeAll={noop}
+          onOpen={noop}
+          records={[
+            { tag: 'THR:A', eyebrow: 'New · 20 Nov 2026', id: 'THR-A', title: 'Archive exposure' },
+            {
+              tag: 'THR:B',
+              eyebrow: 'Updated · 15 Nov 2026',
+              id: 'THR-B',
+              title: 'Signature forgery',
+            },
+          ]}
+        />
+        <FeaturedRow
+          title="Start here — picked for Architect"
+          onOpen={noop}
+          cards={[
+            {
+              tag: 'THR:A',
+              id: 'THR-A',
+              title: 'Archive exposure',
+              chips: <Chip family="lifecycle" word="Final" />,
+              body: 'Why start here: it frames the rest.',
+            },
           ]}
         />
         <RecordList

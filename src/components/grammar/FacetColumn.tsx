@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import * as React from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Star } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { FacetPill } from './FacetPill'
 
@@ -13,8 +13,10 @@ export interface FacetColumnItem {
   onToggle: (next: boolean) => void
   /** A hover note (why a row is lifted for the reader's role). */
   title?: string
-  /** A small mark after the label (a dot for "has new or updated"). */
+  /** A small mark before the label (a dot for "has new or updated"). */
   mark?: React.ReactNode
+  /** Put forward for the reader's role: a star before the label, always visible, with its note as the hover text. */
+  emphasis?: boolean
 }
 
 export interface FacetColumnGroup {
@@ -71,7 +73,19 @@ function Group({ group }: { group: FacetColumnGroup }) {
             block
             label={it.label}
             count={it.count}
-            icon={it.mark}
+            icon={
+              it.mark || it.emphasis ? (
+                <>
+                  {it.emphasis && (
+                    <span data-facet-emphasis>
+                      <Star size={12} aria-hidden="true" className="fill-primary text-primary" />
+                      <span className="sr-only">For your role</span>
+                    </span>
+                  )}
+                  {it.mark}
+                </>
+              ) : undefined
+            }
             title={it.title}
             pressed={it.pressed}
             onToggle={it.onToggle}
