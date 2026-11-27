@@ -14,7 +14,9 @@ const product = (productId: string, softwareName: string) => ({
   productId,
   softwareName,
   pqcSupport: 'Yes',
-  targetIndustries: 'Finance',
+  // The column holds the industry list's names; the free text below is not read.
+  industries: ['Finance & Banking'],
+  targetIndustries: 'Everyone',
   fipsValidated: '',
   productBrief: '',
   infrastructureLayer: 'Libraries',
@@ -65,6 +67,21 @@ const expandAndBrowse = () => {
   fireEvent.click(screen.getByRole('button', { name: /Browse Migrate Catalog/ }))
   return screen.getByTestId('loc').textContent
 }
+
+describe('JurisdictionMapper — products are matched by their industries column', () => {
+  it('a product naming the framework industry among several is matched; one without the column is not', () => {
+    mocks.software = [
+      {
+        ...product('alpha-lib', 'Alpha Lib'),
+        industries: ['Education / Research', 'Finance & Banking'],
+      },
+      { ...product('beta-hsm', 'Beta HSM'), industries: undefined, targetIndustries: 'Finance' },
+      { ...product('gamma-sdk', 'Gamma SDK'), industries: ['Education / Research'] },
+    ]
+    renderMapper()
+    expect(expandAndBrowse()).toBe('/migrate?product=alpha-lib')
+  })
+})
 
 describe('JurisdictionMapper — Migrate links', () => {
   it('several matched products → /migrate?productIds=<exact ids>', () => {
