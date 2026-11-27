@@ -141,7 +141,7 @@ describe('real answers', () => {
   const questions = ['When is the CNSA 2.0 deadline?', 'What is ML-KEM?', 'ML-KEM']
 
   it.each(questions)(
-    '"%s" has tabs in the menu order and none that only holds strays',
+    '"%s" puts the best-matching category first, remaining tabs in menu order, and duplicates nothing',
     async (q) => {
       const a = (await answer(q)) as AssistantAnswer
       expect(a.state).not.toBe('data-not-loaded')
@@ -149,15 +149,16 @@ describe('real answers', () => {
       expect(log.urls.length).toBeGreaterThan(0)
       expect(built.total).toBeGreaterThan(1)
       const keys = built.tabs.map((t) => t.key)
-      expect(keys[0]).toBe('top')
-      const order = keys.map((k) => TAB_ORDER.indexOf(k))
-      expect(order).toEqual([...order].sort((x, y) => x - y))
+      expect(keys).not.toContain('top')
+      const restOrder = keys.slice(1).map((k) => TAB_ORDER.indexOf(k))
+      expect(restOrder).toEqual([...restOrder].sort((x, y) => x - y))
       for (const tab of built.tabs) {
         if (tab.key !== 'more') continue
         for (const r of tab.rows) expect(isAllowedMore(r.tag), r.tag).toBe(true)
       }
-      // every resource is in its own tab, once
-      const own = built.tabs.filter((t) => t.key !== 'top').flatMap((t) => t.rows.map((r) => r.tag))
+      // every resource is in its own tab, once (zero duplicate items)
+      const own = built.tabs.flatMap((t) => t.rows.map((r) => r.tag))
+      expect(own.length).toBe(built.total)
       expect(new Set(own).size).toBe(built.total)
     },
     60_000
@@ -166,7 +167,12 @@ describe('real answers', () => {
 
 describe('buildResourceTabs', () => {
   const answerWith = (
-    groups: { name: AssistantRow['group']; rows: AssistantRow[]; more?: AssistantRow[] }[]
+    groups: {
+      name: AssistantRow['group']
+      rows: AssistantRow[]
+      more?: AssistantRow[]
+      late?: true
+    }[]
   ): RenderableAnswer =>
     ({
       ...(broadMatch as RenderableAnswer),
@@ -201,46 +207,44 @@ describe('buildResourceTabs', () => {
     { name: 'Tools', rows: [row('TOOL:assess', 'Assessment')] },
   ])
 
-  it('lists Top 5 first, then the tabs in the left menu order', () => {
+  it('lists the best-matching category first, then the remaining strong tabs in menu order, omitting overflow more rows', () => {
     const { tabs, total } = buildResourceTabs(cnsa)
     expect(tabs.map((t) => t.key)).toEqual([
-      'top',
+      'compliance',
       'learn',
       'timeline',
-      'compliance',
       'tools',
       'library',
       'glossary',
     ])
-    expect(tabs.map((t) => t.rows.length)).toEqual([5, 5, 3, 3, 1, 3, 1])
-    expect(total).toBe(16)
+    expect(tabs.map((t) => t.rows.length)).toEqual([1, 3, 2, 1, 2, 1])
+    expect(total).toBe(10)
   })
 
-  it('shows the first group together, then the best row of every other group: Top 5 is the first five of the rank, and each tab keeps the rank order', () => {
+  it('shows the first group together, then the best row of every other strong group, and each tab keeps rank order', () => {
     const { tabs, rankOf } = buildResourceTabs(cnsa)
-    const top = tabs[0].rows.map((r) => r.tag)
-    // the rows of the first group, then the first row of each other group, in the engine's group order
-    expect(top).toEqual(['CMP:CNSA-2', 'TL:one', 'TL:two', 'LIB:a', 'LM-001'])
+    expect(tabs[0].key).toBe('compliance')
+    expect(tabs[0].rows[0].tag).toBe('CMP:CNSA-2')
     expect(rankOf['CMP:CNSA-2']).toBe(1)
     expect(rankOf['LM-001']).toBeLessThan(rankOf['TOOL:assess'])
     // the other groups' second rows follow by turns
     expect(rankOf['TOOL:assess']).toBeLessThan(rankOf['LIB:b'])
     expect(rankOf['LIB:b']).toBeLessThan(rankOf['LM-001/s:a'])
     expect(rankOf['LM-001/s:a']).toBeLessThan(rankOf['GL:cnsa'])
-    // every group's visible rows come before any group's "more" rows
-    expect(rankOf['LM-002']).toBeLessThan(rankOf['CMP:two'])
+    // overflow "more" rows are omitted completely
+    expect(rankOf['CMP:two']).toBeUndefined()
+    expect(rankOf['LM-003']).toBeUndefined()
     for (const tab of tabs) {
       const ranks = tab.rows.map((r) => rankOf[r.tag])
       expect(ranks).toEqual([...ranks].sort((a, b) => a - b))
     }
-    // "more" rows come after every group's visible rows
     const learn = tabs.find((t) => t.key === 'learn')!.rows.map((r) => r.tag)
-    expect(learn).toEqual(['LM-001', 'LM-001/s:a', 'LM-002', 'LM-003', 'LM-004'])
+    expect(learn).toEqual(['LM-001', 'LM-001/s:a', 'LM-002'])
     const compliance = tabs.find((t) => t.key === 'compliance')!.rows.map((r) => r.tag)
-    expect(compliance).toEqual(['CMP:CNSA-2', 'CMP:two', 'CMP:three'])
+    expect(compliance).toEqual(['CMP:CNSA-2'])
   })
 
-  it('lists the rows of a group marked late after the rows of the other groups, and before any "more" row', () => {
+  it('omits weak groups marked late when strong groups exist', () => {
     const waiting = {
       ...cnsa,
       groups: cnsa.groups.map((g) =>
@@ -248,21 +252,10 @@ describe('buildResourceTabs', () => {
       ),
     } as RenderableAnswer
     const { tabs, rankOf, total } = buildResourceTabs(waiting)
-    // the first group, then the one other group that takes its turn, fill the first rows
-    expect(tabs[0].rows.map((r) => r.tag)).toEqual([
-      'CMP:CNSA-2',
-      'TL:one',
-      'TL:two',
-      'LIB:a',
-      'LIB:b',
-    ])
-    expect(rankOf['GL:cnsa']).toBeLessThan(rankOf['LM-001'])
-    // the late groups then take turns among themselves
-    expect(rankOf['LM-001']).toBeLessThan(rankOf['TOOL:assess'])
-    expect(rankOf['TOOL:assess']).toBeLessThan(rankOf['LM-001/s:a'])
-    expect(rankOf['LM-002']).toBeLessThan(rankOf['CMP:two'])
-    // nothing is added or removed
-    expect(total).toBe(buildResourceTabs(cnsa).total)
+    expect(tabs.map((t) => t.key)).toEqual(['compliance', 'timeline', 'library', 'glossary'])
+    expect(rankOf['LM-001']).toBeUndefined()
+    expect(rankOf['TOOL:assess']).toBeUndefined()
+    expect(total).toBe(6)
   })
 
   it('does not hold the other groups back when the first group has no row to show', () => {
@@ -270,16 +263,12 @@ describe('buildResourceTabs', () => {
       ...cnsa,
       groups: cnsa.groups.map((g, i) => (i === 0 ? { ...g, rows: [] } : g)),
     } as RenderableAnswer
-    expect(buildResourceTabs(emptyFirst).tabs[0].rows.map((r) => r.tag)).toEqual([
-      'LIB:a',
-      'LIB:b',
-      'GL:cnsa',
-      'LM-001',
-      'TOOL:assess',
-    ])
+    const built = buildResourceTabs(emptyFirst)
+    expect(built.tabs[0].key).toBe('library')
+    expect(built.tabs[0].rows.map((r) => r.tag)).toEqual(['LIB:a', 'LIB:b'])
   })
 
-  it('builds the concept shape: algorithms, products, certifications, tools, library and glossary', () => {
+  it('builds the concept shape with the leading category first and no Top 5 tab', () => {
     const concept = answerWith([
       {
         name: 'References',
@@ -297,14 +286,13 @@ describe('buildResourceTabs', () => {
       { name: 'Tools', rows: [row('PT-033', 'Playground tool')] },
     ])
     expect(buildResourceTabs(concept).tabs.map((t) => t.key)).toEqual([
-      'top',
+      'glossary',
       'learn',
       'algorithms',
       'products',
       'certifications',
       'tools',
       'library',
-      'glossary',
     ])
   })
 
@@ -321,7 +309,7 @@ describe('buildResourceTabs', () => {
     expect(tabs.find((t) => t.key === 'learn')!.rows[0].title).toBe('First')
   })
 
-  it('shows "Top 5" only with two or more resources', () => {
+  it('shows a single category tab when there is one resource', () => {
     const one = buildResourceTabs(answerWith([{ name: 'Learn', rows: [row('LM-001', 'Module')] }]))
     expect(one.tabs.map((t) => t.key)).toEqual(['learn'])
     expect(one.total).toBe(1)
@@ -352,7 +340,7 @@ describe('buildResourceTabs', () => {
     expect(stripped.extract).toBe('Compare the listed options.')
   })
 
-  it('omits release notes, the changelog page and standalone quizzes from built tabs', () => {
+  it('omits release notes, the changelog page, standalone quizzes and generic curriculum overview cards from built tabs', () => {
     const answer = answerWith([
       {
         name: 'Data pages',
@@ -367,23 +355,22 @@ describe('buildResourceTabs', () => {
         rows: [
           row('QC:tls-basics', 'Quiz category', { link: '/learn/quiz?category=tls-basics' }),
           row('QZ:q1', 'Quiz question', { link: '/learn/quiz?category=tls-basics' }),
+          row('PATH:architect', 'Role path', { link: '/learn?view=journey&role=architect' }),
+          row('STG:1', 'Stage', { link: '/learn?stage=1' }),
+          row('TRK:foundations', 'Track', { link: '/learn' }),
           row('LM-008', 'Module', { link: '/learn/tls-basics' }),
         ],
       },
     ])
     const { tabs, total } = buildResourceTabs(answer)
     expect(total).toBe(2)
-    expect(tabs.flatMap((t) => t.rows.map((r) => r.tag))).toEqual([
-      'CMP:CNSA-2',
-      'LM-008',
-      'LM-008',
-      'CMP:CNSA-2',
-    ])
+    expect(tabs.flatMap((t) => t.rows.map((r) => r.tag))).toEqual(['CMP:CNSA-2', 'LM-008'])
   })
 
-  it("puts a name answer's record first, so it is in Top 5", () => {
+  it("puts a name answer's record first in its own category tab", () => {
     const { tabs, rankOf } = buildResourceTabs(nameCardMlKem as RenderableAnswer)
     expect(rankOf['ALG:ML-KEM']).toBe(1)
+    expect(tabs[0].key).toBe('algorithms')
     expect(tabs[0].rows[0].tag).toBe('ALG:ML-KEM')
   })
 
@@ -409,7 +396,7 @@ describe('stepFrom and settleNav', () => {
   const keys = tabs.map((t) => t.key)
 
   it('moves inside a tab, then into the next tab, and ends', () => {
-    expect(keys).toEqual(['top', 'learn', 'compliance'])
+    expect(keys).toEqual(['learn', 'compliance'])
     const a = stepFrom(tabs, { tab: 'learn', index: 0 }, 1)!
     expect(a).toEqual({ nav: { tab: 'learn', index: 1 }, crosses: null })
     const b = stepFrom(tabs, a.nav, 1)!
@@ -422,20 +409,15 @@ describe('stepFrom and settleNav', () => {
     const back = stepFrom(tabs, { tab: 'compliance', index: 0 }, -1)!
     expect(back.nav).toEqual({ tab: 'learn', index: 1 })
     expect(back.crosses?.label).toBe('Learn')
-    expect(stepFrom(tabs, { tab: 'top', index: 0 }, -1)).toBeNull()
+    expect(stepFrom(tabs, { tab: 'learn', index: 0 }, -1)).toBeNull()
   })
 
-  it('crosses from Top 5 into the first other tab', () => {
-    const last = tabs[0].rows.length - 1
-    expect(stepFrom(tabs, { tab: 'top', index: last }, 1)!.nav).toEqual({ tab: 'learn', index: 0 })
-  })
-
-  it('settles a position that no longer exists', () => {
+  it('settles a position that no longer exists onto the leading category tab', () => {
     expect(settleNav(tabs, { tab: 'threats' as ResourceTabKey, index: 4 })).toEqual({
-      tab: 'top',
+      tab: 'learn',
       index: 0,
     })
     expect(settleNav(tabs, { tab: 'learn', index: 9 })).toEqual({ tab: 'learn', index: 1 })
-    expect(settleNav(tabs, undefined)).toEqual({ tab: 'top', index: 0 })
+    expect(settleNav(tabs, undefined)).toEqual({ tab: 'learn', index: 0 })
   })
 })

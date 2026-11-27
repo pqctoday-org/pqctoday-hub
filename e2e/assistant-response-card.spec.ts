@@ -20,9 +20,8 @@ import {
 const FACT = 'When is the CNSA 2.0 deadline?'
 const CONCEPT = 'What is ML-KEM?'
 
-/** The tab labels in the Hub's left menu order, "Top 5" first. */
+/** The tab labels in the Hub's left menu order; the best-matching category leads first. */
 const MENU_ORDER = [
-  'Top 5',
   'Learn',
   'Timeline',
   'Threats',
@@ -99,12 +98,12 @@ test.describe('Response card, wide screen', () => {
     expect(card.y + card.height).toBeLessThanOrEqual(list.y + list.height + 1)
 
     const tabs = await tabsOf(answer)
-    expect(tabs[0]).toEqual({ label: 'Top 5', count: Math.min(5, tabs.length > 1 ? 5 : 1) })
-    const positions = tabs.map((t) => MENU_ORDER.indexOf(t.label))
-    expect(positions.every((p) => p >= 0)).toBe(true)
-    expect(positions).toEqual([...positions].sort((a, b) => a - b))
-    // Learn, Timeline and Compliance are in a CNSA answer, in menu order.
+    expect(tabs[0].label).toBe('Compliance')
+    const restPositions = tabs.slice(1).map((t) => MENU_ORDER.indexOf(t.label))
+    expect(restPositions.every((p) => p >= 0)).toBe(true)
+    expect(restPositions).toEqual([...restPositions].sort((a, b) => a - b))
     const labels = tabs.map((t) => t.label)
+    expect(labels).not.toContain('Top 5')
     for (const label of ['Learn', 'Compliance', 'Library']) expect(labels).toContain(label)
 
     // The card does not change size as the learner steps.
@@ -113,11 +112,13 @@ test.describe('Response card, wide screen', () => {
     expect((await answer.boundingBox())!.height).toBe(before)
   })
 
-  test('Next alone steps through every resource, crossing types, and ends', async ({ page }) => {
+  test('Next alone steps through every resource, crossing types, and ends without duplicates', async ({
+    page,
+  }) => {
     const drawer = await openDrawer(page)
     const answer = await ask(page, drawer, FACT)
     const tabs = await tabsOf(answer)
-    const total = tabs.filter((t) => t.label !== 'Top 5').reduce((n, t) => n + t.count, 0)
+    const total = tabs.reduce((n, t) => n + t.count, 0)
 
     const tags = new Set<string>()
     const footers = new Set<string>()
@@ -131,10 +132,8 @@ test.describe('Response card, wide screen', () => {
       await next.click()
     }
     expect(tags.size).toBe(total)
-    // "Top 5" first, then each other type once: the footer named every type.
     expect([...footers]).toEqual(tabs.map((t) => t.label))
-    // The five of "Top 5" and then every resource once.
-    expect(steps).toBe(Math.min(5, total) + total)
+    expect(steps).toBe(total)
     await expect(next).toHaveText('End')
     await expect(next).toHaveAttribute('aria-disabled', 'true')
     // aria-disabled, not disabled, so keyboard focus is never lost
@@ -244,30 +243,31 @@ test.describe('Response card, wide screen', () => {
     const answer = await ask(page, drawer, CONCEPT)
 
     // The selected tab is the one in the tab order; arrows move and select it, and focus stays.
-    const top = answer.getByRole('tab', { name: /^Top 5, / })
-    await top.focus()
+    const firstTab = answer.getByRole('tab').first()
+    const firstName = (await firstTab.getAttribute('aria-label'))!
+    await firstTab.focus()
     await page.keyboard.press('ArrowRight')
     const second = answer.getByRole('tab', { selected: true })
     await expect(second).toBeFocused()
-    await expect(second).not.toHaveAccessibleName(/^Top 5/)
+    await expect(second).not.toHaveAccessibleName(firstName)
     await expect(answer.getByRole('tabpanel')).toHaveAttribute(
       'aria-labelledby',
       (await second.getAttribute('id'))!
     )
     await page.keyboard.press('Home')
-    await expect(top).toBeFocused()
-    await expect(top).toHaveAttribute('aria-selected', 'true')
+    await expect(firstTab).toBeFocused()
+    await expect(firstTab).toHaveAttribute('aria-selected', 'true')
 
     // Prev and Next with the keyboard: focus stays on the button.
     const next = answer.getByRole('button', { name: /^Next resource/ })
     await next.focus()
     await page.keyboard.press('Enter')
-    await expect(answer.getByText(/^Top 5 · 2 of /)).toBeVisible()
+    await expect(answer.getByText(/^Glossary · 2 of /)).toBeVisible()
     await expect(next).toBeFocused()
     const prev = answer.getByRole('button', { name: /^(Previous resource|No earlier resources)/ })
     await prev.focus()
     await page.keyboard.press('Enter')
-    await expect(answer.getByText(/^Top 5 · 1 of /)).toBeVisible()
+    await expect(answer.getByText(/^Glossary · 1 of /)).toBeVisible()
     await expect(prev).toBeFocused()
 
     // Read here opens the record in the drawer; Back to your answer returns focus to the same action.

@@ -364,13 +364,20 @@ export class Answerer {
   cfg(intent: string): any {
     const row = this.data.finders.intents[intent] ?? {}
     const d = this.data.finders.default
-    return { w: { ...d.w, ...(row.w ?? {}) }, prior: row.prior ?? {}, only: row.only ?? {}, follow: row.follow ?? d.follow, journey: row.journey ?? d.journey, pin: row.pin ?? {}, filter: !!row.filter, field_bonus: row.field_bonus ?? {}, name_types: row.name_types ?? [], follow_fields: row.follow_fields ?? [], lead: row.lead ?? '', first_turn: row.first_turn ?? d.first_turn ?? '' }
+    const dp = (d.prior ?? {}) as Record<string, Record<string, number>>
+    const rp = (row.prior ?? {}) as Record<string, Record<string, number>>
+    const prior: Record<string, Record<string, number>> = {}
+    for (const g of new Set([...Object.keys(dp), ...Object.keys(rp)])) prior[g] = { ...(dp[g] ?? {}), ...(rp[g] ?? {}) }
+    return { w: { ...d.w, ...(row.w ?? {}) }, prior, only: row.only ?? {}, follow: row.follow ?? d.follow, journey: row.journey ?? d.journey, pin: row.pin ?? {}, filter: !!row.filter, field_bonus: row.field_bonus ?? {}, name_types: row.name_types ?? [], follow_fields: row.follow_fields ?? [], lead: row.lead ?? '', first_turn: row.first_turn ?? d.first_turn ?? '' }
   }
   /** True when a group that is not the first comes after the others on the card (`first_turn: strong`, the default): the first group is the
-   *  answer, and this group's first row is not a strong match (named by the question, or `strong_title` of the question's words in its title). */
+   *  answer, and this group's first row is not a strong match (named by the question, `strong_title` of the question's words in its title,
+   *  chosen by curriculum journey `why`, linked from a named record `follow >= 0.8`, or a threat on a risk question). */
   lateGroup(intent: string, head: Item | undefined): boolean {
     if (this.cfg(intent).first_turn !== 'strong') return false
-    return !(head && (head.named || (head.title_overlap ?? 0.0) >= (this.data.finders.strong_title as number)))
+    if (!head) return true
+    if (head.named || (head.title_overlap ?? 0.0) >= (this.data.finders.strong_title as number) || Boolean(head.why) || (head.follow ?? 0.0) >= 0.8 || (intent === 'risk' && head.type === 'threat')) return false
+    return true
   }
   contentWords(reading: Reading): string[] {
     const namesToks = new Set(reading.names.flatMap((n) => tokens(n.text)))
@@ -536,14 +543,14 @@ export class Answerer {
       if (best !== null) out[best][0].leads = true
     }
     if (cfg0.journey && reading.names.length) this.journey(reading, out, perGroup)
-    if ((reading.confidence ?? 1.0) < STRONG && !reading.forced) this.withFallback(reading, out, perGroup + more)
+    if ((reading.confidence ?? 1.0) < STRONG && !reading.forced) this.withFallback(reading, out, perGroup + more, cfg0.only, cfg0.pin)
     // quizzes follow the lessons and sections; nothing is added or removed
     const after = this.data.finders.learn_after as string[]
     const quiz = (x: Item) => after.some((p) => String(x.link).startsWith(p))
     out.Learn = [...out.Learn.filter((x) => !quiz(x)), ...out.Learn.filter(quiz)]
     return out
   }
-  withFallback(reading: Reading & { question: string }, out: Record<string, Item[]>, size: number): void {
+  withFallback(reading: Reading & { question: string }, out: Record<string, Item[]>, size: number, only: Record<string, string[]> = {}, pin: Record<string, string[]> = {}): void {
     const plain: Record<string, Item[]> = Object.fromEntries(GROUPS.map((g) => [g, []]))
     // a word of a name the question was read to hold ("sphincs" in "who created sphincs+") is enough on its own
     const nameWords = [...new Set(reading.names.flatMap((n) => tokens(n.text)))]
@@ -551,11 +558,15 @@ export class Answerer {
     for (const h of this.search.resources(reading.clean, 80, PLAIN_MIN_WORDS, nameWords)) {
       const r = this.resByLink.get(h.link)
       if (!r || !this.statusOk(r) || r.link.startsWith('http')) continue
+      if (!this.allowed({ type: r.type, link: r.link }, only[r.group])) continue
       plain[r.group].push({ link: r.link, title: r.title, type: r.type, group: r.group, extract: r.extract, record_ids: r.record_ids, score: round(h.score * this.about(r, h.passage, sw, named.has(r.link)), 4), text: 1.0, res: 0.0, title_overlap: 0.0, named: false, follow: 0.0, reader: 0.0, passage: h.passage })
     }
     for (const g of GROUPS) {
       plain[g].sort((x, y) => y.score - x.score)          // a scaled lesson takes its new place; equal scores keep their order
-      const certain = reading.intents.includes('compare') ? out[g].filter((x) => x.named).slice(0, size) : []
+      // Keep intent pins and both named subjects of a comparison ahead of plain matches.
+      const pinned = new Set(pin[g] ?? [])
+      const comparison = reading.intents.includes('compare')
+      const certain = out[g].filter((x) => pinned.has(x.link) || (comparison && x.named)).slice(0, size)
       const mine = out[g].filter((x) => !certain.includes(x)); const theirs = plain[g]
       const seen = new Set(certain.map((x) => x.link)); const merged: Item[] = [...certain]
       let i = 0, j = 0
@@ -939,10 +950,6 @@ export class Answerer {
       if (!items.length) continue
       const rows = items.map((x) => this.row(x, words))
       let shown = rows.slice(0, PER_GROUP), more = rows.slice(PER_GROUP)
-      if (g === 'Learn' && role && ['learning', 'planning'].includes(intent) && shown.length) {
-        const pr = this.rolePathRow(role)
-        if (pr) { shown = [...shown.slice(0, 1), pr, ...shown.slice(1, PER_GROUP - 1)]; more = rows.length > PER_GROUP - 1 ? rows.slice(PER_GROUP - 1, PER_GROUP - 1 + PER_GROUP) : more }
-      }
       if (!first && shown.length) first = shown[0] // the closest source is read before the page moves anything: the page never changes it
       if (page) [shown, more] = this.orderByPage(g, findReading, items, rows, shown, more, page)
       // a question that asks for one kind of resource: another group takes its turn among the first rows only when its first row is a strong match
@@ -992,7 +999,9 @@ export class Answerer {
         const rows = items.map((x) => this.row(x, words))
         let shown = rows.slice(0, PER_GROUP), more = rows.slice(PER_GROUP)
         if (page) [shown, more] = this.orderByPage(g, sub as any, items, rows, shown, more, page)
-        model.groups.push({ name: g, rows: shown, more })
+        const head = shown.length ? items[rows.indexOf(shown[0])] : undefined
+        const late = model.groups.length > 0 && this.lateGroup('concept', head)
+        model.groups.push(late ? { name: g, rows: shown, more, late: true } : { name: g, rows: shown, more })
       }
     }
     return model
