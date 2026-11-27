@@ -3,11 +3,9 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react'
 import {
   Info,
-  Loader2,
   Play,
   FileText,
   ExternalLink,
-  Link2,
   Copy,
   Check,
   Download,
@@ -36,7 +34,13 @@ import {
   type HybridFormatId,
 } from '../constants'
 import { useHSM, type HsmKey } from '@/hooks/useHSM'
-import { OperationBar, RoleButton, Verdict } from '@/components/grammar'
+import {
+  OperationBar,
+  RoleButton,
+  SetupSheet,
+  ToolOutput,
+  type VerdictRowData,
+} from '@/components/grammar'
 import { useToolParam } from '@/components/Playground/toolFrame/toolAddress'
 import { hsm_destroyObject, hsm_findAllObjects } from '@/wasm/softhsm'
 import { useOpenSSLStore } from '@/components/OpenSSLStudio/store'
@@ -50,7 +54,7 @@ import { WhyThisMatters } from '@/components/ui/WhyThisMatters'
 
 import { CertificateTlsExercise } from './CertificateTlsExercise'
 import { CERTIFICATE_SECURITY_PROPERTIES } from '../services/certificateSecurityProperties'
-import { formatSessionTime } from '@/lib/format'
+import { formatBytes, formatDuration, formatSessionTime } from '@/lib/format'
 
 const LIVE_OPERATIONS = ['C_GenerateKeyPair', 'C_SignInit', 'C_Sign']
 
@@ -73,6 +77,28 @@ function pemToDerSize(pem: string): number {
   const b64 = pem.replace(/-----[^-]+-----/g, '').replace(/[\s\r\n]/g, '')
   const padding = b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0
   return Math.floor((b64.length * 3) / 4) - padding
+}
+
+/** The checks of one format as verdict rows: the summary line first, then one row per check. */
+function verdictRowsOf(formatId: HybridFormatId, result: FormatResult): VerdictRowData[] {
+  if (result.checks.length === 0) return []
+  const total = result.checks.length
+  const failed = result.checks.filter((c) => !c.ok).length
+  const summary =
+    failed === 0
+      ? formatId === 'cert-discovery'
+        ? `Selected discovery checks — ${total}/${total} passed`
+        : `Verified — ${total}/${total} checks passed`
+      : `${failed} of ${total} checks failed`
+  return [
+    { id: 'summary', label: summary, word: failed === 0 ? 'Pass' : 'Fail' },
+    ...result.checks.map((c, i) => ({
+      id: `check-${i}`,
+      label: c.name,
+      word: c.ok ? ('Pass' as const) : ('Fail' as const),
+      detail: !c.ok && c.detail ? c.detail : undefined,
+    })),
+  ]
 }
 
 export const HybridCertFormats: React.FC = () => {
@@ -534,7 +560,7 @@ export const HybridCertFormats: React.FC = () => {
         {!result && !isGeneratingThis && (
           <div className="space-y-2">
             {fmt.id === 'composite' && (
-              <div className="space-y-1">
+              <SetupSheet count={2} current={compositeChoice.shortLabel} className="space-y-1">
                 <label
                   htmlFor="composite-profile"
                   className="block text-xs font-medium text-muted-foreground"
@@ -647,281 +673,229 @@ export const HybridCertFormats: React.FC = () => {
                       : 'Two separate keys. The browser builds M\u2032 (prefix, label, context, hash), then asks the HSM to sign it twice, once per key, and joins the two signatures. This uses only PKCS#11 v3.2 calls and shows exactly how the composite binding is made.'}
                   </p>
                 </div>
-              </div>
+              </SetupSheet>
             )}
-            <Button
-              variant="outline"
-              size="sm"
+            <RoleButton
               onClick={() => generateFormat(fmt.id)}
               disabled={generating !== null || !hsm.isReady}
-              className="flex items-center gap-2 text-primary border-primary/20 hover:bg-primary/10"
             >
-              <Play size={14} fill="currentColor" />
+              <Play size={14} fill="currentColor" aria-hidden="true" />
               Generate
-            </Button>
+            </RoleButton>
           </div>
         )}
 
-        {isGeneratingThis && (
-          <div className="flex flex-col items-start gap-1">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-              Generating...
-            </div>
-            {isCurrentlyExecuting && (
-              <span className="text-xs text-muted-foreground h-4" aria-live="polite">
-                {stage}
-              </span>
-            )}
-          </div>
-        )}
-
-        {result && (
-          <div className="space-y-3">
-            {result.error ? (
-              <div className="space-y-1">
-                <p className="text-xs text-destructive">{result.error}</p>
-                <p className="text-[10px] text-muted-foreground">
-                  {fmt.id === 'pure-pqc' &&
-                    'Requires ML-DSA-65 key pairs in the HSM for the workshop CA and the end entity (C_GenerateKeyPair + C_Sign).'}
-                  {fmt.id === 'pure-pqc-slh' &&
-                    'Requires SLH-DSA-128s key pairs in the HSM for the workshop CA and the end entity (C_GenerateKeyPair + C_MessageSign).'}
-                  {fmt.id === 'composite' &&
-                    `Requires the selected ${compositeChoice.shortLabel} key pair profile. Both components sign the message representative derived from the certificate.`}
-                  {fmt.id === 'alt-sig' &&
-                    'Requires ECDSA P-256 primary key and ML-DSA-65 key for extensions 2.5.29.72–74.'}
-                  {fmt.id === 'related-certs' &&
-                    'Requires an ECDSA P-256 key for Cert A, an ML-DSA-65 key for Cert B, and an ML-DSA-65 workshop CA.'}
-                  {fmt.id === 'cert-discovery' &&
-                    'Requires an ECDSA P-256 primary key, an ML-DSA-65 secondary key and an ML-DSA-65 workshop CA in the HSM.'}
-                  {fmt.id === 'unsigned-kem' &&
-                    'Requires an ML-KEM-768 key pair in the HSM; no signing key is involved.'}
-                  {fmt.id === 'chameleon' &&
-                    'Requires an ML-DSA-65 primary key and an ECDSA P-256 delta key; the DeltaCertificateDescriptor carries the DER-encoded ECDSA delta signature.'}
-                  {fmt.id === 'pure-pqc-kem' &&
-                    'Requires an ML-KEM-768 key pair (CKA_ENCAPSULATE / CKA_DECAPSULATE) and an ML-DSA-65 workshop CA in the HSM; the KEM key cannot sign, so the CA signs its certificate.'}
-                  {fmt.id === 'composite-kem' &&
-                    'Requires ML-KEM-768 and X25519 key pairs plus an ML-DSA-65 workshop CA in the HSM. OID id-MLKEM768-X25519-SHA3-256 = 1.3.6.1.5.5.7.6.58; subjectPublicKey = ML-KEM-768 (1184 B) ‖ X25519 (32 B).'}
-                </p>
-                {!isGeneratingThis && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => generateFormat(fmt.id)}
-                    disabled={generating !== null || !hsm.isReady}
-                    className="flex items-center gap-2 text-status-error border-destructive/20 hover:bg-destructive/10 mt-2"
-                  >
-                    <Play size={14} fill="currentColor" />
-                    Retry
-                  </Button>
-                )}
+        <ToolOutput
+          state={
+            isGeneratingThis ? 'running' : result ? (result.error ? 'error' : 'done') : 'ready'
+          }
+          label={`${fmt.label} output`}
+          firstVerb="Generate"
+          error={result?.error}
+          onRetry={generating === null && hsm.isReady ? () => generateFormat(fmt.id) : undefined}
+          values={
+            result?.bindingHash
+              ? [
+                  {
+                    id: 'binding-hash',
+                    // The sentence the card has always shown beside this hash.
+                    label:
+                      "SHA-256 of the complete final Cert A — stored in Cert B's RelatedCertificate extension",
+                    value: result.bindingHash,
+                  },
+                ]
+              : undefined
+          }
+          verdicts={result && !result.error ? verdictRowsOf(fmt.id, result) : undefined}
+        >
+          {isGeneratingThis && isCurrentlyExecuting && (
+            <span className="text-xs text-muted-foreground h-4" aria-live="polite">
+              {stage}
+            </span>
+          )}
+          {result?.error && (
+            <p className="text-[10px] text-muted-foreground">
+              {fmt.id === 'pure-pqc' &&
+                'Requires ML-DSA-65 key pairs in the HSM for the workshop CA and the end entity (C_GenerateKeyPair + C_Sign).'}
+              {fmt.id === 'pure-pqc-slh' &&
+                'Requires SLH-DSA-128s key pairs in the HSM for the workshop CA and the end entity (C_GenerateKeyPair + C_MessageSign).'}
+              {fmt.id === 'composite' &&
+                `Requires the selected ${compositeChoice.shortLabel} key pair profile. Both components sign the message representative derived from the certificate.`}
+              {fmt.id === 'alt-sig' &&
+                'Requires ECDSA P-256 primary key and ML-DSA-65 key for extensions 2.5.29.72–74.'}
+              {fmt.id === 'related-certs' &&
+                'Requires an ECDSA P-256 key for Cert A, an ML-DSA-65 key for Cert B, and an ML-DSA-65 workshop CA.'}
+              {fmt.id === 'cert-discovery' &&
+                'Requires an ECDSA P-256 primary key, an ML-DSA-65 secondary key and an ML-DSA-65 workshop CA in the HSM.'}
+              {fmt.id === 'unsigned-kem' &&
+                'Requires an ML-KEM-768 key pair in the HSM; no signing key is involved.'}
+              {fmt.id === 'chameleon' &&
+                'Requires an ML-DSA-65 primary key and an ECDSA P-256 delta key; the DeltaCertificateDescriptor carries the DER-encoded ECDSA delta signature.'}
+              {fmt.id === 'pure-pqc-kem' &&
+                'Requires an ML-KEM-768 key pair (CKA_ENCAPSULATE / CKA_DECAPSULATE) and an ML-DSA-65 workshop CA in the HSM; the KEM key cannot sign, so the CA signs its certificate.'}
+              {fmt.id === 'composite-kem' &&
+                'Requires ML-KEM-768 and X25519 key pairs plus an ML-DSA-65 workshop CA in the HSM. OID id-MLKEM768-X25519-SHA3-256 = 1.3.6.1.5.5.7.6.58; subjectPublicKey = ML-KEM-768 (1184 B) ‖ X25519 (32 B).'}
+            </p>
+          )}
+          {result && !result.error && (
+            <div className="space-y-3">
+              {/* Timing + DER size */}
+              <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                <span>
+                  Total:{' '}
+                  <strong className="text-foreground">
+                    {formatDuration(result.timingMs, 'ms')}
+                  </strong>
+                </span>
+                <span>
+                  DER:{' '}
+                  <strong className="text-foreground">
+                    {formatBytes(result.certs.reduce((sum, c) => sum + pemToDerSize(c.pem), 0))}
+                  </strong>
+                </span>
+                <span>
+                  Certs: <strong className="text-foreground">{result.certs.length}</strong>
+                </span>
               </div>
-            ) : (
-              <>
-                {/* Timing + DER size */}
-                <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                  <span>
-                    Total:{' '}
-                    <strong className="text-foreground">{result.timingMs.toFixed(0)}ms</strong>
-                  </span>
-                  <span>
-                    DER:{' '}
-                    <strong className="text-foreground">
-                      {result.certs.reduce((s, c) => s + pemToDerSize(c.pem), 0)} B
-                    </strong>
-                  </span>
-                  <span>
-                    Certs: <strong className="text-foreground">{result.certs.length}</strong>
-                  </span>
-                </div>
-
-                {/* Binding hash for related certs */}
-                {result.bindingHash && (
-                  <div className="flex items-start gap-2 bg-primary/5 rounded-lg p-2 border border-primary/10">
-                    <Link2 size={14} className="text-primary shrink-0 mt-0.5" />
-                    <div>
-                      <div className="text-[10px] font-medium text-primary">
-                        SHA-256 of the complete final Cert A — stored in Cert B&apos;s
-                        RelatedCertificate extension
-                      </div>
-                      <div className="font-mono text-[10px] text-muted-foreground break-all">
-                        {result.bindingHash}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Verification — run with @noble, not the HSM that signed */}
-                {result.checks.length > 0 && (
-                  <div className="rounded-lg border border-border p-2 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold">
-                      <Verdict word={result.checks.every((c) => c.ok) ? 'Pass' : 'Fail'} />
-                      <span>
-                        {result.checks.every((c) => c.ok)
-                          ? fmt.id === 'cert-discovery'
-                            ? `Selected discovery checks — ${result.checks.length}/${result.checks.length} passed`
-                            : `Verified — ${result.checks.length}/${result.checks.length} checks passed`
-                          : `${result.checks.filter((c) => !c.ok).length} of ${result.checks.length} checks failed`}
-                      </span>
-                    </div>
-                    {fmt.id === 'cert-discovery' && (
-                      <p className="text-xs text-muted-foreground">
-                        These are the listed signature, advertisement and selected profile checks,
-                        not full PKIX validation. Validity time, revocation, trust anchors/path
-                        policy and unknown critical-extension policy are not evaluated here. With
-                        production tools, check those requirements under your relying-party policy
-                        as well.
-                      </p>
-                    )}
-                    <ul className="space-y-1">
-                      {result.checks.map((c, i) => (
-                        <li key={i} className="flex flex-wrap items-center gap-2 text-[10px]">
-                          <Verdict word={c.ok ? 'Pass' : 'Fail'} />
-                          <span className={c.ok ? 'text-muted-foreground' : 'text-status-error'}>
-                            {c.name}
-                            {!c.ok && c.detail ? ` — ${c.detail}` : ''}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {/* Stock OpenSSL registers no composite algorithms, so the one command people
+              {result.checks.length > 0 && fmt.id === 'cert-discovery' && (
+                <p className="text-xs text-muted-foreground">
+                  These are the listed signature, advertisement and selected profile checks, not
+                  full PKIX validation. Validity time, revocation, trust anchors/path policy and
+                  unknown critical-extension policy are not evaluated here. With production tools,
+                  check those requirements under your relying-party policy as well.
+                </p>
+              )}
+              {/* Stock OpenSSL registers no composite algorithms, so the one command people
                     reach for first prints a bare OID and "Unable to load Public Key" for
                     these two formats. Say so here, beside the PEM they will download. */}
-                {(fmt.id === 'composite' || fmt.id === 'composite-kem') && (
-                  <div
-                    data-testid="stock-openssl-note"
-                    className="flex items-start gap-2 rounded-lg border border-warning/20 bg-warning/10 px-3 py-2 text-[11px] text-muted-foreground"
-                  >
-                    <Info size={14} className="mt-0.5 shrink-0 text-warning" />
-                    <span>
-                      <strong className="text-foreground">
-                        Stock OpenSSL cannot read{' '}
-                        {fmt.id === 'composite' ? 'this certificate' : 'the end-entity certificate'}
-                        .
-                      </strong>{' '}
-                      OpenSSL 3.6 and 4.1 have no composite algorithms, so{' '}
-                      <code className="font-mono">openssl x509 -text</code> prints the algorithm as
-                      a bare OID and ends with &ldquo;Unable to load Public Key&rdquo;. The
-                      certificate itself is intact. To check it with another implementation, use
-                      Bouncy Castle Java (1.86 implements composite{' '}
-                      {fmt.id === 'composite' ? 'ML-DSA' : 'ML-KEM, still experimental'}); to see
-                      its structure, run{' '}
-                      <code className="font-mono">openssl asn1parse -in cert.pem -i</code>.
-                    </span>
-                  </div>
-                )}
+              {(fmt.id === 'composite' || fmt.id === 'composite-kem') && (
+                <div
+                  data-testid="stock-openssl-note"
+                  className="flex items-start gap-2 rounded-lg border border-warning/20 bg-warning/10 px-3 py-2 text-[11px] text-muted-foreground"
+                >
+                  <Info size={14} className="mt-0.5 shrink-0 text-warning" />
+                  <span>
+                    <strong className="text-foreground">
+                      Stock OpenSSL cannot read{' '}
+                      {fmt.id === 'composite' ? 'this certificate' : 'the end-entity certificate'}.
+                    </strong>{' '}
+                    OpenSSL 3.6 and 4.1 have no composite algorithms, so{' '}
+                    <code className="font-mono">openssl x509 -text</code> prints the algorithm as a
+                    bare OID and ends with &ldquo;Unable to load Public Key&rdquo;. The certificate
+                    itself is intact. To check it with another implementation, use Bouncy Castle
+                    Java (1.86 implements composite{' '}
+                    {fmt.id === 'composite' ? 'ML-DSA' : 'ML-KEM, still experimental'}); to see its
+                    structure, run{' '}
+                    <code className="font-mono">openssl asn1parse -in cert.pem -i</code>.
+                  </span>
+                </div>
+              )}
 
-                {/* Component certs */}
-                {result.certs.map((cert, certIdx) => {
-                  // Keyed by position: a CA and its end entity share a type.
-                  const viewKey = `${fmt.id}-${certIdx}`
-                  const currentView = expandedViews[viewKey]
-                  const certBadgeClass =
-                    cert.role === 'ca'
-                      ? 'bg-primary/10 text-primary border-primary/20'
-                      : cert.type === 'pqc'
-                        ? 'bg-success/10 text-success border-success/20'
-                        : 'bg-warning/10 text-warning border-warning/20'
-                  const copyKey = `${viewKey}-${currentView}`
-                  const isCopied = copiedKey === copyKey
+              {/* Component certs */}
+              {result.certs.map((cert, certIdx) => {
+                // Keyed by position: a CA and its end entity share a type.
+                const viewKey = `${fmt.id}-${certIdx}`
+                const currentView = expandedViews[viewKey]
+                const certBadgeClass =
+                  cert.role === 'ca'
+                    ? 'bg-primary/10 text-primary border-primary/20'
+                    : cert.type === 'pqc'
+                      ? 'bg-success/10 text-success border-success/20'
+                      : 'bg-warning/10 text-warning border-warning/20'
+                const copyKey = `${viewKey}-${currentView}`
+                const isCopied = copiedKey === copyKey
 
-                  return (
-                    <div key={cert.label} className="border border-border rounded-lg p-3 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-medium text-foreground">{cert.label}</span>
-                        <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${certBadgeClass}`}
-                        >
-                          {cert.role === 'ca'
-                            ? 'Issuer CA'
-                            : cert.type === 'pqc'
-                              ? 'PQC'
-                              : 'Classical'}
-                        </span>
-                      </div>
-                      <div className="flex gap-2 items-center">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => toggleView(viewKey, 'parsed')}
-                          className={`text-[10px] h-7 px-2 ${
-                            currentView === 'parsed'
-                              ? 'bg-primary/20 text-primary border border-primary/50'
-                              : 'text-muted-foreground border border-border hover:border-primary/30'
-                          }`}
-                        >
-                          Parsed
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => toggleView(viewKey, 'pem')}
-                          className={`text-[10px] h-7 px-2 ${
-                            currentView === 'pem'
-                              ? 'bg-primary/20 text-primary border border-primary/50'
-                              : 'text-muted-foreground border border-border hover:border-primary/30'
-                          }`}
-                        >
-                          PEM
-                        </Button>
-                        {currentView && (
-                          <>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              aria-label={
-                                isCopied
-                                  ? 'Copied to clipboard'
-                                  : `Copy ${cert.label} ${currentView}`
-                              }
-                              onClick={() =>
-                                copyToClipboard(
-                                  currentView === 'pem' ? cert.pem.trim() : cert.parsed.trim(),
-                                  copyKey
-                                )
-                              }
-                              className="text-[10px] h-7 px-2 text-muted-foreground border border-border hover:border-primary/30 ml-auto"
-                            >
-                              {isCopied ? (
-                                <Check size={11} className="text-success" />
-                              ) : (
-                                <Copy size={11} />
-                              )}
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              aria-label={`Download ${cert.label} ${currentView}`}
-                              onClick={() =>
-                                downloadContent(
-                                  currentView === 'pem' ? cert.pem.trim() : cert.parsed.trim(),
-                                  currentView === 'pem'
-                                    ? `${fmt.id}-${certIdx}-${cert.role}.pem`
-                                    : `${fmt.id}-${certIdx}-${cert.role}-parsed.txt`
-                                )
-                              }
-                              className="text-[10px] h-7 px-2 text-muted-foreground border border-border hover:border-primary/30"
-                            >
-                              <Download size={11} />
-                            </Button>
-                          </>
-                        )}
-                      </div>
+                return (
+                  <div key={cert.label} className="border border-border rounded-lg p-3 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-foreground">{cert.label}</span>
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${certBadgeClass}`}
+                      >
+                        {cert.role === 'ca'
+                          ? 'Issuer CA'
+                          : cert.type === 'pqc'
+                            ? 'PQC'
+                            : 'Classical'}
+                      </span>
+                    </div>
+                    <div className="flex gap-2 items-center">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => toggleView(viewKey, 'parsed')}
+                        className={`text-[10px] h-7 px-2 ${
+                          currentView === 'parsed'
+                            ? 'bg-primary/20 text-primary border border-primary/50'
+                            : 'text-muted-foreground border border-border hover:border-primary/30'
+                        }`}
+                      >
+                        Parsed
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => toggleView(viewKey, 'pem')}
+                        className={`text-[10px] h-7 px-2 ${
+                          currentView === 'pem'
+                            ? 'bg-primary/20 text-primary border border-primary/50'
+                            : 'text-muted-foreground border border-border hover:border-primary/30'
+                        }`}
+                      >
+                        PEM
+                      </Button>
                       {currentView && (
-                        <pre className="text-[10px] bg-background p-2 rounded border border-border overflow-x-auto max-h-48 overflow-y-auto font-mono whitespace-pre-wrap">
-                          {currentView === 'parsed' ? cert.parsed.trim() : cert.pem.trim()}
-                        </pre>
+                        <>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            aria-label={
+                              isCopied ? 'Copied to clipboard' : `Copy ${cert.label} ${currentView}`
+                            }
+                            onClick={() =>
+                              copyToClipboard(
+                                currentView === 'pem' ? cert.pem.trim() : cert.parsed.trim(),
+                                copyKey
+                              )
+                            }
+                            className="text-[10px] h-7 px-2 text-muted-foreground border border-border hover:border-primary/30 ml-auto"
+                          >
+                            {isCopied ? (
+                              <Check size={11} className="text-success" />
+                            ) : (
+                              <Copy size={11} />
+                            )}
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            aria-label={`Download ${cert.label} ${currentView}`}
+                            onClick={() =>
+                              downloadContent(
+                                currentView === 'pem' ? cert.pem.trim() : cert.parsed.trim(),
+                                currentView === 'pem'
+                                  ? `${fmt.id}-${certIdx}-${cert.role}.pem`
+                                  : `${fmt.id}-${certIdx}-${cert.role}-parsed.txt`
+                              )
+                            }
+                            className="text-[10px] h-7 px-2 text-muted-foreground border border-border hover:border-primary/30"
+                          >
+                            <Download size={11} />
+                          </Button>
+                        </>
                       )}
                     </div>
-                  )
-                })}
-              </>
-            )}
-          </div>
-        )}
+                    {currentView && (
+                      <pre className="text-[10px] bg-background p-2 rounded border border-border overflow-x-auto max-h-48 overflow-y-auto font-mono whitespace-pre-wrap">
+                        {currentView === 'parsed' ? cert.parsed.trim() : cert.pem.trim()}
+                      </pre>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </ToolOutput>
 
         {/* Educational note */}
         <div className="bg-muted/30 rounded-lg p-3 border border-border">

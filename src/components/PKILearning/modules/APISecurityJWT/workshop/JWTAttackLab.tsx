@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import React, { useCallback, useState } from 'react'
-import { ShieldAlert, ShieldCheck, CheckCircle, XCircle, MinusCircle } from 'lucide-react'
+import { ShieldAlert, ShieldCheck, MinusCircle } from 'lucide-react'
+import { Verdict } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import {
   LAB_ALG,
@@ -168,24 +169,21 @@ export const JWTAttackLab: React.FC = () => {
             <div className="flex items-center gap-2 mb-3">
               <ShieldCheck size={16} className="text-primary" />
               <h4 className="text-sm font-bold text-foreground">Strict validator</h4>
-              <span
-                className={`ml-auto text-[10px] px-2 py-0.5 rounded border font-bold ${
+              <Verdict
+                className="ml-auto"
+                word={
                   outcome.strict.valid
-                    ? 'bg-success/20 text-success border-success/50'
-                    : 'bg-destructive/20 text-status-error border-destructive/50'
-                }`}
-              >
-                {outcome.strict.valid ? 'Accepted' : 'Rejected'}
-              </span>
+                    ? 'Valid'
+                    : current.id === 'legit'
+                      ? 'Invalid'
+                      : 'Rejected as expected'
+                }
+              />
             </div>
             <ul className="space-y-1.5">
               {outcome.strict.checks.map((c) => (
                 <li key={c.id} className="flex items-start gap-2 text-xs">
-                  {c.passed ? (
-                    <CheckCircle size={14} className="text-success shrink-0 mt-0.5" />
-                  ) : (
-                    <XCircle size={14} className="text-status-error shrink-0 mt-0.5" />
-                  )}
+                  <Verdict word={c.passed ? 'Pass' : 'Fail'} className="shrink-0" />
                   <span>
                     <span className="font-medium text-foreground">{c.label}</span>
                     <span className="text-muted-foreground"> — {c.detail}</span>
@@ -211,21 +209,21 @@ export const JWTAttackLab: React.FC = () => {
             <div className="flex items-center gap-2 mb-3">
               <ShieldAlert size={16} className="text-warning" />
               <h4 className="text-sm font-bold text-foreground">Naive verifier</h4>
-              <span
-                className={`ml-auto text-[10px] px-2 py-0.5 rounded border font-bold ${
+              <Verdict
+                className="ml-auto"
+                word={
                   outcome.naive.accepted
                     ? current.id === 'legit'
-                      ? 'bg-success/20 text-success border-success/50'
-                      : 'bg-destructive/20 text-status-error border-destructive/50'
-                    : 'bg-muted text-muted-foreground border-border'
-                }`}
-              >
-                {outcome.naive.accepted
-                  ? current.id === 'legit'
-                    ? 'Accepted'
-                    : 'Fooled: accepted'
-                  : 'Rejected'}
-              </span>
+                      ? 'Valid'
+                      : 'Fail'
+                    : current.id === 'legit'
+                      ? 'Invalid'
+                      : 'Rejected as expected'
+                }
+                detail={
+                  outcome.naive.accepted && current.id !== 'legit' ? 'Fooled: accepted' : undefined
+                }
+              />
             </div>
             <p className="text-xs text-muted-foreground">{outcome.naive.reason}.</p>
             <p className="text-[10px] text-muted-foreground mt-3">

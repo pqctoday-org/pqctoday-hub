@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useEffect, useMemo, useState } from 'react'
-import { BarChart3, AlertTriangle, Loader2 } from 'lucide-react'
+import { BarChart3, Loader2 } from 'lucide-react'
 import { Textarea } from '@/components/ui/textarea'
+import { DeltaTable } from '@/components/grammar'
+import { formatRatio } from '@/lib/format'
 import { JOSE_SIGNING_ALGORITHMS, SAMPLE_JWT_PAYLOAD } from '../constants'
 import {
   createJWTHeader,
@@ -418,66 +420,40 @@ export const TokenSizeAnalyzer: React.FC = () => {
       {sizeData.length > 0 && (
         <div className="glass-panel p-4">
           <h4 className="text-sm font-bold text-foreground mb-3">Detailed Size Table</h4>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border">
-                  <th className="text-left p-2 text-muted-foreground font-medium">Algorithm</th>
-                  <th className="text-right p-2 text-muted-foreground font-medium">Sig (bytes)</th>
-                  <th className="text-right p-2 text-muted-foreground font-medium">Sig (b64)</th>
-                  <th className="text-right p-2 text-muted-foreground font-medium">Total JWT</th>
-                  <th className="text-right p-2 text-muted-foreground font-medium">
-                    Authorization line
-                  </th>
-                  <th className="text-right p-2 text-muted-foreground font-medium">
-                    Illustrative budget headroom
-                  </th>
-                  <th className="text-right p-2 text-muted-foreground font-medium">vs ES256</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sizeData.map((item) => {
-                  const es256 = sizeData.find((d) => d.jose === 'ES256')
-                  const multiplier = es256 ? (item.totalLength / es256.totalLength).toFixed(1) : '-'
-
-                  return (
-                    <tr key={item.jose} className="border-b border-border/50">
-                      <td className="p-2 font-medium text-foreground">
-                        <div className="flex items-center gap-1.5">
-                          {item.name}
-                          {item.broken && (
-                            <AlertTriangle size={12} className="text-destructive shrink-0" />
-                          )}
-                        </div>
-                      </td>
-                      <td className="p-2 text-right font-mono text-xs text-foreground">
-                        {item.signatureBytes.toLocaleString()}
-                      </td>
-                      <td className="p-2 text-right font-mono text-xs text-foreground">
-                        {item.signatureB64Length.toLocaleString()}
-                      </td>
-                      <td className="p-2 text-right font-mono text-xs">
-                        <span className={getSizeLabelColor(item.totalLength)}>
-                          {item.totalLength < 1024
-                            ? `${item.totalLength} B`
-                            : `${(item.totalLength / 1024).toFixed(1)} KiB`}
-                        </span>
-                      </td>
-                      <td className="p-2 text-right font-mono text-xs text-foreground">
-                        {item.authorizationLineBytes.toLocaleString()} B
-                      </td>
-                      <td className="p-2 text-right text-xs text-muted-foreground">
-                        {lineHeadroomLabel(item.authorizationLineBytes, lineBudget)}
-                      </td>
-                      <td className="p-2 text-right font-mono text-xs text-muted-foreground">
-                        {item.jose === 'ES256' ? '1.0x' : `${multiplier}x`}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+          <DeltaTable
+            caption="Detailed Size Table"
+            rowHeader="Algorithm"
+            columns={[
+              'Sig (bytes)',
+              'Sig (b64)',
+              'Total JWT',
+              'Authorization line',
+              'Illustrative budget headroom',
+            ]}
+            deltaHeader="vs ES256"
+            rows={sizeData.map((item) => {
+              const es256 = sizeData.find((d) => d.jose === 'ES256')
+              return {
+                id: item.jose,
+                label: item.name,
+                cells: [
+                  item.signatureBytes.toLocaleString(),
+                  item.signatureB64Length.toLocaleString(),
+                  <span key="total" className={getSizeLabelColor(item.totalLength)}>
+                    {item.totalLength < 1024
+                      ? `${item.totalLength} B`
+                      : `${(item.totalLength / 1024).toFixed(1)} KiB`}
+                  </span>,
+                  `${item.authorizationLineBytes.toLocaleString()} B`,
+                  lineHeadroomLabel(item.authorizationLineBytes, lineBudget),
+                ],
+                delta:
+                  es256 && item.jose !== 'ES256'
+                    ? formatRatio(item.totalLength, es256.totalLength)
+                    : undefined,
+              }
+            })}
+          />
         </div>
       )}
 

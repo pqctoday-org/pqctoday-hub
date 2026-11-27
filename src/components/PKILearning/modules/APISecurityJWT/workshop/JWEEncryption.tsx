@@ -2,7 +2,8 @@
 import { readAlgorithmLaunch } from '@/data/algorithmLaunch'
 
 import React, { useState, useCallback, useMemo } from 'react'
-import { Lock, Unlock, ArrowRight, Key, XCircle, CheckCircle } from 'lucide-react'
+import { Lock, Unlock, ArrowRight, Key } from 'lucide-react'
+import { Verdict } from '@/components/grammar'
 import { SAMPLE_JWT_PAYLOAD } from '../constants'
 import { base64urlDecode, base64urlEncode, bytesToHex } from '../jwtUtils'
 import {
@@ -584,9 +585,7 @@ export const JWEEncryption: React.FC = () => {
           <div className="flex items-center gap-2 mb-3">
             <Unlock size={16} className="text-success" />
             <h4 className="text-sm font-bold text-foreground">Decrypted Payload</h4>
-            <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50">
-              GCM tag verified
-            </span>
+            <Verdict word="Valid" detail="GCM tag verified" />
           </div>
           <pre className="text-xs font-mono text-foreground/80 bg-background rounded p-3 border border-border overflow-x-auto">
             {(() => {
@@ -606,8 +605,8 @@ export const JWEEncryption: React.FC = () => {
       )}
 
       {decryptError && (
-        <div className="rounded-lg p-3 border border-destructive/50 bg-destructive/10 text-xs text-status-error flex items-center gap-2">
-          <XCircle size={14} /> {decryptError}
+        <div className="rounded-lg p-3 border border-border text-xs">
+          <Verdict word="Fail" detail={decryptError} />
         </div>
       )}
 
@@ -631,15 +630,8 @@ export const JWEEncryption: React.FC = () => {
           Decrypt the published {alg} example
         </Button>
         {exampleCheck && (
-          <div
-            className={`mt-3 rounded-lg p-3 border text-xs flex items-center gap-2 ${
-              exampleCheck.ok
-                ? 'border-success/50 bg-success/10 text-success'
-                : 'border-destructive/50 bg-destructive/10 text-status-error'
-            }`}
-          >
-            {exampleCheck.ok ? <CheckCircle size={14} /> : <XCircle size={14} />}
-            {exampleCheck.message}
+          <div className="mt-3 rounded-lg p-3 border border-border text-xs">
+            <Verdict word={exampleCheck.ok ? 'Pass' : 'Fail'} detail={exampleCheck.message} />
           </div>
         )}
       </div>

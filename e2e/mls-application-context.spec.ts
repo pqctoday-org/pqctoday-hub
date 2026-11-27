@@ -20,11 +20,21 @@ for (const { route, width, useHsm } of [
       )
     })
     await page.goto(route)
-    const card = page.getByRole('region', { name: /Application message encryption/ })
+    // The three steps are shown one at a time; open the third from the step strip.
+    await page
+      .getByRole('button', { name: 'Application message encryption — AES-128-GCM', exact: true })
+      .click()
+    const card = page.getByRole('region', {
+      name: 'Application message encryption — AES-128-GCM',
+      exact: true,
+    })
     await expect(card).toBeVisible()
     const hsmMode = page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/).first()
     await expect(hsmMode).toBeVisible({ timeout: 20_000 })
-    if (!useHsm) await page.getByRole('button', { name: 'Disable', exact: true }).first().click()
+    if (!useHsm) await page.getByRole('switch', { name: 'Use the browser HSM' }).first().uncheck()
+    // On a phone the setup is one row that opens as a sheet.
+    const setupRow = card.getByRole('button', { name: /^Setup ·/ })
+    if (await setupRow.isVisible()) await setupRow.click()
 
     const message = 'Quarterly exercise café'
     await card.getByLabel('Message:').fill(message)

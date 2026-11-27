@@ -87,9 +87,14 @@ test.describe('MLS — Playground tool', () => {
     await page.goto('/playground/mls-group-messaging')
     // MLSCryptoOperations section
     await expect(page.getByText(/Live MLS crypto primitives/i)).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByText(/Credential signing key/i)).toBeVisible()
-    await expect(page.getByText(/TreeKEM node update/i)).toBeVisible()
-    await expect(page.getByText(/Application message encryption/i)).toBeVisible()
+    // The three crypto steps are one stage at a time: all three are named in the step strip.
+    for (const name of [
+      /Credential signing key/i,
+      /TreeKEM node update/i,
+      /Application message encryption/i,
+    ]) {
+      await expect(page.getByRole('button', { name }).first()).toBeVisible()
+    }
     // TreeKEMVisualizer — heading role: the persona paragraph (personaBlocks.ts,
     // round 9) quotes "the TreeKEM ratchet tree" so a text locator is ambiguous.
     await expect(page.getByRole('heading', { name: /TreeKEM ratchet tree/i })).toBeVisible()
@@ -134,9 +139,8 @@ test.describe('MLS — Playground tool', () => {
       timeout: 30_000,
     })
 
-    // Click Run on the first step card (Credential signing key — ML-DSA-65).
-    // The StepCard Run button is the first "Run" button on the page.
-    await page.getByRole('button', { name: /^Run$/i }).first().click()
+    // Run the first step (Credential signing key — ML-DSA-65), the stage the tool opens on.
+    await page.getByRole('button', { name: 'Run step', exact: true }).first().click()
 
     // Wait for the output pre element to contain HSM-prefixed key material.
     const output = page.locator('pre').first()

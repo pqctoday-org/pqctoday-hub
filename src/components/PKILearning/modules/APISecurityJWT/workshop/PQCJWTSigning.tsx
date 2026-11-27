@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useCallback, useMemo, useEffect } from 'react'
-import { PenLine, Key, CheckCircle, XCircle, Copy, Check, ShieldCheck } from 'lucide-react'
+import { PenLine, Key, CheckCircle, Copy, Check, ShieldCheck } from 'lucide-react'
+import { Verdict } from '@/components/grammar'
 import { SAMPLE_JWT_PAYLOAD, JOSE_SIGNING_ALGORITHMS } from '../constants'
 import {
   bytesToHex,
@@ -539,17 +540,10 @@ export const PQCJWTSigning: React.FC = () => {
               Tamper signature
             </Button>
             {verifyResult && (
-              <span
-                className={`flex items-center gap-1 text-xs px-2 py-1 rounded border font-bold ${
-                  verifyResult.valid
-                    ? 'bg-success/20 text-success border-success/50'
-                    : 'bg-destructive/20 text-destructive border-destructive/50'
-                }`}
-              >
-                {verifyResult.valid ? <CheckCircle size={12} /> : <XCircle size={12} />}
-                {verifyResult.valid ? 'Signature valid' : 'Signature invalid'} ·{' '}
-                {verifyResult.backend}
-              </span>
+              <Verdict
+                word={verifyResult.valid ? 'Valid' : 'Invalid'}
+                detail={verifyResult.backend}
+              />
             )}
           </div>
 

@@ -18,18 +18,11 @@
  * else (refs, libraries, deployments) requires a human PR.
  */
 import React, { useEffect, useMemo, useState } from 'react'
-import {
-  Activity,
-  FileJson,
-  Download,
-  CheckCircle,
-  XCircle,
-  AlertCircle,
-  ShieldCheck,
-  FileCheck2,
-} from 'lucide-react'
+import { Activity, FileJson, Download, AlertCircle, ShieldCheck, FileCheck2 } from 'lucide-react'
 import { ml_dsa44, ml_dsa65, ml_dsa87 } from '@noble/post-quantum/ml-dsa.js'
 import { Button } from '@/components/ui/button'
+import { KnownAnswerTable, Verdict } from '@/components/grammar'
+import { formatDuration } from '@/lib/format'
 import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
 import {
   base64urlDecode,
@@ -974,54 +967,17 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
 
         {compliance && (
           <>
-            <div className="flex items-center gap-3 mb-3 text-xs">
-              <span className="text-success font-bold">
-                {compliance.filter((c) => c.passed).length} passed
-              </span>
-              <span className="text-destructive font-bold">
-                {compliance.filter((c) => !c.passed).length} failed
-              </span>
-              <span className="text-muted-foreground">of {compliance.length} checks</span>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th className="text-left p-2 text-muted-foreground font-medium">Result</th>
-                    <th className="text-left p-2 text-muted-foreground font-medium">Spec</th>
-                    <th className="text-left p-2 text-muted-foreground font-medium">Check</th>
-                    <th className="text-left p-2 text-muted-foreground font-medium">Evidence</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {compliance.map((c) => (
-                    <tr key={c.id} className="border-b border-border/50">
-                      <td className="p-2">
-                        {c.passed ? (
-                          <CheckCircle size={14} className="text-success" />
-                        ) : (
-                          <XCircle size={14} className="text-destructive" />
-                        )}
-                      </td>
-                      <td className="p-2 font-mono text-foreground/80 whitespace-nowrap">
-                        <a
-                          href={c.reference}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-primary underline"
-                        >
-                          {c.spec}
-                        </a>
-                      </td>
-                      <td className="p-2 text-foreground">{c.description}</td>
-                      <td className="p-2 font-mono text-muted-foreground text-[10px] break-all">
-                        {c.evidence}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <KnownAnswerTable
+              rows={compliance.map((c) => ({
+                id: c.id,
+                status: c.passed ? 'Pass' : 'Fail',
+                check: c.description,
+                algorithm: '',
+                source: c.spec,
+                sourceHref: c.reference,
+                evidence: c.evidence,
+              }))}
+            />
           </>
         )}
       </div>
@@ -1084,62 +1040,18 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
 
         {joseKat && (
           <>
-            <div className="flex items-center gap-3 mb-3 text-xs">
-              <span className="text-success font-bold">
-                {joseKat.filter((c) => c.passed).length} passed
-              </span>
-              <span className="text-destructive font-bold">
-                {joseKat.filter((c) => !c.passed).length} failed
-              </span>
-              <span className="text-muted-foreground">of {joseKat.length} vectors</span>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th className="text-left p-2 text-muted-foreground font-medium">Result</th>
-                    <th className="text-left p-2 text-muted-foreground font-medium">Vector</th>
-                    <th className="text-left p-2 text-muted-foreground font-medium">Spec</th>
-                    <th className="text-left p-2 text-muted-foreground font-medium">Check</th>
-                    <th className="text-right p-2 text-muted-foreground font-medium">ms</th>
-                    <th className="text-left p-2 text-muted-foreground font-medium">Evidence</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {joseKat.map((c) => (
-                    <tr key={c.id} className="border-b border-border/50">
-                      <td className="p-2">
-                        {c.passed ? (
-                          <CheckCircle size={14} className="text-success" />
-                        ) : (
-                          <XCircle size={14} className="text-destructive" />
-                        )}
-                      </td>
-                      <td className="p-2 font-mono text-foreground/80 whitespace-nowrap">
-                        {c.vector}
-                      </td>
-                      <td className="p-2 font-mono text-foreground/80 whitespace-nowrap">
-                        <a
-                          href={c.reference}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-primary underline"
-                        >
-                          {c.spec}
-                        </a>
-                      </td>
-                      <td className="p-2 text-foreground">{c.description}</td>
-                      <td className="p-2 text-right font-mono text-muted-foreground">
-                        {c.durationMs.toFixed(0)}
-                      </td>
-                      <td className="p-2 font-mono text-muted-foreground text-[10px] break-all">
-                        {c.evidence}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <KnownAnswerTable
+              rows={joseKat.map((c) => ({
+                id: c.id,
+                status: c.passed ? 'Pass' : 'Fail',
+                check: c.description,
+                algorithm: c.vector,
+                source: c.spec,
+                sourceHref: c.reference,
+                detail: formatDuration(c.durationMs, 'ms'),
+                evidence: c.evidence,
+              }))}
+            />
           </>
         )}
       </div>
@@ -1155,11 +1067,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
         <>
           <div className="glass-panel p-4">
             <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
-              {report.signSelfTest.valid ? (
-                <CheckCircle size={14} className="text-success" />
-              ) : (
-                <XCircle size={14} className="text-destructive" />
-              )}
+              <Verdict word={report.signSelfTest.valid ? 'Valid' : 'Invalid'} />
               Self-test: ML-DSA-65 sign/verify roundtrip
             </h4>
             <p className="text-xs text-muted-foreground">
