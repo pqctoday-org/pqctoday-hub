@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { Verdict } from '@/components/grammar'
 import { readAlgorithmLaunch } from '@/data/algorithmLaunch'
 import React, { useState, useCallback, useRef } from 'react'
-import { Loader2, CheckCircle, XCircle, Info, RotateCcw } from 'lucide-react'
+import { Loader2, Info, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
@@ -940,18 +941,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
                   : 'border-status-error/30 bg-status-error/10'
               }`}
             >
-              <div className="flex items-center gap-2">
-                {verifyResult ? (
-                  <CheckCircle size={16} className="text-status-success" aria-hidden="true" />
-                ) : (
-                  <XCircle size={16} className="text-status-error" aria-hidden="true" />
-                )}
-                <span
-                  className={`text-sm font-bold ${verifyResult ? 'text-status-success' : 'text-status-error'}`}
-                >
-                  {verifyResult ? 'Signature Valid' : 'Signature Invalid'}
-                </span>
-              </div>
+              <Verdict word={verifyResult ? 'Valid' : 'Invalid'} />
               <Button
                 variant="outline"
                 size="sm"

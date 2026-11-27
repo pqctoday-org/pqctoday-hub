@@ -417,7 +417,14 @@ export function PlaygroundToolFrame({
   )
   if (has('T3'))
     slots.T3 = <div ref={engineBarHostRef} data-engine-bar-host className="empty:hidden" />
-  if (has('T5') && children !== undefined) slots.T5 = children
+  if (has('T5') && children !== undefined)
+    slots.T5 = (
+      <>
+        {/* Block 10's name, so the page has a level-two heading between its title and the tool's own. */}
+        <h2 className="sr-only">Workbench</h2>
+        {children}
+      </>
+    )
   if (has('T7') && (entries.length > 0 || hasEngine)) {
     slots.T7 = (
       <div className="flex flex-col gap-2">

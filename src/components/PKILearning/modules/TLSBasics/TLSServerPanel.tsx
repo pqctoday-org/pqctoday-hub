@@ -201,7 +201,7 @@ export const TLSServerPanel: React.FC = () => {
             className={clsx(
               'px-3 py-1 rounded-md text-sm font-medium transition-colors flex items-center gap-2',
               activeTab === 'ui'
-                ? 'bg-tertiary/20 text-tertiary'
+                ? 'bg-highlight text-heading'
                 : 'text-muted-foreground hover:text-foreground'
             )}
             disabled={isConnected}
@@ -220,7 +220,7 @@ export const TLSServerPanel: React.FC = () => {
             className={clsx(
               'px-3 py-1 rounded-md text-sm font-medium transition-colors flex items-center gap-2',
               activeTab === 'raw'
-                ? 'bg-tertiary/20 text-tertiary'
+                ? 'bg-highlight text-heading'
                 : 'text-muted-foreground hover:text-foreground'
             )}
             disabled={isConnected}
@@ -270,7 +270,7 @@ export const TLSServerPanel: React.FC = () => {
                       className={clsx(
                         'px-2 py-0.5 text-[10px] rounded transition-colors',
                         messageView === 'text'
-                          ? 'bg-tertiary/20 text-tertiary'
+                          ? 'bg-highlight text-heading'
                           : 'text-muted-foreground hover:text-tertiary'
                       )}
                       role="tab"
@@ -284,7 +284,7 @@ export const TLSServerPanel: React.FC = () => {
                       className={clsx(
                         'px-2 py-0.5 text-[10px] rounded transition-colors',
                         messageView === 'hex'
-                          ? 'bg-tertiary/20 text-tertiary'
+                          ? 'bg-highlight text-heading'
                           : 'text-muted-foreground hover:text-tertiary'
                       )}
                       role="tab"

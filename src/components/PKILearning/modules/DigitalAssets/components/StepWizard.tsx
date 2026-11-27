@@ -128,7 +128,7 @@ export const StepWizard: React.FC<StepWizardProps> = ({
         ) : (
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
             <span className="text-xs font-mono text-primary">
-              STEP {currentStepIndex + 1} OF {steps.length}
+              Step {currentStepIndex + 1} of {steps.length}
             </span>
             <div className="flex gap-1">
               {steps.map((_, idx) => (

@@ -215,7 +215,7 @@ export const TLSClientPanel: React.FC = () => {
             className={clsx(
               'px-3 py-1 rounded-md text-sm font-medium transition-colors flex items-center gap-2',
               activeTab === 'ui'
-                ? 'bg-primary/20 text-primary'
+                ? 'bg-highlight text-heading'
                 : 'text-muted-foreground hover:text-foreground'
             )}
             disabled={isConnected}
@@ -234,7 +234,7 @@ export const TLSClientPanel: React.FC = () => {
             className={clsx(
               'px-3 py-1 rounded-md text-sm font-medium transition-colors flex items-center gap-2',
               activeTab === 'raw'
-                ? 'bg-primary/20 text-primary'
+                ? 'bg-highlight text-heading'
                 : 'text-muted-foreground hover:text-foreground'
             )}
             disabled={isConnected}
@@ -284,7 +284,7 @@ export const TLSClientPanel: React.FC = () => {
                       className={clsx(
                         'px-2 py-0.5 text-[10px] rounded transition-colors',
                         messageView === 'text'
-                          ? 'bg-primary/20 text-primary'
+                          ? 'bg-highlight text-heading'
                           : 'text-muted-foreground hover:text-primary'
                       )}
                       role="tab"
@@ -298,7 +298,7 @@ export const TLSClientPanel: React.FC = () => {
                       className={clsx(
                         'px-2 py-0.5 text-[10px] rounded transition-colors',
                         messageView === 'hex'
-                          ? 'bg-primary/20 text-primary'
+                          ? 'bg-highlight text-heading'
                           : 'text-muted-foreground hover:text-primary'
                       )}
                       role="tab"

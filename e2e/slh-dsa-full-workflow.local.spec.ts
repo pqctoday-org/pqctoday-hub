@@ -58,14 +58,14 @@ for (const width of [1280, 390]) {
     const verify = page.getByRole('button', { name: '3. Verify Signature' })
     await verify.focus()
     await page.keyboard.press('Space')
-    await expect(page.getByText('Signature Valid', { exact: true })).toBeVisible({
+    await expect(page.locator('[data-verdict="Valid"]')).toBeVisible({
       timeout: 30_000,
     })
 
     await message.fill('Firmware manifest changed after signing')
-    await expect(page.getByText('Signature Valid', { exact: true })).toHaveCount(0)
+    await expect(page.locator('[data-verdict="Valid"]')).toHaveCount(0)
     await verify.click()
-    await expect(page.getByText('Signature Invalid', { exact: true })).toBeVisible({
+    await expect(page.locator('[data-verdict="Invalid"]')).toBeVisible({
       timeout: 30_000,
     })
 
@@ -74,7 +74,7 @@ for (const width of [1280, 390]) {
     await expect(log).toContainText('C_Sign')
     await expect(log).toContainText('C_Verify')
     await page.getByRole('button', { name: 'Start Over' }).click()
-    await expect(page.getByText('Signature Invalid', { exact: true })).toHaveCount(0)
+    await expect(page.locator('[data-verdict="Invalid"]')).toHaveCount(0)
     await expect(page.getByRole('button', { name: '3. Verify Signature' })).toBeDisabled()
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))

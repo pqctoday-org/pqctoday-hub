@@ -213,6 +213,14 @@ export interface WizardFooterProps {
   onRunStep?: () => void
   /** Next, or Finish on the last step (said once; completion is recorded by the caller). */
   onNext: () => void
+  /** The step's own verb and object for the run button ("Generate keys"); default "Run step". */
+  runLabel?: string
+  /** The run button reads "Running…" and is busy. */
+  running?: boolean
+  /** Next stays off until the step has run. */
+  nextDisabled?: boolean
+  /** Hide Next: the run button is the only way forward until the step has run. */
+  hideNext?: boolean
   className?: string
 }
 
@@ -224,6 +232,10 @@ export function WizardFooter({
   onSkip,
   onRunStep,
   onNext,
+  runLabel,
+  running = false,
+  nextDisabled = false,
+  hideNext = false,
   className,
 }: WizardFooterProps) {
   const last = step >= total
@@ -238,10 +250,21 @@ export function WizardFooter({
           {verbLabel('skipStep')}
         </RoleButton>
       )}
-      {onRunStep && <RoleButton onClick={onRunStep}>{verbLabel('runStep')}</RoleButton>}
-      <RoleButton emphasis="primary" onClick={onNext}>
-        {last ? verbLabel('finish') : verbLabel('next')}
-      </RoleButton>
+      {onRunStep && (
+        <RoleButton
+          emphasis={hideNext ? 'primary' : 'secondary'}
+          onClick={onRunStep}
+          disabled={running}
+          aria-busy={running}
+        >
+          {running ? 'Running…' : (runLabel ?? verbLabel('runStep'))}
+        </RoleButton>
+      )}
+      {!hideNext && (
+        <RoleButton emphasis="primary" onClick={onNext} disabled={nextDisabled || running}>
+          {last ? verbLabel('finish') : verbLabel('next')}
+        </RoleButton>
+      )}
     </div>
   )
 }

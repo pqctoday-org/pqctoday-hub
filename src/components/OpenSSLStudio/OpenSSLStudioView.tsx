@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useCallback } from 'react'
-import { useSearchParams, Link } from 'react-router'
+import { useLocation, useSearchParams, Link } from 'react-router'
 import { Workbench } from './Workbench'
 import { WorkbenchFileManager } from './components/WorkbenchFileManager'
 import { OpenSSLDigestPractice } from './components/OpenSSLDigestPractice'
@@ -126,6 +126,11 @@ interface OpenSSLStudioViewProps {
   embedded?: boolean
 }
 
+const STUDIO_TABS = ['learn', 'explore', 'workbench'] as const
+type StudioTab = (typeof STUDIO_TABS)[number]
+const isStudioTab = (v: string | null): v is StudioTab =>
+  v !== null && (STUDIO_TABS as readonly string[]).includes(v)
+
 export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }) => {
   const [searchParams, setSearchParams] = useSearchParams()
   const [showTerminal, setShowTerminal] = useState(true)
@@ -134,8 +139,30 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
   // A ?cmd= link names a Workbench command (it is also what the page writes
   // when a reader picks one), so it opens on the Workbench with that command
   // selected. Without it the page opens on Learn.
-  const [studioTab, setStudioTab] = useState<'learn' | 'explore' | 'workbench'>(() =>
-    !embedded && searchParams.has('cmd') ? 'workbench' : 'learn'
+  // The open tab lives in ?tab= on the studio's own pages (/openssl and the Playground tool
+  // page). Embedded in a lesson or a simulation step the address belongs to the host.
+  const { pathname } = useLocation()
+  const ownsTabUrl = !embedded || pathname === '/playground/openssl-studio'
+  const [studioTab, setStudioTabState] = useState<StudioTab>(() => {
+    const fromUrl = searchParams.get('tab')
+    if (ownsTabUrl && isStudioTab(fromUrl)) return fromUrl
+    return !embedded && searchParams.has('cmd') ? 'workbench' : 'learn'
+  })
+  const setStudioTab = useCallback(
+    (tab: StudioTab) => {
+      setStudioTabState(tab)
+      if (!ownsTabUrl) return
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+          if (tab === 'learn') next.delete('tab')
+          else next.set('tab', tab)
+          return next
+        },
+        { replace: true }
+      )
+    },
+    [ownsTabUrl, setSearchParams]
   )
   const [category, setCategory] = useState<OpenSSLCategory>(() =>
     embedded ? 'genpkey' : resolveCmd(searchParams.get('cmd'))
@@ -178,7 +205,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
         )
       }
     },
-    [embedded, setSearchParams]
+    [embedded, setSearchParams, setStudioTab]
   )
 
   return (
@@ -313,10 +340,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
           </div>
         )}
 
-        <Tabs
-          value={studioTab}
-          onValueChange={(v) => setStudioTab(v as 'learn' | 'explore' | 'workbench')}
-        >
+        <Tabs value={studioTab} onValueChange={(v) => setStudioTab(v as StudioTab)}>
           <TabsList className="mb-4">
             <TabsTrigger value="learn">Learn</TabsTrigger>
             <TabsTrigger value="explore">Explore</TabsTrigger>

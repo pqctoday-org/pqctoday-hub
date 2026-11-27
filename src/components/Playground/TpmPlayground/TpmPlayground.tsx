@@ -170,9 +170,9 @@ export default function TpmPlayground() {
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="mb-6">
             <TabsTrigger value="learn">Learn</TabsTrigger>
-            <TabsTrigger value="builder">Command Builder</TabsTrigger>
-            <TabsTrigger value="v27-eks">V2.7 EKs</TabsTrigger>
-            <TabsTrigger value="v27-certs">EK Certs</TabsTrigger>
+            <TabsTrigger value="builder">Commands</TabsTrigger>
+            <TabsTrigger value="v27-eks">Endorsement keys</TabsTrigger>
+            <TabsTrigger value="v27-certs">Endorsement certificates</TabsTrigger>
             <TabsTrigger value="attestation">Attestation</TabsTrigger>
           </TabsList>
 

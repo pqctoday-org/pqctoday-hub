@@ -119,7 +119,8 @@ function Term({ t }: { t: keyof typeof GLOSSARY }) {
 /** Top-level surface of the CACP playground. */
 /**
  * Six top-level tabs (design handoff design_handoff_kmip_pkcs11_playground,
- * 2026-09-02): Learn · Policy · Operate · Inspect · Dev · Migration Estate.
+ * 2026-09-02), shown as Learn · Policy · Operate · Migration estate · Developer · Inspect
+ * (Learn first, Inspect last; the tab keys in the address are unchanged).
  * The previous four planes map onto them — Agility & Workbench became
  * Operate (+ Inspect), KMIP3.0's sub-tabs were promoted to the top level.
  */
@@ -1588,6 +1589,25 @@ export function KmipPlaygroundView() {
             ),
           },
           {
+            id: 'migration',
+            label: 'Migration estate',
+            shortLabel: 'Migration',
+            icon: ArrowRight,
+            tourId: 'kmip-tab-migration',
+            // Runs its OWN engine instance on a dedicated slot — the estate
+            // keystore is hermetic beside the workbench's slot-0 engine.
+            content: <MigrationView />,
+          },
+          {
+            id: 'dev',
+            label: 'Developer',
+            icon: Code2,
+            tourId: 'kmip-tab-dev',
+            // Engineering-workbench surface — persona-gated, NOT Expert-gated (D5).
+            hidden: devHidden,
+            content: <KmipDevTab engine={engine} />,
+          },
+          {
             id: 'inspect',
             label: 'Inspect',
             icon: Search,
@@ -1595,7 +1615,7 @@ export function KmipPlaygroundView() {
             content: (
               <>
                 <p className="mb-3 text-xs text-muted-foreground">
-                  Reads the Agility/KMIP 3.0 shared engine. Migration Estate runs its own separate
+                  Reads the Agility/KMIP 3.0 shared engine. Migration estate runs its own separate
                   engine — its keystore stays on that tab.
                 </p>
                 <Inspector
@@ -1616,25 +1636,6 @@ export function KmipPlaygroundView() {
                 />
               </>
             ),
-          },
-          {
-            id: 'dev',
-            label: 'Dev',
-            icon: Code2,
-            tourId: 'kmip-tab-dev',
-            // Engineering-workbench surface — persona-gated, NOT Expert-gated (D5).
-            hidden: devHidden,
-            content: <KmipDevTab engine={engine} />,
-          },
-          {
-            id: 'migration',
-            label: 'Migration Estate',
-            shortLabel: 'Migration',
-            icon: ArrowRight,
-            tourId: 'kmip-tab-migration',
-            // Runs its OWN engine instance on a dedicated slot — the estate
-            // keystore is hermetic beside the workbench's slot-0 engine.
-            content: <MigrationView />,
           },
         ]}
         value={plane}
