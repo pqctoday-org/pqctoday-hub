@@ -17,9 +17,7 @@ export function SecurityAuditSection() {
       <div className="flex items-center gap-3 mb-6">
         <ShieldCheck className="text-primary" size={24} />
         <div>
-          <h2 className="text-xl font-semibold font-display text-heading">
-            Recorded Security Review
-          </h2>
+          <h2 className="type-section-title text-heading">Recorded Security Review</h2>
           <p className="text-xs text-muted-foreground">Latest recorded report: {lastAudited}</p>
         </div>
       </div>

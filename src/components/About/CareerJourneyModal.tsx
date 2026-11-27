@@ -126,7 +126,7 @@ export function CareerJourneyModal({ isOpen, onClose }: CareerJourneyModalProps)
                   </div>
 
                   <div className="text-center max-w-2xl px-2">
-                    <h3 className="text-base md:text-lg font-bold mb-1 md:mb-2 leading-tight font-display text-heading">
+                    <h3 className="type-block-title mb-1 md:mb-2 text-heading">
                       {PANELS[currentIndex].title}
                     </h3>
                     <p className="text-xs md:text-sm text-muted-foreground italic leading-relaxed">
