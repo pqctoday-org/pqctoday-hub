@@ -393,7 +393,11 @@ export interface GridCard {
   body?: React.ReactNode
   chips?: React.ReactNode
   /** One action per card. */
-  action: { label: string; onClick?: () => void; href?: string }
+  action: { label: string; onClick?: () => void; href?: string; ariaLabel?: string }
+  /** Marks the card the page has picked: highlighted and `aria-current`. */
+  selected?: boolean
+  /** Extra `data-*` attributes on the card, keyed without the `data-` prefix (for example a workshop target). */
+  data?: Record<string, string>
 }
 
 export interface CardGridProps extends BlockBase {
@@ -410,7 +414,14 @@ export function CardGrid({ cards, ...frame }: CardGridProps) {
     >
       <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {cards.map((c) => (
-          <StickerCard as="li" key={c.id} className="flex flex-col gap-2">
+          <StickerCard
+            as="li"
+            key={c.id}
+            tone={c.selected ? 'highlight' : undefined}
+            aria-current={c.selected ? 'true' : undefined}
+            className="flex flex-col gap-2"
+            {...Object.fromEntries(Object.entries(c.data ?? {}).map(([k, v]) => [`data-${k}`, v]))}
+          >
             <h4 className="type-block-title">{c.title}</h4>
             {c.chips}
             {c.body && <div className="type-body">{c.body}</div>}
@@ -418,12 +429,15 @@ export function CardGrid({ cards, ...frame }: CardGridProps) {
               {c.action.href ? (
                 <a
                   href={c.action.href}
+                  aria-label={c.action.ariaLabel}
                   className="type-button text-primary-legible underline underline-offset-4 min-h-[44px] inline-flex items-center"
                 >
                   {c.action.label}
                 </a>
               ) : (
-                <RoleButton onClick={c.action.onClick}>{c.action.label}</RoleButton>
+                <RoleButton onClick={c.action.onClick} aria-label={c.action.ariaLabel}>
+                  {c.action.label}
+                </RoleButton>
               )}
             </div>
           </StickerCard>

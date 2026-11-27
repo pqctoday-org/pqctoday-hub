@@ -33,6 +33,7 @@ import { PostureCommandCenter } from './PostureCommandCenter'
 import { ReplaceTab } from './ReplaceTab'
 import {
   REPLACE_FACET_PARAM,
+  REPLACE_SUPPORT_PARAM,
   REPLACE_FILTER_PARAM,
   writeReplaceViewState,
   type ReplaceViewState,
@@ -237,18 +238,24 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
     /* eslint-enable react-hooks/set-state-in-effect */
     // A vendor link (?vendor=) is an old record key: it becomes ?open=<vendor id> (replace).
     const vendorAlias = intent.tab === 'roadmaps' && intent.vendorId
+    // A single linked product (?product=) is an old record key too: it becomes ?open=<product id>.
+    const productAlias = intent.tab === 'replace' && intent.expandId
     const urlTabNow = tabFromParam(searchParams.get('tab'))
     const tabMismatch =
       intent.tab === 'replace'
         ? urlTabNow !== null && urlTabNow !== 'replace'
         : urlTabNow !== intent.tab
-    if (tabMismatch || vendorAlias) {
+    if (tabMismatch || vendorAlias || productAlias) {
       const sp = new URLSearchParams(searchParams)
       if (intent.tab === 'replace') sp.delete('tab')
       else sp.set('tab', tabSlug(intent.tab))
       if (vendorAlias) {
         sp.delete('vendor')
         sp.set('open', intent.vendorId!)
+      }
+      if (productAlias) {
+        sp.delete('product')
+        sp.set('open', intent.expandId!)
       }
       productLinkKeyRef.current = migrateLinkKey((k) => sp.get(k))
       setSearchParams(sp, { replace: true })
@@ -310,25 +317,29 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
     [writeLinkParams]
   )
 
-  /** A Replace-tab row expanded by hand: opening a resource pushes history. */
+  /** A Replace-tab product opened in the record viewer: ?open=<product id> (push). */
   const onProductOpen = useCallback(
     (productId: string, domain: DomainId) =>
       writeLinkParams((sp) => {
         for (const k of MIGRATE_TRANSIENT_LINK_PARAMS) sp.delete(k)
         sp.set('domain', domain)
-        sp.set('product', productId)
+        sp.set('open', productId)
       }, false),
     [writeLinkParams]
   )
 
-  /** …and collapsed: drop ?product= if it names that row (replace). */
+  /** …and the viewer closed: ?open= and the link that opened it are dropped together (replace). */
   const onProductClose = useCallback(
     (productId: string) => {
-      const current = searchParams.get('product')
-      if (!current || resolveProductRef(current)?.product.productId !== productId) return
-      writeLinkParams((sp) => sp.delete('product'), true)
+      setProductLink(null)
+      writeLinkParams((sp) => {
+        for (const k of MIGRATE_TRANSIENT_LINK_PARAMS) sp.delete(k)
+        const current = sp.get('open')
+        if (current && resolveProductRef(current)?.product.productId === productId)
+          sp.delete('open')
+      }, true)
     },
-    [searchParams, writeLinkParams]
+    [writeLinkParams]
   )
 
   /** Roadmaps tab: a record (vendor or product) opened in the viewer (push ?open=<tag>) or the
@@ -373,9 +384,10 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
   const domainParam = embedded ? null : searchParams.get('domain')
   const urlReplaceFilter = embedded ? undefined : (searchParams.get(REPLACE_FILTER_PARAM) ?? '')
   const urlReplaceFacets = embedded ? undefined : (searchParams.get(REPLACE_FACET_PARAM) ?? '')
+  const urlReplaceSupport = embedded ? undefined : (searchParams.get(REPLACE_SUPPORT_PARAM) ?? '')
   const urlDomain = domainParam ? resolveDomainRef(domainParam) : null
   const urlProductId = useMemo(() => {
-    const v = embedded ? null : searchParams.get('product')
+    const v = embedded ? null : (searchParams.get('open') ?? searchParams.get('product'))
     return v ? resolveProductRef(v)?.product.productId : undefined
   }, [embedded, searchParams])
 
@@ -617,6 +629,7 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
             onViewChange={embedded ? undefined : onReplaceViewChange}
             urlFilter={urlReplaceFilter}
             urlFacets={urlReplaceFacets}
+            urlSupport={urlReplaceSupport}
             onFilterStateChange={embedded ? undefined : onReplaceFilterStateChange}
             onProductOpen={embedded ? undefined : onProductOpen}
             onProductClose={embedded ? undefined : onProductClose}

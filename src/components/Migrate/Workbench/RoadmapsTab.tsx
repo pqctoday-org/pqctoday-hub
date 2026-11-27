@@ -7,32 +7,20 @@
 
 import { useCallback, useMemo, useState } from 'react'
 import { roadmapByVendorId } from '@/data/vendorRoadmapData'
-import {
-  crossSourceEnrichmentForRoadmap,
-  enrichmentByVendorId,
-  enrichmentForRoadmap,
-} from '@/data/vendorRoadmapEnrichmentData'
+import { enrichmentByVendorId } from '@/data/vendorRoadmapEnrichmentData'
 import { vendorMap, softwareData } from '@/data/migrateData'
 import { useSelectedProductIds } from '@/store/useMigrateSelectionStore'
-import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { formatDate, formatNumberOrMissing } from '@/lib/format'
 import {
   Chip,
   DataTable,
-  EmptyState,
   FilterRow,
   RecordList,
-  RecordViewer,
-  goPath,
   metaDate,
-  verbLabel,
   type FacetOption,
-  type ViewerRecord,
 } from '@/components/grammar'
-import { VendorRoadmapPanel } from '../VendorRoadmapPanel'
 import { DeepLinkNotice } from '../../common/DeepLinkNotice'
-import { useScrollToDeepLinkTarget, deepLinkSelector } from '@/hooks/useScrollToDeepLinkTarget'
-import { ProductDetail } from './ProductDetail'
+import { MigrateRecordViewer } from './MigrateRecordViewer'
 import { resolveProductRef, resolveVendorRef, vendorHasRoadmapCard } from './workbenchCatalog'
 import {
   SUPPORT_WORDS,
@@ -43,7 +31,6 @@ import {
   supportSlug,
   type RoadmapEntry,
 } from './roadmapEntries'
-import { productViewerRecord, vendorViewerRecord } from './migrateViewerRecords'
 
 /** productId → vendorId, to resolve the user's cross-page product selection
  *  (see {@link useSelectedProductIds}) back to the vendors that own them. */
@@ -97,7 +84,6 @@ export function RoadmapsTab({
   onSupportChange,
 }: RoadmapsTabProps = {}) {
   const selectedProductIds = useSelectedProductIds()
-  const askAssistant = useAskAssistant()
 
   // ── The open record: the address when the page owns it, else this tab's own state ──
   const [localOpen, setLocalOpen] = useState<string | null>(null)
@@ -121,10 +107,6 @@ export function RoadmapsTab({
   }, [openToken])
   const openNotFound = !!openToken && !openTarget
   const [dismissedNotice, setDismissedNotice] = useState<string | null>(null)
-  useScrollToDeepLinkTarget(
-    openTarget ? `${focusKey ?? ''}:${openToken}` : null,
-    openTarget ? deepLinkSelector(openTarget.id) : null
-  )
   const setOpen = useCallback(
     (tag: string | null) => {
       if (onOpenChange) onOpenChange(tag)
@@ -193,52 +175,6 @@ export function RoadmapsTab({
     setQuery('')
   }
 
-  // ── The viewer's record ──
-  const viewerRecord = useMemo<ViewerRecord | null>(() => {
-    if (!openTarget) return null
-    if (openTarget.kind === 'product') {
-      const product = softwareData.find((p) => p.productId === openTarget.id)
-      return product
-        ? productViewerRecord(product, { detail: <ProductDetail product={product} /> })
-        : null
-    }
-    const vendorId = openTarget.id
-    const roadmaps = roadmapByVendorId.get(vendorId) ?? []
-    const vendorEnrichments = enrichmentByVendorId.get(vendorId) ?? []
-    const website = vendorMap.get(vendorId)?.website
-    return vendorViewerRecord(vendorId, {
-      detail:
-        roadmaps.length > 0 || vendorEnrichments.length > 0 ? (
-          <div className="flex flex-col gap-4">
-            {roadmaps.length > 0 ? (
-              roadmaps.map((r) => (
-                <VendorRoadmapPanel
-                  key={r.compositeId}
-                  roadmap={r}
-                  enrichment={enrichmentForRoadmap(r.vendorId, r.roadmapUrl)}
-                  crossSource={crossSourceEnrichmentForRoadmap(r.vendorId, r.roadmapUrl)}
-                />
-              ))
-            ) : (
-              <VendorRoadmapPanel roadmap={undefined} enrichment={vendorEnrichments[0]} />
-            )}
-          </div>
-        ) : (
-          <EmptyState thing="roadmaps" reason="not-recorded" />
-        ),
-      sourceAndTrust: website ? (
-        <a
-          href={website}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="type-small text-primary-legible underline underline-offset-2"
-        >
-          {verbLabel('source')}
-        </a>
-      ) : undefined,
-    })
-  }, [openTarget])
-
   const openTag = openTarget?.id ?? null
   const rowOf = (e: RoadmapEntry) => ({
     tag: e.vendorId,
@@ -254,7 +190,7 @@ export function RoadmapsTab({
   })
 
   return (
-    <div className="flex flex-col gap-4" data-deeplink-id={openTag ?? undefined}>
+    <div className="flex flex-col gap-4">
       <p className="type-small text-muted-foreground">
         <span className="text-foreground">{roadmapByVendorId.size}</span> vendors with a published
         PQC roadmap
@@ -344,16 +280,7 @@ export function RoadmapsTab({
         />
       )}
 
-      <RecordViewer
-        record={viewerRecord}
-        onClose={() => setOpen(null)}
-        onAskAssistant={() => viewerRecord && askAssistant(viewerRecord.title ?? viewerRecord.tag)}
-        onCopyLink={(tag) => {
-          void navigator.clipboard?.writeText(`${window.location.origin}${goPath(tag)}`)
-        }}
-        onOpenRelated={setOpen}
-        className="z-panel md:z-panel"
-      />
+      <MigrateRecordViewer tag={openTag} onOpen={setOpen} />
     </div>
   )
 }

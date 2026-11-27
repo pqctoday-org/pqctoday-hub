@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { FileText, AlertTriangle, RotateCcw, X, ChevronDown } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { FileText, AlertTriangle, RotateCcw, X } from 'lucide-react'
 import { WAVES_FALLBACK } from './waves'
 import { DECISIONS, type DomainId } from '@/data/migrationAssets'
 import { useMigrateSelectionStore } from '@/store/useMigrateSelectionStore'
@@ -10,7 +10,8 @@ import { Pill, DECISION_ICON, TONE_DOT, ConfirmButton } from './workbenchUi'
 import type { MigrationPosture } from './useMigrationPlan'
 import { downloadPlanCbom } from './cbomExport'
 import { productsForDomain, resolveProductRef, resolveDomainRef } from './workbenchCatalog'
-import { ProductDetail } from './ProductDetail'
+import { MigrateRecordViewer } from './MigrateRecordViewer'
+import { StepStrip, RoleButton, verbLabel } from '@/components/grammar'
 import { DeepLinkNotice } from '../../common/DeepLinkNotice'
 import { useScrollToDeepLinkTarget, deepLinkSelector } from '@/hooks/useScrollToDeepLinkTarget'
 
@@ -25,91 +26,69 @@ interface PlanTabProps {
 }
 
 /**
- * A single chosen product in the plan — identical in the exposure (wave) and
- * Foundations sections. Expands to the full ProductDetail (same data as the
- * Replace tab) and carries a per-product remove. `domainId` resolves the
- * catalog row so details are available in both places.
+ * A single chosen product in the plan — identical in the exposure (wave) and Foundations
+ * sections. Opens in the record viewer (the same one the Replace tab uses) and carries a
+ * per-product remove. `domainId` resolves the catalog row so details are available in both places.
  */
 function PlanProductRow({
   domainId,
   productName,
   onRemove,
-  defaultOpen = false,
-  onToggle,
+  onOpen,
+  isOpen,
 }: {
   domainId: string
   productName: string
   onRemove: () => void
-  defaultOpen?: boolean
-  onToggle?: (productId: string, open: boolean) => void
+  onOpen: (productId: string) => void
+  isOpen: boolean
 }) {
-  const [open, setOpen] = useState(defaultOpen)
   const cachedId = useMigrateSelectionStore((s) => s.nameToProductId[productName])
   const product = useMemo(() => {
     const byName = productsForDomain(domainId as DomainId).find(
       (p) => p.softwareName === productName
     )
     if (byName) return byName
-    // FIXED 2026-07-16 (migrate-process remediation Phase 5, U4, extended):
-    // the product's name no longer matches the catalog (renamed since it
-    // was chosen) — fall back to the id captured at selection time
-    // (nameToProductId) against the FULL catalog, not just this domain's
-    // slice, so a rename that also moved category still resolves. Restores
-    // real detail instead of just the "No longer in catalog" notice below.
+    // The product's name no longer matches the catalog (renamed since it was chosen) — fall back
+    // to the id captured at selection time (nameToProductId) against the FULL catalog, not just
+    // this domain's slice, so a rename that also moved category still resolves.
     return cachedId ? softwareData.find((p) => p.productId === cachedId) : undefined
   }, [domainId, productName, cachedId])
   return (
-    <div data-deeplink-id={product?.productId || undefined}>
-      <div className="flex items-center gap-2 py-2 pl-6 pr-3">
-        {product ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              if (product.productId) onToggle?.(product.productId, !open)
-              setOpen((v) => !v)
-            }}
-            aria-expanded={open}
-            aria-label={`${open ? 'Hide' : 'Show'} details for ${productName}`}
-            className="h-6 w-6 shrink-0 p-0 text-muted-foreground hover:text-foreground"
-          >
-            <ChevronDown size={14} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
-          </Button>
-        ) : (
-          <span className="inline-block w-6 shrink-0" aria-hidden />
-        )}
-        <span className="min-w-0 flex-1 text-sm font-semibold text-foreground">{productName}</span>
-        {/* FIXED 2026-07-16 (migrate-process remediation Phase 5, U4, scoped):
-            `choice` stores the product's NAME, so a rename or deprecation
-            silently orphans this entry — it used to just lose its expander
-            with no explanation, reading as "no detail available" rather
-            than "the catalog moved on". Note: this entry also silently
-            drops out of useSelectedProductIds()'s count (that fix needs
-            storing productId in the store itself — a bigger, deferred
-            change; this is the display-only half). */}
-        {!product && (
-          <span
-            className="shrink-0 text-[10px] font-medium text-status-warning"
-            title="This product's name no longer matches the catalog (renamed or removed) — its detail can't be shown here."
-          >
-            No longer in catalog
-          </span>
-        )}
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onRemove}
-          aria-label={`Remove ${productName} from plan`}
-          className="min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 md:h-7 md:w-7 shrink-0 p-0 text-muted-foreground hover:text-foreground"
+    <div
+      data-deeplink-id={product?.productId || undefined}
+      data-record-tag={product?.productId || undefined}
+      aria-current={isOpen ? 'true' : undefined}
+      className="flex items-center gap-2 py-2 pl-6 pr-3"
+    >
+      <span className="min-w-0 flex-1 type-body font-semibold">{productName}</span>
+      {/* `choice` stores the product's NAME, so a rename or deprecation silently orphans this
+          entry: say so rather than lose its detail without a word. */}
+      {product ? (
+        <RoleButton
+          emphasis="quiet"
+          dense
+          onClick={() => product.productId && onOpen(product.productId)}
+          aria-label={`${verbLabel('open')} ${productName}`}
         >
-          <X size={14} />
-        </Button>
-      </div>
-      {open && product && (
-        <div className="border-t border-border/50 bg-muted/10 px-3 pb-3">
-          <ProductDetail product={product} />
-        </div>
+          {verbLabel('open')}
+        </RoleButton>
+      ) : (
+        <span
+          className="shrink-0 type-small text-muted-foreground"
+          title="This product's name no longer matches the catalog (renamed or removed) — its detail can't be shown here."
+        >
+          No longer in catalog
+        </span>
       )}
+      <RoleButton
+        emphasis="quiet"
+        dense
+        onClick={onRemove}
+        aria-label={`Remove ${productName} from plan`}
+      >
+        <X size={14} aria-hidden />
+      </RoleButton>
     </div>
   )
 }
@@ -127,21 +106,16 @@ export function PlanTab({ posture, onGoToReplace, openRef, onOpenChange }: PlanT
     (choice[f.id] ?? []).map((product) => ({ id: f.id, product }))
   )
 
-  // ── ?open= (deep-link PR 2) ──
-  // A product id/name → its plan row (expanded); a domain id → its asset or
-  // foundation group. Our own writes (a row expanded by hand) are remembered
-  // so they don't re-scroll as if they were a new link.
-  const selfOpenRef = useRef<string | null>(null)
+  // ── ?open= ──
+  // A product id/name → that product opens in the record viewer; a domain id → the plan stage that
+  // holds its asset or foundation group. With the address in charge (the page passes
+  // onOpenChange) the open record is ?open=; embedded, the tab keeps it itself.
+  const [localOpen, setLocalOpen] = useState<string | null>(null)
   const [dismissedOpen, setDismissedOpen] = useState<string | null>(null)
-  // The last ?open= that came from a link (not from our own row toggles).
-  const [linkedOpen, setLinkedOpen] = useState<string | null>(openRef ?? null)
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- follow a new ?open= link
-    if (openRef && selfOpenRef.current !== openRef) setLinkedOpen(openRef)
-  }, [openRef])
+  const openToken = onOpenChange ? (openRef ?? null) : localOpen
   const openTarget = useMemo(() => {
-    if (!linkedOpen) return null
-    const product = resolveProductRef(linkedOpen)?.product
+    if (!openToken) return null
+    const product = resolveProductRef(openToken)?.product
     if (product) {
       const planned = Object.values(choice).some((names) =>
         names.some(
@@ -153,40 +127,65 @@ export function PlanTab({ posture, onGoToReplace, openRef, onOpenChange }: PlanT
       return {
         kind: 'product' as const,
         id: product.productId,
+        name: product.softwareName,
         label: product.softwareName,
         planned,
       }
     }
-    const domain = resolveDomainRef(linkedOpen)
+    const domain = resolveDomainRef(openToken)
     if (domain) {
       const planned =
         posture.waves.some((w) => w.assets.some((a) => a.id === domain)) ||
         (choice[domain] ?? []).length > 0
-      return { kind: 'domain' as const, id: domain, label: domain, planned }
+      return { kind: 'domain' as const, id: domain, name: '', label: domain, planned }
     }
-    return { kind: 'unknown' as const, id: linkedOpen, label: linkedOpen, planned: false }
-  }, [linkedOpen, choice, nameToProductId, posture.waves])
+    return { kind: 'unknown' as const, id: openToken, name: '', label: openToken, planned: false }
+  }, [openToken, choice, nameToProductId, posture.waves])
   useScrollToDeepLinkTarget(
-    openTarget?.planned ? `open:${linkedOpen}` : null,
-    openTarget?.planned ? deepLinkSelector(openTarget.id) : null
+    openTarget?.kind === 'domain' && openTarget.planned ? `open:${openToken}` : null,
+    openTarget?.kind === 'domain' && openTarget.planned ? deepLinkSelector(openTarget.id) : null
   )
-  const toggleRow = (productId: string, open: boolean) => {
-    selfOpenRef.current = open ? productId : null
-    if (open) onOpenChange?.(productId)
-    else if (openRef && resolveProductRef(openRef)?.product.productId === productId) {
-      onOpenChange?.(null)
-    }
+  const viewerTag = openTarget?.kind === 'product' ? openTarget.id : null
+  const openRow = (productId: string) => {
+    if (onOpenChange) onOpenChange(productId)
+    else setLocalOpen(productId)
   }
-  const rowKeySuffix = (productName: string, domainId: string) => {
-    if (openTarget?.kind !== 'product') return ''
-    const byName = productsForDomain(domainId as DomainId).find(
-      (p) => p.softwareName === productName
+  const closeRow = () => {
+    if (onOpenChange) onOpenChange(null)
+    else setLocalOpen(null)
+  }
+
+  // ── The plan strip (block 12): one stage at a time ──
+  const stepIds = [
+    ...posture.waves.map((g) => `wave-${g.wave}`),
+    ...(foundationItems.length > 0 ? ['foundations'] : []),
+  ]
+  const stepOfTarget = (() => {
+    if (!openTarget) return null
+    const holds = (domainId: string) =>
+      (choice[domainId] ?? []).some(
+        (n) =>
+          n === openTarget.name || (!!nameToProductId[n] && nameToProductId[n] === openTarget.id)
+      )
+    const wave = posture.waves.find((g) =>
+      g.assets.some((a) => (openTarget.kind === 'domain' ? a.id === openTarget.id : holds(a.id)))
     )
-    const id = byName?.productId ?? nameToProductId[productName]
-    return id === openTarget.id ? `:open:${linkedOpen}` : ''
+    if (wave) return `wave-${wave.wave}`
+    const inFoundations = posture.foundations.some((f) =>
+      openTarget.kind === 'domain' ? f.id === openTarget.id : holds(f.id)
+    )
+    return inFoundations ? 'foundations' : null
+  })()
+  const [pickedStep, setPickedStep] = useState<string | null>(null)
+  const [seenToken, setSeenToken] = useState(openToken)
+  if (seenToken !== openToken) {
+    setSeenToken(openToken)
+    setPickedStep(null)
   }
+  const currentStep =
+    [pickedStep, stepOfTarget].find((id) => id && stepIds.includes(id)) ?? stepIds[0]
   const openNotice =
-    openTarget && !openTarget.planned && dismissedOpen !== linkedOpen ? (
+    openTarget && !openTarget.planned && dismissedOpen !== openToken ? (
       <DeepLinkNotice
         kind="not-found"
         message={
@@ -194,7 +193,7 @@ export function PlanTab({ posture, onGoToReplace, openRef, onOpenChange }: PlanT
             ? `No product or category matching “${openTarget.label}”.`
             : `${openTarget.label} isn’t in your plan yet — add it from the Replace tab.`
         }
-        onDismiss={() => setDismissedOpen(linkedOpen)}
+        onDismiss={() => setDismissedOpen(openToken)}
       />
     ) : null
 
@@ -253,106 +252,132 @@ export function PlanTab({ posture, onGoToReplace, openRef, onOpenChange }: PlanT
         </div>
       )}
 
-      {posture.waves.map((group) => {
-        const meta = WAVES_FALLBACK[group.wave]
-        return (
-          <div key={group.wave} className="overflow-hidden rounded-xl border border-border">
-            <div className="flex items-center gap-2.5 bg-muted/40 px-3 py-2">
-              <span
-                className={`flex h-7 w-7 items-center justify-center rounded-md text-sm font-bold ${meta.tileClass}`}
-              >
-                {group.wave}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-foreground">{meta.title}</span>
-                <span className="block text-[11px] text-muted-foreground">{meta.subtitle}</span>
-              </span>
-              <span className="font-mono text-[11px] text-muted-foreground">
-                {group.assets.length} in plan
-              </span>
-            </div>
-            <p className="border-t border-border/60 bg-muted/10 px-3 py-1.5 text-[11px] italic leading-relaxed text-muted-foreground">
-              {meta.rationale}
-            </p>
-            <div className="flex flex-col divide-y divide-border">
-              {group.assets.map((asset) => {
-                const decision = DECISIONS[asset.decision]
-                const chosen = choice[asset.id] ?? []
-                return (
-                  <div key={asset.id} data-deeplink-id={asset.id}>
-                    {/* Asset header — decision + deadline + remove-whole-asset */}
-                    <div className="flex flex-wrap items-center gap-2.5 px-3 py-2.5">
-                      <span
-                        className={`h-2.5 w-2.5 shrink-0 rounded-full ${TONE_DOT[decision.tone]}`}
-                        title={decision.label}
-                        aria-hidden
-                      />
-                      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-                        <span className="text-sm font-semibold text-foreground">{asset.label}</span>
-                        <span className="font-mono text-[10px] text-muted-foreground">
-                          → {asset.target}
+      <StepStrip
+        label="Plan stages"
+        steps={[
+          ...posture.waves.map((g) => ({
+            id: `wave-${g.wave}`,
+            label: WAVES_FALLBACK[g.wave].title,
+            count: g.assets.length,
+          })),
+          ...(foundationItems.length > 0
+            ? [
+                {
+                  id: 'foundations',
+                  label: 'Foundations & infrastructure',
+                  count: foundationItems.length,
+                },
+              ]
+            : []),
+        ]}
+        currentId={currentStep}
+        onSelect={setPickedStep}
+      />
+
+      {posture.waves
+        .filter((g) => currentStep === `wave-${g.wave}`)
+        .map((group) => {
+          const meta = WAVES_FALLBACK[group.wave]
+          return (
+            <div key={group.wave} className="overflow-hidden rounded-xl border border-border">
+              <div className="flex items-center gap-2.5 bg-muted/40 px-3 py-2">
+                <span
+                  className={`flex h-7 w-7 items-center justify-center rounded-md text-sm font-bold ${meta.tileClass}`}
+                >
+                  {group.wave}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold text-foreground">{meta.title}</span>
+                  <span className="block text-[11px] text-muted-foreground">{meta.subtitle}</span>
+                </span>
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  {group.assets.length} in plan
+                </span>
+              </div>
+              <p className="border-t border-border/60 bg-muted/10 px-3 py-1.5 text-[11px] italic leading-relaxed text-muted-foreground">
+                {meta.rationale}
+              </p>
+              <div className="flex flex-col divide-y divide-border">
+                {group.assets.map((asset) => {
+                  const decision = DECISIONS[asset.decision]
+                  const chosen = choice[asset.id] ?? []
+                  return (
+                    <div key={asset.id} data-deeplink-id={asset.id}>
+                      {/* Asset header — decision + deadline + remove-whole-asset */}
+                      <div className="flex flex-wrap items-center gap-2.5 px-3 py-2.5">
+                        <span
+                          className={`h-2.5 w-2.5 shrink-0 rounded-full ${TONE_DOT[decision.tone]}`}
+                          title={decision.label}
+                          aria-hidden
+                        />
+                        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                          <span className="text-sm font-semibold text-foreground">
+                            {asset.label}
+                          </span>
+                          <span className="font-mono text-[10px] text-muted-foreground">
+                            → {asset.target}
+                          </span>
                         </span>
-                      </span>
-                      <Pill tone={decision.tone} icon={DECISION_ICON[asset.decision]}>
-                        {decision.label}
-                      </Pill>
-                      {chosen.length > 1 ? (
-                        <ConfirmButton
-                          size="sm"
-                          aria-label={`Remove ${asset.label} from plan`}
-                          className="h-7 w-7 shrink-0 p-0 text-muted-foreground hover:text-foreground"
-                          onConfirm={() => removeFromPlan(asset.id)}
-                          confirmChildren={
-                            <X
-                              size={14}
-                              aria-label={`Confirm removing ${chosen.length} products`}
+                        <Pill tone={decision.tone} icon={DECISION_ICON[asset.decision]}>
+                          {decision.label}
+                        </Pill>
+                        {chosen.length > 1 ? (
+                          <ConfirmButton
+                            size="sm"
+                            aria-label={`Remove ${asset.label} from plan`}
+                            className="h-7 w-7 shrink-0 p-0 text-muted-foreground hover:text-foreground"
+                            onConfirm={() => removeFromPlan(asset.id)}
+                            confirmChildren={
+                              <X
+                                size={14}
+                                aria-label={`Confirm removing ${chosen.length} products`}
+                              />
+                            }
+                          >
+                            <X size={14} />
+                          </ConfirmButton>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeFromPlan(asset.id)}
+                            aria-label={`Remove ${asset.label} from plan`}
+                            className="h-7 w-7 shrink-0 p-0 text-muted-foreground hover:text-foreground"
+                          >
+                            <X size={14} />
+                          </Button>
+                        )}
+                      </div>
+                      {/* Chosen products — same row component as Foundations */}
+                      {chosen.length > 0 ? (
+                        <div className="flex flex-col divide-y divide-border/50 border-t border-border/50">
+                          {chosen.map((product) => (
+                            <PlanProductRow
+                              key={`${asset.id}::${product}`}
+                              domainId={asset.id}
+                              productName={product}
+                              onRemove={() => chooseProduct(asset.id, product)}
+                              onOpen={openRow}
+                              isOpen={openTarget?.name === product}
                             />
-                          }
-                        >
-                          <X size={14} />
-                        </ConfirmButton>
+                          ))}
+                        </div>
                       ) : (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => removeFromPlan(asset.id)}
-                          aria-label={`Remove ${asset.label} from plan`}
-                          className="h-7 w-7 shrink-0 p-0 text-muted-foreground hover:text-foreground"
-                        >
-                          <X size={14} />
-                        </Button>
+                        <p className="px-3 pb-2.5 pl-6 text-[11px] text-muted-foreground">
+                          {asset.decision === 'mitigate'
+                            ? 'No catalog example selected — review interim controls'
+                            : 'No catalog example selected yet'}
+                        </p>
                       )}
                     </div>
-                    {/* Chosen products — same row component as Foundations */}
-                    {chosen.length > 0 ? (
-                      <div className="flex flex-col divide-y divide-border/50 border-t border-border/50">
-                        {chosen.map((product) => (
-                          <PlanProductRow
-                            key={`${asset.id}::${product}${rowKeySuffix(product, asset.id)}`}
-                            domainId={asset.id}
-                            productName={product}
-                            onRemove={() => chooseProduct(asset.id, product)}
-                            defaultOpen={!!rowKeySuffix(product, asset.id)}
-                            onToggle={toggleRow}
-                          />
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="px-3 pb-2.5 pl-6 text-[11px] text-muted-foreground">
-                        {asset.decision === 'mitigate'
-                          ? 'No catalog example selected — review interim controls'
-                          : 'No catalog example selected yet'}
-                      </p>
-                    )}
-                  </div>
-                )
-              })}
+                  )
+                })}
+              </div>
             </div>
-          </div>
-        )
-      })}
+          )
+        })}
 
-      {foundationItems.length > 0 && (
+      {foundationItems.length > 0 && currentStep === 'foundations' && (
         <div className="overflow-hidden rounded-xl border border-border">
           <div className="flex items-center gap-2.5 bg-muted/40 px-3 py-2">
             <span className="min-w-0 flex-1">
@@ -385,12 +410,12 @@ export function PlanTab({ posture, onGoToReplace, openRef, onOpenChange }: PlanT
                   <div className="flex flex-col divide-y divide-border/50">
                     {products.map((product) => (
                       <PlanProductRow
-                        key={`${f.id}::${product}${rowKeySuffix(product, f.id)}`}
+                        key={`${f.id}::${product}`}
                         domainId={f.id}
                         productName={product}
                         onRemove={() => chooseProduct(f.id, product)}
-                        defaultOpen={!!rowKeySuffix(product, f.id)}
-                        onToggle={toggleRow}
+                        onOpen={openRow}
+                        isOpen={openTarget?.name === product}
                       />
                     ))}
                   </div>
@@ -419,6 +444,8 @@ export function PlanTab({ posture, onGoToReplace, openRef, onOpenChange }: PlanT
           <FileText size={14} /> Export planning draft (JSON)
         </Button>
       </div>
+
+      <MigrateRecordViewer tag={viewerTag} onOpen={(tag) => (tag ? openRow(tag) : closeRow())} />
     </div>
   )
 }
