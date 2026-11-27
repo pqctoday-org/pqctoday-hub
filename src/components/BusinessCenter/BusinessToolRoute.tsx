@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { Suspense, useEffect, useState } from 'react'
-import { NextStepCard } from '@/components/shared/NextStepCard'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { PersonaBlock } from '@/components/shared/PersonaBlock'
-import { RelatedContentPanel } from '@/components/shared/RelatedContentPanel'
-import { businessToolRelations } from '@/data/toolRelations'
+import { personaBlocksFor } from '@/data/personaBlocks'
+import { nextStepFor } from '@/data/nextSteps'
+import { PERSONAS } from '@/data/learningPersonas'
+import { usePersonaStore } from '@/store/usePersonaStore'
+import { byRecord, useRevisions } from '@/hooks/useRevisions'
 import { businessToolEvidence } from '@/data/businessToolEvidence'
 import { FRAMEWORK_PHASES } from '@/data/frameworkPhases'
 import { useParams, useNavigate, useLocation, Link } from 'react-router'
-import { ArrowLeft } from 'lucide-react'
 import { ScenarioComparisonProvider } from '@/components/PKILearning/common/executive/ScenarioComparison'
 import { Skeleton } from '../ui/skeleton'
 import { ErrorBoundary } from '../ErrorBoundary'
@@ -15,14 +16,18 @@ import {
   BlockFrame,
   Chip,
   CheckYourself,
-  Expander,
+  ForYouLine,
+  NextCards,
   NoticeLine,
   OutputKindChip,
   PageHeader,
   PinSaveOnPhoneContext,
-  RoleButton,
+  ProvenanceLine,
   SeededFromLine,
-  ToolFrame,
+  ToolBriefCard,
+  ToolPage,
+  type NextCard,
+  type ShapeSection,
 } from '@/components/grammar'
 import { BUSINESS_TOOLS } from './businessToolsRegistry'
 import { BUSINESS_TOOL_COMPONENTS } from './businessToolComponents'
@@ -42,6 +47,14 @@ import { withFinalStop } from '@/utils/finalStop'
 import { businessCheckQuestions } from './lib/businessCheckQuestions'
 import { ToolSeedContext, useToolSeedStore } from './lib/toolSeedContext'
 import { WorkedExampleText } from './lib/workedExampleText'
+import { businessToolRelations } from '@/data/toolRelations'
+import { getBusinessCapabilityChecklist } from '@/data/businessCapabilityChecklists'
+
+const PolicyScopeExercise = lazy(() =>
+  import('@/components/shared/PolicyScopeExercise').then((m) => ({
+    default: m.PolicyScopeExercise,
+  }))
+)
 
 const AUDIENCE_WORD = {
   business: 'Business',
@@ -55,8 +68,9 @@ export const BusinessToolRoute = () => {
   const location = useLocation()
   const seedStore = useToolSeedStore()
   const assessmentReady = useAssessmentStore((s) => s.assessmentStatus === 'complete')
-  const [noticeOpen, setNoticeOpen] = useState(false)
   const [retry, setRetry] = useState(0)
+  const selectedPersona = usePersonaStore((s) => s.selectedPersona)
+  const { revisions } = useRevisions()
 
   const tool = toolId ? BUSINESS_TOOLS.find((t) => t.id === toolId) : null
 
@@ -104,6 +118,7 @@ export const BusinessToolRoute = () => {
       replace: fromCatalog,
     })
 
+  const route = `/business/tools/${tool.id}`
   const Comp = toolId ? BUSINESS_TOOL_COMPONENTS[toolId] : undefined
   const evidence = businessToolEvidence(tool.id)
   const phase = FRAMEWORK_PHASES[tool.frameworkPhase]
@@ -115,74 +130,86 @@ export const BusinessToolRoute = () => {
   const loadSample = seedStore.starts.find((s) => s.loadSample)?.loadSample
   const seedFromAssessment = seedStore.starts.find((s) => s.seedFromAssessment)?.seedFromAssessment
   const seedNote = seedStore.starts.find((s) => s.seedFromAssessment)?.seedNote
+  const latest = byRecord(revisions, 'tool', tool.id)[0]
 
+  // T1: breadcrumb (it goes back to the catalogue view the tool was opened from), the one H1 with
+  // the Output-kind chip beside it, then the standards chips, the feedback icons and provenance.
   const header = (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-3">
-        <RoleButton emphasis="quiet" onClick={handleBack}>
-          <ArrowLeft className="w-4 h-4 mr-1" />
-          All Tools
-        </RoleButton>
-        <div className="ml-auto flex items-center gap-1">
-          <EndorseButton
-            endorseUrl={buildEndorsementUrl({
-              category: 'pqc-tool-endorsement',
-              title: `Endorse: ${tool.name}`,
-              resourceType: 'Business Tool',
-              resourceId: tool.id,
-              resourceDetails,
-              pageUrl: `/business/tools/${tool.id}`,
-            })}
-            resourceLabel={tool.id}
-            resourceType="business-tool"
-            variant="icon"
-          />
-          <FlagButton
-            flagUrl={buildFlagUrl({
-              category: 'pqc-tool-endorsement',
-              title: `Flag: ${tool.name}`,
-              resourceType: 'Business Tool',
-              resourceId: tool.id,
-              resourceDetails,
-              pageUrl: `/business/tools/${tool.id}`,
-            })}
-            resourceLabel={tool.id}
-            resourceType="business-tool"
-            variant="icon"
-          />
+    <PageHeader
+      breadcrumb={[
+        {
+          label: 'Business tools',
+          href: '/business/tools',
+          onNavigate: handleBack,
+        },
+        { label: tool.category },
+      ]}
+      title={tool.name}
+      titleClassName="page-title"
+      titleAside={<OutputKindChip word={tool.outputKind} />}
+      meta={
+        <div className="flex flex-col gap-2" data-tool-header>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Standards provenance: the CSWP.39 section the tool belongs to, once. */}
+            <Cswp39SectionBadge
+              sectionRef={tool.cswp39SectionRef}
+              subSection={tool.cswp39SubSection}
+            />
+            <Chip family="category" word={AUDIENCE_WORD[tool.audience ?? 'business']} />
+            <Chip
+              family="category"
+              word={phase.number === null ? phase.name : `Phase ${phase.number} · ${phase.name}`}
+            />
+            <span className="ml-auto flex items-center gap-1" data-tool-feedback={tool.id}>
+              <EndorseButton
+                endorseUrl={buildEndorsementUrl({
+                  category: 'pqc-tool-endorsement',
+                  title: `Endorse: ${tool.name}`,
+                  resourceType: 'Business Tool',
+                  resourceId: tool.id,
+                  resourceDetails,
+                  pageUrl: route,
+                })}
+                resourceLabel={tool.id}
+                resourceType="business-tool"
+                variant="icon"
+              />
+              <FlagButton
+                flagUrl={buildFlagUrl({
+                  category: 'pqc-tool-endorsement',
+                  title: `Flag: ${tool.name}`,
+                  resourceType: 'Business Tool',
+                  resourceId: tool.id,
+                  resourceDetails,
+                  pageUrl: route,
+                })}
+                resourceLabel={tool.id}
+                resourceType="business-tool"
+                variant="icon"
+              />
+            </span>
+          </div>
+          {/* The review line shows once the revision log holds a review record for this tool; none is claimed before. */}
+          {latest && (
+            <ProvenanceLine
+              reviewed
+              draftedByAi={latest.authored_by_llm}
+              verified={latest.merge_timestamp}
+              sourceHref="/revisions"
+            />
+          )}
         </div>
-      </div>
-      {/* The tool name is the page's one level-one heading (Page title style); the breadcrumb sits above it. */}
-      <PageHeader
-        breadcrumb={[
-          {
-            label: 'Business tools',
-            href: '/business/tools',
-            onNavigate: () => navigate('/business/tools'),
-          },
-          { label: tool.category },
-        ]}
-        title={tool.name}
-        titleClassName="page-title"
-      />
-      <div className="flex flex-wrap items-center gap-2">
-        <OutputKindChip word={tool.outputKind} />
-        {/* Standards provenance: the CSWP.39 section the tool belongs to, once. */}
-        <Cswp39SectionBadge sectionRef={tool.cswp39SectionRef} subSection={tool.cswp39SubSection} />
-        <Chip family="category" word={AUDIENCE_WORD[tool.audience ?? 'business']} />
-        <Chip
-          family="category"
-          word={phase.number === null ? phase.name : `Phase ${phase.number} · ${phase.name}`}
-        />
-      </div>
-    </div>
+      }
+    />
   )
 
+  // B: the band; what the tool can and cannot establish is folded behind its More.
   const notice = evidence && (
-    <div className="flex flex-col gap-2">
-      <NoticeLine notA={evidence.notA} onMore={() => setNoticeOpen((o) => !o)} />
-      {noticeOpen && (
-        <div className="rounded-2xl border border-border bg-card p-3 type-small text-muted-foreground">
+    <NoticeLine
+      notA={evidence.notA}
+      moreLabel="What it can and cannot establish ›"
+      more={
+        <div className="flex flex-col gap-1 type-small text-muted-foreground">
           <p>
             <span className="font-semibold text-foreground">What it can show:</span>{' '}
             {evidence.proves}
@@ -196,122 +223,184 @@ export const BusinessToolRoute = () => {
             decision.
           </p>
         </div>
-      )}
-    </div>
+      }
+    />
   )
 
+  // T2: what the reader will do, and the reader's own line ("For your role").
+  const hasRoleNote =
+    personaBlocksFor(route) !== undefined &&
+    (selectedPersona ? Boolean(personaBlocksFor(route)?.[selectedPersona]) : true)
   const brief = (
-    <div className="flex flex-col gap-3">
-      <div className="rounded-2xl border border-border bg-card p-3">
-        <p className="type-body">{withFinalStop(tool.description)}</p>
-        <Expander title="More">
-          <div className="flex flex-col gap-2 type-small text-muted-foreground">
-            <p>
-              <span className="font-semibold text-foreground">What a good answer looks like:</span>{' '}
-              {tool.goodAnswer}
-            </p>
-            {/* One concrete run, written from the tool's real inputs, so "using it" is pictured before the form. */}
-            {tool.workedExample && (
-              <p>
-                <span className="font-semibold text-foreground">Worked example:</span>{' '}
-                <WorkedExampleText text={tool.workedExample} />
-              </p>
-            )}
-            <p>
-              <span className="font-semibold text-foreground">Runtime and privacy:</span> This
-              planning tool runs in your browser. Use synthetic or approved organizational data and
-              review the site privacy terms before entering sensitive material.
-            </p>
-            <p>
-              <Link
-                className="text-primary underline-offset-2 hover:underline"
-                to="/business/tools"
-              >
-                Browse all Business tools
-              </Link>
-              {' · '}
-              <Link className="text-primary underline-offset-2 hover:underline" to="/learn">
-                Browse PQC learning modules
-              </Link>
-            </p>
-          </div>
-        </Expander>
-      </div>
-      {/* "For your role" (src/data/personaBlocks.ts): the role line of the brief. */}
-      <PersonaBlock route={`/business/tools/${tool.id}`} />
-    </div>
+    <ToolBriefCard
+      whatYouWillDo={withFinalStop(tool.description)}
+      forYou={
+        hasRoleNote ? (
+          <ForYouLine
+            roleName={selectedPersona ? PERSONAS[selectedPersona].label : 'every role'}
+            content={<PersonaBlock route={route} bare />}
+          />
+        ) : undefined
+      }
+    />
   )
+
+  // T11: the declared next step.
+  const next = nextStepFor(route, selectedPersona)
+  const nextCards: NextCard[] = next
+    ? [{ id: 'next', eyebrow: 'Next step', title: next.label, to: next.to }]
+    : []
+
+  const related = businessToolRelations(tool.id)
+  const capability = getBusinessCapabilityChecklist(tool.id)
+
+  // Everything else, as named closed sections after the tool (decisions 101 and 115).
+  const sections: ShapeSection[] = [
+    {
+      id: 'about-this-tool',
+      title: 'About this tool',
+      summary: 'What a good answer looks like, a worked example, runtime and privacy',
+      content: (
+        <div className="flex flex-col gap-2 type-small text-muted-foreground">
+          <p>
+            <span className="font-semibold text-foreground">What a good answer looks like:</span>{' '}
+            {tool.goodAnswer}
+          </p>
+          {/* One concrete run, written from the tool's real inputs, so "using it" is pictured before the form. */}
+          {tool.workedExample && (
+            <p>
+              <span className="font-semibold text-foreground">Worked example:</span>{' '}
+              <WorkedExampleText text={tool.workedExample} />
+            </p>
+          )}
+          <p>
+            <span className="font-semibold text-foreground">Runtime and privacy:</span> This
+            planning tool runs in your browser. Use synthetic or approved organizational data and
+            review the site privacy terms before entering sensitive material.
+          </p>
+          <p>
+            <Link
+              className="text-primary-legible underline underline-offset-2"
+              to="/business/tools"
+            >
+              Browse all Business tools
+            </Link>
+            {' · '}
+            <Link className="text-primary-legible underline underline-offset-2" to="/learn">
+              Browse PQC learning modules
+            </Link>
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: 'practice-exercise',
+      title: 'Practice exercise',
+      summary: 'Policy scope, algorithm use and retention risk, on a fictional scenario',
+      content: (
+        <Suspense fallback={null}>
+          <PolicyScopeExercise moduleId={undefined} bare />
+        </Suspense>
+      ),
+    },
+    {
+      id: 'recommended-resources',
+      title: 'Recommended resources',
+      summary: 'Examples in this app, authoritative references, the Playground',
+      content: <RecommendedResourcesPanel stepId={primaryStepForZone(tool.cswp39Zone)} bare />,
+    },
+    ...(capability
+      ? [
+          {
+            id: 'production-tool-capabilities',
+            title: 'Production tool capabilities',
+            summary: `What to require when you evaluate ${capability.productionToolCategory}`,
+            content: <BusinessCapabilityFooter toolId={tool.id} bare />,
+          },
+        ]
+      : []),
+    ...(related.length > 0
+      ? [
+          {
+            id: 'related-content',
+            title: 'Related content',
+            summary: 'Neighbouring tools and the lesson for this phase',
+            count: related.length,
+            content: (
+              <NextCards
+                cards={related.map((r) => ({
+                  id: r.to,
+                  eyebrow: r.reason,
+                  title: r.title,
+                  to: r.to,
+                }))}
+              />
+            ),
+          },
+        ]
+      : []),
+  ]
 
   return (
     // On a phone the pinned Save (T12) sits at the foot of the screen, so the page keeps room below the tool.
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 max-md:pb-24">
       <PinSaveOnPhoneContext.Provider value>
         <ToolSeedContext.Provider value={seedStore.api}>
-          <ToolFrame
+          <ToolPage
             archetype={tool.archetype}
-            slots={{
-              T1: header,
-              B: notice || undefined,
-              S:
-                seedSources.length > 0 || loadSample || seedFromAssessment ? (
-                  <SeededFromLine
-                    sources={seedSources}
-                    details={seedDetails}
-                    onStartBlank={canStartBlank ? seedStore.startBlank : undefined}
-                    onLoadSample={loadSample}
-                    onSeedFromAssessment={seedFromAssessment}
-                    seedNote={seedNote}
-                    assessmentReady={assessmentReady}
+            header={header}
+            notice={notice || undefined}
+            seeded={
+              seedSources.length > 0 || loadSample || seedFromAssessment ? (
+                <SeededFromLine
+                  sources={seedSources}
+                  details={seedDetails}
+                  onStartBlank={canStartBlank ? seedStore.startBlank : undefined}
+                  onLoadSample={loadSample}
+                  onSeedFromAssessment={seedFromAssessment}
+                  seedNote={seedNote}
+                  assessmentReady={assessmentReady}
+                />
+              ) : undefined
+            }
+            brief={brief}
+            // The tool itself: its inputs, actions, outputs and its one export bar (T12).
+            output={
+              <ErrorBoundary
+                key={retry}
+                fallback={
+                  <BlockFrame
+                    title={tool.name}
+                    status="error"
+                    onRetry={() => setRetry((n) => n + 1)}
                   />
-                ) : undefined,
-              T2: brief,
-              // The tool itself: its inputs, actions, outputs and its one export bar (T12).
-              T7: (
-                <ErrorBoundary
-                  key={retry}
+                }
+              >
+                <Suspense
                   fallback={
-                    <BlockFrame
-                      title={tool.name}
-                      status="error"
-                      onRetry={() => setRetry((n) => n + 1)}
-                    />
+                    <div
+                      role="status"
+                      className="space-y-4 p-4"
+                      aria-busy="true"
+                      aria-label={`Loading ${tool.name}`}
+                    >
+                      <Skeleton className="h-8 w-64" />
+                      <Skeleton className="h-48 w-full" />
+                      <Skeleton className="h-32 w-full" />
+                    </div>
                   }
                 >
-                  <Suspense
-                    fallback={
-                      <div
-                        role="status"
-                        className="space-y-4 p-4"
-                        aria-busy="true"
-                        aria-label={`Loading ${tool.name}`}
-                      >
-                        <Skeleton className="h-8 w-64" />
-                        <Skeleton className="h-48 w-full" />
-                        <Skeleton className="h-32 w-full" />
-                      </div>
-                    }
-                  >
-                    {Comp && (
-                      <ScenarioComparisonProvider key={tool.id} toolId={tool.id}>
-                        <Comp />
-                      </ScenarioComparisonProvider>
-                    )}
-                  </Suspense>
-                </ErrorBoundary>
-              ),
-              T10: checks.length > 0 ? <CheckYourself questions={checks} /> : undefined,
-              // Hub source, production tools to evaluate, the next tool in the phase, related content.
-              T11: (
-                <div className="flex flex-col gap-4">
-                  <div className="glass-panel p-4">
-                    <RecommendedResourcesPanel stepId={primaryStepForZone(tool.cswp39Zone)} />
-                  </div>
-                  <BusinessCapabilityFooter toolId={tool.id} />
-                  <NextStepCard route={`/business/tools/${tool.id}`} />
-                  <RelatedContentPanel id={tool.id} entries={businessToolRelations(tool.id)} />
-                </div>
-              ),
-            }}
+                  {Comp && (
+                    <ScenarioComparisonProvider key={tool.id} toolId={tool.id}>
+                      <Comp />
+                    </ScenarioComparisonProvider>
+                  )}
+                </Suspense>
+              </ErrorBoundary>
+            }
+            checkYourself={checks.length > 0 ? <CheckYourself questions={checks} /> : undefined}
+            next={nextCards.length > 0 ? <NextCards cards={nextCards} /> : undefined}
+            sections={sections}
           />
         </ToolSeedContext.Provider>
       </PinSaveOnPhoneContext.Provider>

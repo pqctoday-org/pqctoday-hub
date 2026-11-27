@@ -6,14 +6,19 @@ import { getBusinessCapabilityChecklist } from '@/data/businessCapabilityCheckli
 export interface BusinessCapabilityFooterProps {
   toolId: string
   defaultOpen?: boolean
+  /** Only the content, with no disclosure of its own: a page that wraps it in a named closed section. */
+  bare?: boolean
 }
 
 export const BusinessCapabilityFooter: React.FC<BusinessCapabilityFooterProps> = ({
   toolId,
   defaultOpen = false,
+  bare = false,
 }) => {
   const spec = getBusinessCapabilityChecklist(toolId)
   if (!spec) return null
+
+  if (bare) return <div data-testid="business-capability-footer">{body(spec, true)}</div>
 
   return (
     <details
@@ -33,24 +38,37 @@ export const BusinessCapabilityFooter: React.FC<BusinessCapabilityFooterProps> =
         />
       </summary>
 
-      <div className="mt-3 space-y-2.5 border-t border-border/60 pt-3 text-muted-foreground">
-        <div>
-          <p className="text-xs sm:text-sm font-semibold text-foreground">
-            Capabilities to require in your enterprise tooling:
-          </p>
-          <ul className="mt-1 list-disc space-y-1 pl-5 text-xs sm:text-sm">
-            {spec.requiredCapabilities.map((cap, idx) => (
-              <li key={idx}>{cap}</li>
-            ))}
-          </ul>
-        </div>
-        <p className="text-xs sm:text-sm leading-relaxed">
-          <span className="font-semibold text-foreground">How to evaluate in production:</span>{' '}
-          {spec.evaluationCriteria}
-        </p>
-
-        <p className="text-xs italic text-muted-foreground">{spec.sampleVsProductionBoundary}</p>
-      </div>
+      {body(spec)}
     </details>
+  )
+}
+
+/** The checklist content, shared by the disclosure and the bare form. */
+function body(spec: NonNullable<ReturnType<typeof getBusinessCapabilityChecklist>>, bare = false) {
+  return (
+    <div
+      className={
+        bare
+          ? 'space-y-2.5 text-muted-foreground'
+          : 'mt-3 space-y-2.5 border-t border-border/60 pt-3 text-muted-foreground'
+      }
+    >
+      <div>
+        <p className="text-xs sm:text-sm font-semibold text-foreground">
+          Capabilities to require in your enterprise tooling:
+        </p>
+        <ul className="mt-1 list-disc space-y-1 pl-5 text-xs sm:text-sm">
+          {spec.requiredCapabilities.map((cap, idx) => (
+            <li key={idx}>{cap}</li>
+          ))}
+        </ul>
+      </div>
+      <p className="text-xs sm:text-sm leading-relaxed">
+        <span className="font-semibold text-foreground">How to evaluate in production:</span>{' '}
+        {spec.evaluationCriteria}
+      </p>
+
+      <p className="text-xs italic text-muted-foreground">{spec.sampleVsProductionBoundary}</p>
+    </div>
   )
 }

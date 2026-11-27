@@ -23,12 +23,16 @@ vi.mock('@/utils/analytics', () => ({
 const DROPPED = BUSINESS_TOOLS.filter((t) => PHONE_DROPPED_BUSINESS_TOOL_IDS.has(t.id))
 const OPENABLE = BUSINESS_TOOLS.filter((t) => !PHONE_DROPPED_BUSINESS_TOOL_IDS.has(t.id))
 
-const renderGrid = () =>
+// Grouped by category, so every tool is on the page (the flat list shows 25 at a time).
+const renderGrid = (path = '/business/tools?group=category') =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <BusinessToolsGrid />
     </MemoryRouter>
   )
+
+/** The one main block (the grid), apart from the At a glance tiles that name tools too. */
+const mainGrid = () => within(document.querySelector('[data-shape-slot="main"]') as HTMLElement)
 
 afterEach(() => {
   act(() => usePersonaStore.setState({ selectedPersona: null }))
@@ -39,14 +43,15 @@ describe('Business tools on a phone (the one grid)', () => {
     act(() => usePersonaStore.setState({ selectedPersona: 'cert-engineer' }))
     renderGrid()
     expect(screen.getByText(CERT_ENGINEER_SEQUENCE.heading)).toBeInTheDocument()
+    // The role's essentials are the At a glance tiles; each opens its tool.
     for (const step of CERT_ENGINEER_SEQUENCE.steps) {
-      expect(screen.getByRole('link', { name: new RegExp(step.label) })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: new RegExp(step.label) })).toBeInTheDocument()
     }
   })
 
   it('states the count of every tool in the file (37), the dropped one included', () => {
     renderGrid()
-    expect(screen.getByText('37 tools')).toBeInTheDocument()
+    expect(screen.getAllByText('37 tools').length).toBeGreaterThan(0)
     expect(BUSINESS_TOOLS).toHaveLength(37)
     expect(DROPPED.length).toBeGreaterThan(0)
     expect(OPENABLE.length).toBeGreaterThan(30)
@@ -58,7 +63,7 @@ describe('Business tools on a phone (the one grid)', () => {
       expect(
         screen.queryByRole('link', { name: new RegExp(`Open ${tool.name}`) })
       ).not.toBeInTheDocument()
-      const card = screen.getByRole('heading', { name: tool.name }).closest('li')!
+      const card = mainGrid().getByRole('heading', { name: tool.name }).closest('li')!
       expect(within(card).getByText(tool.goodAnswer)).toBeInTheDocument()
       expect(within(card).getByText('Needs a desktop')).toBeInTheDocument()
     }
@@ -72,7 +77,7 @@ describe('Business tools on a phone (the one grid)', () => {
   it('opens every other tool through a link to its own page', () => {
     renderGrid()
     const first = OPENABLE[0]
-    expect(screen.getByRole('link', { name: `Open ${first.name}` })).toHaveAttribute(
+    expect(mainGrid().getByRole('link', { name: `Open ${first.name}` })).toHaveAttribute(
       'href',
       `/business/tools/${first.id}`
     )
@@ -81,7 +86,7 @@ describe('Business tools on a phone (the one grid)', () => {
   it('names each tool by what it produces, one Output kind chip per card', () => {
     renderGrid()
     const tool = OPENABLE[0]
-    const card = screen.getByRole('heading', { name: tool.name }).closest('li')!
+    const card = mainGrid().getByRole('heading', { name: tool.name }).closest('li')!
     expect(within(card).getByText(new RegExp(tool.outputKind))).toBeInTheDocument()
   })
 
@@ -89,10 +94,12 @@ describe('Business tools on a phone (the one grid)', () => {
     renderGrid()
     const category = 'Vendor & Supply Chain'
     const inCategory = BUSINESS_TOOLS.filter((t) => t.category === category)
+    // On a phone the Filters sheet holds the category pills.
+    fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${category}`) }))
-    expect(screen.getByText(inCategory[0].name)).toBeInTheDocument()
+    expect(mainGrid().getByText(inCategory[0].name)).toBeInTheDocument()
     const outside = BUSINESS_TOOLS.find((t) => t.category !== category)!
-    expect(screen.queryByText(outside.name)).not.toBeInTheDocument()
+    expect(mainGrid().queryByText(outside.name)).not.toBeInTheDocument()
     expect(BUSINESS_CATEGORIES).toContain(category)
   })
 
@@ -102,16 +109,16 @@ describe('Business tools on a phone (the one grid)', () => {
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search business tools' }), {
       target: { value: sample.name },
     })
-    expect(screen.getByText(sample.name)).toBeInTheDocument()
+    expect(mainGrid().getByText(sample.name)).toBeInTheDocument()
   })
 
   it('shows the audience chip only for architect and developer tools', () => {
     renderGrid()
     const architect = OPENABLE.find((t) => t.audience === 'architect')!
-    const card = screen.getByRole('heading', { name: architect.name }).closest('li')!
+    const card = mainGrid().getByRole('heading', { name: architect.name }).closest('li')!
     expect(within(card).getByText('For architects')).toBeInTheDocument()
     const business = OPENABLE.find((t) => !t.audience || t.audience === 'business')!
-    const businessCard = screen.getByRole('heading', { name: business.name }).closest('li')!
+    const businessCard = mainGrid().getByRole('heading', { name: business.name }).closest('li')!
     expect(within(businessCard).queryByText(/For architects|For developers/)).toBeNull()
   })
 

@@ -19,6 +19,7 @@ import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { useMigrateSelectionStore, useSelectedProductIds } from '@/store/useMigrateSelectionStore'
 import { downloadCsv } from '@/utils/csvExport'
 import { MODULE_CATALOG } from '../PKILearning/moduleData'
+import { BUSINESS_TOOLS } from '@/components/BusinessCenter/businessToolsRegistry'
 import { WORKSHOP_TOOLS } from '../Playground/workshopRegistry'
 import { softwareData } from '@/data/migrateData'
 import { bookmarkExportData, bookmarkExportCsv } from './bookmarkExport'
@@ -37,6 +38,8 @@ export const BookmarksPanel = () => {
     toggleMyThreat,
     myPlaygroundTools,
     toggleMyPlaygroundTool,
+    myBusinessTools,
+    toggleMyBusinessTool,
     clearAll,
   } = useBookmarkStore()
 
@@ -75,7 +78,8 @@ export const BookmarksPanel = () => {
     myLearnModules.length +
     myTimelineCountries.length +
     myThreats.length +
-    myPlaygroundTools.length
+    myPlaygroundTools.length +
+    myBusinessTools.length
 
   const handleClearAll = () => {
     clearAll()
@@ -95,6 +99,7 @@ export const BookmarksPanel = () => {
     myTimelineCountries,
     myThreats,
     myPlaygroundTools,
+    myBusinessTools,
   }
   const handleExportJson = () => {
     const data = bookmarkExportData(exportSelection, getProductName)
@@ -372,6 +377,45 @@ export const BookmarksPanel = () => {
                       size="sm"
                       className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => toggleMyPlaygroundTool(id)}
+                      aria-label={`Remove ${tool?.name ?? id} bookmark`}
+                    >
+                      <BookmarkX size={14} className="text-muted-foreground" />
+                    </Button>
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* Business tool bookmarks */}
+        {myBusinessTools.length > 0 && (
+          <section>
+            <h3 className="flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+              <Wrench size={14} />
+              Business tools ({myBusinessTools.length})
+            </h3>
+            <div className="space-y-1">
+              {myBusinessTools.map((id) => {
+                const tool = BUSINESS_TOOLS.find((t) => t.id === id)
+                return (
+                  <div
+                    key={id}
+                    className="flex items-center gap-2 p-2 rounded-lg hover:bg-muted/30 transition-colors group"
+                  >
+                    <Link
+                      onClick={closeSheetOnFollow}
+                      to={getHref(`/business/tools/${encodeURIComponent(id)}`)}
+                      className="flex-1 flex items-center gap-2 min-w-0 text-sm text-foreground hover:text-primary transition-colors"
+                    >
+                      <span className="truncate">{tool?.name ?? id}</span>
+                      <ExternalLink size={12} className="shrink-0 text-muted-foreground" />
+                    </Link>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={() => toggleMyBusinessTool(id)}
                       aria-label={`Remove ${tool?.name ?? id} bookmark`}
                     >
                       <BookmarkX size={14} className="text-muted-foreground" />

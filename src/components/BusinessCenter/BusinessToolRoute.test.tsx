@@ -7,7 +7,7 @@
  * rendered on the Command Center.
  */
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { MemoryRouter, Routes, Route } from 'react-router'
 import { BusinessToolRoute } from './BusinessToolRoute'
@@ -36,6 +36,8 @@ describe('BusinessToolRoute — provenance and resources', () => {
     const tool = BUSINESS_TOOLS.find((t) => t.id === 'raci-builder')!
     expect(tool.workedExample).toBeTruthy()
     renderTool(tool.id)
+    // Decision 101: the worked example sits in the closed "About this tool" section.
+    fireEvent.click(screen.getByRole('button', { name: /About this tool/ }))
     expect(screen.getByText(/Worked example:/)).toBeInTheDocument()
     expect(screen.getByText(new RegExp(tool.workedExample!.slice(0, 40)))).toBeInTheDocument()
   })
@@ -49,8 +51,8 @@ describe('BusinessToolRoute — provenance and resources', () => {
 
   it('renders the recommended-resources panel with in-app hub links', () => {
     renderTool('policy-generator')
-    expect(screen.getByText(/Recommended resources/i)).toBeInTheDocument()
-    expect(screen.getByText(/Examples in this app/i)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Recommended resources/i }))
+    expect(screen.getByText('Examples in this app')).toBeInTheDocument()
   })
 
   it('resolves a step for every tool’s zone, so no tool renders a bare page', () => {
@@ -58,7 +60,7 @@ describe('BusinessToolRoute — provenance and resources', () => {
     for (const tool of BUSINESS_TOOLS) {
       const { unmount } = renderTool(tool.id)
       expect(
-        screen.getByText(/Recommended resources/i),
+        screen.getByRole('button', { name: /Recommended resources/i }),
         `${tool.id} (zone ${tool.cswp39Zone}) rendered no resources panel`
       ).toBeInTheDocument()
       unmount()

@@ -12,8 +12,9 @@
  * one-way implementation looks correct in a browser and still isn't shareable.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router'
+import { checkFirstScreen } from '@/components/grammar'
 import { BusinessToolsGrid } from './BusinessToolsGrid'
 import { BUSINESS_TOOLS } from './businessToolsRegistry'
 
@@ -48,6 +49,9 @@ const renderGrid = (path = '/business/tools') =>
     </MemoryRouter>
   )
 
+/** The one grid of tools, apart from the At a glance tiles that name tools too. */
+const grid = () => within(screen.getByTestId('tool-group-all'))
+
 /** Current query string as the router sees it. */
 const currentParams = () => new URLSearchParams(screen.getByTestId('url-search').textContent ?? '')
 
@@ -61,16 +65,16 @@ beforeEach(() => {
 describe('BusinessToolsGrid — URL is the source of truth', () => {
   it('restores a category-filtered view from the URL', () => {
     renderGrid(`/business/tools?cat=${encodeURIComponent(ROI.category)}`)
-    expect(screen.getByText(ROI.name)).toBeInTheDocument()
+    expect(grid().getByText(ROI.name)).toBeInTheDocument()
     // RACI Builder is in a different category, so it must be filtered out.
     expect(ROI.category).not.toBe(RACI.category)
-    expect(screen.queryByText(RACI.name)).toBeNull()
+    expect(grid().queryByText(RACI.name)).toBeNull()
   })
 
   it('restores a text-searched view from the URL', () => {
     renderGrid('/business/tools?q=RACI')
-    expect(screen.getByText(RACI.name)).toBeInTheDocument()
-    expect(screen.queryByText(ROI.name)).toBeNull()
+    expect(grid().getByText(RACI.name)).toBeInTheDocument()
+    expect(grid().queryByText(ROI.name)).toBeNull()
   })
 
   it('writes the search term to the URL as the user types', () => {
@@ -82,7 +86,7 @@ describe('BusinessToolsGrid — URL is the source of truth', () => {
   it('writes the category to the URL when a pill is clicked', () => {
     renderGrid()
     // eslint-disable-next-line security/detect-non-literal-regexp -- category name from our own registry
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(ROI.category, 'i') }))
+    fireEvent.click(screen.getAllByRole('button', { name: new RegExp(ROI.category, 'i') })[0])
     expect(currentParams().get('cat')).toBe(ROI.category)
   })
 
@@ -92,7 +96,11 @@ describe('BusinessToolsGrid — URL is the source of truth', () => {
     renderGrid(`/business/tools?cat=${encodeURIComponent(ROI.category)}`)
     // The pressed category pill is the way out: pressing it again clears the facet.
     // eslint-disable-next-line security/detect-non-literal-regexp -- category name from our own registry
-    const pill = screen.getByRole('button', { name: new RegExp(ROI.category, 'i'), pressed: true })
+    // (The filters in force repeat it as a removable pill; the first is the category row's.)
+    const pill = screen.getAllByRole('button', {
+      name: new RegExp(ROI.category, 'i'),
+      pressed: true,
+    })[0]
     fireEvent.click(pill)
     expect(currentParams().get('cat')).toBeNull()
   })
@@ -108,45 +116,76 @@ describe('BusinessToolsGrid — URL is the source of truth', () => {
 
     // Fresh mount from the shared link only — no carried-over component state.
     renderGrid(shared)
-    expect(screen.getByText(RACI.name)).toBeInTheDocument()
-    expect(screen.queryByText(ROI.name)).toBeNull()
+    expect(grid().getByText(RACI.name)).toBeInTheDocument()
+    expect(grid().queryByText(ROI.name)).toBeNull()
   })
 })
 
-/** Tool ids in one grid group, in rendered order (scoped so the start-here strip's links are not counted). */
-const groupIds = (category: string) =>
-  Array.from(screen.getByTestId(`tool-group-${category}`).querySelectorAll('a[href]'))
+/** Tool ids in one grid group, in rendered order (scoped so the At a glance tiles are not counted). */
+const groupIds = (key: string) =>
+  Array.from(screen.getByTestId(`tool-group-${key}`).querySelectorAll('a[href]'))
     .map((a) => a.getAttribute('href') ?? '')
     .map((h) => BUSINESS_TOOLS.find((t) => h.endsWith(`/business/tools/${t.id}`))?.id)
     .filter((id): id is string => Boolean(id))
 
-describe('persona-ranked groups (round 9, wave 1.4)', () => {
-  it('with the executive persona, Risk & Strategy opens on the sequence tools in sequence order', async () => {
+describe('persona-ranked list (round 9, wave 1.4)', () => {
+  it('with the executive persona, the flat list opens on the sequence tools in sequence order', async () => {
     const { usePersonaStore } = await import('@/store/usePersonaStore')
     const { getBusinessRoleSequence } = await import('@/data/businessRoleConfig')
     usePersonaStore.setState({ selectedPersona: 'executive' })
     try {
       renderGrid()
-      const riskSeq = getBusinessRoleSequence('executive')
-        .steps.map((s) => s.id)
-        .filter((id) => BUSINESS_TOOLS.find((t) => t.id === id)?.category === 'Risk & Strategy')
-      // roi-calculator (step 2) then board-pitch (step 5): registry order would
-      // put board-pitch second as well, so also check a non-sequence tool sits
-      // after every sequence tool.
-      expect(riskSeq).toEqual(['roi-calculator', 'board-pitch'])
-      const riskIds = groupIds('Risk & Strategy')
-      expect(riskIds.slice(0, 2)).toEqual(riskSeq)
-      expect(riskIds.indexOf('breach-simulator')).toBeGreaterThan(1)
+      const seq = getBusinessRoleSequence('executive').steps.map((s) => s.id)
+      expect(groupIds('all').slice(0, seq.length)).toEqual(seq)
     } finally {
       usePersonaStore.setState({ selectedPersona: null })
     }
   })
-  it('without a persona the group keeps registry order', () => {
+  it('"All roles" in the Role pill lists the tools from A to Z again (?prefs=off)', async () => {
+    const { usePersonaStore } = await import('@/store/usePersonaStore')
+    usePersonaStore.setState({ selectedPersona: 'executive' })
+    try {
+      renderGrid('/business/tools?prefs=off')
+      const names = groupIds('all').map((id) => BUSINESS_TOOLS.find((t) => t.id === id)!.name)
+      expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
+    } finally {
+      usePersonaStore.setState({ selectedPersona: null })
+    }
+  })
+  it('without a persona the flat list is A to Z', () => {
     renderGrid()
+    const names = groupIds('all').map((id) => BUSINESS_TOOLS.find((t) => t.id === id)!.name)
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
+  })
+  it('grouped by category (?group=category) a group keeps registry order', () => {
+    renderGrid('/business/tools?group=category')
     expect(groupIds('Risk & Strategy').slice(0, 3)).toEqual(
       BUSINESS_TOOLS.filter((t) => t.category === 'Risk & Strategy')
         .slice(0, 3)
         .map((t) => t.id)
     )
+  })
+})
+
+describe('the list shape', () => {
+  it('shows 25 tools first with the true total and Show 25 more', () => {
+    renderGrid()
+    expect(groupIds('all')).toHaveLength(25)
+    expect(screen.getByText(/Showing 1–25 of 37/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Show 25 more/ }))
+    expect(groupIds('all')).toHaveLength(37)
+  })
+  it('keeps the first screen to the grammar parts, in order', () => {
+    const { container } = renderGrid()
+    // eslint-disable-next-line testing-library/no-container -- the shape's root carries the slot markers the check reads
+    const root = container.querySelector('[data-page-shape="list"]') as HTMLElement
+    expect(checkFirstScreen(root, 'list')).toEqual([])
+  })
+  it('saves a tool from its card, and the facet column lists the saved ones', () => {
+    renderGrid()
+    fireEvent.click(screen.getAllByRole('button', { name: /^Save / })[0])
+    fireEvent.click(screen.getByRole('button', { name: /Saved tools/ }))
+    expect(currentParams().get('saved')).toBe('1')
+    expect(groupIds('all')).toHaveLength(1)
   })
 })

@@ -8,6 +8,7 @@ export interface BookmarkExportSelection {
   myTimelineCountries: string[]
   myThreats: string[]
   myPlaygroundTools: string[]
+  myBusinessTools?: string[]
 }
 
 /** Keep identities separate from the reader-facing catalogue names. */
@@ -37,6 +38,7 @@ export function bookmarkExportCsv(
     ...selection.myTimelineCountries.map((id) => ({ type: 'timeline', id, label: '' })),
     ...selection.myThreats.map((id) => ({ type: 'threats', id, label: '' })),
     ...selection.myPlaygroundTools.map((id) => ({ type: 'playground', id, label: '' })),
+    ...(selection.myBusinessTools ?? []).map((id) => ({ type: 'business-tool', id, label: '' })),
   ]
   return generateCsv(rows, [
     { header: 'type', accessor: (row) => row.type },

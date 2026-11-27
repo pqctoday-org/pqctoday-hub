@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useMemo, useEffect, useCallback } from 'react'
-import { useLocation, useSearchParams } from 'react-router'
+/**
+ * /business/tools on the list shape (owner decisions 99, 100, 114 to 116):
+ *   header (eyebrow, title, one line, count chip, one For-you line)
+ *   · ONE filter row (the Role lens pill, the Category pills, search)
+ *   · At a glance (the role's essentials, each opening its tool)
+ *   · the facet column (Zone, Framework phase, Audience, Saved) beside the one flat grid of tools
+ * Group by is a view tool beside the grid's heading. Everything else a reader can do is kept.
+ */
+import { useMemo, useEffect, useCallback, useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { businessToolRank } from '@/data/businessToolRank'
 import { filterBusinessTools } from '@/data/businessToolFilters'
 import { useCatalogResultFocus } from '@/hooks/useCatalogResultFocus'
@@ -13,14 +21,22 @@ import {
 import {
   CardGrid,
   Chip,
-  FacetPill,
+  FacetColumn,
   FilterRow,
+  LensBar,
+  ListFooter,
+  ListPage,
   OutputKindChip,
   PageHeader,
-  StepStrip,
-  verbLabel,
+  StatTiles,
+  ViewSwitch,
+  type FacetColumnGroup,
 } from '@/components/grammar'
+import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
+import { PERSONAS } from '@/data/learningPersonas'
+import { useBookmarkStore } from '@/store/useBookmarkStore'
+import { Cswp39SectionBadge } from './widgets/Cswp39SectionBadge'
 import { CSWP39_ZONE_ORDER, CSWP39_ZONE_DETAILS, type ZoneId } from '@/data/cswp39ZoneData'
 import { PHASE_ORDER, FRAMEWORK_PHASES, type PhaseId } from '@/data/frameworkPhases'
 import { logBusinessToolsSearch, logBusinessToolsFilter } from '@/utils/analytics'
@@ -31,31 +47,19 @@ import { getBusinessRoleSequence } from '@/data/businessRoleConfig'
 
 // Badge shown only for the non-default (technical) audiences, so an executive can
 // tell at a glance which tools are meant for architects/developers. Business/GRC
-// tools — the vast majority — carry no badge (they are the expected default).
+// tools (the vast majority) carry no badge: they are the expected default.
 const AUDIENCE_BADGE: Record<Exclude<BusinessToolAudience, 'business'>, string> = {
   architect: 'For architects',
   developer: 'For developers',
 }
 
-// Every tool already carries CSWP.39 zone / framework-phase / audience metadata
-// in the registry — these facets expose it in the grid's filter UI (additive,
-// on top of the existing category + text search).
-const ZONE_FILTER_ITEMS = [
-  { id: 'all', label: 'All Zones' },
-  ...CSWP39_ZONE_ORDER.map((z) => ({ id: z, label: CSWP39_ZONE_DETAILS[z].title })),
-]
-const PHASE_FILTER_ITEMS = [
-  { id: 'all', label: 'All Phases' },
-  ...PHASE_ORDER.map((p) => ({ id: p, label: FRAMEWORK_PHASES[p].name })),
-]
-const AUDIENCE_FILTER_ITEMS: { id: string; label: string }[] = [
-  { id: 'all', label: 'All Audiences' },
+const AUDIENCE_ITEMS: { id: BusinessToolAudience; label: string }[] = [
   { id: 'business', label: 'Business / GRC' },
   { id: 'architect', label: 'Architect' },
   { id: 'developer', label: 'Developer' },
 ]
 
-/** Query-param names for the grid's five facets, plus the grouping mode. */
+/** Query-param names for the grid's facets, the grouping mode and the saved view. */
 const PARAM = {
   q: 'q',
   category: 'cat',
@@ -63,50 +67,57 @@ const PARAM = {
   phase: 'phase',
   audience: 'audience',
   group: 'group',
+  /** `off` lists the tools in plain order instead of ranked for the reader's role. */
+  prefs: 'prefs',
+  /** `1` shows only the tools the reader saved. */
+  saved: 'saved',
 } as const
 
-// WS6c: the zone/phase metadata every tool already carries was only ever
-// exposed as a *filter* (narrow to one zone, lose everything else). Grouping
-// is the other half — see the whole catalogue organized by zone or phase at
-// once, the same way it's always been organized by category. `groupBy`
-// defaults to 'category' so today's view is unchanged unless a visitor
-// explicitly asks for the other lens.
-type GroupMode = 'category' | 'phase' | 'zone'
-const GROUP_MODE_ITEMS: { id: GroupMode; label: string }[] = [
-  { id: 'category', label: 'Category' },
-  { id: 'phase', label: 'Framework phase' },
-  { id: 'zone', label: 'CSWP.39 zone' },
+/** The 25-at-a-time rule for a flat list. */
+const PAGE_SIZE = 25
+
+// Flat grid by default (owner decision 100): the category pills filter it and Group by is an
+// option, never the default. `none` is the flat list.
+type GroupMode = 'none' | 'category' | 'phase' | 'zone'
+const GROUP_MODE_ITEMS: { value: GroupMode; label: string }[] = [
+  { value: 'none', label: 'None' },
+  { value: 'category', label: 'Category' },
+  { value: 'phase', label: 'Phase' },
+  { value: 'zone', label: 'Zone' },
 ]
 
 export const BusinessToolsGrid = () => {
   const isMobileShell = useIsMobileShell()
+  const navigate = useNavigate()
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const startHere = getBusinessRoleSequence(selectedPersona)
-  // WS6b (2026-08-02) — all five facets live in the URL. They were local
-  // useState, so no filtered view of the Command Center was linkable,
-  // shareable, or reachable from another surface: the grid filtered correctly
-  // and then threw the result away on navigation. Mirrors the `update()`
-  // pattern in Algorithms/IndustryLandscapeView.tsx, including `replace: true`
-  // so filtering does not stack history entries.
+  const savedTools = useBookmarkStore((s) => s.myBusinessTools)
+  const toggleSavedTool = useBookmarkStore((s) => s.toggleMyBusinessTool)
+  // All facets live in the URL (WS6b): linkable, shareable, restored on reload. Filters write
+  // with `replace` so they do not stack history entries.
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   useCatalogResultFocus(location.state?.focusBusinessTool, 'business')
+  const [shownCount, setShownCount] = useState(PAGE_SIZE)
 
   const searchQuery = searchParams.get(PARAM.q) ?? ''
   const activeCategory = searchParams.get(PARAM.category)
   const zoneFilter = (searchParams.get(PARAM.zone) ?? 'all') as 'all' | ZoneId
   const phaseFilter = (searchParams.get(PARAM.phase) ?? 'all') as 'all' | PhaseId
   const audienceFilter = (searchParams.get(PARAM.audience) ?? 'all') as 'all' | BusinessToolAudience
-  const groupBy = (searchParams.get(PARAM.group) ?? 'category') as GroupMode
+  const groupBy = (searchParams.get(PARAM.group) ?? 'none') as GroupMode
+  const savedOnly = searchParams.get(PARAM.saved) === '1'
+  // The list is ranked for the reader's chosen role (shown in the Role pill) unless ?prefs=off.
+  const rankedForRole = selectedPersona !== null && searchParams.get(PARAM.prefs) !== 'off'
 
   const update = useCallback(
     (updates: Record<string, string | null>) => {
+      setShownCount(PAGE_SIZE)
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev)
           for (const [k, v] of Object.entries(updates)) {
-            // `all` and empty string are the defaults — omit them so a default
-            // view has a clean URL rather than ?zone=all&phase=all&...
+            // `all` and empty string are the defaults: omit them so a default view has a clean URL.
             if (v === null || v === '' || v === 'all') next.delete(k)
             else next.set(k, v)
           }
@@ -129,11 +140,9 @@ export const BusinessToolsGrid = () => {
     (v: 'all' | BusinessToolAudience) => update({ [PARAM.audience]: v }),
     [update]
   )
-  // 'category' is the default lens (matches every prior release), so it is
-  // omitted from the URL the same way 'all' is for the other facets — a
-  // default view keeps a clean URL.
+  // 'none' is the flat list and is omitted from the URL.
   const setGroupBy = useCallback(
-    (v: GroupMode) => update({ [PARAM.group]: v === 'category' ? null : v }),
+    (v: GroupMode) => update({ [PARAM.group]: v === 'none' ? null : v }),
     [update]
   )
 
@@ -143,15 +152,25 @@ export const BusinessToolsGrid = () => {
     return () => window.clearTimeout(t)
   }, [searchQuery])
 
-  const filteredTools = useMemo(
-    () => filterBusinessTools(BUSINESS_TOOLS, searchParams),
-    [searchParams]
+  const filteredTools = useMemo(() => {
+    const found = filterBusinessTools(BUSINESS_TOOLS, searchParams)
+    return savedOnly ? found.filter((t) => savedTools.includes(t.id)) : found
+  }, [searchParams, savedOnly, savedTools])
+
+  // Facet counts: each facet counts the tools the OTHER filters leave, so a count is what a click
+  // would show.
+  const countWithout = useCallback(
+    (drop: string, pick: (t: (typeof BUSINESS_TOOLS)[number]) => boolean): number => {
+      const p = new URLSearchParams(searchParams)
+      p.delete(drop)
+      return filterBusinessTools(BUSINESS_TOOLS, p).filter(
+        (t) => pick(t) && (!savedOnly || savedTools.includes(t.id))
+      ).length
+    },
+    [searchParams, savedOnly, savedTools]
   )
 
-  // Section order + label per grouping mode. `frameworkPhase`/`cswp39Zone` are
-  // required (non-optional) fields on every BusinessTool — verified against
-  // businessToolsRegistry.tsx — so grouping by either needs no "uncategorized"
-  // fallback bucket the way an optional field would.
+  // Section order + label per grouping mode.
   const groupSections: { key: string; label: string }[] = useMemo(() => {
     if (groupBy === 'phase') {
       return PHASE_ORDER.map((p) => ({ key: p, label: FRAMEWORK_PHASES[p].name }))
@@ -168,17 +187,13 @@ export const BusinessToolsGrid = () => {
     [groupBy]
   )
 
-  // Round 9, wave 1.4 (2026-09-19) — persona-ranked inside each group: the
-  // role's recommended sequence first (in sequence order), then tools whose
-  // audience is the role's, then registry order. Grid position was the
-  // strongest predictor of a business tool being found (WS17: r = 0.81) and
-  // it was the same fixed order for every visitor; now nobody is "position 19
-  // of 19" for the role the tool was written for. No persona: registry order.
-  // The rule itself lives in data/businessToolRank so the phone catalogue ranks
-  // the same way.
+  // Persona-ranked: the role's recommended sequence first (in sequence order), then tools whose
+  // audience is the role's, then the rest. The rule lives in data/businessToolRank so the phone
+  // catalogue ranks the same way. The Role pill shows the ranking and "All roles" clears it (47).
   const rankFor = useCallback(
-    (t: (typeof filteredTools)[number]): number => businessToolRank(t, selectedPersona, startHere),
-    [selectedPersona, startHere]
+    (t: (typeof filteredTools)[number]): number =>
+      rankedForRole ? businessToolRank(t, selectedPersona, startHere) : 1,
+    [rankedForRole, selectedPersona, startHere]
   )
   // A tool opened from here remembers the catalogue's filters, so its back
   // button returns to the same filtered view (BusinessToolRoute reads it).
@@ -186,211 +201,389 @@ export const BusinessToolsGrid = () => {
   const toolLinkState: BusinessToolsLinkState = {
     fromToolsSearch: filterSearch ? `?${filterSearch}` : '',
   }
-  const isUnfilteredView =
-    !searchQuery.trim() &&
-    !activeCategory &&
-    zoneFilter === 'all' &&
-    phaseFilter === 'all' &&
-    audienceFilter === 'all'
+  // Flat list: the role's tools first, then A to Z. A grouped list keeps the registry order inside
+  // each group (the order the tools were authored in).
+  const rankedTools = useMemo(
+    () =>
+      filteredTools
+        .map((t, i) => ({ t, i }))
+        .sort(
+          (a, b) =>
+            rankFor(a.t) - rankFor(b.t) ||
+            (groupBy === 'none' ? a.t.name.localeCompare(b.t.name) : a.i - b.i)
+        )
+        .map(({ t }) => t),
+    [filteredTools, rankFor, groupBy]
+  )
+  const flatShown = rankedTools.slice(0, shownCount)
   const groupedTools: Record<string, typeof filteredTools> = {}
-  for (const section of groupSections) {
-    const tools = filteredTools
-      .map((t, i) => ({ t, i }))
-      .filter(({ t }) => groupKeyFor(t) === section.key)
-      .sort((a, b) => rankFor(a.t) - rankFor(b.t) || a.i - b.i)
-      .map(({ t }) => t)
-    if (tools.length > 0) groupedTools[section.key] = tools
+  if (groupBy !== 'none') {
+    for (const section of groupSections) {
+      const tools = rankedTools.filter((t) => groupKeyFor(t) === section.key)
+      if (tools.length > 0) groupedTools[section.key] = tools
+    }
   }
 
-  const emptyFilters =
-    searchQuery.trim() || zoneFilter !== 'all' || phaseFilter !== 'all' || audienceFilter !== 'all'
-  const activeFilterWords = [
-    searchQuery.trim() ? `Search: “${searchQuery.trim()}”` : null,
-    activeCategory ? `Category: ${activeCategory}` : null,
-    zoneFilter !== 'all' ? `Zone: ${CSWP39_ZONE_DETAILS[zoneFilter].title}` : null,
-    phaseFilter !== 'all' ? `Phase: ${FRAMEWORK_PHASES[phaseFilter].name}` : null,
-    audienceFilter !== 'all'
-      ? `Audience: ${AUDIENCE_FILTER_ITEMS.find((i) => i.id === audienceFilter)?.label}`
+  const resetFilters = () =>
+    update({
+      [PARAM.q]: null,
+      [PARAM.category]: null,
+      [PARAM.zone]: null,
+      [PARAM.phase]: null,
+      [PARAM.audience]: null,
+      [PARAM.saved]: null,
+    })
+
+  // The filters in force, as removable pills.
+  const activeFilterChips: { id: string; label: string; onClear: () => void }[] = [
+    searchQuery.trim()
+      ? { id: 'q', label: `Search: “${searchQuery.trim()}”`, onClear: () => setSearchQuery('') }
       : null,
+    activeCategory
+      ? { id: 'cat', label: activeCategory, onClear: () => setActiveCategory(null) }
+      : null,
+    zoneFilter !== 'all'
+      ? {
+          id: 'zone',
+          label: CSWP39_ZONE_DETAILS[zoneFilter].title,
+          onClear: () => setZoneFilter('all'),
+        }
+      : null,
+    phaseFilter !== 'all'
+      ? {
+          id: 'phase',
+          label: FRAMEWORK_PHASES[phaseFilter].name,
+          onClear: () => setPhaseFilter('all'),
+        }
+      : null,
+    audienceFilter !== 'all'
+      ? {
+          id: 'audience',
+          label: AUDIENCE_ITEMS.find((i) => i.id === audienceFilter)?.label ?? audienceFilter,
+          onClear: () => setAudienceFilter('all'),
+        }
+      : null,
+    savedOnly
+      ? { id: 'saved', label: 'Saved tools', onClear: () => update({ [PARAM.saved]: null }) }
+      : null,
+  ].filter((c): c is { id: string; label: string; onClear: () => void } => c !== null)
+  const activeFilterWords = activeFilterChips.map((c) => c.label).join(' · ')
+
+  const cardsFor = (tools: typeof filteredTools) =>
+    tools.map((tool) => {
+      const ToolIcon = tool.icon
+      const phase = FRAMEWORK_PHASES[tool.frameworkPhase]
+      const saved = savedTools.includes(tool.id)
+      // A tool whose own screen does not fit a phone is listed with its answer and no
+      // way to open it there (the phone catalogue's rule, kept on the one grid).
+      const phoneDropped = isMobileShell && PHONE_DROPPED_BUSINESS_TOOL_IDS.has(tool.id)
+      return {
+        id: tool.id,
+        title: tool.name,
+        icon: <ToolIcon size={18} aria-hidden="true" />,
+        dataAttrs: { 'data-business-result': tool.id },
+        chips: (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <OutputKindChip word={tool.outputKind} />
+            <Cswp39SectionBadge
+              sectionRef={tool.cswp39SectionRef}
+              subSection={tool.cswp39SubSection}
+            />
+            {tool.audience && tool.audience !== 'business' && (
+              <Chip family="category" word={AUDIENCE_BADGE[tool.audience]} />
+            )}
+            {phoneDropped && <Chip family="category" word="Needs a desktop" />}
+          </div>
+        ),
+        // One short description (two lines at most, cut at a word) and the phase it belongs to.
+        body: (
+          <>
+            <p className="line-clamp-2">{phoneDropped ? tool.goodAnswer : tool.description}</p>
+            <p className="mt-1 type-chip">
+              {phase.number === null ? phase.name : `Phase ${phase.number} · ${phase.name}`}
+            </p>
+          </>
+        ),
+        bookmark: {
+          label: saved ? `Remove ${tool.name} from saved tools` : `Save ${tool.name}`,
+          pressed: saved,
+          onToggle: () => toggleSavedTool(tool.id),
+        },
+        action: phoneDropped
+          ? undefined
+          : {
+              label: 'Open tool',
+              ariaLabel: `Open ${tool.name}`,
+              href: `/business/tools/${tool.id}`,
+              state: toolLinkState,
+              dataAttrs: { 'data-business-open': '' },
+            },
+      }
+    })
+
+  // The facet column: Zone, Framework phase and Audience, each with counts, and the saved tools.
+  // On a phone the same groups sit in the Filters sheet.
+  const facetGroups: FacetColumnGroup[] = [
+    {
+      id: 'zone',
+      title: 'CSWP.39 zone',
+      active: zoneFilter !== 'all',
+      items: CSWP39_ZONE_ORDER.map((z) => ({
+        id: z,
+        label: CSWP39_ZONE_DETAILS[z].title,
+        count: countWithout(PARAM.zone, (t) => t.cswp39Zone === z),
+        pressed: zoneFilter === z,
+        onToggle: (next) => {
+          logBusinessToolsFilter(next ? `zone:${z}` : null)
+          setZoneFilter(next ? z : 'all')
+        },
+      })),
+    },
+    {
+      id: 'phase',
+      title: 'Framework phase',
+      defaultOpen: false,
+      active: phaseFilter !== 'all',
+      items: PHASE_ORDER.map((p) => ({
+        id: p,
+        label: FRAMEWORK_PHASES[p].name,
+        count: countWithout(PARAM.phase, (t) => t.frameworkPhase === p),
+        pressed: phaseFilter === p,
+        onToggle: (next) => {
+          logBusinessToolsFilter(next ? `phase:${p}` : null)
+          setPhaseFilter(next ? p : 'all')
+        },
+      })),
+    },
+    {
+      id: 'audience',
+      title: 'Audience',
+      active: audienceFilter !== 'all',
+      items: AUDIENCE_ITEMS.map((a) => ({
+        id: a.id,
+        label: a.label,
+        count: countWithout(PARAM.audience, (t) => (t.audience ?? 'business') === a.id),
+        pressed: audienceFilter === a.id,
+        onToggle: (next) => {
+          logBusinessToolsFilter(next ? `audience:${a.id}` : null)
+          setAudienceFilter(next ? a.id : 'all')
+        },
+      })),
+    },
+    {
+      id: 'saved',
+      title: 'Your list',
+      active: savedOnly,
+      items: [
+        {
+          id: 'saved',
+          label: 'Saved tools',
+          count: savedTools.length,
+          pressed: savedOnly,
+          onToggle: (next) => update({ [PARAM.saved]: next ? '1' : null }),
+        },
+      ],
+    },
   ]
-    .filter(Boolean)
-    .join(' · ')
+  const facetColumn = <FacetColumn groups={facetGroups} label="Filter the tools" />
+
+  // ── Lens: the Role pill ranks the list for the reader's role ("All roles" clears it, owner
+  // decision 47); the dimensions the tools do not carry are named once as "Not mapped".
+  const lensBar = (
+    <LensBar
+      dimensions={[
+        { dimension: 'NICE area', available: false, options: [], value: null },
+        {
+          dimension: 'Role',
+          available: true,
+          options: [],
+          value: null,
+          control: (
+            <FilterDropdown
+              pill="Role"
+              disabled={!selectedPersona}
+              items={[
+                { id: 'All', label: 'All roles' },
+                ...(selectedPersona
+                  ? [{ id: selectedPersona, label: PERSONAS[selectedPersona].label }]
+                  : []),
+              ]}
+              selectedId={rankedForRole && selectedPersona ? selectedPersona : 'All'}
+              onSelect={(id) => update({ [PARAM.prefs]: id === 'All' ? 'off' : null })}
+              defaultLabel="All roles"
+              ariaLabel="Role"
+            />
+          ),
+        },
+        { dimension: 'Industry', available: false, options: [], value: null },
+        { dimension: 'Geography', available: false, options: [], value: null },
+        { dimension: 'Proficiency', available: false, options: [], value: null },
+      ]}
+      onChange={() => {}}
+      groupNotMapped
+    />
+  )
+
+  const searchProps = {
+    value: searchQuery,
+    onChange: setSearchQuery,
+    label: 'Search business tools',
+    placeholder: 'Search tools or keywords…',
+    dataAttrs: { 'data-business-search': '' } as Record<`data-${string}`, string>,
+  }
+  const categoryFacets = BUSINESS_CATEGORIES.map((cat) => ({
+    slug: cat,
+    label: cat,
+    count: BUSINESS_TOOLS.filter((t) => t.category === cat).length,
+  }))
+  const onCategoryChange = (next: string | null) => {
+    if (next !== activeCategory) logBusinessToolsFilter(next)
+    setActiveCategory(next)
+  }
+
+  // ── The ONE filter row (decision 114): lens, category pills, search. On a phone the Filters
+  // sheet button and the search; the sheet holds the lens, the categories, the facets and Group by.
+  const groupByControl = (
+    <ViewSwitch
+      label="Group by"
+      options={GROUP_MODE_ITEMS}
+      value={groupBy}
+      onChange={(v) => setGroupBy(v)}
+    />
+  )
+  const filters = isMobileShell ? (
+    <div data-filter-part className="flex items-center gap-1.5">
+      <FilterDrawer
+        filterContent={
+          <div className="flex flex-col gap-4">
+            {lensBar}
+            <FilterRow
+              facetKey={PARAM.category}
+              label="Category"
+              facets={categoryFacets}
+              value={activeCategory}
+              onFacetChange={onCategoryChange}
+            />
+            {facetColumn}
+            <div className="flex flex-col gap-1.5">
+              <span className="type-eyebrow">Group by</span>
+              {groupByControl}
+            </div>
+          </div>
+        }
+        activeFilterCount={activeFilterChips.length + (groupBy !== 'none' ? 1 : 0)}
+        onClearAll={resetFilters}
+      />
+      <div className="min-w-0 flex-1">
+        <FilterRow
+          facetKey="q"
+          facets={[]}
+          value={null}
+          onFacetChange={() => {}}
+          search={searchProps}
+        />
+      </div>
+    </div>
+  ) : (
+    <FilterRow
+      facetKey={PARAM.category}
+      label="Category"
+      lens={lensBar}
+      facets={categoryFacets}
+      value={activeCategory}
+      onFacetChange={onCategoryChange}
+      search={searchProps}
+    />
+  )
+
+  // ── At a glance: the reader's essentials, one tile each, each opening its tool. ──
+  const tiles = (
+    <StatTiles
+      title="At a glance"
+      hideTitle={false}
+      aside={startHere.heading}
+      tiles={startHere.steps.map((st) => ({
+        id: st.id,
+        label: st.label,
+        value: String(st.step),
+        hint: BUSINESS_TOOLS.find((t) => t.id === st.id)?.name,
+        action: 'Open tool ›',
+        onSelect: () => navigate(`/business/tools/${st.id}`, { state: toolLinkState }),
+      }))}
+    />
+  )
+
+  const countText = `${filteredTools.length} ${filteredTools.length === 1 ? 'tool' : 'tools'}`
+  const listAside = (
+    <>
+      <span>{countText}</span>
+      {!isMobileShell && groupByControl}
+    </>
+  )
+
+  const main =
+    filteredTools.length === 0 ? (
+      <CardGrid
+        title="All tools"
+        aside={listAside}
+        cards={[]}
+        emptyThing="tools"
+        activeFilter={activeFilterWords}
+        onClearFilters={activeFilterChips.length > 0 ? resetFilters : undefined}
+      />
+    ) : groupBy === 'none' ? (
+      // Flat grid (default): the first page of the filtered tools, 25 at a time.
+      <div data-testid="tool-group-all" className="flex flex-col gap-3">
+        <CardGrid title="All tools" aside={listAside} cards={cardsFor(flatShown)} />
+        <ListFooter
+          shown={flatShown.length}
+          total={filteredTools.length}
+          onShowMore={() => setShownCount((n) => n + PAGE_SIZE)}
+        />
+      </div>
+    ) : (
+      // Tool cards, sectioned per the active Group-by mode.
+      <>
+        {groupSections
+          .filter((section) => groupedTools[section.key])
+          .map((section, i) => (
+            <div key={section.key} data-testid={`tool-group-${section.key}`}>
+              <CardGrid
+                title={section.label}
+                aside={i === 0 ? listAside : undefined}
+                cards={cardsFor(groupedTools[section.key])}
+              />
+            </div>
+          ))}
+      </>
+    )
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6">
-      <PageHeader
-        title="Business Tools"
-        titleClassName="page-title"
-        summary="Interactive planning and governance tools for PQC migration — ROI calculators, RACI builders, vendor scorecards, and more."
-        count={{ value: filteredTools.length, unit: filteredTools.length === 1 ? 'tool' : 'tools' }}
-      />
-
-      {/* Search + category facet (?cat=) */}
-      <FilterRow
-        facetKey={PARAM.category}
-        facets={BUSINESS_CATEGORIES.map((cat) => ({
-          slug: cat,
-          label: cat,
-          count: BUSINESS_TOOLS.filter((t) => t.category === cat).length,
-        }))}
-        value={activeCategory}
-        onFacetChange={(next) => {
-          if (next !== activeCategory) logBusinessToolsFilter(next)
-          setActiveCategory(next)
-        }}
-        search={{
-          value: searchQuery,
-          onChange: setSearchQuery,
-          label: 'Search business tools',
-          dataAttrs: { 'data-business-search': '' },
-        }}
-      />
-
-      {/* Zone / phase / audience facets — same registry metadata each tool card
-          already carries, just exposed as filters (additive to category + text). */}
-      <div
-        role="group"
-        aria-label="Filter by zone, phase, or audience"
-        className="flex flex-wrap items-center gap-2"
-      >
-        <FilterDropdown
-          items={ZONE_FILTER_ITEMS}
-          selectedId={zoneFilter}
-          onSelect={(id) => {
-            logBusinessToolsFilter(id === 'all' ? null : `zone:${id}`)
-            setZoneFilter(id as 'all' | ZoneId)
-          }}
-          label="Zone"
-          size="sm"
-          noContainer
-          className="max-md:[&_button]:min-h-[44px]"
-        />
-        <FilterDropdown
-          items={PHASE_FILTER_ITEMS}
-          selectedId={phaseFilter}
-          onSelect={(id) => {
-            logBusinessToolsFilter(id === 'all' ? null : `phase:${id}`)
-            setPhaseFilter(id as 'all' | PhaseId)
-          }}
-          label="Phase"
-          size="sm"
-          noContainer
-          className="max-md:[&_button]:min-h-[44px]"
-        />
-        <FilterDropdown
-          items={AUDIENCE_FILTER_ITEMS}
-          selectedId={audienceFilter}
-          onSelect={(id) => {
-            logBusinessToolsFilter(id === 'all' ? null : `audience:${id}`)
-            setAudienceFilter(id as 'all' | BusinessToolAudience)
-          }}
-          label="Audience"
-          size="sm"
-          noContainer
-          className="max-md:[&_button]:min-h-[44px]"
-        />
-      </div>
-
-      {/* WS6c: how the grid is sectioned — independent of the facets above,
-          which narrow WHICH tools show; this changes how the remaining
-          ones are organized into headed groups. */}
-      <div role="group" aria-label="Group tools by" className="flex flex-wrap items-center gap-2">
-        <span className="type-eyebrow">Group by</span>
-        {GROUP_MODE_ITEMS.map((mode) => (
-          <FacetPill
-            key={mode.id}
-            label={mode.label}
-            pressed={groupBy === mode.id}
-            onToggle={() => setGroupBy(mode.id)}
-          />
-        ))}
-      </div>
-
-      {/* Start-here sequence — only on the unfiltered view, so it reads as a
-          suggested path without fighting an active search, category, zone,
-          phase or audience filter. */}
-      {isUnfilteredView && (
-        <section className="flex flex-col gap-2">
-          <h2 className="type-eyebrow">{startHere.heading}</h2>
-          <StepStrip
-            label={startHere.heading}
-            steps={startHere.steps.map((st) => ({
-              id: st.id,
-              label: st.label,
-              href: `/business/tools/${st.id}`,
-              hrefState: toolLinkState,
-            }))}
-            currentId=""
-          />
-        </section>
-      )}
-
-      {/* Empty state */}
-      {Object.keys(groupedTools).length === 0 && (
-        <CardGrid
-          title="Business tools"
-          hideTitle
-          cards={[]}
-          emptyThing="tools"
-          activeFilter={activeFilterWords}
-          onClearFilters={
-            emptyFilters || activeCategory
-              ? () =>
-                  update({
-                    [PARAM.q]: null,
-                    [PARAM.category]: null,
-                    [PARAM.zone]: null,
-                    [PARAM.phase]: null,
-                    [PARAM.audience]: null,
-                  })
+    <ListPage
+      className="mx-auto max-w-7xl px-4 py-6 sm:px-6"
+      header={
+        <PageHeader
+          eyebrow="Business tools"
+          title="Business Tools"
+          titleClassName="page-title"
+          summary="Interactive planning and governance tools for PQC migration — ROI calculators, RACI builders, vendor scorecards, and more."
+          count={{ value: BUSINESS_TOOLS.length, unit: 'tools' }}
+          forYou={
+            selectedPersona
+              ? {
+                  role: PERSONAS[selectedPersona].label,
+                  content: <p data-testid="persona-page-note">{startHere.guidance}</p>,
+                }
               : undefined
           }
         />
-      )}
-
-      {/* Tool cards, sectioned per the active Group-by mode */}
-      {groupSections.map((section) => {
-        const tools = groupedTools[section.key]
-        if (!tools) return null
-        return (
-          <div key={section.key} data-testid={`tool-group-${section.key}`}>
-            <CardGrid
-              title={section.label}
-              cards={tools.map((tool) => {
-                const kind = tool.outputKind
-                // A tool whose own screen does not fit a phone is listed with its answer and no
-                // way to open it there (the phone catalogue's rule, kept on the one grid).
-                const phoneDropped = isMobileShell && PHONE_DROPPED_BUSINESS_TOOL_IDS.has(tool.id)
-                return {
-                  id: tool.id,
-                  title: tool.name,
-                  dataAttrs: { 'data-business-result': tool.id },
-                  chips: (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {kind && <OutputKindChip word={kind} />}
-                      {tool.audience && tool.audience !== 'business' && (
-                        <Chip family="category" word={AUDIENCE_BADGE[tool.audience]} />
-                      )}
-                      <Chip family="category" word={`CSWP.39 ${tool.cswp39SectionRef}`} />
-                      {phoneDropped && <Chip family="category" word="Needs a desktop" />}
-                    </div>
-                  ),
-                  body: phoneDropped ? tool.goodAnswer : tool.description,
-                  action: phoneDropped
-                    ? undefined
-                    : {
-                        label: verbLabel('open'),
-                        ariaLabel: `${verbLabel('open')} ${tool.name}`,
-                        href: `/business/tools/${tool.id}`,
-                        state: toolLinkState,
-                        dataAttrs: { 'data-business-open': '' },
-                      },
-                }
-              })}
-            />
-          </div>
-        )
-      })}
-    </div>
+      }
+      filters={filters}
+      activeFilters={{ filters: activeFilterChips, onClearAll: resetFilters }}
+      tiles={tiles}
+      facets={isMobileShell ? undefined : facetColumn}
+      facetsLabel="Filter the tools"
+      main={main}
+    />
   )
 }
