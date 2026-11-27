@@ -111,7 +111,7 @@ describe('SshSimulationPanel', () => {
 
   it('renders the reset button', () => {
     renderPanel()
-    expect(screen.getByRole('button', { name: /reset/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /start over/i })).toBeInTheDocument()
   })
 
   it('renders the comparison panel with empty placeholders', () => {
@@ -127,7 +127,7 @@ describe('SshSimulationPanel', () => {
 
   it('calls sshEngine.terminate on reset', () => {
     renderPanel()
-    fireEvent.click(screen.getByRole('button', { name: /reset/i }))
+    fireEvent.click(screen.getByRole('button', { name: /start over/i }))
     expect(sshEngine.terminate).toHaveBeenCalled()
   })
 

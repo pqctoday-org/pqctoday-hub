@@ -58,7 +58,7 @@ test.describe('PQC SSH Simulator', () => {
   })
 
   test('shows the reset button', async ({ page }) => {
-    await expect(page.getByRole('button', { name: /reset/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: /start over/i })).toBeVisible()
   })
 
   test('renders comparison panel placeholders for both legs', async ({ page }) => {

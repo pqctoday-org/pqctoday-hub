@@ -13,6 +13,13 @@ import {
   Loader2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { DataTable, Expander, Verdict } from '@/components/grammar'
+import { formatRatio } from '@/lib/format'
+import {
+  readAlgAddress,
+  useAlgAddress,
+  useStepAddress,
+} from '@/components/Playground/toolFrame/useToolAddress'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { ENVELOPE_ENCRYPTION_STEPS, type EnvelopeEncryptionStep } from '../data/kmsConstants'
 import {
@@ -72,6 +79,13 @@ import { formatSessionTime } from '@/lib/format'
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 type KekAlgorithm = 'ml-kem-512' | 'ml-kem-768' | 'ml-kem-1024' | 'rsa-2048' | 'rsa-4096'
+const KEK_ALGORITHMS: readonly KekAlgorithm[] = [
+  'ml-kem-512',
+  'ml-kem-768',
+  'ml-kem-1024',
+  'rsa-2048',
+  'rsa-4096',
+]
 type WrapMechanism = 'aes-kw' | 'aes-kwp' | 'aes-gcm'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -506,9 +520,13 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768
   const [flowDiagramOpen, setFlowDiagramOpen] = useState(!isMobile)
   const [artifactTableOpen, setArtifactTableOpen] = useState(!isMobile)
+  useStepAddress(currentStep)
 
   // Configuration
-  const [kekAlgo, setKekAlgo] = useState<KekAlgorithm>('ml-kem-768')
+  const [kekAlgo, setKekAlgo] = useState<KekAlgorithm>(
+    () => readAlgAddress(KEK_ALGORITHMS) ?? 'ml-kem-768'
+  )
+  useAlgAddress(kekAlgo)
   const [wrapMech, setWrapMech] = useState<WrapMechanism>('aes-kw')
 
   // Live HSM mode
@@ -1004,11 +1022,20 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
   const classicalTotalSizes = [
     `${classicalPkBytes} B`,
     `${classicalPkBytes} B`,
-    'N/A',
+    'Not applicable',
     `${classicalPkBytes} B`,
     '32 B',
   ]
   const pqcTotalSizes = [pqcPkStr, pqcCtStr, '32 B', totalPqcStr, '32 B']
+  // The same sizes as numbers, for the Δ column (the classical flow has no derive step).
+  const classicalTotalBytes = [classicalPkBytes, classicalPkBytes, null, classicalPkBytes, 32]
+  const pqcTotalBytes = [
+    pqcRefSizes.pk,
+    pqcRefSizes.ct + 32,
+    32,
+    pqcRefSizes.ct + wrapOverheadBytes,
+    32,
+  ]
 
   // Step 1 comparison multiplier for the info note
   const step1ComparisonNote = (() => {
@@ -1234,9 +1261,9 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                     Full key comparison (32 B):
                   </span>
                   {kcvResult.comparison.fullMatch ? (
-                    <span className="text-status-success font-bold">✓ Byte-identical</span>
+                    <Verdict word="Match" detail="Byte-identical" />
                   ) : (
-                    <span className="text-status-error font-bold">✗ Keys differ</span>
+                    <Verdict word="Mismatch" detail="Keys differ" />
                   )}
                 </div>
                 <div className="flex items-center gap-3">
@@ -1249,9 +1276,9 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                   {kcvResult.comparison.kcvMatch === null ? (
                     <span className="text-muted-foreground ml-1">not returned</span>
                   ) : kcvResult.comparison.kcvMatch ? (
-                    <span className="text-foreground font-bold ml-1">Same KCV</span>
+                    <Verdict word="Match" detail="Same KCV" />
                   ) : (
-                    <span className="text-status-error font-bold ml-1">Different KCV</span>
+                    <Verdict word="Mismatch" detail="Different KCV" />
                   )}
                 </div>
               </div>
@@ -1583,7 +1610,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                 ? hke1TotalBytes(2)
                 : mlKemSizes.ct + wrapOverheadBytes
               : classRef
-            const ratio = mlKemSizes ? (pqcTotal / classRef).toFixed(1) : '—'
+            const ratio = mlKemSizes ? formatRatio(pqcTotal, classRef) : 'Not applicable'
             const pqcTotalLabel = mlKemSizes ? `${pqcTotal.toLocaleString()} B` : `${classRef} B`
             const boundary = hke1Covers ? 'complete HKE1 envelope' : 'data fields only'
             const pqcDesc = mlKemSizes
@@ -1604,12 +1631,12 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                     <div className="text-[10px] text-muted-foreground">{pqcDesc}</div>
                   </div>
                   <div className="bg-status-warning/5 rounded-lg p-3 border border-status-warning/20 text-center">
-                    <div className="text-lg font-bold text-status-warning">{ratio}x</div>
-                    <div className="text-[10px] text-muted-foreground">Size Increase</div>
+                    <div className="text-lg font-bold text-status-warning">{ratio}</div>
+                    <div className="text-[10px] text-muted-foreground">Size increase</div>
                   </div>
                 </div>
                 <p className="text-[10px] text-muted-foreground mt-3">
-                  The {ratio}x increase in wrapped key storage is the cost of quantum-safe envelope
+                  The {ratio} increase in wrapped key storage is the cost of quantum-safe envelope
                   encryption. For most applications, this overhead is manageable. The larger concern
                   is the operational complexity of the 3-step KEM flow versus RSA-OAEP's single
                   operation — though all steps occur server-side.
@@ -1620,58 +1647,38 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
         </div>
       )}
 
-      {/* Step-by-step size table */}
-      <div className="glass-panel border border-border">
-        <Button
-          variant="ghost"
-          className="w-full flex items-center justify-between p-4 text-sm font-semibold text-foreground hover:bg-muted/30 transition-colors h-auto rounded-none"
-          onClick={() => setArtifactTableOpen((v) => !v)}
-          aria-expanded={artifactTableOpen}
-        >
-          <span>Artifact Sizes by Step</span>
-          <ChevronDown
-            size={16}
-            className={`transition-transform ${artifactTableOpen ? 'rotate-180' : ''}`}
-          />
-        </Button>
-        {artifactTableOpen && (
-          <div className="px-4 pb-4 overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b border-border">
-                  <th className="text-left py-2 px-2 text-muted-foreground font-medium">Step</th>
-                  <th className="text-left py-2 px-2 text-muted-foreground font-medium">
-                    Operation
-                  </th>
-                  <th className="text-right py-2 px-2 text-muted-foreground font-medium">
-                    Classical
-                  </th>
-                  <th className="text-right py-2 px-2 text-muted-foreground font-medium">
-                    {isRSA ? 'PQC (ML-KEM-768 ref)' : `PQC (${kekAlgo.toUpperCase()})`}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {ENVELOPE_ENCRYPTION_STEPS.map((s, idx) => (
-                  <tr
-                    key={s.id}
-                    className={`border-b border-border/50 ${idx === currentStep ? 'bg-primary/5' : ''}`}
-                  >
-                    <td className="py-2 px-2 font-bold text-foreground">{s.step}</td>
-                    <td className="py-2 px-2 text-foreground">{s.title}</td>
-                    <td className="py-2 px-2 text-right font-mono text-destructive">
-                      {classicalTotalSizes[idx]}
-                    </td>
-                    <td className="py-2 px-2 text-right font-mono text-primary">
-                      {pqcTotalSizes[idx]}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      {/* Step-by-step size table (T7): a read-only data table with a Δ column */}
+      <Expander
+        title="Artifact sizes by step"
+        open={artifactTableOpen}
+        onOpenChange={setArtifactTableOpen}
+      >
+        <DataTable
+          title="Artifact sizes by step"
+          hideTitle
+          getTag={(r) => r.id}
+          rows={ENVELOPE_ENCRYPTION_STEPS.map((st, idx) => ({
+            id: st.id,
+            step: st.step,
+            operation: st.title,
+            classical: classicalTotalSizes[idx],
+            pqc: pqcTotalSizes[idx],
+            delta: formatRatio(pqcTotalBytes[idx], classicalTotalBytes[idx]),
+            current: idx === currentStep,
+          }))}
+          columns={[
+            { key: 'step', header: 'Step', phone: 'title' },
+            { key: 'operation', header: 'Operation', phone: 'meta' },
+            { key: 'classical', header: 'Classical', phone: 'meta' },
+            {
+              key: 'pqc',
+              header: isRSA ? 'PQC (ML-KEM-768 ref)' : `PQC (${kekAlgo.toUpperCase()})`,
+              phone: 'meta',
+            },
+            { key: 'delta', header: 'Δ', phone: 'status' },
+          ]}
+        />
+      </Expander>
 
       {/* Navigation */}
       <div className="flex items-center justify-between pt-4 border-t border-border">

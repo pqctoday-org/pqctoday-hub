@@ -154,6 +154,8 @@ export interface PickerOption {
   label: string
   /** A small mark before the label of a check chip (multi-select only). */
   icon?: React.ReactNode
+  /** A hover note on a check chip (for example the size a choice adds). */
+  title?: string
 }
 
 interface PickerBase {
@@ -193,6 +195,8 @@ export function PickerField(props: PickerFieldProps) {
               key={o.value}
               label={o.label}
               icon={o.icon}
+              title={o.title}
+              disabled={disabled}
               pressed={chosen.has(o.value)}
               onToggle={(on) =>
                 props.onChange(

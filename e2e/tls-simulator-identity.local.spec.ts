@@ -31,7 +31,9 @@ for (const route of routes) {
         .locator('p')
         .filter({ hasText: 'Your TLS 1.3 handshake completed successfully.' })
       const failure = page.getByText('The TLS handshake failed.', { exact: true })
-      const run = page.getByRole('button', { name: /^(Start Full Interaction|Run Again)$/ })
+      const run = page.getByRole('button', {
+        name: /^(Start Full Interaction|Run Again|Run handshake)$/,
+      })
       await run.click()
       await expect(success).toContainText(/X25519MLKEM768 key exchange/i, { timeout: 25_000 })
       await expect(success).toContainText(/authenticated with rsa_pss_rsae_sha256/i)

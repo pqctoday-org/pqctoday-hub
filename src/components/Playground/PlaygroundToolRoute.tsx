@@ -18,12 +18,9 @@ import { SANDBOX_SCENARIOS } from '@/data/sandboxScenarios'
 import { PlaygroundToolFrame } from './toolFrame/PlaygroundToolFrame'
 import { routeKeyOfTool, sandboxCounterpart } from './toolFrame/toolMeta'
 import { TOOL_CHANGE_MARK } from './toolFrame/toolAddress'
+import { lastWrittenStep, stepIndexFromParam } from './toolFrame/stepAddress'
 
-/** `?step=<n>` is 1-based (the address contract). The tools count their steps from 0. */
-export function stepIndexFromParam(param: string | null): number | undefined {
-  if (param === null || !/^\d+$/.test(param)) return undefined
-  return Math.max(0, Number(param) - 1)
-}
+export { stepIndexFromParam }
 
 /**
  * The frame of one registry tool: its name, brief, module link and (for a sandbox scenario)
@@ -107,11 +104,13 @@ export const PlaygroundToolRoute = () => {
   // ?step=N opens a step-based workshop tool at that step (1-based, like every other step
   // address). Each tool clamps the value into its own range; anything that is not a whole
   // number is ignored. (suci-flow reads its own ?profile= / ?pqcMode= in SuciFlowRoute.)
-  const initialStep = stepIndexFromParam(searchParams.get('step'))
+  const stepParam = searchParams.get('step')
+  const initialStep = stepIndexFromParam(stepParam)
   // A step the tool wrote into the address itself must not start the tool over; only a link does.
-  const changedByTool = Boolean(
-    (location.state as Record<string, unknown> | null)?.[TOOL_CHANGE_MARK]
-  )
+  // Tools mark their own writes either in the navigation state or by noting the step they wrote.
+  const changedByTool =
+    Boolean((location.state as Record<string, unknown> | null)?.[TOOL_CHANGE_MARK]) ||
+    (stepParam !== null && stepParam === lastWrittenStep())
   const [keyStep, setKeyStep] = useState(initialStep)
   if (!changedByTool && keyStep !== initialStep) setKeyStep(initialStep)
 

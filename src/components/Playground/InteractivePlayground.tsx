@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useRef, useEffect, useState } from 'react'
+import { useRef, useEffect } from 'react'
 import { useSearchParams } from 'react-router'
-import { AlertCircle, X, Sparkles } from 'lucide-react'
+import { AlertCircle } from 'lucide-react'
 import clsx from 'clsx'
-import { PageTabBar } from '@/components/grammar'
+import { PageTabBar, ProseBlock } from '@/components/grammar'
+import { DEFAULT_INTERACTIVE_TAB } from './contexts/interactiveTabs'
 import { useSettingsContext } from './contexts/SettingsContext'
 import { useKeyStoreContext } from './contexts/KeyStoreContext'
-import { DataTab } from './tabs/DataTab'
+import { EncryptionDataFields, SigningDataFields } from './tabs/DataTab'
 import { KemOpsTab } from './tabs/KemOpsTab'
 import { SymmetricTab } from './tabs/SymmetricTab'
 import { HashingTab } from './tabs/HashingTab'
@@ -14,7 +15,6 @@ import { SignVerifyTab } from './tabs/SignVerifyTab'
 import { KeyStoreTab } from './tabs/KeyStoreTab'
 import { LogsTab } from './tabs/LogsTab'
 import { logEvent } from '../../utils/analytics'
-import { Button } from '../ui/button'
 import { Card } from '../ui/card'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { ExecutiveRedirectBanner } from '../common/ExecutiveRedirectBanner'
@@ -37,15 +37,17 @@ export const InteractivePlayground = () => {
   } = useSettingsContext()
   const { keyStore } = useKeyStoreContext()
   const [, setSearchParams] = useSearchParams()
-  // Symmetric encryption is drawn with KEM and encrypt on one tab; its own address still opens it.
-  const shownTab = activeTab === 'symmetric' ? 'kem_ops' : activeTab
+  // Symmetric encryption is drawn with KEM and encrypt on one tab, and the data the signing
+  // operations use above Sign & verify; their own addresses still open those tabs.
+  const shownTab =
+    activeTab === 'symmetric' ? 'kem_ops' : activeTab === 'data' ? 'sign_verify' : activeTab
 
   // Sync activeTab + algorithm → URL whenever either changes
   useEffect(() => {
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev)
-        if (activeTab !== 'keystore') next.set('tab', activeTab)
+        if (activeTab !== DEFAULT_INTERACTIVE_TAB) next.set('tab', activeTab)
         else next.delete('tab')
         if (algorithm)
           next.set(
@@ -59,13 +61,6 @@ export const InteractivePlayground = () => {
     )
   }, [activeTab, algorithm, keySize, setSearchParams])
 
-  const [showQuickStart, setShowQuickStart] = useState(() => {
-    try {
-      return sessionStorage.getItem('pqc-playground-qs-dismissed') !== '1'
-    } catch {
-      return true
-    }
-  })
   const errorRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -116,8 +111,6 @@ export const InteractivePlayground = () => {
 
       <InteractiveExecutionNotice executionMode={executionMode} wasmLoaded={wasmLoaded} />
 
-      <PersonaPageNote route="/playground/interactive" className="mb-4 shrink-0" />
-
       {/* Last log entry strip */}
       {lastLogEntry && (
         <div className="flex flex-wrap items-center gap-2 md:gap-4 text-xs font-mono bg-muted px-3 py-1.5 rounded-lg border border-border animate-fade-in mb-4 shrink-0">
@@ -142,39 +135,6 @@ export const InteractivePlayground = () => {
         </div>
       )}
 
-      {/* Quick Start banner */}
-      {showQuickStart && (
-        <div className="relative bg-primary/10 border border-primary/20 rounded-xl p-3 md:p-4 mb-4 shrink-0 animate-fade-in">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="absolute top-2 right-2 h-6 w-6 p-0"
-            aria-label="Dismiss quick start"
-            onClick={() => {
-              setShowQuickStart(false)
-              try {
-                sessionStorage.setItem('pqc-playground-qs-dismissed', '1')
-              } catch {
-                /* ignore */
-              }
-            }}
-          >
-            <X size={14} />
-          </Button>
-          <div className="flex items-start gap-3 pr-6">
-            <Sparkles size={18} className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
-            <div className="space-y-1.5">
-              <p className="text-sm font-semibold text-foreground">Quick Start</p>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Start with the <strong>Key Store</strong> tab to generate a key pair, then switch to{' '}
-                <strong>Sign &amp; Verify</strong> to create and verify a digital signature. The log
-                panel at the bottom shows every operation in real time.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Tab bar (part C): six tabs, Inspect last. The Sym Encrypt tab is part of Encrypt & KEM. */}
       <PageTabBar
         label="Playground operations"
@@ -182,8 +142,8 @@ export const InteractivePlayground = () => {
         value={shownTab}
         onChange={(slug) => handleTabChange(slug as typeof activeTab)}
         tabs={[
+          { slug: 'learn', label: 'Learn' },
           { slug: 'keystore', label: `Keys (${keyStore.length})` },
-          { slug: 'data', label: 'Data' },
           { slug: 'kem_ops', label: 'Encrypt & KEM' },
           { slug: 'sign_verify', label: 'Sign & verify' },
           { slug: 'hashing', label: 'Hash' },
@@ -199,15 +159,45 @@ export const InteractivePlayground = () => {
         className="flex-1 overflow-y-auto custom-scrollbar min-h-0 bg-card rounded-2xl border border-border p-3 md:p-6 relative"
       >
         <h2 className="sr-only">Cryptographic workbench</h2>
-        {activeTab === 'data' && <DataTab />}
+        {activeTab === 'learn' && (
+          <ProseBlock
+            title="Learn"
+            hideTitle
+            sections={[
+              {
+                id: 'quick-start',
+                heading: 'Quick start',
+                body: (
+                  <p>
+                    Start with the <strong>Key Store</strong> tab to generate a key pair, then
+                    switch to <strong>Sign &amp; Verify</strong> to create and verify a digital
+                    signature. The log panel at the bottom shows every operation in real time.
+                  </p>
+                ),
+              },
+              {
+                id: 'what-this-means-for-you',
+                heading: 'What this means for you',
+                hideHeading: true,
+                body: <PersonaPageNote route="/playground/interactive" />,
+              },
+            ]}
+          />
+        )}
         {shownTab === 'kem_ops' && (
           <div className="flex flex-col gap-8">
+            <EncryptionDataFields />
             <KemOpsTab />
             <SymmetricTab />
           </div>
         )}
         {activeTab === 'hashing' && <HashingTab />}
-        {activeTab === 'sign_verify' && <SignVerifyTab />}
+        {shownTab === 'sign_verify' && (
+          <div className="flex flex-col gap-8">
+            <SigningDataFields />
+            <SignVerifyTab />
+          </div>
+        )}
         {activeTab === 'keystore' && <KeyStoreTab />}
         {activeTab === 'logs' && <LogsTab />}
       </div>

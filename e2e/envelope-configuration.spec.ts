@@ -23,7 +23,7 @@ for (const { route, width } of [
     const run = page.getByRole('button', { name: 'Run envelope encryption', exact: true })
     const progress = page.getByRole('button', { name: 'Complete & Next', exact: true })
     const artifacts = page.getByRole('heading', { name: 'Stored Envelope Blobs', exact: true })
-    const verified = page.getByText('✓ Byte-identical', { exact: true })
+    const verified = page.locator('[data-verdict="Match"]').filter({ hasText: 'Byte-identical' })
     await expect(run).toBeVisible({ timeout: 20_000 })
     await run.click()
     await expect(verified).toBeVisible()

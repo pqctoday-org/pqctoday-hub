@@ -18,6 +18,13 @@ import {
   Loader2,
 } from 'lucide-react'
 import { Link } from 'react-router'
+import {
+  readAlgAddress,
+  readTabAddress,
+  useAlgAddress,
+  useTabAddress,
+} from '../toolFrame/useToolAddress'
+import { RoleButton, verbLabel } from '@/components/grammar'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { VpnWireVisualization } from './VpnWireVisualization'
@@ -578,8 +585,16 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   const [selectedMode, setSelectedMode] = useState<IKEv2Mode>(() => {
     const p = new URLSearchParams(window.location.search).get('vpnMode')
     if (p === 'classical' || p === 'hybrid' || p === 'pure-pqc') return p
-    return initialMode ?? 'classical'
+    return (
+      initialMode ?? readAlgAddress(['classical', 'hybrid', 'pure-pqc'] as const) ?? 'classical'
+    )
   })
+  useAlgAddress(selectedMode)
+  // The Form or Config view is in the address too (?tab=config; Form, the first, leaves it).
+  const [lens, setLens] = useState<'form' | 'config'>(
+    () => readTabAddress(['form', 'config'] as const) ?? 'form'
+  )
+  useTabAddress(lens, 'form')
   const selectedModeRef = React.useRef<IKEv2Mode>(selectedMode)
   React.useEffect(() => {
     selectedModeRef.current = selectedMode
@@ -3628,13 +3643,17 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           </div>
         </div>
       )}
-      <Tabs defaultValue="ui" className="w-full">
+      <Tabs
+        value={lens}
+        onValueChange={(v) => setLens(v === 'config' ? 'config' : 'form')}
+        className="w-full"
+      >
         <TabsList className="mb-4">
-          <TabsTrigger value="ui">UI Controls</TabsTrigger>
-          <TabsTrigger value="raw">Raw Config</TabsTrigger>
+          <TabsTrigger value="form">Form</TabsTrigger>
+          <TabsTrigger value="config">Config</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="ui" className="animate-fade-in mt-0">
+        <TabsContent value="form" className="animate-fade-in mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-card border border-border p-4 rounded-xl">
             <div className="space-y-3">
               <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
@@ -3763,7 +3782,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           </div>
         </TabsContent>
 
-        <TabsContent value="raw" className="animate-fade-in mt-0">
+        <TabsContent value="config" className="animate-fade-in mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-wider">
@@ -4012,13 +4031,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={handleReset}
-            className="px-3 py-1.5 bg-destructive/20 rounded hover:bg-destructive/30 text-sm font-bold transition-colors"
-          >
-            Reset
-          </Button>
+          <RoleButton onClick={handleReset}>{verbLabel('startOver')}</RoleButton>
         </div>
       )}
 
@@ -4296,8 +4309,8 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             variant="ghost"
             onClick={handleReset}
             className="p-2 border border-border rounded hover:bg-muted"
-            title="Restart Simulation"
-            aria-label="Restart Simulation"
+            title={verbLabel('startOver')}
+            aria-label={verbLabel('startOver')}
           >
             <RotateCcw size={16} />
           </Button>

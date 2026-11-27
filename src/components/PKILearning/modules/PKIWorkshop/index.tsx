@@ -33,6 +33,7 @@ import { Button } from '@/components/ui/button'
 import { PlaygroundNextStep } from '@/components/Playground/components/PlaygroundNextStep'
 import manifest from './manifest'
 import { clampStep } from '@/utils/clampStep'
+import { useStepAddress } from '@/components/Playground/toolFrame/useToolAddress'
 
 const ARTIFACT_GROUPS = [
   {
@@ -224,6 +225,7 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
   // Learn uses the shell's step state, including its URL and embedded step.
   // The standalone five-step Playground keeps its own local state.
   const [playgroundStep, setPlaygroundStep] = useState(() => clampStep(initialStep, parts.length))
+  useStepAddress(playgroundStep)
   const { updateModuleProgress, markStepComplete, resetModuleProgress } = useModuleStore()
   const [workshopRevision, setWorkshopRevision] = useState(0)
   const completedSteps = useModuleStore((state) => state.modules[MODULE_ID]?.completedSteps)

@@ -1159,7 +1159,7 @@ ${
 4. Verifying MAC (HMAC-SHA3-256 over all ${parsedWire.macInput.length} B before the tag, cut to 8)...
    Recomputed tag: ${toHex(t.recomputedTag)}
    Received tag:   ${toHex(t.receivedTag)}
-   Result: [OK] MAC VALID
+   Result: Valid — MAC verified
 
 5. Decrypting MSIN (AES-256-CTR, zero IV) and BCD-decoding...
    BCD bytes: ${toHex(recovery.msinBcd)}
@@ -1177,7 +1177,7 @@ ${
     ? `4. Verifying MAC...
    Recomputed tag: ${toHex(refusal.trace.recomputedTag)}
    Received tag:   ${toHex(refusal.trace.receivedTag)}
-   Result: [FAIL] MAC invalid — envelope rejected by SIDF
+   Result: Invalid — MAC mismatch; envelope rejected by SIDF
 5. Decrypting MSIN...[ABORTED — MAC verification failed; envelope rejected by SIDF]
 `
     : ''
@@ -1281,7 +1281,7 @@ ${
             macLine = `4. Verifying MAC (HMAC-SHA256)...
    Recomputed tag: ${recomputedTag}
    Stored tag:     ${storedTag || '(missing)'}
-   Result: ${macOk ? '[OK] MAC VALID' : storedTag ? '[FAIL] MAC MISMATCH — SUCI rejected by SIDF' : '[SKIPPED] no stored tag to compare'}`
+   Result: ${macOk ? 'Valid — MAC verified' : storedTag ? 'Invalid — MAC mismatch; SUCI rejected by SIDF' : 'Warning — no stored tag to compare'}`
           }
 
           // Decrypt only if MAC passed (authenticate-then-decrypt per 3GPP TS 33.501)

@@ -25,6 +25,13 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { Link } from 'react-router'
+import { Chip, RoleButton, verbLabel } from '@/components/grammar'
+import {
+  readAlgAddress,
+  readTabAddress,
+  useAlgAddress,
+  useTabAddress,
+} from '../toolFrame/useToolAddress'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 
@@ -67,6 +74,9 @@ function ts() {
   return new Date().toISOString().slice(11, 23)
 }
 
+const SSH_OUTPUT_TABS = ['run-log', 'pkcs11-calls', 'wire-packets', 'config'] as const
+type SshOutputTab = (typeof SSH_OUTPUT_TABS)[number]
+
 export function SshSimulationPanel() {
   const { moduleRef, hSessionRef, isReady, autoInit, hsmKeys, removeHsmKey, clearHsmKeys } =
     useHsmContext()
@@ -77,8 +87,16 @@ export function SshSimulationPanel() {
   >('idle')
   const [pqcKex, setPqcKex] = useState<SshKexAlg>(
     () =>
-      (readAlgorithmLaunch('pqc-ssh-sim')?.parameter as SshKexAlg) ?? 'mlkem768-curve25519-sha256'
+      (readAlgorithmLaunch('pqc-ssh-sim')?.parameter as SshKexAlg) ??
+      readAlgAddress(SSH_KEX_OPTIONS.filter((o) => o.family !== 'classical').map((o) => o.id)) ??
+      'mlkem768-curve25519-sha256'
   )
+  useAlgAddress(pqcKex)
+  // The output tabs are in the address too (?tab=, the slug of the visible label; Run Log, the first, leaves it).
+  const [outputTab, setOutputTab] = useState<SshOutputTab>(
+    () => readTabAddress(SSH_OUTPUT_TABS) ?? 'run-log'
+  )
+  useTabAddress(outputTab, 'run-log')
   const [pqcHostKey, setPqcHostKey] = useState<SshHostKeyAlg>('ssh-mldsa-65')
   const [classicalResult, setClassicalResult] = useState<SshHandshakeResult | undefined>()
   const [pqcResult, setPqcResult] = useState<SshHandshakeResult | undefined>()
@@ -402,31 +420,26 @@ export function SshSimulationPanel() {
         session.
       </GateReason>
       <div className="flex items-center gap-2 flex-wrap">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={runHandshakes}
           disabled={isRunning || !browserSupport.supported}
           aria-label="Run SSH comparison"
+          aria-busy={isRunning}
         >
           <Play className="w-4 h-4 mr-1" />
           {runLabel}
-        </Button>
-        <Button variant="outline" size="sm" onClick={handleReset} disabled={isRunning}>
+        </RoleButton>
+        <RoleButton onClick={handleReset} disabled={isRunning}>
           <RotateCcw className="w-4 h-4 mr-1" />
-          Reset
-        </Button>
+          {verbLabel('startOver')}
+        </RoleButton>
         {phase !== 'idle' && (
           <span className="text-xs text-muted-foreground ml-2">
             {phase === 'done' && 'Comparison runs finished'}
             {phase === 'error' && '✗ Error — see logs'}
             {isRunning && '⏳ Running…'}
           </span>
-        )}
-        {phase === 'done' && (
-          <Button variant="outline" size="sm" onClick={handleReset} className="gap-1.5 ml-auto">
-            <RotateCcw size={14} />
-            Run Again
-          </Button>
         )}
       </div>
 
@@ -484,17 +497,17 @@ export function SshSimulationPanel() {
       <SshComparisonPanel classical={classicalResult} pqc={pqcResult} />
 
       {/* Tabs: logs + PKCS#11 + wire packets */}
-      <Tabs defaultValue="logs">
+      <Tabs value={outputTab} onValueChange={(v) => setOutputTab(v as SshOutputTab)}>
         <TabsList>
-          <TabsTrigger value="logs">Run Log</TabsTrigger>
-          <TabsTrigger value="pkcs11">PKCS#11 Calls</TabsTrigger>
-          <TabsTrigger value="wire">
+          <TabsTrigger value="run-log">Run Log</TabsTrigger>
+          <TabsTrigger value="pkcs11-calls">PKCS#11 Calls</TabsTrigger>
+          <TabsTrigger value="wire-packets">
             Wire Packets{allWirePackets.length > 0 ? ` (${allWirePackets.length})` : ''}
           </TabsTrigger>
           <TabsTrigger value="config">Config</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="logs">
+        <TabsContent value="run-log">
           <div className="glass-panel p-3 h-48 overflow-y-auto font-mono text-xs space-y-0.5">
             {logs.length === 0 ? (
               <p className="text-muted-foreground italic">
@@ -516,7 +529,7 @@ export function SshSimulationPanel() {
           </div>
         </TabsContent>
 
-        <TabsContent value="pkcs11">
+        <TabsContent value="pkcs11-calls">
           <div className="flex items-center justify-between px-3 py-2 border-b border-border mb-2">
             <span className="text-xs font-medium text-muted-foreground">PKCS#11 CALLS</span>
             <Button
@@ -558,7 +571,7 @@ export function SshSimulationPanel() {
           />
         </TabsContent>
 
-        <TabsContent value="wire" className="flex flex-col gap-2">
+        <TabsContent value="wire-packets" className="flex flex-col gap-2">
           <p className="text-[10px] text-muted-foreground px-2 pt-1">
             Real runs: the message sequence is the genuine RFC 4253/4252 flow and the KEX-share /
             signature sizes are the handshake&apos;s actual values; framing bytes are nominal (the
@@ -718,18 +731,14 @@ export function SshSimulationPanel() {
 // Tiny inline badge marking whether a picker option drives the real binary or
 // the TS model. "real" only takes effect when BOTH the real KEX and real host
 // key are selected together (see the banner above the controls).
+// The page carries the one How it runs chip; an option that runs differently from the page says so
+// with a neutral category chip using the same registry word.
 // Wave A (2026-09-18): the badge sits inside the SELECTED picker button, whose
 // fill is bg-primary — a translucent success tint over teal gave green-on-teal
 // text at 1.17:1. Opaque fill + its own foreground, so the host button's
 // colour no longer leaks through.
 const RealityBadge: React.FC<{ real: boolean }> = ({ real }) => (
-  <span
-    className={`ml-1 px-1 rounded text-[8px] uppercase tracking-wide leading-tight ${
-      real ? 'bg-success text-success-foreground' : 'bg-muted text-muted-foreground'
-    }`}
-  >
-    {real ? 'real' : 'model'}
-  </span>
+  <Chip family="category" word={real ? 'Real cryptography' : 'Protocol model'} className="ml-1" />
 )
 
 // a11y (WS14, 2026-08-21): the ladder can scroll horizontally and holds no

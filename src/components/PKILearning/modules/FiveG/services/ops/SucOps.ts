@@ -563,7 +563,7 @@ ${
 4. Verifying MAC (HMAC-SHA3-256 over all ${parsed.macInput.length} B before the tag, cut to 8)...
    Recomputed tag: ${bytesToHex(t.recomputedTag)}
    Received tag:   ${bytesToHex(t.receivedTag)}
-   Result: [OK] MAC VALID
+   Result: Valid — MAC verified
 
 5. Decrypting MSIN (AES-256-CTR, zero IV) and BCD-decoding...
    BCD bytes: ${bytesToHex(recovery.msinBcd)}
@@ -575,7 +575,7 @@ ${
       e as Psc1Refusal & { trace?: { recomputedTag: Uint8Array; receivedTag: Uint8Array } }
     ).trace
     const macDetail = trace
-      ? `\n4. Verifying MAC...\n   Recomputed tag: ${bytesToHex(trace.recomputedTag)}\n   Received tag:   ${bytesToHex(trace.receivedTag)}\n   Result: [FAIL] MAC invalid — envelope rejected by SIDF\n\n5. Decrypting MSIN...[ABORTED — MAC verification failed]`
+      ? `\n4. Verifying MAC...\n   Recomputed tag: ${bytesToHex(trace.recomputedTag)}\n   Received tag:   ${bytesToHex(trace.receivedTag)}\n   Result: Invalid — MAC mismatch; envelope rejected by SIDF\n\n5. Decrypting MSIN...[ABORTED — MAC verification failed]`
       : ''
     const reason = e instanceof Error ? e.message : String(e)
     return `${header}
@@ -622,7 +622,7 @@ export async function sidfDecrypt(ctx: FiveGService, profile: 'A' | 'B' | 'C') {
       macVerificationLine = `4. Verifying MAC (HMAC-SHA-256, truncated to 8 B)...
    Recomputed tag: ${recomputedTag || '(computation failed)'}
    Stored tag:     ${storedTag || '(missing)'}
-   Result: ${macPassed ? '[OK] MAC VALID' : '[FAIL] MAC missing, invalid or mismatched — SUCI rejected'}`
+   Result: ${macPassed ? 'Valid — MAC verified' : 'Invalid — MAC missing or mismatched; SUCI rejected'}`
     } catch {
       macVerificationLine = '4. Verifying MAC...[ERROR — HMAC computation failed]'
     }

@@ -3,6 +3,9 @@ import { useState } from 'react'
 import type { Step } from '../components/StepWizard'
 import type { LogEntry } from '@/components/PKILearning/common/WorkshopOperationLog'
 import { clampStep } from '@/utils/clampStep'
+import { useInToolFrame } from '@/components/Playground/toolFrame/toolSession'
+import { useStepAddress } from '@/components/Playground/toolFrame/useToolAddress'
+import { stepIndexFromAddress } from '@/components/Playground/toolFrame/stepAddress'
 
 interface UseStepWizardProps {
   steps: Step[]
@@ -10,8 +13,14 @@ interface UseStepWizardProps {
   initialStep?: number
 }
 
-export const useStepWizard = ({ steps, onBack, initialStep = 0 }: UseStepWizardProps) => {
-  const [currentStep, setCurrentStep] = useState(() => clampStep(initialStep, steps.length))
+export const useStepWizard = ({ steps, onBack, initialStep }: UseStepWizardProps) => {
+  // On a Playground tool page the address (?step=, 1-based) opens the step it names, whatever the
+  // tool was given; in a Learn workshop the caller's step stands.
+  const inFrame = useInToolFrame()
+  const [currentStep, setCurrentStep] = useState(() =>
+    clampStep(initialStep ?? (inFrame ? stepIndexFromAddress() : undefined) ?? 0, steps.length)
+  )
+  useStepAddress(currentStep)
   const [isExecuting, setIsExecuting] = useState(false)
   const [output, setOutput] = useState<string | Record<string, string> | null>(null)
   const [error, setError] = useState<string | null>(null)

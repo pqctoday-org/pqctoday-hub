@@ -13,18 +13,33 @@ export interface FacetPillProps {
   /** A small mark before the label (a warning glyph for a quantum-vulnerable algorithm). The label still carries the meaning. */
   icon?: React.ReactNode
   className?: string
+  /** A hover note (for example the size a choice adds). */
+  title?: string
+  /** Not changeable now. */
+  disabled?: boolean
 }
 
 /**
  * A filter facet (handoff 2.2): a toggle button with `aria-pressed`, never a Button. It reuses the
  * shared interactive chip (2 px ink outline, selected fill) and grows to 44 px on phones.
  */
-export function FacetPill({ label, pressed, onToggle, count, icon, className }: FacetPillProps) {
+export function FacetPill({
+  label,
+  pressed,
+  onToggle,
+  count,
+  icon,
+  className,
+  title,
+  disabled,
+}: FacetPillProps) {
   return (
     <ToggleChip
       pressed={pressed}
       onClick={() => onToggle(!pressed)}
-      className={cn('max-md:min-h-[44px]', className)}
+      className={cn('max-md:min-h-[44px]', disabled && 'opacity-60', className)}
+      title={title}
+      {...(disabled ? ({ disabled: true } as object) : {})}
     >
       {icon}
       {label}
