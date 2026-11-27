@@ -649,7 +649,6 @@ export const QuizModule: React.FC = () => {
           summary={completionData.summary}
           questions={quizQuestions}
           answers={completionData.answers}
-          results={completionData.results}
           onRetake={handleRetake}
           onChangeTopics={handleChangeTopics}
         />

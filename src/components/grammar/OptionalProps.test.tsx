@@ -123,6 +123,39 @@ describe('WizardStep', () => {
     fireEvent.click(start)
     expect(onContinue).toHaveBeenCalled()
   })
+  it('scrolls a long body in its own named region and keeps a status line in view', () => {
+    render(
+      <WizardStep
+        title="W"
+        step={4}
+        total={4}
+        question="Topics"
+        body={<p>LONG BODY</p>}
+        canContinue
+        fitViewport
+        statusLine={<p>3 topics selected</p>}
+        onContinue={vi.fn()}
+      />
+    )
+    const region = screen.getByRole('region', { name: 'Topics' })
+    expect(region).toContainElement(screen.getByText('LONG BODY'))
+    // the status sits outside the scrolling region, so it stays in view
+    expect(region).not.toContainElement(screen.getByText('3 topics selected'))
+  })
+  it('draws no scrolling region without fitViewport', () => {
+    render(
+      <WizardStep
+        title="W"
+        step={1}
+        total={2}
+        question="Q"
+        body={<p>BODY</p>}
+        canContinue
+        onContinue={vi.fn()}
+      />
+    )
+    expect(screen.queryByRole('region', { name: 'Q' })).not.toBeInTheDocument()
+  })
   it('describes an option with a line, and hands out its input', () => {
     const ref = { current: null as HTMLInputElement | null }
     render(

@@ -88,6 +88,20 @@ describe('Quiz setup: one panel, one question at a time (block 9)', () => {
     expect(screen.getByText('1 topic selected')).toBeInTheDocument()
   })
 
+  it('scrolls the topic cards in their own named region, with the count outside it', () => {
+    renderQuiz()
+    goOn()
+    goOn()
+    const region = screen
+      .getAllByRole('region', { name: 'Topics' })
+      .find((r) => r.hasAttribute('data-wizard-scroll')) as HTMLElement
+    expect(within(region).getAllByRole('button', { name: /^Add topic: / }).length).toBe(
+      QUIZ_CATEGORIES.length
+    )
+    fireEvent.click(within(region).getAllByRole('button', { name: /^Add topic: / })[0])
+    expect(region).not.toContainElement(screen.getByText('1 topic selected'))
+  })
+
   it('runs the quiz one question at a time in Check yourself, then shows the results', () => {
     renderQuiz(`/learn/quiz?category=${smallest.id}`)
     goOn()

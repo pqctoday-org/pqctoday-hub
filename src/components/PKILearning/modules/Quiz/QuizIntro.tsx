@@ -255,6 +255,14 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
     topics: {
       canContinue: true,
       continueTarget: 'quiz-start',
+      // The topic cards scroll inside the step, so the question, the cards and Start fit one screen.
+      fitViewport: true,
+      statusLine:
+        selectedCategories.length > 0 ? (
+          <p role="status" className="type-small text-muted-foreground">
+            {selectedCategories.length} topic{selectedCategories.length > 1 ? 's' : ''} selected
+          </p>
+        ) : undefined,
       body: (
         <div data-workshop-target="quiz-topic-grid" className="flex flex-col gap-3">
           {personaLabel && initialCategories && initialCategories.length > 0 && (
@@ -263,11 +271,6 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
             </p>
           )}
           <CardGrid title="Topics" hideTitle cards={cards} />
-          {selectedCategories.length > 0 && (
-            <p className="type-small text-muted-foreground">
-              {selectedCategories.length} topic{selectedCategories.length > 1 ? 's' : ''} selected
-            </p>
-          )}
         </div>
       ),
     },

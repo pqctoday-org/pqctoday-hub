@@ -144,6 +144,7 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
     checked: choose, then Check answer, then the options lock) and `.finish` (the button that
     ends a run). `CheckQuestion.correctIds` (several right answers: check boxes), `.eyebrow` (a
     line above the question) and `.after(correct)` (a link or a follow-up under the feedback).
+- 4.229.0 (Learn remainder): `WizardStep` takes optional `fitViewport` (a long `body` of controls scrolls in its own region named by the question, so the step fits `100dvh`, and its buttons stay at the bottom of the screen) and `statusLine` (a line under the body that stays in view). Without them a step renders as before.
 - 4.229.0 (playground lane): `EngineBar` takes an optional `extra` node, drawn beside the status.
 - 4.229.0 (playground lane): `PageHeader` takes an optional `meta` node under the title, and a breadcrumb `href` that starts with `/` is a client-side link inside a router.
 - 4.229.0 (playground lane): `KnownAnswerRow.status` also takes `Warning` (a check that could not run, shown with "not tested"); new optional row fields `sourceHref`, `evidence` and `rawStatus`.

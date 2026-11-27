@@ -121,8 +121,41 @@ for (const theme of ['light', 'dark'] as const) {
         await page.getByRole('button', { name: 'Continue' }).click()
       }
       await expect(page.getByRole('button', { name: 'Start', exact: true })).toHaveCount(1)
+      // The Topics step fits one screen: the topic cards scroll in their own region, so the
+      // question, the cards and the buttons together are no taller than the window.
+      const fit = await page.evaluate(() => {
+        const block = [...document.querySelectorAll('section')].find((s) =>
+          s.querySelector('[data-wizard-scroll]')
+        )
+        const region = block?.querySelector('[data-wizard-scroll]')
+        return {
+          block: Math.round(block?.getBoundingClientRect().height ?? 0),
+          view: window.innerHeight,
+          cards: region ? region.querySelectorAll('button[aria-pressed]').length : 0,
+          scrolls: region ? region.scrollHeight > region.clientHeight : false,
+        }
+      })
+      expect(fit.block).toBeGreaterThan(0)
+      expect(fit.block).toBeLessThanOrEqual(fit.view)
+      expect(fit.cards).toBeGreaterThan(20)
+      expect(fit.scrolls).toBe(true)
       await page.getByRole('button', { name: 'Start', exact: true }).click()
       await expect(page.getByLabel('Check yourself')).toHaveCount(1)
+      await noSeriousViolations(page)
+    })
+
+    test('the Exercises tab asks the lesson questions one at a time: choose, then Check answer', async ({
+      page,
+    }) => {
+      await page.goto('/learn/tls-basics?tab=exercises')
+      const check = page.getByLabel('Check yourself')
+      await expect(check).toHaveCount(1, { timeout: 30_000 })
+      await expect(check.getByText(/^Question 1 of \d+$/)).toBeVisible()
+      await expect(check.getByRole('status')).toHaveCount(0)
+      await check.getByRole('radio').first().check()
+      await expect(check.getByRole('status')).toHaveCount(0)
+      await check.getByRole('button', { name: 'Check answer' }).click()
+      await expect(check.getByRole('status')).toContainText(/Correct\.|Not quite\./)
       await noSeriousViolations(page)
     })
   })

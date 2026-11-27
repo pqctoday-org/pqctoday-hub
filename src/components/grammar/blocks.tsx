@@ -754,6 +754,14 @@ export interface WizardStepProps extends BlockBase {
   canContinue?: boolean
   /** `data-workshop-target` of the Continue button, for the guided cues that point at it. */
   continueTarget?: string
+  /**
+   * A step whose `body` is long (a list of topic cards): the body scrolls inside its own region, so
+   * the question, the body and the buttons fit one screen (`100dvh`). The region is named by the
+   * question; the body holds controls, so a keyboard reaches and scrolls it.
+   */
+  fitViewport?: boolean
+  /** A line under the body that stays in view when the body scrolls ("3 topics selected"). */
+  statusLine?: React.ReactNode
 }
 
 export function WizardStep({
@@ -770,6 +778,8 @@ export function WizardStep({
   body,
   canContinue,
   continueTarget,
+  fitViewport,
+  statusLine,
   ...frame
 }: WizardStepProps) {
   const name = React.useId()
@@ -801,9 +811,21 @@ export function WizardStep({
             ))}
           </div>
         )}
-        {body}
+        {fitViewport && body ? (
+          <div
+            role="region"
+            aria-label={question}
+            data-wizard-scroll=""
+            className="max-h-[calc(100dvh-11rem)] min-h-32 overflow-y-auto overscroll-contain rounded-2xl p-1 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          >
+            {body}
+          </div>
+        ) : (
+          body
+        )}
+        {statusLine}
       </fieldset>
-      <div className="flex gap-2">
+      <div className={cn('flex gap-2', fitViewport && 'sticky bottom-0 z-10 bg-background py-2')}>
         {onBack && step > 1 && <RoleButton onClick={onBack}>{verbLabel('back')}</RoleButton>}
         <RoleButton
           emphasis="primary"
