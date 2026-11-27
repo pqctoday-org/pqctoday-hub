@@ -66,4 +66,41 @@ describe('BusinessToolRoute — provenance and resources', () => {
       unmount()
     }
   })
+
+  it('is the tool shape: the slots in the frame order, then the named closed sections', () => {
+    renderTool('roi-calculator')
+    // eslint-disable-next-line testing-library/no-node-access -- the shape's markers are the contract under test
+    const slots = Array.from(document.querySelectorAll('[data-tool-slot]')).map((e) =>
+      e.getAttribute('data-tool-slot')
+    )
+    expect(document.querySelector('[data-page-shape="tool"]')).not.toBeNull()
+    // Header, notice band, brief, then the tool (T7), Check yourself and the next row.
+    expect(slots.slice(0, 3)).toEqual(['T1', 'B', 'T2'])
+    expect(slots.indexOf('T7')).toBeGreaterThan(slots.indexOf('T2'))
+    expect(slots.indexOf('T11')).toBeGreaterThan(slots.indexOf('T10'))
+    // eslint-disable-next-line testing-library/no-node-access -- the sections' markers are the contract under test
+    const sections = Array.from(document.querySelectorAll('[data-closed-section]')).map((e) =>
+      e.getAttribute('data-closed-section')
+    )
+    expect(sections).toEqual([
+      'about-this-tool',
+      'practice-exercise',
+      'recommended-resources',
+      'production-tool-capabilities',
+      'related-content',
+    ])
+  })
+
+  it('puts the one level-one heading with the Output kind beside it, and a breadcrumb above', () => {
+    renderTool('roi-calculator')
+    expect(screen.getByRole('heading', { level: 1, name: 'ROI Calculator' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument()
+    expect(screen.getByText('Scenario model')).toBeInTheDocument()
+  })
+
+  it('ends with three next cards: the next step, the Hub source and a tool of the same phase', () => {
+    renderTool('roi-calculator')
+    expect(screen.getByText('Next step')).toBeInTheDocument()
+    expect(screen.getByText(/CSWP\.39 §5 in the Library/)).toBeInTheDocument()
+  })
 })

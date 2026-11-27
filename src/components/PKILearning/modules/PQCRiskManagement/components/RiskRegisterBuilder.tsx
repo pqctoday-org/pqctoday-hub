@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import {
   Chip,
   DataTable,
+  Expander,
   RecordExportBar,
   RoleButton,
   StatTiles,
@@ -312,19 +313,21 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
           and document your own assumptions.
         </div>
       )}
-      <aside
-        aria-label="Risk worksheet scope"
-        className="rounded-lg border border-border p-3 text-xs text-muted-foreground space-y-2"
-      >
-        <p>
-          <strong className="text-foreground">Sample risk worksheet.</strong> {WORKSHEET_SCOPE}
-        </p>
-        <p>
-          Automatic starting values and pre-filled scenario scores are adjustable teaching inputs;
-          they are not event probabilities or measured risk.
-        </p>
-        <p>{PRODUCTION_CAPABILITIES}</p>
-      </aside>
+      <Expander title="Sample risk worksheet">
+        <aside
+          aria-label="Risk worksheet scope"
+          className="type-small text-muted-foreground space-y-2"
+        >
+          <p>
+            <strong className="text-foreground">Sample risk worksheet.</strong> {WORKSHEET_SCOPE}
+          </p>
+          <p>
+            Automatic starting values and pre-filled scenario scores are adjustable teaching inputs;
+            they are not event probabilities or measured risk.
+          </p>
+          <p>{PRODUCTION_CAPABILITIES}</p>
+        </aside>
+      </Expander>
       <EducationalGuide
         open={guideOpen}
         onToggle={() => setGuideOpen(!guideOpen)}

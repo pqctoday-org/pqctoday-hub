@@ -18,6 +18,7 @@ import {
 import { useAssessmentSnapshot } from '@/hooks/assessment/useAssessmentSnapshot'
 import { useAlgorithmTransitionsForAssessment } from '@/hooks/useAlgorithmTransitionsForAssessment'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
+import { Expander } from '@/components/grammar'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 
@@ -292,12 +293,9 @@ export function RiskRegisterBuilderStandalone() {
         </div>
       )}
       {!sampleBank && (
-        <details className="rounded-2xl border border-border p-3 text-xs text-muted-foreground">
-          <summary className="cursor-pointer font-medium text-foreground">
-            How automatic starting ratings work
-          </summary>
-          <p className="mt-2">{AUTOMATIC_RISK_RATING_SCOPE}</p>
-        </details>
+        <Expander title="How automatic starting ratings work">
+          <p className="type-small text-muted-foreground">{AUTOMATIC_RISK_RATING_SCOPE}</p>
+        </Expander>
       )}
       <RiskRegisterBuilder
         riskEntries={sampleBank ? sampleEntries : riskEntries}
