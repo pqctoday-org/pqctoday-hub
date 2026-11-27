@@ -93,7 +93,7 @@ import { TransformationStatusPanel } from './autorun/TransformationStatusPanel'
 import { RunActionsMenu, type RunActionItem } from './RunActionsMenu'
 import { SimTermsPanel } from './SimTermsPanel'
 import { EmbedLoading } from './EmbedLoading'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { PageTabBar, StepStrip, type PageTab, type StripStep } from '@/components/grammar'
 
 import { TimelineEmbed } from '@/components/shared/widgets/TimelineEmbed'
 import { LibraryEmbed } from '@/components/shared/widgets/LibraryEmbed'
@@ -334,6 +334,13 @@ const ARCH_PHASES = new Set<PhaseId>(['p1', 'p5', 'p6'])
  *  a player should never land on another phase's Resources tab by accident. */
 type PhaseTab = 'decide' | 'progress' | 'resources' | 'signals'
 const PHASE_TAB_SLUGS: readonly PhaseTab[] = ['decide', 'progress', 'resources', 'signals']
+/** The four views of a phase, as the page tab bar's tabs (the slug is the address: ?tab=progress). */
+const PHASE_TABS: PageTab[] = [
+  { slug: 'decide', label: 'Decide' },
+  { slug: 'progress', label: 'Progress' },
+  { slug: 'resources', label: 'Resources' },
+  { slug: 'signals', label: 'Signals' },
+]
 /** W6.4 — what each phone headline figure actually measures. Shown under the
  *  number itself, because a figure a learner cannot interrogate is a figure
  *  they can only take on trust. */
@@ -963,9 +970,14 @@ export function SimulationView() {
   // The phase tabs have an address (?tab=resources; Decide, the first tab, has none). An address
   // that names a tab opens it; choosing a tab adds a history entry (handoff 3.2).
   const urlTab = searchParams.get('tab')
+  const previousUrlTab = useRef(urlTab)
   useEffect(() => {
+    const was = previousUrlTab.current
+    previousUrlTab.current = urlTab
     if (urlTab && PHASE_TAB_SLUGS.includes(urlTab as PhaseTab) && urlTab !== activePhaseTab)
       setActivePhaseTab(urlTab as PhaseTab)
+    // Back from a tab to the address without one is the first tab, Decide.
+    else if (!urlTab && was && activePhaseTab !== 'decide') setActivePhaseTab('decide')
     // Only an address change adopts a tab; a tab change writes the address (next effect).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urlTab])
@@ -1793,6 +1805,46 @@ export function SimulationView() {
   // activity completion (effort); jurisdiction drives the separate compliance meter.
   const readiness = computeReadiness(size, p5Frac, edgeDecisions, country)
   const cleared = LIFECYCLE.filter((p) => levelOf(p) >= PHASE_WIN_LEVEL).length
+  // The phase journey as the strip's stages: one per lifecycle phase, then the spanning
+  // Foundations band. A stage carries its phase number (a diamond for the closing stage), where it
+  // stands, the maturity level on the framework's own ladder and, when two phases run together,
+  // the marker the ladder always showed (∥ parallel, ⇄ iterative).
+  const phaseStripSteps: StripStep[] = [
+    ...LIFECYCLE.map((p): StripStep => {
+      const fp = FRAMEWORK_PHASES[p]
+      const dlv = frameworkLevelOf(p) // 0–4 on the framework's own ladder
+      const owner = Object.values(ROLE_CROSSWALK).some(
+        (r) => r.phases.includes(p) && r.persona === seat
+      )
+      const standing =
+        levelOf(p) >= PHASE_WIN_LEVEL ? 'cleared' : p === sel ? 'active' : 'not started'
+      return {
+        id: p,
+        label: fp.name,
+        mark: String(fp.number ?? '◆'),
+        detail: `${standing} · ${MATURITY_LEVEL_NAMES[dlv]}${owner ? ' · you' : ''}`,
+        extra:
+          fp.parallelWith && fp.parallelWith.length > 0 ? (
+            <span
+              className="shrink-0 rounded-full bg-secondary/15 px-1.5 py-0.5 font-mono text-sim-micro font-bold text-secondary"
+              title={`Runs ${fp.cadence} with ${fp.parallelWith
+                .map((id) => FRAMEWORK_PHASES[id].name)
+                .join(', ')} — work them together, not strictly in sequence.`}
+            >
+              {fp.cadence === 'iterative' ? '⇄' : '∥'}{' '}
+              {fp.parallelWith.map((id) => FRAMEWORK_PHASES[id].number).join(',')}
+            </span>
+          ) : undefined,
+        trailing: <Ring level={dlv} />,
+      }
+    }),
+    {
+      id: 'foundations',
+      label: 'Foundations',
+      mark: '◆',
+      detail: `${sel === 'foundations' ? 'active' : 'spanning'} · L${levelOf('foundations')}`,
+    },
+  ]
   // The run is COMPLETE only when every phase reaches its own top band (full maturity) — not
   // merely the L2 win bar. In the breadth-first climb, all-cleared-to-L2 happens at pass 2, so
   // the run-end ceremony must wait for the top-band pass (pass 4 ≈ 2035), not fire at pass 2.
@@ -2954,7 +3006,7 @@ export function SimulationView() {
             <RunActionsMenu items={phoneMenuItems} triggerClassName={phoneMenuTrigger} />
           </div>
           <div className="space-y-1">
-            <h2 className="text-lg font-bold">Your migration</h2>
+            <h1 className="page-title">Your migration</h1>
             {/* WS-1 (sim-mobile-full-play): the board itself stays a
                 tablet/desktop layout, but every phase is genuinely playable
                 from here now — this no longer says "needs a wider screen". */}
@@ -3006,7 +3058,7 @@ export function SimulationView() {
                     }`}
                   >
                     <span>{fpName}</span>
-                    <span className="font-mono text-sim-chip font-normal opacity-70">
+                    <span className="font-mono text-sim-chip font-normal">
                       {stats.done}/{stats.total} · L{levelOf(p)}
                       {cleared ? ' · cleared' : sel === p ? ' · active' : ''}
                     </span>
@@ -3207,17 +3259,18 @@ export function SimulationView() {
               // run was on until they tapped into a phase's Decide header.
               { label: 'Turn', value: `Q${q} ${year}` },
             ].map((row) => (
-              <div key={row.label} className="rounded-lg border border-border bg-card px-3 py-2">
-                <div className="flex items-center justify-between gap-3">
-                  <dt className="text-xs text-muted-foreground">{row.label}</dt>
-                  <dd className="text-sm font-semibold text-foreground">{row.value}</dd>
-                </div>
+              <div
+                key={row.label}
+                className="flex flex-wrap items-center justify-between gap-x-3 rounded-lg border border-border bg-card px-3 py-2"
+              >
+                <dt className="text-xs text-muted-foreground">{row.label}</dt>
+                <dd className="text-sm font-semibold text-foreground">{row.value}</dd>
                 {/* W6.4: every headline number says what it is derived from.
                     The phone showed bare figures with no way to find out. */}
                 {MOBILE_SIGNAL_NOTES[row.label] && (
-                  <p className="mt-1 text-sim-micro leading-snug text-muted-foreground">
+                  <dd className="mt-1 basis-full text-sim-micro leading-snug text-muted-foreground">
                     {MOBILE_SIGNAL_NOTES[row.label]}
-                  </p>
+                  </dd>
                 )}
               </div>
             ))}
@@ -4455,101 +4508,17 @@ export function SimulationView() {
                         0 → 7 → ◆
                       </span>
                     </div>
-                    <div className="flex flex-col gap-0.5">
-                      {LIFECYCLE.map((p) => {
-                        const fp = FRAMEWORK_PHASES[p]
-                        const lv = levelOf(p)
-                        const dlv = frameworkLevelOf(p) // 0–4 on the framework's own ladder
-                        const isCleared = lv >= PHASE_WIN_LEVEL
-                        const current = p === sel
-                        const owner = Object.values(ROLE_CROSSWALK).some(
-                          (r) => r.phases.includes(p) && r.persona === seat
-                        )
-                        return (
-                          <Button
-                            variant="ghost"
-                            key={p}
-                            type="button"
-                            onClick={() => setSel(p)}
-                            className={`flex h-auto min-h-[44px] w-full items-center justify-start gap-2.5 whitespace-normal rounded-lg border px-2.5 py-2 text-left ${
-                              current
-                                ? 'border-primary bg-primary/10'
-                                : 'border-transparent hover:bg-muted'
-                            }`}
-                          >
-                            <span
-                              className={`grid h-[30px] w-[30px] shrink-0 place-items-center rounded-md text-[13px] font-extrabold ${
-                                isCleared
-                                  ? 'bg-success text-success-foreground'
-                                  : current
-                                    ? 'bg-primary text-primary-foreground'
-                                    : 'bg-muted text-muted-foreground'
-                              }`}
-                            >
-                              {fp.number ?? '◆'}
-                            </span>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1.5">
-                                <span className="truncate text-[12px] font-bold text-foreground">
-                                  {fp.name}
-                                </span>
-                                {/* 07082026 audit remediation: fp.cadence/parallelWith were
-                                    tracked but never rendered — nothing told the player P1/P2
-                                    run in parallel or P5/P6 iterate together. Same marker
-                                    convention as the hub's PhaseRail.tsx (∥ parallel, ⇄ iterative). */}
-                                {fp.parallelWith && fp.parallelWith.length > 0 && (
-                                  <span
-                                    className="shrink-0 rounded-full bg-secondary/15 px-1.5 py-0.5 font-mono text-sim-micro font-bold text-secondary"
-                                    title={`Runs ${fp.cadence} with ${fp.parallelWith
-                                      .map((id) => FRAMEWORK_PHASES[id].name)
-                                      .join(', ')} — work them together, not strictly in sequence.`}
-                                  >
-                                    {fp.cadence === 'iterative' ? '⇄' : '∥'}{' '}
-                                    {fp.parallelWith
-                                      .map((id) => FRAMEWORK_PHASES[id].number)
-                                      .join(',')}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="flex gap-1.5 font-mono text-sim-micro text-muted-foreground">
-                                <span>
-                                  {/* W6.6: every phase is selectable — the rail
-                                      is navigation, not a maturity gate. This
-                                      said "locked", which described neither the
-                                      navigation (open) nor the gate (earned by
-                                      evidence, not by phase order). */}
-                                  {isCleared ? 'cleared' : current ? 'active' : 'not started'} ·{' '}
-                                  {MATURITY_LEVEL_NAMES[dlv]}
-                                </span>
-                                {owner && <span className="font-bold text-primary">· you</span>}
-                              </div>
-                            </div>
-                            <Ring level={dlv} />
-                          </Button>
-                        )
-                      })}
-                    </div>
-                    <Button
-                      variant="ghost"
-                      type="button"
-                      onClick={() => setSel('foundations')}
-                      className={`mt-2 h-auto w-full flex-col items-stretch gap-0 whitespace-normal rounded-lg border border-dashed px-2.5 py-2 text-left ${
-                        sel === 'foundations'
-                          ? 'border-primary bg-primary/10'
-                          : 'border-border bg-muted/40 hover:bg-muted'
-                      }`}
-                    >
-                      <div className="flex w-full items-center justify-between">
-                        <span className="text-[11.5px] font-bold text-foreground">Foundations</span>
-                        <span className="font-mono text-sim-micro text-muted-foreground">
-                          {sel === 'foundations' ? 'active' : 'spanning'} · L
-                          {levelOf('foundations')}
-                        </span>
-                      </div>
-                      <div className="mt-0.5 font-mono text-sim-micro text-muted-foreground">
-                        maturity · KPIs · agility · reg-mapping · skills
-                      </div>
-                    </Button>
+                    {/* The 12th block, the step strip: one stage per phase, the current one
+                        highlighted, a tick on each cleared phase. Every phase is selectable —
+                        the strip is navigation, not a maturity gate (W6.6). */}
+                    <StepStrip
+                      orientation="vertical"
+                      label="Phase journey"
+                      steps={phaseStripSteps}
+                      currentId={sel}
+                      doneIds={LIFECYCLE.filter((p) => levelOf(p) >= PHASE_WIN_LEVEL)}
+                      onSelect={(id) => setSel(id as PhaseId)}
+                    />
                   </div>
                 </div>
 
@@ -4579,7 +4548,7 @@ export function SimulationView() {
                         RUN BY AI · UNVERIFIED
                       </span>
                     )}
-                    <span className="text-xl font-extrabold text-foreground">{phase.name}</span>
+                    <h1 className="page-title">{phase.name}</h1>
                     {phase.gate && (
                       <span className="ml-auto font-mono text-[10.5px] text-muted-foreground">
                         {phase.gate.id} · {phase.gate.criterion}
@@ -4602,286 +4571,292 @@ export function SimulationView() {
                       End Quarter →
                     </Button>
                   </div>
-                  <Tabs
-                    value={activePhaseTab}
-                    onValueChange={(v) => setActivePhaseTab(v as PhaseTab)}
-                    className="mt-2 flex min-h-0 flex-1 flex-col"
-                  >
-                    <TabsList className="shrink-0">
-                      <TabsTrigger value="decide">Decide</TabsTrigger>
-                      <TabsTrigger value="progress">Progress</TabsTrigger>
-                      <TabsTrigger value="resources">Resources</TabsTrigger>
-                      <TabsTrigger value="signals">Signals</TabsTrigger>
-                    </TabsList>
+                  <div className="mt-2 flex min-h-0 flex-1 flex-col">
+                    <PageTabBar
+                      tabs={PHASE_TABS}
+                      value={activePhaseTab}
+                      onChange={(slug) => setActivePhaseTab(slug as PhaseTab)}
+                      label="Phase views"
+                      tabId={(slug) => `sim-tab-${slug}`}
+                      panelId={(slug) => `sim-panel-${slug}`}
+                      className="shrink-0"
+                    />
 
                     {/* ---- DECIDE — the one thing to act on right now ---- */}
-                    <TabsContent
-                      value="decide"
-                      className="flex min-h-0 flex-1 flex-col overflow-auto"
-                    >
-                      {/* Team — who runs this phase (2026-08-02: merged in from its own
+                    {activePhaseTab === 'decide' && (
+                      <div
+                        role="tabpanel"
+                        id="sim-panel-decide"
+                        aria-labelledby="sim-tab-decide"
+                        className="mt-2 flex min-h-0 flex-1 flex-col overflow-auto"
+                      >
+                        {/* Team — who runs this phase (2026-08-02: merged in from its own
                       left-column card). Compact chip row; FTE detail dropped — a
                       staffing-planning number, not something the mission line or the
                       decision below needs. */}
-                      {phaseRoles.length === 0 && (
-                        <p className="mb-2 text-[11px] text-muted-foreground">
-                          No role mapped (overlay gap).
+                        {phaseRoles.length === 0 && (
+                          <p className="mb-2 text-[11px] text-muted-foreground">
+                            No role mapped (overlay gap).
+                          </p>
+                        )}
+                        {phaseRoles.length > 0 && (
+                          <div className="mb-2 flex flex-wrap items-center gap-2">
+                            {phaseRoles.map((r) => {
+                              const you = r.persona === seat
+                              return (
+                                <span
+                                  key={r.id}
+                                  // FTE is the one datum the Team-card merge dropped from
+                                  // view; kept here on hover (2026-08-02 gap analysis) so
+                                  // the staffing figure isn't lost outright.
+                                  title={`${r.label} — ${r.typicalFte} FTE · ${you ? 'your seat' : 'run by your AI team'}`}
+                                  className="flex items-center gap-1.5 rounded-full border border-border bg-muted/40 py-0.5 pl-0.5 pr-2"
+                                >
+                                  <span
+                                    className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-extrabold ${
+                                      you
+                                        ? 'bg-primary text-primary-foreground'
+                                        : 'bg-muted text-muted-foreground'
+                                    }`}
+                                  >
+                                    {r.label[0]}
+                                  </span>
+                                  <span className="text-[11px] font-semibold text-foreground">
+                                    {r.label}
+                                  </span>
+                                  <span
+                                    className={`font-mono text-sim-chip font-bold ${you ? 'text-primary' : 'text-muted-foreground'}`}
+                                  >
+                                    {you ? 'YOU' : 'AI'}
+                                  </span>
+                                </span>
+                              )
+                            })}
+                          </div>
+                        )}
+                        <p className="mb-4 mt-1.5 text-sim-body leading-relaxed text-muted-foreground">
+                          {mission?.mission}{' '}
+                          <b className="text-foreground">
+                            {phaseOwned
+                              ? 'You own this phase.'
+                              : `Run by your AI team${phaseRoles[0] ? ` (${phaseRoles[0].label})` : ''}.`}
+                          </b>
                         </p>
-                      )}
-                      {phaseRoles.length > 0 && (
-                        <div className="mb-2 flex flex-wrap items-center gap-2">
-                          {phaseRoles.map((r) => {
-                            const you = r.persona === seat
-                            return (
-                              <span
-                                key={r.id}
-                                // FTE is the one datum the Team-card merge dropped from
-                                // view; kept here on hover (2026-08-02 gap analysis) so
-                                // the staffing figure isn't lost outright.
-                                title={`${r.label} — ${r.typicalFte} FTE · ${you ? 'your seat' : 'run by your AI team'}`}
-                                className="flex items-center gap-1.5 rounded-full border border-border bg-muted/40 py-0.5 pl-0.5 pr-2"
-                              >
-                                <span
-                                  className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-extrabold ${
-                                    you
-                                      ? 'bg-primary text-primary-foreground'
-                                      : 'bg-muted text-muted-foreground'
-                                  }`}
-                                >
-                                  {r.label[0]}
-                                </span>
-                                <span className="text-[11px] font-semibold text-foreground">
-                                  {r.label}
-                                </span>
-                                <span
-                                  className={`font-mono text-sim-chip font-bold ${you ? 'text-primary' : 'text-muted-foreground'}`}
-                                >
-                                  {you ? 'YOU' : 'AI'}
-                                </span>
-                              </span>
-                            )
-                          })}
-                        </div>
-                      )}
-                      <p className="mb-4 mt-1.5 text-sim-body leading-relaxed text-muted-foreground">
-                        {mission?.mission}{' '}
-                        <b className="text-foreground">
-                          {phaseOwned
-                            ? 'You own this phase.'
-                            : `Run by your AI team${phaseRoles[0] ? ` (${phaseRoles[0].label})` : ''}.`}
-                        </b>
-                      </p>
 
-                      {/* role delegation — phases outside the player's role: auto-complete or do it */}
-                      {!phaseOwned && (phaseAutoActive || stepsDone < stepsTotal) && (
-                        <div className="mb-3 flex items-center gap-2 rounded-lg border border-secondary/40 bg-secondary/5 px-3 py-2">
-                          <span className="min-w-0 flex-1 text-[11px] leading-tight text-muted-foreground">
+                        {/* role delegation — phases outside the player's role: auto-complete or do it */}
+                        {!phaseOwned && (phaseAutoActive || stepsDone < stepsTotal) && (
+                          <div className="mb-3 flex items-center gap-2 rounded-lg border border-secondary/40 bg-secondary/5 px-3 py-2">
+                            <span className="min-w-0 flex-1 text-[11px] leading-tight text-muted-foreground">
+                              {phaseAutoActive ? (
+                                <>
+                                  <b className="text-foreground">{phase.name}</b> is being run by
+                                  your AI team.
+                                </>
+                              ) : (
+                                <>
+                                  Not your role — your AI team can run{' '}
+                                  <b className="text-foreground">{phase.name}</b>, or you can do it
+                                  yourself.
+                                </>
+                              )}
+                            </span>
                             {phaseAutoActive ? (
-                              <>
-                                <b className="text-foreground">{phase.name}</b> is being run by your
-                                AI team.
-                              </>
+                              <Button
+                                variant="ghost"
+                                type="button"
+                                onClick={() => clearAuto(sel)}
+                                className="h-auto shrink-0 rounded-md border border-border px-2.5 py-1 text-[10.5px] font-bold text-foreground hover:bg-muted"
+                              >
+                                ↺ I’ll do it
+                              </Button>
                             ) : (
-                              <>
-                                Not your role — your AI team can run{' '}
-                                <b className="text-foreground">{phase.name}</b>, or you can do it
-                                yourself.
-                              </>
-                            )}
-                          </span>
-                          {phaseAutoActive ? (
-                            <Button
-                              variant="ghost"
-                              type="button"
-                              onClick={() => clearAuto(sel)}
-                              className="h-auto shrink-0 rounded-md border border-border px-2.5 py-1 text-[10.5px] font-bold text-foreground hover:bg-muted"
-                            >
-                              ↺ I’ll do it
-                            </Button>
-                          ) : (
-                            <Button
-                              type="button"
-                              onClick={delegateToAI}
-                              disabled={!canAffordDelegation}
-                              title={
-                                canAffordDelegation
-                                  ? undefined
-                                  : `Needs ${delegationCostM} game units — only ${availableBudgetM} units available. Do it yourself, or free up budget first.`
-                              }
-                              className="h-auto shrink-0 rounded-md bg-secondary px-2.5 py-1 text-[10.5px] font-bold text-secondary-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                              Auto-complete ▸ {delegationCostM} game units
-                            </Button>
-                          )}
-                        </div>
-                      )}
-
-                      <DecisionSection
-                        phaseId={sel}
-                        ctx={moveCtx}
-                        nextMove={nextMove}
-                        level={level}
-                        stepsDone={stepsDone}
-                        stepsTotal={stepsTotal}
-                        gate={phaseTree?.gate}
-                        pitfalls={phaseTree?.pitfalls ?? []}
-                        onVisitRef={markRefVisited}
-                        canEmbed={canEmbedStep}
-                        onOpenStep={openStep}
-                        renderMeasure={(step) => renderMeasure(step, { canOpen: true })}
-                        assessRec={nextMoveRec}
-                        onTrapPicked={incrementTrapsThisRun}
-                        allowRetry={balance.decisions.freeRetryOnWrongPick}
-                        runSeed={seed}
-                        attempt={nextMoveAttempt}
-                        onDecide={recordAttempt}
-                        onClearAttempt={clearAttempt}
-                        onShowProgress={() => setActivePhaseTab('progress')}
-                        note={
-                          archShortfall ? (
-                            <span data-testid="arch-shortfall-note">
-                              This task needs {archShortfall.target} migration decisions, and
-                              you&apos;ve unlocked {archShortfall.unlocked} so far — links unlock as
-                              you finish other Pilots tasks.{' '}
                               <Button
                                 type="button"
-                                variant="ghost"
-                                onClick={() => setActivePhaseTab('progress')}
-                                className="h-auto p-0 font-bold text-primary underline hover:bg-transparent"
+                                onClick={delegateToAI}
+                                disabled={!canAffordDelegation}
+                                title={
+                                  canAffordDelegation
+                                    ? undefined
+                                    : `Needs ${delegationCostM} game units — only ${availableBudgetM} units available. Do it yourself, or free up budget first.`
+                                }
+                                className="h-auto shrink-0 rounded-md bg-secondary px-2.5 py-1 text-[10.5px] font-bold text-secondary-foreground disabled:cursor-not-allowed disabled:opacity-50"
                               >
-                                Do some of those first →
+                                Auto-complete ▸ {delegationCostM} game units
                               </Button>
-                            </span>
-                          ) : undefined
-                        }
-                        wrongPickCostQuarters={sel === 'p1' || sel === 'p5' ? 2 : 1}
-                        onWrongPick={(label) => {
-                          // WP4.4 — uniform stakes: 1 quarter of rework everywhere, 2 on
-                          // Inventory (p1) / Pilots (p5), where the I1 pilot found the
-                          // sharpest real-world cost (re-discovery, re-piloting).
-                          const quarters = sel === 'p1' || sel === 'p5' ? 2 : 1
-                          // On Pilots (p5) a wrong call also rolls back a migrated estate link,
-                          // so readiness visibly drops on a specific edge (re-doable).
-                          // 09-28 (WP7c): the MOST RECENT decision (string keys keep insertion
-                          // order) — `[0]` rolled back the oldest.
-                          const revertId = sel === 'p5' ? lastCurrentEdgeDecision : undefined
-                          const extra = revertId ? ` — rolled back link ${revertId}` : ''
-                          applyDecisionSetback(
-                            quarters,
-                            `Lost ${quarters} quarter${quarters > 1 ? 's' : ''} to rework — wrong call: ${label}${extra}`,
-                            revertId
-                          )
-                        }}
-                      />
+                            )}
+                          </div>
+                        )}
 
-                      {/* PR-5: misconception telemetry — which Common Failures you fall for
+                        <DecisionSection
+                          phaseId={sel}
+                          ctx={moveCtx}
+                          nextMove={nextMove}
+                          level={level}
+                          stepsDone={stepsDone}
+                          stepsTotal={stepsTotal}
+                          gate={phaseTree?.gate}
+                          pitfalls={phaseTree?.pitfalls ?? []}
+                          onVisitRef={markRefVisited}
+                          canEmbed={canEmbedStep}
+                          onOpenStep={openStep}
+                          renderMeasure={(step) => renderMeasure(step, { canOpen: true })}
+                          assessRec={nextMoveRec}
+                          onTrapPicked={incrementTrapsThisRun}
+                          allowRetry={balance.decisions.freeRetryOnWrongPick}
+                          runSeed={seed}
+                          attempt={nextMoveAttempt}
+                          onDecide={recordAttempt}
+                          onClearAttempt={clearAttempt}
+                          onShowProgress={() => setActivePhaseTab('progress')}
+                          note={
+                            archShortfall ? (
+                              <span data-testid="arch-shortfall-note">
+                                This task needs {archShortfall.target} migration decisions, and
+                                you&apos;ve unlocked {archShortfall.unlocked} so far — links unlock
+                                as you finish other Pilots tasks.{' '}
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  onClick={() => setActivePhaseTab('progress')}
+                                  className="h-auto p-0 font-bold text-primary underline hover:bg-transparent"
+                                >
+                                  Do some of those first →
+                                </Button>
+                              </span>
+                            ) : undefined
+                          }
+                          wrongPickCostQuarters={sel === 'p1' || sel === 'p5' ? 2 : 1}
+                          onWrongPick={(label) => {
+                            // WP4.4 — uniform stakes: 1 quarter of rework everywhere, 2 on
+                            // Inventory (p1) / Pilots (p5), where the I1 pilot found the
+                            // sharpest real-world cost (re-discovery, re-piloting).
+                            const quarters = sel === 'p1' || sel === 'p5' ? 2 : 1
+                            // On Pilots (p5) a wrong call also rolls back a migrated estate link,
+                            // so readiness visibly drops on a specific edge (re-doable).
+                            // 09-28 (WP7c): the MOST RECENT decision (string keys keep insertion
+                            // order) — `[0]` rolled back the oldest.
+                            const revertId = sel === 'p5' ? lastCurrentEdgeDecision : undefined
+                            const extra = revertId ? ` — rolled back link ${revertId}` : ''
+                            applyDecisionSetback(
+                              quarters,
+                              `Lost ${quarters} quarter${quarters > 1 ? 's' : ''} to rework — wrong call: ${label}${extra}`,
+                              revertId
+                            )
+                          }}
+                        />
+
+                        {/* PR-5: misconception telemetry — which Common Failures you fall for
                   most, linked to the lesson that fixes each. Its own collapsed
                   accordion, sitting under the decision it explains. */}
-                      <TrapInsightsPanel />
+                        <TrapInsightsPanel />
 
-                      {/* C1 #3 + W2c — phase debrief: study what the run skipped. Opens each
+                        {/* C1 #3 + W2c — phase debrief: study what the run skipped. Opens each
                 module embedded in the sim (no navigate-away). Shows for a cleared
                 phase OR a delegated one, with honest framing for the AI-run case. */}
-                      {(phaseCleared || phaseAutoActive) && recommendedStudy.length > 0 && (
-                        <div
-                          className={`mb-4 rounded-lg border p-3 ${
-                            phaseAutoActive
-                              ? 'border-warning/30 bg-warning/5'
-                              : 'border-success/30 bg-success/5'
-                          }`}
-                        >
-                          {phaseAutoActive ? (
-                            <Eyebrow className="text-warning">
-                              ⚠ Run by your AI team — study to verify
-                            </Eyebrow>
-                          ) : (
-                            <Eyebrow className="text-success">
-                              ✓ Phase cleared — recommended study
-                            </Eyebrow>
-                          )}
-                          <p className="mt-1 mb-2 text-[11px] text-muted-foreground">
-                            {phaseAutoActive
-                              ? `Your AI team cleared this phase. You haven't completed ${recommendedStudy.length} of its module${recommendedStudy.length !== 1 ? 's' : ''} — study to actually understand what was done:`
-                              : `You advanced past ${recommendedStudy.length} module${recommendedStudy.length !== 1 ? 's' : ''} without completing them. Study to deepen your understanding:`}
-                          </p>
-                          <div className="flex flex-wrap gap-2">
-                            {recommendedStudy.map((s) => (
-                              <Button
-                                key={s.moduleId}
-                                type="button"
-                                variant="ghost"
-                                onClick={() => openStep(s)}
-                                className="h-auto rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary hover:bg-primary/20"
-                              >
-                                {s.label}
-                              </Button>
-                            ))}
+                        {(phaseCleared || phaseAutoActive) && recommendedStudy.length > 0 && (
+                          <div
+                            className={`mb-4 rounded-lg border p-3 ${
+                              phaseAutoActive
+                                ? 'border-warning/30 bg-warning/5'
+                                : 'border-success/30 bg-success/5'
+                            }`}
+                          >
+                            {phaseAutoActive ? (
+                              <Eyebrow className="text-warning">
+                                ⚠ Run by your AI team — study to verify
+                              </Eyebrow>
+                            ) : (
+                              <Eyebrow className="text-success">
+                                ✓ Phase cleared — recommended study
+                              </Eyebrow>
+                            )}
+                            <p className="mt-1 mb-2 text-[11px] text-muted-foreground">
+                              {phaseAutoActive
+                                ? `Your AI team cleared this phase. You haven't completed ${recommendedStudy.length} of its module${recommendedStudy.length !== 1 ? 's' : ''} — study to actually understand what was done:`
+                                : `You advanced past ${recommendedStudy.length} module${recommendedStudy.length !== 1 ? 's' : ''} without completing them. Study to deepen your understanding:`}
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              {recommendedStudy.map((s) => (
+                                <Button
+                                  key={s.moduleId}
+                                  type="button"
+                                  variant="ghost"
+                                  onClick={() => openStep(s)}
+                                  className="h-auto rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary hover:bg-primary/20"
+                                >
+                                  {s.label}
+                                </Button>
+                              ))}
+                            </div>
                           </div>
-                        </div>
-                      )}
-                    </TabsContent>
+                        )}
+                      </div>
+                    )}
 
                     {/* ---- PROGRESS — what this phase demands, and how far you've got ---- */}
-                    <TabsContent
-                      value="progress"
-                      className="flex min-h-0 flex-1 flex-col overflow-auto"
-                    >
-                      {/* maturity gates — read-only; each level is earned only by passing its
+                    {activePhaseTab === 'progress' && (
+                      <div
+                        role="tabpanel"
+                        id="sim-panel-progress"
+                        aria-labelledby="sim-tab-progress"
+                        className="mt-2 flex min-h-0 flex-1 flex-col overflow-auto"
+                      >
+                        {/* maturity gates — read-only; each level is earned only by passing its
               gate (completing that level's activities from real hub state) */}
-                      {phaseTree && (
-                        <>
-                          <div className="mb-2 flex items-center justify-between">
-                            <Eyebrow>Maturity gates — pass each to advance</Eyebrow>
-                            <span
-                              className={`text-[11px] font-bold ${phaseCleared ? 'text-success' : 'text-muted-foreground'}`}
-                            >
-                              {phaseCleared
-                                ? '✓ phase cleared'
-                                : `at L${level} · ${MATURITY_LEVEL_NAMES[level]}`}
-                            </span>
-                          </div>
-                          {/* DERIVED program maturity — read-only, rises as phases are
+                        {phaseTree && (
+                          <>
+                            <div className="mb-2 flex items-center justify-between">
+                              <Eyebrow>Maturity gates — pass each to advance</Eyebrow>
+                              <span
+                                className={`text-[11px] font-bold ${phaseCleared ? 'text-success' : 'text-muted-foreground'}`}
+                              >
+                                {phaseCleared
+                                  ? '✓ phase cleared'
+                                  : `at L${level} · ${MATURITY_LEVEL_NAMES[level]}`}
+                              </span>
+                            </div>
+                            {/* DERIVED program maturity — read-only, rises as phases are
                     completed. Aware (L1) from your assessment; L2–5 earned in-sim;
                     overall = your weakest area. */}
-                          <p className="mb-2 text-sim-micro text-muted-foreground">
-                            <span className="font-bold text-foreground">
-                              Program maturity: L{lowestDomainLevel} / 4 ·{' '}
-                              {MATURITY_LEVELS[lowestDomainLevel].name}
-                            </span>
-                            {lowestDomainLevel < 4 && maturity.gating.length > 0 && (
-                              <>
-                                {' '}
-                                — weakest:{' '}
-                                {maturity.gating
-                                  .map(
-                                    (id) => MATURITY_DOMAINS.find((d) => d.id === id)?.name ?? id
-                                  )
-                                  .join(' · ')}
-                              </>
-                            )}{' '}
-                            <span className="italic">(rises as you complete phases)</span>
-                          </p>
-                          {/* W2 — publish the supported scope. A band the
+                            <p className="mb-2 text-sim-micro text-muted-foreground">
+                              <span className="font-bold text-foreground">
+                                Program maturity: L{lowestDomainLevel} / 4 ·{' '}
+                                {MATURITY_LEVELS[lowestDomainLevel].name}
+                              </span>
+                              {lowestDomainLevel < 4 && maturity.gating.length > 0 && (
+                                <>
+                                  {' '}
+                                  — weakest:{' '}
+                                  {maturity.gating
+                                    .map(
+                                      (id) => MATURITY_DOMAINS.find((d) => d.id === id)?.name ?? id
+                                    )
+                                    .join(' · ')}
+                                </>
+                              )}{' '}
+                              <span className="italic">(rises as you complete phases)</span>
+                            </p>
+                            {/* W2 — publish the supported scope. A band the
                               simulation does not implement stays VISIBLE as
                               unsupported instead of silently vanishing from the
                               ladder, which is what let a shortened ladder read
                               as full maturity. */}
-                          {phaseUnsupported.length > 0 && (
-                            <p className="mb-2 rounded-md border border-border bg-muted/40 px-2 py-1.5 text-sim-micro leading-snug text-muted-foreground">
-                              <span className="font-bold text-foreground">
-                                Not practised in this simulation:
-                              </span>{' '}
-                              {phaseUnsupported
-                                .map((c) => `L${c.level} — ${c.criterion}`)
-                                .join(' · ')}{' '}
-                              <span className="italic">
-                                These are real framework criteria (v2.1, p.
-                                {phaseUnsupported[0]!.sourcePage}); the simulation has no exercise
-                                for them yet, so this phase cannot demonstrate them.
-                              </span>
-                            </p>
-                          )}
-                          {/* ANY-ORDER WITHIN THE ACTIVE LEVEL: the in-progress band (the first
+                            {phaseUnsupported.length > 0 && (
+                              <p className="mb-2 rounded-md border border-border bg-muted/40 px-2 py-1.5 text-sim-micro leading-snug text-muted-foreground">
+                                <span className="font-bold text-foreground">
+                                  Not practised in this simulation:
+                                </span>{' '}
+                                {phaseUnsupported
+                                  .map((c) => `L${c.level} — ${c.criterion}`)
+                                  .join(' · ')}{' '}
+                                <span className="italic">
+                                  These are real framework criteria (v2.1, p.
+                                  {phaseUnsupported[0]!.sourcePage}); the simulation has no exercise
+                                  for them yet, so this phase cannot demonstrate them.
+                                </span>
+                              </p>
+                            )}
+                            {/* ANY-ORDER WITHIN THE ACTIVE LEVEL: the in-progress band (the first
                     not-yet-earned band, in ascending order) expands its steps as
                     individually-openable controls — the player can open/complete ALL of
                     them in ANY ORDER, not forced through a single sequential step.
@@ -4896,542 +4871,555 @@ export function SimulationView() {
                     first not-yet-earned band BY POSITION instead of by raw level-number
                     arithmetic fixes P6 and is a no-op for every other phase, whose bands
                     already run 1,2,3[,4] with no gaps. */}
-                          <div className="mb-4 flex flex-col gap-1.5">
-                            {(() => {
-                              const firstUnearnedIdx = phaseTree.levels.findIndex(
-                                (b) => level < b.level
-                              )
-                              return phaseTree.levels.map((band, bandIdx) => {
-                                // Required (gating) steps only — bonus scenario labs don't count
-                                // toward the band's "checks" tally (they never gate the level).
-                                const total = band.activities.reduce(
-                                  (n, a) => n + a.steps.filter(isGatingStep).length,
-                                  0
+                            <div className="mb-4 flex flex-col gap-1.5">
+                              {(() => {
+                                const firstUnearnedIdx = phaseTree.levels.findIndex(
+                                  (b) => level < b.level
                                 )
-                                const done = band.activities.reduce(
-                                  (n, a) =>
-                                    n +
-                                    a.steps.filter((s) => isGatingStep(s) && stepDone(s, sel))
-                                      .length,
-                                  0
-                                )
-                                const earned = level >= band.level
-                                const current = bandIdx === firstUnearnedIdx // the gate in progress
-                                const locked = !earned && !current
-                                const goal = band.level === PHASE_WIN_LEVEL
-                                // the active band's leaf steps — openable in any order
-                                const bandSteps = current
-                                  ? band.activities.flatMap((a) => a.steps)
-                                  : []
-                                // optional, non-gating extra practice/reading for the active band
-                                // (never affects `total`/`done`/`earned` above — those only read
-                                // `a.steps`, exactly like the bonus `scenario` steps already do).
-                                const bandDeepDive = current
-                                  ? band.activities.flatMap((a) => a.deepDive ?? [])
-                                  : []
-                                return (
-                                  <div key={band.level}>
-                                    <div
-                                      className={`flex items-center gap-3 rounded-lg border px-3 py-2 ${
-                                        goal
-                                          ? 'border-warning'
-                                          : earned
-                                            ? 'border-success'
-                                            : 'border-border'
-                                      } ${earned ? 'bg-success/10' : 'bg-muted'} ${locked ? 'opacity-50' : ''}`}
-                                    >
-                                      <span
-                                        className={`grid h-[19px] w-[19px] shrink-0 place-items-center rounded-md font-mono text-sim-micro font-extrabold ${
-                                          earned
-                                            ? 'bg-success text-success-foreground'
-                                            : 'bg-card text-muted-foreground'
-                                        }`}
+                                return phaseTree.levels.map((band, bandIdx) => {
+                                  // Required (gating) steps only — bonus scenario labs don't count
+                                  // toward the band's "checks" tally (they never gate the level).
+                                  const total = band.activities.reduce(
+                                    (n, a) => n + a.steps.filter(isGatingStep).length,
+                                    0
+                                  )
+                                  const done = band.activities.reduce(
+                                    (n, a) =>
+                                      n +
+                                      a.steps.filter((s) => isGatingStep(s) && stepDone(s, sel))
+                                        .length,
+                                    0
+                                  )
+                                  const earned = level >= band.level
+                                  const current = bandIdx === firstUnearnedIdx // the gate in progress
+                                  const locked = !earned && !current
+                                  const goal = band.level === PHASE_WIN_LEVEL
+                                  // the active band's leaf steps — openable in any order
+                                  const bandSteps = current
+                                    ? band.activities.flatMap((a) => a.steps)
+                                    : []
+                                  // optional, non-gating extra practice/reading for the active band
+                                  // (never affects `total`/`done`/`earned` above — those only read
+                                  // `a.steps`, exactly like the bonus `scenario` steps already do).
+                                  const bandDeepDive = current
+                                    ? band.activities.flatMap((a) => a.deepDive ?? [])
+                                    : []
+                                  return (
+                                    <div key={band.level}>
+                                      <div
+                                        className={`flex items-center gap-3 rounded-lg border px-3 py-2 ${
+                                          goal
+                                            ? 'border-warning'
+                                            : earned
+                                              ? 'border-success'
+                                              : 'border-border'
+                                        } ${earned ? 'bg-success/10' : 'bg-muted'}`}
                                       >
-                                        {earned ? '✓' : locked ? '🔒' : band.level}
-                                      </span>
-                                      <span className="w-[88px] shrink-0 text-[11.5px] font-bold text-foreground">
-                                        L{band.level} · {MATURITY_LEVEL_NAMES[band.level]}
-                                      </span>
-                                      <span className="flex-1 text-sim-body leading-tight text-muted-foreground">
-                                        {band.indicator}
-                                      </span>
-                                      <span
-                                        className={`shrink-0 font-mono text-sim-micro font-bold ${
-                                          earned
-                                            ? 'text-success'
-                                            : current
-                                              ? 'text-primary'
-                                              : 'text-muted-foreground'
-                                        }`}
-                                      >
-                                        {earned ? 'passed ✓' : `${done}/${total} checks`}
-                                      </span>
-                                      {goal && (
-                                        <span className="shrink-0 rounded-full bg-warning/15 px-2 py-0.5 font-mono text-sim-chip font-bold text-warning">
-                                          GOAL
+                                        <span
+                                          className={`grid h-[19px] w-[19px] shrink-0 place-items-center rounded-md font-mono text-sim-micro font-extrabold ${
+                                            earned
+                                              ? 'bg-success text-success-foreground'
+                                              : 'bg-card text-muted-foreground'
+                                          }`}
+                                        >
+                                          {earned ? '✓' : locked ? '🔒' : band.level}
                                         </span>
-                                      )}
-                                    </div>
-                                    {/* active band → open any of its steps, in any order */}
-                                    {current && bandSteps.length > 0 && (
-                                      <div className="ml-3 mt-1 flex flex-col gap-1 border-l border-primary/30 pl-3">
-                                        <span className="font-mono text-sim-micro font-bold uppercase tracking-[0.12em] text-primary">
-                                          Do these in any order to pass L{band.level}
+                                        <span
+                                          className={`w-[88px] shrink-0 text-[11.5px] font-bold ${locked ? 'text-muted-foreground' : 'text-foreground'}`}
+                                        >
+                                          L{band.level} · {MATURITY_LEVEL_NAMES[band.level]}
                                         </span>
-                                        {bandSteps.map((step, i) => {
-                                          const sDone = stepDone(step, sel)
-                                          const embeddable = canEmbedStep(step)
-                                          const navigable = canResolveDeepLink(step.to)
-                                          const chip = (
-                                            <span
-                                              className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase ${KIND_CHIP[step.kind]}`}
-                                            >
-                                              {step.kind}
-                                            </span>
-                                          )
-                                          const cls = `flex w-full items-center gap-2 rounded-md border px-2.5 py-1.5 ${
-                                            sDone
-                                              ? 'border-success/40 bg-success/5'
-                                              : 'border-border bg-card hover:bg-muted/60'
-                                          }`
-                                          // completed → static ✓ row
-                                          if (sDone)
-                                            return (
-                                              <div key={`${step.to}-${i}`} className={cls}>
-                                                <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-success text-sim-chip font-bold text-success-foreground">
-                                                  ✓
-                                                </span>
-                                                {chip}
-                                                <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
-                                                  {step.label}
-                                                </span>
-                                                <span className="shrink-0 font-mono text-sim-micro text-success">
-                                                  done
-                                                </span>
-                                              </div>
+                                        <span className="flex-1 text-sim-body leading-tight text-muted-foreground">
+                                          {band.indicator}
+                                        </span>
+                                        <span
+                                          className={`shrink-0 font-mono text-sim-micro font-bold ${
+                                            earned
+                                              ? 'text-success'
+                                              : current
+                                                ? 'text-primary'
+                                                : 'text-muted-foreground'
+                                          }`}
+                                        >
+                                          {earned ? 'passed ✓' : `${done}/${total} checks`}
+                                        </span>
+                                        {goal && (
+                                          <span className="shrink-0 rounded-full bg-warning/15 px-2 py-0.5 font-mono text-sim-chip font-bold text-warning">
+                                            GOAL
+                                          </span>
+                                        )}
+                                      </div>
+                                      {/* active band → open any of its steps, in any order */}
+                                      {current && bandSteps.length > 0 && (
+                                        <div className="ml-3 mt-1 flex flex-col gap-1 border-l border-primary/30 pl-3">
+                                          <span className="font-mono text-sim-micro font-bold uppercase tracking-[0.12em] text-primary">
+                                            Do these in any order to pass L{band.level}
+                                          </span>
+                                          {bandSteps.map((step, i) => {
+                                            const sDone = stepDone(step, sel)
+                                            const embeddable = canEmbedStep(step)
+                                            const navigable = canResolveDeepLink(step.to)
+                                            const chip = (
+                                              <span
+                                                className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase ${KIND_CHIP[step.kind]}`}
+                                              >
+                                                {step.kind}
+                                              </span>
                                             )
-                                          // scenario lab needs a running sandbox — when none is
-                                          // reachable show it LOCKED (bonus, non-gating) instead
-                                          // of opening a broken/unreachable panel.
-                                          if (isScenarioStep(step) && sandboxAvail !== 'available')
+                                            const cls = `flex w-full items-center gap-2 rounded-md border px-2.5 py-1.5 ${
+                                              sDone
+                                                ? 'border-success/40 bg-success/5'
+                                                : 'border-border bg-card hover:bg-muted/60'
+                                            }`
+                                            // completed → static ✓ row
+                                            if (sDone)
+                                              return (
+                                                <div key={`${step.to}-${i}`} className={cls}>
+                                                  <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-success text-sim-chip font-bold text-success-foreground">
+                                                    ✓
+                                                  </span>
+                                                  {chip}
+                                                  <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
+                                                    {step.label}
+                                                  </span>
+                                                  <span className="shrink-0 font-mono text-sim-micro text-success">
+                                                    done
+                                                  </span>
+                                                </div>
+                                              )
+                                            // scenario lab needs a running sandbox — when none is
+                                            // reachable show it LOCKED (bonus, non-gating) instead
+                                            // of opening a broken/unreachable panel.
+                                            if (
+                                              isScenarioStep(step) &&
+                                              sandboxAvail !== 'available'
+                                            )
+                                              return (
+                                                <div
+                                                  key={`${step.to}-${i}`}
+                                                  aria-disabled="true"
+                                                  title="Hands-on lab — start a sandbox to run it. Optional: it never blocks your maturity level."
+                                                  className="flex w-full items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1.5 opacity-60"
+                                                >
+                                                  <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-muted-foreground">
+                                                    🔒
+                                                  </span>
+                                                  {chip}
+                                                  <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
+                                                    {step.label}
+                                                  </span>
+                                                  <span className="shrink-0 font-mono text-sim-micro text-muted-foreground">
+                                                    {sandboxAvail === 'checking'
+                                                      ? 'checking sandbox…'
+                                                      : 'bonus · start sandbox'}
+                                                  </span>
+                                                </div>
+                                              )
+                                            // a measured condition: show the live value, not a link to /simulation
+                                            if (step.kind === 'measure')
+                                              return (
+                                                <div key={`${step.to}-${i}`}>
+                                                  {renderMeasure(step, {
+                                                    canOpen: true,
+                                                    compact: true,
+                                                  })}
+                                                </div>
+                                              )
+                                            // open IN the sim (embed) when possible
+                                            if (embeddable)
+                                              return (
+                                                <Button
+                                                  key={`${step.to}-${i}`}
+                                                  type="button"
+                                                  variant="ghost"
+                                                  onClick={() => openStep(step)}
+                                                  className={`h-auto justify-start whitespace-normal ${cls}`}
+                                                >
+                                                  <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-transparent">
+                                                    ✓
+                                                  </span>
+                                                  {chip}
+                                                  <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
+                                                    {step.label}
+                                                  </span>
+                                                  <span className="shrink-0 font-mono text-sim-micro text-primary">
+                                                    open here →
+                                                  </span>
+                                                </Button>
+                                              )
+                                            // else navigate to the real hub resource (reference)
+                                            if (navigable)
+                                              return (
+                                                <Link
+                                                  key={`${step.to}-${i}`}
+                                                  to={step.to}
+                                                  onClick={() => {
+                                                    markSimResume()
+                                                    if (step.kind === 'reference' && step.refId)
+                                                      markRefVisited(step.refId)
+                                                  }}
+                                                  className={cls}
+                                                >
+                                                  <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-transparent">
+                                                    ✓
+                                                  </span>
+                                                  {chip}
+                                                  <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
+                                                    {step.label}
+                                                  </span>
+                                                  <span className="shrink-0 font-mono text-sim-micro text-primary">
+                                                    open →
+                                                  </span>
+                                                </Link>
+                                              )
+                                            // WS-06: target no longer resolves — never a dead link
                                             return (
                                               <div
                                                 key={`${step.to}-${i}`}
                                                 aria-disabled="true"
-                                                title="Hands-on lab — start a sandbox to run it. Optional: it never blocks your maturity level."
-                                                className="flex w-full items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1.5 opacity-60"
+                                                title="This resource has moved — it'll return when the link is updated."
+                                                className={`flex w-full items-center gap-2 rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 opacity-60`}
                                               >
-                                                <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-muted-foreground">
-                                                  🔒
-                                                </span>
                                                 {chip}
                                                 <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
                                                   {step.label}
                                                 </span>
-                                                <span className="shrink-0 font-mono text-sim-micro text-muted-foreground">
-                                                  {sandboxAvail === 'checking'
-                                                    ? 'checking sandbox…'
-                                                    : 'bonus · start sandbox'}
+                                                <span className="shrink-0 font-mono text-sim-micro text-warning">
+                                                  resource moved
                                                 </span>
                                               </div>
                                             )
-                                          // a measured condition: show the live value, not a link to /simulation
-                                          if (step.kind === 'measure')
-                                            return (
-                                              <div key={`${step.to}-${i}`}>
-                                                {renderMeasure(step, {
-                                                  canOpen: true,
-                                                  compact: true,
-                                                })}
-                                              </div>
-                                            )
-                                          // open IN the sim (embed) when possible
-                                          if (embeddable)
-                                            return (
-                                              <Button
-                                                key={`${step.to}-${i}`}
-                                                type="button"
-                                                variant="ghost"
-                                                onClick={() => openStep(step)}
-                                                className={`h-auto justify-start whitespace-normal ${cls}`}
-                                              >
-                                                <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-transparent">
-                                                  ✓
-                                                </span>
-                                                {chip}
-                                                <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
-                                                  {step.label}
-                                                </span>
-                                                <span className="shrink-0 font-mono text-sim-micro text-primary">
-                                                  open here →
-                                                </span>
-                                              </Button>
-                                            )
-                                          // else navigate to the real hub resource (reference)
-                                          if (navigable)
-                                            return (
-                                              <Link
-                                                key={`${step.to}-${i}`}
-                                                to={step.to}
-                                                onClick={() => {
-                                                  markSimResume()
-                                                  if (step.kind === 'reference' && step.refId)
-                                                    markRefVisited(step.refId)
-                                                }}
-                                                className={cls}
-                                              >
-                                                <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-transparent">
-                                                  ✓
-                                                </span>
-                                                {chip}
-                                                <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
-                                                  {step.label}
-                                                </span>
-                                                <span className="shrink-0 font-mono text-sim-micro text-primary">
-                                                  open →
-                                                </span>
-                                              </Link>
-                                            )
-                                          // WS-06: target no longer resolves — never a dead link
-                                          return (
-                                            <div
-                                              key={`${step.to}-${i}`}
-                                              aria-disabled="true"
-                                              title="This resource has moved — it'll return when the link is updated."
-                                              className={`flex w-full items-center gap-2 rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 opacity-60`}
-                                            >
-                                              {chip}
-                                              <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
-                                                {step.label}
-                                              </span>
-                                              <span className="shrink-0 font-mono text-sim-micro text-warning">
-                                                resource moved
-                                              </span>
-                                            </div>
-                                          )
-                                        })}
-                                      </div>
-                                    )}
-                                    {/* Deep dive — optional, non-gating extra practice/reading for
+                                          })}
+                                        </div>
+                                      )}
+                                      {/* Deep dive — optional, non-gating extra practice/reading for
                                   the active band. Never counted in `total`/`done` above. Boxed
                                   (not just indented) and badged per-row so it reads as a distinct
                                   zone even mid-scroll, not a continuation of the required list. */}
-                                    {current && bandDeepDive.length > 0 && (
-                                      <div className="ml-3 mt-2 flex flex-col gap-1.5 rounded-lg border border-dashed border-primary/30 bg-primary/[0.03] p-2.5">
-                                        <span className="flex items-center gap-1.5 font-mono text-sim-micro font-bold uppercase tracking-[0.12em] text-primary/70">
-                                          <span aria-hidden="true">✦</span> Deep dive — optional,
-                                          doesn&rsquo;t affect your level
-                                        </span>
-                                        {bandDeepDive.map((step, i) => {
-                                          const sDone = stepDone(step, sel)
-                                          const embeddable = canEmbedStep(step)
-                                          const navigable = canResolveDeepLink(step.to)
-                                          const chip = (
-                                            <span
-                                              className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase opacity-70 ${KIND_CHIP[step.kind]}`}
-                                            >
-                                              {step.kind}
-                                            </span>
-                                          )
-                                          const optionalBadge = (
-                                            <span className="shrink-0 rounded-full border border-dashed border-primary/40 px-1.5 py-0.5 font-mono text-sim-chip font-bold uppercase tracking-wide text-primary/60">
-                                              optional
-                                            </span>
-                                          )
-                                          const cls = `flex w-full items-center gap-2 rounded-md border border-dashed px-2.5 py-1.5 ${
-                                            sDone
-                                              ? 'border-success/40 bg-success/5'
-                                              : 'border-border/60 bg-card/60 hover:bg-muted/60'
-                                          }`
-                                          if (embeddable)
-                                            return (
-                                              <Button
-                                                key={`${step.to}-${i}`}
-                                                type="button"
-                                                variant="ghost"
-                                                onClick={() => openStep(step)}
-                                                className={`h-auto justify-start whitespace-normal ${cls}`}
+                                      {current && bandDeepDive.length > 0 && (
+                                        <div className="ml-3 mt-2 flex flex-col gap-1.5 rounded-lg border border-dashed border-primary/30 bg-primary/[0.03] p-2.5">
+                                          <span className="flex items-center gap-1.5 font-mono text-sim-micro font-bold uppercase tracking-[0.12em] text-primary/70">
+                                            <span aria-hidden="true">✦</span> Deep dive — optional,
+                                            doesn&rsquo;t affect your level
+                                          </span>
+                                          {bandDeepDive.map((step, i) => {
+                                            const sDone = stepDone(step, sel)
+                                            const embeddable = canEmbedStep(step)
+                                            const navigable = canResolveDeepLink(step.to)
+                                            const chip = (
+                                              <span
+                                                className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase opacity-70 ${KIND_CHIP[step.kind]}`}
                                               >
-                                                {sDone ? (
-                                                  <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-success text-sim-chip font-bold text-success-foreground">
-                                                    ✓
+                                                {step.kind}
+                                              </span>
+                                            )
+                                            const optionalBadge = (
+                                              <span className="shrink-0 rounded-full border border-dashed border-primary/40 px-1.5 py-0.5 font-mono text-sim-chip font-bold uppercase tracking-wide text-primary/60">
+                                                optional
+                                              </span>
+                                            )
+                                            const cls = `flex w-full items-center gap-2 rounded-md border border-dashed px-2.5 py-1.5 ${
+                                              sDone
+                                                ? 'border-success/40 bg-success/5'
+                                                : 'border-border/60 bg-card/60 hover:bg-muted/60'
+                                            }`
+                                            if (embeddable)
+                                              return (
+                                                <Button
+                                                  key={`${step.to}-${i}`}
+                                                  type="button"
+                                                  variant="ghost"
+                                                  onClick={() => openStep(step)}
+                                                  className={`h-auto justify-start whitespace-normal ${cls}`}
+                                                >
+                                                  {sDone ? (
+                                                    <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-success text-sim-chip font-bold text-success-foreground">
+                                                      ✓
+                                                    </span>
+                                                  ) : (
+                                                    <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-transparent">
+                                                      ✓
+                                                    </span>
+                                                  )}
+                                                  {chip}
+                                                  {optionalBadge}
+                                                  <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
+                                                    {step.label}
                                                   </span>
-                                                ) : (
-                                                  <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-transparent">
-                                                    ✓
+                                                  <span className="shrink-0 font-mono text-sim-micro text-primary/70">
+                                                    {sDone ? 'done' : 'open here →'}
                                                   </span>
-                                                )}
+                                                </Button>
+                                              )
+                                            if (navigable)
+                                              return (
+                                                <Link
+                                                  key={`${step.to}-${i}`}
+                                                  to={step.to}
+                                                  onClick={() => {
+                                                    markSimResume()
+                                                    if (step.kind === 'reference' && step.refId)
+                                                      markRefVisited(step.refId)
+                                                  }}
+                                                  className={cls}
+                                                >
+                                                  {sDone ? (
+                                                    <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-success text-sim-chip font-bold text-success-foreground">
+                                                      ✓
+                                                    </span>
+                                                  ) : (
+                                                    <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-transparent">
+                                                      ✓
+                                                    </span>
+                                                  )}
+                                                  {chip}
+                                                  {optionalBadge}
+                                                  <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
+                                                    {step.label}
+                                                  </span>
+                                                  <span className="shrink-0 font-mono text-sim-micro text-primary/70">
+                                                    {sDone ? 'done' : 'open →'}
+                                                  </span>
+                                                </Link>
+                                              )
+                                            // WS-06: target no longer resolves — never a dead link
+                                            return (
+                                              <div
+                                                key={`${step.to}-${i}`}
+                                                aria-disabled="true"
+                                                title="This resource has moved — it'll return when the link is updated."
+                                                className="flex w-full items-center gap-2 rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 opacity-60"
+                                              >
                                                 {chip}
                                                 {optionalBadge}
                                                 <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
                                                   {step.label}
                                                 </span>
-                                                <span className="shrink-0 font-mono text-sim-micro text-primary/70">
-                                                  {sDone ? 'done' : 'open here →'}
+                                                <span className="shrink-0 font-mono text-sim-micro text-warning">
+                                                  resource moved
                                                 </span>
-                                              </Button>
+                                              </div>
                                             )
-                                          if (navigable)
-                                            return (
-                                              <Link
-                                                key={`${step.to}-${i}`}
-                                                to={step.to}
-                                                onClick={() => {
-                                                  markSimResume()
-                                                  if (step.kind === 'reference' && step.refId)
-                                                    markRefVisited(step.refId)
-                                                }}
-                                                className={cls}
-                                              >
-                                                {sDone ? (
-                                                  <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-success text-sim-chip font-bold text-success-foreground">
-                                                    ✓
-                                                  </span>
-                                                ) : (
-                                                  <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-transparent">
-                                                    ✓
-                                                  </span>
-                                                )}
-                                                {chip}
-                                                {optionalBadge}
-                                                <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
-                                                  {step.label}
-                                                </span>
-                                                <span className="shrink-0 font-mono text-sim-micro text-primary/70">
-                                                  {sDone ? 'done' : 'open →'}
-                                                </span>
-                                              </Link>
-                                            )
-                                          // WS-06: target no longer resolves — never a dead link
-                                          return (
-                                            <div
-                                              key={`${step.to}-${i}`}
-                                              aria-disabled="true"
-                                              title="This resource has moved — it'll return when the link is updated."
-                                              className="flex w-full items-center gap-2 rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 opacity-60"
-                                            >
-                                              {chip}
-                                              {optionalBadge}
-                                              <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
-                                                {step.label}
-                                              </span>
-                                              <span className="shrink-0 font-mono text-sim-micro text-warning">
-                                                resource moved
-                                              </span>
-                                            </div>
-                                          )
-                                        })}
-                                      </div>
-                                    )}
-                                  </div>
-                                )
-                              })
-                            })()}
-                          </div>
+                                          })}
+                                        </div>
+                                      )}
+                                    </div>
+                                  )
+                                })
+                              })()}
+                            </div>
 
-                          {/* Sector track — optional non-gating learn steps for the
+                            {/* Sector track — optional non-gating learn steps for the
                           player's specific industry. Completed via the learn module's
                           own progress (isModuleComplete), same as tree learn steps. */}
-                          {sectorStepsForPhase(sector, sel).map((ss) => {
-                            const ssDone = moduleDone(ss.moduleId)
-                            const ssStep: TreeStep = {
-                              kind: 'learn',
-                              label: ss.label,
-                              to: ss.to,
-                              moduleId: ss.moduleId,
-                            }
-                            return (
-                              <Button
-                                key={ss.moduleId}
-                                variant="ghost"
-                                onClick={() => canEmbedStep(ssStep) && openStep(ssStep)}
-                                className="mt-1 flex h-auto w-full items-center gap-2.5 rounded-lg border border-dashed border-primary/30 bg-primary/5 px-3 py-2 text-left hover:bg-primary/10"
-                              >
-                                <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-primary/60">
-                                  For your sector
-                                </span>
-                                <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold text-foreground">
-                                  {ss.label}
-                                </span>
-                                {ssDone && (
-                                  <span className="shrink-0 text-success" aria-label="completed">
-                                    ✓
+                            {sectorStepsForPhase(sector, sel).map((ss) => {
+                              const ssDone = moduleDone(ss.moduleId)
+                              const ssStep: TreeStep = {
+                                kind: 'learn',
+                                label: ss.label,
+                                to: ss.to,
+                                moduleId: ss.moduleId,
+                              }
+                              return (
+                                <Button
+                                  key={ss.moduleId}
+                                  variant="ghost"
+                                  onClick={() => canEmbedStep(ssStep) && openStep(ssStep)}
+                                  className="mt-1 flex h-auto w-full items-center gap-2.5 rounded-lg border border-dashed border-primary/30 bg-primary/5 px-3 py-2 text-left hover:bg-primary/10"
+                                >
+                                  <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-primary/60">
+                                    For your sector
                                   </span>
-                                )}
-                              </Button>
-                            )
-                          })}
-                        </>
-                      )}
+                                  <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold text-foreground">
+                                    {ss.label}
+                                  </span>
+                                  {ssDone && (
+                                    <span className="shrink-0 text-success" aria-label="completed">
+                                      ✓
+                                    </span>
+                                  )}
+                                </Button>
+                              )
+                            })}
+                          </>
+                        )}
 
-                      {/* Artifacts this phase produces — completed vs still to generate.
+                        {/* Artifacts this phase produces — completed vs still to generate.
                       Relocated here from the Expert rail (2026-08-02): it is
                       phase-scoped, interactive, and reports how much of THIS phase
                       you have produced — progress, not a signal. */}
-                      <div className="mt-3.5 rounded-xl border border-border bg-card p-4">
-                        <Eyebrow className="mb-2.5 block">
-                          {phase.name} artifacts{' '}
-                          <span className="text-muted-foreground">
-                            · {phaseDocs.length}/{phaseArtifactTypes.size}
-                          </span>
-                        </Eyebrow>
-                        {/* import a completed assessment as the P0 scoping artifact (Assess→Sim, data only) */}
-                        {assessSnap &&
-                          phaseArtifactTypes.has('initial-scoping') &&
-                          !docTypes.has('initial-scoping') && (
-                            <div className="mb-2">
-                              <Button
-                                type="button"
-                                onClick={importAssessReport}
-                                className="h-auto w-full rounded-md bg-secondary px-2.5 py-1.5 text-[11px] font-bold text-secondary-foreground"
-                              >
-                                ▸ Import assessment as scoping artifact
-                              </Button>
-                              <p className="mt-1 px-0.5 text-sim-micro leading-snug text-muted-foreground">
-                                Also sets the org dials (industry · size · country) from your
-                                assessment — you can still change them.
-                              </p>
-                            </div>
-                          )}
-                        {phaseArtifactTypes.size === 0 ? (
-                          <p className="text-[11px] text-muted-foreground">
-                            This phase produces no Command-Center artifact — progress comes from
-                            Learn modules and reference look-ups.
-                          </p>
-                        ) : (
-                          <div className="flex flex-col gap-1.5">
-                            {phaseArtifacts.map((a) => {
-                              const made = phaseDocs.find((d) => d.type === a.type)
-                              return (
-                                <div
-                                  key={a.type}
-                                  role={made ? 'button' : undefined}
-                                  tabIndex={made ? 0 : undefined}
-                                  onClick={made ? () => setViewDoc(made) : undefined}
-                                  onKeyDown={
-                                    made
-                                      ? (e) => {
-                                          if (e.key === 'Enter' || e.key === ' ') {
-                                            e.preventDefault()
-                                            setViewDoc(made)
-                                          }
-                                        }
-                                      : undefined
-                                  }
-                                  title={made ? 'View this artifact (read-only)' : undefined}
-                                  className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 ${
-                                    made
-                                      ? 'cursor-pointer border-success/40 bg-success/5 hover:bg-success/10'
-                                      : 'border-dashed border-border bg-muted/40'
-                                  }`}
+                        <div className="mt-3.5 rounded-xl border border-border bg-card p-4">
+                          <Eyebrow className="mb-2.5 block">
+                            {phase.name} artifacts{' '}
+                            <span className="text-muted-foreground">
+                              · {phaseDocs.length}/{phaseArtifactTypes.size}
+                            </span>
+                          </Eyebrow>
+                          {/* import a completed assessment as the P0 scoping artifact (Assess→Sim, data only) */}
+                          {assessSnap &&
+                            phaseArtifactTypes.has('initial-scoping') &&
+                            !docTypes.has('initial-scoping') && (
+                              <div className="mb-2">
+                                <Button
+                                  type="button"
+                                  onClick={importAssessReport}
+                                  className="h-auto w-full rounded-md bg-secondary px-2.5 py-1.5 text-[11px] font-bold text-secondary-foreground"
                                 >
-                                  <span
-                                    className={`grid h-4 w-4 shrink-0 place-items-center rounded-full text-sim-micro font-bold ${
+                                  ▸ Import assessment as scoping artifact
+                                </Button>
+                                <p className="mt-1 px-0.5 text-sim-micro leading-snug text-muted-foreground">
+                                  Also sets the org dials (industry · size · country) from your
+                                  assessment — you can still change them.
+                                </p>
+                              </div>
+                            )}
+                          {phaseArtifactTypes.size === 0 ? (
+                            <p className="text-[11px] text-muted-foreground">
+                              This phase produces no Command-Center artifact — progress comes from
+                              Learn modules and reference look-ups.
+                            </p>
+                          ) : (
+                            <div className="flex flex-col gap-1.5">
+                              {phaseArtifacts.map((a) => {
+                                const made = phaseDocs.find((d) => d.type === a.type)
+                                return (
+                                  <div
+                                    key={a.type}
+                                    role={made ? 'button' : undefined}
+                                    tabIndex={made ? 0 : undefined}
+                                    onClick={made ? () => setViewDoc(made) : undefined}
+                                    onKeyDown={
                                       made
-                                        ? 'bg-success text-success-foreground'
-                                        : 'bg-card text-muted-foreground'
+                                        ? (e) => {
+                                            if (e.key === 'Enter' || e.key === ' ') {
+                                              e.preventDefault()
+                                              setViewDoc(made)
+                                            }
+                                          }
+                                        : undefined
+                                    }
+                                    title={made ? 'View this artifact (read-only)' : undefined}
+                                    className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 ${
+                                      made
+                                        ? 'cursor-pointer border-success/40 bg-success/5 hover:bg-success/10'
+                                        : 'border-dashed border-border bg-muted/40'
                                     }`}
                                   >
-                                    {made ? '✓' : '○'}
-                                  </span>
-                                  <span className="min-w-0 flex-1">
-                                    <span className="block truncate text-[11.5px] font-semibold text-foreground">
-                                      {made ? made.title : a.label}
+                                    <span
+                                      className={`grid h-4 w-4 shrink-0 place-items-center rounded-full text-sim-micro font-bold ${
+                                        made
+                                          ? 'bg-success text-success-foreground'
+                                          : 'bg-card text-muted-foreground'
+                                      }`}
+                                    >
+                                      {made ? '✓' : '○'}
                                     </span>
-                                    <span className="block font-mono text-sim-micro text-muted-foreground">
-                                      {made ? a.type : 'not generated yet'}
+                                    <span className="min-w-0 flex-1">
+                                      <span className="block truncate text-[11.5px] font-semibold text-foreground">
+                                        {made ? made.title : a.label}
+                                      </span>
+                                      <span className="block font-mono text-sim-micro text-muted-foreground">
+                                        {made ? a.type : 'not generated yet'}
+                                      </span>
                                     </span>
-                                  </span>
-                                  {made && (
-                                    <span className="shrink-0 font-mono text-sim-micro font-bold text-success">
-                                      view →
-                                    </span>
-                                  )}
-                                </div>
-                              )
-                            })}
-                          </div>
-                        )}
+                                    {made && (
+                                      <span className="shrink-0 font-mono text-sim-micro font-bold text-success">
+                                        view →
+                                      </span>
+                                    )}
+                                  </div>
+                                )
+                              })}
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </TabsContent>
+                    )}
 
                     {/* ---- RESOURCES — the real hub tools behind this phase ---- */}
-                    <TabsContent
-                      value="resources"
-                      className="flex min-h-0 flex-1 flex-col overflow-auto"
-                    >
-                      <Eyebrow className="mb-2">
-                        Open a resource — every activity is a real hub tool
-                      </Eyebrow>
-                      <div className="grid gap-2.5 md:grid-cols-3">
-                        <ResCol
-                          title="Learn"
-                          items={resLinks('learn', sel, sector, seat).map((it) => {
-                            const step = resourceStep('learn', it)
-                            return {
-                              ...it,
-                              done: moduleDone(it.id),
-                              onOpen: canEmbedStep(step) ? () => openStep(step) : undefined,
-                            }
-                          })}
-                        />
-                        <ResCol
-                          title="Activities"
-                          items={resLinks('activities', sel, sector, seat).map((it) => {
-                            const step = resourceStep('activities', it)
-                            const isWorkshopTool = step.kind === 'workshop'
-                            const artifactType = step.artifactType
-                            return {
-                              ...it,
-                              done: isWorkshopTool
-                                ? visitedWorkshops.includes(it.id)
-                                : artifactDone(artifactType),
-                              onOpen: canEmbedStep(step) ? () => openStep(step) : undefined,
-                            }
-                          })}
-                        />
-                        <ResCol
-                          title="Reference"
-                          items={resLinks('reference', sel, sector, seat).map((it) => {
-                            const step = resourceStep('reference', it)
-                            // the assess-engine ref opens the wizard IN the sim (embed);
-                            // every other reference navigates to its deep link as before.
-                            return {
-                              ...it,
-                              done: refDone(it.id),
-                              onClick: () => markRefVisited(it.id),
-                              onOpen: canEmbedStep(step) ? () => openStep(step) : undefined,
-                            }
-                          })}
-                        />
+                    {activePhaseTab === 'resources' && (
+                      <div
+                        role="tabpanel"
+                        id="sim-panel-resources"
+                        aria-labelledby="sim-tab-resources"
+                        className="mt-2 flex min-h-0 flex-1 flex-col overflow-auto"
+                      >
+                        <Eyebrow className="mb-2">
+                          Open a resource — every activity is a real hub tool
+                        </Eyebrow>
+                        <div className="grid gap-2.5 md:grid-cols-3">
+                          <ResCol
+                            title="Learn"
+                            items={resLinks('learn', sel, sector, seat).map((it) => {
+                              const step = resourceStep('learn', it)
+                              return {
+                                ...it,
+                                done: moduleDone(it.id),
+                                onOpen: canEmbedStep(step) ? () => openStep(step) : undefined,
+                              }
+                            })}
+                          />
+                          <ResCol
+                            title="Activities"
+                            items={resLinks('activities', sel, sector, seat).map((it) => {
+                              const step = resourceStep('activities', it)
+                              const isWorkshopTool = step.kind === 'workshop'
+                              const artifactType = step.artifactType
+                              return {
+                                ...it,
+                                done: isWorkshopTool
+                                  ? visitedWorkshops.includes(it.id)
+                                  : artifactDone(artifactType),
+                                onOpen: canEmbedStep(step) ? () => openStep(step) : undefined,
+                              }
+                            })}
+                          />
+                          <ResCol
+                            title="Reference"
+                            items={resLinks('reference', sel, sector, seat).map((it) => {
+                              const step = resourceStep('reference', it)
+                              // the assess-engine ref opens the wizard IN the sim (embed);
+                              // every other reference navigates to its deep link as before.
+                              return {
+                                ...it,
+                                done: refDone(it.id),
+                                onClick: () => markRefVisited(it.id),
+                                onOpen: canEmbedStep(step) ? () => openStep(step) : undefined,
+                              }
+                            })}
+                          />
+                        </div>
                       </div>
-                    </TabsContent>
+                    )}
 
                     {/* ---- SIGNALS — the phase-relevant intel that used to be the
                     Expert-only right rail. Split into what this RUN is doing vs. what
                     came in FROM THE ASSESSMENT (the six panels that already carried
                     "· from assessment" in their own eyebrow). Architecture only for
                     estate/infra phases. ---- */}
-                    <TabsContent
-                      value="signals"
-                      className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto"
-                    >
-                      {/* PROGRAM STATUS (2026-08-02) — the full Transformation detail
+                    {activePhaseTab === 'signals' && (
+                      <div
+                        role="tabpanel"
+                        id="sim-panel-signals"
+                        aria-labelledby="sim-tab-signals"
+                        className="mt-2 flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto"
+                      >
+                        {/* PROGRAM STATUS (2026-08-02) — the full Transformation detail
                       (ring, 3 objectives, 4 HNDL/TNFL bars) that used to sit always-
                       visible below the header; the header now keeps only a one-line
                       Maturity glance in its compact KPI cluster. This is program-wide,
                       not phase-specific, so it renders identically on every phase's
                       Signals tab — same as Critical assets and the other run-level
                       panels below, already duplicated across phases today. */}
-                      {!suppressWinUI && (
-                        <div>
-                          <Eyebrow className="mb-1.5 block">Program status</Eyebrow>
-                          <TransformationStatusPanel status={txStatus} />
-                        </div>
-                      )}
-                      <Eyebrow className="block">This run</Eyebrow>
-                      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-                        {/* VITAL SIGNS (2026-08-02) — one card replacing three small always-on
+                        {!suppressWinUI && (
+                          <div>
+                            <Eyebrow className="mb-1.5 block">Program status</Eyebrow>
+                            <TransformationStatusPanel status={txStatus} />
+                          </div>
+                        )}
+                        <Eyebrow className="block">This run</Eyebrow>
+                        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+                          {/* VITAL SIGNS (2026-08-02) — one card replacing three small always-on
                       readouts that each carried their own border for the sake of ~7
                       numbers: Threat & readiness (WP4.7's ribbon-slimming panel),
                       Readiness trend, and Cyber insurance. All three are live/derived
@@ -5444,513 +5432,525 @@ export function SimulationView() {
                       ASSESSMENT's org-readiness score projected forward by in-sim
                       maturity — labelled "Org readiness". They were ambiguous while
                       sitting in separate cards; adjacent they would mislead. */}
-                        <div className="rounded-xl border border-border bg-card p-4 md:col-span-2">
-                          <Eyebrow className="mb-2 block">Vital signs</Eyebrow>
-                          {/* HNDL/TNFL risk chips were REMOVED here 2026-08-02: the
+                          <div className="rounded-xl border border-border bg-card p-4 md:col-span-2">
+                            <Eyebrow className="mb-2 block">Vital signs</Eyebrow>
+                            {/* HNDL/TNFL risk chips were REMOVED here 2026-08-02: the
                           Program status panel directly above shows both, in more
                           detail (live harvest-now exposure % + per-tier track bars),
                           and stacking them adjacently said the same thing twice.
                           Their plain-English RibbonTermTooltip definitions moved
                           onto Program status's own track labels so the educational
                           affordance survives the de-duplication. */}
-                          <div className="grid grid-cols-1 gap-1.5">
-                            <div className="rounded-lg border border-border bg-muted/40 px-2 py-1.5">
-                              <RibbonTermTooltip concept="readiness">
-                                <span className="block text-sim-micro leading-tight text-muted-foreground">
-                                  Estate migrated
-                                </span>
-                              </RibbonTermTooltip>
-                              <span className="block font-mono text-[13px] font-extrabold text-primary">
-                                {readiness.pct}%
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* Org readiness — assessed baseline vs in-sim maturity (sim-local) */}
-                          {showRailTrend && (
-                            <div className="mt-3 border-t border-border pt-2.5">
-                              <span className="mb-1 block text-sim-micro font-semibold text-muted-foreground">
-                                Org readiness{' '}
-                                <span className="text-muted-foreground">· assessed → in-sim</span>
-                              </span>
-                              <div className="flex items-baseline justify-between font-mono">
-                                <span className="text-[11px] text-muted-foreground">
-                                  Assessed{' '}
-                                  <span className="text-[15px] font-extrabold text-foreground">
-                                    {readinessTrend.baseline}
+                            <div className="grid grid-cols-1 gap-1.5">
+                              <div className="rounded-lg border border-border bg-muted/40 px-2 py-1.5">
+                                <RibbonTermTooltip concept="readiness">
+                                  <span className="block text-sim-micro leading-tight text-muted-foreground">
+                                    Estate migrated
                                   </span>
-                                </span>
-                                <span className="text-muted-foreground/50">→</span>
-                                <span className="text-[11px] text-muted-foreground">
-                                  In-sim{' '}
-                                  <span className="text-[15px] font-extrabold text-success">
-                                    {readinessTrend.projected}
-                                  </span>
-                                </span>
-                                <span
-                                  className={`rounded-full px-1.5 py-0.5 text-sim-micro font-bold ${
-                                    readinessTrend.delta > 0
-                                      ? 'bg-success/15 text-success'
-                                      : 'bg-muted text-muted-foreground'
-                                  }`}
-                                >
-                                  {readinessTrend.delta > 0 ? `▲ +${readinessTrend.delta}` : '—'}
+                                </RibbonTermTooltip>
+                                <span className="block font-mono text-[13px] font-extrabold text-primary">
+                                  {readiness.pct}%
                                 </span>
                               </div>
-                              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
-                                <div
-                                  className="h-full bg-success"
-                                  style={{ width: `${readinessTrend.projected}%` }}
-                                />
-                                <div
-                                  className="-mt-2 h-2 border-r-2 border-foreground/40"
-                                  style={{ width: `${readinessTrend.baseline}%` }}
-                                />
-                              </div>
-                              <p className="mt-1.5 text-sim-micro leading-snug text-muted-foreground">
-                                Projection rises as you clear framework maturity in-game —
-                                sim-local, never written back to your assessment.
-                              </p>
                             </div>
-                          )}
 
-                          {/* Cyber insurance — an OPTIONAL hypothetical (W4.6) */}
-                          <div className="mt-3 border-t border-border pt-2.5">
-                            <div className="mb-1 flex items-center justify-between gap-2">
-                              <span className="block text-sim-micro font-semibold text-muted-foreground">
-                                Cyber insurance{' '}
-                                <span className="font-normal">· optional assumption</span>
-                              </span>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                aria-pressed={insuranceAssumed}
-                                onClick={() => setInsuranceAssumed(!insuranceAssumed)}
-                                className="h-auto rounded-md border border-border px-2 py-0.5 font-mono text-sim-micro font-bold text-foreground"
-                              >
-                                {insuranceAssumed ? 'on' : 'off'}
-                              </Button>
-                            </div>
-                            {!insuranceAssumed && (
-                              <p className="text-sim-micro leading-snug text-muted-foreground">
-                                No policy is assumed, so none of the exposure above is treated as
-                                covered. Switch this on to model a hypothetical policy — it does not
-                                reduce quantum risk, it only transfers part of the modelled
-                                financial loss.
-                              </p>
-                            )}
-                            {insuranceAssumed && (
-                              <p className="mb-1.5 text-sim-micro leading-snug text-muted-foreground">
-                                Hypothetical policy. Assumes a size-based limit raised to cover
-                                critical + high tier value, a 0.15% annual premium, and no
-                                exclusions. Real cyber policies commonly exclude unremediated known
-                                vulnerabilities and may not pay out on harvested data decrypted
-                                years later — model this as a planning input, not protection you
-                                have.
-                              </p>
-                            )}
-                            {insuranceAssumed && (
-                              <>
-                                <div className="flex items-baseline justify-between">
-                                  <span className="text-[19px] font-extrabold text-foreground">
-                                    €{insurancePolicyM}M
+                            {/* Org readiness — assessed baseline vs in-sim maturity (sim-local) */}
+                            {showRailTrend && (
+                              <div className="mt-3 border-t border-border pt-2.5">
+                                <span className="mb-1 block text-sim-micro font-semibold text-muted-foreground">
+                                  Org readiness{' '}
+                                  <span className="text-muted-foreground">· assessed → in-sim</span>
+                                </span>
+                                <div className="flex items-baseline justify-between font-mono">
+                                  <span className="text-[11px] text-muted-foreground">
+                                    Assessed{' '}
+                                    <span className="text-[15px] font-extrabold text-foreground">
+                                      {readinessTrend.baseline}
+                                    </span>
                                   </span>
-                                  <span className="font-mono text-sim-micro text-muted-foreground">
-                                    covers critical + high
+                                  <span className="text-muted-foreground/50">→</span>
+                                  <span className="text-[11px] text-muted-foreground">
+                                    In-sim{' '}
+                                    <span className="text-[15px] font-extrabold text-success">
+                                      {readinessTrend.projected}
+                                    </span>
                                   </span>
-                                </div>
-                                <div className="mt-0.5 flex items-center justify-between font-mono text-sim-micro">
-                                  <span className="text-muted-foreground">
-                                    Annual premium · 0.15%
-                                  </span>
-                                  <span className="font-bold text-foreground">
-                                    {premiumM >= 1
-                                      ? `€${premiumM}M`
-                                      : `€${Math.round(premiumM * 1000)}k`}
-                                    /yr
+                                  <span
+                                    className={`rounded-full px-1.5 py-0.5 text-sim-micro font-bold ${
+                                      readinessTrend.delta > 0
+                                        ? 'bg-success/15 text-success'
+                                        : 'bg-muted text-muted-foreground'
+                                    }`}
+                                  >
+                                    {readinessTrend.delta > 0 ? `▲ +${readinessTrend.delta}` : '—'}
                                   </span>
                                 </div>
                                 <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
                                   <div
-                                    className={
-                                      uninsuredM > 0 ? 'h-full bg-warning' : 'h-full bg-success'
-                                    }
-                                    style={{
-                                      width: `${exposedValueM > 0 ? Math.min(100, (Math.min(insurancePolicyM, exposedValueM) / exposedValueM) * 100) : 100}%`,
-                                    }}
+                                    className="h-full bg-success"
+                                    style={{ width: `${readinessTrend.projected}%` }}
+                                  />
+                                  <div
+                                    className="-mt-2 h-2 border-r-2 border-foreground/40"
+                                    style={{ width: `${readinessTrend.baseline}%` }}
                                   />
                                 </div>
-                                <div className="mt-1.5 flex items-center justify-between font-mono text-sim-micro">
-                                  <span className="text-muted-foreground">
-                                    Uninsured quantum exposure
-                                  </span>
-                                  <span
-                                    className={`font-bold ${uninsuredM > 0 ? 'text-destructive' : 'text-success'}`}
-                                  >
-                                    €{uninsuredM}M
-                                  </span>
-                                </div>
-                              </>
+                                <p className="mt-1.5 text-sim-micro leading-snug text-muted-foreground">
+                                  Projection rises as you clear framework maturity in-game —
+                                  sim-local, never written back to your assessment.
+                                </p>
+                              </div>
                             )}
-                          </div>
-                        </div>
 
-                        {/* Critical assets — discovered in P0; value + date-driven quantum exposure */}
-                        <div className="rounded-xl border border-border bg-card p-4">
-                          <Eyebrow className="mb-2 block">
-                            Critical assets{' '}
-                            <span className="text-muted-foreground">· €{totalValueM}M</span>
-                          </Eyebrow>
-                          {!assetsDiscovered && (
-                            <p className="mb-2 rounded-md border border-dashed border-warning/50 bg-warning/5 px-2 py-1 text-sim-chip text-warning">
-                              Estimated — run P0 “Assess Data &amp; Asset Sensitivity” to discover
-                              &amp; confirm.
-                            </p>
-                          )}
-                          <div className="flex flex-col gap-1.5">
-                            {assets.map((a) => {
-                              const hot = a.exposurePct >= 0.6 // medium+ exposure
-                              return (
-                                <div
-                                  key={a.id}
-                                  className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 ${
-                                    hot
-                                      ? 'border-destructive/40 bg-destructive/5'
-                                      : 'border-border bg-muted/40'
-                                  }`}
+                            {/* Cyber insurance — an OPTIONAL hypothetical (W4.6) */}
+                            <div className="mt-3 border-t border-border pt-2.5">
+                              <div className="mb-1 flex items-center justify-between gap-2">
+                                <span className="block text-sim-micro font-semibold text-muted-foreground">
+                                  Cyber insurance{' '}
+                                  <span className="font-normal">· optional assumption</span>
+                                </span>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  aria-pressed={insuranceAssumed}
+                                  onClick={() => setInsuranceAssumed(!insuranceAssumed)}
+                                  className="h-auto rounded-md border border-border px-2 py-0.5 font-mono text-sim-micro font-bold text-foreground"
                                 >
-                                  <span
-                                    className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase ${TIER_CHIP[a.tier]}`}
-                                  >
-                                    {a.tier}
-                                  </span>
-                                  <span className="min-w-0 flex-1">
-                                    <span className="block truncate text-[11.5px] font-semibold text-foreground">
-                                      {a.label}
+                                  {insuranceAssumed ? 'on' : 'off'}
+                                </Button>
+                              </div>
+                              {!insuranceAssumed && (
+                                <p className="text-sim-micro leading-snug text-muted-foreground">
+                                  No policy is assumed, so none of the exposure above is treated as
+                                  covered. Switch this on to model a hypothetical policy — it does
+                                  not reduce quantum risk, it only transfers part of the modelled
+                                  financial loss.
+                                </p>
+                              )}
+                              {insuranceAssumed && (
+                                <p className="mb-1.5 text-sim-micro leading-snug text-muted-foreground">
+                                  Hypothetical policy. Assumes a size-based limit raised to cover
+                                  critical + high tier value, a 0.15% annual premium, and no
+                                  exclusions. Real cyber policies commonly exclude unremediated
+                                  known vulnerabilities and may not pay out on harvested data
+                                  decrypted years later — model this as a planning input, not
+                                  protection you have.
+                                </p>
+                              )}
+                              {insuranceAssumed && (
+                                <>
+                                  <div className="flex items-baseline justify-between">
+                                    <span className="text-[19px] font-extrabold text-foreground">
+                                      €{insurancePolicyM}M
                                     </span>
-                                    <span className="block font-mono text-sim-micro text-muted-foreground">
-                                      {a.exposure} · €{a.valueM}M ·{' '}
-                                      {Math.round(a.exposurePct * 100)}% exposed
+                                    <span className="font-mono text-sim-micro text-muted-foreground">
+                                      covers critical + high
                                     </span>
-                                  </span>
-                                  <span
-                                    className={`shrink-0 font-mono text-sim-micro font-bold ${hot ? 'text-destructive' : 'text-muted-foreground'}`}
+                                  </div>
+                                  <div className="mt-0.5 flex items-center justify-between font-mono text-sim-micro">
+                                    <span className="text-muted-foreground">
+                                      Annual premium · 0.15%
+                                    </span>
+                                    <span className="font-bold text-foreground">
+                                      {premiumM >= 1
+                                        ? `€${premiumM}M`
+                                        : `€${Math.round(premiumM * 1000)}k`}
+                                      /yr
+                                    </span>
+                                  </div>
+                                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
+                                    <div
+                                      className={
+                                        uninsuredM > 0 ? 'h-full bg-warning' : 'h-full bg-success'
+                                      }
+                                      style={{
+                                        width: `${exposedValueM > 0 ? Math.min(100, (Math.min(insurancePolicyM, exposedValueM) / exposedValueM) * 100) : 100}%`,
+                                      }}
+                                    />
+                                  </div>
+                                  <div className="mt-1.5 flex items-center justify-between font-mono text-sim-micro">
+                                    <span className="text-muted-foreground">
+                                      Uninsured quantum exposure
+                                    </span>
+                                    <span
+                                      className={`font-bold ${uninsuredM > 0 ? 'text-destructive' : 'text-success'}`}
+                                    >
+                                      €{uninsuredM}M
+                                    </span>
+                                  </div>
+                                </>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Critical assets — discovered in P0; value + date-driven quantum exposure */}
+                          <div className="rounded-xl border border-border bg-card p-4">
+                            <Eyebrow className="mb-2 block">
+                              Critical assets{' '}
+                              <span className="text-muted-foreground">· €{totalValueM}M</span>
+                            </Eyebrow>
+                            {!assetsDiscovered && (
+                              <p className="mb-2 rounded-md border border-dashed border-warning/50 bg-warning/5 px-2 py-1 text-sim-chip text-warning">
+                                Estimated — run P0 “Assess Data &amp; Asset Sensitivity” to discover
+                                &amp; confirm.
+                              </p>
+                            )}
+                            <div className="flex flex-col gap-1.5">
+                              {assets.map((a) => {
+                                const hot = a.exposurePct >= 0.6 // medium+ exposure
+                                return (
+                                  <div
+                                    key={a.id}
+                                    className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 ${
+                                      hot
+                                        ? 'border-destructive/40 bg-destructive/5'
+                                        : 'border-border bg-muted/40'
+                                    }`}
                                   >
-                                    €{a.exposedM}M
-                                  </span>
-                                </div>
-                              )
-                            })}
+                                    <span
+                                      className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase ${TIER_CHIP[a.tier]}`}
+                                    >
+                                      {a.tier}
+                                    </span>
+                                    <span className="min-w-0 flex-1">
+                                      <span className="block truncate text-[11.5px] font-semibold text-foreground">
+                                        {a.label}
+                                      </span>
+                                      <span className="block font-mono text-sim-micro text-muted-foreground">
+                                        {a.exposure} · €{a.valueM}M ·{' '}
+                                        {Math.round(a.exposurePct * 100)}% exposed
+                                      </span>
+                                    </span>
+                                    <span
+                                      className={`shrink-0 font-mono text-sim-micro font-bold ${hot ? 'text-destructive' : 'text-muted-foreground'}`}
+                                    >
+                                      €{a.exposedM}M
+                                    </span>
+                                  </div>
+                                )
+                              })}
+                            </div>
+                            <div className="mt-2 flex items-center justify-between font-mono text-sim-micro">
+                              <span className="text-muted-foreground">Quantum-exposed value</span>
+                              <span className="font-bold text-destructive">€{exposedValueM}M</span>
+                            </div>
                           </div>
-                          <div className="mt-2 flex items-center justify-between font-mono text-sim-micro">
-                            <span className="text-muted-foreground">Quantum-exposed value</span>
-                            <span className="font-bold text-destructive">€{exposedValueM}M</span>
-                          </div>
+
+                          {/* Architecture view — only for phases that act on the estate/infra */}
+                          {showRailArch && (
+                            <ArchitecturePanel
+                              size={size as 'small' | 'mid' | 'large' | 'global'}
+                              country={country}
+                              p5Frac={p5Frac}
+                            />
+                          )}
                         </div>
 
-                        {/* Architecture view — only for phases that act on the estate/infra */}
-                        {showRailArch && (
-                          <ArchitecturePanel
-                            size={size as 'small' | 'mid' | 'large' | 'global'}
-                            country={country}
-                            p5Frac={p5Frac}
-                          />
-                        )}
-                      </div>
-
-                      {/* ---- From your assessment — imported context, not live run state.
+                        {/* ---- From your assessment — imported context, not live run state.
                 Every panel below already carried "· from assessment" in its own
                 eyebrow; the heading just makes the provenance split explicit. Each
                 is phase-gated (p0 / p3 / p5), so on most phases only the always-on
                 Assessment KPIs is present — and a heading over ONE card reads as
                 broken, so the heading needs 2+ panels to appear. ---- */}
-                      {hasAssessmentSignals && (
-                        <>
-                          {assessmentSignalCount > 1 && (
-                            <Eyebrow className="block">From your assessment</Eyebrow>
-                          )}
-                          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-                            {/* Assessment KPIs — read-only category scores (informational; never
+                        {hasAssessmentSignals && (
+                          <>
+                            {assessmentSignalCount > 1 && (
+                              <Eyebrow className="block">From your assessment</Eyebrow>
+                            )}
+                            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+                              {/* Assessment KPIs — read-only category scores (informational; never
                 grant maturity, which is earned in-game) */}
-                            {showRailKpis && (
-                              <div className="rounded-xl border border-secondary/30 bg-secondary/5 p-4">
-                                <Eyebrow className="mb-2 block">
-                                  Assessment KPIs{' '}
-                                  <span className="text-muted-foreground">· informational</span>
-                                </Eyebrow>
-                                <div className="grid grid-cols-2 gap-1.5">
-                                  {(
-                                    [
-                                      ['Quantum exposure', assessKpis.quantumExposure, true],
+                              {showRailKpis && (
+                                <div className="rounded-xl border border-secondary/30 bg-secondary/5 p-4">
+                                  <Eyebrow className="mb-2 block">
+                                    Assessment KPIs{' '}
+                                    <span className="text-muted-foreground">· informational</span>
+                                  </Eyebrow>
+                                  <div className="grid grid-cols-2 gap-1.5">
+                                    {(
                                       [
-                                        'Migration complexity',
-                                        assessKpis.migrationComplexity,
-                                        true,
-                                      ],
-                                      ['Regulatory pressure', assessKpis.regulatoryPressure, true],
-                                      ['Org readiness', assessKpis.organizationalReadiness, false],
-                                    ] as const
-                                  ).map(([label, val, higherIsWorse]) => {
-                                    const tone =
-                                      val >= 67
-                                        ? higherIsWorse
-                                          ? 'text-destructive'
-                                          : 'text-success'
-                                        : val >= 34
-                                          ? 'text-warning'
-                                          : higherIsWorse
-                                            ? 'text-success'
-                                            : 'text-destructive'
-                                    return (
-                                      <div
-                                        key={label}
-                                        className="flex items-baseline justify-between rounded-lg border border-border bg-card px-2 py-1.5"
-                                      >
-                                        <span className="text-sim-micro leading-tight text-muted-foreground">
-                                          {label}
-                                        </span>
-                                        <span
-                                          className={`font-mono text-[13px] font-extrabold ${tone}`}
-                                        >
-                                          {Math.round(val)}
-                                        </span>
-                                      </div>
-                                    )
-                                  })}
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Applicable compliance — from the assessment; scoping context for P0 */}
-                            {showRailCompliance && (
-                              <div className="rounded-xl border border-border bg-card p-4">
-                                <Eyebrow className="mb-2 block">
-                                  Applicable compliance{' '}
-                                  <span className="text-muted-foreground">· from assessment</span>
-                                </Eyebrow>
-                                <div className="flex flex-col gap-1.5">
-                                  {assessCompliance.map((c) => (
-                                    <div
-                                      key={c.framework}
-                                      className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5"
-                                    >
-                                      <span
-                                        className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase ${
-                                          c.requiresPQC
-                                            ? 'bg-destructive/15 text-destructive'
-                                            : c.requiresPQC === false
-                                              ? 'bg-muted text-muted-foreground'
-                                              : 'bg-warning/15 text-warning'
-                                        }`}
-                                      >
-                                        {c.requiresPQC
-                                          ? 'PQC'
-                                          : c.requiresPQC === false
-                                            ? 'n/a'
-                                            : '?'}
-                                      </span>
-                                      <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold text-foreground">
-                                        {c.framework}
-                                      </span>
-                                      {c.deadline && (
-                                        <span className="shrink-0 font-mono text-sim-micro text-muted-foreground">
-                                          {c.deadline}
-                                        </span>
-                                      )}
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Situational factors — boosts that elevated the composite score */}
-                            {showRailBoosts && (
-                              <div className="rounded-xl border border-border bg-card p-4">
-                                <Eyebrow className="mb-2 block">
-                                  Situational factors{' '}
-                                  <span className="text-muted-foreground">· from assessment</span>
-                                </Eyebrow>
-                                <div className="flex flex-col gap-1.5">
-                                  {assessBoosts.map((b) => (
-                                    <div
-                                      key={b.id}
-                                      className="flex items-center justify-between rounded-lg border border-status-warning/30 bg-status-warning/10 px-2.5 py-1.5"
-                                    >
-                                      <span className="text-[11.5px] font-semibold text-foreground">
-                                        {b.label}
-                                      </span>
-                                      <span className="font-mono text-sim-micro font-bold text-status-warning">
-                                        +{Math.round(b.delta * 100)} pts
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                                <p className="mt-2 text-sim-micro leading-snug text-muted-foreground">
-                                  These conditions pushed your risk score above the base category
-                                  weighting.
-                                </p>
-                              </div>
-                            )}
-
-                            {/* PQC migration backlog + two-track split — from the assessment, for
-                the remediation phases (P3 plan, P5 execute) */}
-                            {showRailQuantum && (
-                              <div className="rounded-xl border border-border bg-card p-4">
-                                <Eyebrow className="mb-2 block">
-                                  Quantum risk — four scoring dimensions{' '}
-                                  <span className="text-muted-foreground">· from assessment</span>
-                                </Eyebrow>
-                                <div className="grid grid-cols-2 gap-1.5">
-                                  {(
-                                    [
-                                      ['HNDL exposure', assessFrameworkRisk.hndl],
-                                      ['TNFL (signatures)', assessFrameworkRisk.tnfl],
-                                      ['Regulatory', assessFrameworkRisk.regulatory],
-                                      ['Feasibility', assessFrameworkRisk.feasibility],
-                                    ] as const
-                                  ).map(([dimLabel, val]) => (
-                                    <div
-                                      key={dimLabel}
-                                      className="rounded-lg border border-border bg-muted/40 px-2.5 py-1.5"
-                                    >
-                                      <div className="flex items-center justify-between">
-                                        <span className="text-sim-micro font-semibold text-foreground">
-                                          {dimLabel}
-                                        </span>
-                                        <span className="font-mono text-sim-micro text-muted-foreground">
-                                          {val}/100
-                                        </span>
-                                      </div>
-                                      <div className="mt-1 h-1 rounded-full bg-muted">
-                                        <div
-                                          className={`h-1 rounded-full ${
-                                            val >= 70
-                                              ? 'bg-destructive'
-                                              : val >= 40
-                                                ? 'bg-warning'
-                                                : 'bg-success'
-                                          }`}
-                                          style={{ width: `${Math.max(0, Math.min(100, val))}%` }}
-                                        />
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                                <p className="mt-2 text-sim-micro leading-snug text-muted-foreground">
-                                  These are the framework's Phase-3 scoring dimensions for your org
-                                  — they feed the Quantum Readiness Assessment on your Report page.
-                                </p>
-                              </div>
-                            )}
-
-                            {/* Score drivers — why each category scored high or low */}
-                            {showRailDrivers && assessDrivers && (
-                              <div className="rounded-xl border border-border bg-card p-4">
-                                <Eyebrow className="mb-2 block">
-                                  Score drivers{' '}
-                                  <span className="text-muted-foreground">· why these scores</span>
-                                </Eyebrow>
-                                <div className="flex flex-col gap-2">
-                                  {(
-                                    [
-                                      ['Quantum exposure', assessDrivers.quantumExposure],
-                                      ['Migration complexity', assessDrivers.migrationComplexity],
-                                      ['Regulatory pressure', assessDrivers.regulatoryPressure],
-                                      ['Org readiness', assessDrivers.organizationalReadiness],
-                                    ] as const
-                                  ).map(([label, text]) => (
-                                    <div key={label}>
-                                      <span className="text-sim-micro font-semibold text-foreground">
-                                        {label}
-                                      </span>
-                                      <p className="mt-0.5 text-sim-micro leading-snug text-muted-foreground">
-                                        {text}
-                                      </p>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-
-                            {showRailBacklog && (
-                              <div className="rounded-xl border border-border bg-card p-4">
-                                <Eyebrow className="mb-2 block">
-                                  PQC migration backlog{' '}
-                                  <span className="text-muted-foreground">· from assessment</span>
-                                </Eyebrow>
-                                {assessTwoTrack && (
-                                  <div className="mb-2.5 flex flex-col gap-1.5">
-                                    {(['A', 'B'] as const).map((t) => {
-                                      const track =
-                                        t === 'A' ? assessTwoTrack.trackA : assessTwoTrack.trackB
-                                      const lead = assessTwoTrack.leadTrack === t
+                                        ['Quantum exposure', assessKpis.quantumExposure, true],
+                                        [
+                                          'Migration complexity',
+                                          assessKpis.migrationComplexity,
+                                          true,
+                                        ],
+                                        [
+                                          'Regulatory pressure',
+                                          assessKpis.regulatoryPressure,
+                                          true,
+                                        ],
+                                        [
+                                          'Org readiness',
+                                          assessKpis.organizationalReadiness,
+                                          false,
+                                        ],
+                                      ] as const
+                                    ).map(([label, val, higherIsWorse]) => {
+                                      const tone =
+                                        val >= 67
+                                          ? higherIsWorse
+                                            ? 'text-destructive'
+                                            : 'text-success'
+                                          : val >= 34
+                                            ? 'text-warning'
+                                            : higherIsWorse
+                                              ? 'text-success'
+                                              : 'text-destructive'
                                       return (
                                         <div
-                                          key={t}
-                                          className={`rounded-lg border px-2.5 py-1.5 ${
-                                            track.isAtRisk
-                                              ? 'border-destructive/40 bg-destructive/5'
-                                              : 'border-border bg-muted/40'
-                                          }`}
+                                          key={label}
+                                          className="flex items-baseline justify-between rounded-lg border border-border bg-card px-2 py-1.5"
                                         >
-                                          <div className="flex items-center gap-2">
-                                            <span className="shrink-0 rounded bg-primary px-1 font-mono text-sim-chip font-extrabold text-primary-foreground">
-                                              {track.label.split('—')[0].trim()}
-                                            </span>
-                                            {lead && (
-                                              <span className="shrink-0 rounded-full bg-secondary/20 px-1.5 py-0.5 font-mono text-sim-chip font-bold text-secondary">
-                                                lead
-                                              </span>
-                                            )}
-                                            <span className="min-w-0 flex-1 truncate text-[10.5px] font-semibold text-foreground">
-                                              {track.focus}
-                                            </span>
-                                          </div>
-                                          <p className="mt-0.5 text-sim-micro leading-snug text-muted-foreground">
-                                            {track.effort.length} algo
-                                            {track.effort.length !== 1 ? 's' : ''} ·{' '}
-                                            {track.actions.length} action
-                                            {track.actions.length !== 1 ? 's' : ''}
-                                          </p>
+                                          <span className="text-sim-micro leading-tight text-muted-foreground">
+                                            {label}
+                                          </span>
+                                          <span
+                                            className={`font-mono text-[13px] font-extrabold ${tone}`}
+                                          >
+                                            {Math.round(val)}
+                                          </span>
                                         </div>
                                       )
                                     })}
                                   </div>
-                                )}
-                                {assessBacklog.length > 0 && (
+                                </div>
+                              )}
+
+                              {/* Applicable compliance — from the assessment; scoping context for P0 */}
+                              {showRailCompliance && (
+                                <div className="rounded-xl border border-border bg-card p-4">
+                                  <Eyebrow className="mb-2 block">
+                                    Applicable compliance{' '}
+                                    <span className="text-muted-foreground">· from assessment</span>
+                                  </Eyebrow>
                                   <div className="flex flex-col gap-1.5">
-                                    {assessBacklog.map((m) => (
+                                    {assessCompliance.map((c) => (
                                       <div
-                                        key={m.classical}
+                                        key={c.framework}
                                         className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5"
                                       >
                                         <span
                                           className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase ${
-                                            m.urgency === 'immediate'
+                                            c.requiresPQC
                                               ? 'bg-destructive/15 text-destructive'
-                                              : m.urgency === 'near-term'
-                                                ? 'bg-warning/15 text-warning'
-                                                : 'bg-muted text-muted-foreground'
+                                              : c.requiresPQC === false
+                                                ? 'bg-muted text-muted-foreground'
+                                                : 'bg-warning/15 text-warning'
                                           }`}
                                         >
-                                          {m.urgency}
+                                          {c.requiresPQC
+                                            ? 'PQC'
+                                            : c.requiresPQC === false
+                                              ? 'n/a'
+                                              : '?'}
                                         </span>
-                                        <span className="min-w-0 flex-1 truncate font-mono text-sim-micro text-foreground">
-                                          {m.classical}{' '}
-                                          <span className="text-muted-foreground">→</span>{' '}
-                                          {m.replacement}
+                                        <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold text-foreground">
+                                          {c.framework}
+                                        </span>
+                                        {c.deadline && (
+                                          <span className="shrink-0 font-mono text-sim-micro text-muted-foreground">
+                                            {c.deadline}
+                                          </span>
+                                        )}
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* Situational factors — boosts that elevated the composite score */}
+                              {showRailBoosts && (
+                                <div className="rounded-xl border border-border bg-card p-4">
+                                  <Eyebrow className="mb-2 block">
+                                    Situational factors{' '}
+                                    <span className="text-muted-foreground">· from assessment</span>
+                                  </Eyebrow>
+                                  <div className="flex flex-col gap-1.5">
+                                    {assessBoosts.map((b) => (
+                                      <div
+                                        key={b.id}
+                                        className="flex items-center justify-between rounded-lg border border-status-warning/30 bg-status-warning/10 px-2.5 py-1.5"
+                                      >
+                                        <span className="text-[11.5px] font-semibold text-foreground">
+                                          {b.label}
+                                        </span>
+                                        <span className="font-mono text-sim-micro font-bold text-status-warning">
+                                          +{Math.round(b.delta * 100)} pts
                                         </span>
                                       </div>
                                     ))}
                                   </div>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                        </>
-                      )}
-                    </TabsContent>
-                  </Tabs>
+                                  <p className="mt-2 text-sim-micro leading-snug text-muted-foreground">
+                                    These conditions pushed your risk score above the base category
+                                    weighting.
+                                  </p>
+                                </div>
+                              )}
+
+                              {/* PQC migration backlog + two-track split — from the assessment, for
+                the remediation phases (P3 plan, P5 execute) */}
+                              {showRailQuantum && (
+                                <div className="rounded-xl border border-border bg-card p-4">
+                                  <Eyebrow className="mb-2 block">
+                                    Quantum risk — four scoring dimensions{' '}
+                                    <span className="text-muted-foreground">· from assessment</span>
+                                  </Eyebrow>
+                                  <div className="grid grid-cols-2 gap-1.5">
+                                    {(
+                                      [
+                                        ['HNDL exposure', assessFrameworkRisk.hndl],
+                                        ['TNFL (signatures)', assessFrameworkRisk.tnfl],
+                                        ['Regulatory', assessFrameworkRisk.regulatory],
+                                        ['Feasibility', assessFrameworkRisk.feasibility],
+                                      ] as const
+                                    ).map(([dimLabel, val]) => (
+                                      <div
+                                        key={dimLabel}
+                                        className="rounded-lg border border-border bg-muted/40 px-2.5 py-1.5"
+                                      >
+                                        <div className="flex items-center justify-between">
+                                          <span className="text-sim-micro font-semibold text-foreground">
+                                            {dimLabel}
+                                          </span>
+                                          <span className="font-mono text-sim-micro text-muted-foreground">
+                                            {val}/100
+                                          </span>
+                                        </div>
+                                        <div className="mt-1 h-1 rounded-full bg-muted">
+                                          <div
+                                            className={`h-1 rounded-full ${
+                                              val >= 70
+                                                ? 'bg-destructive'
+                                                : val >= 40
+                                                  ? 'bg-warning'
+                                                  : 'bg-success'
+                                            }`}
+                                            style={{ width: `${Math.max(0, Math.min(100, val))}%` }}
+                                          />
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                  <p className="mt-2 text-sim-micro leading-snug text-muted-foreground">
+                                    These are the framework's Phase-3 scoring dimensions for your
+                                    org — they feed the Quantum Readiness Assessment on your Report
+                                    page.
+                                  </p>
+                                </div>
+                              )}
+
+                              {/* Score drivers — why each category scored high or low */}
+                              {showRailDrivers && assessDrivers && (
+                                <div className="rounded-xl border border-border bg-card p-4">
+                                  <Eyebrow className="mb-2 block">
+                                    Score drivers{' '}
+                                    <span className="text-muted-foreground">
+                                      · why these scores
+                                    </span>
+                                  </Eyebrow>
+                                  <div className="flex flex-col gap-2">
+                                    {(
+                                      [
+                                        ['Quantum exposure', assessDrivers.quantumExposure],
+                                        ['Migration complexity', assessDrivers.migrationComplexity],
+                                        ['Regulatory pressure', assessDrivers.regulatoryPressure],
+                                        ['Org readiness', assessDrivers.organizationalReadiness],
+                                      ] as const
+                                    ).map(([label, text]) => (
+                                      <div key={label}>
+                                        <span className="text-sim-micro font-semibold text-foreground">
+                                          {label}
+                                        </span>
+                                        <p className="mt-0.5 text-sim-micro leading-snug text-muted-foreground">
+                                          {text}
+                                        </p>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+
+                              {showRailBacklog && (
+                                <div className="rounded-xl border border-border bg-card p-4">
+                                  <Eyebrow className="mb-2 block">
+                                    PQC migration backlog{' '}
+                                    <span className="text-muted-foreground">· from assessment</span>
+                                  </Eyebrow>
+                                  {assessTwoTrack && (
+                                    <div className="mb-2.5 flex flex-col gap-1.5">
+                                      {(['A', 'B'] as const).map((t) => {
+                                        const track =
+                                          t === 'A' ? assessTwoTrack.trackA : assessTwoTrack.trackB
+                                        const lead = assessTwoTrack.leadTrack === t
+                                        return (
+                                          <div
+                                            key={t}
+                                            className={`rounded-lg border px-2.5 py-1.5 ${
+                                              track.isAtRisk
+                                                ? 'border-destructive/40 bg-destructive/5'
+                                                : 'border-border bg-muted/40'
+                                            }`}
+                                          >
+                                            <div className="flex items-center gap-2">
+                                              <span className="shrink-0 rounded bg-primary px-1 font-mono text-sim-chip font-extrabold text-primary-foreground">
+                                                {track.label.split('—')[0].trim()}
+                                              </span>
+                                              {lead && (
+                                                <span className="shrink-0 rounded-full bg-secondary/20 px-1.5 py-0.5 font-mono text-sim-chip font-bold text-secondary">
+                                                  lead
+                                                </span>
+                                              )}
+                                              <span className="min-w-0 flex-1 truncate text-[10.5px] font-semibold text-foreground">
+                                                {track.focus}
+                                              </span>
+                                            </div>
+                                            <p className="mt-0.5 text-sim-micro leading-snug text-muted-foreground">
+                                              {track.effort.length} algo
+                                              {track.effort.length !== 1 ? 's' : ''} ·{' '}
+                                              {track.actions.length} action
+                                              {track.actions.length !== 1 ? 's' : ''}
+                                            </p>
+                                          </div>
+                                        )
+                                      })}
+                                    </div>
+                                  )}
+                                  {assessBacklog.length > 0 && (
+                                    <div className="flex flex-col gap-1.5">
+                                      {assessBacklog.map((m) => (
+                                        <div
+                                          key={m.classical}
+                                          className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5"
+                                        >
+                                          <span
+                                            className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase ${
+                                              m.urgency === 'immediate'
+                                                ? 'bg-destructive/15 text-destructive'
+                                                : m.urgency === 'near-term'
+                                                  ? 'bg-warning/15 text-warning'
+                                                  : 'bg-muted text-muted-foreground'
+                                            }`}
+                                          >
+                                            {m.urgency}
+                                          </span>
+                                          <span className="min-w-0 flex-1 truncate font-mono text-sim-micro text-foreground">
+                                            {m.classical}{' '}
+                                            <span className="text-muted-foreground">→</span>{' '}
+                                            {m.replacement}
+                                          </span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

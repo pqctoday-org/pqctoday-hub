@@ -221,9 +221,9 @@ describe('SimulationView (Mission Control)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Option [A-C]: Build the business case/ }))
     const rightCall = screen.getByText(/Right call/)
     // CTA opens the module IN the sim (embedded), under a persistent "Simulation
-    // mode" bar. Scope to the "Right call" box (the parent of the label div) — the
-    // active-band ladder also has "open here" controls now, so the label is shared.
-    const rightCallBox = rightCall.parentElement as HTMLElement
+    // mode" bar. Scope to the decision's workbench (the options, the run bar and the outcome
+    // are one block) — the active-band ladder also has "open here" controls now, so the label is shared.
+    const rightCallBox = rightCall.closest('section') as HTMLElement
     fireEvent.click(within(rightCallBox).getByRole('button', { name: /open here/i }))
     expect(screen.getByText(/Simulation mode/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Back to board/i })).toBeInTheDocument()
@@ -299,7 +299,7 @@ describe('SimulationView (Mission Control)', () => {
     // switching phase must not land the player on the new phase's Resources tab
     fireEvent.click(screen.getByRole('button', { name: /Discovery/i }))
     expect(screen.queryByText(/Open a resource/)).not.toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Decide' })).toHaveAttribute('data-state', 'active')
+    expect(screen.getByRole('tab', { name: 'Decide' })).toHaveAttribute('aria-selected', 'true')
   })
 
   it('End Quarter advances the turn and opens the Quarter Report', () => {
@@ -436,6 +436,58 @@ describe('SimulationView (Mission Control)', () => {
 // point. Rev. 3: the modal always opens (except when resumable, which stays a
 // direct one-click Resume); persona only changes which card is pre-emphasized,
 // never which one auto-starts.
+describe('SimulationView — grammar parts (phase strip, tab bar, decision workbench)', () => {
+  it('draws the phase journey as the step strip: one stage per phase, the current one marked', () => {
+    renderPage()
+    const strip = screen.getByRole('list', { name: 'Phase journey' })
+    expect(strip).toHaveAttribute('data-block', '12')
+    const stages = within(strip).getAllByRole('listitem')
+    // The lifecycle phases, then the spanning Foundations band.
+    expect(stages.length).toBeGreaterThan(8)
+    expect(within(strip).getByRole('button', { name: /Foundations/ })).toBeInTheDocument()
+    expect(stages.filter((li) => li.getAttribute('aria-current') === 'step')).toHaveLength(1)
+    // Choosing a phase moves the mark.
+    fireEvent.click(within(strip).getByRole('button', { name: /Discovery/ }))
+    const current = within(strip)
+      .getAllByRole('listitem')
+      .find((li) => li.getAttribute('aria-current') === 'step')
+    expect(current).toHaveTextContent('Discovery')
+  })
+
+  it('draws the four views as the page tab bar, with the tab held in the address', () => {
+    renderPage(['/simulation?tab=resources'])
+    const bar = screen.getByRole('tablist', { name: 'Phase views' })
+    expect(bar).toHaveAttribute('data-page-part', 'C')
+    expect(
+      within(bar)
+        .getAllByRole('tab')
+        .map((t) => t.textContent)
+    ).toEqual(['Decide', 'Progress', 'Resources', 'Signals'])
+    expect(within(bar).getByRole('tab', { name: 'Resources' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'sim-tab-resources')
+  })
+
+  it('has one H1, the phase name, in the page title style', () => {
+    renderPage()
+    const titles = screen.getAllByRole('heading', { level: 1 })
+    expect(titles.some((h) => h.textContent === 'Executive Mandate')).toBe(true)
+    for (const h of titles) expect(h.className).toContain('page-title')
+  })
+
+  it('shows the next move as a workbench: options, the step a right call opens, and the outcome', () => {
+    renderPage()
+    const workbench = screen.getByRole('region', { name: 'Next move — pick the right play' })
+    expect(workbench.querySelector('[data-workbench="controls"]')).not.toBeNull()
+    // Nothing to show beside the options until the player picks.
+    expect(workbench.querySelector('[data-workbench="instrument"]')).toBeNull()
+    fireEvent.click(within(workbench).getAllByRole('button', { name: /^Option [A-C]:/ })[0])
+    expect(workbench.querySelector('[data-workbench="instrument"]')).not.toBeNull()
+  })
+})
+
 describe('SimulationView — unified PLAY modal', () => {
   beforeEach(() => {
     usePersonaStore.getState().setPersona(null)

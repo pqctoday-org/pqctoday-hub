@@ -206,6 +206,11 @@ test.describe('Simulation navigation (desktop) — 09-28 remediation', () => {
     await back.click()
     await expect(back).toHaveCount(0)
     await expect(page).toHaveURL(/\/simulation(?!.*open=)/)
+    // Choosing the Progress tab added its own history entry (?tab=progress): Back first returns
+    // to the first tab, which has no parameter, then to the page before the sim.
+    await page.goBack()
+    await expect(page).toHaveURL(/\/simulation(?!.*tab=)/)
+    await expect(page.getByRole('tab', { name: 'Decide' })).toHaveAttribute('aria-selected', 'true')
     await page.goBack()
     await expect(page).toHaveURL(/\/report/)
 
