@@ -30,6 +30,7 @@ for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/business/tools/cost-of-inaction')
     const assumptions = page.getByRole('region', { name: 'Scenario assumptions' })
+    const industry = page.getByRole('button', { name: 'Industry', exact: true })
     for (const [previous, sector, amount, provenance] of [
       ['', 'Finance & Banking', '$6,300,000', 'IBM 2026 global sector average (USD)'],
       [
@@ -59,7 +60,9 @@ for (const width of [1280, 390]) {
       ['Automotive', 'Other', '$4,990,000', 'IBM 2026 global average (USD)'],
     ]) {
       if (previous) {
-        await page.getByRole('button', { name: previous, exact: true }).click()
+        // The industry picker is the shared select: its name is the field label, its text the value.
+        await expect(industry).toContainText(previous)
+        await industry.click()
         await page.getByRole('option', { name: sector, exact: true }).click()
       }
       const benchmark = assumptions.locator('dd').filter({ hasText: provenance })
