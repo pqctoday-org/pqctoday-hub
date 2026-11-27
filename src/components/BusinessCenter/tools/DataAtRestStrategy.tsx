@@ -20,7 +20,8 @@
  */
 import React, { useMemo, useState } from 'react'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
-import { StatTiles } from '@/components/grammar'
+import { DataTable, RoleButton, StatTiles, verbLabel } from '@/components/grammar'
+import { useRegisterOpen } from '@/components/BusinessCenter/lib/useRegisterOpen'
 import { Database } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { StandardRef } from '@/components/common/StandardRef'
@@ -235,14 +236,20 @@ export const DataAtRestStrategy: React.FC = () => {
       stores: prev.stores.map((row) => (row.id === id ? { ...row, ...patch } : row)),
     }))
 
-  const addStore = () =>
+  // The open row is ?open=<store id>: the table lists the stores, and opening one moves to its editor.
+  const { open, setOpen } = useRegisterOpen(state.stores.map((row) => row.id))
+
+  const addStore = () => {
+    const id = newId()
     setState((prev) => ({
       ...prev,
       stores: [
         ...prev.stores,
-        { id: newId(), name: '', strategy: 'Accept & monitor', sensitivity: 'Medium', note: '' },
+        { id, name: '', strategy: 'Accept & monitor', sensitivity: 'Medium', note: '' },
       ],
     }))
+    setOpen(id)
+  }
 
   const removeStore = (id: string) =>
     setState((prev) => ({
@@ -319,13 +326,48 @@ export const DataAtRestStrategy: React.FC = () => {
           either with retirement of the old keys.
         </p>
 
+        {state.stores.length > 0 && (
+          <DataTable
+            title="Data store list"
+            hideTitle
+            caption="Data store list"
+            rows={state.stores}
+            getTag={(row) => row.id}
+            onOpen={(id) => setOpen(id)}
+            openTag={open}
+            columns={[
+              {
+                key: 'name',
+                header: 'Data store',
+                phone: 'title',
+                render: (row) => row.name || 'New data store',
+              },
+              { key: 'strategy', header: 'Strategy', phone: 'meta', render: (row) => row.strategy },
+              {
+                key: 'sensitivity',
+                header: 'Sensitivity',
+                phone: 'meta',
+                render: (row) => row.sensitivity,
+              },
+              {
+                key: 'keyExposure',
+                header: 'Key exposure',
+                phone: 'status',
+                render: (row) => (row.keyExposure ? KEY_EXPOSURE_OPTIONS[row.keyExposure] : ''),
+              },
+            ]}
+          />
+        )}
+
         <div className="space-y-4">
           {state.stores.map((row) => (
             <div
               key={row.id}
               role="group"
               aria-label={row.name || 'New data store'}
-              className="glass-panel glass-panel-row p-3 space-y-3"
+              data-register-row={row.id}
+              aria-current={open === row.id ? 'true' : undefined}
+              className={`glass-panel glass-panel-row p-3 space-y-3 ${open === row.id ? 'ring-2 ring-highlight-border' : ''}`}
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="block">
@@ -460,15 +502,7 @@ export const DataAtRestStrategy: React.FC = () => {
           ))}
         </div>
 
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={addStore}
-          className="h-7 px-3 rounded-full border border-border text-[11px] font-semibold text-muted-foreground hover:bg-muted/50"
-        >
-          + Add data store
-        </Button>
+        <RoleButton onClick={addStore}>{verbLabel('add', 'data store')}</RoleButton>
       </section>
 
       <ExportableArtifact

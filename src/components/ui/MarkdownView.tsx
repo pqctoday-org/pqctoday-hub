@@ -12,7 +12,7 @@
  * Use this anywhere markdown needs to be displayed — never roll a hand-line
  * renderer; tables and lists will be mangled.
  */
-import { useId, type HTMLAttributes } from 'react'
+import { useId, useMemo, type HTMLAttributes } from 'react'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { cn } from '@/lib/utils'
@@ -121,12 +121,46 @@ const MD_COMPONENTS: Components = {
 export interface MarkdownViewProps {
   content: string
   className?: string
+  /**
+   * Moves every heading of the document down this many levels (a `#` title becomes an H3 with 2),
+   * for a document drawn inside a page that already has its own headings. Default 0.
+   */
+  headingOffset?: number
 }
 
-export function MarkdownView({ content, className }: MarkdownViewProps) {
+const HEADING_TAGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const
+type HeadingTag = (typeof HEADING_TAGS)[number]
+
+/** The look of each heading level, the same as the default map above (H5 and H6 only from a demoted H3 and H4). */
+const HEADING_CLASS: Record<HeadingTag, string> = {
+  h1: 'text-xl font-bold mt-6 mb-3 first:mt-0 font-display text-heading',
+  h2: 'text-lg font-semibold mt-6 mb-2 pb-1 border-b border-border font-display text-heading',
+  h3: 'text-base font-semibold mt-5 mb-2 font-display text-heading',
+  h4: 'text-sm font-semibold mt-4 mb-1.5 uppercase tracking-wide font-display text-heading',
+  h5: 'text-sm font-semibold mt-3 mb-1 font-display text-heading',
+  h6: 'text-xs font-semibold mt-3 mb-1 font-display text-heading',
+}
+
+/** The component map with each heading demoted by `offset` levels (never past H6); it keeps its look. */
+function demotedComponents(offset: number): Components {
+  const map: Components = { ...MD_COMPONENTS }
+  HEADING_TAGS.forEach((tag, i) => {
+    const Tag = HEADING_TAGS[Math.min(i + offset, HEADING_TAGS.length - 1)]
+    // eslint-disable-next-line security/detect-object-injection -- both names come from the fixed heading list
+    const className = HEADING_CLASS[tag]
+    map[tag] = ({ children }) => <Tag className={className}>{children}</Tag>
+  })
+  return map
+}
+
+export function MarkdownView({ content, className, headingOffset = 0 }: MarkdownViewProps) {
+  const components = useMemo(
+    () => (headingOffset > 0 ? demotedComponents(headingOffset) : MD_COMPONENTS),
+    [headingOffset]
+  )
   return (
     <div className={cn('max-w-none', className)}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={MD_COMPONENTS}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
         {content}
       </ReactMarkdown>
     </div>

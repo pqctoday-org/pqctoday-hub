@@ -19,6 +19,7 @@ import {
   DataDrivenScorecard,
   ExportableArtifact,
   KpiPersonaSelector,
+  KPI_PERSONA_LABELS,
 } from '@/components/PKILearning/common/executive'
 import type { KpiDefinition, KpiPersonaId } from '@/data/kpiCatalog'
 import { KPI_CATALOG, KPI_PERSONAS, buildDimensions } from '@/data/kpiCatalog'
@@ -643,6 +644,7 @@ export const KPITrackerTemplate: React.FC<KPITrackerTemplateProps> = ({ roadmapO
         title="PQC Migration KPI Tracker"
         description={`Educational planning worksheet — ${activePersona} lens; values are not independently verified. Target thresholds are illustrative starting points, not NIST or regulatory criteria.`}
         minimumCoverageForOverall={OVERALL_SCORE_MIN_COVERAGE}
+        lens={`${KPI_PERSONA_LABELS[activePersona]} lens`}
         dimensions={dimensions}
         colorScale="readiness"
         onScoreChange={handleScoreSnapshot}

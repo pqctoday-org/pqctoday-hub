@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
+import { closeSetup, openSetup } from './helpers/setupSheet'
 
 const tools = [
   ['roi-calculator', 'ROI Calculator'],
@@ -47,10 +48,8 @@ for (const width of [1280, 390]) {
       const marker = `[data-business-result="${id}"]`
       const opener = page.locator(`${marker} [data-business-open]`)
       await expect(opener).toBeVisible()
+      // The card's Open is a link to the tool's own page, at both widths.
       await opener.press('Enter')
-      if (width === 390) {
-        await page.getByRole('dialog').getByRole('link', { name: 'Open tool' }).press('Enter')
-      }
       await expect(page).toHaveURL(new RegExp(`/business/tools/${id}$`))
       await page.reload()
       await page.getByRole('button', { name: 'All Tools' }).press('Enter')
@@ -68,13 +67,17 @@ test('phone applies and clears a shared audience filter without losing the query
 }) => {
   await page.setViewportSize({ width: 390, height: 900 })
   await page.goto('/business/tools?audience=developer&q=Hybrid+Transition+Planner')
-  await expect(page.getByText('Audience: developer')).toBeVisible()
+  await expect(page.getByText(/Audience: Developer/)).toBeVisible()
   await expect(page.getByText('No tools match these filters.')).toBeVisible()
-  await page.getByRole('button', { name: 'Clear shared filters' }).press('Space')
+  // The audience filter is cleared on its own (the Audience menu back to All); the query stays.
+  const audience = page.getByRole('button', { name: /^Audience/ }).first()
+  await audience.press('Enter')
+  await page.getByRole('option', { name: 'All Audiences' }).press('Enter')
   const search = page.getByLabel('Search business tools')
-  await expect(search).toBeFocused()
   await expect(search).toHaveValue('Hybrid Transition Planner')
   await expect(page.locator('[data-business-result="hybrid-transition-planner"]')).toBeVisible()
+  expect(new URL(page.url()).searchParams.get('audience')).toBeNull()
+  expect(new URL(page.url()).searchParams.get('q')).toBe('Hybrid Transition Planner')
 })
 
 for (const width of [1280, 390]) {
@@ -89,13 +92,13 @@ for (const width of [1280, 390]) {
     const marker = '[data-business-result="cost-of-inaction"]'
     const opener = page.locator(`${marker} [data-business-open]`)
     await opener.press('Enter')
-    if (width === 390) {
-      await page.getByRole('dialog').getByRole('link', { name: 'Open tool' }).press('Enter')
-    }
+    // On a phone the inputs are in the Setup sheet.
+    await openSetup(page)
     const probability = page.getByRole('slider', { name: /annual breach probability/i })
     await probability.press('Home')
     await expect(probability).toHaveValue('0')
     await expect(page.getByText(/expected breach loss is \$0 in both scenarios/i)).toBeVisible()
+    await closeSetup(page)
     await page.getByRole('button', { name: 'All Tools' }).press('Enter')
     await expect(search).toHaveValue('Cost of Inaction')
     await expect(opener).toBeFocused()

@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
-import { BLANK_DOWNLOADS, RecordExportBar } from '@/components/grammar'
+import {
+  BLANK_DOWNLOADS,
+  RecordExportBar,
+  TimelineLanes,
+  type LaneItem,
+  type TimelineLane,
+} from '@/components/grammar'
+import { GANTT_PHASE_TYPES } from '@/data/timelineData'
 import React, { useId, useMemo, useState, useCallback } from 'react'
 import {
   AlertTriangle,
@@ -453,6 +460,42 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
     return deadlines.sort((a, b) => a.year - b.year)
   }, [ganttRows, frameworks, selectedJurisdictions, selectedCountryNames, dismissedFrameworkIds])
 
+  // The same records as lanes, one lane per phase that has records (a phone reads one row per lane).
+  // A framework deadline sits in the Deadline lane with the year its data states; the learner's own
+  // milestones are the last lane.
+  const phaseLanes = useMemo<TimelineLane[]>(() => {
+    const byPhase = new Map<string, LaneItem[]>()
+    const add = (phase: string, item: LaneItem) =>
+      byPhase.set(phase, [...(byPhase.get(phase) ?? []), item])
+    for (const row of ganttRows) {
+      for (const phase of row.phases) {
+        add(phase.phase, {
+          id: `${row.bodyName}:${phase.phase}:${phase.title}:${phase.startYear}`,
+          label: `${row.bodyName}: ${phase.title}`,
+          date: String(phase.startYear),
+        })
+      }
+    }
+    for (const d of externalDeadlines) {
+      if (d.detail?.type === 'framework') {
+        add('Deadline', { id: d.key, label: d.label, date: String(d.year) })
+      }
+    }
+    const lanes: TimelineLane[] = GANTT_PHASE_TYPES.filter((p) => byPhase.has(p)).map((p) => ({
+      id: p,
+      label: `${p} (${byPhase.get(p)!.length})`,
+      items: byPhase.get(p)!,
+    }))
+    if (milestones.length > 0) {
+      lanes.push({
+        id: 'milestones',
+        label: `Your milestones (${milestones.length})`,
+        items: milestones.map((m) => ({ id: m.id, label: m.label, date: String(m.year) })),
+      })
+    }
+    return lanes
+  }, [ganttRows, externalDeadlines, milestones])
+
   // Dynamic year range
   const yearRange = useMemo((): [number, number] => {
     let min = 2024
@@ -732,6 +775,8 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
           </p>
         </div>
       )}
+
+      {phaseLanes.length > 0 && <TimelineLanes title="Timeline" lanes={phaseLanes} />}
 
       {/* Add Milestone Form */}
       <div className="glass-panel p-4">

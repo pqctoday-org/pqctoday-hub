@@ -100,7 +100,7 @@ test('the Supply Chain Matrix keeps an unassessed vendor out of the low-readines
     await page.getByRole('button', { name: new RegExp(`^${label}`) }).click()
     await page.getByRole('spinbutton', { name: `Weight for ${label} (%)`, exact: true }).fill('0')
   }
-  const steps = page.getByRole('navigation', { name: 'Workshop steps' })
+  const steps = page.getByRole('list', { name: 'Workshop steps', exact: true })
   await steps.getByRole('button', { name: /Supply Chain Matrix/ }).click()
   const matrix = page.getByRole('table').filter({ hasText: 'Readiness Score' })
   await expect(matrix.getByRole('cell', { name: 'Not assessed', exact: true })).toBeVisible()

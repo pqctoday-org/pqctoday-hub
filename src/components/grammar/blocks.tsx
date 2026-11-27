@@ -498,12 +498,14 @@ export interface ChartPanelProps extends BlockBase {
   children?: React.ReactNode
   /** The same data as a real table; "Show as table" swaps it in. */
   table: { columns: string[]; rows: (string | number)[][] }
-  /** The source line under the chart. */
+  /** The source line under the chart. An empty string draws no line (a slot whose wording is not written yet). */
   source: string
   /** On a phone the chart becomes horizontal bars with their values. */
   bars?: { label: string; value: number }[]
   /** A bar chosen: each bar becomes a button (the page then filters its list by that label). */
   onSelectBar?: (label: string) => void
+  /** How a bar's value reads ("$1.2M"). Default: the number as it is. */
+  formatValue?: (value: number) => string
 }
 
 export function ChartPanel({
@@ -512,6 +514,7 @@ export function ChartPanel({
   source,
   bars,
   onSelectBar,
+  formatValue,
   ...frame
 }: ChartPanelProps) {
   const [asTable, setAsTable] = React.useState(false)
@@ -571,7 +574,9 @@ export function ChartPanel({
                     ) : (
                       <span>{b.label}</span>
                     )}
-                    <span className="font-semibold">{b.value}</span>
+                    <span className="font-semibold">
+                      {formatValue ? formatValue(b.value) : b.value}
+                    </span>
                   </div>
                   <div className="h-2 rounded-full bg-muted">
                     <div
@@ -585,7 +590,7 @@ export function ChartPanel({
           )}
         </>
       )}
-      <p className="type-small text-muted-foreground">{source}</p>
+      {source && <p className="type-small text-muted-foreground">{source}</p>}
     </BlockFrame>
   )
 }
@@ -1278,6 +1283,10 @@ export interface StripStep {
   trailing?: React.ReactNode
   /** Extra `data-*` attributes on the step's control, keyed without the `data-` prefix (for example a workshop target the cue clicks). */
   data?: Record<string, string>
+  /** A step that goes to another page is a link, not a button: a Hub address (`/...`) is a router link inside a router. `onSelect` still runs on a click. */
+  href?: string
+  /** Router state sent with a Hub `href`. */
+  hrefState?: unknown
 }
 
 export interface StepStripProps {
@@ -1310,6 +1319,7 @@ export function StepStrip({
   className,
 }: StepStripProps) {
   const vertical = orientation === 'vertical'
+  const inRouter = useInRouterContext()
   // The list itself never scrolls: the app gives a scrollable element a region role, and a list
   // that is a region has list items outside a list. The wrapper scrolls instead.
   return (
@@ -1368,7 +1378,23 @@ export function StepStrip({
               aria-current={current ? 'step' : undefined}
               className={vertical ? 'w-full' : undefined}
             >
-              {onSelect ? (
+              {s.href && !disabledIds.includes(s.id) ? (
+                inRouter && /^\//.test(s.href) ? (
+                  <Link
+                    to={s.href}
+                    state={s.hrefState}
+                    onClick={() => onSelect?.(s.id)}
+                    className={cls}
+                    {...dataAttrs}
+                  >
+                    {body}
+                  </Link>
+                ) : (
+                  <a href={s.href} onClick={() => onSelect?.(s.id)} className={cls} {...dataAttrs}>
+                    {body}
+                  </a>
+                )
+              ) : onSelect ? (
                 // eslint-disable-next-line no-restricted-syntax -- the whole stage is the control
                 <button
                   type="button"

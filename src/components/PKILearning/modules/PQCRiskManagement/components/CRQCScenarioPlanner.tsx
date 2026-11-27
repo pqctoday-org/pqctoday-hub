@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { PairedSlider, StatTiles } from '@/components/grammar'
+import { PairedSlider, SetupSheet, StatTiles } from '@/components/grammar'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 import React, { useState, useMemo, useCallback, useEffect } from 'react'
 import { Link } from 'react-router'
@@ -541,14 +541,16 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({ onCrqc
             <span className={`text-3xl font-bold ${urgencyColor}`}>{crqcYear}</span>
             <span className="text-sm text-muted-foreground">2045</span>
           </div>
-          <PairedSlider
-            id="crqc-year"
-            label="CRQC planning year (scenario)"
-            min={2028}
-            max={2045}
-            value={crqcYear}
-            onChange={(n) => setCrqcYear(n)}
-          />
+          <SetupSheet count={1} current={String(crqcYear)}>
+            <PairedSlider
+              id="crqc-year"
+              label="CRQC planning year (scenario)"
+              min={2028}
+              max={2045}
+              value={crqcYear}
+              onChange={(n) => setCrqcYear(n)}
+            />
+          </SetupSheet>
           <div className="flex items-center justify-center gap-2">
             <span className={`text-sm font-medium ${urgencyColor}`}>
               {yearsRemaining} years until selected scenario year

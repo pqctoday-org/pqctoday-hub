@@ -22,7 +22,8 @@ const ICONS: Record<KpiPersonaId, React.ComponentType<{ size?: number; className
   developer: Code2,
 }
 
-const LABELS: Record<KpiPersonaId, string> = {
+/** The persona names, one table: the selector and the headline score's lens read the same words. */
+export const KPI_PERSONA_LABELS: Record<KpiPersonaId, string> = {
   executive: 'Executive',
   grc: 'GRC',
   architect: 'Architect',
@@ -69,7 +70,7 @@ export const KpiPersonaSelector: React.FC<KpiPersonaSelectorProps> = ({
               data-testid={`persona-tab-${p}`}
             >
               <Icon size={12} />
-              <span className="ml-1">{LABELS[p]}</span>
+              <span className="ml-1">{KPI_PERSONA_LABELS[p]}</span>
             </Button>
           )
         })}

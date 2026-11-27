@@ -253,7 +253,7 @@ test.describe('archetype address keys', () => {
   test('audit-checklist: ?group= opens that group, one at a time', async ({ page }) => {
     await page.goto('/business/tools/audit-checklist?group=policy-governance')
     await expect(page.locator('h1')).toHaveCount(1, { timeout: 30_000 })
-    const open = page.locator('main h4 button[aria-expanded="true"]')
+    const open = page.locator('main :is(h2, h3, h4) > button[aria-expanded="true"][aria-controls]')
     await expect(open).toHaveCount(1)
     await expect(open).toContainText('Policy & Governance')
   })
@@ -309,8 +309,9 @@ test('B8: the KPI worked examples quote what the tool computes for the sample', 
   )
   expect(quoted, 'the example names its score').not.toBeNull()
   await page.getByRole('button', { name: 'Load sample baseline' }).click()
-  await expect(page.locator('main')).toContainText(
-    new RegExp(`Overall Score\\s*${quoted?.[1]}\\s*/100`)
+  // The headline is one stat tile: "<score> / 100 · <lens> · <coverage>".
+  await expect(page.getByTestId('kpi-overall-score')).toHaveText(
+    new RegExp(`^${quoted?.[1]} / 100 · Executive lens`)
   )
 
   // Both KPI examples have every figure filled in from the live data: no token is left as written.

@@ -10,7 +10,7 @@ import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
-import { StatTiles } from '@/components/grammar'
+import { PickerField, SetupSheet, StatTiles, SwitchField } from '@/components/grammar'
 import {
   ROLE_CROSSWALK,
   INSTANCES_PER_PRODUCT_ESTIMATE,
@@ -171,51 +171,45 @@ export const SkillsTeamPlan: React.FC = () => {
         </p>
       </header>
       <section className="glass-panel p-4 space-y-3">
-        <label htmlFor="skills-estate-instances" className="block text-sm font-semibold">
-          Estate-size estimate
-        </label>
-        <p className="text-xs text-muted-foreground">
-          Use one consistent CBOM instance-count definition; do not add unlike counts of endpoints,
-          HSMs and suppliers.
-        </p>
-        <Input
-          id="skills-estate-instances"
-          type="number"
-          min="1"
-          step="1"
-          value={state.estateInstances}
-          onChange={(event) => updateContext({ estateInstances: event.target.value })}
-        />
-        <div role="radiogroup" aria-label="Program stage" className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant={state.sizingPhase === 'early' ? 'secondary' : 'outline'}
-            role="radio"
-            aria-checked={state.sizingPhase === 'early'}
-            onClick={() => updateContext({ sizingPhase: 'early' })}
-          >
-            Year 1–2 (1:{FTE_PER_CRYPTO_INSTANCES})
-          </Button>
-          <Button
-            type="button"
-            variant={state.sizingPhase === 'production' ? 'secondary' : 'outline'}
-            role="radio"
-            aria-checked={state.sizingPhase === 'production'}
-            onClick={() => updateContext({ sizingPhase: 'production' })}
-          >
-            Production rollout (1:{FTE_PER_CRYPTO_INSTANCES_PRODUCTION})
-          </Button>
-        </div>
-        <Button
-          type="button"
-          variant={context.otInScope ? 'secondary' : 'outline'}
-          role="switch"
-          aria-label="OT in scope"
-          aria-checked={context.otInScope}
-          onClick={() => updateContext({ otInScope: !context.otInScope })}
+        <SetupSheet
+          count={3}
+          current={`${state.estateInstances ? `${state.estateInstances} instances` : 'Not recorded'} · ${state.sizingPhase === 'early' ? 'Year 1–2' : 'Production rollout'}`}
         >
-          {context.otInScope ? 'OT included in delivery pool' : 'No OT systems'}
-        </Button>
+          <label htmlFor="skills-estate-instances" className="block text-sm font-semibold">
+            Estate-size estimate
+          </label>
+          <p className="text-xs text-muted-foreground">
+            Use one consistent CBOM instance-count definition; do not add unlike counts of
+            endpoints, HSMs and suppliers.
+          </p>
+          <Input
+            id="skills-estate-instances"
+            type="number"
+            min="1"
+            step="1"
+            value={state.estateInstances}
+            onChange={(event) => updateContext({ estateInstances: event.target.value })}
+          />
+          <PickerField
+            id="skills-program-stage"
+            label="Program stage"
+            options={[
+              { value: 'early', label: `Year 1–2 (1:${FTE_PER_CRYPTO_INSTANCES})` },
+              {
+                value: 'production',
+                label: `Production rollout (1:${FTE_PER_CRYPTO_INSTANCES_PRODUCTION})`,
+              },
+            ]}
+            value={state.sizingPhase}
+            onChange={(v) => updateContext({ sizingPhase: v as 'early' | 'production' })}
+          />
+          <SwitchField
+            id="skills-ot-in-scope"
+            label="OT in scope"
+            checked={context.otInScope}
+            onChange={(checked) => updateContext({ otInScope: checked })}
+          />
+        </SetupSheet>
         {notice && (
           <p role="status" className="text-sm">
             {notice}

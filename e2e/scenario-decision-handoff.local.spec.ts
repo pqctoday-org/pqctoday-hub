@@ -53,10 +53,7 @@ const cases: Case[] = [
     preview: true,
     setUp: (page) =>
       page.getByLabel('Initiative for the decision request').fill('the fictional gateway pilot'),
-    async revise(page) {
-      await page.getByRole('button', { name: 'Recipient for the decision request' }).click()
-      await page.getByRole('option', { name: 'External partners', exact: true }).click()
-    },
+    revise: (page) => choosePicker(page, 'Recipient for the decision request', 'External partners'),
     before: 'Approve the funding and name the accountable sponsor',
     after: 'Confirm supported profiles, the test endpoint and a joint interoperability test date',
     decision:
@@ -153,7 +150,7 @@ const cases: Case[] = [
         page.getByRole('heading', { name: 'Vulnerability snapshot results' })
       ).toBeVisible()
     },
-    revise: (page) => page.getByRole('button', { name: 'HIGH', exact: true }).click(),
+    revise: (page) => page.getByRole('button', { name: 'High', exact: true }).click(),
     before: 'Selected severities: CRITICAL, HIGH, MEDIUM, LOW',
     after: 'Selected severities: CRITICAL, MEDIUM, LOW',
     decision:

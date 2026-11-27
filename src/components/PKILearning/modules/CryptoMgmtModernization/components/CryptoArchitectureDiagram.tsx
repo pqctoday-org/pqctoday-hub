@@ -15,7 +15,7 @@ import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Plus, Trash2, Network } from 'lucide-react'
-import { RecordExportBar } from '@/components/grammar'
+import { RecordExportBar, StatTiles } from '@/components/grammar'
 import {
   ARTIFACT_STORE_NAME,
   downloadArtifact,
@@ -527,6 +527,38 @@ export const CryptoArchitectureDiagram: React.FC = () => {
           Example architecture — replace with your own components.
         </p>
       )}
+
+      <StatTiles
+        title="Architecture summary"
+        tiles={[
+          {
+            id: 'components',
+            label: 'Components',
+            value: String(components.length),
+            origin: {
+              word: showingSample ? 'Sample' : seededFromAssessment ? 'Seeded' : 'Yours',
+            },
+          },
+          {
+            id: 'named',
+            label: 'Named',
+            value: `${components.filter((c) => c.name.trim()).length} of ${components.length}`,
+            origin: { word: 'Yours' },
+          },
+          {
+            id: 'with-dependencies',
+            label: 'With dependencies listed',
+            value: String(components.filter((c) => c.dependsOn.trim()).length),
+            origin: { word: 'Yours' },
+          },
+          {
+            id: 'kinds',
+            label: 'Kinds of component',
+            value: `${new Set(components.map((c) => c.kind)).size} of ${Object.keys(KIND_LABELS).length}`,
+            origin: { word: 'Yours' },
+          },
+        ]}
+      />
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">

@@ -80,7 +80,7 @@ describe('reporting measures cannot buy readiness', () => {
     for (const value of [0, 80, 100, 125]) {
       fireEvent.change(budget, { target: { value: String(value) } })
       expect(budget).toHaveValue(value)
-      expect(screen.getByText('50', { selector: 'p' })).toBeInTheDocument()
+      expect(screen.getByTestId('kpi-overall-score')).toHaveTextContent(/^50 \/ 100/)
     }
     fireEvent.click(screen.getByRole('button', { name: 'Customise Weights' }))
     expect(
@@ -89,11 +89,11 @@ describe('reporting measures cannot buy readiness', () => {
     fireEvent.change(screen.getByRole('slider', { name: 'Sample readiness score' }), {
       target: { value: '70' },
     })
-    expect(screen.getByText('70', { selector: 'p' })).toBeInTheDocument()
+    expect(screen.getByTestId('kpi-overall-score')).toHaveTextContent(/^70 \/ 100/)
     fireEvent.change(budget, { target: { value: '' } })
     expect(budget).toHaveValue(null)
     expect(within(screen.getByTestId('kpi-dim-budget')).getByText('Unknown')).toBeInTheDocument()
-    expect(screen.getByText('70', { selector: 'p' })).toBeInTheDocument()
+    expect(screen.getByTestId('kpi-overall-score')).toHaveTextContent(/^70 \/ 100/)
   })
 
   it('does not unlock a headline from finance alone', () => {

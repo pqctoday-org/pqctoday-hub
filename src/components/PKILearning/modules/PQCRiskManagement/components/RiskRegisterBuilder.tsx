@@ -4,7 +4,15 @@ import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 import React, { useCallback, useMemo } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { RecordExportBar, RoleButton, StatTiles, verbLabel } from '@/components/grammar'
+import {
+  Chip,
+  DataTable,
+  RecordExportBar,
+  RoleButton,
+  StatTiles,
+  verbLabel,
+} from '@/components/grammar'
+import { useRegisterOpen } from '@/components/BusinessCenter/lib/useRegisterOpen'
 import {
   ARTIFACT_STORE_NAME,
   downloadArtifact,
@@ -184,6 +192,9 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The open row is ?open=<entry id>: the table below lists the entries, and opening one moves to its editor.
+  const { open, setOpen } = useRegisterOpen(riskEntries.map((e) => e.id))
+
   const addEntry = useCallback(() => {
     const newEntry: RiskEntry = {
       id: `entry-${Date.now()}`,
@@ -197,7 +208,8 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
       nextReview: '',
     }
     onRiskEntriesChange([...riskEntries, newEntry])
-  }, [riskEntries, onRiskEntriesChange])
+    setOpen(newEntry.id)
+  }, [riskEntries, onRiskEntriesChange, setOpen])
 
   const removeEntry = useCallback(
     (id: string) => {
@@ -344,6 +356,58 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
         </span>
       </div>
 
+      {riskEntries.length > 0 && (
+        <DataTable
+          title="Risk entry list"
+          hideTitle
+          caption="Risk entry list"
+          rows={riskEntries}
+          getTag={(e) => e.id}
+          onOpen={(id) => setOpen(id)}
+          openTag={open}
+          columns={[
+            {
+              key: 'assetName',
+              header: 'Asset',
+              phone: 'title',
+              render: (e) => e.assetName || 'Unnamed',
+            },
+            {
+              key: 'currentAlgorithm',
+              header: 'Algorithm',
+              phone: 'meta',
+              render: (e) => e.currentAlgorithm,
+            },
+            {
+              key: 'threatVector',
+              header: 'Threat vector',
+              phone: 'meta',
+              render: (e) =>
+                THREAT_VECTORS.find((t) => t.value === e.threatVector)?.label ?? e.threatVector,
+            },
+            {
+              key: 'score',
+              header: 'Score',
+              numeric: true,
+              render: (e) => e.likelihood * e.impact,
+            },
+            {
+              key: 'level',
+              header: 'Level',
+              phone: 'status',
+              render: (e) =>
+                isUnownedRiskEntry(e) ? (
+                  <Chip family="lifecycle" word="Draft" />
+                ) : (
+                  <Chip family="severity" word={getRiskLevel(e.likelihood * e.impact)} />
+                ),
+              phoneText: (e) =>
+                isUnownedRiskEntry(e) ? 'Draft' : getRiskLevel(e.likelihood * e.impact),
+            },
+          ]}
+        />
+      )}
+
       {/* Risk entries */}
       <div className="space-y-4">
         {riskEntries.map((entry, idx) => {
@@ -352,7 +416,12 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
           const pending = isUnownedRiskEntry(entry)
           const risk = RISK_LEVELS[riskLevel]
           return (
-            <div key={entry.id} className="glass-panel p-5 space-y-4">
+            <div
+              key={entry.id}
+              data-register-row={entry.id}
+              aria-current={open === entry.id ? 'true' : undefined}
+              className={`glass-panel p-5 space-y-4 ${open === entry.id ? 'ring-2 ring-highlight-border' : ''}`}
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-bold text-muted-foreground">#{idx + 1}</span>

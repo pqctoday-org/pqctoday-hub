@@ -9,6 +9,7 @@ import {
   RoleButton,
   StatTiles,
   StepStrip,
+  WizardStep,
   useToolUrlParamOrLocal,
   verbLabel,
 } from '@/components/grammar'
@@ -30,6 +31,7 @@ import {
 } from './artifactDownload'
 import { isAutoRunFillActive } from '@/components/Simulation/autorun/autoRunFill'
 import { MarkdownView } from '@/components/ui/MarkdownView'
+import { DraftPreviewStamp } from './DraftPreviewStamp'
 import { findUnresolvedPlaceholders } from '@/utils/unresolvedPlaceholders'
 import { CitedText } from '@/components/common/CitedText'
 import { formatDateStamp } from '@/lib/format'
@@ -618,48 +620,52 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
             />
           </div>
         ) : layout === 'steps' ? (
-          <div className="space-y-4">
-            <StepStrip
-              label={`${title} steps`}
-              steps={sections.map((section) => ({ id: section.id, label: section.title }))}
-              currentId={sections[stepIndex]?.id ?? ''}
-              doneIds={sections.slice(0, stepIndex).map((section) => section.id)}
-              onSelect={(id) => {
-                const n = sections.findIndex((section) => section.id === id) + 1
-                setUrlStep(n <= 1 ? null : String(n))
-              }}
-            />
-            {sections[stepIndex] && (
-              <div key={sections[stepIndex].id} className="glass-panel p-6 space-y-4">
-                <div>
-                  <h2 className="type-section-title">{sections[stepIndex].title}</h2>
-                  {sections[stepIndex].description && (
-                    <p className="text-sm text-muted-foreground mt-1">
-                      {sections[stepIndex].description}
-                    </p>
-                  )}
-                </div>
-                {renderFields(sections[stepIndex])}
-              </div>
-            )}
-            <div className="flex items-center gap-2">
-              {stepIndex > 0 && (
-                <RoleButton
-                  onClick={() => setUrlStep(stepIndex - 1 <= 0 ? null : String(stepIndex))}
-                >
-                  {verbLabel('back')}
-                </RoleButton>
-              )}
-              {stepIndex < sections.length - 1 ? (
-                <RoleButton emphasis="primary" onClick={() => setUrlStep(String(stepIndex + 2))}>
-                  {verbLabel('next')}
-                </RoleButton>
-              ) : (
-                <RoleButton emphasis="primary" onClick={() => handleSetMode('preview')}>
-                  {verbLabel('finish')}
-                </RoleButton>
+          // Guided planner: the step strip and one step at a time (block 9), with the document
+          // taking shape beside the steps from 1,024 px up (a phone reads it in the Preview lens).
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <div className="min-w-0 space-y-4">
+              <StepStrip
+                label={`${title} steps`}
+                steps={sections.map((section) => ({ id: section.id, label: section.title }))}
+                currentId={sections[stepIndex]?.id ?? ''}
+                doneIds={sections.slice(0, stepIndex).map((section) => section.id)}
+                onSelect={(id) => {
+                  const n = sections.findIndex((section) => section.id === id) + 1
+                  setUrlStep(n <= 1 ? null : String(n))
+                }}
+              />
+              {sections[stepIndex] && (
+                <WizardStep
+                  key={sections[stepIndex].id}
+                  title={sections[stepIndex].title}
+                  step={stepIndex + 1}
+                  total={sections.length}
+                  question={sections[stepIndex].description ?? sections[stepIndex].title}
+                  body={renderFields(sections[stepIndex])}
+                  canContinue
+                  last={stepIndex >= sections.length - 1}
+                  finishLabel={verbLabel('finish')}
+                  onBack={() => setUrlStep(stepIndex - 1 <= 0 ? null : String(stepIndex))}
+                  onContinue={() =>
+                    stepIndex < sections.length - 1
+                      ? setUrlStep(String(stepIndex + 2))
+                      : handleSetMode('preview')
+                  }
+                />
               )}
             </div>
+            <aside
+              aria-label={`${title} document`}
+              data-slot-part="document-panel"
+              className="hidden min-w-0 lg:block"
+            >
+              <div className="sticky top-4 rounded-2xl border border-border bg-card p-4">
+                <p className="type-eyebrow mb-2">{title}</p>
+                <div className="max-h-[70vh] overflow-y-auto">
+                  <MarkdownView content={exportMarkdown} headingOffset={2} />
+                </div>
+              </div>
+            </aside>
           </div>
         ) : (
           <div className="space-y-8">
@@ -686,6 +692,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
           wideTable={wideTable}
           csvData={exportCsv}
         >
+          <DraftPreviewStamp />
           <div className="bg-muted/50 rounded-lg p-4 max-h-[600px] overflow-y-auto">
             <MarkdownView content={exportMarkdown} />
           </div>

@@ -2,7 +2,7 @@
 import { text } from 'node:stream/consumers'
 import Papa from 'papaparse'
 import { expect, test } from './fixtures/blockAnalytics'
-import { reveal } from './helpers/reveal'
+import { backToEdit, reveal } from './helpers/reveal'
 import { chooseDownload } from './helpers/artifactDownload'
 
 const samples = [
@@ -64,6 +64,9 @@ for (const [tool, field, fieldKind, setup] of samples) {
 
       if (tool !== 'compliance-timeline') {
         await page.reload()
+        // The Preview lens is in the address: return to the form, and to the group that holds the field.
+        await backToEdit(page)
+        await reveal(page, input)
         await expect(input).toHaveValue(authored)
       }
     })

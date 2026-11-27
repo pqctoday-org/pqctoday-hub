@@ -14,12 +14,20 @@ export async function reveal(page: Page, target: Locator): Promise<void> {
       .then(() => true)
       .catch(() => false)
   if (await shown()) return
+  // The tool loads lazily: its record bar is drawn once it has, and only then are its steps and groups there to visit.
+  await page
+    .locator('[data-slot-part="export-bar"]')
+    .first()
+    .waitFor({ timeout: 15_000 })
+    .catch(() => undefined)
+  if (await shown()) return
   const steps = page.locator('ol[data-block="12"] button')
   for (let i = 0; i < (await steps.count()); i++) {
     await steps.nth(i).click()
     if (await shown()) return
   }
-  const groups = page.locator('main h4 button[aria-expanded="false"]')
+  // An accordion group's header is a button inside a heading (its level follows the page: H3 or H4).
+  const groups = page.locator('main :is(h2, h3, h4) > button[aria-expanded="false"][aria-controls]')
   for (let i = 0; i < (await groups.count()); i++) {
     await groups.nth(i).click()
     if (await shown()) return

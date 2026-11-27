@@ -95,9 +95,8 @@ describe('KPITrackerTemplate sample baseline', () => {
     mockData = baseData(null)
     mockPersona = 'ops'
   })
-  const overall = () =>
-    screen.getByRole('heading', { name: /Tracker — Overall Score/ }).parentElement!.textContent ??
-    ''
+  // The headline tile and the coverage line under it.
+  const overall = () => screen.getByTestId('kpi-overall').textContent ?? ''
 
   it('withholds the score on a fresh tracker and shows it once the sample baseline is loaded', () => {
     mockPersona = 'executive'
@@ -105,12 +104,12 @@ describe('KPITrackerTemplate sample baseline', () => {
     expect(overall()).toMatch(/Not yet available/)
 
     fireEvent.click(screen.getByRole('button', { name: 'Load sample baseline' }))
-    const executive = overall().match(/Overall Score(\d+)\/100/)?.[1]
+    const executive = overall().match(/(\d+) \/ 100/)?.[1]
     expect(executive).toBeDefined()
     expect(overall()).toMatch(/coverage: 100%/)
 
     fireEvent.click(screen.getByTestId('persona-tab-ops'))
-    const ops = overall().match(/Overall Score(\d+)\/100/)?.[1]
+    const ops = overall().match(/(\d+) \/ 100/)?.[1]
     expect(ops).toBeDefined()
     expect(ops).not.toBe(executive)
 

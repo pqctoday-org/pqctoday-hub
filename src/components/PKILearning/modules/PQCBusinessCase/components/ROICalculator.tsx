@@ -1,16 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo, useCallback, useEffect } from 'react'
 import { Link } from 'react-router'
-import {
-  TrendingUp,
-  TrendingDown,
-  Info,
-  Settings2,
-  Shield,
-  Scale,
-  Calendar,
-  BarChart2,
-} from 'lucide-react'
+import { TrendingUp, TrendingDown, Info, Settings2, Shield, Scale, Calendar } from 'lucide-react'
 import {
   BarChart,
   Bar,
@@ -64,7 +55,14 @@ import {
   formatMoney,
   formatMoney as formatCurrency,
 } from '@/lib/format'
-import { FormulaLine, PairedSlider, PickerField, StatTiles } from '@/components/grammar'
+import {
+  ChartPanel,
+  FormulaLine,
+  PairedSlider,
+  PickerField,
+  SetupSheet,
+  StatTiles,
+} from '@/components/grammar'
 import { ORG_SIZE_TIER_OPTIONS, orgSizeTierLabel } from '@/data/orgSizeTiers'
 
 const REGULATORY_ASSUMPTIONS_NOTE =
@@ -604,62 +602,268 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
         {productCountScopeNote(assumptions.productsSource)} {COMPARISON_SCOPE_NOTE}
       </p>
 
-      {/* ── Investment (Capex + Opex) ── */}
-      <details className="glass-panel p-4" open>
-        <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-          <Settings2 size={16} className="text-primary shrink-0" />
-          Investment
-        </summary>
-        <div className="mt-4 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <ProductCountField
-              text={countText}
-              value={assumptions.productsToMigrate}
-              source={assumptions.productsSource}
-              error={countError}
-              onTextChange={handleCountTextChange}
-              onFocusChange={setCountFocused}
-              onConfirm={confirmRestoredCount}
-            />
-            <PairedSlider
-              id="roi-cost-per-product"
-              label="Capex per Product"
-              min={25_000}
-              max={200_000}
-              step={5_000}
-              value={assumptions.costPerProduct}
-              onChange={(n) => updateAssumption('costPerProduct', n)}
-              prefix="$"
-              formatEnd={(v) => formatMoney(v)}
-            />
-            <PairedSlider
-              id="roi-opex-pct"
-              label="Annual Opex (% of capex)"
-              className="md:col-span-2"
-              hint={`≈ ${formatCurrency(financials.annualOpex)} / yr`}
-              min={0}
-              max={40}
-              step={1}
-              value={assumptions.annualOpexPct}
-              onChange={(n) => updateAssumption('annualOpexPct', n)}
-              suffix="%"
-              formatEnd={(v) => `${v}%`}
-            />
+      {/* The inputs, together: one row on a phone that opens as a sheet. */}
+      <SetupSheet
+        count={12}
+        current={`${assumptions.productsToMigrate.toLocaleString('en-US')} systems · ${formatDuration(assumptions.horizonYears, 'yr')}`}
+      >
+        {/* ── Investment (Capex + Opex) ── */}
+        <details className="glass-panel p-4" open>
+          <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
+            <Settings2 size={16} className="text-primary shrink-0" />
+            Investment
+          </summary>
+          <div className="mt-4 space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <ProductCountField
+                text={countText}
+                value={assumptions.productsToMigrate}
+                source={assumptions.productsSource}
+                error={countError}
+                onTextChange={handleCountTextChange}
+                onFocusChange={setCountFocused}
+                onConfirm={confirmRestoredCount}
+              />
+              <PairedSlider
+                id="roi-cost-per-product"
+                label="Capex per Product"
+                min={25_000}
+                max={200_000}
+                step={5_000}
+                value={assumptions.costPerProduct}
+                onChange={(n) => updateAssumption('costPerProduct', n)}
+                prefix="$"
+                formatEnd={(v) => formatMoney(v)}
+              />
+              <PairedSlider
+                id="roi-opex-pct"
+                label="Annual Opex (% of capex)"
+                className="md:col-span-2"
+                hint={`≈ ${formatCurrency(financials.annualOpex)} / yr`}
+                min={0}
+                max={40}
+                step={1}
+                value={assumptions.annualOpexPct}
+                onChange={(n) => updateAssumption('annualOpexPct', n)}
+                suffix="%"
+                formatEnd={(v) => `${v}%`}
+              />
+            </div>
+            <FormulaLine>
+              Capex: {assumptions.productsToMigrate.toLocaleString('en-US')} systems or products (
+              {productCountSourceLabel(assumptions.productsSource)}) ×{' '}
+              {formatCurrency(assumptions.costPerProduct)} ={' '}
+              <span className="text-primary font-bold">
+                {formatCurrency(financials.totalMigrationCost)}
+              </span>{' '}
+              + Opex {formatCurrency(financials.annualOpex)}/yr ×{' '}
+              {formatDuration(assumptions.horizonYears, 'yr')} ={' '}
+              <span className="text-primary font-bold">{formatCurrency(financials.totalCost)}</span>{' '}
+              total
+            </FormulaLine>
           </div>
-          <FormulaLine>
-            Capex: {assumptions.productsToMigrate.toLocaleString('en-US')} systems or products (
-            {productCountSourceLabel(assumptions.productsSource)}) ×{' '}
-            {formatCurrency(assumptions.costPerProduct)} ={' '}
-            <span className="text-primary font-bold">
-              {formatCurrency(financials.totalMigrationCost)}
-            </span>{' '}
-            + Opex {formatCurrency(financials.annualOpex)}/yr ×{' '}
-            {formatDuration(assumptions.horizonYears, 'yr')} ={' '}
-            <span className="text-primary font-bold">{formatCurrency(financials.totalCost)}</span>{' '}
-            total
-          </FormulaLine>
-        </div>
-      </details>
+        </details>
+
+        {/* ── Risk Reduction (Quantum-decomposed) ── */}
+        <details className="glass-panel p-4" open>
+          <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
+            <Shield size={16} className="text-primary shrink-0" />
+            Risk Reduction
+          </summary>
+          <div className="mt-4 space-y-4">
+            <div className="bg-muted/50 rounded-lg p-3 flex items-start gap-2">
+              <Info size={14} className="text-muted-foreground shrink-0 mt-0.5" />
+              <p className="text-xs text-muted-foreground">
+                Industry breach baseline ({data.industry || 'Other'}):{' '}
+                <span className="font-mono text-foreground font-semibold">
+                  {formatBreachBaselineUSD(industryBreachBaseline)}
+                </span>{' '}
+                —{' '}
+                {baselineSource.source ? (
+                  <a
+                    href={baselineSource.source}
+                    className="underline"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {baselineSource.label}
+                  </a>
+                ) : (
+                  baselineSource.label
+                )}
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <PairedSlider
+                id="roi-hndl"
+                label="HNDL Exposure"
+                min={0}
+                max={100}
+                step={1}
+                value={assumptions.hndlExposurePct}
+                onChange={(n) => updateAssumption('hndlExposurePct', n)}
+                suffix="%"
+                formatEnd={(v) => `${v}%`}
+              />
+              <PairedSlider
+                id="roi-crqc"
+                label="Post-CRQC Attacker Uplift"
+                min={0}
+                max={100}
+                step={1}
+                value={assumptions.crqcAttackerUpliftPct}
+                onChange={(n) => updateAssumption('crqcAttackerUpliftPct', n)}
+                suffix="%"
+                formatEnd={(v) => `${v}%`}
+              />
+              <PairedSlider
+                id="roi-detection"
+                label="Detection-Timeline Uplift"
+                min={0}
+                max={100}
+                step={1}
+                value={assumptions.detectionTimelineUpliftPct}
+                onChange={(n) => updateAssumption('detectionTimelineUpliftPct', n)}
+                suffix="%"
+                formatEnd={(v) => `${v}%`}
+              />
+            </div>
+            <div>
+              <PickerField
+                id="roi-org-size"
+                label="Organization size"
+                options={ORG_SIZE_TIER_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+                value={assumptions.orgSizeTier}
+                onChange={(tier) => selectOrgSizeTier(tier as OrgSizeTier)}
+                className="mb-3"
+              />
+              {/* 0.1 steps: the IRIS tier anchors are fractional (8.7 / 9.3 / 12.8) and whole-number
+                steps silently truncated them the moment the slider was touched. */}
+              <PairedSlider
+                id="roi-breach-probability"
+                label="Annual Breach Probability"
+                min={0}
+                max={50}
+                step={0.1}
+                value={assumptions.breachProbability}
+                onChange={(n) => updateAssumption('breachProbability', n)}
+                suffix="%"
+                formatEnd={(v) => `${v}%`}
+              />
+              <p className="text-[10px] text-muted-foreground mt-1">
+                Default reflects the selected organization size — Cyentia IRIS 2025 anchors per
+                organization size (Figures 6 and 7 of the report). The tiers sit close together
+                because IRIS 2025's finding is that they have converged: small-firm risk has more
+                than doubled since 2008 while the largest firms' has fallen. Drag the slider to
+                override.
+              </p>
+            </div>
+            <div className="bg-muted/50 rounded-lg p-3">
+              <p className="text-xs font-mono text-muted-foreground">
+                {formatBreachBaselineUSD(industryBreachBaseline)} × quantum amp{' '}
+                <span className="text-foreground font-bold">{quantumMultiplier.toFixed(2)}×</span> ×{' '}
+                {assumptions.breachProbability}% ={' '}
+                <span className="text-primary font-bold">
+                  {formatCurrency(financials.breachCostSavings)}
+                </span>
+                /year
+              </p>
+            </div>
+          </div>
+        </details>
+
+        {/* ── Regulatory Exposure ── */}
+        <details className="glass-panel p-4" open>
+          <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
+            <Scale size={16} className="text-primary shrink-0" />
+            Regulatory Exposure — Illustrative Scenario
+          </summary>
+          <div className="mt-4 space-y-4">
+            <p className="text-xs text-muted-foreground">{REGULATORY_ASSUMPTIONS_NOTE}</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <PairedSlider
+                id="roi-frameworks"
+                label="Applicable Frameworks (Scenario Count)"
+                min={0}
+                max={Math.max(data.frameworksByIndustry.length, 1)}
+                step={1}
+                value={assumptions.applicableFrameworks}
+                onChange={(n) => updateAssumption('applicableFrameworks', n)}
+                suffix={`of ${data.frameworksByIndustry.length}`}
+              />
+              <PairedSlider
+                id="roi-penalty"
+                label="Penalty per Incident (Illustrative Amount)"
+                min={0}
+                max={10_000_000}
+                step={100_000}
+                value={assumptions.penaltyPerIncident}
+                onChange={(n) => updateAssumption('penaltyPerIncident', n)}
+                prefix="$"
+                formatEnd={(v) => formatMoney(v)}
+              />
+            </div>
+            <div className="bg-muted/50 rounded-lg p-3">
+              <p className="text-xs font-mono text-muted-foreground">
+                {assumptions.applicableFrameworks} frameworks ×{' '}
+                {formatCurrency(assumptions.penaltyPerIncident)} ×{' '}
+                {Math.round(DEFAULT_COMPLIANCE_INCIDENT_RATE * 100)}% illustrative incident rate ={' '}
+                <span className="text-primary font-bold">
+                  {formatCurrency(financials.complianceSavings)}
+                </span>
+                /year
+              </p>
+            </div>
+          </div>
+        </details>
+
+        {/* ── Financial Modeling (Horizon + WACC) ── */}
+        <details className="glass-panel p-4" open>
+          <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
+            <Calendar size={16} className="text-primary shrink-0" />
+            Financial Modeling
+          </summary>
+          <div className="mt-4 space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <PairedSlider
+                id="roi-horizon"
+                label="Planning Horizon (years)"
+                min={1}
+                max={10}
+                step={1}
+                value={assumptions.horizonYears}
+                onChange={(n) => updateAssumption('horizonYears', n)}
+                suffix="yr"
+                formatEnd={(v) => formatDuration(v, 'yr')}
+              />
+              <PairedSlider
+                id="roi-discount"
+                label="Discount Rate (WACC)"
+                min={0}
+                max={20}
+                step={1}
+                value={assumptions.discountRatePct}
+                onChange={(n) => updateAssumption('discountRatePct', n)}
+                suffix="%"
+                formatEnd={(v) => `${v}%`}
+              />
+            </div>
+            <div className="bg-muted/50 rounded-lg p-3">
+              <p className="text-xs font-mono text-muted-foreground">
+                {formatCurrency(financials.netAnnualBenefit)}/yr net × {assumptions.horizonYears}{' '}
+                yr, discounted @ {assumptions.discountRatePct}% ={' '}
+                <span
+                  className={`font-bold ${
+                    (financials.npv ?? 0) >= 0 ? 'text-status-success' : 'text-status-error'
+                  }`}
+                >
+                  NPV {formatCurrency(financials.npv ?? 0)}
+                </span>
+              </p>
+            </div>
+          </div>
+        </details>
+      </SetupSheet>
 
       {/* ── Same-estate comparison using the existing profile cost model ── */}
       <details className="glass-panel p-4" open>
@@ -789,253 +993,59 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
         </div>
       </details>
 
-      {/* ── Risk Reduction (Quantum-decomposed) ── */}
-      <details className="glass-panel p-4" open>
-        <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-          <Shield size={16} className="text-primary shrink-0" />
-          Risk Reduction
-        </summary>
-        <div className="mt-4 space-y-4">
-          <div className="bg-muted/50 rounded-lg p-3 flex items-start gap-2">
-            <Info size={14} className="text-muted-foreground shrink-0 mt-0.5" />
-            <p className="text-xs text-muted-foreground">
-              Industry breach baseline ({data.industry || 'Other'}):{' '}
-              <span className="font-mono text-foreground font-semibold">
-                {formatBreachBaselineUSD(industryBreachBaseline)}
-              </span>{' '}
-              —{' '}
-              {baselineSource.source ? (
-                <a
-                  href={baselineSource.source}
-                  className="underline"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {baselineSource.label}
-                </a>
-              ) : (
-                baselineSource.label
-              )}
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <PairedSlider
-              id="roi-hndl"
-              label="HNDL Exposure"
-              min={0}
-              max={100}
-              step={1}
-              value={assumptions.hndlExposurePct}
-              onChange={(n) => updateAssumption('hndlExposurePct', n)}
-              suffix="%"
-              formatEnd={(v) => `${v}%`}
+      {/* ── Sensitivity (tornado chart), with its real table ── */}
+      <ChartPanel
+        title="Sensitivity — NPV impact at ±30%"
+        table={{
+          columns: ['Driver', 'NPV at −30%', 'NPV at +30%'],
+          rows: tornado.map((row) => [
+            row.label,
+            formatCurrency(row.low),
+            formatCurrency(row.high),
+          ]),
+        }}
+        source="Bars show NPV delta when each driver moves ±30% from its current value. Longest bars are your most material assumptions — defend them first."
+        bars={tornado.map((row) => ({
+          label: row.label,
+          value: Math.round(Math.max(Math.abs(row.low), Math.abs(row.high))),
+        }))}
+      >
+        <ResponsiveContainer width="100%" height={220}>
+          <BarChart
+            data={tornado}
+            layout="vertical"
+            margin={{ top: 4, right: 16, left: 8, bottom: 4 }}
+          >
+            <XAxis
+              type="number"
+              tickFormatter={(v: number) => formatCurrency(v)}
+              tick={{ fontSize: 11 }}
             />
-            <PairedSlider
-              id="roi-crqc"
-              label="Post-CRQC Attacker Uplift"
-              min={0}
-              max={100}
-              step={1}
-              value={assumptions.crqcAttackerUpliftPct}
-              onChange={(n) => updateAssumption('crqcAttackerUpliftPct', n)}
-              suffix="%"
-              formatEnd={(v) => `${v}%`}
+            <YAxis type="category" dataKey="label" tick={{ fontSize: 11 }} width={140} />
+            <Tooltip
+              formatter={(value) => formatCurrency(Number(value))}
+              cursor={{ fill: 'hsl(var(--muted) / 0.3)' }}
             />
-            <PairedSlider
-              id="roi-detection"
-              label="Detection-Timeline Uplift"
-              min={0}
-              max={100}
-              step={1}
-              value={assumptions.detectionTimelineUpliftPct}
-              onChange={(n) => updateAssumption('detectionTimelineUpliftPct', n)}
-              suffix="%"
-              formatEnd={(v) => `${v}%`}
-            />
-          </div>
-          <div>
-            <PickerField
-              id="roi-org-size"
-              label="Organization size"
-              options={ORG_SIZE_TIER_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
-              value={assumptions.orgSizeTier}
-              onChange={(tier) => selectOrgSizeTier(tier as OrgSizeTier)}
-              className="mb-3"
-            />
-            {/* 0.1 steps: the IRIS tier anchors are fractional (8.7 / 9.3 / 12.8) and whole-number
-                steps silently truncated them the moment the slider was touched. */}
-            <PairedSlider
-              id="roi-breach-probability"
-              label="Annual Breach Probability"
-              min={0}
-              max={50}
-              step={0.1}
-              value={assumptions.breachProbability}
-              onChange={(n) => updateAssumption('breachProbability', n)}
-              suffix="%"
-              formatEnd={(v) => `${v}%`}
-            />
-            <p className="text-[10px] text-muted-foreground mt-1">
-              Default reflects the selected organization size — Cyentia IRIS 2025 anchors per
-              organization size (Figures 6 and 7 of the report). The tiers sit close together
-              because IRIS 2025's finding is that they have converged: small-firm risk has more than
-              doubled since 2008 while the largest firms' has fallen. Drag the slider to override.
-            </p>
-          </div>
-          <div className="bg-muted/50 rounded-lg p-3">
-            <p className="text-xs font-mono text-muted-foreground">
-              {formatBreachBaselineUSD(industryBreachBaseline)} × quantum amp{' '}
-              <span className="text-foreground font-bold">{quantumMultiplier.toFixed(2)}×</span> ×{' '}
-              {assumptions.breachProbability}% ={' '}
-              <span className="text-primary font-bold">
-                {formatCurrency(financials.breachCostSavings)}
-              </span>
-              /year
-            </p>
-          </div>
-        </div>
-      </details>
-
-      {/* ── Regulatory Exposure ── */}
-      <details className="glass-panel p-4" open>
-        <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-          <Scale size={16} className="text-primary shrink-0" />
-          Regulatory Exposure — Illustrative Scenario
-        </summary>
-        <div className="mt-4 space-y-4">
-          <p className="text-xs text-muted-foreground">{REGULATORY_ASSUMPTIONS_NOTE}</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <PairedSlider
-              id="roi-frameworks"
-              label="Applicable Frameworks (Scenario Count)"
-              min={0}
-              max={Math.max(data.frameworksByIndustry.length, 1)}
-              step={1}
-              value={assumptions.applicableFrameworks}
-              onChange={(n) => updateAssumption('applicableFrameworks', n)}
-              suffix={`of ${data.frameworksByIndustry.length}`}
-            />
-            <PairedSlider
-              id="roi-penalty"
-              label="Penalty per Incident (Illustrative Amount)"
-              min={0}
-              max={10_000_000}
-              step={100_000}
-              value={assumptions.penaltyPerIncident}
-              onChange={(n) => updateAssumption('penaltyPerIncident', n)}
-              prefix="$"
-              formatEnd={(v) => formatMoney(v)}
-            />
-          </div>
-          <div className="bg-muted/50 rounded-lg p-3">
-            <p className="text-xs font-mono text-muted-foreground">
-              {assumptions.applicableFrameworks} frameworks ×{' '}
-              {formatCurrency(assumptions.penaltyPerIncident)} ×{' '}
-              {Math.round(DEFAULT_COMPLIANCE_INCIDENT_RATE * 100)}% illustrative incident rate ={' '}
-              <span className="text-primary font-bold">
-                {formatCurrency(financials.complianceSavings)}
-              </span>
-              /year
-            </p>
-          </div>
-        </div>
-      </details>
-
-      {/* ── Financial Modeling (Horizon + WACC) ── */}
-      <details className="glass-panel p-4" open>
-        <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-          <Calendar size={16} className="text-primary shrink-0" />
-          Financial Modeling
-        </summary>
-        <div className="mt-4 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <PairedSlider
-              id="roi-horizon"
-              label="Planning Horizon (years)"
-              min={1}
-              max={10}
-              step={1}
-              value={assumptions.horizonYears}
-              onChange={(n) => updateAssumption('horizonYears', n)}
-              suffix="yr"
-              formatEnd={(v) => formatDuration(v, 'yr')}
-            />
-            <PairedSlider
-              id="roi-discount"
-              label="Discount Rate (WACC)"
-              min={0}
-              max={20}
-              step={1}
-              value={assumptions.discountRatePct}
-              onChange={(n) => updateAssumption('discountRatePct', n)}
-              suffix="%"
-              formatEnd={(v) => `${v}%`}
-            />
-          </div>
-          <div className="bg-muted/50 rounded-lg p-3">
-            <p className="text-xs font-mono text-muted-foreground">
-              {formatCurrency(financials.netAnnualBenefit)}/yr net × {assumptions.horizonYears} yr,
-              discounted @ {assumptions.discountRatePct}% ={' '}
-              <span
-                className={`font-bold ${
-                  (financials.npv ?? 0) >= 0 ? 'text-status-success' : 'text-status-error'
-                }`}
-              >
-                NPV {formatCurrency(financials.npv ?? 0)}
-              </span>
-            </p>
-          </div>
-        </div>
-      </details>
-
-      {/* ── Sensitivity (Tornado Chart) ── */}
-      <details className="glass-panel p-4">
-        <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-          <BarChart2 size={16} className="text-primary shrink-0" />
-          Sensitivity — NPV impact at ±30%
-        </summary>
-        <div className="mt-4">
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart
-              data={tornado}
-              layout="vertical"
-              margin={{ top: 4, right: 16, left: 8, bottom: 4 }}
-            >
-              <XAxis
-                type="number"
-                tickFormatter={(v: number) => formatCurrency(v)}
-                tick={{ fontSize: 11 }}
-              />
-              <YAxis type="category" dataKey="label" tick={{ fontSize: 11 }} width={140} />
-              <Tooltip
-                formatter={(value) => formatCurrency(Number(value))}
-                cursor={{ fill: 'hsl(var(--muted) / 0.3)' }}
-              />
-              <ReferenceLine x={0} stroke="hsl(var(--border))" />
-              <Bar dataKey="low" stackId="t">
-                {tornado.map((row, i) => (
-                  <Cell
-                    key={`low-${i}`}
-                    fill={row.low < 0 ? destructiveTornadoColor : primaryTornadoColor}
-                  />
-                ))}
-              </Bar>
-              <Bar dataKey="high" stackId="t">
-                {tornado.map((row, i) => (
-                  <Cell
-                    key={`high-${i}`}
-                    fill={row.high >= 0 ? primaryTornadoColor : destructiveTornadoColor}
-                  />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-          <p className="text-xs text-muted-foreground mt-2">
-            Bars show NPV delta when each driver moves ±30% from its current value. Longest bars are
-            your most material assumptions — defend them first.
-          </p>
-        </div>
-      </details>
+            <ReferenceLine x={0} stroke="hsl(var(--border))" />
+            <Bar dataKey="low" stackId="t">
+              {tornado.map((row, i) => (
+                <Cell
+                  key={`low-${i}`}
+                  fill={row.low < 0 ? destructiveTornadoColor : primaryTornadoColor}
+                />
+              ))}
+            </Bar>
+            <Bar dataKey="high" stackId="t">
+              {tornado.map((row, i) => (
+                <Cell
+                  key={`high-${i}`}
+                  fill={row.high >= 0 ? primaryTornadoColor : destructiveTornadoColor}
+                />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </ChartPanel>
 
       {/* Methodology note */}
       <details className="glass-panel p-4">

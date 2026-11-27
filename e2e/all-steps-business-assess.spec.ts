@@ -47,7 +47,8 @@ for (const route of BUSINESS_TOOL_ROUTES) {
     expect(spec, `checklist entry for ${route.path}`).toBeDefined()
     await page.goto(route.path)
     await expect(page.locator('h1').first()).toBeVisible({ timeout: 20_000 })
-    await expect(page.getByLabel('How to interpret this business tool')).toBeVisible()
+    // The one-line notice (what the content is and is not) comes before the tool; it replaced the limits card.
+    await expect(page.locator('[data-fixed-line="notice"]')).toContainText('About this content')
 
     const footer = page.getByTestId('business-capability-footer')
     await expect(footer).not.toHaveAttribute('open', '')

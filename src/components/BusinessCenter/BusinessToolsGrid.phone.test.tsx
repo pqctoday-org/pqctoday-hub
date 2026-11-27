@@ -40,7 +40,7 @@ describe('Business tools on a phone (the one grid)', () => {
     renderGrid()
     expect(screen.getByText(CERT_ENGINEER_SEQUENCE.heading)).toBeInTheDocument()
     for (const step of CERT_ENGINEER_SEQUENCE.steps) {
-      expect(screen.getByRole('button', { name: new RegExp(step.label) })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: new RegExp(step.label) })).toBeInTheDocument()
     }
   })
 

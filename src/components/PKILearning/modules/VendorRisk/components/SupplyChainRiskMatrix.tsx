@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { DOWNLOAD_FORMAT_LABELS, StatTiles } from '@/components/grammar'
+import {
+  Chip,
+  DOWNLOAD_FORMAT_LABELS,
+  StatTiles,
+  useToolUrlParamOrLocal,
+} from '@/components/grammar'
+import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
@@ -888,9 +894,11 @@ function buildDomainEntriesMap(entries: DomainMatrixEntry[]): Map<string, Domain
 function SupplyChainRiskGrid({
   entriesMap,
   onCellClick,
+  selectedCell,
 }: {
   entriesMap: Map<string, DomainMatrixEntry[]>
   onCellClick?: (rowIdx: number, colIdx: number) => void
+  selectedCell?: { row: number; col: number } | null
 }) {
   const rows = MATRIX_LIKELIHOOD_LABELS.map((label, rowIdx) => `${5 - rowIdx} · ${label}`)
   const columns = MATRIX_IMPACT_LABELS.map((label, colIdx) => `${colIdx + 1} · ${label}`)
@@ -914,6 +922,7 @@ function SupplyChainRiskGrid({
       cells={cells}
       colorScale="risk"
       onCellClick={onCellClick}
+      selectedCell={selectedCell}
     />
   )
 }
@@ -1215,8 +1224,18 @@ export const SupplyChainRiskMatrix: React.FC<{
   // building a new UI surface for what the domain cards already show.
   const domainCardRefs = useRef<Record<string, HTMLDivElement | null>>({})
   const [highlightedDomainId, setHighlightedDomainId] = useState<string | null>(null)
+  // Inside the Business tool frame the chosen cell is ?cell=r<row>c<col>; elsewhere the part keeps it.
+  const routed = useToolStartFrame()
+  const [cellParam, setCellParam] = useToolUrlParamOrLocal('cell', undefined, routed)
+  const selectedCell = useMemo(() => {
+    const m = /^r([0-4])c([0-4])$/.exec(cellParam ?? '')
+    return m ? { row: Number(m[1]), col: Number(m[2]) } : null
+  }, [cellParam])
   const handleMatrixCellClick = useCallback(
     (rowIdx: number, colIdx: number) => {
+      setCellParam(
+        selectedCell?.row === rowIdx && selectedCell?.col === colIdx ? null : `r${rowIdx}c${colIdx}`
+      )
       const entries = matrixEntriesMap.get(`${rowIdx}-${colIdx}`)
       if (!entries || entries.length === 0) return
       const target = domainCardRefs.current[entries[0].domainId]
@@ -1224,8 +1243,11 @@ export const SupplyChainRiskMatrix: React.FC<{
       setHighlightedDomainId(entries[0].domainId)
       window.setTimeout(() => setHighlightedDomainId(null), 1600)
     },
-    [matrixEntriesMap]
+    [matrixEntriesMap, selectedCell, setCellParam]
   )
+  const selectedEntries = selectedCell
+    ? (matrixEntriesMap.get(`${selectedCell.row}-${selectedCell.col}`) ?? [])
+    : []
 
   return (
     <div className="space-y-6">
@@ -1399,6 +1421,7 @@ export const SupplyChainRiskMatrix: React.FC<{
                 <SupplyChainRiskGrid
                   entriesMap={matrixEntriesMap}
                   onCellClick={handleMatrixCellClick}
+                  selectedCell={selectedCell}
                 />
                 <div className="text-center">
                   <span className="text-[10px] font-bold text-muted-foreground tracking-widest">
@@ -1407,6 +1430,31 @@ export const SupplyChainRiskMatrix: React.FC<{
                 </div>
               </div>
             </div>
+            {selectedCell && (
+              <div
+                data-cell-detail
+                aria-live="polite"
+                className="mt-3 rounded-2xl border border-border bg-card p-3"
+              >
+                <p className="type-small font-semibold">
+                  {5 - selectedCell.row} · {MATRIX_LIKELIHOOD_LABELS[selectedCell.row]} ×{' '}
+                  {selectedCell.col + 1} · {MATRIX_IMPACT_LABELS[selectedCell.col]}
+                </p>
+                {selectedEntries.length > 0 && (
+                  <ul className="mt-2 flex flex-col gap-1">
+                    {selectedEntries.map((e) => (
+                      <li key={e.domainId} className="flex flex-wrap items-center gap-2 type-small">
+                        <span>{e.label}</span>
+                        <Chip
+                          family="severity"
+                          word={matrixRiskLevel((5 - selectedCell.row) * (selectedCell.col + 1))}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
             {noRiskDomains.length > 0 && (
               <div
                 data-testid="no-risk-strip"

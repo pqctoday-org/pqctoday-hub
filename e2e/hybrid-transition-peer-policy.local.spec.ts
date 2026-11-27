@@ -2,6 +2,7 @@
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
 import { chooseDownload, choosePicker, pickedOption } from './helpers/artifactDownload'
+import { backToEdit } from './helpers/reveal'
 
 for (const width of [1280, 390]) {
   test(`the transition worksheet separates a shared hybrid group from approved fallback at ${width}px`, async ({
@@ -43,6 +44,8 @@ for (const width of [1280, 390]) {
     expect(markdown).toContain(allowed)
     expect(markdown).toContain('Classical group only')
     await page.reload()
+    // The Preview lens is in the address: return to the form before reading the pickers.
+    await backToEdit(page)
     expect(await pickedOption(page, peer)).toContain('Classical group only')
     expect(await pickedOption(page, fallback)).toContain('Allow separate classical connection')
     await choose('Protocol / asset', 'TLS 1.2')

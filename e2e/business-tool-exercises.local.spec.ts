@@ -24,29 +24,39 @@ for (const { toolId, exercise, index } of scenarios) {
       })
       await page.goto(`/business/tools/${toolId}`)
 
-      const scenario = page
-        .getByTestId('tool-exercise')
-        .getByRole('group', { name: exercise.prompt })
-      const answers = scenario.getByRole('group', { name: 'Answers' })
-      const options = answers.getByRole('button')
-      const correct = answers.getByRole('button', {
+      // The scenarios are the tool's Check yourself card: one question at a time ("Question 2 of 3").
+      const card = page.getByRole('region', { name: 'Check yourself' })
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await expect(card).toBeVisible()
+      // Earlier questions are answered first: Next opens once a question has an answer.
+      for (let earlier = 0; earlier < index; earlier++) {
+        await card.getByRole('radio').first().check()
+        await card.getByRole('button', { name: 'Next', exact: true }).click()
+      }
+      await expect(card).toContainText(`Question ${index + 1} of`)
+
+      const scenario = card.getByRole('radiogroup', { name: exercise.prompt })
+      const options = scenario.getByRole('radio')
+      const correct = scenario.getByRole('radio', {
         name: exercise.options[exercise.answer],
         exact: true,
       })
-      const incorrect = options.filter({ hasNotText: exercise.options[exercise.answer] }).first()
-      const feedback = scenario.getByRole('status')
+      const wrong = exercise.options.findIndex((_, i) => i !== exercise.answer)
+      const incorrect = scenario.getByRole('radio', { name: exercise.options[wrong], exact: true })
+      const feedback = card.getByRole('status')
 
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await expect(scenario).toBeVisible()
       await expect(options).toHaveCount(exercise.options.length)
       await expect(feedback).toHaveCount(0)
+      await incorrect.focus()
       await incorrect.press('Space')
       await expect(feedback).toContainText('Not quite')
+      await correct.focus()
       await correct.press('Space')
-      await expect(feedback).toContainText('Right.')
+      await expect(feedback).toContainText('Correct.')
       await expect(feedback).toContainText(exercise.why)
-      await expect(correct).toHaveAttribute('aria-pressed', 'true')
-      await expect(incorrect).toHaveAttribute('aria-pressed', 'false')
+      await expect(correct).toBeChecked()
+      await expect(incorrect).not.toBeChecked()
     })
   }
 }
