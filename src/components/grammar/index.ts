@@ -5,7 +5,7 @@
  */
 
 // Element rules
-export { Chip, ChipRow, chipLabel, type ChipProps } from './Chip'
+export { Chip, ChipRow, ToneDot, chipLabel, type ChipProps } from './Chip'
 export {
   CHIP_FAMILIES,
   CHIP_FAMILY_NUMBER,
@@ -27,6 +27,8 @@ export {
   type RoleButtonProps,
 } from './RoleButton'
 export { FacetPill, type FacetPillProps } from './FacetPill'
+// The sort pill beside a list heading (first built for the Library; any list can pass its own options).
+export { SortControl, type SortControlProps } from './SortControl'
 export {
   SegmentedControl,
   type SegmentedControlProps,
@@ -37,6 +39,7 @@ export {
   type ContentsItem as ContentsRailItem,
   type ContentsRailProps,
 } from './ContentsRail'
+export { SectionStepBar, type SectionStepBarProps } from './SectionStepBar'
 export { ChoiceChips, type ChoiceChipOption, type ChoiceChipsProps } from './ChoiceChips'
 export {
   ChoiceRows,
@@ -73,6 +76,7 @@ export {
   LENS_DIMENSIONS,
   LensBar,
   ListFooter,
+  ForYouLine,
   PageHeader,
   PageTabBar,
   RecordRow,
@@ -80,6 +84,7 @@ export {
   type Crumb,
   type FacetOption,
   type FilterRowProps,
+  type ForYouLineProps,
   type LensBarProps,
   type LensDimension,
   type LensDimensionState,
@@ -205,6 +210,14 @@ export {
 } from './blocks'
 
 export {
+  LanesChart,
+  type LaneBar,
+  type LaneMark,
+  type LaneRow,
+  type LanesChartProps,
+} from './LanesChart'
+
+export {
   CODE_SECTION_TITLE,
   CodeSection,
   FIELD_TABLE_HEADERS,
@@ -270,6 +283,7 @@ export {
   FormulaLine,
   HowItRunsChip,
   KnownAnswerTable,
+  NextCards,
   OperationLog,
   OriginChip,
   OutputKindChip,
@@ -278,6 +292,7 @@ export {
   RecordExportBar,
   SeededFromLine,
   TamperTest,
+  ToolBriefCard,
   ValueCard,
   Verdict,
   PINNED_NEXT_ON_PHONE,
@@ -287,6 +302,7 @@ export {
   type DownloadFormat,
   type EngineBarProps,
   type KnownAnswerRow,
+  type NextCard,
   type OperationEntry,
   type Pkcs11Call,
   type Pkcs11CallDetail,
@@ -297,6 +313,7 @@ export {
   type Pkcs11Param,
   type RecordExportBarProps,
   type TamperTestProps,
+  type ToolBriefCardProps,
   type ValueCardProps,
   type VerdictWord,
   type WizardFooterProps,
@@ -334,3 +351,25 @@ export {
 } from './tool/outputs'
 // The pinned Save of the record bar (T12)
 export { PinSaveOnPhoneContext } from './tool/components'
+
+// Closed sections (decision 115) and the four page shapes (decisions 113 to 116)
+export { ClosedSection, type ClosedSectionProps } from './ClosedSection'
+export {
+  ActiveFilters,
+  FIRST_SCREEN_SLOTS,
+  ListPage,
+  ReadingPage,
+  SLOT_PARTS,
+  ShapeSections,
+  StepPage,
+  ToolPage,
+  checkFirstScreen,
+  type ActiveFilter,
+  type ActiveFiltersProps,
+  type ListPageProps,
+  type PageShape,
+  type ReadingPageProps,
+  type ShapeSection,
+  type StepPageProps,
+  type ToolPageProps,
+} from './shapes'

@@ -1,0 +1,395 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/**
+ * The four page shapes (owner decisions 113 to 116). Every Hub page is one of them, with one fixed
+ * order; a page fills named slots and never adds a block of its own between them.
+ *
+ *   ListPage     header · notice · tabs · filters (+ active filters) · tiles · [facets | main] · sections · viewer
+ *   ToolPage     header · notice · seeded · brief · engine · tabs · [setup · run · output · checks · check · next · record | panel] · sections
+ *   StepPage     header · notice · tabs · progress · step · sections · viewer
+ *   ReadingPage  header · notice · [contents | body · stepBar] · sections · related
+ *
+ * Decision 114 (the first screen) is the order up to the main block: nothing else sits above it.
+ * Decision 115 (everything else) is `facets` (the left column), `sections` (named closed sections
+ * after the main block), `viewer` (the one record viewer) and the notice band's More.
+ *
+ * In development each shape checks its first-screen slots after it draws (`checkFirstScreen`): a
+ * slot that holds something which is not the grammar part named for it logs a warning naming the
+ * page and the slot. The same check runs in the shapes' tests and can run in any page test.
+ */
+import * as React from 'react'
+import { cn } from '@/lib/utils'
+import { ClosedSection, type ClosedSectionProps } from './ClosedSection'
+import { FacetPill } from './FacetPill'
+import { RoleButton } from './RoleButton'
+import { ToolFrame, type ToolArchetype, type ToolFrameSlots } from './tool/ToolFrame'
+
+/* ------------------------------------------------------------------ the first-screen check */
+
+/** What each first-screen slot may hold: a CSS selector of the grammar part (or parts) named for it. */
+export const SLOT_PARTS: Record<string, string> = {
+  header: '[data-page-part="A"]',
+  notice: '[data-fixed-line="notice"], [data-notice]',
+  tabs: '[data-page-part="C"]',
+  filters: '[data-page-part="D"], [data-page-part="E"], [data-filter-part]',
+  activeFilters: '[data-active-filters]',
+  tiles: '[data-stat-tile]',
+  progress: '[data-block="12"], [data-progress-line], [data-page-part="C"]',
+  brief: '[data-tool-brief], [data-fixed-line]',
+}
+
+/** The slots of each shape that make up its first screen, in order. */
+export const FIRST_SCREEN_SLOTS = {
+  list: ['header', 'notice', 'tabs', 'filters', 'activeFilters', 'tiles'],
+  tool: ['header', 'notice', 'brief', 'tabs'],
+  step: ['header', 'notice', 'tabs', 'progress'],
+  reading: ['header', 'notice'],
+} as const
+
+export type PageShape = keyof typeof FIRST_SCREEN_SLOTS
+
+/**
+ * The first-screen rule as a function: for each first-screen slot of the shape, every element the
+ * slot holds must be (or hold) the grammar part named for that slot. Returns one sentence per
+ * breach; an empty list is a page that keeps decision 114.
+ */
+export function checkFirstScreen(root: Element, shape: PageShape): string[] {
+  const out: string[] = []
+  for (const name of FIRST_SCREEN_SLOTS[shape]) {
+    const slot = root.querySelector(`:scope > [data-shape-slot="${name}"]`)
+    if (!slot) continue
+    // eslint-disable-next-line security/detect-object-injection -- name is one of the shape's slot names
+    const selector = SLOT_PARTS[name]
+    for (const child of Array.from(slot.children)) {
+      if (child.matches(selector) || child.querySelector(selector)) continue
+      const what =
+        child.getAttribute('data-testid') ??
+        child.getAttribute('aria-label') ??
+        child.tagName.toLowerCase()
+      out.push(`${shape} page: the "${name}" slot holds "${what}", which is not its grammar part`)
+    }
+  }
+  return out
+}
+
+function useFirstScreenCheck(ref: React.RefObject<HTMLElement | null>, shape: PageShape) {
+  React.useEffect(() => {
+    if (!import.meta.env.DEV || !ref.current) return
+    for (const breach of checkFirstScreen(ref.current, shape)) console.warn(`[grammar] ${breach}`)
+  })
+}
+
+const Slot = ({ name, children }: { name: string; children: React.ReactNode }) =>
+  children === undefined || children === null || children === false ? null : (
+    <div data-shape-slot={name} className="flex min-w-0 flex-col gap-2">
+      {children}
+    </div>
+  )
+
+/* ------------------------------------------------------------------ closed sections */
+
+/** A closed section in a shape's `sections` list: the section's own props and its content. */
+export type ShapeSection = Omit<ClosedSectionProps, 'children'> & { content: React.ReactNode }
+
+/** The named closed sections after the main block, in the order given. */
+export function ShapeSections({ sections }: { sections?: ShapeSection[] }) {
+  if (!sections || sections.length === 0) return null
+  return (
+    <div data-shape-slot="sections" className="flex flex-col gap-3">
+      {sections.map(({ content, ...props }) => (
+        <ClosedSection key={props.id} {...props}>
+          {content}
+        </ClosedSection>
+      ))}
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ active filters */
+
+export interface ActiveFilter {
+  id: string
+  /** "Type: Standard" */
+  label: string
+  onClear: () => void
+}
+
+export interface ActiveFiltersProps {
+  filters: ActiveFilter[]
+  onClearAll: () => void
+}
+
+/** The filters in force as removable pills, then Clear filters. Nothing when no filter is on. */
+export function ActiveFilters({ filters, onClearAll }: ActiveFiltersProps) {
+  if (filters.length === 0) return null
+  return (
+    <div
+      role="group"
+      aria-label="Active filters"
+      data-active-filters
+      className="flex flex-wrap items-center gap-2"
+    >
+      {filters.map((f) => (
+        <FacetPill key={f.id} label={f.label} pressed onToggle={f.onClear} />
+      ))}
+      <RoleButton emphasis="quiet" dense onClick={onClearAll}>
+        Clear filters
+      </RoleButton>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ List */
+
+export interface ListPageProps {
+  /** `PageHeader`: eyebrow, title, one-line summary, count chip, one For-you line. */
+  header: React.ReactNode
+  /** `NoticeLine` (the band, its More holds short explanations); a deep-link or changed-since note. */
+  notice?: React.ReactNode
+  /** `PageTabBar`, for a list page with tabs (at most six). */
+  tabs?: React.ReactNode
+  /**
+   * The ONE filter row: `LensBar` and `FilterRow` (type pills and search) on a desktop; on a phone the
+   * Filters sheet button and the search. A page's own control here carries `data-filter-part`.
+   */
+  filters?: React.ReactNode
+  /** The filters in force, as removable pills with Clear filters (drawn under the filter row). */
+  activeFilters?: ActiveFiltersProps
+  /** `StatTiles` titled "At a glance": the doors, each filtering the list. */
+  tiles?: React.ReactNode
+  /** `FacetColumn`: the left column on a desktop (pass nothing on a phone; its groups go in the Filters sheet). */
+  facets?: React.ReactNode
+  /** The main block: `RecordList`, `DataTable`, `CardGrid` or a chart and its list. Its tools sit in its heading's `aside`. */
+  main: React.ReactNode
+  /** Everything else, as named closed sections after the main block. */
+  sections?: ShapeSection[]
+  /** The one record viewer (`RecordViewer` or a filler of it). */
+  viewer?: React.ReactNode
+  className?: string
+}
+
+export function ListPage({
+  header,
+  notice,
+  tabs,
+  filters,
+  activeFilters,
+  tiles,
+  facets,
+  main,
+  sections,
+  viewer,
+  className,
+}: ListPageProps) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  useFirstScreenCheck(ref, 'list')
+  return (
+    <div ref={ref} data-page-shape="list" className={cn('flex flex-col gap-3', className)}>
+      <Slot name="header">{header}</Slot>
+      <Slot name="notice">{notice}</Slot>
+      <Slot name="tabs">{tabs}</Slot>
+      <Slot name="filters">{filters}</Slot>
+      <Slot name="activeFilters">
+        {activeFilters && activeFilters.filters.length > 0 ? (
+          <ActiveFilters {...activeFilters} />
+        ) : null}
+      </Slot>
+      <Slot name="tiles">{tiles}</Slot>
+      <div
+        data-shape-slot="main"
+        className={cn('grid gap-4', facets ? 'lg:grid-cols-[224px_minmax(0,1fr)]' : '')}
+      >
+        {facets && (
+          <aside aria-label="Filter the list" data-shape-slot="facets">
+            {facets}
+          </aside>
+        )}
+        <div className="flex min-w-0 flex-col gap-2">{main}</div>
+      </div>
+      <ShapeSections sections={sections} />
+      {viewer}
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ Tool */
+
+export interface ToolPageProps {
+  archetype: ToolArchetype
+  /** T1: breadcrumb, H1, the tool-type chip (`PageHeader` with `titleAside`), provenance. */
+  header: React.ReactNode
+  /** B: the notice band (Business tools and sandbox pages). */
+  notice?: React.ReactNode
+  /** S: the seeded-from line (Business tools). */
+  seeded?: React.ReactNode
+  /** T2: the brief (`ToolBriefCard`): what you will do, worked example, More. */
+  brief?: React.ReactNode
+  /** T3: the engine bar. */
+  engine?: React.ReactNode
+  /** T4: tool tabs or lens. */
+  tabs?: React.ReactNode
+  /** T5: setup and inputs (`PickerField`, `PairedSlider`, `SwitchField`; `SetupSheet` on a phone). */
+  setup?: React.ReactNode
+  /** T6: the run bar (`OperationBar`, `WizardFooter`). */
+  run?: React.ReactNode
+  /** T7: the output (`ToolOutput`). */
+  output?: React.ReactNode
+  /** T8: checks (`KnownAnswerTable`, `TamperTest`). */
+  checks?: React.ReactNode
+  /** T9: the PKCS#11 panel, beside the main column. */
+  panel?: React.ReactNode
+  /** T10: Check yourself. */
+  checkYourself?: React.ReactNode
+  /** T11: next and related (`NextCards`). */
+  next?: React.ReactNode
+  /** T12: record and export (`RecordExportBar`). */
+  record?: React.ReactNode
+  /** Everything else, as named closed sections after the tool (decision 101: About this tool). */
+  sections?: ShapeSection[]
+  className?: string
+}
+
+/**
+ * The tool shape: the tool frame's slots by name (T1 to T12, B and S, handoff 7.1), in the frame's
+ * fixed order, then the closed sections. An archetype that does not use a slot fails in development.
+ */
+export function ToolPage({
+  archetype,
+  header,
+  notice,
+  seeded,
+  brief,
+  engine,
+  tabs,
+  setup,
+  run,
+  output,
+  checks,
+  panel,
+  checkYourself,
+  next,
+  record,
+  sections,
+  className,
+}: ToolPageProps) {
+  const slots: ToolFrameSlots = {
+    T1: header,
+    B: notice,
+    S: seeded,
+    T2: brief,
+    T3: engine,
+    T4: tabs,
+    T5: setup,
+    T6: run,
+    T7: output,
+    T8: checks,
+    T9: panel,
+    T10: checkYourself,
+    T11: next,
+    T12: record,
+  }
+  return (
+    <div data-page-shape="tool" className={cn('flex flex-col gap-4', className)}>
+      <ToolFrame archetype={archetype} slots={slots} />
+      <ShapeSections sections={sections} />
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ Step */
+
+export interface StepPageProps {
+  /** `PageHeader` (from step 2, its title line only: decision 25). */
+  header: React.ReactNode
+  notice?: React.ReactNode
+  /** `PageTabBar` (Fast track / Full track). */
+  tabs?: React.ReactNode
+  /** Where the reader is: `StepStrip` or `ProgressLine` ("Step n of N"). */
+  progress?: React.ReactNode
+  /** The one step: `WizardStep` (one question, Back and Continue). */
+  step: React.ReactNode
+  /** Everything else (Why we ask, the sample estate), as named closed sections after the step. */
+  sections?: ShapeSection[]
+  viewer?: React.ReactNode
+  className?: string
+}
+
+export function StepPage({
+  header,
+  notice,
+  tabs,
+  progress,
+  step,
+  sections,
+  viewer,
+  className,
+}: StepPageProps) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  useFirstScreenCheck(ref, 'step')
+  return (
+    <div ref={ref} data-page-shape="step" className={cn('flex flex-col gap-3', className)}>
+      <Slot name="header">{header}</Slot>
+      <Slot name="notice">{notice}</Slot>
+      <Slot name="tabs">{tabs}</Slot>
+      <Slot name="progress">{progress}</Slot>
+      <div data-shape-slot="main" className="flex min-w-0 flex-col gap-2">
+        {step}
+      </div>
+      <ShapeSections sections={sections} />
+      {viewer}
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ Reading */
+
+export interface ReadingPageProps {
+  /** `PageHeader` (a policy page puts its version and effective date in `caption`). */
+  header: React.ReactNode
+  notice?: React.ReactNode
+  /** `ContentsRail` (or `ProseBlock`'s own rail): beside the text from 1,024 px, a Contents sheet on a phone. */
+  contents?: React.ReactNode
+  /** The text: `ProseBlock`, `NumberedProse` or a lesson's sections. */
+  body: React.ReactNode
+  /** `SectionStepBar` at the end of the section the reader is in. */
+  stepBar?: React.ReactNode
+  /** Everything else (About this lesson, references), as named closed sections after the text. */
+  sections?: ShapeSection[]
+  /** `RelatedPanel` at the foot. */
+  related?: React.ReactNode
+  viewer?: React.ReactNode
+  className?: string
+}
+
+export function ReadingPage({
+  header,
+  notice,
+  contents,
+  body,
+  stepBar,
+  sections,
+  related,
+  viewer,
+  className,
+}: ReadingPageProps) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  useFirstScreenCheck(ref, 'reading')
+  return (
+    <div ref={ref} data-page-shape="reading" className={cn('flex flex-col gap-3', className)}>
+      <Slot name="header">{header}</Slot>
+      <Slot name="notice">{notice}</Slot>
+      <div
+        data-shape-slot="main"
+        className={cn('grid gap-6', contents ? 'lg:grid-cols-[240px_minmax(0,1fr)]' : '')}
+      >
+        {contents && <div data-shape-slot="contents">{contents}</div>}
+        <div className="flex min-w-0 flex-col gap-4">
+          {body}
+          {stepBar}
+        </div>
+      </div>
+      <ShapeSections sections={sections} />
+      {related}
+      {viewer}
+    </div>
+  )
+}

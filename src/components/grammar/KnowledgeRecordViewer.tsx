@@ -143,7 +143,8 @@ export function toViewerRecord(
     date,
     identityNote: extra?.identityNote,
     saved: extra?.saved,
-    summary: rec.extract || extra?.summary,
+    // The page's own summary wins when it gives one (a page holds the full text; the file's extract is cut short).
+    summary: extra?.summary || rec.extract,
     provenance: {
       reviewed: Boolean(rec.verified),
       verified: rec.verified ?? null,

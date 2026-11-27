@@ -29,6 +29,21 @@ const BORDER_CLASS: Record<ChipBorder, string> = {
   dashed: 'border-dashed',
 }
 
+/** A small filled dot in a tone's colour: names a kind (a release's change type) on a filter pill or a legend. Decorative; the label carries the meaning. */
+export function ToneDot({ tone, className }: { tone: ChipTone; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-tone-dot={tone}
+      className={cn(
+        'inline-block h-2.5 w-2.5 shrink-0 rounded-full border',
+        TONE_CLASS[tone],
+        className
+      )}
+    />
+  )
+}
+
 export type ChipProps = ChipSpec & {
   /** "Confidence 84" or "Trust 84": the number the Source family's Confidence or Trust chip shows. */
   value?: number
@@ -38,6 +53,8 @@ export type ChipProps = ChipSpec & {
   from?: string
   /** A hover note with more detail than the word (for example the vendor's own status sentence). */
   title?: string
+  /** Overrides the registry tone for a category chip that names a kind (a release's change type). */
+  tone?: ChipTone
   className?: string
 }
 
@@ -61,9 +78,10 @@ export function chipLabel(
  * nothing and fails the type check.
  */
 export function Chip(props: ChipProps) {
-  const { family, word, className, title } = props
-  const spec = chipWordSpec(family, word)
-  if (!spec) return null
+  const { family, word, className, title, tone } = props
+  const registry = chipWordSpec(family, word)
+  if (!registry) return null
+  const spec = tone && family === 'category' ? { ...registry, tone } : registry
   return (
     <span
       data-chip-family={family}

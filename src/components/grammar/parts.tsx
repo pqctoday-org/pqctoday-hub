@@ -15,6 +15,8 @@ import { formatDate, type DateInput } from '@/lib/format'
 import { StoryRow } from '@/components/storybook'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { FacetPill } from './FacetPill'
+import { ToneDot } from './Chip'
+import type { ChipTone } from './chipRegistry'
 import { RoleButton } from './RoleButton'
 import { verbLabel } from './verbs'
 
@@ -25,6 +27,28 @@ export interface Crumb {
   href?: string
   /** Moves inside the app without a page load; `href` stays the address a new tab or a copy gets. */
   onNavigate?: () => void
+}
+
+export interface ForYouLineProps {
+  /** The reader's role, as the page names it ("Security Architect"). */
+  roleName: string
+  content: React.ReactNode
+  className?: string
+}
+
+/** "For you, <role>: what this means ▸" and the note it opens (the page header's line, and a tool page's brief). */
+export function ForYouLine({ roleName, content, className }: ForYouLineProps) {
+  return (
+    <details className={cn('type-small', className)} data-for-you>
+      <summary className="cursor-pointer min-h-[24px] list-none text-muted-foreground [&::-webkit-details-marker]:hidden">
+        For you, {roleName}:{' '}
+        <b className="text-primary">
+          what this means <span aria-hidden="true">▸</span>
+        </b>
+      </summary>
+      <div className="pt-2">{content}</div>
+    </details>
+  )
 }
 
 export interface PageHeaderProps {
@@ -44,11 +68,15 @@ export interface PageHeaderProps {
   titleClassName?: string
   /** A small label above the title ("Library"), in the Eyebrow style. */
   eyebrow?: string
+  /** A picture above the eyebrow (a page's brand mark on its first screen). Decorative: the title names the page. */
+  mark?: React.ReactNode
 
   /** 1 (the default) is the page's H1; 2 is for a page shown inside a drawer, where the drawer holds the H1. */
   headingLevel?: 1 | 2
   /** What sits right under the title: a chip row, a provenance line, a back link (tool pages). */
   meta?: React.ReactNode
+  /** A chip that sits beside the title (a tool page's "How it runs" word); wraps under it on a phone. */
+  titleAside?: React.ReactNode
   /** Page actions (a button or two) at the right end of the summary line, for a page whose one action is not a tab. */
   actions?: React.ReactNode
   className?: string
@@ -66,8 +94,10 @@ export function PageHeader({
   forYou,
   titleClassName,
   eyebrow,
+  mark,
   headingLevel = 1,
   meta,
+  titleAside,
   actions,
   className,
   headingId,
@@ -125,19 +155,25 @@ export function PageHeader({
           </ol>
         </nav>
       )}
+      {mark && <div className="mb-1">{mark}</div>}
       {eyebrow && <p className="type-eyebrow text-heading -mb-1">{eyebrow}</p>}
-      {count ? (
-        <div className="flex items-end justify-between gap-3">
-          <Title id={headingId} className={titleClassName}>
-            {title}
-          </Title>
-          <span
-            data-count
-            data-chip-count
-            className="type-chip mb-1 shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-2.5 py-0.5 bg-chip-info-bg text-chip-info-fg border-chip-info-border max-md:hidden"
-          >
-            {count.value.toLocaleString('en-GB')} {count.unit}
-          </span>
+      {count || titleAside ? (
+        <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <Title id={headingId} className={titleClassName}>
+              {title}
+            </Title>
+            {titleAside}
+          </div>
+          {count && (
+            <span
+              data-count
+              data-chip-count
+              className="type-chip mb-1 shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-2.5 py-0.5 bg-chip-info-bg text-chip-info-fg border-chip-info-border max-md:hidden"
+            >
+              {count.value.toLocaleString('en-GB')} {count.unit}
+            </span>
+          )}
         </div>
       ) : (
         <Title id={headingId} className={titleClassName}>
@@ -161,15 +197,7 @@ export function PageHeader({
         </p>
       )}
       {forYou && (
-        <details className="type-small max-md:hidden">
-          <summary className="cursor-pointer min-h-[24px] list-none text-muted-foreground [&::-webkit-details-marker]:hidden">
-            For you, {forYou.role}:{' '}
-            <b className="text-primary">
-              what this means <span aria-hidden="true">▸</span>
-            </b>
-          </summary>
-          <div className="pt-2">{forYou.content}</div>
-        </details>
+        <ForYouLine roleName={forYou.role} className="max-md:hidden" content={forYou.content} />
       )}
     </header>
   )
@@ -184,6 +212,8 @@ export interface PageTab {
   /** Hidden when there is nothing to show; the others never reorder. */
   hidden?: boolean
   count?: number
+  /** A short muted note after the label ("6 Q · ~3 min"), part of the tab's name. */
+  note?: string
   /** Written as `data-workshop-target` on the tab, so a workshop cue can point at it. */
   workshopTarget?: string
   /** A small mark that the tab holds work in progress; the tab's description says "In progress". */
@@ -274,6 +304,7 @@ export function PageTabBar({
           >
             {t.label}
             {t.count !== undefined && <span className="ml-1 font-semibold">{t.count}</span>}
+            {t.note && <span className="ml-1.5 font-semibold text-muted-foreground">{t.note}</span>}
             {t.dot && (
               <span
                 aria-hidden="true"
@@ -402,6 +433,8 @@ export interface FacetOption {
   slug: string
   label: string
   count?: number
+  /** A kind's colour, shown as a dot before the label (a release's change type); the label stays the name. */
+  tone?: ChipTone
 }
 
 export interface FilterRowProps {
@@ -415,6 +448,8 @@ export interface FilterRowProps {
     value: string
     onChange: (v: string) => void
     label: string
+    /** The hint inside the box when it differs from the label ("Search tools or keywords…"); a wider box when given. */
+    placeholder?: string
     /** Data attributes on the input (a catalogue's search marker, where focus returns when no result is open). */
     dataAttrs?: Record<`data-${string}`, string>
     /** Raise this number to move focus to the search box (after Clear filters). */
@@ -431,6 +466,11 @@ export interface FilterRowProps {
   extra?: React.ReactNode
   /** One row of pills that scrolls sideways instead of wrapping (a page with many topics: FAQ). */
   scroll?: boolean
+  /**
+   * A page with many values (regions): show this many pills (and always the chosen one), and keep the
+   * rest behind a "More" pill that opens them in the same row. Default: every pill shows.
+   */
+  maxVisible?: number
 }
 
 export function FilterRow({
@@ -445,8 +485,13 @@ export function FilterRow({
   allLabel = 'All',
   extra,
   scroll,
+  maxVisible,
 }: FilterRowProps) {
   const searchBox = React.useRef<HTMLInputElement>(null)
+  const [more, setMore] = React.useState(false)
+  const capped = maxVisible !== undefined && facets.length > maxVisible
+  const shownFacets =
+    capped && !more ? facets.filter((f, i) => i < maxVisible || f.slug === value) : facets
   const focusToken = search?.focusToken
   React.useEffect(() => {
     if (focusToken) searchBox.current?.focus()
@@ -464,7 +509,7 @@ export function FilterRow({
           aria-label="Filter"
           className={cn(
             'flex items-center gap-1.5',
-            scroll ? 'min-w-0 flex-1 overflow-x-auto pb-1 max-md:basis-full' : 'flex-wrap'
+            scroll ? 'min-w-0 flex-1 basis-full overflow-x-auto pb-1' : 'flex-wrap'
           )}
         >
           <FacetPill
@@ -473,16 +518,27 @@ export function FilterRow({
             onToggle={() => onFacetChange(null)}
             className={scroll ? 'shrink-0 whitespace-nowrap' : undefined}
           />
-          {facets.map((f) => (
+          {shownFacets.map((f) => (
             <FacetPill
               key={f.slug}
               className={scroll ? 'shrink-0 whitespace-nowrap' : undefined}
               label={f.label}
               count={f.count}
+              icon={f.tone ? <ToneDot tone={f.tone} /> : undefined}
               pressed={value === f.slug}
               onToggle={(next) => onFacetChange(next ? f.slug : null)}
             />
           ))}
+          {capped && (
+            <RoleButton
+              emphasis="quiet"
+              dense
+              aria-expanded={more}
+              onClick={() => setMore((m) => !m)}
+            >
+              {more ? 'Fewer' : `More (${facets.length - shownFacets.length})`}
+            </RoleButton>
+          )}
           {extra}
         </div>
       )}
@@ -498,11 +554,14 @@ export function FilterRow({
             ref={searchBox}
             type="search"
             aria-label={search.label}
-            placeholder={search.label}
+            placeholder={search.placeholder ?? search.label}
             value={search.value}
             onChange={(e) => search.onChange(e.target.value)}
             {...search.dataAttrs}
-            className="min-h-[32px] max-md:min-h-[44px] w-[160px] max-md:w-full max-md:text-base rounded-full border-2 border-ink bg-card pl-8 pr-3 type-small font-semibold"
+            className={cn(
+              search.placeholder ? 'w-[220px]' : 'w-[160px]',
+              'min-h-[32px] max-md:min-h-[44px] max-md:w-full max-md:text-base rounded-full border-2 border-ink bg-card pl-8 pr-3 type-small font-semibold'
+            )}
           />
         </div>
       )}
@@ -538,6 +597,8 @@ export interface RecordRowProps {
   chips?: React.ReactNode
   /** A chip before the title (the record's type: "Standard"). */
   before?: React.ReactNode
+  /** Progress bars shown in a column beside the chips (a module's Learn and Workshop completion). */
+  progress?: { label: string; pct: number; done?: boolean }[]
   /** More than two meta fields ("NIST · 13 Aug 2024 · 2.5 MB"): how many to show (default 2). */
   metaLimit?: number
   /** One line of what the record is, under the meta line (a rich row). */
@@ -590,6 +651,7 @@ export function RecordRow({
   dataAttrs,
   trailing,
   hint,
+  progress,
 }: RecordRowProps) {
   const own = !!actions
   return (
@@ -676,6 +738,41 @@ export function RecordRow({
             </div>
           )}
         </div>
+        {progress && progress.length > 0 && (
+          <div
+            className="flex w-24 shrink-0 flex-col gap-1.5 max-sm:w-full max-sm:flex-row max-sm:gap-3 max-sm:[&>div]:flex-1"
+            data-row-progress
+          >
+            {progress.map((bar) => (
+              <div key={bar.label}>
+                <div className="flex justify-between text-[10px] leading-none text-muted-foreground">
+                  <span className={cn('font-semibold', bar.done && 'text-status-success')}>
+                    {bar.label}
+                  </span>
+                  <span className={cn(bar.done && 'font-semibold text-status-success')}>
+                    {bar.pct}%
+                  </span>
+                </div>
+                <div
+                  className="mt-0.5 h-1 overflow-hidden rounded-full bg-muted"
+                  role="progressbar"
+                  aria-label={`${bar.label} progress`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={bar.pct}
+                >
+                  <div
+                    className={cn(
+                      'h-full rounded-full',
+                      bar.done ? 'bg-status-success' : 'bg-primary'
+                    )}
+                    style={{ width: `${bar.pct}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
         {chips && (
           <div
             className={cn(

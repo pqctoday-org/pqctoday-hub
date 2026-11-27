@@ -106,6 +106,15 @@ export const CHIP_FAMILIES = {
     'Rejected as expected': w('ok', '✓'),
     Warning: w('warn', '⚠'),
   },
+  // 11 PQC requirement status (compliance rules and standards: does the source require PQC?).
+  // Added 4.229 for the Compliance page; the words are the source's own PQC requirement levels.
+  pqcStatus: {
+    Required: w('ok', '●'),
+    Expected: w('warn', '◐'),
+    Guidance: w('info', '✓'),
+    'Not required': w('mute', '○'),
+    'Not recorded': w('mute'),
+  },
   // 10 Support status (from D1)
   support: {
     Available: w('ok'),
@@ -132,6 +141,7 @@ export const CHIP_FAMILY_NUMBER: Record<ChipFamily, string> = {
   evidence: '8',
   verdict: '9',
   support: '10',
+  pqcStatus: '11',
 }
 
 /** Category chips (family 5) have one tone, info. */

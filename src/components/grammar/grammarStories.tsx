@@ -11,9 +11,11 @@ import {
   AccordionGroup,
   CardGrid,
   ChartPanel,
+  LanesChart,
   CheckYourself,
   Chip,
   ChipRow,
+  ToneDot,
   CompareBlock,
   DataSourceLine,
   CodeSection,
@@ -35,6 +37,7 @@ import {
   OutputPane,
   FacetPill,
   FacetStrip,
+  SortControl,
   FeaturedRow,
   FormulaLine,
   FilterRow,
@@ -63,6 +66,9 @@ import {
   ProseBlock,
   ProvenanceLine,
   RecordExportBar,
+  ToolBriefCard,
+  NextCards,
+  ForYouLine,
   RecordList,
   RecordReturnBar,
   RecordRow,
@@ -76,6 +82,13 @@ import {
   StepStrip,
   ProgressLine,
   ContentsRail,
+  SectionStepBar,
+  ClosedSection,
+  ListPage,
+  StepPage,
+  ReadingPage,
+  ToolPage,
+  ShapeSections,
   TamperTest,
   TimelineLanes,
   ToolFrame,
@@ -206,8 +219,170 @@ const rows = [
 
 export const GRAMMAR_STORIES: GrammarStory[] = [
   {
+    id: 'closed-section',
+    covers: ['ClosedSection', 'ShapeSections'],
+    render: () => (
+      <div className="flex flex-col gap-3">
+        <ClosedSection
+          id="story-closed"
+          title="Exposure clocks"
+          summary="How long each sector's data must stay secret"
+          count={12}
+        >
+          <p className="type-body">The clocks open in place.</p>
+        </ClosedSection>
+        <ShapeSections
+          sections={[
+            {
+              id: 'story-open',
+              title: 'Recently changed',
+              summary: 'New and updated documents',
+              count: '145 docs',
+              defaultOpen: true,
+              content: <p>Strip</p>,
+            },
+          ]}
+        />
+      </div>
+    ),
+  },
+  {
+    id: 'page-shape-list',
+    covers: ['ListPage', 'ActiveFilters'],
+    render: () => (
+      <MemoryRouter>
+        <ListPage
+          header={
+            <PageHeader
+              title="Library"
+              summary="The documents."
+              count={{ value: 3, unit: 'records' }}
+            />
+          }
+          notice={<NoticeLine notA="legal advice" />}
+          filters={
+            <FilterRow
+              facetKey="type"
+              facets={[{ slug: 'std', label: 'Standard', count: 2 }]}
+              value={null}
+              onFacetChange={noop}
+            />
+          }
+          activeFilters={{
+            filters: [{ id: 'type', label: 'Type: Standard', onClear: noop }],
+            onClearAll: noop,
+          }}
+          tiles={
+            <StatTiles title="At a glance" tiles={[{ id: 'all', label: 'records', value: '3' }]} />
+          }
+          main={
+            <RecordList
+              title="Documents"
+              rows={['a']}
+              total={1}
+              toRow={(r) => ({ tag: `LIB:${r}`, title: r })}
+              onOpen={noop}
+            />
+          }
+          sections={[
+            {
+              id: 'shape-more',
+              title: 'Start here',
+              summary: 'Picked for your role',
+              count: 3,
+              content: <p>Cards</p>,
+            },
+          ]}
+        />
+      </MemoryRouter>
+    ),
+  },
+  {
+    id: 'page-shape-step',
+    covers: ['StepPage'],
+    render: () => (
+      <StepPage
+        header={<PageHeader title="Assess" />}
+        progress={<ProgressLine value={2} max={13} label="Answered" caption="2 of 13" />}
+        step={<p className="type-body">One question.</p>}
+      />
+    ),
+  },
+  {
+    id: 'page-shape-reading',
+    covers: ['ReadingPage'],
+    render: () => (
+      <ReadingPage
+        header={<PageHeader title="Terms" />}
+        body={<p className="type-body">The text.</p>}
+      />
+    ),
+  },
+  {
+    id: 'page-shape-tool',
+    covers: ['ToolPage'],
+    render: () => (
+      <ToolPage
+        archetype="calculator"
+        header={<PageHeader title="Key size calculator" />}
+        setup={<p>Setup</p>}
+        output={<p>Output</p>}
+      />
+    ),
+  },
+  {
+    id: 'lanes-chart',
+    covers: ['LanesChart'],
+    render: () => (
+      <LanesChart
+        title="Countries"
+        rows={[
+          {
+            id: 'a',
+            label: 'Alpha',
+            sub: 'Sources checked 1 Nov 2026',
+            count: 3,
+            marks: [
+              { id: 'a1', year: 2027, label: 'Milestone one', tag: 'TL:a1' },
+              { id: 'a2', year: 2030, label: 'Milestone two', tag: 'TL:a2' },
+            ],
+            bars: [{ id: 'a3', start: 2028, end: 2031, label: 'Migration phase', tag: 'TL:a3' }],
+          },
+          {
+            id: 'b',
+            label: 'Beta',
+            count: 1,
+            marks: [{ id: 'b1', year: 2026, label: 'Only milestone', tag: 'TL:b1' }],
+            bars: [],
+          },
+        ]}
+        yearFrom={2024}
+        yearTo={2033}
+        today={2026.9}
+        rowWord="Country"
+        legend="Dots are milestones and bars are phases; the dashed line is today."
+        table={{
+          columns: ['Country', 'Records'],
+          rows: [
+            ['Alpha', 3],
+            ['Beta', 1],
+          ],
+        }}
+      />
+    ),
+  },
+
+  {
     id: 'chips',
-    covers: ['Chip', 'ChipRow', 'OriginChip', 'EvidenceChip', 'HowItRunsChip', 'OutputKindChip'],
+    covers: [
+      'Chip',
+      'ChipRow',
+      'ToneDot',
+      'OriginChip',
+      'EvidenceChip',
+      'HowItRunsChip',
+      'OutputKindChip',
+    ],
     render: () => (
       <div className="flex flex-col gap-2">
         <ChipRow
@@ -237,13 +412,18 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
           <EvidenceChip word="Unknown" />
           <HowItRunsChip word="Real cryptography" />
           <OutputKindChip word="Design worksheet" />
+          <Chip family="category" word="Security fix" tone="warn" />
+          <Chip family="pqcStatus" word="Required" />
+          <span className="type-small inline-flex items-center gap-1">
+            <ToneDot tone="ok" /> Feature
+          </span>
         </div>
       </div>
     ),
   },
   {
     id: 'buttons',
-    covers: ['RoleButton', 'FacetPill', 'FacetColumn', 'FacetStrip'],
+    covers: ['RoleButton', 'FacetPill', 'FacetColumn', 'FacetStrip', 'SortControl'],
     render: () => (
       <div className="flex flex-wrap items-center gap-2">
         <RoleButton emphasis="primary">Try it</RoleButton>
@@ -273,6 +453,14 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
           ]}
         />
         <FacetPill label="Low" pressed={false} onToggle={noop} />
+        <SortControl
+          value="name"
+          onChange={noop}
+          options={[
+            { id: 'name', label: 'Name A-Z' },
+            { id: 'newest', label: 'Newest first' },
+          ]}
+        />
       </div>
     ),
   },
@@ -362,6 +550,7 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
       'RecordRow',
       'ListFooter',
       'ContentsRail',
+      'SectionStepBar',
     ],
     render: () => (
       <div className="flex flex-col gap-3">
@@ -442,6 +631,13 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
           currentId="a"
           doneIds={['b']}
           onSelect={noop}
+        />
+        <SectionStepBar
+          index={1}
+          total={3}
+          title="Common API Principles"
+          onBack={noop}
+          onNext={noop}
         />
       </div>
     ),
@@ -609,13 +805,15 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
               ['APAC', 40],
             ],
           }}
+          layout="columns"
+          selectedBar="EU"
+          onSelectBar={noop}
+          note="Columns on a desktop, horizontal bars on a phone."
           bars={[
             { label: 'EU', value: 64 },
             { label: 'APAC', value: 40 },
           ]}
-        >
-          <div aria-hidden="true" className="h-24 rounded-2xl bg-muted" />
-        </ChartPanel>
+        />
         <CardGrid
           title="Pick an area"
           cards={[
@@ -737,6 +935,48 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
     id: 'tool-fields',
     covers: ['PairedSlider', 'PickerField', 'SwitchField', 'SegmentedControl'],
     render: () => <FieldsStory />,
+  },
+  {
+    id: 'tool-brief-and-next-cards',
+    covers: ['ToolBriefCard', 'NextCards', 'ForYouLine'],
+    render: () => (
+      <div className="flex flex-col gap-4">
+        <ToolBriefCard
+          whatYouWillDo="Generate random bytes from several sources and run the same statistical tests on each."
+          more={<p>Insecure sources are included for educational comparison only.</p>}
+          forYou={
+            <ForYouLine
+              roleName="Security Architect"
+              content={
+                <p className="type-small">
+                  Check the entropy evidence behind a key-generation design.
+                </p>
+              }
+            />
+          }
+          workedExample="Generate 128 bytes from the timestamp source and predict its next output."
+          runtimeAndPrivacy="Runs in this browser; nothing is sent."
+          practises={{ to: '/learn/entropy-randomness', title: 'Entropy & Randomness' }}
+          runsLine={<span>Runs: In-browser</span>}
+        />
+        <NextCards
+          cards={[
+            {
+              id: 'a',
+              eyebrow: 'Practise in Learn',
+              title: 'Entropy & Randomness',
+              to: '/learn/entropy-randomness',
+            },
+            {
+              id: 'b',
+              eyebrow: 'Next in Entropy & Random',
+              title: 'QRNG Demo',
+              to: '/playground/qrng-demo',
+            },
+          ]}
+        />
+      </div>
+    ),
   },
   {
     id: 'tool-frame',

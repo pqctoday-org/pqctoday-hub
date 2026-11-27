@@ -39,6 +39,145 @@ export const HowItRunsChip = familyChip('howItRuns', 'HowItRunsChip')
 /** Family 6b: what a Business tool produces. One per tool page. */
 export const OutputKindChip = familyChip('outputKind', 'OutputKindChip')
 
+/* ------------------------------------------------------------------ the brief card (T2) */
+
+export interface ToolBriefCardProps {
+  /** The one sentence that says what the reader will do. */
+  whatYouWillDo: React.ReactNode
+  /** The rest of the description, behind "More". */
+  more?: React.ReactNode
+  /** The reader's own note: a `ForYouLine`, or a "For your role" disclosure. */
+  forYou?: React.ReactNode
+  /** One worked example, always visible. */
+  workedExample?: React.ReactNode
+  /** Where the tool runs and what it keeps: opened from its own disclosure. */
+  runtimeAndPrivacy?: React.ReactNode
+  /** The lesson the tool practises. */
+  practises?: { to: string; title: string }
+  /** Where the tool runs, in one line (a tool that runs in the browser and has nothing to warn about). */
+  runsLine?: React.ReactNode
+  className?: string
+}
+
+/**
+ * T2 as one card (handoff 7.1): "What you will do", the reader's own line, then one row of the
+ * worked example, the runtime-and-privacy disclosure and the lesson the tool practises.
+ */
+export function ToolBriefCard({
+  whatYouWillDo,
+  more,
+  forYou,
+  workedExample,
+  runtimeAndPrivacy,
+  practises,
+  runsLine,
+  className,
+}: ToolBriefCardProps) {
+  const inRouter = useInRouterContext()
+  return (
+    <section
+      aria-label="What you will do"
+      data-tool-brief
+      className={cn(
+        'flex flex-col gap-2 rounded-2xl border border-border bg-card px-4 py-3',
+        className
+      )}
+    >
+      <p className="type-body">
+        <b>What you will do:</b> {whatYouWillDo}
+      </p>
+      {more && (
+        <details className="type-small" data-brief-more>
+          <summary className="min-h-[24px] cursor-pointer list-none font-semibold text-primary-legible [&::-webkit-details-marker]:hidden">
+            More <span aria-hidden="true">▸</span>
+          </summary>
+          <div className="flex flex-col gap-2 pt-1">{more}</div>
+        </details>
+      )}
+      {forYou}
+      {workedExample && (
+        <p className="type-small">
+          <span className="font-semibold">Worked example: </span>
+          {workedExample}
+        </p>
+      )}
+      {(runtimeAndPrivacy || practises || runsLine) && (
+        <div className="type-small flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
+          {runsLine}
+          {runtimeAndPrivacy && (
+            <details data-brief-runtime>
+              <summary className="min-h-[24px] cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                Runtime and privacy <span aria-hidden="true">▾</span>
+              </summary>
+              <div className="pt-1">{runtimeAndPrivacy}</div>
+            </details>
+          )}
+          {practises && (
+            <span>
+              Practises{' '}
+              {inRouter ? (
+                <Link
+                  to={practises.to}
+                  className="font-semibold text-primary-legible underline underline-offset-2"
+                >
+                  {practises.title}
+                </Link>
+              ) : (
+                <a
+                  href={practises.to}
+                  className="font-semibold text-primary-legible underline underline-offset-2"
+                >
+                  {practises.title}
+                </a>
+              )}
+            </span>
+          )}
+        </div>
+      )}
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------------ next cards (T11) */
+
+export interface NextCard {
+  id: string
+  /** The small caps line: "Practise in Learn", "Next in HSM / PKCS#11". */
+  eyebrow: string
+  title: string
+  to: string
+}
+
+/** T11 as a row of up to three cards: the lesson the tool practises and the next tools in its category. */
+export function NextCards({ cards, className }: { cards: NextCard[]; className?: string }) {
+  const inRouter = useInRouterContext()
+  if (cards.length === 0) return null
+  const cardClass =
+    'flex h-full min-h-[44px] flex-col gap-0.5 rounded-xl border border-border bg-card px-3 py-2 hover:border-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
+  return (
+    <ul
+      data-slot-part="next-cards"
+      className={cn('grid grid-cols-1 gap-3 md:grid-cols-3', className)}
+    >
+      {cards.map((c) => (
+        <li key={c.id} className="min-w-0">
+          {inRouter ? (
+            <Link to={c.to} className={cardClass}>
+              <span className="type-eyebrow">{c.eyebrow}</span>
+              <span className="type-block-title">{c.title}</span>
+            </Link>
+          ) : (
+            <a href={c.to} className={cardClass}>
+              <span className="type-eyebrow">{c.eyebrow}</span>
+              <span className="type-block-title">{c.title}</span>
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /* ------------------------------------------------------------------ Verdict */
 
 export type VerdictWord = ChipWord<'verdict'>
@@ -1197,7 +1336,11 @@ export function SeededFromLine({
             </RoleButton>
             {!assessmentReady &&
               (inRouter ? (
-                <Link to={needsDataHref} className="rounded-full" data-seed-needs-data>
+                <Link
+                  to={needsDataHref}
+                  className="inline-flex items-center rounded-full max-md:min-h-[44px]"
+                  data-seed-needs-data
+                >
                   {needsData}
                 </Link>
               ) : (

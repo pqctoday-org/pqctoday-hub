@@ -45,7 +45,6 @@ import { LIBRARY_CSV_COLUMNS } from '@/utils/csvExportConfigs'
 import {
   LIBRARY_SEARCH_SORT_OPTIONS,
   LIBRARY_SORT_OPTIONS,
-  SortControl,
   type SortOption,
 } from '@/components/Library/SortControl'
 import { libraryDefaultSortForPersona } from '@/data/libraryPersonaConfig'
@@ -100,6 +99,7 @@ import {
   RecordList,
   RecordStrip,
   RoleButton,
+  SortControl,
   StatTiles,
   slugify,
   type BlockStatus,
