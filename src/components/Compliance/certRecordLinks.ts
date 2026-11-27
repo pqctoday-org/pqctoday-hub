@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { getFrameworkById } from '@/data/complianceData'
-import type { ComplianceSource } from './types'
+import type { ComplianceRecord, ComplianceSource } from './types'
 
 /**
  * The certification-record source each certification-body row's "Certs" link
@@ -17,4 +17,9 @@ export function certRecordSourceFor(frameworkId: string): ComplianceSource | und
 export function certRecordsHref(frameworkId: string): string | null {
   const source = certRecordSourceFor(frameworkId)
   return source ? `/compliance?tab=records&src=${encodeURIComponent(source)}` : null
+}
+
+/** The knowledge tag of a certification record (`CERT:ACVP-A4270`): its type and id with spaces as dashes. */
+export function certificateTag(record: Pick<ComplianceRecord, 'type' | 'id'>): string {
+  return `CERT:${record.type.replace(/\s+/g, '-')}-${record.id.replace(/\s+/g, '-')}`
 }

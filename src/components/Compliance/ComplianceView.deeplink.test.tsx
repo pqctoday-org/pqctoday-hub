@@ -140,4 +140,31 @@ describe('ComplianceView deep links', () => {
     expect(urlParams().get('framework')).toBeNull()
     expect(screen.queryByRole('complementary', { name: /^Record:/ })).not.toBeInTheDocument()
   }, 15000)
+
+  it('?open=CMP:<id> opens the framework in the record viewer, and closing removes ?open=', () => {
+    const fw = complianceFrameworks[0]
+    renderAt(`/compliance?open=${encodeURIComponent(`CMP:${fw.id}`)}`)
+    expect(screen.queryByTestId('deeplink-notice-not-found')).not.toBeInTheDocument()
+    expect(screen.getByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(urlParams().get('open')).toBeNull()
+    expect(urlParams().get('framework')).toBeNull()
+    expect(screen.queryByRole('complementary', { name: /^Record:/ })).not.toBeInTheDocument()
+  }, 15000)
+
+  it('?open=CERT:<type>-<id> opens that certificate and is written as the page ?cert=', () => {
+    renderAt('/compliance?open=CERT:Common-Criteria-cc-1')
+    expect(urlParams().get('open')).toBeNull()
+    expect(urlParams().get('cert')).toBe('cc-1')
+    expect(screen.getByTestId('compliance-table')).toHaveTextContent('selected: cc-1')
+    expect(screen.queryByTestId('deeplink-notice-not-found')).not.toBeInTheDocument()
+  }, 15000)
+
+  it('?open=CERT: with no such record says so, like an unknown ?cert=', () => {
+    renderAt('/compliance?open=CERT:ACVP-NOPE')
+    expect(screen.getByTestId('deeplink-notice-not-found')).toHaveTextContent(/ACVP-NOPE/)
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }))
+    expect(urlParams().get('cert')).toBeNull()
+    expect(urlParams().get('open')).toBeNull()
+  }, 15000)
 })

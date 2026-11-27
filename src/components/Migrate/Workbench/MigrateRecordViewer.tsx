@@ -96,9 +96,6 @@ interface MigrateRecordViewerProps {
   productActions?: (product: SoftwareItem) => ReactNode
 }
 
-/** Sits above the top bar, as the Assistant drawer does (one right-hand panel). */
-const ABOVE_TOP_BAR = 'z-panel md:z-panel'
-
 export function MigrateRecordViewer({ tag, onOpen, productActions }: MigrateRecordViewerProps) {
   const askAssistant = useAskAssistant()
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the actions are re-read when the tag changes, not on every render
@@ -112,7 +109,6 @@ export function MigrateRecordViewer({ tag, onOpen, productActions }: MigrateReco
         void navigator.clipboard?.writeText(`${window.location.origin}${goPath(t)}`)
       }}
       onOpenRelated={onOpen}
-      className={ABOVE_TOP_BAR}
     />
   )
 }

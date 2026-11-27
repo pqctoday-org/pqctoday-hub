@@ -79,13 +79,16 @@ vi.mock('./IndustryLandscapeView', () => ({
   IndustryLandscapeView: () => <div data-testid="landscape-body" />,
 }))
 vi.mock('./AlgorithmValidationView', () => ({
-  AlgorithmValidationView: ({ sectionParam }: { sectionParam?: string | null }) => (
-    <div data-testid="validation-body">{sectionParam}</div>
-  ),
-}))
-vi.mock('@/components/Mobile/screens/MobileKATValidationView', () => ({
-  MobileKATValidationView: ({ attackProfile }: { attackProfile?: string | null }) => (
-    <div data-testid="mobile-kat">{attackProfile}</div>
+  AlgorithmValidationView: ({
+    sectionParam,
+    attackParam,
+  }: {
+    sectionParam?: string | null
+    attackParam?: string | null
+  }) => (
+    <div data-testid="validation-body" data-attack={attackParam ?? ''}>
+      {sectionParam}
+    </div>
   ),
 }))
 vi.mock('../../data/pqcAlgorithmsData', async (importOriginal) => ({
@@ -245,15 +248,39 @@ describe('AlgorithmsView — phone routes', () => {
     usePersonaStore.setState({ selectedPersona: 'developer', viewAccess: 'unlocked' })
   })
 
-  it('?section=coverage falls through to the real Validation view', async () => {
+  it('Validation on a phone is the page tab content under the page header and tab bar', async () => {
     renderAt('/algorithms?tab=validation&section=coverage')
     expect(await screen.findByTestId('validation-body')).toHaveTextContent('coverage')
-    expect(screen.queryByTestId('mobile-kat')).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Post-Quantum Algorithms/ })
+    ).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Validation' })).toHaveAttribute('aria-selected', 'true')
   })
 
-  it('other Validation links stay on the phone KAT screen, with ?attack resolved', async () => {
+  it('a Validation link with ?attack on a phone hands the attack to the page view', async () => {
     renderAt('/algorithms?tab=validation&attack=ml-kem-768')
-    expect(await screen.findByTestId('mobile-kat')).toHaveTextContent('ML-KEM / Kyber')
+    expect(await screen.findByTestId('validation-body')).toHaveAttribute(
+      'data-attack',
+      'ml-kem-768'
+    )
+  })
+
+  it('Protocol Support on a phone is the page matrix under the page header and tab bar', async () => {
+    renderAt('/algorithms?tab=support')
+    expect(await screen.findByTestId('protocol-matrix')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Post-Quantum Algorithms/ })
+    ).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Protocol Support' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+  })
+
+  it('?protocol without ?tab on a phone lands on Protocol Support and pins the tab', async () => {
+    renderAt('/algorithms?protocol=tls-1-3')
+    expect(await screen.findByTestId('protocol-matrix')).toBeInTheDocument()
+    await waitFor(() => expect(urlSearch()).toContain('tab=protocol-support'))
   })
 
   it('?algo alone shows the page itself on a phone (header and tab bar), with no tab pinned first', async () => {

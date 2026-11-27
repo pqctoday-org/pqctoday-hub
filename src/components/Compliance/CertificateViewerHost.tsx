@@ -28,6 +28,7 @@ import {
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { buildRecordEndorsementUrl, buildRecordFlagUrl, recordLabel } from './complianceEndorsement'
 import { EnisaCertificateLink } from './EnisaCertificateLink'
+import { certificateTag } from './certRecordLinks'
 import { copyAddress, useViewerFeedback } from './useViewerFeedback'
 
 interface CertificateViewerHostProps {
@@ -474,7 +475,6 @@ const PqcSection = ({ record }: { record: ComplianceRecord }) => {
   )
 }
 
-
 /** The documents a record links: certification reports, security targets and the rest. */
 function Documentation({ record }: { record: ComplianceRecord }) {
   if (!record.certificationReportUrls && !record.securityTargetUrls && !record.additionalDocuments)
@@ -631,7 +631,7 @@ function OpenCertificate({
   ]
 
   const viewerRecord: ViewerRecord = {
-    tag: `CERT:${record.type.replace(/\s+/g, '-')}-${record.id.replace(/\s+/g, '-')}`,
+    tag: certificateTag(record),
     typeLabel: recordTypeLabel(record.type),
     status: { family: 'category', word: record.status || 'No status' },
     title: record.productName,

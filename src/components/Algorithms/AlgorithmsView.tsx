@@ -14,7 +14,6 @@ import { Skeleton } from '../ui/skeleton'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { AlgorithmInfoModal } from './AlgorithmInfoModal'
-import { matchAttackProfile } from './attackDeepLink'
 import { AlgorithmEntryStrip } from './AlgorithmEntryStrip'
 import { Cnsa20Panel } from './Cnsa20Panel'
 import { AlgorithmViewer } from './AlgorithmViewer'
@@ -29,12 +28,9 @@ import {
   tabIdOfParam,
   useAlgorithmExplorer,
 } from './useAlgorithmExplorer'
-import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
 import { logAlgorithmView } from '@/utils/analytics'
-import { MobileProtocolMatrixView } from '@/components/Mobile/screens/MobileProtocolMatrixView'
-import { MobileKATValidationView } from '@/components/Mobile/screens/MobileKATValidationView'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { useScrollToDeepLinkTarget, deepLinkSelector } from '@/hooks/useScrollToDeepLinkTarget'
@@ -78,9 +74,6 @@ export function AlgorithmsView({
   /** Embedded only: the starting params, e.g. `tab=validation`. */
   simEmbedParams?: string
 } = {}) {
-  // The simulation renders this at any viewport but keeps its own layout, so the
-  // phone-only screens (Protocol Support, Validation) never apply when embedded.
-  const isMobile = useIsMobileShell() && !simEmbed
   const phoneGutter = usePhoneGutter(simEmbed)
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const selectedRegion = usePersonaStore((s) => s.selectedRegion)
@@ -180,31 +173,11 @@ export function AlgorithmsView({
       : null,
   ].filter(Boolean)
 
-  // On a phone every tab but two shows the page's own composition (header, tab bar, tab content).
-  // Protocol Support and Validation keep their phone screens until those are rebuilt; the tab bar
-  // sits above them so a reader can still move between tabs.
-  const tabParam = tabIdOfParam(searchParams.get('tab'))
-  const tabParamRaw = searchParams.get('tab')
-  // ?protocol without ?tab means Protocol Support (useAlgorithmExplorer pins
-  // tab=support into the URL right after first paint).
-  const protocolParam = searchParams.get('protocol')
   // ?transition=<row slug> without ?tab means the Transition Guide (pinned
   // right after first paint, like ?protocol).
   const transitionParam = searchParams.get('transition')
-  const isMobileProtocolMatrix =
-    isMobile && (tabParam === 'support' || (!tabParamRaw && !!protocolParam))
   const sectionParam = searchParams.get('section')
   const attackParam = searchParams.get('attack')
-  // The coverage matrix has no distilled phone screen: ?section=coverage on a
-  // phone falls through to the real Validation view (below, page chrome
-  // stripped) — its tables already scroll horizontally.
-  // ?polarity with no ?section implies the coverage section the same way.
-  const isMobileCoverage =
-    isMobile &&
-    tabParam === 'validation' &&
-    (sectionParam === 'coverage' || (!sectionParam && !!searchParams.get('polarity')))
-  const isMobileValidation = isMobile && tabParam === 'validation' && !isMobileCoverage
-
   const [infoOpen, setInfoOpen] = useState(false)
   const [hintDismissed, setHintDismissed] = useState(false)
 
@@ -378,7 +351,6 @@ export function AlgorithmsView({
   // Validation tab URL state: accordions write ?section, profiles ?attack,
   // the coverage matrix ?engine / ?case / ?polarity, the SLH-DSA KAT tile
   // ?kat (all replace — view state).
-  const attackProfile = matchAttackProfile(attackParam)
   const validationEl = (
     <AlgorithmValidationView
       sectionParam={sectionParam}
@@ -548,7 +520,7 @@ export function AlgorithmsView({
     </>
   )
 
-  // The tabs of the page, in the one tab bar every phone view shares.
+  // The tabs of the page, in the one tab bar.
   const algorithmTabs: PageTab[] = [
     {
       slug: ALGORITHM_TAB_SLUGS.transition,
@@ -576,44 +548,6 @@ export function AlgorithmsView({
       workshopTarget: 'tab-validation',
     },
   ]
-  const phoneTabBar = (
-    <PageTabBar
-      tabs={algorithmTabs}
-      value={ALGORITHM_TAB_SLUGS[activeTab]}
-      onChange={(slug) => handleTabChange(tabIdOfParam(slug) ?? 'transition')}
-      label="Algorithms views"
-    />
-  )
-  if (isMobileProtocolMatrix) {
-    return (
-      <>
-        <div className="px-4 pt-4">{phoneTabBar}</div>
-        <MobileProtocolMatrixView />
-      </>
-    )
-  }
-  if (isMobileValidation) {
-    return (
-      <>
-        <div className="px-4 pt-4">{phoneTabBar}</div>
-        <MobileKATValidationView
-          sectionParam={sectionParam}
-          attackParam={attackParam}
-          attackProfile={attackProfile?.algorithm ?? null}
-          onUpdateParams={updateSearchParams}
-        />
-      </>
-    )
-  }
-  if (isMobileCoverage) {
-    return (
-      <div className="w-full min-w-0 max-w-full overflow-x-hidden px-4 pb-4 pt-4">
-        <div className="mb-4">{phoneTabBar}</div>
-        {validationEl}
-      </div>
-    )
-  }
-
   const distinct = (xs: string[]) => new Set(xs.filter(Boolean)).size
   const transitionTiles = [
     {

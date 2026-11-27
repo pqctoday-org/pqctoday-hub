@@ -315,7 +315,6 @@ function Backlog({ items }: { items: QRABacklogItem[] }) {
           void navigator.clipboard?.writeText(`${window.location.origin}${goPath(tag)}`)
         }}
         onOpenRelated={() => {}}
-        className="z-panel md:z-panel"
       />
     </>
   )

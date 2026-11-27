@@ -11,6 +11,7 @@ import type { RegionBloc, DeadlinePhase } from '@/data/complianceData'
 import type { FrameworkSortOption } from './landscapeModel'
 import type { SortColumn, SortDirection } from './ComplianceTable'
 import type { RecordScope } from './recordSemantics'
+import { resolveOpenParam } from './openParam'
 import type { ViewMode } from '@/components/Library/ViewToggle'
 
 // ── Section type ────────────────────────────────────────────────────────
@@ -88,7 +89,8 @@ export type Cswp39Params = Partial<Record<Cswp39ParamKey, string | null>>
  */
 export function impliedTabFor(params: URLSearchParams): MobileSection | null {
   if (params.get('reqfw')) return 'requirements'
-  if (params.get('open') || params.get('prod')) return 'products'
+  if (resolveOpenParam(params.get('open'))?.kind === 'product' || params.get('prod'))
+    return 'products'
   if (CSWP39_PARAM_KEYS.some((k) => params.get(k))) return 'cswp39'
   return null
 }
@@ -235,6 +237,11 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
     : personaRegion
 
   const certParam = searchParams.get('cert') ?? undefined
+  // `?open=<tag>` names one record by its type: a framework, a certificate or a product.
+  const openRaw = searchParams.get('open')
+  const openTarget = useMemo(() => resolveOpenParam(openRaw), [openRaw])
+  /** The certificate tag `?open=` names; the page turns it into `?cert=<record id>` once the records have loaded. */
+  const openCertTag = openTarget?.kind === 'certificate' ? openTarget.tag : undefined
   const evref = searchParams.get('evref') ?? undefined
 
   // The industry/region compliance hint used to pick the opening tab. The
@@ -253,7 +260,12 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
     // Supersedes two earlier defaults: the developer persona's jump to Product
     // Records, and the industry/region hint that picked a Landscape pillar.
     // Both were compensating for the register not existing.
-    return defaultTabFor(certParam, selectedPersona, evref, impliedTabFor(searchParams))
+    return defaultTabFor(
+      certParam ?? openCertTag,
+      selectedPersona,
+      evref,
+      impliedTabFor(searchParams)
+    )
   })
   // Which filter family the URL's shared legacy names (`q`, `sort`) belong to
   // on this first render — see the `lq` / `lsort` note below.
@@ -296,7 +308,8 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
   // initializer and never written, so a second framework link while already on
   // /compliance did nothing, closing the drawer left the param behind, and
   // opening one from the page never produced a shareable URL.
-  const frameworkParam = searchParams.get('framework')
+  const frameworkParam =
+    searchParams.get('framework') ?? (openTarget?.kind === 'framework' ? openTarget.id : null)
   /** Open a framework's drawer — a new history entry, like any resource open. */
   const openFrameworkParam = useCallback(
     (id: string) => {
@@ -304,6 +317,7 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
         (prev) => {
           const next = new URLSearchParams(prev)
           next.set('framework', id)
+          if (resolveOpenParam(next.get('open'))?.kind === 'framework') next.delete('open')
           return next
         },
         { replace: false }
@@ -317,6 +331,7 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
       (prev) => {
         const next = new URLSearchParams(prev)
         next.delete('framework')
+        if (resolveOpenParam(next.get('open'))?.kind === 'framework') next.delete('open')
         return next
       },
       { replace: true }
@@ -345,7 +360,8 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
   // `syncFiltersToUrl` drops each one when the tab it belongs to is left.
   const reqfwParam = searchParams.get('reqfw')
   // The open product is `?open=` (the URL contract's record key); the old `?prod=` still opens it.
-  const prodParam = searchParams.get('open') ?? searchParams.get('prod')
+  const prodParam =
+    (openTarget?.kind === 'product' ? openTarget.id : null) ?? searchParams.get('prod')
   const cswpView = searchParams.get('cswpview')
   const cswpStep = searchParams.get('step')
   const cswpTier = searchParams.get('mtier')
@@ -561,7 +577,8 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
           if (tab !== 'requirements') next.delete('reqfw')
           if (tab !== 'products' && tab !== 'records') {
             next.delete('prod')
-            next.delete('open')
+            // A framework or certificate named by `?open=` is not scoped to a tab.
+            if (resolveOpenParam(next.get('open'))?.kind === 'product') next.delete('open')
           }
           // The CSWP.39 explorer sits in the Landscape tab, so its params stay on every view of it.
           if (tab !== 'cswp39' && !isLandscapeTab(tab))
@@ -685,7 +702,7 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
   useEffect(() => {
     const tab =
       normalizeTab(searchParams.get('tab'), searchParams.get('pillar')) ??
-      defaultTabFor(certParam, selectedPersona, evref, impliedTabFor(searchParams))
+      defaultTabFor(certParam ?? openCertTag, selectedPersona, evref, impliedTabFor(searchParams))
     setActiveTab((prev) => (prev !== tab ? tab : prev))
 
     if (isLandscapeTab(tab) || tab === 'foryou') {
@@ -745,7 +762,7 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
     // `certParam` is derived from `searchParams` in the same render, so it can
     // never be stale here — it is listed to keep exhaustive-deps quiet rather
     // than to change when this runs.
-  }, [searchParams, selectedIndustries, certParam, evref, selectedPersona])
+  }, [searchParams, selectedIndustries, certParam, openCertTag, evref, selectedPersona])
 
   // ── Debounced search callbacks ─────────────────────────────────────────
 
@@ -929,6 +946,7 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
     searchParams,
     setSearchParams,
     certParam,
+    openCertTag,
     evref,
     // Tab state
     activeTab,

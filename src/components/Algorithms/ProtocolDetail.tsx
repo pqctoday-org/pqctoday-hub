@@ -31,6 +31,7 @@ import {
 } from '../../data/pqcProtocolMatrix'
 import { KnowledgeRecordViewer, RoleButton, type ViewerExtra } from '@/components/grammar'
 import { SpecLink } from './SpecLink'
+import { resolveToolLink, toolLinkLabel, toolLinkTitle } from './matrixToolLink'
 import { SuccessorButton } from './SuccessorButton'
 import { replacedRows, successorOf } from './protocolMatrixState'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
@@ -325,14 +326,17 @@ function DeploymentRow({ deployment }: { deployment: LiveDeployment }) {
 }
 
 function PlaygroundCard({ tool }: { tool: PlaygroundTool }) {
+  // The same destination, label and title as the matrix's own chip for this tool.
+  const href = resolveToolLink(tool)
   return (
     <Link
-      to={tool.url ?? `/playground/${tool.toolId}`}
+      to={href}
+      title={toolLinkTitle(tool, href)}
       className="block rounded-md border border-primary/30 bg-primary/10 p-3 transition-colors hover:border-primary/50 hover:bg-primary/20"
     >
       <div className="mb-1.5 flex items-center gap-2">
         <FlaskConical size={14} className="text-primary" />
-        <span className="text-sm font-semibold text-primary">{tool.toolName}</span>
+        <span className="text-sm font-semibold text-primary">{toolLinkLabel(tool, href)}</span>
       </div>
       <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
         <span className="text-muted-foreground">

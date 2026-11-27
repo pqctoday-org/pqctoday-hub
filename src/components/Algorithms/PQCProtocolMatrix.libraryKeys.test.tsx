@@ -15,21 +15,24 @@ vi.mock('@/data/pqcProtocolMatrix', async (importOriginal) => {
     PROTOCOL_MATRIX: [{ ...template, ossLibraries: [both], commercialLibraries: [both] }],
   }
 })
+vi.mock('@/services/knowledge/knowledgeReader', async () =>
+  (await import('@/test/fixtures/fakeKnowledgeReader')).fakeKnowledgeReaderModule()
+)
 
-import { MobileProtocolMatrixView } from './MobileProtocolMatrixView'
+import { PQCProtocolMatrix } from './PQCProtocolMatrix'
 
-describe('MobileProtocolMatrixView — library chips', () => {
+describe('PQCProtocolMatrix viewer: library chips', () => {
   afterEach(() => vi.restoreAllMocks())
 
-  it('keys each chip by list and product, so a product in both lists raises no duplicate-key warning', () => {
+  it('keys each chip by list and product, so a product in both lists raises no duplicate-key warning', async () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
     render(
       <MemoryRouter initialEntries={['/algorithms?tab=support&protocol=tpm']}>
-        <MobileProtocolMatrixView />
+        <PQCProtocolMatrix />
       </MemoryRouter>
     )
-    const sheet = screen.getByTestId('protocol-matrix-detail-sheet')
-    expect(within(sheet).getAllByRole('link', { name: 'wolfTPM PQC' })).toHaveLength(2)
+    const viewer = await screen.findByRole('complementary', { name: /^Record:/ })
+    expect(within(viewer).getAllByRole('link', { name: 'wolfTPM PQC' })).toHaveLength(2)
     const duplicateKey = errors.mock.calls.some((c) => String(c[0]).includes('same key'))
     expect(duplicateKey).toBe(false)
   })

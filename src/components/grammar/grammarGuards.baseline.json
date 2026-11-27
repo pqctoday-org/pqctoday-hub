@@ -134,7 +134,6 @@
     "components/Mobile/MobileUnderstandingCheckCard.tsx": 1,
     "components/Mobile/primitives/Sheet.tsx": 1,
     "components/Mobile/screens/MobileHomeBoard.tsx": 5,
-    "components/Mobile/screens/MobileProtocolMatrixView.tsx": 1,
     "components/Mobile/shell/MobileWorkshopDock.tsx": 1,
     "components/MyWork/CommentBox.tsx": 1,
     "components/MyWork/MyWorkPanel.tsx": 2,

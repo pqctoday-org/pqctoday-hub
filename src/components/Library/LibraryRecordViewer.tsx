@@ -407,6 +407,8 @@ export interface LibraryRecordViewerProps {
   bookmarked?: boolean
   /** The knowledge file holds no record for this document. */
   onNotFound?: (referenceId: string) => void
+  /** Open a related record that is not a Library document (a page that stays in its router passes this; without it the record's address loads). */
+  onOpenOtherRecord?: (tag: string) => void
 }
 
 /** The Library's document viewer: the one record viewer, filled from the knowledge file and the Library row. */
@@ -417,6 +419,7 @@ export function LibraryRecordViewer({
   onToggleBookmark,
   bookmarked,
   onNotFound,
+  onOpenOtherRecord,
 }: LibraryRecordViewerProps) {
   const extra = useMemo(
     () => (item ? () => libraryViewerExtra(item, { onOpenRef, saved: bookmarked }) : undefined),
@@ -429,6 +432,7 @@ export function LibraryRecordViewer({
       onNotFound={onNotFound ? () => item && onNotFound(item.referenceId) : undefined}
       onOpenRelated={(tag) => {
         if (tag.startsWith('LIB:') && onOpenRef) onOpenRef(tag.slice(4))
+        else if (onOpenOtherRecord) onOpenOtherRecord(tag)
         else window.location.assign(`/go/${encodeURIComponent(tag)}`)
       }}
       onSave={onToggleBookmark ? (tag) => onToggleBookmark(tag.slice(4)) : undefined}

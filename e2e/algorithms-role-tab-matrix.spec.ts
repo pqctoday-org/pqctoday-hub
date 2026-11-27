@@ -175,12 +175,10 @@ for (const width of [320, 390]) {
     ).toBeLessThanOrEqual(1)
 
     await page.goto('/algorithms?tab=validation&section=attacks')
-    await expect(
-      page.getByText(
-        /These records describe attacks demonstrated against particular implementations/
-      )
-    ).toBeVisible({ timeout: 20_000 })
-    await expect(page.getByText('Reviewed sources').first()).toBeVisible()
+    await expect(page.getByText('Implementation Attack Evidence')).toBeVisible({
+      timeout: 20_000,
+    })
+    await expect(page.getByText('Mitigation considerations').first()).toBeVisible()
     const matrixLayout = await page.evaluate(() => {
       const viewportWidth = document.documentElement.clientWidth
       return {

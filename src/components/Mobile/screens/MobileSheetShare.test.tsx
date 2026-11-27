@@ -11,11 +11,9 @@ import { render, screen, fireEvent, within, waitFor } from '@testing-library/rea
 import { MemoryRouter } from 'react-router'
 import type { ReactElement } from 'react'
 import '@testing-library/jest-dom'
-import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
 import { WORKSHOP_TOOLS } from '@/components/Playground/workshopRegistry'
 import { useMigrateSelectionStore } from '@/store/useMigrateSelectionStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
-import { MobileProtocolMatrixView } from './MobileProtocolMatrixView'
 import { MobilePlaygroundView } from './MobilePlaygroundView'
 
 const writeText = vi.fn<(text: string) => Promise<void>>()
@@ -46,14 +44,6 @@ const abs = (path: string) => `${window.location.origin}${path}`
 const enc = encodeURIComponent
 
 describe('mobile item sheets share their clean canonical link', () => {
-  it('Protocol matrix → /algorithms?tab=support&protocol=', async () => {
-    const row = PROTOCOL_MATRIX[0]
-    renderAt(`/algorithms?tab=support&protocol=${enc(row.id)}`, <MobileProtocolMatrixView />)
-    expect(await copyLinkFrom('protocol-matrix-detail-sheet')).toBe(
-      abs(`/algorithms?tab=support&protocol=${enc(row.id)}`)
-    )
-  })
-
   it('Playground tool → /playground/<id>', async () => {
     const dropped = new Set(['vpn-sim', 'mls-group-messaging', 'openssl-studio'])
     const tool = WORKSHOP_TOOLS.find((t) => !t.sandbox && !dropped.has(t.id))!

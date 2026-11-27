@@ -3,7 +3,6 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, within, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
-import { MobileProtocolMatrixView } from '@/components/Mobile/screens/MobileProtocolMatrixView'
 import { PQCProtocolMatrix } from './PQCProtocolMatrix'
 import { ProtocolDetail } from './ProtocolDetail'
 import { parseMatrixAvailabilityParam, passesAvailabilityFilter } from './protocolMatrixState'
@@ -13,10 +12,10 @@ vi.mock('@/services/knowledge/knowledgeReader', async () =>
 )
 
 const pkcs11 = PROTOCOL_MATRIX.find((row) => row.id === 'pkcs11')!
-const renderMatrix = (query: string, mobile = false) =>
+const renderMatrix = (query: string) =>
   render(
     <MemoryRouter initialEntries={[`/algorithms?tab=support&${query}`]}>
-      {mobile ? <MobileProtocolMatrixView /> : <PQCProtocolMatrix />}
+      <PQCProtocolMatrix />
     </MemoryRouter>
   )
 
@@ -134,16 +133,16 @@ describe('vendor API availability and production deployment are distinct evidenc
     )
   })
 
-  it('the phone honors the same availability URL category and shows source-scoped support in its sheet', () => {
-    renderMatrix('matrixQ=PKCS%2311&matrixAvailability=has-availability&protocol=pkcs11', true)
-    expect(screen.getByText(/From link: Has vendor availability evidence/)).toBeInTheDocument()
-    expect(screen.queryByText('Live deployments')).not.toBeInTheDocument()
-    expect(screen.queryByText(/^Deployment: production/)).not.toBeInTheDocument()
+  it('a link with the availability category keeps the PKCS#11 row and shows its vendor availability evidence in the viewer', async () => {
+    renderMatrix('matrixQ=PKCS%2311&matrixAvailability=has-availability&protocol=pkcs11')
+    const viewer = await screen.findByRole('complementary', { name: /^Record:/ })
+    expect(within(viewer).queryByText(/^Deployment: production/)).not.toBeInTheDocument()
     expectAvailabilitySources(
-      screen.getByRole('region', { name: 'Vendor implementation availability' })
+      within(viewer).getByRole('region', { name: 'Vendor implementation availability' })
     )
   })
-  it('keeps actual Signal PQXDH deployment distinct from API availability in the phone sheet', () => {
+
+  it('keeps actual Signal PQXDH deployment distinct from API availability in the viewer', async () => {
     const signal = PROTOCOL_MATRIX.find((row) => row.id === 'signal-pqxdh')!
     expect(signal.dimensions.hybridKem.deploymentPosture).toBe('production')
     expect(
@@ -152,11 +151,11 @@ describe('vendor API availability and production deployment are distinct evidenc
       )
     ).toBe(true)
     expect(passesAvailabilityFilter(signal, 'has-deployment')).toBe(true)
-    renderMatrix('protocol=signal-pqxdh', true)
-    expect(screen.getByText(/^Deployment: production/)).toBeInTheDocument()
-    expect(screen.getByText('Live deployments', { exact: true })).toBeInTheDocument()
+    renderMatrix('protocol=signal-pqxdh')
+    const viewer = await screen.findByRole('complementary', { name: /^Record:/ })
+    expect(within(viewer).getByRole('heading', { name: /^Live deployments/ })).toBeInTheDocument()
     expect(
-      screen
+      within(viewer)
         .getAllByRole('link', { name: /Signal Messenger/ })
         .some((link) => link.getAttribute('href') === 'https://signal.org/blog/pqxdh/')
     ).toBe(true)
