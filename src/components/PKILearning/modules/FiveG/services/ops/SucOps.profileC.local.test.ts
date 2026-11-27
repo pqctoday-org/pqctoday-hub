@@ -86,7 +86,7 @@ describe('Profile C PSC1 envelope through the OpenSSL engine', () => {
       const { service, structure, assembled } = await senderThroughAssembly(mode)
       expect(service.state.psc1WireHex!.length / 2).toBe(total)
       expect(assembled).toContain(PSC1_FORMAT_LABEL)
-      expect(assembled).toContain(`${total} bytes`)
+      expect(assembled).toContain(`= ${total} B`)
       expect(structure).toContain(PSC1_FORMAT_LABEL)
       expect(assembled).not.toMatch(/suci-0-/)
       forgetSenderState(service)
