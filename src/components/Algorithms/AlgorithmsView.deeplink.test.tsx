@@ -190,7 +190,7 @@ describe('AlgorithmsView — deep links', () => {
   it('treats ?protocol without ?tab as the Protocol Support tab', async () => {
     renderAt('/algorithms?protocol=ssh')
     expect(await screen.findByTestId('protocol-matrix')).toBeInTheDocument()
-    await waitFor(() => expect(urlSearch()).toContain('tab=support'))
+    await waitFor(() => expect(urlSearch()).toContain('tab=protocol-support'))
   })
 
   it.each([

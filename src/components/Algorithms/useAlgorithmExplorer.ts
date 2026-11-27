@@ -320,6 +320,26 @@ export function planHighlightWidening<Row>(
 /** ?cmp after a tray change, which always closes the comparison panel: on
  *  the Transition tab with ≥2 left, cmp=0 so a reload keeps it closed
  *  (an absent cmp would reopen it); otherwise drop cmp. */
+/** The slug of each tab's visible label (handoff 3.2): the URL's `?tab=`. */
+export const ALGORITHM_TAB_SLUGS: Record<AlgorithmTabId, string> = {
+  transition: 'transition-guide',
+  detailed: 'detailed-comparison',
+  support: 'protocol-support',
+  landscape: 'industry-landscape',
+  validation: 'validation',
+}
+const slugOfTab = (t: AlgorithmTabId): string => ALGORITHM_TAB_SLUGS[t] // eslint-disable-line security/detect-object-injection
+/** The tab id a `?tab=` value names: the slug of its label, or an older key. Null for anything else. */
+export function tabIdOfParam(raw: string | null): AlgorithmTabId | null {
+  return (
+    (Object.keys(ALGORITHM_TAB_SLUGS) as AlgorithmTabId[]).find(
+      (k) => k === raw || slugOfTab(k) === raw
+    ) ?? null
+  )
+}
+const tabOfSlug = (slug: string | null): AlgorithmTabId | null =>
+  (Object.keys(ALGORITHM_TAB_SLUGS) as AlgorithmTabId[]).find((k) => slugOfTab(k) === slug) ?? null
+
 function trayCmp(tab: AlgorithmTabId, remaining: number): string | null {
   return tab === 'transition' && remaining >= 2 ? '0' : null
 }
@@ -366,16 +386,19 @@ export function useAlgorithmExplorer(
   const comparisonPanelRef = useRef<HTMLDivElement>(null)
 
   // --- Active tab ---
+  // The URL carries the slug of the visible tab label; the older keys still read as the same tab.
   const isAlgorithmTab = (t: string | null): t is AlgorithmTabId =>
     t === 'transition' ||
     t === 'detailed' ||
     t === 'support' ||
     t === 'landscape' ||
     t === 'validation'
+  const parseTab = (t: string | null): AlgorithmTabId | null =>
+    isAlgorithmTab(t) ? t : tabOfSlug(t)
 
   const [activeTab, setActiveTab] = useState<AlgorithmTabId>(() => {
-    const tab = searchParams.get('tab')
-    if (isAlgorithmTab(tab)) return tab
+    const tab = parseTab(searchParams.get('tab'))
+    if (tab) return tab
     // ?protocol=<id> only means something on Protocol Support (its detail
     // modal lives there), so a link carrying it without ?tab lands there.
     // Same for ?usecase (Industry Landscape) and ?attack (Validation).
@@ -387,11 +410,12 @@ export function useAlgorithmExplorer(
   })
 
   useEffect(() => {
-    const tab = searchParams.get('tab')
-    const implied = tab
+    const tabRaw = searchParams.get('tab')
+    const tab = parseTab(tabRaw)
+    const implied = tabRaw
       ? undefined
       : IMPLIED_TAB_PARAMS.find(([param]) => searchParams.get(param))?.[1]
-    if (isAlgorithmTab(tab)) {
+    if (tab) {
       setActiveTab((prev) => (prev !== tab ? tab : prev))
     } else if (implied) {
       setActiveTab((prev) => (prev !== implied ? implied : prev))
@@ -400,7 +424,7 @@ export function useAlgorithmExplorer(
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev)
-          next.set('tab', implied)
+          next.set('tab', slugOfTab(implied))
           return next
         },
         { replace: true }
@@ -634,7 +658,7 @@ export function useAlgorithmExplorer(
             }
           }
           if (!next.has('tab') && TAB_PINNING_PARAMS.some((k) => next.has(k))) {
-            next.set('tab', activeTabRef.current)
+            next.set('tab', slugOfTab(activeTabRef.current))
           }
           return next
         },
@@ -771,7 +795,7 @@ export function useAlgorithmExplorer(
       // unless any other Algorithms state param is set, which always pins
       // the tab (a recipient's persona default may differ).
       const pinned = TAB_PINNING_PARAMS.some((k) => searchParams.has(k))
-      updateSearchParams({ tab: tab !== personaDefaults.tab || pinned ? tab : null })
+      updateSearchParams({ tab: tab !== personaDefaults.tab || pinned ? slugOfTab(tab) : null })
     },
     [updateSearchParams, personaDefaults.tab, searchParams]
   )

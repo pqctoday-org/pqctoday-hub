@@ -10,7 +10,7 @@
 import * as React from 'react'
 import toast from 'react-hot-toast'
 import { useNavigate } from 'react-router'
-import { formatDate } from '@/lib/format'
+import { formatBytes, formatDate } from '@/lib/format'
 import { countryName, recordTypeInfo } from '@/data/recordTypes'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { loadKnowledgeReader, type KnowledgeReader } from '@/services/knowledge/knowledgeReader'
@@ -66,6 +66,8 @@ const YEAR = /^\d{4}$/
 function factValue(key: string, raw: string | string[]): string {
   const text = Array.isArray(raw) ? raw.join(', ') : raw
   if (ISO_DAY.test(text)) return formatDate(text, 'day', { relative: false })
+  if (/_bytes$/.test(key) && text.trim() !== '' && Number.isFinite(Number(text)))
+    return formatBytes(Number(text))
   if (key === 'Country' || key === 'countries' || key === 'hq_country') return countryName(text)
   return text
 }

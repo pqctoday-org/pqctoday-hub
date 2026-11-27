@@ -96,6 +96,8 @@ export interface PageTab {
   /** Hidden when there is nothing to show; the others never reorder. */
   hidden?: boolean
   count?: number
+  /** Written as `data-workshop-target` on the tab, so a workshop cue can point at it. */
+  workshopTarget?: string
 }
 
 export interface PageTabBarProps {
@@ -151,6 +153,7 @@ export function PageTabBar({ tabs, value, onChange, label, className }: PageTabB
             type="button"
             id={`tab-${t.slug}`}
             aria-selected={selected}
+            data-workshop-target={t.workshopTarget}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(t.slug)}
             onKeyDown={(e) => onKeyDown(e, i)}

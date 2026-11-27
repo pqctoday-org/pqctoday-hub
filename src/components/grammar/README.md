@@ -98,3 +98,4 @@ is block 12.
 - 4.229.0 (catalog pages, fixes): the record viewer sits at the panel layer (`z-panel`), above the top bar.
 - 4.229.0 (catalog pages): `DataTable` takes `pageSize` (rows 25 at a time with the list footer);
   `KnowledgeRecordViewer` takes `onSave`.
+- 4.229.0 (catalog pages): `PageTab.workshopTarget` (written as `data-workshop-target`).
