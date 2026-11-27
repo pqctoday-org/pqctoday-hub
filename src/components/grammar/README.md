@@ -93,3 +93,4 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
 - 4.229.0: first publication.
 - 4.229.0 (site pages): `AccordionGroup` takes optional `openId` and `onOpenChange` (an open item held in the address, `?q=`); `PageHeader` takes optional `headingLevel` (2 inside a drawer); `roleButtonClass(emphasis, dense)` gives a link the look of a role button; `AccordionGroup`, `CardGrid`, `CompareBlock` and `TimelineLanes` now honour `emptyThing` (it was overridden).
 - 4.229.0 (site pages, Revisions): `PageHeader.summary` takes text or text with a link (`ReactNode`); `ViewerRecord.provenance` is optional (a revision log entry is not a reviewed record and leaves the line out).
+- 4.229.0 (site pages, Explore): `GridCard.action` takes an optional `ariaLabel` (a card whose action word repeats, such as Open, names its topic).

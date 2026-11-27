@@ -378,7 +378,7 @@ export interface GridCard {
   body?: React.ReactNode
   chips?: React.ReactNode
   /** One action per card. */
-  action: { label: string; onClick?: () => void; href?: string }
+  action: { label: string; onClick?: () => void; href?: string; ariaLabel?: string }
 }
 
 export interface CardGridProps extends BlockBase {
@@ -403,12 +403,15 @@ export function CardGrid({ cards, ...frame }: CardGridProps) {
               {c.action.href ? (
                 <a
                   href={c.action.href}
+                  aria-label={c.action.ariaLabel}
                   className="type-button text-primary-legible underline underline-offset-4 min-h-[44px] inline-flex items-center"
                 >
                   {c.action.label}
                 </a>
               ) : (
-                <RoleButton onClick={c.action.onClick}>{c.action.label}</RoleButton>
+                <RoleButton onClick={c.action.onClick} aria-label={c.action.ariaLabel}>
+                  {c.action.label}
+                </RoleButton>
               )}
             </div>
           </StickerCard>

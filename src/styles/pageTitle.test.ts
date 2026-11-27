@@ -29,9 +29,11 @@ describe('page-title style', () => {
   const PAGES: Array<[string, RegExp]> = [
     ['src/components/common/PageHeader.tsx', /<h1 className="page-title /],
     ['src/components/Terms/TermsView.tsx', /<h1 className="page-title">Terms/],
-    ['src/components/Changelog/ChangelogView.tsx', /<h1 className="page-title">Changelog/],
-    ['src/components/FAQ/FAQPage.tsx', /<h1 className="page-title">/],
-    ['src/components/Revisions/RevisionsView.tsx', /<h1 className="page-title">Content/],
+    // Pages that compose the grammar's page header name the class in its titleClassName.
+    ['src/components/Changelog/ChangelogView.tsx', /titleClassName="page-title"/],
+    ['src/components/FAQ/FAQPage.tsx', /'page-title'/],
+    ['src/components/Revisions/RevisionsView.tsx', /titleClassName="page-title"/],
+    ['src/components/Explore/ExploreView.tsx', /titleClassName="page-title"/],
     [
       'src/components/Editorial/EditorialIndependenceView.tsx',
       /<h1 className="page-title">Editorial/,
