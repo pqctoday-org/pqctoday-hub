@@ -65,9 +65,13 @@ function renderStandaloneAt(path: string) {
   )
 }
 
-function escapeRe(s: string) {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
+/** A product's row in the table (the phone cards repeat it, hidden by CSS only). */
+const tableRow = (id: string) => document.querySelector(`tbody [data-record-tag="${id}"]`)!
+const productRows = () => document.querySelectorAll('tbody [data-record-tag]')
+/** The record viewer of a record, by its title. */
+const viewerOf = (title: string) => screen.queryByLabelText(`Record: ${title}`)
+const closeViewer = (title: string) =>
+  fireEvent.click(within(viewerOf(title)!).getByRole('button', { name: 'Close' }))
 
 describe('MigrationWorkbench (integration)', () => {
   beforeEach(() => {
@@ -77,8 +81,8 @@ describe('MigrationWorkbench (integration)', () => {
   it('has a Vulnerabilities tab that opens the CVE watch for the selected products', async () => {
     renderStandaloneAt('/migrate?tab=vulns')
     expect(screen.getByRole('tab', { name: /Vulnerabilities/ })).toHaveAttribute(
-      'data-state',
-      'active'
+      'aria-selected',
+      'true'
     )
     // Nothing selected yet: the empty state points back at the Replace tab.
     expect(
@@ -91,7 +95,7 @@ describe('MigrationWorkbench (integration)', () => {
 
   it('renders the asset list; posture shows an empty-state invitation until something is planned', () => {
     renderWorkbench()
-    expect(screen.getByText('What you run — pick to see replacements')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Pick an area' })).toBeInTheDocument()
     // An empty plan is an unstarted task, not a bad "0%" score.
     expect(screen.getByText('Build your migration plan')).toBeInTheDocument()
     expect(screen.queryByText('Your readiness')).not.toBeInTheDocument()
@@ -109,21 +113,23 @@ describe('MigrationWorkbench (integration)', () => {
 
   it('selecting a different asset swaps the contextual catalog', () => {
     renderWorkbench()
-    fireEvent.click(screen.getByRole('button', { name: /IPsec \/ IKEv2 VPN/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'Open IPsec / IKEv2 VPN' }))
     // the VPN asset detail card heading appears
-    expect(screen.getByRole('heading', { name: 'IPsec / IKEv2 VPN' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'IPsec / IKEv2 VPN' })).toBeInTheDocument()
   })
 
   it('email asset explains that interim controls need review', () => {
     renderWorkbench()
-    fireEvent.click(screen.getByRole('button', { name: /Secure email/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'Open Secure email (S/MIME, PGP)' }))
     expect(screen.getByText(/Use an interim-control discussion/i)).toBeInTheDocument()
   })
 
   it('foundation domains are reachable (catalog not orphaned)', () => {
     renderWorkbench()
     // the Foundations section lists the crypto-libraries bucket
-    expect(screen.getByText('Crypto libraries & frameworks')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Open Crypto libraries & frameworks' })
+    ).toBeInTheDocument()
   })
 
   it('Choose records a product in foundation/infrastructure domains (regression)', () => {
@@ -131,7 +137,7 @@ describe('MigrationWorkbench (integration)', () => {
     // to be gated on a null `asset` and did nothing. It must now record the
     // choice keyed on the domain id.
     renderWorkbench()
-    fireEvent.click(screen.getByText('Crypto libraries & frameworks'))
+    fireEvent.click(screen.getByRole('button', { name: 'Open Crypto libraries & frameworks' }))
     const chooseButtons = screen.getAllByRole('button', { name: /^Choose / })
     expect(chooseButtons.length).toBeGreaterThan(0)
     fireEvent.click(chooseButtons[0])
@@ -140,12 +146,12 @@ describe('MigrationWorkbench (integration)', () => {
 
   it('a chosen foundation product shows in the Plan tab under its own section', () => {
     renderWorkbench()
-    fireEvent.click(screen.getByText('Crypto libraries & frameworks'))
+    fireEvent.click(screen.getByRole('button', { name: 'Open Crypto libraries & frameworks' }))
     fireEvent.click(screen.getAllByRole('button', { name: /^Choose / })[0])
     // switch to the Plan tab — the foundation choice must surface (it was
     // previously dropped because the plan only understood replace-assets)
     fireEvent.click(screen.getByRole('tab', { name: /Plan & sequence/i }))
-    expect(screen.getByText('Foundations & infrastructure')).toBeInTheDocument()
+    expect(screen.getAllByText('Foundations & infrastructure').length).toBeGreaterThan(0)
     // category shown as the row caption, with a per-product remove button
     expect(screen.getByText('Crypto libraries & frameworks')).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /Remove .* from plan/i }).length).toBeGreaterThan(
@@ -187,14 +193,12 @@ describe('MigrationWorkbench (integration)', () => {
     fireEvent.click(screen.getByRole('tab', { name: /Plan & sequence/i }))
     expect(screen.getByText('A Renamed Product')).toBeInTheDocument()
     expect(screen.queryByText('No longer in catalog')).not.toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: /Show details for A Renamed Product/i })
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Open A Renamed Product' })).toBeInTheDocument()
   })
 
   it('keeps multiple chosen products in a category, each as its own plan row', () => {
     renderWorkbench()
-    fireEvent.click(screen.getByText('Crypto libraries & frameworks'))
+    fireEvent.click(screen.getByRole('button', { name: 'Open Crypto libraries & frameworks' }))
     const chooseButtons = screen.getAllByRole('button', { name: /^Choose / })
     fireEvent.click(chooseButtons[0])
     // the first pick must NOT revert when a second product is chosen
@@ -212,7 +216,9 @@ describe('MigrationWorkbench (integration)', () => {
     useMigrateSelectionStore.setState({ plan: ['tls'], tab: 'plan' })
     renderWorkbench()
     fireEvent.click(screen.getByRole('tab', { name: /Plan & sequence/i }))
-    expect(screen.getByText('External-facing live traffic')).toBeInTheDocument()
+    // The plan strip names the stage, and the stage shows its group.
+    expect(screen.getByRole('list', { name: 'Plan stages' })).toBeInTheDocument()
+    expect(screen.getAllByText('External-facing live traffic').length).toBeGreaterThan(1)
     expect(screen.getByRole('button', { name: /Export planning draft/i })).toBeInTheDocument()
   })
 
@@ -221,8 +227,14 @@ describe('MigrationWorkbench (integration)', () => {
     fireEvent.click(screen.getByRole('tab', { name: /Vendor roadmaps/i }))
     expect(screen.getByText(/vendors with a published\s+PQC roadmap/i)).toBeInTheDocument()
     expect(screen.getByLabelText('Filter vendor roadmaps')).toBeInTheDocument()
-    // at least one vendor card links to its products
-    expect(screen.getAllByRole('button', { name: /View \d+ products?/i }).length).toBeGreaterThan(0)
+    // The vendors are rows that open the record viewer, 25 at a time with the true total.
+    expect(screen.getAllByRole('button', { name: /^Open / }).length).toBeGreaterThan(0)
+    expect(screen.getByText(/^Showing 1–25 of /)).toBeInTheDocument()
+    // The support facet is a row of pills; Planned narrows the list.
+    expect(screen.getByRole('button', { name: /^Available/ })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    )
   })
 
   it('empty plan tab prompts to add assets', () => {
@@ -234,14 +246,12 @@ describe('MigrationWorkbench (integration)', () => {
 
   it('contextual catalog renders product rows for the selected asset', () => {
     renderWorkbench()
-    // default tls selected → "Products that replace this" header + at least one Choose button
+    // default tls selected → "Products that replace this" table + at least one Choose button
     expect(screen.getByText(/Products that replace this/i)).toBeInTheDocument()
     const chooseButtons = screen.getAllByRole('button', { name: /^Choose / })
     expect(chooseButtons.length).toBeGreaterThan(0)
     // choosing records the choice + plans the asset
-    fireEvent.click(
-      within(chooseButtons[0].closest('div')!).getByRole('button', { name: /^Choose / })
-    )
+    fireEvent.click(chooseButtons[0])
     expect(useMigrateSelectionStore.getState().plan).toContain('tls')
   })
 
@@ -253,29 +263,30 @@ describe('MigrationWorkbench (integration)', () => {
   describe('product deep links', () => {
     const [sample] = productsForDomain('tls')
     const search = () => screen.getByTestId('location-search').textContent ?? ''
-    const rowToggle = (name: string) =>
-      screen.getByRole('button', { name: new RegExp(`details for ${escapeRe(name)}$`) })
 
-    it('?product=<name> switches to Replace, shows only that product, expanded', () => {
+    it('?product=<name> switches to Replace, shows only that product, in the viewer', () => {
       renderStandaloneAt(`/migrate?product=${encodeURIComponent(sample.softwareName)}`)
       // filter box stays empty — exact-id filtering, not a substring pre-fill
       expect(screen.getByLabelText(/Filter products/i)).toHaveValue('')
-      expect(screen.getAllByRole('button', { name: /details for / })).toHaveLength(1)
-      expect(rowToggle(sample.softwareName)).toHaveAttribute('aria-expanded', 'true')
-      expect(document.querySelector(`[data-deeplink-id="${sample.productId}"]`)).toBeInTheDocument()
-      expect(search()).toContain('product=')
-      expect(search()).toContain('tab=replace')
+      expect(productRows()).toHaveLength(1)
+      expect(viewerOf(sample.softwareName)).toBeInTheDocument()
+      // The old key becomes ?open=<tag>; the first tab has no ?tab=.
+      expect(search()).toContain(`open=${encodeURIComponent(sample.productId)}`)
+      expect(search()).not.toContain('product=')
+      expect(search()).not.toContain('tab=')
     })
 
     it('?product=<product_id> resolves the same product', () => {
       renderStandaloneAt(`/migrate?product=${encodeURIComponent(sample.productId)}`)
-      expect(rowToggle(sample.softwareName)).toHaveAttribute('aria-expanded', 'true')
+      expect(viewerOf(sample.softwareName)).toBeInTheDocument()
     })
 
-    it('collapsing the linked row drops ?product= from the URL', () => {
+    it('closing the viewer drops ?open= from the URL', () => {
       renderStandaloneAt(`/migrate?product=${encodeURIComponent(sample.productId)}`)
-      fireEvent.click(rowToggle(sample.softwareName))
+      closeViewer(sample.softwareName)
+      expect(search()).not.toContain('open=')
       expect(search()).not.toContain('product=')
+      expect(viewerOf(sample.softwareName)).toBeNull()
     })
 
     it('an unknown product shows a not-found notice', () => {
@@ -285,11 +296,11 @@ describe('MigrationWorkbench (integration)', () => {
       )
     })
 
-    it('?productIds=a,b filters to exactly those ids with nothing auto-expanded', () => {
+    it('?productIds=a,b filters to exactly those ids with nothing opened', () => {
       const [a, b] = productsForDomain('tls')
       renderStandaloneAt(`/migrate?productIds=${a.productId},${b.productId}`)
-      expect(screen.getAllByRole('button', { name: /details for / })).toHaveLength(2)
-      expect(rowToggle(a.softwareName)).toHaveAttribute('aria-expanded', 'false')
+      expect(productRows()).toHaveLength(2)
+      expect(viewerOf(a.softwareName)).toBeNull()
       expect(search()).toContain('productIds=')
     })
 
@@ -305,24 +316,21 @@ describe('MigrationWorkbench (integration)', () => {
           <LocationProbe />
         </MemoryRouter>
       )
-      fireEvent.click(screen.getByRole('button', { name: 'Filter by PQC status' }))
-      fireEvent.click(screen.getByRole('option', { name: 'Available' }))
-      expect(screen.queryByText(target.softwareName)).not.toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: /^Available/ }))
+      expect(tableRow(target.productId)).toBeNull()
 
       fireEvent.click(screen.getByRole('button', { name: 'follow link' }))
       expect(screen.getByTestId('deeplink-notice-widened')).toBeInTheDocument()
-      expect(rowToggle(target.softwareName)).toHaveAttribute('aria-expanded', 'true')
+      expect(viewerOf(target.softwareName)).toBeInTheDocument()
 
       fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
       expect(screen.queryByTestId('deeplink-notice-widened')).not.toBeInTheDocument()
-      expect(screen.queryByText(target.softwareName)).not.toBeInTheDocument()
+      expect(tableRow(target.productId)).toBeNull()
     })
   })
 
   describe('deep links (PR 2)', () => {
     const search = () => screen.getByTestId('location-search').textContent ?? ''
-    const rowToggle = (name: string) =>
-      screen.getByRole('button', { name: new RegExp(`details for ${escapeRe(name)}$`) })
 
     describe('?domain=', () => {
       it('selects the Replace-tab domain on load and pins the Replace tab', () => {
@@ -330,8 +338,10 @@ describe('MigrationWorkbench (integration)', () => {
         // an inbound domain link.
         useMigrateSelectionStore.setState({ tab: 'plan' })
         renderStandaloneAt('/migrate?domain=hsm')
-        expect(screen.getByRole('heading', { name: 'HSM-protected keys' })).toBeInTheDocument()
-        expect(search()).toContain('tab=replace')
+        expect(
+          screen.getByRole('heading', { level: 2, name: 'HSM-protected keys' })
+        ).toBeInTheDocument()
+        expect(search()).not.toContain('tab=')
       })
 
       it('follows a second ?domain= link while mounted', () => {
@@ -343,12 +353,14 @@ describe('MigrationWorkbench (integration)', () => {
           </MemoryRouter>
         )
         fireEvent.click(screen.getByRole('button', { name: 'follow link' }))
-        expect(screen.getByRole('heading', { name: 'IPsec / IKEv2 VPN' })).toBeInTheDocument()
+        expect(
+          screen.getByRole('heading', { level: 2, name: 'IPsec / IKEv2 VPN' })
+        ).toBeInTheDocument()
       })
 
       it('is written when the reader picks a domain', () => {
         renderStandaloneAt('/migrate')
-        fireEvent.click(screen.getAllByRole('button', { name: /IPsec \/ IKEv2 VPN/i })[0])
+        fireEvent.click(screen.getByRole('button', { name: 'Open IPsec / IKEv2 VPN' }))
         expect(search()).toContain('domain=vpn')
       })
 
@@ -357,14 +369,9 @@ describe('MigrationWorkbench (integration)', () => {
         fireEvent.click(screen.getByRole('tab', { name: /Plan & sequence/i }))
         expect(search()).toContain('domain=hsm')
         fireEvent.click(screen.getByRole('tab', { name: /Replace what you own/i }))
-        expect(screen.getByRole('heading', { name: 'HSM-protected keys' })).toBeInTheDocument()
-      })
-
-      it('is cleared by Clear (reset to the default domain)', () => {
-        renderStandaloneAt('/migrate?domain=hsm')
-        fireEvent.click(screen.getByText('Clear'))
-        expect(search()).not.toContain('domain=')
-        expect(screen.getByRole('heading', { name: 'TLS key exchange' })).toBeInTheDocument()
+        expect(
+          screen.getByRole('heading', { level: 2, name: 'HSM-protected keys' })
+        ).toBeInTheDocument()
       })
 
       it('an unknown domain shows a not-found notice', () => {
@@ -378,13 +385,13 @@ describe('MigrationWorkbench (integration)', () => {
 
       it('?q=<exact product name> opens that product like ?product=', () => {
         renderStandaloneAt(`/migrate?tab=plan&q=${encodeURIComponent(hsmProduct.softwareName)}`)
-        expect(rowToggle(hsmProduct.softwareName)).toHaveAttribute('aria-expanded', 'true')
-        expect(search()).toContain('tab=replace')
+        expect(viewerOf(hsmProduct.softwareName)).toBeInTheDocument()
+        expect(search()).not.toContain('tab=')
       })
 
       it('?search= / ?highlight= are aliases of ?q=', () => {
         renderStandaloneAt(`/migrate?highlight=${encodeURIComponent(hsmProduct.productId)}`)
-        expect(rowToggle(hsmProduct.softwareName)).toHaveAttribute('aria-expanded', 'true')
+        expect(viewerOf(hsmProduct.softwareName)).toBeInTheDocument()
       })
 
       it('?q=<free text> pre-fills the Replace filter in the best-matching domain', () => {
@@ -395,14 +402,16 @@ describe('MigrationWorkbench (integration)', () => {
       it('?layer= picks the mapped domain; with ?q= the text becomes the filter', () => {
         renderStandaloneAt('/migrate?layer=Libraries&q=open')
         expect(
-          screen.getByRole('heading', { name: 'Crypto libraries & frameworks' })
+          screen.getByRole('heading', { level: 2, name: 'Crypto libraries & frameworks' })
         ).toBeInTheDocument()
         expect(screen.getByLabelText(/Filter products/i)).toHaveValue('open')
       })
 
       it('?cat=<category name> picks the mapped domain', () => {
         renderStandaloneAt('/migrate?cat=Hardware%20Security%20Modules')
-        expect(screen.getByRole('heading', { name: 'HSM-protected keys' })).toBeInTheDocument()
+        expect(
+          screen.getByRole('heading', { level: 2, name: 'HSM-protected keys' })
+        ).toBeInTheDocument()
       })
 
       it('?industry= is ignored gracefully and lands on Replace', () => {
@@ -427,7 +436,7 @@ describe('MigrationWorkbench (integration)', () => {
       })
     })
 
-    describe('Replace filter / facets in the URL (?rq=, ?facet=)', () => {
+    describe('Replace filter / facets in the URL (?rq=, ?support=, ?facet=)', () => {
       const filterBox = () => screen.getByLabelText(/Filter products/i)
       const nonAvailable = productsForDomain('tls').find(
         (p) => (p.pqcStatusCanonical || '').toLowerCase() !== 'available'
@@ -443,16 +452,28 @@ describe('MigrationWorkbench (integration)', () => {
         expect(filterBox()).toHaveValue('open')
       })
 
-      it('a facet pick writes ?facet= and a reload re-applies it', () => {
+      it('a support pick writes ?support= and a reload re-applies it', () => {
         expect(nonAvailable).toBeDefined()
         const { unmount } = renderStandaloneAt('/migrate')
-        fireEvent.click(screen.getByRole('button', { name: 'Filter by PQC status' }))
-        fireEvent.click(screen.getByRole('option', { name: 'Available' }))
-        expect(search()).toContain('facet=pqc%3Aavailable')
+        fireEvent.click(screen.getByRole('button', { name: /^Available/ }))
+        expect(search()).toContain('support=available')
+        expect(tableRow(nonAvailable.productId)).toBeNull()
         const reloaded = `/migrate${search()}`
         unmount()
         renderStandaloneAt(reloaded)
-        expect(screen.queryByText(nonAvailable.softwareName)).not.toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /^Available/ })).toHaveAttribute(
+          'aria-pressed',
+          'true'
+        )
+        expect(tableRow(nonAvailable.productId)).toBeNull()
+      })
+
+      it('the older ?facet=pqc:available link still applies the support facet', () => {
+        renderStandaloneAt('/migrate?facet=pqc:available')
+        expect(screen.getByRole('button', { name: /^Available/ })).toHaveAttribute(
+          'aria-pressed',
+          'true'
+        )
       })
 
       it('the hybrid support filter writes ?facet=hybrid:… and hides products without it', () => {
@@ -466,11 +487,11 @@ describe('MigrationWorkbench (integration)', () => {
         expect(screen.getByRole('option', { name: 'Composite signature API' })).toBeInTheDocument()
         fireEvent.click(screen.getByRole('option', { name: 'Hybrid TLS by default' }))
         expect(search()).toContain('facet=hybrid%3Atls-default')
-        expect(screen.queryByText(withoutTlsDefault.softwareName)).not.toBeInTheDocument()
+        expect(tableRow(withoutTlsDefault.productId)).toBeNull()
         const reloaded = `/migrate${search()}`
         unmount()
         renderStandaloneAt(reloaded)
-        expect(screen.queryByText(withoutTlsDefault.softwareName)).not.toBeInTheDocument()
+        expect(tableRow(withoutTlsDefault.productId)).toBeNull()
       })
 
       it('typing with a link active drops the link params and writes ?rq= in one go', () => {
@@ -484,7 +505,7 @@ describe('MigrationWorkbench (integration)', () => {
       it('picking another domain clears ?rq= with the filter', () => {
         renderStandaloneAt('/migrate?rq=open')
         expect(filterBox()).toHaveValue('open')
-        fireEvent.click(screen.getAllByRole('button', { name: /IPsec \/ IKEv2 VPN/i })[0])
+        fireEvent.click(screen.getByRole('button', { name: 'Open IPsec / IKEv2 VPN' }))
         expect(search()).toContain('domain=vpn')
         expect(search()).not.toContain('rq=')
       })
@@ -503,25 +524,27 @@ describe('MigrationWorkbench (integration)', () => {
 
       it('?domain= with ?rq= keeps the reader text (domain alone is a link too)', () => {
         renderStandaloneAt('/migrate?domain=hsm&rq=thales')
-        expect(screen.getByRole('heading', { name: 'HSM-protected keys' })).toBeInTheDocument()
+        expect(
+          screen.getByRole('heading', { level: 2, name: 'HSM-protected keys' })
+        ).toBeInTheDocument()
         expect(filterBox()).toHaveValue('thales')
       })
     })
 
-    describe('row expand writes ?product=', () => {
+    describe('opening a product writes ?open=', () => {
       const [a, b] = productsForDomain('tls')
 
-      it('expanding pushes ?product=<id>; collapsing clears it', () => {
+      it('opening pushes ?open=<id>; closing the viewer clears it', () => {
         renderStandaloneAt('/migrate')
-        fireEvent.click(rowToggle(a.softwareName))
-        expect(search()).toContain(`product=${encodeURIComponent(a.productId)}`)
+        fireEvent.click(tableRow(a.productId))
+        expect(search()).toContain(`open=${encodeURIComponent(a.productId)}`)
         // our own write does not re-hydrate as a link (the list is not narrowed)
-        expect(screen.getAllByRole('button', { name: /details for / }).length).toBeGreaterThan(1)
-        fireEvent.click(rowToggle(a.softwareName))
-        expect(search()).not.toContain('product=')
+        expect(productRows().length).toBeGreaterThan(1)
+        closeViewer(a.softwareName)
+        expect(search()).not.toContain('open=')
       })
 
-      it('Back closes the row that was opened', () => {
+      it('Back closes the viewer that was opened', () => {
         render(
           <MemoryRouter initialEntries={['/migrate']}>
             <MigrationWorkbench />
@@ -529,11 +552,17 @@ describe('MigrationWorkbench (integration)', () => {
             <LocationProbe />
           </MemoryRouter>
         )
-        fireEvent.click(rowToggle(b.softwareName))
-        expect(rowToggle(b.softwareName)).toHaveAttribute('aria-expanded', 'true')
+        fireEvent.click(tableRow(b.productId))
+        expect(viewerOf(b.softwareName)).toBeInTheDocument()
         fireEvent.click(screen.getByRole('button', { name: 'go back' }))
-        expect(search()).not.toContain('product=')
-        expect(rowToggle(b.softwareName)).toHaveAttribute('aria-expanded', 'false')
+        expect(search()).not.toContain('open=')
+        expect(viewerOf(b.softwareName)).toBeNull()
+      })
+
+      it('Enter on a focused row opens the viewer', () => {
+        renderStandaloneAt('/migrate')
+        fireEvent.keyDown(tableRow(a.productId), { key: 'Enter' })
+        expect(viewerOf(a.softwareName)).toBeInTheDocument()
       })
     })
 
@@ -541,7 +570,7 @@ describe('MigrationWorkbench (integration)', () => {
       const [retiredId, successorId] = [...retiredProductSuccessors][0]
       const successor = softwareData.find((p) => p.productId === successorId)!
       renderStandaloneAt(`/migrate?product=${encodeURIComponent(retiredId)}`)
-      expect(rowToggle(successor.softwareName)).toHaveAttribute('aria-expanded', 'true')
+      expect(viewerOf(successor.softwareName)).toBeInTheDocument()
       expect(screen.getByTestId('deeplink-notice-not-found')).toHaveTextContent(
         `replaced by ${successor.softwareName}`
       )
@@ -551,31 +580,29 @@ describe('MigrationWorkbench (integration)', () => {
       const [tls] = productsForDomain('tls')
       const [hsm] = productsForDomain('hsm')
       renderStandaloneAt(`/migrate?productIds=${tls.productId},${hsm.productId}`)
-      expect(screen.getAllByRole('button', { name: /details for / })).toHaveLength(1)
+      expect(productRows()).toHaveLength(1)
       const note = screen.getByTestId('deeplink-elsewhere')
       expect(note).toHaveTextContent(hsm.softwareName)
       expect(within(note).getByRole('link', { name: 'HSM-protected keys' })).toHaveAttribute(
         'href',
-        `/migrate?tab=replace&productIds=${hsm.productId}`
+        `/migrate?productIds=${hsm.productId}`
       )
     })
 
     describe('?vendor=', () => {
       const vendorId = [...roadmapByVendorId.keys()].find((id) => productsForVendor(id).length > 0)!
       const vendorName = roadmapByVendorId.get(vendorId)![0].vendorName
-      const card = () => document.querySelector(`[data-deeplink-id="${vendorId}"]`)!
 
-      it('opens Roadmaps filtered to that vendor with its card expanded', () => {
+      it('opens Roadmaps with that vendor in the record viewer, and ?vendor= becomes ?open=', () => {
         renderStandaloneAt(`/migrate?vendor=${encodeURIComponent(vendorName)}`)
         expect(screen.getByRole('tab', { name: /Vendor roadmaps/i })).toHaveAttribute(
           'aria-selected',
           'true'
         )
-        expect(screen.getByLabelText('Filter vendor roadmaps')).toHaveValue(vendorName)
-        expect(
-          within(card() as HTMLElement).getByRole('button', { name: /^Hide \d+ products?/ })
-        ).toBeInTheDocument()
-        expect(search()).toContain('tab=roadmaps')
+        expect(screen.getByLabelText(`Record: ${vendorName}`)).toBeInTheDocument()
+        expect(search()).toContain('tab=vendor-roadmaps')
+        expect(search()).toContain(`open=${vendorId}`)
+        expect(search()).not.toContain('vendor=')
       })
 
       it('an unknown vendor shows a not-found notice', () => {
@@ -585,50 +612,52 @@ describe('MigrationWorkbench (integration)', () => {
         )
       })
 
-      it("opening a vendor card's products writes ?vendor=; closing clears it", () => {
+      it('opening a vendor row writes ?open=<vendor id>; closing the viewer clears it', () => {
+        renderStandaloneAt('/migrate?tab=vendor-roadmaps')
+        fireEvent.click(document.querySelector(`[data-record-tag="${vendorId}"]`)!)
+        expect(search()).toContain(`open=${vendorId}`)
+        fireEvent.click(
+          within(screen.getByLabelText(`Record: ${vendorName}`)).getByRole('button', {
+            name: 'Close',
+          })
+        )
+        expect(search()).not.toContain('open=')
+      })
+
+      it('the old tab key still opens the tab, and the support facet is written as ?support=', () => {
         renderStandaloneAt('/migrate?tab=roadmaps')
-        fireEvent.change(screen.getByLabelText('Filter vendor roadmaps'), {
-          target: { value: vendorName },
-        })
-        fireEvent.click(
-          within(card() as HTMLElement).getByRole('button', { name: /^View \d+ products?/ })
+        expect(screen.getByRole('tab', { name: /Vendor roadmaps/i })).toHaveAttribute(
+          'aria-selected',
+          'true'
         )
-        expect(search()).toContain(`vendor=${vendorId}`)
-        fireEvent.click(
-          within(card() as HTMLElement).getByRole('button', { name: /^Hide \d+ products?/ })
-        )
-        expect(search()).not.toContain('vendor=')
+        fireEvent.click(screen.getByRole('button', { name: /^Planned/ }))
+        expect(search()).toContain('support=planned')
+        fireEvent.click(screen.getByRole('button', { name: /^Planned/ }))
+        expect(search()).not.toContain('support=')
       })
     })
 
     describe('?open= on Plan / Vendor risk', () => {
       const [lib] = productsForDomain('foundations')
 
-      it('Plan: expands the planned product; collapsing clears ?open=', () => {
+      it('Plan: opens the planned product in the viewer; closing clears ?open=', () => {
         useMigrateSelectionStore.setState({
           plan: ['foundations'],
           choice: { foundations: [lib.softwareName] },
         })
         renderStandaloneAt(`/migrate?tab=plan&open=${encodeURIComponent(lib.productId)}`)
-        const toggle = screen.getByRole('button', {
-          name: new RegExp(`Hide details for ${escapeRe(lib.softwareName)}`),
-        })
-        expect(toggle).toHaveAttribute('aria-expanded', 'true')
-        fireEvent.click(toggle)
+        expect(viewerOf(lib.softwareName)).toBeInTheDocument()
+        closeViewer(lib.softwareName)
         expect(search()).not.toContain('open=')
       })
 
-      it('Plan: expanding a row by hand writes ?open=<productId>', () => {
+      it('Plan: opening a row by hand writes ?open=<productId>', () => {
         useMigrateSelectionStore.setState({
           plan: ['foundations'],
           choice: { foundations: [lib.softwareName] },
         })
         renderStandaloneAt('/migrate?tab=plan')
-        fireEvent.click(
-          screen.getByRole('button', {
-            name: new RegExp(`Show details for ${escapeRe(lib.softwareName)}`),
-          })
-        )
+        fireEvent.click(screen.getByRole('button', { name: `Open ${lib.softwareName}` }))
         expect(search()).toContain(`open=${encodeURIComponent(lib.productId)}`)
       })
 
@@ -680,11 +709,7 @@ describe('MigrationWorkbench (integration)', () => {
 
     it('restores the plan share once the linked row is collapsed', () => {
       renderStandaloneAt(`/migrate?product=${encodeURIComponent(sample.productId)}`)
-      fireEvent.click(
-        screen.getByRole('button', {
-          name: new RegExp(`details for ${escapeRe(sample.softwareName)}$`),
-        })
-      )
+      closeViewer(sample.softwareName)
       expect(shareUrl()).toMatch(/\?share=/)
     })
 
@@ -719,7 +744,7 @@ describe('MigrationWorkbench (integration)', () => {
         </MemoryRouter>
       )
       expect(screen.getByText('Migrate')).toBeInTheDocument()
-      expect(screen.queryByText('What you run — pick to see replacements')).not.toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Pick an area' })).not.toBeInTheDocument()
     })
 
     it('still renders the full desktop view when embedded is true, even if isMobileShell is true', () => {
@@ -729,7 +754,7 @@ describe('MigrationWorkbench (integration)', () => {
           <MigrationWorkbench embedded />
         </MemoryRouter>
       )
-      expect(screen.getByText('What you run — pick to see replacements')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Pick an area' })).toBeInTheDocument()
     })
   })
 })

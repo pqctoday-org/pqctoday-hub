@@ -57,19 +57,20 @@ describe('AssessQuestionPane resume link', () => {
     const { unmount } = renderFullTrack()
     expect(screen.getByRole('heading', { name: question })).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: /save link/i }))
+    await user.click(screen.getByRole('button', { name: 'Copy link' }))
     expect(writeText).toHaveBeenCalledTimes(1)
     const copied = new URL(writeText.mock.calls[0][0] as string)
     const stepParam = copied.searchParams.get('step')
 
-    // The number in the link is the store index, which is what the reader parses.
-    expect(Number(stepParam)).toBe(storeIndexOf('comprehensive', key))
-    expect(keyAtStoreIndex('comprehensive', Number(stepParam))).toBe(key)
+    // The number in the link is the store index plus one (the address counts from 1), which is
+    // what the reader parses.
+    expect(Number(stepParam) - 1).toBe(storeIndexOf('comprehensive', key))
+    expect(keyAtStoreIndex('comprehensive', Number(stepParam) - 1)).toBe(key)
 
     // Reopen the link: the step it carries, read the way the wizard reads it, must
     // land on the same question.
     unmount()
-    useAssessmentStore.getState().setStep(Number(stepParam))
+    useAssessmentStore.getState().setStep(Number(stepParam) - 1)
     renderFullTrack(`/assess?step=${stepParam}`)
     expect(screen.getByRole('heading', { name: question })).toBeInTheDocument()
   })

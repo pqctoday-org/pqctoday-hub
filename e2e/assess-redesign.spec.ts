@@ -77,6 +77,9 @@ test.describe('Assess redesign — happy path', () => {
     await expect(page.getByRole('button', { name: /start full track/i })).toBeVisible({
       timeout: 15000,
     })
+    // The notice line says it in one line; More shows the longer explanation.
+    await expect(page.getByText(/not a scan, audit, or compliance determination/i)).toBeVisible()
+    await page.getByRole('button', { name: 'More ›' }).click()
     await expect(page.getByText(/Educational self-assessment/i)).toBeVisible()
     // Outcome-framed: the chooser names the report sections each track unlocks.
     // ('Algorithm migration map' was dropped from FAST_REPORT_SECTIONS on

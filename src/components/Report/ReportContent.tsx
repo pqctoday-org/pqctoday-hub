@@ -29,7 +29,8 @@ import {
 import type { ReportSectionId, ReportCTA } from '../../data/personaConfig'
 import { PERSONAS, pathModuleCount } from '../../data/learningPersonas'
 import type { PersonaId } from '../../data/learningPersonas'
-import { TopThreeActions } from '../common/TopThreeActions'
+import { CardGrid, verbLabel } from '@/components/grammar'
+import { logEvent, personaLabel } from '@/utils/analytics'
 import { softwareData } from '../../data/migrateData'
 import { ASSESS_TO_THREATS_INDUSTRY } from './ReportThreatsAppendix'
 import { ReportCswp39Nav } from './ReportCswp39Nav'
@@ -434,20 +435,34 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                       recommended actions before the full report scroll. Hidden in print. */}
                     {result.recommendedActions.length > 0 && (
                       <div className="print:hidden">
-                        <TopThreeActions
-                          source="report"
-                          heading="Do this first"
-                          headingLevel={2}
-                          actions={result.recommendedActions.slice(0, 3).map((a) => ({
+                        <CardGrid
+                          title="Do this first"
+                          cards={result.recommendedActions.slice(0, 6).map((a, i) => ({
                             id: `action-${a.priority}`,
-                            label: a.action,
-                            description:
+                            title: a.action,
+                            body:
                               a.category === 'immediate'
                                 ? 'Immediate · do now'
                                 : a.category === 'short-term'
                                   ? 'Short-term · this quarter'
                                   : 'Long-term · plan it',
-                            href: a.relatedModule || '#report-section-recommendedActions',
+                            action: {
+                              label: verbLabel('open'),
+                              ariaLabel: `${verbLabel('open')} ${a.action}`,
+                              onClick: () => {
+                                logEvent(
+                                  'Top Three Actions',
+                                  'Action Clicked',
+                                  personaLabel(`report:${i + 1}:action-${a.priority}`)
+                                )
+                                const to = a.relatedModule || '#report-section-recommendedActions'
+                                if (to.startsWith('#'))
+                                  document
+                                    .getElementById(to.slice(1))
+                                    ?.scrollIntoView({ behavior: 'smooth' })
+                                else navigate(to)
+                              },
+                            },
                           }))}
                         />
                       </div>

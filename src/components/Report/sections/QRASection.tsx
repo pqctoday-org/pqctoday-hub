@@ -29,6 +29,8 @@ import {
   Users,
 } from 'lucide-react'
 import { CollapsibleSection } from './reportContentShared'
+import { Chip, DataTable, RecordViewer, StatTiles, goPath } from '@/components/grammar'
+import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { buildQRA } from '@/hooks/assessment'
 import { ROLE_CROSSWALK, type FrameworkRoleId } from '@/data/roleCrosswalk'
@@ -75,29 +77,33 @@ function ExecSummary({ qra }: { qra: ReturnType<typeof buildQRA> }) {
   const { execSummary } = qra
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-stretch gap-3">
-        <div className="flex flex-col justify-center rounded-lg border border-border bg-muted/30 px-4 py-3 min-w-[8rem]">
-          <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
-            Priority Index
-          </span>
-          <span className="text-2xl font-bold text-foreground">
-            {execSummary.riskScore}
-            <span className="text-sm text-muted-foreground font-normal">/100</span>
-          </span>
-          <span className="text-xs text-muted-foreground capitalize">
-            {execSummary.riskLevel} model band
-          </span>
-        </div>
-        <div className="flex flex-col justify-center rounded-lg border border-border bg-muted/30 px-4 py-3 min-w-[10rem]">
-          <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
-            Urgency Tier
-          </span>
-          <span className="text-base font-bold text-foreground">{execSummary.tier.label}</span>
-          <span className="text-xs text-muted-foreground">
-            Start: {execSummary.tier.startWindow}
-          </span>
-        </div>
-      </div>
+      <StatTiles
+        title="Summary figures"
+        tiles={[
+          {
+            id: 'priority-index',
+            label: 'Priority Index',
+            value: `${execSummary.riskScore} / 100`,
+            hint: `${execSummary.riskLevel} model band`,
+          },
+          {
+            id: 'urgency-tier',
+            label: 'Urgency Tier',
+            value: execSummary.tier.label,
+            hint: `Start: ${execSummary.tier.startWindow}`,
+          },
+          {
+            id: 'backlog',
+            label: 'Prioritised actions',
+            value: String(qra.backlog.length),
+          },
+          {
+            id: 'gaps',
+            label: 'To verify',
+            value: String(qra.regulatoryGaps.length),
+          },
+        ]}
+      />
       <p className="text-sm text-muted-foreground leading-relaxed">{execSummary.text}</p>
       <p className="text-xs text-muted-foreground">{execSummary.tier.description}</p>
       <p className="text-xs leading-relaxed text-muted-foreground">
@@ -223,62 +229,95 @@ function Backlog({ items }: { items: QRABacklogItem[] }) {
         FrameworkRoleId | ''
       >
   )
-
-  if (items.length === 0) {
-    return <p className="text-sm text-muted-foreground">No prioritised actions to display.</p>
+  const [openTag, setOpenTag] = useState<string | null>(null)
+  const askAssistant = useAskAssistant()
+  const tagOf = (item: QRABacklogItem) => `ACT-${item.priority}`
+  const phaseLabel = (item: QRABacklogItem) => {
+    const phaseDef = FRAMEWORK_PHASES[item.phase]
+    return phaseDef ? `${phaseDef.number ?? 'F'} · ${phaseDef.name}` : item.phase
   }
+  const ownerLabel = (item: QRABacklogItem) => {
+    const id = owners[item.priority] ?? ''
+    // eslint-disable-next-line security/detect-object-injection
+    return id ? ROLE_CROSSWALK[id].label : 'Unassigned'
+  }
+  const open = items.find((i) => tagOf(i) === openTag) ?? null
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm border-collapse">
-        <thead>
-          <tr className="border-b border-border text-left">
-            <th className="py-2 pr-3 font-medium text-muted-foreground w-10">#</th>
-            <th className="py-2 pr-3 font-medium text-muted-foreground">Action</th>
-            <th className="py-2 pr-3 font-medium text-muted-foreground w-28">Phase</th>
-            <th className="py-2 pr-3 font-medium text-muted-foreground w-56">Owner</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item) => {
-            const phaseDef = FRAMEWORK_PHASES[item.phase]
-            const owner = owners[item.priority] ?? ''
-            return (
-              <tr key={item.priority} className="border-b border-border/60 align-top">
-                <td className="py-2 pr-3 font-mono text-muted-foreground">{item.priority}</td>
-                <td className="py-2 pr-3 text-foreground">{item.action}</td>
-                <td className="py-2 pr-3">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs">
-                    {phaseDef ? `${phaseDef.number ?? 'F'} · ${phaseDef.name}` : item.phase}
-                  </span>
-                </td>
-                <td className="py-2 pr-3">
-                  <FilterDropdown
-                    items={ROLE_OPTION_ORDER.map((roleId) => ({
-                      id: roleId,
-                      // eslint-disable-next-line security/detect-object-injection
-                      label: ROLE_CROSSWALK[roleId].label,
-                    }))}
-                    selectedId={owner}
-                    onSelect={(id) =>
-                      setOwners((prev) => ({
-                        ...prev,
-                        [item.priority]: id === 'All' ? '' : (id as FrameworkRoleId),
-                      }))
-                    }
-                    defaultLabel="Unassigned"
-                    defaultIcon={null}
-                    ariaLabel={`Owner for action ${item.priority}`}
-                    noContainer
-                    className="w-full"
-                  />
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <DataTable
+        title="Backlog"
+        hideTitle
+        rows={items}
+        printAll
+        getTag={tagOf}
+        onOpen={setOpenTag}
+        openTag={openTag}
+        emptyThing="prioritised actions"
+        columns={[
+          { key: 'priority', header: '#', phone: 'meta' },
+          { key: 'action', header: 'Action', phone: 'title' },
+          {
+            key: 'phase',
+            header: 'Phase',
+            phone: 'status',
+            render: (item) => <Chip family="category" word={phaseLabel(item)} />,
+          },
+          {
+            key: 'owner',
+            header: 'Owner',
+            render: (item) => (
+              // The owner picker is its own control: it must not also open the row.
+              // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- stops the row's open from firing; the dropdown inside is the control
+              <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                <FilterDropdown
+                  items={ROLE_OPTION_ORDER.map((roleId) => ({
+                    id: roleId,
+                    // eslint-disable-next-line security/detect-object-injection
+                    label: ROLE_CROSSWALK[roleId].label,
+                  }))}
+                  selectedId={owners[item.priority] ?? ''}
+                  onSelect={(id) =>
+                    setOwners((prev) => ({
+                      ...prev,
+                      [item.priority]: id === 'All' ? '' : (id as FrameworkRoleId),
+                    }))
+                  }
+                  defaultLabel="Unassigned"
+                  defaultIcon={null}
+                  ariaLabel={`Owner for action ${item.priority}`}
+                  noContainer
+                  className="w-full"
+                />
+              </span>
+            ),
+          },
+        ]}
+      />
+      <RecordViewer
+        record={
+          open
+            ? {
+                tag: tagOf(open),
+                typeLabel: 'Action',
+                title: open.action,
+                provenance: { reviewed: false },
+                facts: [
+                  { key: 'phase', value: phaseLabel(open) },
+                  { key: 'owner', value: ownerLabel(open) },
+                ],
+              }
+            : null
+        }
+        onClose={() => setOpenTag(null)}
+        onAskAssistant={() => open && askAssistant(open.action)}
+        onCopyLink={(tag) => {
+          void navigator.clipboard?.writeText(`${window.location.origin}${goPath(tag)}`)
+        }}
+        onOpenRelated={() => {}}
+        className="z-panel md:z-panel"
+      />
+    </>
   )
 }
 

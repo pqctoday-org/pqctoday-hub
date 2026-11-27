@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, useCallback, useEffect, useMemo } from 'react'
-import { flushSync } from 'react-dom'
 import {
   LayoutDashboard,
   ShieldCheck,
@@ -13,7 +12,7 @@ import {
 } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { artifactArchive } from './lib/artifactArchive'
-import { PageHeader } from '@/components/common/PageHeader'
+import { PageHeader, StatTiles, StepStrip } from '@/components/grammar'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { MobileCommandCenterView } from '@/components/Mobile/screens/MobileCommandCenterView'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
@@ -33,7 +32,6 @@ import { useSeedFrameworksFromCountry } from '@/hooks/assessment/useSeedFramewor
 import {
   CSWP39_ZONE_ORDER,
   CSWP39_ZONE_DETAILS,
-  CSWP39_ZONE_STYLES,
   zoneFromHash,
   zoneFromQueryParam,
   type ZoneId,
@@ -41,11 +39,11 @@ import {
 import { usePhaseFilter } from '@/hooks/usePhaseFilter'
 import { FRAMEWORK_PHASES } from '@/data/frameworkPhases'
 import { useBusinessMetrics } from './hooks/useBusinessMetrics'
+import { ZONE_ARTIFACT_TYPES, getArtifactsForZone } from './lib/cswp39StepMapping'
 import { BUSINESS_TOOLS } from './businessToolsRegistry'
 import { outputKindOf } from './lib/outputKind'
 import { CardGrid, OutputKindChip, verbLabel } from '@/components/grammar'
 import { TYPE_LABELS } from './ArtifactCard'
-import { CommandCenterStrategicPlan } from './sections/CommandCenterStrategicPlan'
 import { ApplicabilityPanel } from '../applicability/ApplicabilityPanel'
 import { CSWP39SectionsNav } from './sections/CSWP39SectionsNav'
 import { CSWP39ZonePanel } from './sections/CSWP39ZonePanel'
@@ -343,15 +341,6 @@ export function BusinessCenterView() {
     [selectedPersona, experienceLevel]
   )
 
-  // openZone — single source of truth for which zone panel is expanded.
-  // Initialised to the role's default zone (lib/lensZone.ts); user nav/toggle
-  // overrides it. Switching role moves it to the new role's default.
-  const [openZone, setOpenZone] = useState<ZoneId | null>(() => defaultOpenZoneFor(selectedPersona))
-  const [zoneRolePersona, setZoneRolePersona] = useState<PersonaId | null>(selectedPersona)
-  if (selectedPersona !== zoneRolePersona) {
-    setZoneRolePersona(selectedPersona)
-    setOpenZone(defaultOpenZoneFor(selectedPersona))
-  }
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
 
@@ -383,20 +372,11 @@ export function BusinessCenterView() {
   // The zone the selected role opens (see lens-zone). Same zone the open-zone
   // state starts on, so the footer and the open panel name the same zone.
   const lensZone = defaultOpenZoneFor(selectedPersona)
+  // The zone on show is the one the address names (?zone=<zone id>), else the zone the role's
+  // lens opens. Switching zones writes ?zone= (a plan-zone change replaces the history entry).
+  const effectiveOpenZone: ZoneId = zoneFromQuery ?? lensZone
 
-  useEffect(() => {
-    if (!zoneFromQuery) return
-    const target = document.getElementById(`zone-${zoneFromQuery}`)
-    if (target) {
-      window.history.replaceState(null, '', `#zone-${zoneFromQuery}`)
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
-  }, [zoneFromQuery])
-
-  // A ?zone= deep link opens that zone once, when it arrives. It is recorded in
-  // `appliedZoneQuery` so the user can then switch or collapse zones freely.
-  // Derived during render (not in an effect) so the zone is already open in the
-  // first committed frame, which the scroll effect above relies on.
+  // A ?zone= deep link arriving scrolls the zone map into view once.
   const [appliedZoneQuery, setAppliedZoneQuery] = useState<ZoneId | null>(null)
 
   // Whether the full zone map shows on an empty profile. A zone link (?zone=, or a
@@ -416,24 +396,8 @@ export function BusinessCenterView() {
 
   if (zoneFromQuery !== appliedZoneQuery) {
     setAppliedZoneQuery(zoneFromQuery)
-    if (zoneFromQuery) {
-      setOpenZone(zoneFromQuery)
-      setShowZoneMap(true)
-    }
+    if (zoneFromQuery) setShowZoneMap(true)
   }
-
-  // Remove the consumed param (other params kept) so later user navigation is
-  // not overridden by a stale ?zone=. Runs after the scroll effect above.
-  useEffect(() => {
-    if (!zoneFromQuery) return
-    const next = new URLSearchParams(searchParams)
-    next.delete('zone')
-    const search = next.toString()
-    // The scroll effect above wrote #zone-<id> with window.history, which the
-    // router does not track. setSearchParams navigates with search only and would
-    // drop that hash, so carry the current hash through.
-    navigate({ search: search ? `?${search}` : '', hash: window.location.hash }, { replace: true })
-  }, [zoneFromQuery, searchParams, navigate])
 
   // Legacy hash redirects. Keeps old inbound URLs from CSWP39StepBadge / Report
   // nav (#step-govern), and from the previous §3-§6 iteration (#section-strategic),
@@ -443,15 +407,17 @@ export function BusinessCenterView() {
     const remapHash = () => {
       const zoneId = zoneFromHash(window.location.hash)
       if (!zoneId) return
-      window.history.replaceState(null, '', `#zone-${zoneId}`)
-      setOpenZone(zoneId)
+      // An old #step-… / #zone-… address becomes ?zone=<zone id>.
+      const sp = new URLSearchParams(window.location.search)
+      sp.set('zone', zoneId)
+      navigate({ search: `?${sp.toString()}`, hash: '' }, { replace: true })
       setShowZoneMap(true)
-      setScrollRequest({ id: `zone-${zoneId}` })
+      setScrollRequest({ id: ZONE_MAP_ANCHOR })
     }
     remapHash()
     window.addEventListener('hashchange', remapHash)
     return () => window.removeEventListener('hashchange', remapHash)
-  }, [])
+  }, [navigate])
 
   // Scrolls to the requested target once it is rendered. Declared after the
   // effects that set a request, so a request made on mount is handled in the
@@ -463,44 +429,23 @@ export function BusinessCenterView() {
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [scrollRequest])
 
-  const handleZoneSelect = useCallback((zone: ZoneId) => {
-    logEvent('Business Center', 'Zone Select', personaLabel(zone))
-    // flushSync ensures the panel expand/collapse is committed before we
-    // measure scroll position — otherwise scrollIntoView uses stale layout
-    // and the new panel ends up off-target after the re-render.
-    flushSync(() => {
-      setOpenZone(zone)
-    })
-    const target = document.getElementById(`zone-${zone}`)
-    if (target) {
-      window.history.replaceState(null, '', `#zone-${zone}`)
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
-  }, [])
-
-  const handleZoneToggle = useCallback((zone: ZoneId) => {
-    setOpenZone((prev) => {
-      const next = prev === zone ? null : zone
-      logEvent('Business Center', next ? 'Zone Open' : 'Zone Collapse', personaLabel(zone))
-      return next
-    })
-  }, [])
+  const handleZoneSelect = useCallback(
+    (zone: ZoneId) => {
+      logEvent('Business Center', 'Zone Select', personaLabel(zone))
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+          next.set('zone', zone)
+          return next
+        },
+        { replace: true }
+      )
+    },
+    [setSearchParams]
+  )
 
   // Filter state
   const [typeFilter, setTypeFilter] = useState('all')
-
-  // Focus mode (P14-P1-03) — when true, the right pane renders ONLY the active
-  // zone; closed zones are hidden so the active one gets full vertical space.
-  // The left rail stays visible (intermediate+ density) so users can switch
-  // zones without losing context.
-  const [focusMode, setFocusMode] = useState(false)
-  const handleFocusToggle = useCallback(() => {
-    setFocusMode((prev) => {
-      const next = !prev
-      logEvent('Business Center', next ? 'Zone Focus On' : 'Zone Focus Off', personaLabel())
-      return next
-    })
-  }, [])
 
   // Drawer state. Create mode uses `drawerCreateType` with a null document; view/edit
   // use `drawerDoc` with createType cleared. The drawer itself handles the transition
@@ -589,9 +534,6 @@ export function BusinessCenterView() {
     onCreateArtifact: handleCreateArtifact,
   }
 
-  // The open zone is `openZone`; a ?zone= deep link sets it once (see above).
-  const effectiveOpenZone: ZoneId | null = openZone
-
   // Placed after every hook above (React rules; the desktop-only ones just
   // run and are discarded) but before the desktop JSX — a pure early return
   // with zero risk to the flag-off path (Rule 1). BusinessCenterView takes
@@ -602,15 +544,45 @@ export function BusinessCenterView() {
     return <MobileCommandCenterView />
   }
 
+  // One step per CSWP.39 zone, with how many of its artifact types are created.
+  const zoneSteps = CSWP39_ZONE_ORDER.map((zone) => ({
+    id: zone,
+    // eslint-disable-next-line security/detect-object-injection -- `zone` is a ZoneId, a closed union
+    label: CSWP39_ZONE_DETAILS[zone].label,
+    count: new Set(getArtifactsForZone(metrics, zone).map((doc) => doc.type)).size,
+    data: { 'workshop-target': `business-zone-${zone}` },
+  }))
+  const createdTypes = zoneSteps.reduce((n, z) => n + z.count, 0)
+  const totalTypes = CSWP39_ZONE_ORDER.reduce(
+    // eslint-disable-next-line security/detect-object-injection -- `zone` is a ZoneId, a closed union
+    (n, zone) => n + ZONE_ARTIFACT_TYPES[zone].length,
+    0
+  )
+  const overviewTiles = [
+    { id: 'artifacts', label: 'Artifacts created', value: `${createdTypes} / ${totalTypes}` },
+    {
+      id: 'zones',
+      label: 'Zones started',
+      value: `${zoneSteps.filter((z) => z.count > 0).length} / ${CSWP39_ZONE_ORDER.length}`,
+    },
+    { id: 'steps', label: 'Next steps', value: String(metrics.actionItems.length) },
+    {
+      id: 'risk',
+      label: 'Risk score',
+      value: metrics.riskScore === null ? 'Not assessed' : `${metrics.riskScore} / 100`,
+    },
+  ]
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6" data-testid="bc-dashboard-ready">
       <PageHeader
-        icon={LayoutDashboard}
         title={zoneEmphasis.headline ?? 'Command Center'}
-        description={
+        summary={
           zoneEmphasis.tagline ??
           'Your PQC readiness command center, organised around the NIST CSWP.39 Fig 3 Crypto Agility Strategic Plan (Considerations for Achieving Crypto Agility, Dec 2025, updated June 2026).'
         }
+        titleClassName="page-title"
+        className="mb-4"
       />
 
       <PersonaPageNote route="/business" className="mb-4" />
@@ -708,138 +680,27 @@ export function BusinessCenterView() {
                researchers want it; basic learners get the Fig 3 zone view alone. */}
               {showSectionsNav(density) && <CSWP39SectionsNav onZoneSelect={handleZoneSelect} />}
 
-              {/* CSWP.39 Fig 3 — Crypto Agility Strategic Plan (primary nav) */}
-              <div id={ZONE_MAP_ANCHOR}>
-                <CommandCenterStrategicPlan
-                  metrics={metrics}
-                  activeZone={effectiveOpenZone}
-                  onZoneSelect={handleZoneSelect}
+              {/* The four counts of the page (block 4). */}
+              <StatTiles title="Command Center at a glance" tiles={overviewTiles} />
+
+              {/* CSWP.39 Fig 3 — the six zones as one strip (block 12); the zone on show is ?zone=. */}
+              <div id={ZONE_MAP_ANCHOR} className="flex flex-col gap-3">
+                <StepStrip
+                  label="CSWP 39 zones"
+                  steps={zoneSteps}
+                  currentId={effectiveOpenZone}
+                  onSelect={(id) => handleZoneSelect(id as ZoneId)}
                 />
-              </div>
-
-              {/* Per-zone artifact panels — left sidebar nav (desktop) + scrollable tab bar (mobile) */}
-              <div>
-                {/* Mobile: horizontal scrollable zone tab bar */}
-                <div
-                  role="group"
-                  aria-label="CSWP 39 zones"
-                  className="flex md:hidden gap-1 overflow-x-auto pb-2 -mx-4 px-4 mb-3"
-                >
-                  {CSWP39_ZONE_ORDER.map((zone) => {
-                    // eslint-disable-next-line security/detect-object-injection
-                    const detail = CSWP39_ZONE_DETAILS[zone]
-                    // eslint-disable-next-line security/detect-object-injection
-                    const style = CSWP39_ZONE_STYLES[zone]
-                    const isActive = zone === effectiveOpenZone
-                    return (
-                      <Button
-                        key={zone}
-                        variant="ghost"
-                        aria-pressed={isActive}
-                        onClick={() => handleZoneSelect(zone)}
-                        className={`shrink-0 h-auto min-h-[44px] px-2.5 text-[10px] font-semibold rounded-md border transition-colors ${
-                          isActive
-                            ? `${style.activeBg} ${style.text} ${style.border}`
-                            : 'border-border text-muted-foreground'
-                        }`}
-                      >
-                        {detail.title}
-                      </Button>
-                    )
-                  })}
-                </div>
-
-                {/* Desktop: two-column layout — sticky left nav + zone panels */}
-                <div className="flex items-start gap-5">
-                  {/* Left sidebar — desktop only, intermediate+ density. At basic
-                   density the Fig 3 diagram is the single source of zone nav. */}
-                  {density !== 'basic' && (
-                    <aside
-                      aria-label="CSWP 39 zones"
-                      className="hidden md:flex flex-col gap-1 w-72 shrink-0 sticky top-6 self-start"
-                    >
-                      <div className="flex items-center justify-between px-3 mb-1">
-                        <div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">
-                          Zones
-                        </div>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={handleFocusToggle}
-                          aria-pressed={focusMode}
-                          aria-label={
-                            focusMode
-                              ? 'Show all zones in the right pane'
-                              : 'Focus on the active zone only'
-                          }
-                          className="h-6 px-2 text-[10px] font-medium gap-1 text-muted-foreground hover:text-foreground"
-                        >
-                          {focusMode ? 'Show all' : 'Focus'}
-                        </Button>
-                      </div>
-                      {CSWP39_ZONE_ORDER.map((zone) => {
-                        // eslint-disable-next-line security/detect-object-injection
-                        const detail = CSWP39_ZONE_DETAILS[zone]
-                        // eslint-disable-next-line security/detect-object-injection
-                        const style = CSWP39_ZONE_STYLES[zone]
-                        const isActive = zone === effectiveOpenZone
-                        return (
-                          <Button
-                            key={zone}
-                            variant="ghost"
-                            aria-pressed={isActive}
-                            onClick={() => handleZoneSelect(zone)}
-                            className={`w-full h-auto justify-start p-0 rounded-lg border transition-colors ${
-                              isActive
-                                ? `${style.bg} ${style.border}`
-                                : 'border-transparent hover:bg-muted/40'
-                            }`}
-                          >
-                            <div className="flex items-start gap-2.5 px-3 py-2.5 w-full text-left">
-                              <div
-                                className={`w-0.5 min-h-full self-stretch rounded-full mt-0.5 shrink-0 ${
-                                  isActive ? style.activeBg : 'bg-border'
-                                }`}
-                                aria-hidden
-                              />
-                              <div className="min-w-0">
-                                <div
-                                  className={`text-xs font-semibold mb-0.5 ${isActive ? style.text : 'text-foreground'}`}
-                                >
-                                  {detail.title}
-                                </div>
-                                <p className="text-[11px] text-muted-foreground line-clamp-3 leading-relaxed">
-                                  {detail.what}
-                                </p>
-                              </div>
-                            </div>
-                          </Button>
-                        )
-                      })}
-                    </aside>
-                  )}
-
-                  {/* Zone panels — focusMode hides closed zones so the active
-                   one gets the full vertical space (P14-P1-03). */}
-                  <div className="flex-1 min-w-0 space-y-3">
-                    {CSWP39_ZONE_ORDER.filter(
-                      (zone) => !focusMode || zone === effectiveOpenZone
-                    ).map((zone) => (
-                      <CSWP39ZonePanel
-                        key={zone}
-                        zone={zone}
-                        metrics={metrics}
-                        open={zone === effectiveOpenZone}
-                        onToggle={() => handleZoneToggle(zone)}
-                        featuredArtifacts={zoneEmphasis.featuredArtifacts[zone]}
-                        density={density}
-                        {...zoneCallbacks}
-                      />
-                    ))}
-                    <PillarDisclaimer className="px-1 pt-2" />
-                  </div>
-                </div>
+                <CSWP39ZonePanel
+                  key={effectiveOpenZone}
+                  zone={effectiveOpenZone}
+                  metrics={metrics}
+                  open
+                  featuredArtifacts={zoneEmphasis.featuredArtifacts[effectiveOpenZone]}
+                  density={density}
+                  {...zoneCallbacks}
+                />
+                <PillarDisclaimer className="px-1 pt-2" />
               </div>
 
               {/* Bottom cross-cut: learning bar. Collapsed by default at advanced

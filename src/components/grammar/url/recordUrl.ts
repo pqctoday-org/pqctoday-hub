@@ -152,6 +152,13 @@ export const TAB_KEY_ALIASES: Record<string, Record<string, string>> = {
     standards: 'landscape',
   },
   '/learn/tls-basics': { 'downgrade-attack': 'workshop' },
+  '/migrate': {
+    replace: 'replace-what-you-own',
+    plan: 'plan-sequence',
+    roadmaps: 'vendor-roadmaps',
+    vendorrisk: 'evidence-gaps',
+    vulns: 'vulnerabilities',
+  },
 }
 
 // --- State ----------------------------------------------------------------------------------

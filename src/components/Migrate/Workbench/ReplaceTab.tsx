@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigationType } from 'react-router'
-import { ArrowRight, Search, AlertTriangle, Check, Plus } from 'lucide-react'
+import { ArrowRight, AlertTriangle } from 'lucide-react'
 import type { PersonaId } from '@/data/learningPersonas'
 import {
   REPLACE_ASSETS,
@@ -13,11 +12,10 @@ import {
 import { deprecatedProductCount } from '@/data/migrateData'
 import { useMigrateSelectionStore } from '@/store/useMigrateSelectionStore'
 import { logMigrateAction } from '@/utils/analytics'
-import { Button } from '../../ui/button'
-import { Input } from '../../ui/input'
-import { AssetList } from './AssetList'
-import { ProductRow } from './ProductRow'
-import { Pill, DECISION_ICON } from './workbenchUi'
+import { formatDate } from '@/lib/format'
+import { Chip, DataTable, FilterRow, RoleButton, type FacetOption } from '@/components/grammar'
+import { AreaPicker } from './AreaPicker'
+import { MigrateRecordViewer } from './MigrateRecordViewer'
 import {
   productsForDomain,
   filterProducts,
@@ -29,10 +27,15 @@ import type { SoftwareItem } from '@/types/MigrateTypes'
 import { getCertsForProduct } from '@/data/certificationXrefData'
 import { HYBRID_FACET_LABEL, type HybridFacet } from '@/data/hybridSupport'
 import { FilterDropdown } from '../../common/FilterDropdown'
-import { MobileFilterDrawer } from '../MobileFilterDrawer'
 import { DeepLinkNotice } from '../../common/DeepLinkNotice'
-import { useScrollToDeepLinkTarget, deepLinkSelector } from '@/hooks/useScrollToDeepLinkTarget'
-import { parseFacets, serializeFacets, type ReplaceViewState } from './replaceTabParams'
+import {
+  parseFacets,
+  pqcOfSupportSlug,
+  supportSlugOfPqc,
+  type ReplaceViewState,
+} from './replaceTabParams'
+import { productFipsBadge, productSupportWord } from './productStatus'
+import { SUPPORT_WORDS, supportSlug } from './roadmapEntries'
 
 const ASSET_BY_ID = new Map<string, ReplaceAsset>(REPLACE_ASSETS.map((a) => [a.id, a]))
 
@@ -70,6 +73,8 @@ interface ReplaceTabProps {
    *  second link). Undefined when embedded. */
   urlFilter?: string
   urlFacets?: string
+  /** The support facet (?support=) from the URL, with the same rule. */
+  urlSupport?: string
   /** The reader edited the text filter or facets while NO deep link is
    *  active — the parent mirrors them to ?rq= / ?facet= (replace). With a
    *  link active the same state rides on onViewChange instead, so both land
@@ -95,6 +100,7 @@ export function ReplaceTab({
   onViewChange,
   urlFilter,
   urlFacets,
+  urlSupport,
   onFilterStateChange,
   openProductId,
   onProductOpen,
@@ -106,10 +112,12 @@ export function ReplaceTab({
   const chooseProduct = useMigrateSelectionStore((s) => s.chooseProduct)
 
   const [selectedDomain, setSelectedDomain] = useState<DomainId | null>(initialDomain ?? 'tls')
+  // The open product (the record viewer): the address when the page owns it, else this tab's own.
+  const [localOpen, setLocalOpen] = useState<string | null>(null)
   const [filter, setFilter] = useState(initialFilter ?? urlFilter ?? '')
   const [productIdFilter, setProductIdFilter] = useState<string[] | undefined>(initialProductIds)
   const [facets, setFacets] = useState<ProductFacets>(() =>
-    urlFacets ? parseFacets(urlFacets) : NO_FACETS
+    urlFacets || urlSupport ? parseFacets(urlFacets, urlSupport) : NO_FACETS
   )
   // Follow ?rq= / ?facet= when they change under a mounted tab (Back/Forward,
   // a second shared link). Our own edits write exactly the value they set,
@@ -124,11 +132,11 @@ export function ReplaceTab({
   // carry it, and the reader's facets must survive those (a link that they
   // hide is revealed with an Undo instead — see the deep-link effect below).
   useEffect(() => {
-    if (!urlFacets) return
-    const next = parseFacets(urlFacets)
+    if (!urlFacets && !urlSupport) return
+    const next = parseFacets(urlFacets, urlSupport)
     // eslint-disable-next-line react-hooks/set-state-in-effect -- URL→state sync
-    setFacets((prev) => (serializeFacets(prev) === serializeFacets(next) ? prev : next))
-  }, [urlFacets])
+    setFacets((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
+  }, [urlFacets, urlSupport])
   // Facets the reader had before a deep link widened them (Undo restores them).
   const [facetsBeforeLink, setFacetsBeforeLink] = useState<ProductFacets | null>(null)
   const facetsRef = useRef(facets)
@@ -182,11 +190,6 @@ export function ReplaceTab({
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [initialDomain, initialFilter, initialProductIds, deepLinkKey])
 
-  useScrollToDeepLinkTarget(
-    expandProductId && deepLinkKey ? deepLinkKey : null,
-    expandProductId ? deepLinkSelector(expandProductId) : null
-  )
-
   // Any reader-driven change of domain / filter / facets ends the deep-linked view.
   // The reader's current filter/facets ride along so the URL stays in step.
   const consumeDeepLink = (state: ReplaceViewState = { filter, facets }) => {
@@ -198,18 +201,6 @@ export function ReplaceTab({
     else onFilterStateChange?.(state)
   }
 
-  // Back (a POP) that drops ?product=<id> closes the row that push opened:
-  // re-key it so it remounts collapsed. A fresh push never collapses others.
-  const navigationType = useNavigationType()
-  const [rowEpoch, setRowEpoch] = useState<ReadonlyMap<string, number>>(new Map())
-  const prevOpenProductIdRef = useRef(openProductId)
-  useEffect(() => {
-    const prev = prevOpenProductIdRef.current
-    prevOpenProductIdRef.current = openProductId
-    if (navigationType !== 'POP' || !prev || prev === openProductId) return
-    setRowEpoch((e) => new Map(e).set(prev, (e.get(prev) ?? 0) + 1))
-  }, [openProductId, navigationType])
-
   const onSelect = (d: DomainId) => {
     setSelectedDomain(d)
     setFilter('')
@@ -217,7 +208,7 @@ export function ReplaceTab({
     onViewChange?.(d, { filter: '' })
   }
 
-  // A catalog-wide product search (AssetList's top-level search box) jumping
+  // A catalog-wide product search (the area picker's search box) jumping
   // straight to one specific product — set its domain AND narrow the list to
   // just that product, rather than landing on the domain's full, unfiltered list.
   const onSelectProduct = (d: DomainId, productId: string) => {
@@ -245,53 +236,60 @@ export function ReplaceTab({
     [products, filter, productIdFilter, facets]
   )
 
-  const viewingLabel = asset?.label ?? (selectedDomain ? DOMAINS[selectedDomain].label : '')
+  // With the address in charge (the page passes onProductOpen) the open product is ?open=; Back
+  // that drops it closes the viewer. Embedded, the tab keeps it itself.
+  const viewerTag = onProductOpen
+    ? (openProductId ?? expandProductId ?? null)
+    : (localOpen ?? expandProductId ?? null)
+  const openProduct = (tag: string) => {
+    setLocalOpen(tag)
+    if (selectedDomain) onProductOpen?.(tag, selectedDomain)
+  }
+  const closeViewer = () => {
+    const closing = viewerTag
+    setLocalOpen(null)
+    if (closing) onProductClose?.(closing)
+  }
 
-  // "Filters" here means: viewing something other than the default domain, and/or
-  // a product-name search or an exact product-id set is narrowing the list — the
-  // things `onClearAll` resets.
-  const activeFilterCount =
-    (selectedDomain !== 'tls' ? 1 : 0) +
-    (filter.trim() || (productIdFilter && productIdFilter.length > 0) ? 1 : 0) +
-    Object.values(facets).filter((v) => v !== 'all').length
+  const supportCounts = useMemo(() => {
+    const out = Object.fromEntries(SUPPORT_WORDS.map((w) => [w, 0])) as Record<
+      (typeof SUPPORT_WORDS)[number],
+      number
+    >
+    for (const p of products) out[productSupportWord(p)] += 1
+    return out
+  }, [products])
+  const supportFacets: FacetOption[] = SUPPORT_WORDS.map((w) => ({
+    slug: supportSlug(w),
+    label: w,
+    count: supportCounts[w],
+  }))
+  const activeFilterText = [
+    filter.trim() ? `Search: ${filter.trim()}` : null,
+    ...Object.entries(facets)
+      .filter(([, v]) => v !== 'all')
+      .map(([k, v]) => `${k}: ${v}`),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  const clearAllFilters = () => {
+    setFilter('')
+    setProductIdFilter(undefined)
+    setFacets(NO_FACETS)
+    setFacetsBeforeLink(null)
+    reportFilterState({ filter: '', facets: NO_FACETS })
+  }
 
   return (
-    <div className="flex flex-col items-start gap-4 lg:flex-row">
-      <div className="hidden w-full lg:block lg:w-auto">
-        <AssetList
-          persona={persona}
-          selectedDomain={selectedDomain}
-          onSelect={onSelect}
-          onSelectProduct={onSelectProduct}
-        />
-      </div>
-      <div className="w-full space-y-2 lg:hidden">
-        {viewingLabel && (
-          <p className="text-xs text-muted-foreground">
-            Viewing: <span className="font-semibold text-foreground">{viewingLabel}</span>
-          </p>
-        )}
-        <MobileFilterDrawer
-          filterContent={
-            <AssetList
-              persona={persona}
-              selectedDomain={selectedDomain}
-              onSelect={onSelect}
-              onSelectProduct={onSelectProduct}
-            />
-          }
-          activeFilterCount={activeFilterCount}
-          onClearAll={() => {
-            // Reset to the default domain and clear ?domain= (one URL write).
-            setSelectedDomain('tls')
-            setFilter('')
-            setProductIdFilter(undefined)
-            onViewChange?.(null, { filter: '' })
-          }}
-        />
-      </div>
+    <div className="flex flex-col gap-4">
+      <AreaPicker
+        persona={persona}
+        selectedDomain={selectedDomain}
+        onSelect={onSelect}
+        onSelectProduct={onSelectProduct}
+      />
 
-      <div className="min-w-0 flex-1 lg:min-w-[380px]">
+      <div className="min-w-0">
         {asset ? (
           <>
             <AssetDetailCard
@@ -307,44 +305,33 @@ export function ReplaceTab({
           </>
         ) : selectedDomain ? (
           <div className="rounded-2xl border border-border bg-card p-4">
-            <h2 className="text-base font-bold font-display text-heading">
-              {DOMAINS[selectedDomain].label}
-            </h2>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <h2 className="type-section-title">{DOMAINS[selectedDomain].label}</h2>
+            <p className="mt-1 type-small text-muted-foreground">
               Foundational building blocks &amp; tooling — browse the full set below.
             </p>
           </div>
         ) : null}
 
         {selectedDomain && (
-          <>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-              <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-                {asset ? 'Products that replace this' : 'Products'} ·{' '}
-                <span className="text-foreground">{products.length} in catalog</span>
-              </p>
-              <div className="relative w-full sm:w-56">
-                <Search
-                  size={14}
-                  className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden
-                />
-                <Input
-                  value={filter}
-                  onChange={(e) => {
-                    setFilter(e.target.value)
-                    // Typing a fresh search must win over a stale deep-link id set —
-                    // filterProducts() would otherwise keep ignoring it.
-                    setProductIdFilter(undefined)
-                    reportFilterState({ filter: e.target.value })
-                  }}
-                  placeholder="Filter products…"
-                  aria-label="Filter products"
-                  className="pl-8"
-                />
-              </div>
-            </div>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
+          <div className="mt-4 flex flex-col gap-3">
+            <FilterRow
+              facetKey="support"
+              facets={supportFacets}
+              value={facets.pqc === 'all' ? null : supportSlugOfPqc(facets.pqc)}
+              onFacetChange={(slug) => setFacet((f) => ({ ...f, pqc: pqcOfSupportSlug(slug) }))}
+              search={{
+                value: filter,
+                label: 'Filter products',
+                onChange: (v) => {
+                  setFilter(v)
+                  // Typing a fresh search must win over a stale deep-link id set —
+                  // filterProducts() would otherwise keep ignoring it.
+                  setProductIdFilter(undefined)
+                  reportFilterState({ filter: v })
+                },
+              }}
+            />
+            <div className="flex flex-wrap items-center gap-2">
               <FilterDropdown
                 size="sm"
                 ariaLabel="Filter by catalogue population"
@@ -358,26 +345,6 @@ export function ReplaceTab({
                   setFacet((f) => ({
                     ...f,
                     population: (id === 'All' || !id ? 'all' : id) as ProductFacets['population'],
-                  }))
-                }
-              />
-              <FilterDropdown
-                size="sm"
-                ariaLabel="Filter by PQC status"
-                defaultLabel="Any PQC status"
-                items={[
-                  { id: 'available', label: 'Available' },
-                  { id: 'partial', label: 'Partial' },
-                  { id: 'psk', label: 'PSK' },
-                  { id: 'planned', label: 'Planned / roadmap' },
-                  { id: 'none', label: 'None' },
-                  { id: 'unknown', label: 'Not yet determined' },
-                ]}
-                selectedId={facets.pqc === 'all' ? 'All' : facets.pqc}
-                onSelect={(id) =>
-                  setFacet((f) => ({
-                    ...f,
-                    pqc: (id === 'All' || !id ? 'all' : id) as ProductFacets['pqc'],
                   }))
                 }
               />
@@ -413,115 +380,142 @@ export function ReplaceTab({
                   }))
                 }
               />
-              {filtered.length !== products.length && (
-                <span className="text-[11px] text-muted-foreground">
-                  Showing {filtered.length} of {products.length}
-                </span>
-              )}
             </div>
             {facetsBeforeLink && (
-              <div className="mt-2">
-                <DeepLinkNotice
-                  kind="widened"
-                  message="The linked product was hidden by your filters, so they were cleared to show it."
-                  onUndo={() => {
-                    setFacets(facetsBeforeLink)
-                    setFacetsBeforeLink(null)
-                    // Restoring facets is not "moving on" — the link stays.
-                    onFilterStateChange?.({ facets: facetsBeforeLink })
-                  }}
-                  onDismiss={() => setFacetsBeforeLink(null)}
-                />
-              </div>
+              <DeepLinkNotice
+                kind="widened"
+                message="The linked product was hidden by your filters, so they were cleared to show it."
+                onUndo={() => {
+                  setFacets(facetsBeforeLink)
+                  setFacetsBeforeLink(null)
+                  // Restoring facets is not "moving on" — the link stays.
+                  onFilterStateChange?.({ facets: facetsBeforeLink })
+                }}
+                onDismiss={() => setFacetsBeforeLink(null)}
+              />
             )}
             {deprecatedProductCount > 0 && (
-              <p className="mt-1 text-[11px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 {deprecatedProductCount} additional catalog{' '}
                 {deprecatedProductCount === 1 ? 'entry is' : 'entries are'} currently hidden pending
                 downloadable proof.
               </p>
             )}
 
-            <div className="mt-3 flex flex-col gap-2">
-              {products.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-                  <p>No catalog products mapped here yet.</p>
-                  {onGoToRoadmaps && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="mt-3"
-                      onClick={() => {
+            {products.length === 0 ? (
+              <DataTable
+                title={asset ? 'Products that replace this' : 'Products'}
+                columns={[{ key: 'softwareName', header: 'Product' }]}
+                rows={[]}
+                getTag={(p: SoftwareItem) => p.productId}
+                onOpen={() => {}}
+                emptyThing="products mapped here"
+                onSuggest={
+                  onGoToRoadmaps
+                    ? () => {
                         logMigrateAction(
                           'Check Vendor Roadmaps Instead',
                           selectedDomain ?? undefined
                         )
                         onGoToRoadmaps()
-                      }}
-                    >
-                      Check vendor roadmaps instead
-                    </Button>
-                  )}
-                </div>
-              ) : filtered.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-                  <p>
-                    {filter.trim()
-                      ? `No products match “${filter.trim()}” under the current filters.`
-                      : 'No products match the current filters.'}
-                  </p>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="mt-3"
-                    onClick={() => {
-                      setFilter('')
-                      setProductIdFilter(undefined)
-                      setFacets(NO_FACETS)
-                      setFacetsBeforeLink(null)
-                      reportFilterState({ filter: '', facets: NO_FACETS })
-                    }}
-                  >
-                    Clear filters
-                  </Button>
-                </div>
-              ) : (
-                filtered.map((p) => {
-                  const isLinked = !!expandProductId && p.productId === expandProductId
-                  return (
-                    <ProductRow
-                      // Re-key the linked row per link so it mounts expanded even if
-                      // it was already on screen collapsed (and per Back, below).
-                      key={`${p.productId || p.softwareName}${isLinked ? `:${deepLinkKey}` : ''}:${rowEpoch.get(p.productId) ?? 0}`}
-                      product={p}
-                      defaultExpanded={isLinked}
-                      onExpand={
-                        onProductOpen && p.productId
-                          ? () => onProductOpen(p.productId, selectedDomain)
-                          : undefined
                       }
-                      onCollapse={
-                        isLinked
-                          ? () => consumeDeepLink()
-                          : onProductClose && p.productId
-                            ? () => onProductClose(p.productId)
-                            : undefined
-                      }
-                      // Key the choice on the domain id, not the replace-asset id:
-                      // foundation/infrastructure domains have no ReplaceAsset, so
-                      // gating on `asset` left their Choose button dead. For replace
-                      // domains selectedDomain === asset.id, so behavior is unchanged.
-                      chosen={(choice[selectedDomain] ?? []).includes(p.softwareName)}
-                      onChoose={() => chooseProduct(selectedDomain, p.softwareName)}
-                    />
-                  )
-                })
-              )}
-            </div>
-          </>
+                    : undefined
+                }
+              />
+            ) : (
+              <DataTable
+                title={`${asset ? 'Products that replace this' : 'Products'} · ${products.length} in catalog`}
+                rows={filtered}
+                pageSize={25}
+                getTag={(p) => p.productId || p.softwareName}
+                onOpen={openProduct}
+                openTag={viewerTag}
+                emptyThing="products"
+                activeFilter={activeFilterText || undefined}
+                onClearFilters={clearAllFilters}
+                columns={[
+                  { key: 'softwareName', header: 'Product', phone: 'title' },
+                  { key: 'categoryName', header: 'Category', phone: 'meta' },
+                  {
+                    key: 'support',
+                    header: 'Support',
+                    phone: 'status',
+                    render: (p) => <Chip family="support" word={productSupportWord(p)} />,
+                  },
+                  {
+                    key: 'fips',
+                    header: 'FIPS 140-3',
+                    render: (p) => {
+                      const fips = productFipsBadge(p)
+                      return fips ? <Chip family="category" word={fips.label} /> : null
+                    },
+                  },
+                  {
+                    key: 'verified',
+                    header: 'Verified',
+                    phone: 'meta',
+                    render: (p) =>
+                      p.lastVerifiedDate ? formatDate(p.lastVerifiedDate, 'day') : 'Not recorded',
+                  },
+                  {
+                    key: 'choose',
+                    header: 'Plan',
+                    render: (p) => (
+                      <ChooseButton
+                        product={p}
+                        chosen={(choice[selectedDomain] ?? []).includes(p.softwareName)}
+                        onChoose={() => chooseProduct(selectedDomain, p.softwareName)}
+                      />
+                    ),
+                  },
+                ]}
+              />
+            )}
+          </div>
         )}
       </div>
+
+      <MigrateRecordViewer
+        tag={viewerTag}
+        onOpen={(tag) => (tag ? openProduct(tag) : closeViewer())}
+        productActions={(product) => (
+          <ChooseButton
+            product={product}
+            chosen={(choice[selectedDomain ?? 'tls'] ?? []).includes(product.softwareName)}
+            onChoose={() => selectedDomain && chooseProduct(selectedDomain, product.softwareName)}
+          />
+        )}
+      />
     </div>
+  )
+}
+
+/** Choose a product for the plan, or take it out: one button wherever a product is listed. */
+function ChooseButton({
+  product,
+  chosen,
+  onChoose,
+}: {
+  product: SoftwareItem
+  chosen: boolean
+  onChoose: () => void
+}) {
+  return (
+    <RoleButton
+      dense
+      emphasis={chosen ? 'secondary' : 'quiet'}
+      aria-pressed={chosen}
+      onClick={(e) => {
+        e.stopPropagation()
+        onChoose()
+      }}
+      onKeyDown={(e) => e.stopPropagation()}
+      aria-label={
+        chosen ? `Remove ${product.softwareName} from plan` : `Choose ${product.softwareName}`
+      }
+    >
+      {chosen ? 'In plan' : 'Choose'}
+    </RoleButton>
   )
 }
 
@@ -539,27 +533,17 @@ function AssetDetailCard({
     <div className="glass-panel p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-base font-bold font-display text-heading">{asset.label}</h2>
-          <Pill tone={decision.tone} icon={DECISION_ICON[asset.decision]}>
-            {decision.label}
-          </Pill>
+          <h2 className="type-section-title">{asset.label}</h2>
+          <Chip family="category" word={decision.label} />
         </div>
-        <Button
-          variant={inPlan ? 'secondary' : 'gradient'}
-          size="sm"
+        <RoleButton
+          emphasis={inPlan ? 'secondary' : 'primary'}
           onClick={onToggle}
+          aria-pressed={inPlan}
           aria-label={inPlan ? `Remove ${asset.label} from plan` : `Add ${asset.label} to plan`}
         >
-          {inPlan ? (
-            <>
-              <Check size={14} /> In your plan
-            </>
-          ) : (
-            <>
-              <Plus size={14} /> Add to plan
-            </>
-          )}
-        </Button>
+          {inPlan ? 'In your plan' : 'Add to plan'}
+        </RoleButton>
       </div>
       <p className="mt-1 text-[11px] text-muted-foreground">{asset.where}</p>
 

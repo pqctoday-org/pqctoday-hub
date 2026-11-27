@@ -147,25 +147,26 @@ export function useAssessFlow({
   )
   const maxIdx = Math.max(visitedIdx, answeredMaxIdx)
 
-  // ?step deep link (read) — same semantics as the legacy wizard.
+  // ?step deep link (read). The address counts from 1 (UX grammar); the store counts from 0.
   useEffect(() => {
     const sp = searchParams.get('step')
     if (sp === null) return
     if (sp === lastWrittenStep.current) return
-    const parsed = parseInt(sp, 10)
+    const parsed = parseInt(sp, 10) - 1
     if (isNaN(parsed) || parsed < 0) return
     const key = keyAtStoreIndex(mode, parsed)
     if (key && renderOrder.includes(key) && parsed !== currentStep) setStep(parsed)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, mode])
 
-  // ?step deep link (write) — mirror currentStep into the URL.
+  // ?step deep link (write) — mirror currentStep into the URL (1-based).
   useEffect(() => {
     const cur = searchParams.get('step')
-    if (cur === String(currentStep)) return
+    const written = String(currentStep + 1)
+    if (cur === written) return
     const next = new URLSearchParams(searchParams)
-    next.set('step', String(currentStep))
-    lastWrittenStep.current = String(currentStep)
+    next.set('step', written)
+    lastWrittenStep.current = written
     setSearchParams(next, { replace: true })
   }, [currentStep, searchParams, setSearchParams])
 

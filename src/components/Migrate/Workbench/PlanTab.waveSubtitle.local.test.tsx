@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { REPLACE_ASSETS } from '@/data/migrationAssets'
@@ -37,8 +37,10 @@ describe('Plan wave metadata reader', () => {
     expect(
       screen.getByText('Fixture: assess actual exposure before sequencing')
     ).toBeInTheDocument()
+    // The plan shows one stage at a time: the strip names both, and the second is a step away.
+    expect(screen.getAllByText(WAVES_FALLBACK[1].title).length).toBeGreaterThan(1)
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(WAVES_FALLBACK[2].title) }))
     expect(screen.getByText(WAVES_FALLBACK[2].subtitle)).toBeInTheDocument()
-    expect(screen.getByText(WAVES_FALLBACK[1].title)).toBeInTheDocument()
     expect(screen.queryByText(/Public TLS & VPN — highest exposure/)).not.toBeInTheDocument()
     expect(posture.waves.map((wave) => wave.wave)).toEqual([1, 2])
   })

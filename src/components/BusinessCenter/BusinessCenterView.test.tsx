@@ -1,12 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { BrowserRouter, MemoryRouter, useLocation } from 'react-router'
 import { BusinessCenterView } from './BusinessCenterView'
 import '@testing-library/jest-dom'
 import { CSWP39_ZONE_DETAILS, CSWP39_ZONE_ORDER } from '@/data/cswp39ZoneData'
 import { useCommandCenterOnboardingStore } from '@/store/useCommandCenterOnboardingStore'
 import { BUSINESS_TOOLS } from './businessToolsRegistry'
+
+/** The zone panels on show: one at a time, the zone the address or the role's lens names. */
+const shownZones = () => CSWP39_ZONE_ORDER.filter((z) => document.getElementById(`zone-${z}`))
+/** The strip's step button for a zone. */
+const stripStep = (zone: (typeof CSWP39_ZONE_ORDER)[number]) =>
+  within(screen.getByRole('list', { name: 'CSWP 39 zones' })).getAllByRole('button')[
+    CSWP39_ZONE_ORDER.indexOf(zone)
+  ]
 
 const mockUseIsMobileShell = vi.hoisted(() => vi.fn(() => false))
 vi.mock('@/hooks/useIsMobileShell', () => ({
@@ -326,40 +334,28 @@ describe('BusinessCenterView', () => {
     // Should NOT show welcome state
     expect(screen.queryByText('Welcome to your PQC Command Center')).not.toBeInTheDocument()
 
-    // Should show all 6 zone titles in fixed Fig 3 order. Both the diagram
-    // (CommandCenterStrategicPlan) and the per-zone panels render headings
-    // for each zone, so we filter unique zone titles in order.
-    const headings = screen.getAllByRole('heading', { level: 3 })
-    const zoneTitles = [
-      'Governance',
-      'Assets',
-      'Management Tools',
-      'Data-Centric Risk Management',
-      'Mitigation',
-      'Migration',
-    ]
-    const renderedTitles = headings
-      .map((h) => h.textContent ?? '')
-      .filter((t) => zoneTitles.some((z) => t.startsWith(z)))
-    // Each zone title may appear multiple times (diagram tile + panel header),
-    // so confirm at least 6 matches and that all 6 zones are represented.
-    expect(renderedTitles.length).toBeGreaterThanOrEqual(6)
-    for (const zone of zoneTitles) {
-      expect(renderedTitles.some((t) => t.startsWith(zone))).toBe(true)
-    }
+    // The strip lists all 6 zones in fixed Fig 3 order, one step each; one panel is on show.
+    const steps = within(screen.getByRole('list', { name: 'CSWP 39 zones' })).getAllByRole('button')
+    expect(steps).toHaveLength(6)
+    CSWP39_ZONE_ORDER.forEach((zone, i) =>
+      // eslint-disable-next-line security/detect-object-injection -- zone is a ZoneId, a closed union
+      expect(steps[i]).toHaveTextContent(CSWP39_ZONE_DETAILS[zone].label)
+    )
+    expect(shownZones()).toHaveLength(1)
 
     // Cross-cuts: action items strip + learning bar
     expect(screen.getByText('Executive Learning Path')).toBeInTheDocument()
     expect(screen.getByText('Your next steps')).toBeInTheDocument()
   })
 
-  it('renders the Fig 3 strategic plan diagram heading', () => {
+  it('shows the four counts of the page above the zone strip', () => {
     mockAssessmentStore.assessmentStatus = 'in-progress'
 
     renderView()
 
-    expect(screen.getByText('CSWP.39 Crypto Agility Strategic Plan')).toBeInTheDocument()
-    expect(screen.getByText(/Crypto Agility \(iterative loop\)/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Command Center at a glance' })).toBeInTheDocument()
+    for (const label of ['Artifacts created', 'Zones started', 'Next steps', 'Risk score'])
+      expect(screen.getByText(label)).toBeInTheDocument()
   })
 
   it('shows context banner when industry and country are set', () => {
@@ -421,7 +417,7 @@ describe('BusinessCenterView', () => {
     expect(screen.getByText('0/6 modules')).toBeInTheDocument()
   })
 
-  it('renders a §-reference chip on each zone panel', () => {
+  it('renders a §-reference on the zone panel on show', () => {
     mockAssessmentStore.assessmentStatus = 'in-progress'
     // §-ref chips are only shown at intermediate/advanced density.
     // Use developer persona with no experienceLevel override to get advanced density.
@@ -430,12 +426,11 @@ describe('BusinessCenterView', () => {
 
     renderView()
 
-    // Each zone panel header shows a "NIST CSWP.39 §..." or "NIST CSWP.39 Fig.3 ..."
-    // chip from CSWP39_ZONE_DETAILS[zone].cswpRef. There are six zones, so at least
-    // six such chips render in the panel stack below the diagram. (Assets cites
-    // Fig.3 per audit M3 — paper has no §5.2 anchor for the Assets element.)
+    // The zone panel on show has its "NIST CSWP.39 §..." or "NIST CSWP.39 Fig.3 ..." reference
+    // from CSWP39_ZONE_DETAILS[zone].cswpRef. (Assets cites Fig.3 per audit M3 — paper has no
+    // §5.2 anchor for the Assets element.)
     const refs = screen.getAllByText(/^NIST CSWP\.39 /)
-    expect(refs.length).toBeGreaterThanOrEqual(6)
+    expect(refs.length).toBeGreaterThanOrEqual(1)
   })
 
   it('shows welcome state instead of step stack when fully empty', () => {
@@ -495,37 +490,36 @@ describe('BusinessCenterView ?zone= deep link', () => {
     )
   }
 
-  it('opens the deep-linked zone, then lets the user switch to another zone', () => {
+  it('shows the deep-linked zone, then lets the user switch to another zone', () => {
     renderAt('/business?zone=mitigation')
 
-    // The linked zone opens on arrival.
-    expect(screen.getByRole('button', { name: 'Collapse Mitigation' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Expand Governance' })).toBeInTheDocument()
+    // The linked zone is on show, and the address keeps naming it.
+    expect(shownZones()).toEqual(['mitigation'])
+    expect(screen.getByTestId('location-search')).toHaveTextContent('zone=mitigation')
 
-    // Selecting another zone moves the open zone; the deep link no longer pins it.
-    fireEvent.click(screen.getByRole('button', { name: 'Expand Governance' }))
-    expect(screen.getByRole('button', { name: 'Collapse Governance' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Expand Mitigation' })).toBeInTheDocument()
+    // Choosing another step moves the zone on show and the address with it (replace, not push).
+    fireEvent.click(stripStep('governance'))
+    expect(shownZones()).toEqual(['governance'])
+    expect(screen.getByTestId('location-search')).toHaveTextContent('zone=governance')
   })
 
-  it('lets the user collapse the deep-linked zone', () => {
+  it('always has one zone on show: there is no collapse', () => {
     renderAt('/business?zone=governance')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Collapse Governance' }))
-    expect(screen.getByRole('button', { name: 'Expand Governance' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Collapse / })).not.toBeInTheDocument()
+    expect(shownZones()).toEqual(['governance'])
   })
 
-  it('removes zone from the URL and keeps other query params', () => {
+  it('keeps zone in the URL beside the other query params', () => {
     renderAt('/business?foo=bar&zone=assets')
 
-    expect(screen.getByTestId('location-search')).not.toHaveTextContent('zone=')
+    expect(screen.getByTestId('location-search')).toHaveTextContent('zone=assets')
     expect(screen.getByTestId('location-search')).toHaveTextContent('foo=bar')
-    expect(screen.getByRole('button', { name: 'Collapse Assets' })).toBeInTheDocument()
+    expect(shownZones()).toEqual(['assets'])
   })
 })
 
-describe('BusinessCenterView ?zone= keeps the zone anchor in the address bar', () => {
+describe('BusinessCenterView ?zone= stays in the address bar', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     Element.prototype.scrollIntoView = vi.fn()
@@ -538,17 +532,16 @@ describe('BusinessCenterView ?zone= keeps the zone anchor in the address bar', (
     window.history.replaceState(null, '', '/')
   })
 
-  // BrowserRouter, not MemoryRouter: the zone scroll effect writes #zone-<id>
-  // with window.history, and the router's own navigation is what can drop it.
-  it('still shows #zone-<id> in the URL after the consumed ?zone= param is removed', () => {
+  // BrowserRouter, not MemoryRouter: the real address bar is what a reload and a shared link read.
+  it('keeps ?zone=<zone id> in the URL', () => {
     window.history.replaceState(null, '', '/business?zone=mitigation')
     render(
       <BrowserRouter>
         <BusinessCenterView />
       </BrowserRouter>
     )
-    expect(window.location.search).not.toContain('zone=')
-    expect(window.location.hash).toBe('#zone-mitigation')
+    expect(window.location.search).toContain('zone=mitigation')
+    expect(window.location.hash).toBe('')
   })
 })
 
@@ -588,25 +581,25 @@ describe('BusinessCenterView empty profile with zone links', () => {
     renderEmptyAt('/business?zone=mitigation')
 
     expect(screen.queryByText(WELCOME)).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Collapse Mitigation' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Expand Governance' })).toBeInTheDocument()
+    expect(shownZones()).toEqual(['mitigation'])
   })
 
-  it('keeps the zone map after ?zone= is stripped from the URL', () => {
+  it('keeps the zone map and ?zone= in the URL', () => {
     renderEmptyAt('/business?zone=mitigation')
 
-    // The param is removed by the page; the map and the open zone stay.
-    expect(screen.getByTestId('location-search')).not.toHaveTextContent('zone=')
+    expect(screen.getByTestId('location-search')).toHaveTextContent('zone=mitigation')
     expect(screen.queryByText(WELCOME)).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Collapse Mitigation' })).toBeInTheDocument()
+    expect(shownZones()).toEqual(['mitigation'])
   })
 
   it('shows the zone map with the linked zone open for a #zone- hash on an empty profile', () => {
     window.history.replaceState(null, '', '/business#zone-mitigation')
     renderEmptyAt('/business#zone-mitigation')
 
+    // The old address becomes ?zone=<zone id>.
     expect(screen.queryByText(WELCOME)).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Collapse Mitigation' })).toBeInTheDocument()
+    expect(shownZones()).toEqual(['mitigation'])
+    expect(screen.getByTestId('location-search')).toHaveTextContent('zone=mitigation')
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
   })
 
@@ -615,7 +608,7 @@ describe('BusinessCenterView empty profile with zone links', () => {
     renderEmptyAt('/business#step-implement')
 
     expect(screen.queryByText(WELCOME)).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Collapse Migration' })).toBeInTheDocument()
+    expect(shownZones()).toEqual(['migration'])
   })
 
   it('keeps the welcome screen for a zone link that names no real zone', () => {
@@ -632,34 +625,26 @@ describe('BusinessCenterView empty profile with zone links', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Explore the six zones' }))
 
     expect(screen.queryByText(WELCOME)).not.toBeInTheDocument()
-    for (const zone of CSWP39_ZONE_ORDER) {
-      // eslint-disable-next-line security/detect-object-injection -- zone is a ZoneId, a closed union
-      const title = CSWP39_ZONE_DETAILS[zone].title
-      expect(
-        screen.getByRole('button', {
-          name: (name) => name === `Expand ${title}` || name === `Collapse ${title}`,
-        })
-      ).toBeInTheDocument()
-    }
+    expect(
+      within(screen.getByRole('list', { name: 'CSWP 39 zones' })).getAllByRole('button')
+    ).toHaveLength(CSWP39_ZONE_ORDER.length)
   })
 
   it('still switches zones after the map has been opened from the welcome screen', () => {
     renderEmptyAt('/business')
     fireEvent.click(screen.getByRole('button', { name: 'Explore the six zones' }))
 
-    // An executive's lens opens Governance by default; a click moves the open zone.
-    expect(screen.getByRole('button', { name: 'Collapse Governance' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Expand Assets' }))
-    expect(screen.getByRole('button', { name: 'Collapse Assets' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Expand Governance' })).toBeInTheDocument()
+    // An executive's lens opens Governance by default; a click moves the zone on show.
+    expect(shownZones()).toEqual(['governance'])
+    fireEvent.click(stripStep('assets'))
+    expect(shownZones()).toEqual(['assets'])
   })
 
   it('still switches zones after a ?zone= link opened the map', () => {
     renderEmptyAt('/business?zone=mitigation')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Expand Governance' }))
-    expect(screen.getByRole('button', { name: 'Collapse Governance' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Expand Mitigation' })).toBeInTheDocument()
+    fireEvent.click(stripStep('governance'))
+    expect(shownZones()).toEqual(['governance'])
   })
 
   it('the walkthrough jump link reveals the zone map on an empty profile', () => {
@@ -671,8 +656,8 @@ describe('BusinessCenterView empty profile with zone links', () => {
     )
 
     expect(screen.queryByText(WELCOME)).not.toBeInTheDocument()
-    // The executive's lens zone (Governance) is the one that opens.
-    expect(screen.getByRole('button', { name: 'Collapse Governance' })).toBeInTheDocument()
+    // The executive's lens zone (Governance) is the one on show.
+    expect(shownZones()).toEqual(['governance'])
   })
 })
 
@@ -698,10 +683,7 @@ describe('BusinessCenterView open zone by role', () => {
     )
   }
 
-  const openTitles = () =>
-    CSWP39_ZONE_ORDER.filter((z) =>
-      screen.queryByRole('button', { name: `Collapse ${CSWP39_ZONE_DETAILS[z].title}` })
-    ).map((z) => CSWP39_ZONE_DETAILS[z].title)
+  const openTitles = () => shownZones().map((z) => CSWP39_ZONE_DETAILS[z].title)
 
   it('an executive opens Governance at basic density', () => {
     mockPersonaStore.experienceLevel = 'curious'

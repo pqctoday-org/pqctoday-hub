@@ -3,11 +3,12 @@
 // The persistent step-map rail — domain-grouped steps with progress, time-left,
 // answered ticks and click-to-edit on any reached step. Replaces the legacy thin
 // StepIndicator.
-import React, { useState } from 'react'
-import { Check, Zap, ChevronDown } from 'lucide-react'
+import React from 'react'
+import { Zap } from 'lucide-react'
 import { Button } from '../../ui/button'
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
-import { DOMAIN_META, TONES } from './tones'
+import { StepStrip } from '@/components/grammar'
+import { DOMAIN_META } from './tones'
 import {
   STEP_META,
   TRACK_INFO,
@@ -40,9 +41,6 @@ export const AssessStepRail: React.FC<AssessStepRailProps> = ({ flow, mode, onSw
   // Where the reader has actually walked to; answered-but-unvisited steps are
   // reachable (furthest) without making a blank optional step before them look done.
   const walked = Math.max(flow.visitedIdx ?? maxIdx, stepIdx)
-  // The step map is collapsed by default on mobile (< lg) and shown as a tappable
-  // progress header; on lg+ it is always expanded as the sticky rail.
-  const [expanded, setExpanded] = useState(false)
   const currentDomain = DOMAIN_META[STEP_META[activeKey].domain]
 
   // A required step is "answered" once its validator passes (value or "not sure").
@@ -52,113 +50,31 @@ export const AssessStepRail: React.FC<AssessStepRailProps> = ({ flow, mode, onSw
 
   const answeredCount = renderOrder.filter((k, i) => isAnswered(k, i)).length
   const total = renderOrder.length
-  const pct = Math.round((answeredCount / total) * 100)
   const minsLeft = Math.max(1, Math.round((total - answeredCount) * 0.4))
 
-  // Precompute where a domain header starts (no render-time mutation).
-  const showHeaderAt = renderOrder.map(
-    (k, i) =>
-      // eslint-disable-next-line security/detect-object-injection
-      i === 0 || STEP_META[k].domain !== STEP_META[renderOrder[i - 1]].domain
-  )
-
   return (
-    <aside className="w-full lg:sticky lg:top-4 lg:w-[236px] lg:shrink-0">
-      <div className="glass-panel rounded-2xl p-3.5">
-        {/* Header: tappable progress toggle on mobile; static on lg+. */}
-        <Button
-          variant="ghost"
-          onClick={() => setExpanded((e) => !e)}
-          aria-expanded={expanded}
-          className="mb-1.5 h-auto min-h-[44px] w-full items-center justify-between gap-2 p-0 hover:bg-transparent md:min-h-0 lg:pointer-events-none"
-        >
-          <span className="flex min-w-0 flex-col text-left">
-            <span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-              {answeredCount} of {total} answered
-            </span>
-            <span className="truncate text-[11px] font-medium text-muted-foreground lg:hidden">
-              Step {stepIdx + 1} of {total} · {currentDomain.label}
-            </span>
-          </span>
-          <span className="flex shrink-0 items-center gap-1.5">
-            <span className="font-mono text-[10.5px] text-primary">~{minsLeft} min left</span>
-            <ChevronDown
-              size={15}
-              className={`text-muted-foreground transition-transform lg:hidden ${expanded ? 'rotate-180' : ''}`}
-            />
-          </span>
-        </Button>
-        <div className="mb-3.5 h-1.5 overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full rounded-full bg-primary transition-[width]"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-
-        <ol className={`flex-col gap-0.5 lg:flex ${expanded ? 'flex' : 'hidden'}`}>
-          {renderOrder.map((key, i) => {
-            const meta = STEP_META[key]
-            // eslint-disable-next-line security/detect-object-injection
-            const showHeader = showHeaderAt[i]
-            const domain = DOMAIN_META[meta.domain]
-            const current = i === stepIdx
-            const answered = isAnswered(key, i)
-            const reachable = i <= furthest
-
-            return (
-              <li key={key}>
-                {showHeader && (
-                  <div
-                    className={`px-1 pb-1 pt-2.5 text-[9.5px] font-bold uppercase tracking-wide ${TONES[domain.tone].text}`}
-                  >
-                    {domain.label}
-                  </div>
-                )}
-                <Button
-                  variant="ghost"
-                  disabled={!reachable}
-                  onClick={() => flow.jumpTo(i)}
-                  aria-current={current ? 'step' : undefined}
-                  className={[
-                    'h-auto min-h-[44px] md:min-h-0 w-full justify-start gap-2.5 rounded-lg px-2 py-1.5 text-left',
-                    current
-                      ? 'border border-primary/35 bg-primary/10 hover:bg-primary/10'
-                      : 'border border-transparent hover:bg-muted/50',
-                  ].join(' ')}
-                >
-                  <span
-                    className={[
-                      'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold',
-                      answered && !current
-                        ? 'bg-status-success/15 text-status-success'
-                        : current
-                          ? 'bg-primary text-primary-foreground'
-                          : 'border border-border bg-muted text-muted-foreground',
-                    ].join(' ')}
-                  >
-                    {answered && !current ? <Check size={12} strokeWidth={3} /> : i + 1}
-                  </span>
-                  <span
-                    className={[
-                      'min-w-0 flex-1 truncate text-xs',
-                      current
-                        ? 'font-bold text-foreground'
-                        : reachable
-                          ? 'font-medium text-foreground/80'
-                          : 'text-muted-foreground',
-                    ].join(' ')}
-                  >
-                    {meta.label}
-                  </span>
-                </Button>
-              </li>
-            )
-          })}
-        </ol>
-      </div>
+    <aside className="flex w-full min-w-0 flex-col gap-3">
+      <p className="type-small text-muted-foreground">
+        <span className="type-eyebrow">
+          {answeredCount} of {total} answered
+        </span>{' '}
+        · Step {stepIdx + 1} of {total} · {currentDomain.label} · <span>~{minsLeft} min left</span>
+      </p>
+      <StepStrip
+        label="Assessment steps"
+        steps={renderOrder.map((key) => ({
+          id: key,
+          // eslint-disable-next-line security/detect-object-injection
+          label: STEP_META[key].label,
+        }))}
+        currentId={activeKey}
+        doneIds={renderOrder.filter((k, i) => i !== stepIdx && isAnswered(k, i))}
+        disabledIds={renderOrder.filter((_, i) => i > furthest)}
+        onSelect={(id) => flow.jumpTo(renderOrder.indexOf(id as AssessStepKey))}
+      />
 
       {mode === 'quick' && (
-        <div className="mt-3 hidden rounded-xl border border-status-warning/30 bg-status-warning/10 p-3 lg:block">
+        <div className="rounded-xl border border-status-warning/30 bg-status-warning/10 p-3">
           <div className="mb-1 text-[11px] font-bold text-status-warning">
             Fast track → partial report
           </div>

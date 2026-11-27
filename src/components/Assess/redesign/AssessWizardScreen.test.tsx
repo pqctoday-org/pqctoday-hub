@@ -41,9 +41,9 @@ describe('AssessWizardScreen (two-pane wizard, real step bodies)', () => {
     renderScreen()
     // The pane supplies the heading (the step body suppresses its own).
     expect(screen.getByRole('heading', { name: /what industry are you in/i })).toBeInTheDocument()
-    // Domain "Your organization" shows both as the rail group header and the
-    // question pane's domain tag.
-    expect(screen.getAllByText('Your organization').length).toBeGreaterThanOrEqual(2)
+    // The step strip lists the steps, and the question pane carries the domain tag.
+    expect(screen.getByRole('list', { name: 'Assessment steps' })).toBeInTheDocument()
+    expect(screen.getAllByText(/Your organization/).length).toBeGreaterThanOrEqual(1)
     // Consolidated assist strip.
     expect(screen.getByRole('button', { name: /why we ask/i })).toBeInTheDocument()
   })

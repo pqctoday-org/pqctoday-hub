@@ -4,17 +4,10 @@
 // (slot-prop-suppressed) step body + footer control deck. Reuses the legacy step
 // components for the option grids so all dynamic data logic is preserved.
 import React, { useState } from 'react'
-import {
-  ChevronLeft,
-  ChevronRight,
-  Info,
-  AlertCircle,
-  RotateCcw,
-  Link2,
-  ArrowRight,
-} from 'lucide-react'
+import { Info, AlertCircle, ArrowRight } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { Button } from '../../ui/button'
+import { RoleButton, verbLabel } from '@/components/grammar'
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
 import { logAssessReset } from '../../../utils/analytics'
 import { CSWP39StepBadge } from '../../shared/CSWP39StepBadge'
@@ -58,7 +51,8 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
 
   const saveLink = () => {
     const url = new URL(window.location.href)
-    url.searchParams.set('step', String(storeStep))
+    // ?step=<n> is 1-based (the address contract); the store counts from 0.
+    url.searchParams.set('step', String(storeStep + 1))
     navigator.clipboard.writeText(url.toString())
     toast.success('Resume link copied — your answers are saved on this device')
   }
@@ -69,8 +63,8 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
         {/* Tag row */}
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <span className={pillClasses(domain.tone)}>{domain.label}</span>
-          <span className="font-mono text-[11px] text-muted-foreground">
-            Step {stepIdx + 1} / {total}
+          <span className="type-small text-muted-foreground">
+            Step {stepIdx + 1} of {total}
           </span>
           {meta.freelyOptional && (
             <span className="rounded-full border border-border px-2 py-0.5 text-[10px] text-muted-foreground">
@@ -128,62 +122,50 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
 
       {/* Footer control deck — sticky to the bottom on mobile for thumb reach. */}
       <div className="glass-panel rounded-2xl sticky bottom-0 z-10 flex flex-wrap items-center gap-3 px-4 py-3 lg:static">
-        <Button
-          variant="outline"
+        <RoleButton
           onClick={() =>
             onCancelEdit ? onCancelEdit() : stepIdx === 0 ? onExitToChooser() : flow.back()
           }
-          className="gap-1"
         >
-          <ChevronLeft size={15} />
-          {onCancelEdit ? 'Back to review' : 'Back'}
-        </Button>
-        <span className="font-mono text-[11px] text-muted-foreground">
-          Step {stepIdx + 1} / {total}
+          {onCancelEdit ? 'Back to review' : verbLabel('back')}
+        </RoleButton>
+        <span className="type-small text-muted-foreground">
+          Step {stepIdx + 1} of {total}
         </span>
 
-        <Button
-          variant="ghost"
+        <RoleButton
+          emphasis="quiet"
           onClick={saveLink}
-          className="ml-auto h-auto gap-1 text-xs text-muted-foreground hover:text-primary"
+          className="ml-auto"
           title="Copy a link to resume from this step"
         >
-          <Link2 size={13} />
-          Save link
-        </Button>
-        <Button
-          variant="ghost"
+          {verbLabel('copyLink')}
+        </RoleButton>
+        <RoleButton
+          emphasis="quiet"
           onClick={() => {
             logAssessReset()
             reset()
           }}
-          className="h-auto gap-1 text-xs text-muted-foreground hover:text-destructive"
           title="Clear all answers and start over"
         >
-          <RotateCcw size={13} />
-          Reset
-        </Button>
+          {verbLabel('startOver')}
+        </RoleButton>
         {meta.freelyOptional && (
-          <Button
-            variant="ghost"
-            onClick={() => flow.next()}
-            className="h-auto text-xs font-semibold text-muted-foreground underline-offset-4 hover:text-foreground"
-          >
-            Skip
-          </Button>
+          <RoleButton emphasis="quiet" onClick={() => flow.next()}>
+            {verbLabel('skipStep')}
+          </RoleButton>
         )}
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={() => {
             if (onSaveEdit && canProceed) onSaveEdit()
             else flow.next()
           }}
           data-workshop-target={isLast ? 'assess-submit' : 'assess-next'}
-          className="gap-1.5 font-bold"
         >
-          {onSaveEdit ? 'Save and return' : isLast ? 'Review answers' : 'Continue'}
-          <ChevronRight size={15} />
-        </Button>
+          {onSaveEdit ? 'Save and return' : isLast ? 'Review answers' : verbLabel('continue')}
+        </RoleButton>
       </div>
 
       <StepPersonaInfoModal

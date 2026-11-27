@@ -34,8 +34,10 @@ test('certification engineer gets evidence-first planning without false readines
   await setRole(page, 'cert-engineer')
   await page.goto('/migrate')
 
-  await expect(page.getByText(/Educational planning exercise/i)).toBeVisible()
+  // The notice line says it in one line; More shows the longer explanation.
   await expect(page.getByText(/not a readiness or compliance assessment/i)).toBeVisible()
+  await page.getByRole('button', { name: 'More ›' }).click()
+  await expect(page.getByText(/Educational planning exercise/i)).toBeVisible()
   await page.getByRole('button', { name: /Add TLS key exchange to plan/i }).click()
   await expect(page.getByText('Planning coverage')).toBeVisible()
   await expect(page.getByText('0%')).toBeVisible()
@@ -53,7 +55,7 @@ test('role narrowing can be dismissed and all educational tabs are reachable', a
 
   const roleNote = page.getByText(/matched to your role/i).first()
   await expect(roleNote).toBeVisible()
-  await page.getByRole('button', { name: 'See all' }).first().click()
+  await page.getByRole('button', { name: 'Show all' }).first().click()
   await expect(roleNote).toHaveCount(0)
 
   for (const name of [

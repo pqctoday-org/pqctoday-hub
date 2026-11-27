@@ -140,3 +140,12 @@ describe('ChipRow', () => {
     expect(screen.getByText('Available')).toBeInTheDocument()
   })
 })
+
+describe('chip hover note', () => {
+  it('puts an optional title on the chip and leaves it off otherwise', () => {
+    const { rerender } = render(<Chip family="category" word="GA + Preview" title="GA; Preview" />)
+    expect(screen.getByText('GA + Preview')).toHaveAttribute('title', 'GA; Preview')
+    rerender(<Chip family="category" word="GA" />)
+    expect(screen.getByText('GA')).not.toHaveAttribute('title')
+  })
+})

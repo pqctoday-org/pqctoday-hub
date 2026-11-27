@@ -90,8 +90,12 @@ export interface DataTableProps<T> extends BlockBase {
   sort?: { key: string; dir: 'asc' | 'desc' }
   /** A sortable header was chosen. */
   onSort?: (key: string) => void
-  /** Shows this many rows at a time with the list footer ("Showing 1–25 of 1,670"); without it every row shows. */
+  /** Show this many rows at a time with the list footer (G): "Showing 1–25 of <true total>" and Show 25 more. Without it every row shows. */
   pageSize?: number
+  /** The true total of records when `rows` is only the loaded part. Defaults to rows.length. */
+  total?: number
+  /** For a table that is part of a printed page: no height cap or inner scroll when printing, so every row prints. */
+  printAll?: boolean
 }
 
 const cell = <T,>(col: DataColumn<T>, row: T): React.ReactNode => {
@@ -106,22 +110,28 @@ const phoneText = <T,>(col: DataColumn<T>, row: T): string =>
 /** Sticky header; every row focusable and opens the viewer; below 768 px the rows are record cards. */
 export function DataTable<T>({
   columns,
-  rows,
+  rows: allRows,
   getTag,
   onOpen,
   openTag,
   sort,
   onSort,
   pageSize,
+  total,
+  printAll,
   ...frame
 }: DataTableProps<T>) {
-  const [shown, setShown] = React.useState(pageSize ?? Infinity)
-  const total = rows.length
-  const visible = rows.slice(0, shown)
+  const [shown, setShown] = React.useState(pageSize ?? Number.POSITIVE_INFINITY)
+  const visible = allRows.slice(0, shown)
   const phone = (role: 'title' | 'meta' | 'status') => columns.filter((c) => c.phone === role)
   return (
-    <BlockFrame {...frame} status={frame.status ?? (rows.length === 0 ? 'empty' : 'ready')}>
-      <div className="hidden md:block max-h-[70vh] overflow-auto rounded-2xl border border-border">
+    <BlockFrame {...frame} status={frame.status ?? (allRows.length === 0 ? 'empty' : 'ready')}>
+      <div
+        className={cn(
+          'hidden md:block max-h-[70vh] overflow-auto rounded-2xl border border-border',
+          printAll && 'print:block print:max-h-none print:overflow-visible'
+        )}
+      >
         <table className="w-full type-small">
           <thead className="sticky top-0 bg-card">
             <tr>
@@ -203,7 +213,7 @@ export function DataTable<T>({
       {pageSize !== undefined && (
         <ListFooter
           shown={visible.length}
-          total={total}
+          total={total ?? allRows.length}
           onShowMore={() => setShown((n) => n + pageSize)}
         />
       )}
@@ -459,6 +469,10 @@ export interface GridCard {
     /** Data attributes on the action (a catalogue's opener marker). */
     dataAttrs?: Record<`data-${string}`, string>
   }
+  /** Marks the card the page has picked: highlighted and `aria-current`. */
+  selected?: boolean
+  /** Extra `data-*` attributes on the card, keyed without the `data-` prefix (for example a workshop target). */
+  data?: Record<string, string>
 }
 
 export interface CardGridProps extends BlockBase {
@@ -482,8 +496,11 @@ export function CardGrid({ cards, ...frame }: CardGridProps) {
             as="li"
             key={c.id}
             data-record-tag={c.tag}
+            tone={c.selected ? 'highlight' : undefined}
+            aria-current={c.selected ? 'true' : undefined}
             className="flex flex-col gap-2"
             {...c.dataAttrs}
+            {...Object.fromEntries(Object.entries(c.data ?? {}).map(([k, v]) => [`data-${k}`, v]))}
           >
             <h4 className="type-block-title">{c.title}</h4>
             {c.chips}
@@ -858,6 +875,8 @@ export interface StripStep {
   id: string
   label: string
   count?: number
+  /** Extra `data-*` attributes on the step's control, keyed without the `data-` prefix (for example a workshop target the cue clicks). */
+  data?: Record<string, string>
 }
 
 export interface StepStripProps {
@@ -866,6 +885,8 @@ export interface StepStripProps {
   currentId: string
   /** Completed steps carry a tick. */
   doneIds?: string[]
+  /** Steps the reader cannot reach yet: shown, but not selectable. */
+  disabledIds?: string[]
   onSelect?: (id: string) => void
   label: string
   className?: string
@@ -876,6 +897,7 @@ export function StepStrip({
   steps,
   currentId,
   doneIds = [],
+  disabledIds = [],
   onSelect,
   label,
   className,
@@ -901,15 +923,26 @@ export function StepStrip({
           'flex min-h-[44px] items-center gap-2 rounded-full border-2 px-3',
           current ? 'border-highlight-border bg-highlight' : 'border-border bg-card'
         )
+        const dataAttrs = Object.fromEntries(
+          Object.entries(s.data ?? {}).map(([k, v]) => [`data-${k}`, v])
+        )
         return (
           <li key={s.id} aria-current={current ? 'step' : undefined}>
             {onSelect ? (
               // eslint-disable-next-line no-restricted-syntax -- the whole stage is the control
-              <button type="button" onClick={() => onSelect(s.id)} className={cls}>
+              <button
+                type="button"
+                disabled={disabledIds.includes(s.id)}
+                onClick={() => onSelect(s.id)}
+                className={cn(cls, 'disabled:opacity-60')}
+                {...dataAttrs}
+              >
                 {body}
               </button>
             ) : (
-              <div className={cls}>{body}</div>
+              <div className={cls} {...dataAttrs}>
+                {body}
+              </div>
             )}
           </li>
         )
