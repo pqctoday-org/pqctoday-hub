@@ -8,6 +8,7 @@
 import { useState, useMemo, useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { AlgorithmComparison } from './AlgorithmComparison'
+import { transitionGroupKey } from './transitionGroups'
 import { AlgorithmDetailedComparison } from './AlgorithmDetailedComparison'
 import { PQCProtocolMatrix } from './PQCProtocolMatrix'
 import { IndustryLandscapeView } from './IndustryLandscapeView'
@@ -743,9 +744,12 @@ export function AlgorithmsView({
     const tiles: StatTile[] = [
       {
         id: 'paths',
-        label: 'transition paths',
-        value: num(filteredTransitions.length),
-        hint: filteredTransitions.length !== total ? `of ${num(total)}` : undefined,
+        label: 'classical algorithms tracked',
+        value: num(new Set(filteredTransitions.map(transitionGroupKey)).size),
+        hint:
+          new Set(filteredTransitions.map(transitionGroupKey)).size !== total
+            ? `of ${num(total)}`
+            : undefined,
         action: 'See the list ›',
         pressed: noFilters,
         onSelect: handleClearAllFilters,
@@ -808,7 +812,7 @@ export function AlgorithmsView({
         shell={shell}
         filters={slots.filters}
         activeFilters={slots.activeFilters}
-        tiles={tilesFor(tiles, `from ${num(total)} transition records`)}
+        tiles={tilesFor(tiles, `from ${num(explorer.transitionData.length)} transition records`)}
         facets={slots.facets}
         facetsLabel="Filter the algorithms"
         main={

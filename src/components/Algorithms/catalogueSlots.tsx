@@ -27,6 +27,7 @@ import {
   STATUS_ITEMS,
   filterValueLabel,
 } from './algorithmFilterOptions'
+import { transitionGroupKey } from './transitionGroups'
 import {
   passesAlgoFilterState,
   passesTransitionFilterState,
@@ -108,9 +109,13 @@ export function useCatalogueSlots({
 
   const countWith = (patch: Partial<ExplorerFilterState>): number => {
     const f = { ...filterState, ...patch }
+    // The Transition Guide lists one row per classical algorithm (decision 64): count those, not paths.
     return tab === 'transition'
-      ? x.transitionData.filter((t) => passesTransitionFilterState(t, f, semanticAlgoNameSet))
-          .length
+      ? new Set(
+          x.transitionData
+            .filter((t) => passesTransitionFilterState(t, f, semanticAlgoNameSet))
+            .map(transitionGroupKey)
+        ).size
       : x.algorithmData.filter((a) => passesAlgoFilterState(a, f, semanticAlgoNameSet)).length
   }
 
