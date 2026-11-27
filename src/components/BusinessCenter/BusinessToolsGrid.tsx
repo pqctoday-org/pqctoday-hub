@@ -501,6 +501,7 @@ export const BusinessToolsGrid = () => {
     <StatTiles
       title="At a glance"
       hideTitle={false}
+      columns={Math.min(Math.max(startHere.steps.length, 3), 6) as 3 | 4 | 5 | 6}
       description={startHere.heading}
       info={startHere.guidance}
       tiles={startHere.steps.map((st) => ({

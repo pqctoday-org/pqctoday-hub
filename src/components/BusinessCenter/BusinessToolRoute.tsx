@@ -252,7 +252,9 @@ export const BusinessToolRoute = () => {
   const next = nextStepFor(route, selectedPersona)
   const samePhase = related.find((r) => /phase/i.test(r.reason))
   const nextCards: NextCard[] = [
-    ...(next ? [{ id: 'next', eyebrow: 'Next step', title: next.label, to: next.to }] : []),
+    ...(next
+      ? [{ id: 'next', eyebrow: 'Next step', title: next.label, to: next.to, note: next.why }]
+      : []),
     {
       id: 'hub-source',
       eyebrow: 'Hub source',
