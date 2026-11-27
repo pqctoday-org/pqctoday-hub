@@ -37,9 +37,9 @@ export interface ViewerRecord {
   /** V3: identity line. Fields use dictionary labels. */
   issuedBy?: string
   date?: string
-  /** V4: summary + the provenance line. */
+  /** V4: summary + the provenance line. A record that is not a reviewed record (a revision log entry) leaves the line out. */
   summary?: string
-  provenance: ProvenanceLineProps
+  provenance?: ProvenanceLineProps
   /** V5: key facts. Long free text shows one sentence and "…". */
   facts?: ViewerFact[]
   /** V6: the type's own detail panel. */
@@ -243,7 +243,7 @@ export function RecordViewer({
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-3">
         <div data-slot="V4" className="flex flex-col gap-1">
           {R.summary ? <p className="type-body">{R.summary}</p> : null}
-          <ProvenanceLine {...R.provenance} />
+          {R.provenance && <ProvenanceLine {...R.provenance} />}
         </div>
         {R.facts && R.facts.length > 0 && (
           <dl data-slot="V5" className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 type-small">

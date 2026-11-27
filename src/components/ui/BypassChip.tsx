@@ -35,10 +35,16 @@ const LABELS: Record<NonNullable<BypassReason>, { short: string; tooltip: string
   },
 }
 
-export function BypassChip({ revision }: { revision: RevisionEntry }) {
+/** The words for a revision's recorded-metadata flag (a short label and the longer note), or null when there is none. */
+export function bypassNote(revision: RevisionEntry): { short: string; tooltip: string } | null {
   const reason = detectBypass(revision)
-  if (!reason) return null
-  const { short, tooltip } = LABELS[reason]
+  return reason ? LABELS[reason] : null
+}
+
+export function BypassChip({ revision }: { revision: RevisionEntry }) {
+  const note = bypassNote(revision)
+  if (!note) return null
+  const { short, tooltip } = note
   return (
     <span
       className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium uppercase tracking-wide text-muted-foreground bg-muted border border-border"

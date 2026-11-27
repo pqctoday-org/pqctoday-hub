@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { GitMerge } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { GlobalRevisionsFeed } from '@/components/ui/GlobalRevisionsFeed'
 import { useRevisions, type RevisionEntry } from '@/hooks/useRevisions'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { PageHeader } from '@/components/grammar'
 
 // Kept as a module-level helper (like formatRelative in GlobalRevisionsFeed) so the
 // Date.now() read isn't an impure call in the component render body.
@@ -37,7 +37,7 @@ function RevisionsSummary() {
   if (!summary) return null
 
   return (
-    <p className="text-sm text-foreground">
+    <p className="type-body text-foreground">
       <span className="font-semibold">{summary.count}</span> logged update
       {summary.count !== 1 ? 's' : ''} in the last 30 days
       {summary.topDomains && <span className="text-muted-foreground"> — {summary.topDomains}</span>}
@@ -49,44 +49,45 @@ export function RevisionsView() {
   const [searchParams] = useSearchParams()
   const entityFilter = searchParams.get('entity') ?? undefined
   const domainFilter = searchParams.get('domain') ?? undefined
+  const { revisions } = useRevisions()
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
-      <header className="space-y-2">
-        <div className="flex items-center gap-2">
-          <GitMerge className="w-5 h-5 text-primary" aria-hidden="true" />
-          <h1 className="page-title">Content Revisions</h1>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          This feed shows recorded changes to Hub content and data. Entries show the authorship,
-          reviewer and approval-method metadata available for each change; missing metadata does not
-          establish review. See our{' '}
-          <Link to="/editorial-independence" className="text-primary hover:underline">
-            editorial-independence policy
-          </Link>{' '}
-          for how changes are approved.
-        </p>
-        <p className="text-sm text-muted-foreground">
-          Use each record to inspect what changed and the references supplied. A named reviewer,
-          recorded approval method or source link alone does not establish an independent human
-          review or confirm that the changed claim is accurate.
-        </p>
-        <RevisionsSummary />
-      </header>
+    <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
+      <PageHeader
+        title="Content Revisions"
+        titleClassName="page-title"
+        count={revisions.length > 0 ? { value: revisions.length, unit: 'revisions' } : undefined}
+        summary={
+          <>
+            This feed shows recorded changes to Hub content and data. Entries show the authorship,
+            reviewer and approval-method metadata available for each change; missing metadata does
+            not establish review. See our{' '}
+            <Link to="/editorial-independence" className="text-primary-legible underline">
+              editorial-independence policy
+            </Link>{' '}
+            for how changes are approved.
+          </>
+        }
+      />
+      <p className="type-body text-muted-foreground">
+        Use each record to inspect what changed and the references supplied. A named reviewer,
+        recorded approval method or source link alone does not establish an independent human review
+        or confirm that the changed claim is accurate.
+      </p>
+      <RevisionsSummary />
 
       <PersonaPageNote route="/revisions" />
 
-      <div className="glass-panel p-4">
-        <GlobalRevisionsFeed
-          pageSize={25}
-          entityFilter={entityFilter}
-          domainFilter={domainFilter}
-        />
-      </div>
+      <GlobalRevisionsFeed
+        pageSize={25}
+        entityFilter={entityFilter}
+        domainFilter={domainFilter}
+        urlState
+      />
 
-      <p className="text-xs text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         Raw feed:{' '}
-        <a href="/data/revisions.jsonl" className="font-mono text-accent hover:underline">
+        <a href="/data/revisions.jsonl" className="type-code text-primary-legible underline">
           /data/revisions.jsonl
         </a>
       </p>

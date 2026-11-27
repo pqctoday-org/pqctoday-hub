@@ -28,8 +28,8 @@ export interface PageHeaderProps {
   breadcrumb?: Crumb[]
   /** The one H1 of the page (Page title style; that class is owned by another branch). */
   title: string
-  /** One line under the title. */
-  summary?: string
+  /** One line under the title (text, or text with a link). */
+  summary?: React.ReactNode
   /** The count with its unit, from the knowledge file: "137 algorithms". */
   count?: { value: number; unit: string }
   /** "For you, <role>: what this means ▸" */
