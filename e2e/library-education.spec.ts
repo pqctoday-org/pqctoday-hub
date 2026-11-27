@@ -40,17 +40,16 @@ test.describe('Library educational navigation contracts', () => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/library')
 
-    const roleScope = page.getByTestId('library-mobile-role-scope')
-    await expect(roleScope.getByText('Narrowed for Curious', { exact: true })).toBeVisible({
-      timeout: 30_000,
-    })
-    const showAll = page.getByRole('button', { name: 'Show full catalog' })
+    // The phone shows the same page as a wide screen: a pill names the role scope and one
+    // button widens it to the full catalog.
+    const rolePill = page.getByRole('button', { name: 'Narrowed to your role' })
+    await expect(rolePill).toBeVisible({ timeout: 30_000 })
+    const showAll = page.getByRole('button', { name: 'Show all documents' })
     await expect(showAll).toBeVisible()
     await showAll.click()
 
     await expect(page).toHaveURL(/prefs=off/)
-    await expect(
-      roleScope.getByText('Showing the full active catalog', { exact: true })
-    ).toBeVisible()
+    await expect(rolePill).toHaveCount(0)
+    await expect(showAll).toHaveCount(0)
   })
 })

@@ -14,7 +14,6 @@ import { SuccessionLinks } from './SuccessionLinks'
 import { LibraryDetailDrawer } from '@/components/Library/redesign/LibraryDetailDrawer'
 import { LibraryDetailPopover } from '@/components/Library/LibraryDetailPopover'
 import { LibraryViewRedesign } from '@/components/Library/redesign/LibraryViewRedesign'
-import { MobileLibraryView } from '@/components/Mobile/screens/MobileLibraryView'
 
 // The Library page tests below render the real page. Over the whole data set (about
 // 1,275 documents) that took 15 s alone and hit its 60 s limit on a loaded machine,
@@ -189,31 +188,6 @@ describe('succession links where a document is shown', () => {
       'href',
       `/library?ref=${encodeURIComponent(older.referenceId)}`
     )
-  })
-
-  it('the phone sheet links both ways, and a tap opens the other document in the sheet', () => {
-    linkThem()
-    mockUseIsMobileShell.mockReturnValue(true)
-    render(
-      <MemoryRouter initialEntries={[`/library?ref=${encodeURIComponent(older.referenceId)}`]}>
-        <MobileLibraryView />
-      </MemoryRouter>
-    )
-    let sheet = screen.getByTestId('library-detail-sheet')
-    fireEvent.click(
-      within(within(sheet).getByRole('region', { name: 'Newer document' })).getByRole('button', {
-        name: new RegExp(newer.referenceId),
-      })
-    )
-    sheet = screen.getByTestId('library-detail-sheet')
-    expect(within(sheet).getAllByText(newer.documentTitle).length).toBeGreaterThan(0)
-    const back = within(within(sheet).getByRole('region', { name: 'Replaces' })).getByRole(
-      'button',
-      { name: new RegExp(older.referenceId) }
-    )
-    fireEvent.click(back)
-    sheet = screen.getByTestId('library-detail-sheet')
-    expect(within(sheet).getByRole('region', { name: 'Newer document' })).toBeInTheDocument()
   })
 
   it('on the Library page, the link opens the newer document and its link goes back', async () => {

@@ -73,7 +73,7 @@ vi.mock('./services', () => ({
   },
 }))
 
-// Mock the ComplianceTable and MobileComplianceView to avoid testing complex internals here
+// Mock the ComplianceTable to avoid testing complex internals here
 // The FIPS stage chart loads the whole migrate catalogue with a dynamic import
 // when it mounts. This suite never asserts on the chart, and an import still in
 // flight when the file ends crashes the worker (EnvironmentTeardownError — main
@@ -96,12 +96,6 @@ vi.mock('./ComplianceTable', () => ({
     <div data-testid="compliance-table">
       Table ({data.length} records){selectedRecordId ? ` · selected: ${selectedRecordId}` : ''}
     </div>
-  ),
-}))
-
-vi.mock('./MobileComplianceView', () => ({
-  MobileComplianceView: ({ data }: { data: { id: string }[] }) => (
-    <div data-testid="mobile-compliance-view">Mobile ({data.length} records)</div>
   ),
 }))
 
@@ -361,36 +355,38 @@ describe('ComplianceView', () => {
   // mean rebuilding the feature first, so it is removed rather than left as a
   // skipped test that reads like debt someone should pay down.
 
-  // Mobile UX layer (Phase 8). ComplianceEmbed.tsx renders this same
-  // component inside the simulation at whatever viewport the player is on
-  // (simEmbed prop) — simEmbed must win over isMobileShell regardless of
-  // viewport width, same as Threats/Library.
-  describe('mobile shell guard', () => {
+  // The phone shows this same page (one composition at every width); only the simulation embed
+  // drops the page header.
+  describe('phone shell', () => {
     afterEach(() => {
       mockUseIsMobileShell.mockReturnValue(false)
     })
 
-    it('renders the mobile screen when isMobileShell is true and not sim-embedded', () => {
+    it('shows the same page, with its title, when the phone shell is on', () => {
       mockUseIsMobileShell.mockReturnValue(true)
       render(
         <MemoryRouter>
           <ComplianceView />
         </MemoryRouter>
       )
-      expect(screen.getByText('Compliance')).toBeInTheDocument()
       expect(
-        screen.queryByText('Standardization, Certification & Compliance')
-      ).not.toBeInTheDocument()
+        screen.getByRole('heading', {
+          level: 1,
+          name: 'Standardization, Certification & Compliance',
+        })
+      ).toBeInTheDocument()
     })
 
-    it('still renders the full desktop view when simEmbed is true, even if isMobileShell is true', () => {
+    it('shows no page header when simEmbed is true, even if the phone shell is on', () => {
       mockUseIsMobileShell.mockReturnValue(true)
       render(
         <MemoryRouter>
           <ComplianceView simEmbed />
         </MemoryRouter>
       )
-      expect(screen.queryByText('Compliance')).not.toBeInTheDocument()
+      expect(
+        screen.queryByText('Standardization, Certification & Compliance')
+      ).not.toBeInTheDocument()
     })
   })
 })

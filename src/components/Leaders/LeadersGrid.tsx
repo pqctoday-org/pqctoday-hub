@@ -23,8 +23,8 @@ import {
   LEADER_CATEGORIES,
   leaderMatchesCategory,
 } from './leadersConstants'
-import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { MobileCommunityView } from '@/components/Mobile/screens/MobileCommunityView'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { generateCsv, downloadCsv, csvFilename } from '@/utils/csvExport'
@@ -197,8 +197,8 @@ export const LeadersGrid = ({
   /** Rendered inside the simulation: no page header, filters kept local. */
   simEmbed?: boolean
 } = {}) => {
-  // The simulation keeps its own phone layout, so the mobile-shell screen never applies when embedded.
-  const isMobileShell = useIsMobileShell() && !simEmbed
+  // On a phone the page takes its 16 px side gutter; the simulation embed keeps its own layout.
+  const phoneGutter = usePhoneGutter(simEmbed)
   const [searchParams, setSearchParams] = useEmbedSearchParams()
   const filters = useLeaderFilters(searchParams, setSearchParams)
   const selectedRegion = filters.values.region
@@ -281,7 +281,6 @@ export const LeadersGrid = ({
   // only the filters that hide the person, and open the record, in ONE replace-navigation.
   const resolvedRef = useRef<string | null>(null)
   useEffect(() => {
-    if (isMobileShell) return // MobileCommunityView resolves ?leader= itself
     const raw = searchParams.get('leader') ?? (open && !open.startsWith('LDR:') ? open : null)
     const tagged = open?.startsWith('LDR:') ? open : null
     const key = raw ?? tagged
@@ -537,11 +536,6 @@ export const LeadersGrid = ({
     }
   }, [])
 
-  // Placed after every hook above, before the desktop JSX: a pure early return.
-  if (isMobileShell) {
-    return <MobileCommunityView />
-  }
-
   const toRow = (l: Leader) => ({
     tag: leaderTag(l),
     title: l.name,
@@ -551,7 +545,7 @@ export const LeadersGrid = ({
   const total = visibleLeaders.length
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={cn('flex flex-col gap-4', phoneGutter)}>
       {!simEmbed && (
         <PageHeader
           title="Community"

@@ -32,15 +32,9 @@ for (const width of [1280, 390]) {
     await expect(search).toHaveValue('')
     await search.fill('Dustin Moody')
     await expect(page).toHaveURL(/q=Dustin\+Moody/)
-    const trigger =
-      width === 390
-        ? page.getByRole('button', { name: /Dr\. Dustin Moody/ })
-        : page.getByRole('button', { name: 'Open Dr. Dustin Moody' })
-    await trigger.press('Enter')
-    const profile =
-      width === 390
-        ? page.getByTestId('leader-detail-sheet')
-        : page.getByRole('complementary', { name: /^Record:/ })
+    await page.getByRole('button', { name: 'Open Dr. Dustin Moody' }).press('Enter')
+    // The phone shows the same record viewer as a wide screen (a bottom sheet below 768 px).
+    const profile = page.getByRole('complementary', { name: /^Record:/ })
     await expect(profile.getByText('Role and affiliation source')).toBeVisible()
     const roleSource = profile.getByRole('link', {
       name: 'NIST identifies the PQC standardization project lead',
@@ -57,15 +51,8 @@ for (const width of [1280, 390]) {
 
     await page.goto('/leaders?q=Bill+Newhouse')
     await expect(search).toHaveValue('Bill Newhouse')
-    await (
-      width === 390
-        ? page.getByRole('button', { name: /Bill Newhouse/ })
-        : page.getByRole('button', { name: 'Open Bill Newhouse' })
-    ).press('Enter')
-    const newhouse =
-      width === 390
-        ? page.getByTestId('leader-detail-sheet')
-        : page.getByRole('complementary', { name: /^Record:/ })
+    await page.getByRole('button', { name: 'Open Bill Newhouse' }).press('Enter')
+    const newhouse = page.getByRole('complementary', { name: /^Record:/ })
     await expect(
       newhouse.getByRole('link', {
         name: 'NIST staff profile identifies the NCCoE cybersecurity engineer and project lead',

@@ -224,6 +224,13 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
           {country && country !== 'Global' ? ` in ${country}` : ''}. You can adjust any selection.
         </p>
       )}
+      {complianceUnknown && (
+        <p className="text-xs text-muted-foreground italic">
+          The framework selections above use assumptions from your current profile. These
+          assumptions can affect the modelled score and recommendations; they do not establish which
+          obligations apply to an organization. Review the selections and their sources.
+        </p>
+      )}
 
       <div className="space-y-5">
         {industry && (

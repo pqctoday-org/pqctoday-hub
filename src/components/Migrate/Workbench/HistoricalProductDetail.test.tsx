@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, renderHook, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { MigrationWorkbench } from './MigrationWorkbench'
-import { MobileMigrateView } from '@/components/Mobile/screens/MobileMigrateView'
 import { useMigrateSelectionStore } from '@/store/useMigrateSelectionStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { softwareData, findHistoricalProductById } from '@/data/migrateData'
@@ -98,42 +97,39 @@ describe('Retired same-ID detail is read-only, with real consumer contrast', () 
       softwareData.reduce((sum, p) => sum + pqcReadinessTier(p), 0) / softwareData.length
     )
   })
-  it.each(['desktop', 'phone'])(
-    'opens useful historical detail by existing product URL on %s without changing saved work',
-    async (layout) => {
-      const before = savedWork()
-      render(
-        <MemoryRouter initialEntries={[`/migrate?product=${id}`]}>
-          {layout === 'desktop' ? <MigrationWorkbench /> : <MobileMigrateView />}
-        </MemoryRouter>
-      )
-      const detail = await screen.findByRole('region', { name: 'Historical product record' })
-      expect(
-        within(detail).getByText('Historical record — not a current deployment option')
-      ).toBeVisible()
-      expect(detail).toHaveTextContent('OpenSSL 1.1.1')
-      expect(detail).toHaveTextContent('2019-08-06')
-      expect(detail).toHaveTextContent('SIDH and SIKE were proven insecure')
-      expect(
-        within(detail).getByRole('link', { name: 'Upstream lifecycle source' })
-      ).toHaveAttribute('href', 'https://github.com/open-quantum-safe/openssl')
-      expect(within(detail).getByRole('link', { name: /Product brief/i })).toHaveAttribute(
-        'href',
-        'https://github.com/microsoft/PQCrypto-SIDH'
-      )
-      expect(within(detail).getByRole('link', { name: /Historical source/ })).toHaveAttribute(
-        'href',
-        findHistoricalProductById(id)!.product.proofUrl
-      )
-      expect(within(detail).queryByText('Available', { exact: true })).not.toBeInTheDocument()
-      expect(
-        within(detail).queryByRole('button', { name: /Choose|Add|Endorse/ })
-      ).not.toBeInTheDocument()
-      expect(screen.queryByText(/No product matches/)).not.toBeInTheDocument()
-      expect(savedWork()).toEqual(before)
-      if (layout === 'desktop')
-        fireEvent.click(screen.getByRole('button', { name: 'Close historical record' }))
-      expect(savedWork()).toEqual(before)
-    }
-  )
+  it('opens useful historical detail by existing product URL without changing saved work', async () => {
+    const before = savedWork()
+    render(
+      <MemoryRouter initialEntries={[`/migrate?product=${id}`]}>
+        <MigrationWorkbench />
+      </MemoryRouter>
+    )
+    const detail = await screen.findByRole('region', { name: 'Historical product record' })
+    expect(
+      within(detail).getByText('Historical record — not a current deployment option')
+    ).toBeVisible()
+    expect(detail).toHaveTextContent('OpenSSL 1.1.1')
+    expect(detail).toHaveTextContent('2019-08-06')
+    expect(detail).toHaveTextContent('SIDH and SIKE were proven insecure')
+    expect(within(detail).getByRole('link', { name: 'Upstream lifecycle source' })).toHaveAttribute(
+      'href',
+      'https://github.com/open-quantum-safe/openssl'
+    )
+    expect(within(detail).getByRole('link', { name: /Product brief/i })).toHaveAttribute(
+      'href',
+      'https://github.com/microsoft/PQCrypto-SIDH'
+    )
+    expect(within(detail).getByRole('link', { name: /Historical source/ })).toHaveAttribute(
+      'href',
+      findHistoricalProductById(id)!.product.proofUrl
+    )
+    expect(within(detail).queryByText('Available', { exact: true })).not.toBeInTheDocument()
+    expect(
+      within(detail).queryByRole('button', { name: /Choose|Add|Endorse/ })
+    ).not.toBeInTheDocument()
+    expect(screen.queryByText(/No product matches/)).not.toBeInTheDocument()
+    expect(savedWork()).toEqual(before)
+    fireEvent.click(screen.getByRole('button', { name: 'Close historical record' }))
+    expect(savedWork()).toEqual(before)
+  })
 })

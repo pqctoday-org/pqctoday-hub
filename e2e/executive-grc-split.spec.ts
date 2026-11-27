@@ -248,16 +248,11 @@ for (const viewport of [DESKTOP, MOBILE]) {
     test('GRC reaches the obligations register via the recommended deep link', async ({ page }) => {
       await seedPersona(page, 'grc')
       await page.goto('/compliance?tab=obligations')
-      if (isMobile) {
-        await expect(
-          page.getByRole('button', { name: 'Rules & Standards', exact: true })
-        ).toBeVisible({ timeout: 15000 })
-      } else {
-        await expect(page.getByRole('tab', { name: 'Rules & Standards' })).toBeVisible({
-          timeout: 15000,
-        })
-        await expect(page.getByRole('heading', { name: 'Rules & Standards' })).toBeVisible()
-      }
+      // The phone shows the same tab bar and heading as a wide screen.
+      await expect(page.getByRole('tab', { name: 'Rules & Standards' })).toBeVisible({
+        timeout: 15000,
+      })
+      await expect(page.getByRole('heading', { name: 'Rules & Standards' })).toBeVisible()
     })
 
     test('shared/example report renders under the viewer\'s own persona, not "No Report Yet"', async ({

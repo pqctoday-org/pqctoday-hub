@@ -35,8 +35,8 @@ import {
   readPqcOnly,
   readScopeParam,
 } from '@/data/patentsScope'
-import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { MobilePatentsView } from '@/components/Mobile/screens/MobilePatentsView'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { resolvePatentTab } from '@/components/Patents/patentDeepLink'
@@ -170,7 +170,7 @@ export function PatentsViewRedesign({
    *  embed's local params (see EmbedSearchParamsProvider). */
   simEmbed?: boolean
 } = {}) {
-  const isMobileShell = useIsMobileShell() && !simEmbed
+  const phoneGutter = usePhoneGutter(simEmbed)
   const [rawParams, setParams] = useEmbedSearchParams()
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   // ?year= is the page's facet; older ?filingYear= links read as the same filter.
@@ -321,7 +321,6 @@ export function PatentsViewRedesign({
   // ?patent=<number> or ?open=PAT:<number>: find the patent, widen the PQC scope when it hides it,
   // and write the canonical ?open= tag.
   useEffect(() => {
-    if (isMobileShell) return
     if (!selectedPatent) {
       handledPatentRef.current = null
       return
@@ -362,7 +361,7 @@ export function PatentsViewRedesign({
     }
     if (changed) setParams(next, { replace: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedPatent, isMobileShell])
+  }, [selectedPatent])
 
   const undoWiden = useCallback(() => {
     const prior = deepLinkNotice?.priorScopeParam
@@ -496,10 +495,6 @@ export function PatentsViewRedesign({
     [inCorpusIds, setOpen, handleFilterTag]
   )
 
-  if (isMobileShell) {
-    return <MobilePatentsView />
-  }
-
   const years = Array.from(
     displayPatents.reduce(
       (m, p) =>
@@ -553,7 +548,7 @@ export function PatentsViewRedesign({
   })
 
   return (
-    <div className="animate-fade-in flex flex-col gap-4 pb-24">
+    <div className={cn('animate-fade-in flex flex-col gap-4 pb-24', phoneGutter)}>
       {!simEmbed && (
         <PageHeader
           title="PQC Patents"

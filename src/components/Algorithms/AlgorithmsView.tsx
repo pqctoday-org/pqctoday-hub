@@ -30,8 +30,9 @@ import {
   useAlgorithmExplorer,
 } from './useAlgorithmExplorer'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
 import { logAlgorithmView } from '@/utils/analytics'
-import { MobileAlgorithmsView } from '@/components/Mobile/screens/MobileAlgorithmsView'
 import { MobileProtocolMatrixView } from '@/components/Mobile/screens/MobileProtocolMatrixView'
 import { MobileKATValidationView } from '@/components/Mobile/screens/MobileKATValidationView'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
@@ -81,9 +82,10 @@ export function AlgorithmsView({
   /** Embedded only: the starting params, e.g. `tab=validation`. */
   simEmbedParams?: string
 } = {}) {
-  // The simulation renders this at any viewport but keeps its own phone layout,
-  // so the mobile-shell screens never apply when embedded (same as Library).
+  // The simulation renders this at any viewport but keeps its own layout, so the
+  // phone-only screens (Protocol Support, Validation) never apply when embedded.
   const isMobile = useIsMobileShell() && !simEmbed
+  const phoneGutter = usePhoneGutter(simEmbed)
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const selectedRegion = usePersonaStore((s) => s.selectedRegion)
   const viewAccess = usePersonaStore((s) => s.viewAccess)
@@ -157,7 +159,6 @@ export function AlgorithmsView({
     closeTransition,
     roleDefaultFilters,
   } = useAlgorithmExplorer(personaDefaults, {
-    preserveMobileAlgorithmSheet: isMobile,
     urlSync: !simEmbed,
     initialParams: simEmbed ? (simEmbedParams ?? '') : '',
   })
@@ -183,39 +184,9 @@ export function AlgorithmsView({
       : null,
   ].filter(Boolean)
 
-  // Mobile UX layer (Phase 7). Only the bare landing state (no explicit
-  // ?tab=/?highlight=) gets the distilled mobile screen — every entry-strip
-  // intent (including "Replace a classical algorithm", whose params target
-  // the same tab a bare visit would resolve to by default) sets one of these
-  // explicitly, so tapping any of them intentionally falls through to the
-  // real desktop tab in mobile chrome, same as every other not-yet-distilled
-  // sub-view. This is a 5-tab explorer, not a single-tab route like Timeline/
-  // Threats — one new mobile screen for all 5 tabs isn't in scope; the entry
-  // strip is how a mobile reader still reaches each real tab.
-  //
-  // 2026-08-24 audit: `tab=support` ("Understand PQC protocols") and
-  // `tab=validation` ("Run a live test") were exactly this fall-through —
-  // real bugs, not an intentional desktop-only cut like the rest of this
-  // comment describes; investigated and confirmed neither screen's real
-  // filters are what the (still-uncut) family/region/security-level tabs
-  // use. Both now get their own distilled mobile screens instead of falling
-  // through.
-  //
-  // 2026-08-24 audit part 2: `tab=transition` and `tab=detailed` had the
-  // SAME fall-through — the entry-strip cards that reach them ("Replace a
-  // classical algorithm", "Find a drop-in replacement", "View top
-  // compliance picks", BSI/ANSSI) landed on the full desktop hero
-  // (AlgorithmEntryStrip shown a second time), the executive-mandate box,
-  // the AlgorithmFilters control deck, and the full 5-tab TabsList, all
-  // squeezed to phone width, with only the tab's own inner content actually
-  // mobile-shaped. Confirmed via user scope-check (2026-08-24): strip that
-  // chrome for both, same as support/validation above; Detailed
-  // Comparison's Compare-side-by-side mode (AlgorithmComparisonPanel) has no
-  // mobile layout, so mobile is Browse-only there — desktop keeps both.
-  // `tab=landscape` is reachable from the phone landing screen: INTENTS has
-  // "Explore industry use cases" (params tab=landscape), MobileAlgorithmsView
-  // renders every INTENTS entry, and `isMobileLandscape` below gives it its
-  // own phone screen instead of the desktop chrome.
+  // On a phone every tab but two shows the page's own composition (header, tab bar, tab content).
+  // Protocol Support and Validation keep their phone screens until those are rebuilt; the tab bar
+  // sits above them so a reader can still move between tabs.
   const tabParam = tabIdOfParam(searchParams.get('tab'))
   const tabParamRaw = searchParams.get('tab')
   // ?protocol without ?tab means Protocol Support (useAlgorithmExplorer pins
@@ -224,19 +195,6 @@ export function AlgorithmsView({
   // ?transition=<row slug> without ?tab means the Transition Guide (pinned
   // right after first paint, like ?protocol).
   const transitionParam = searchParams.get('transition')
-  // ?usecase / ?attack / ?kat / ?polarity imply their tab the same way (pinned right after
-  // first paint), so they skip the landing shell too. ?algo does not: the
-  // landing shell opens it in its own detail sheet.
-  const isMobileShell =
-    isMobile &&
-    !tabParamRaw &&
-    !searchParams.get('highlight') &&
-    !transitionParam &&
-    !protocolParam &&
-    !searchParams.get('usecase') &&
-    !searchParams.get('attack') &&
-    !searchParams.get('kat') &&
-    !searchParams.get('polarity')
   const isMobileProtocolMatrix =
     isMobile && (tabParam === 'support' || (!tabParamRaw && !!protocolParam))
   const sectionParam = searchParams.get('section')
@@ -250,10 +208,6 @@ export function AlgorithmsView({
     tabParam === 'validation' &&
     (sectionParam === 'coverage' || (!sectionParam && !!searchParams.get('polarity')))
   const isMobileValidation = isMobile && tabParam === 'validation' && !isMobileCoverage
-  const isMobileTransition =
-    isMobile && (tabParam === 'transition' || (!tabParamRaw && !!transitionParam))
-  const isMobileDetailed = isMobile && tabParam === 'detailed'
-  const isMobileLandscape = isMobile && tabParam === 'landscape'
 
   const [infoOpen, setInfoOpen] = useState(false)
   const [hintDismissed, setHintDismissed] = useState(false)
@@ -606,99 +560,7 @@ export function AlgorithmsView({
     </>
   )
 
-  // Placed after every hook above (React rules; the desktop-only ones just
-  // run and are discarded) but before the desktop JSX — a pure early return
-  // with zero risk to the flag-off path (Rule 1). AlgorithmsView is never
-  // embedded in the simulation (AlgorithmTransitionEmbed/ProtocolMatrixEmbed
-  // both bypass it, reading useAlgorithmExplorer/PQCProtocolMatrix directly),
-  // so unlike ThreatsDashboard this needs no simEmbed-equivalent guard.
-  if (isMobileShell) {
-    return <MobileAlgorithmsView />
-  }
-  if (isMobileProtocolMatrix) {
-    return <MobileProtocolMatrixView />
-  }
-  if (isMobileValidation) {
-    return (
-      <MobileKATValidationView
-        sectionParam={sectionParam}
-        attackParam={attackParam}
-        attackProfile={attackProfile?.algorithm ?? null}
-        onUpdateParams={updateSearchParams}
-      />
-    )
-  }
-  if (isMobileCoverage) {
-    return (
-      <div className="w-full min-w-0 max-w-full overflow-x-hidden px-4 pb-4 pt-4">
-        {validationEl}
-      </div>
-    )
-  }
-  if (isMobileTransition) {
-    return (
-      <div className="px-4 pb-4 pt-4">
-        {transitionNotFoundEl}
-        {highlightNoticeEl}
-        <AlgorithmComparison
-          highlightAlgorithms={highlightAlgorithms}
-          highlightFromLink={rowLinkArrived}
-          selectedRowId={selectedTransitionId}
-          filteredData={filteredTransitions}
-          compareSet={compareSet}
-          compareType={compareType}
-          maxCompareReached={compareKeys.length >= MAX_COMPARE - 1}
-          onToggleTransitionRow={handleToggleTransitionRow}
-        />
-        {algoDrawerEl}
-      </div>
-    )
-  }
-  if (isMobileDetailed) {
-    return (
-      <div className="px-4 pb-4 pt-4">
-        <h1 className="page-title">Detailed Comparison</h1>
-        <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
-          Key sizes, security levels, publication status, and scoped evidence for each algorithm.
-        </p>
-        <div className="mt-3 space-y-3">
-          {algorithmFilters}
-          {algoNotFoundEl}
-          {highlightNoticeEl}
-          <AlgorithmDetailedComparison
-            highlightAlgorithms={highlightAlgorithms}
-            onInfoOpen={() => setInfoOpen(true)}
-            filteredAlgorithms={filteredAlgorithms}
-            compareSet={compareSet}
-            compareType={compareType}
-            maxCompareReached={compareKeys.length >= 3}
-            selectionLimit={3}
-            onToggleCompare={handleToggleCompare}
-            detailMode={detailMode}
-            onDetailModeChange={handleDetailModeChange}
-            comparisonAlgos={comparisonAlgos}
-            baselineAlgo={baselineAlgo}
-            selectedAlgoId={selectedAlgo?.id ?? null}
-            onOpenAlgorithm={openAlgorithm}
-          />
-        </div>
-        <AlgorithmInfoModal isOpen={infoOpen} onClose={() => setInfoOpen(false)} />
-        {algoDrawerEl}
-      </div>
-    )
-  }
-  if (isMobileLandscape) {
-    return (
-      <div className="px-4 pb-4 pt-4">
-        <h1 className="page-title">Industry use cases</h1>
-        <p className="mb-3 mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
-          Learn where cryptography appears and which migration questions to ask.
-        </p>
-        <IndustryLandscapeView />
-      </div>
-    )
-  }
-
+  // The tabs of the page, in the one tab bar every phone view shares.
   const algorithmTabs: PageTab[] = [
     {
       slug: ALGORITHM_TAB_SLUGS.transition,
@@ -726,6 +588,44 @@ export function AlgorithmsView({
       workshopTarget: 'tab-validation',
     },
   ]
+  const phoneTabBar = (
+    <PageTabBar
+      tabs={algorithmTabs}
+      value={ALGORITHM_TAB_SLUGS[activeTab]}
+      onChange={(slug) => handleTabChange(tabIdOfParam(slug) ?? 'transition')}
+      label="Algorithms views"
+    />
+  )
+  if (isMobileProtocolMatrix) {
+    return (
+      <>
+        <div className="px-4 pt-4">{phoneTabBar}</div>
+        <MobileProtocolMatrixView />
+      </>
+    )
+  }
+  if (isMobileValidation) {
+    return (
+      <>
+        <div className="px-4 pt-4">{phoneTabBar}</div>
+        <MobileKATValidationView
+          sectionParam={sectionParam}
+          attackParam={attackParam}
+          attackProfile={attackProfile?.algorithm ?? null}
+          onUpdateParams={updateSearchParams}
+        />
+      </>
+    )
+  }
+  if (isMobileCoverage) {
+    return (
+      <div className="w-full min-w-0 max-w-full overflow-x-hidden px-4 pb-4 pt-4">
+        <div className="mb-4">{phoneTabBar}</div>
+        {validationEl}
+      </div>
+    )
+  }
+
   const distinct = (xs: string[]) => new Set(xs.filter(Boolean)).size
   const transitionTiles = [
     {
@@ -752,7 +652,7 @@ export function AlgorithmsView({
   ]
 
   return (
-    <div>
+    <div className={cn(phoneGutter)}>
       {!simEmbed && (
         <PageHeader
           title="Post-Quantum Algorithms & Protocols"

@@ -140,9 +140,11 @@ for (const width of [320, 390]) {
     await seedRole(page, 'cert-engineer')
 
     await page.goto('/algorithms?tab=landscape')
-    await expect(page.getByRole('heading', { name: 'Industry use cases' })).toBeVisible({
-      timeout: 20_000,
-    })
+    await expect(page.getByRole('tab', { name: 'Industry Landscape' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+      { timeout: 20_000 }
+    )
     await page.locator('button[data-industry]').first().click()
     await expect(page.getByRole('button', { name: /All industries/ })).toBeVisible()
     const coverageLayout = await page.evaluate(() => {

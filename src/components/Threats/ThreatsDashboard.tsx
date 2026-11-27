@@ -120,8 +120,8 @@ import {
 } from './threatsUrlParams'
 import { THREAT_CLASS_DEFS, threatMatchesClass, type ThreatClass } from './threatClassification'
 import { useSemanticSearch } from '@/services/search/useSemanticSearch'
-import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { MobileThreatsView } from '@/components/Mobile/screens/MobileThreatsView'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import {
   lensProtocolsFor,
@@ -180,14 +180,8 @@ export const ThreatsDashboard: React.FC<{
   /** Which tab to open on mount. The real page also seeds this from ?view=. */
   initialTab?: ThreatsTab
 }> = ({ simEmbed = false, initialTab = 'list' }) => {
-  // Mobile UX layer (Phase 7). `!simEmbed` matters here specifically —
-  // ThreatsEmbed.tsx renders this same component inside the simulation at
-  // whatever viewport the player is on, and O-3 (IMPLEMENTATION-PLAN.md)
-  // keeps /simulation entirely outside the mobile shell (its own separate
-  // phone handling). Without this guard a narrow-viewport sim player would
-  // get the distilled mobile screen instead of the sim-embedded dashboard,
-  // which has no simEmbed support of its own.
-  const isMobileShell = useIsMobileShell() && !simEmbed
+  // On a phone the page takes its 16 px side gutter; the simulation embed keeps its own layout.
+  const phoneGutter = usePhoneGutter(simEmbed)
   // When embedded in the sim, the dashboard must NOT read/write the page URL (it
   // would corrupt /simulation's route) and can't nest its own <Router>. So its
   // filter URL state is backed by local state, kept API-compatible with
@@ -813,7 +807,6 @@ export const ThreatsDashboard: React.FC<{
   const deepLinkArrivalRef = useRef<string | null>(null)
   const [scrollTarget, setScrollTarget] = useState<{ id: string; nonce: number } | null>(null)
   useEffect(() => {
-    if (isMobileShell) return // MobileThreatsView resolves ?id= itself
     const id = threatIdParam(searchParams)
     if (id === resolvedIdRef.current) return
     resolvedIdRef.current = id
@@ -907,7 +900,7 @@ export const ThreatsDashboard: React.FC<{
     // Keyed on the URL only — the filter state is read at arrival time; re-running
     // on every filter change would fight the reader's own later picks.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, isMobileShell])
+  }, [searchParams])
 
   // Scroll to / ring the deep-linked row once its dialog closes.
   const prevSelectedIdRef = useRef<string | null>(selectedThreat?.threatId ?? null)
@@ -966,7 +959,7 @@ export const ThreatsDashboard: React.FC<{
   // (once; setSearchParams drops the hash) instead of scrolling to a section that no longer exists.
   const location = useLocation()
   useEffect(() => {
-    if (simEmbed || isMobileShell) return
+    if (simEmbed) return
     const slug = industryAnchorFromHash(location.hash, threatsData)
     if (!slug) return
     const label = [...knownThreatIndustries].find((ind) => industryAnchorSlug(ind) === slug)
@@ -975,15 +968,15 @@ export const ThreatsDashboard: React.FC<{
     syncFiltersToUrl({ industry: [label] })
     // One-shot reaction to the arriving hash.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.hash, simEmbed, isMobileShell])
+  }, [location.hash, simEmbed])
 
   // ── The old `?criticality=` key → `?severity=` (an old record key is rewritten by the arrival
   // effect above, in the same write as any filter it widens). ──
   useEffect(() => {
-    if (simEmbed || isMobileShell) return
+    if (simEmbed) return
     if (!searchParams.has('criticality') || threatIdParam(searchParams)) return
     setSearchParams(canonicalThreatParams(searchParams, CRITICALITY_LEVELS), { replace: true })
-  }, [searchParams, simEmbed, isMobileShell, setSearchParams])
+  }, [searchParams, simEmbed, setSearchParams])
 
   const openThreat = (item: ThreatItem) => {
     selfWrittenIdRef.current = item.threatId
@@ -998,13 +991,6 @@ export const ThreatsDashboard: React.FC<{
     linkedId && !threatsData.some((t) => t.threatId === linkedId)
       ? retiredThreats.get(linkedId)
       : undefined
-
-  // Placed after every hook above (React rules; the desktop-only ones just
-  // run and are discarded) but before the desktop JSX — a pure early return
-  // with zero risk to the flag-off/simEmbed path (Rule 1).
-  if (isMobileShell) {
-    return <MobileThreatsView />
-  }
 
   const clearAllFilters = () => {
     setSelectedIndustries([])
@@ -1137,7 +1123,7 @@ export const ThreatsDashboard: React.FC<{
   ]
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className={cn('flex flex-col gap-6', phoneGutter)}>
       {!simEmbed && (
         <PageHeader
           title="Quantum Threats"

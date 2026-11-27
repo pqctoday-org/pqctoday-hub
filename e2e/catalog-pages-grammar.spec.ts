@@ -3,7 +3,7 @@
  * The catalog pages (Timeline, Library, Algorithms, Patents, Community) follow the UX grammar:
  * one H1, no horizontal spill, a row opens the one record viewer through ?open=, Esc closes it and
  * returns focus to the row, and axe is clean in both themes at desktop and phone width.
- * The phone check turns the separate mobile shell off so the grammar page itself is measured.
+ * The phone check runs inside the phone shell, which shows the same page composition.
  */
 import { test, expect } from './fixtures/blockAnalytics'
 import { injectAxe, checkA11y } from 'axe-playwright'
@@ -36,7 +36,6 @@ for (const theme of ['light', 'dark'] as const) {
         await page.setViewportSize({ width: vp.width, height: vp.height })
         await page.addInitScript(
           ([t]) => {
-            localStorage.setItem('pqc-feature-mobile-shell', '0')
             localStorage.setItem(
               'theme-storage-v1',
               JSON.stringify({ state: { theme: t, hasSetPreference: true }, version: 1 })
@@ -63,7 +62,6 @@ for (const p of PAGES.filter((x) => x.row)) {
   }) => {
     test.setTimeout(120_000)
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.addInitScript(() => localStorage.setItem('pqc-feature-mobile-shell', '0'))
     await page.goto(p.path)
     await page.waitForLoadState('networkidle').catch(() => {})
     const row = page.locator(p.row!).first()
@@ -81,7 +79,6 @@ test('Algorithms: an algorithm opens in the record viewer and the tab key is the
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.addInitScript(() => localStorage.setItem('pqc-feature-mobile-shell', '0'))
   await page.goto('/algorithms?tab=detailed-comparison&algo=ml-kem-768')
   await expect(page.locator('[data-record-viewer]')).toBeVisible({ timeout: 30_000 })
   await expect(page.getByRole('tab', { name: 'Detailed Comparison' })).toHaveAttribute(

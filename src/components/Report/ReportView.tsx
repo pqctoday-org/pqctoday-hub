@@ -2,7 +2,6 @@
 import { InventoryAnswerComparison } from '@/components/ui/InventoryAnswerComparison'
 import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { flushSync } from 'react-dom'
 import { motion } from 'framer-motion'
 import { FileBarChart, ClipboardCheck, AlertCircle, ArrowRight } from 'lucide-react'
 import { ReportContent } from './ReportContent'
@@ -18,8 +17,8 @@ import {
 } from '@/components/PKILearning/common/WorkshopOperationLog'
 import { useModuleStore } from '../../store/useModuleStore'
 import { useWorkflowPhaseTracker } from '@/hooks/useWorkflowPhaseTracker'
-import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { MobileReportView } from '@/components/Mobile/screens/MobileReportView'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import {
   useResolvedSharedReportState,
@@ -82,26 +81,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // simEmbed: rendered headless inside the simulation — the page chrome
   // (breadcrumb + PageHeader) is hidden so the sim's own header stays on top.
   // ReportView only reads searchParams (no writes), so no URL isolation is needed.
-  const isMobileShell = useIsMobileShell()
-  // Print page widths can satisfy the phone breakpoint; keep the full report
-  // for print instead of replacing it with the phone highlights/index.
-  const [isPrinting, setIsPrinting] = useState(() =>
-    typeof window.matchMedia === 'function' ? window.matchMedia('print').matches : false
-  )
-  useEffect(() => {
-    const media = typeof window.matchMedia === 'function' ? window.matchMedia('print') : null
-    const change = (event: MediaQueryListEvent) => setIsPrinting(event.matches)
-    const before = () => flushSync(() => setIsPrinting(true))
-    const after = () => setIsPrinting(false)
-    media?.addEventListener('change', change)
-    window.addEventListener('beforeprint', before)
-    window.addEventListener('afterprint', after)
-    return () => {
-      media?.removeEventListener('change', change)
-      window.removeEventListener('beforeprint', before)
-      window.removeEventListener('afterprint', after)
-    }
-  }, [])
+  const phoneGutter = usePhoneGutter(simEmbed)
   const { assessmentStatus, getInput, setResult, lastResult } = useAssessmentStore()
   const livePersona = usePersonaStore((state) => state.selectedPersona)
   const [searchParams] = useSearchParams()
@@ -230,9 +210,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // have no sender score to honor and must be recomputed best-effort.
   //
   // Resolution itself lives in `useResolvedSharedReport` (shared with
-  // MobileReportView, passed down as a prop below) — extracted 2026-09-07
-  // both so mobile stops having no shared/example resolution at all, and so
-  // a same-route `?share=`/`?example=` change re-resolves instead of being
+  // a hook) — so a same-route `?share=`/`?example=` change re-resolves instead of being
   // missed by a mount-only guard.
   // No link and no assessment of their own: show the worked example (with a
   // "sample" banner) instead of an empty page. Never inside the simulation,
@@ -334,33 +312,11 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
     return () => clearPageActions()
   }, [simEmbed, result, isShared, sharedLinkPending])
 
-  // Placed after every hook above (React rules; the desktop-only ones just
-  // run and are discarded) but before ALL desktop JSX — including the
-  // loading and empty states below, both of which this screen replaces with
-  // its own (its own computeAssessment() call is synchronous, so the
-  // desktop-only progress-log loading UI is decoration this screen skips
-  // entirely) — a pure early return with zero risk to the flag-off path
-  // (Rule 1). ReportEmbed.tsx renders this same component inside the
-  // simulation via simEmbed, so simEmbed must win over isMobileShell
-  // regardless of viewport width, same as Threats/Library/Compliance/
-  // Migrate/Assess.
   if (sharedLinkPending) {
     return (
-      <div role="status" className="p-6 text-sm text-muted-foreground">
+      <div role="status" className={cn('p-6 text-sm text-muted-foreground', phoneGutter)}>
         Opening shared report…
       </div>
-    )
-  }
-
-  if (isMobileShell && !simEmbed && !isPrinting) {
-    // sharedView resolved once above (useResolvedSharedReport), not
-    // re-derived here — mobile gets the identical shared/example report a
-    // desktop reader on the same link would see, instead of none at all.
-    return (
-      <>
-        {!sharedView && <OwnReportProgressTracker />}
-        <MobileReportView sharedView={sharedView} />
-      </>
     )
   }
 
@@ -370,7 +326,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // that result is already fully computed.
   if (!sharedView && !result && reportComputing) {
     return (
-      <div className="animate-fade-in">
+      <div className={cn('animate-fade-in', phoneGutter)}>
         <div className="max-w-xl mx-auto py-12">
           <div className="text-center mb-6">
             <div className="inline-flex items-center justify-center p-4 rounded-full bg-muted mb-4">
@@ -399,7 +355,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   if (!result) {
     const isCurious = selectedPersona === 'curious'
     return (
-      <div className="animate-fade-in">
+      <div className={cn('animate-fade-in', phoneGutter)}>
         <div className="max-w-lg mx-auto text-center py-16">
           <div className="inline-flex items-center justify-center p-4 rounded-full bg-muted mb-6">
             <FileBarChart className="text-muted-foreground" size={32} />
@@ -458,7 +414,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   }
 
   return (
-    <div className="animate-fade-in">
+    <div className={cn('animate-fade-in', phoneGutter)}>
       {!sharedView && <OwnReportProgressTracker />}
       {!simEmbed && (
         <PageHeader

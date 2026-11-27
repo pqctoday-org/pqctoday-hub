@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable testing-library/no-node-access -- Replay the published CSS-selector contract against real components. */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useSearchParams } from 'react-router'
 import flowJson from '../../public/workshop/executive-basics-finance-and-banking-amer-apac_05022026.json'
 import manifest from '../../public/workshop/index.json'
@@ -19,8 +19,6 @@ import { useAssessmentStore } from '@/store/useAssessmentStore'
 import { useAssessmentResultStore } from '@/store/useAssessmentResultStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { RENDER_ORDER_QUICK } from '@/components/Assess/redesign/assessFlowModel'
-import { MobileAssessView } from '@/components/Mobile/screens/MobileAssessView'
-import { MobileWorkshopDock } from '@/components/Mobile/shell/MobileWorkshopDock'
 import { useWorkshopStore } from '@/store/useWorkshopStore'
 import { _resetCachesForTest } from './workshopFlowLoader'
 import { ANALYTICS_DISCLOSURE } from '@/components/About/analyticsStatement'
@@ -219,79 +217,6 @@ afterEach(() => {
   vi.unstubAllGlobals()
   _resetCachesForTest()
   useWorkshopStore.getState().exit()
-})
-
-it('preserves the native manual assessment and corrected dock without inventing automated phone cue parity', async () => {
-  _resetCachesForTest()
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (url: string) => {
-      if (url === '/workshop/index.json') return { ok: true, json: async () => manifest }
-      if (url === '/workshop/executive-basics-finance-and-banking-amer-apac_05022026.json')
-        return { ok: true, json: async () => flowJson }
-      throw new Error(`Unexpected request in manual workshop test: ${url}`)
-    })
-  )
-  useAssessmentStore.getState().setAssessmentMode('quick')
-  useWorkshopStore.getState().start(flow.id, 'close-01-about', 'US')
-  render(
-    <MemoryRouter initialEntries={['/assess']}>
-      <Routes>
-        <Route
-          path="/assess"
-          element={
-            <>
-              <section aria-label="Native assessment test host">
-                <MobileAssessView />
-              </section>
-              <MobileWorkshopDock />
-            </>
-          }
-        />
-        <Route path="/report" element={<p>Native report destination</p>} />
-      </Routes>
-    </MemoryRouter>
-  )
-  fireEvent.click(await screen.findByRole('button', { name: /Workshop.*Trust and transparency/ }))
-  expect(
-    screen.getByText('Inspect the AGPL-3.0-only licence and third-party notices before reuse')
-  ).toBeVisible()
-  expect(
-    screen.getByText(
-      'Read About → Data Privacy: analytics, cookies and what can leave your browser'
-    )
-  ).toBeVisible()
-  fireEvent.click(screen.getByRole('button', { name: /close/i }))
-  act(() => useWorkshopStore.getState().setStep('p-assess'))
-  fireEvent.click(
-    await screen.findByRole('button', { name: /Workshop.*Run the executive risk assessment/ })
-  )
-  expect(screen.getByText(/In this fictional example four answers remain unknown/)).toBeVisible()
-  fireEvent.click(screen.getByRole('button', { name: /close/i }))
-  for (let index = 0; index < 6; index++) {
-    if (index === 2)
-      await waitFor(() => expect(useAssessmentStore.getState().cryptoUnknown).toBe(true))
-    if (index >= 3) fireEvent.click(screen.getByRole('button', { name: /not sure/i }))
-    fireEvent.click(
-      within(screen.getByRole('region', { name: 'Native assessment test host' })).getByRole(
-        'button',
-        { name: index === 5 ? 'Finish' : 'Next' }
-      )
-    )
-  }
-  expect(screen.getByRole('heading', { name: 'Review your answers' })).toBeVisible()
-  expect(useAssessmentStore.getState().assessmentStatus).not.toBe('complete')
-  fireEvent.click(screen.getByRole('button', { name: /Generate my report/ }))
-  expect(useAssessmentStore.getState().assessmentStatus).toBe('complete')
-  const current = useAssessmentStore.getState()
-  expect([
-    current.cryptoUnknown,
-    current.sensitivityUnknown,
-    current.complianceUnknown,
-    current.migrationUnknown,
-  ]).toEqual([true, true, true, true])
-  fireEvent.click(screen.getByRole('link', { name: 'View report' }))
-  expect(screen.getByText('Native report destination')).toBeVisible()
 })
 
 function ResetQueryProbe({ revision }: { revision: number }) {

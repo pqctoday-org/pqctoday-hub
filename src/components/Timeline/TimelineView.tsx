@@ -38,8 +38,8 @@ import { useSemanticSearch } from '@/services/search/useSemanticSearch'
 import { eventsToIcs, downloadIcs } from '../../utils/timelineIcs'
 import { WhenDoesThisReachMe } from './WhenDoesThisReachMe'
 import { TimelineMilestoneComparison } from './TimelineMilestoneComparison'
-import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { MobileTimelineView } from '@/components/Mobile/screens/MobileTimelineView'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { TIMELINE_REGION_LABELS as REGION_LABELS } from './timelineRegions'
@@ -104,7 +104,7 @@ function readKind(sp: URLSearchParams): string {
 }
 
 export const TimelineView = () => {
-  const isMobileShell = useIsMobileShell()
+  const phoneGutter = usePhoneGutter()
   useWorkflowPhaseTracker('timeline')
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const storeSelectedRegion = usePersonaStore((s) => s.selectedRegion)
@@ -246,7 +246,7 @@ export const TimelineView = () => {
   } | null>(null)
   const handledOpenRef = useRef<string | null>(null)
   useEffect(() => {
-    if (isMobileShell || !openRaw || handledOpenRef.current === openRaw) return
+    if (!openRaw || handledOpenRef.current === openRaw) return
     handledOpenRef.current = openRaw
     const key = openRaw.startsWith('TL:') ? openRaw.slice(3) : openRaw
     const event = findTimelineEvent(timelineData ?? [], key)
@@ -316,7 +316,7 @@ export const TimelineView = () => {
         })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per ?open value
-  }, [openRaw, isMobileShell])
+  }, [openRaw])
 
   // The global top bar carries Export, Endorse and Flag for this page.
   const exportViewRef = useRef<TimelineEvent[]>([])
@@ -436,15 +436,13 @@ export const TimelineView = () => {
   // timelineData is parsed synchronously from a bundled CSV: empty means a parse failure.
   if (!timelineData || timelineData.length === 0) {
     return (
-      <div className="py-8" role="alert">
+      <div className={cn('py-8', phoneGutter)} role="alert">
         <AlertTriangle size={28} aria-hidden="true" />
         <p className="type-body font-semibold">Timeline data failed to load.</p>
         <RoleButton onClick={() => window.location.reload()}>Try again</RoleButton>
       </div>
     )
   }
-  if (isMobileShell) return <MobileTimelineView comparison={<TimelineMilestoneComparison />} />
-
   const activeFilterLabels: string[] = []
   if (regionFilter !== 'All')
     activeFilterLabels.push(`Region: ${REGION_LABELS[regionFilter] ?? regionFilter}`)
@@ -481,7 +479,7 @@ export const TimelineView = () => {
   ]
 
   return (
-    <div data-testid="timeline-view-root" className="flex flex-col gap-4">
+    <div data-testid="timeline-view-root" className={cn('flex flex-col gap-4', phoneGutter)}>
       <div data-testid="timeline-header">
         <PageHeader
           title="Global Migration Timeline"
