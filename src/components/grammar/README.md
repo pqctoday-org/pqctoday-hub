@@ -84,6 +84,8 @@ field with the same accessible name, units inside the field), `PickerField` (the
 or fewer options are a segmented control, six or more a select, several choices check chips) and
 `SwitchField` (yes/no). `DOWNLOAD_FORMAT_LABELS` names the formats of the Download menu and `BLANK_DOWNLOADS` is the menu of a blank tool.
 
+The setup, run and output slots of a Playground tool (T5 to T7, `tool/outputs.tsx`): `ToolOutput` (the output in one order, operation log, value cards, verdict rows, test grid, tables, with the four states Ready, Running, Done and Error), `DeltaTable` (a table with a separate Δ column), `OperationBar` (T6: the operations in order, numbered when ordered, the next one primary and, on a phone, pinned full width at 48 px; Start over at the right) and `SetupSheet` (T5 on a phone: one row, "Setup · n settings · current value", opening a bottom sheet; in place from 768 px).
+
 ## Stories and guards
 
 There is no Storybook in the Hub (adding it is a heavy dependency). `grammarStories.tsx` holds one
@@ -155,3 +157,4 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
   that only names its sources) and `SeededFromLine.details` is new (what was seeded, closed until asked for); new exports `PairedSlider`, `PickerField`, `SwitchField`,
   `NO_CHOICE_LABEL`, `SEGMENTED_MAX` and `DOWNLOAD_FORMAT_LABELS`; new optional `PairedSlider.hideLabel` and `PairedSlider.rangeTarget`; new optional `Crumb.onNavigate`
   (a breadcrumb link that moves inside the app).
+- 4.229.0 (playground, crypto labs, randomness analysers and calculators): new `ToolOutput`, `DeltaTable`, `OperationBar` and `SetupSheet` (all new, no existing prop changes); new verb `runWithoutHsm` ("Run without the HSM") in the verb dictionary. In the tool frame (`Playground/toolFrame`): `useToolParam` and `useToolStepParam` keep `alg`, `tab` and `step` in the address (in a frame only), `PlaygroundToolOutput` joins `ToolOutput` to the frame's session, and a tool whose output draws the operation log makes the frame leave its own out.

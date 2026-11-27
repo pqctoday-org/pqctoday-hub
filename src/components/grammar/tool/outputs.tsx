@@ -1,0 +1,378 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/**
+ * What a Playground tool draws in its setup, run and output slots (UX grammar v2.1, T5 to T7 and
+ * the phone rules of 7.1):
+ *
+ *   ToolOutput     T7 in the one order: operation log, value cards, verdict rows, test grid,
+ *                  tables; and the four states Ready, Running, Done and Error (7.2).
+ *   DeltaTable     a table with a separate delta column ("×7.6"), never the ratio inside a cell.
+ *   OperationBar   T6: the operations in order, numbered when ordered, the next one primary,
+ *                  Start over at the right. On a phone the next operation is pinned full width.
+ *   SetupSheet     T5 on a phone: one row, "Setup · n settings · current value", opening a sheet.
+ *
+ * Every word on screen comes from the verb dictionary, the chip registry or the caller's own
+ * data; nothing here writes prose.
+ */
+import * as React from 'react'
+import { cn } from '@/lib/utils'
+import { useOverlayEscape } from '@/hooks/useOverlayEscape'
+import { BlockSkeleton } from '../BlockFrame'
+import { EmptyState } from '../FixedLines'
+import { RoleButton } from '../RoleButton'
+import { verbLabel } from '../verbs'
+import {
+  OperationLog,
+  ValueCard,
+  Verdict,
+  type OperationEntry,
+  type ValueCardProps,
+  type VerdictWord,
+} from './components'
+
+/* ------------------------------------------------------------------ ToolOutput (T7) */
+
+/** The four states of a tool's output (7.2). */
+export type ToolOutputState = 'ready' | 'running' | 'done' | 'error'
+
+export interface VerdictRowData {
+  id: string
+  /** What was checked, in the tool's own words. */
+  label: string
+  word: VerdictWord
+  detail?: string
+}
+
+export interface ToolOutputProps {
+  state: ToolOutputState
+  /** Names the output for assistive technology. */
+  label?: string
+  /** Ready: the first operation, in the dictionary's words ("Generate key pair"). */
+  firstVerb?: string
+  /** Error: the cause, as the engine reported it. The settings stay as they were. */
+  error?: string
+  /** Error: runs the same operation again. */
+  onRetry?: () => void
+  /** Error on an HSM tool: runs the operation without the HSM. */
+  onRunWithoutHsm?: () => void
+  /** The operation log, one line per call. */
+  operations?: OperationEntry[]
+  onCopyLog?: () => void
+  /** Value cards: label, size chip, value, Copy, one line on what it is. */
+  values?: (ValueCardProps & { id: string })[]
+  verdicts?: VerdictRowData[]
+  /** The test grid (a table of cases). */
+  grid?: React.ReactNode
+  /** Tables, each with its delta column where it compares runs. */
+  tables?: React.ReactNode
+  /** Anything after the tables (a run comparison). */
+  children?: React.ReactNode
+  className?: string
+}
+
+export function ToolOutput({
+  state,
+  label = 'Output',
+  firstVerb,
+  error,
+  onRetry,
+  onRunWithoutHsm,
+  operations,
+  onCopyLog,
+  values,
+  verdicts,
+  grid,
+  tables,
+  children,
+  className,
+}: ToolOutputProps) {
+  const has = (n?: unknown[]) => (n?.length ?? 0) > 0
+  const shown = state === 'done' || state === 'error' || state === 'running'
+  return (
+    <section
+      aria-label={label}
+      aria-busy={state === 'running' ? true : undefined}
+      data-tool-output={state}
+      className={cn('flex flex-col gap-3', className)}
+    >
+      {state === 'ready' && (
+        <div className="flex flex-col gap-1">
+          <EmptyState thing="output" reason="not-recorded" />
+          {firstVerb && (
+            <p className="type-small" data-first-verb>
+              <span className="type-eyebrow">{verbLabel('next')}</span> {firstVerb}
+            </p>
+          )}
+        </div>
+      )}
+      {state === 'running' && (
+        <div role="status" aria-label={`Running ${label}`}>
+          <BlockSkeleton rows={2} />
+        </div>
+      )}
+      {state === 'error' && (
+        <div role="alert" className="flex flex-col items-start gap-2">
+          <p className="type-body font-semibold" data-tool-error>
+            {error}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {onRetry && <RoleButton onClick={onRetry}>{verbLabel('tryAgain')}</RoleButton>}
+            {onRunWithoutHsm && (
+              <RoleButton emphasis="quiet" onClick={onRunWithoutHsm}>
+                {verbLabel('runWithoutHsm')}
+              </RoleButton>
+            )}
+          </div>
+        </div>
+      )}
+      {shown && has(operations) && <OperationLog entries={operations ?? []} onCopy={onCopyLog} />}
+      {state !== 'ready' && has(values) && (
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-2" data-output-part="values">
+          {values?.map(({ id, ...card }) => (
+            <ValueCard key={id} {...card} />
+          ))}
+        </div>
+      )}
+      {state !== 'ready' && has(verdicts) && (
+        <ul className="flex flex-col gap-1" data-output-part="verdicts">
+          {verdicts?.map((v) => (
+            <li key={v.id} className="flex flex-wrap items-center gap-2 type-small">
+              <span className="font-semibold">{v.label}</span>
+              <Verdict word={v.word} detail={v.detail} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {state !== 'ready' && grid}
+      {state !== 'ready' && tables}
+      {state !== 'ready' && children}
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------------ DeltaTable */
+
+export interface DeltaRow {
+  id: string
+  label: string
+  /** One cell per column, already formatted. */
+  cells: string[]
+  /** The delta against the baseline row, from `formatRatio` or `formatDelta`; empty on the baseline. */
+  delta?: string
+}
+
+export function DeltaTable({
+  caption,
+  rowHeader,
+  columns,
+  rows,
+  deltaHeader = 'Δ',
+  className,
+}: {
+  caption: string
+  rowHeader: string
+  columns: string[]
+  rows: DeltaRow[]
+  deltaHeader?: string
+  className?: string
+}) {
+  return (
+    <div className={cn('overflow-x-auto', className)}>
+      <table className="w-full type-small" data-output-part="table">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr>
+            {[rowHeader, ...columns, deltaHeader].map((h, i) => (
+              <th
+                key={h}
+                scope="col"
+                className={cn('type-eyebrow px-2 py-1', i === 0 ? 'text-left' : 'text-right')}
+              >
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.id} className="border-t border-border">
+              <th scope="row" className="px-2 py-1 text-left font-semibold">
+                {r.label}
+              </th>
+              {r.cells.map((c, i) => (
+                <td key={i} className="px-2 py-1 text-right type-code">
+                  {c}
+                </td>
+              ))}
+              <td className="px-2 py-1 text-right type-code" data-delta>
+                {r.delta ?? ''}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ OperationBar (T6) */
+
+export interface ToolOperationSpec {
+  id: string
+  /** The dictionary's label for the operation ("Generate key pair", "Sign", "Verify"). */
+  label: string
+  onRun: () => void
+  /** The operation has run and its result stands. */
+  done?: boolean
+  /** The operation cannot run yet (an earlier one has to come first). */
+  disabled?: boolean
+}
+
+export interface OperationBarProps {
+  operations: ToolOperationSpec[]
+  /** The operation that is running now, if any: its button reads "Running…" and is busy. */
+  runningId?: string | null
+  /** Numbers the operations ("1  Generate key pair") when they have to run in order. */
+  ordered?: boolean
+  /** Start over (or Reset inputs on a calculator). */
+  onStartOver?: () => void
+  startOverLabel?: string
+  /** Extra attributes on each button, for tests and guided cues. */
+  testIdPrefix?: string
+  /** Actions that are not steps of the order (a comparison run), drawn after the operations. */
+  extras?: React.ReactNode
+  className?: string
+}
+
+/** The operation that comes next: the first that has not run and can. */
+export function nextOperation(operations: ToolOperationSpec[]): ToolOperationSpec | undefined {
+  return operations.find((o) => !o.done && !o.disabled) ?? operations.find((o) => !o.done)
+}
+
+export function OperationBar({
+  operations,
+  runningId = null,
+  ordered = false,
+  onStartOver,
+  startOverLabel,
+  testIdPrefix = 'op',
+  extras,
+  className,
+}: OperationBarProps) {
+  const next = nextOperation(operations)
+  const busy = runningId !== null
+  return (
+    <div
+      data-slot-part="operation-bar"
+      className={cn('flex flex-wrap items-center gap-2', className)}
+    >
+      {operations.map((o, i) => {
+        const isNext = next?.id === o.id
+        const running = runningId === o.id
+        return (
+          <RoleButton
+            key={o.id}
+            emphasis={isNext ? 'primary' : 'secondary'}
+            disabled={o.disabled || busy}
+            aria-busy={running || undefined}
+            data-testid={`${testIdPrefix}-${o.id}`}
+            data-next-operation={isNext || undefined}
+            onClick={o.onRun}
+            className={cn(
+              // On a phone the next operation is pinned above the bottom bar, full width, 48 px.
+              isNext &&
+                'max-md:fixed max-md:inset-x-4 max-md:bottom-[calc(var(--mobile-nav-height)+8px)] max-md:z-40 max-md:min-h-12 max-md:w-full max-md:max-w-[calc(100%-2rem)] max-md:shadow-lg'
+            )}
+          >
+            {running ? 'Running…' : ordered ? `${i + 1}. ${o.label}` : o.label}
+          </RoleButton>
+        )
+      })}
+      {extras}
+      {onStartOver && (
+        <RoleButton emphasis="quiet" className="ml-auto" disabled={busy} onClick={onStartOver}>
+          {startOverLabel ?? verbLabel('startOver')}
+        </RoleButton>
+      )}
+      {/* Room under the content for the pinned button on a phone. */}
+      <div aria-hidden="true" className="h-14 w-full md:hidden" />
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ SetupSheet (T5) */
+
+export interface SetupSheetProps {
+  /** How many settings the setup holds. */
+  count: number
+  /** The current value of the one that matters most ("SHA2-128s"). */
+  current: string
+  /** The setup fields. They stay mounted whether the sheet is open or not. */
+  children: React.ReactNode
+  className?: string
+}
+
+/**
+ * From 768 px up the setup is drawn in place. On a phone it is one row, "Setup · n settings ·
+ * current value", and the fields open as a bottom sheet (Esc and Close shut it, focus returns to
+ * the row). The fields are the same elements in both, so what the learner chose is kept.
+ */
+export function SetupSheet({ count, current, children, className }: SetupSheetProps) {
+  const [open, setOpen] = React.useState(false)
+  const id = React.useId()
+  const rowRef = React.useRef<HTMLButtonElement>(null)
+  const sheetRef = React.useRef<HTMLDivElement>(null)
+  const close = React.useCallback(() => {
+    setOpen(false)
+    rowRef.current?.focus()
+  }, [])
+  useOverlayEscape(open, close, { rootRef: sheetRef })
+  React.useEffect(() => {
+    if (open) sheetRef.current?.focus()
+  }, [open])
+  return (
+    <div className={className} data-slot-part="setup" data-setup-open={open || undefined}>
+      <RoleButton
+        ref={rowRef}
+        className="w-full justify-between md:hidden"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(true)}
+      >
+        <span>Setup</span>
+        <span className="type-small">
+          {count} {count === 1 ? 'setting' : 'settings'} · {current}
+        </span>
+      </RoleButton>
+      {open && (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-panel bg-foreground/40 md:hidden"
+          onClick={close}
+        />
+      )}
+      <div
+        id={id}
+        ref={sheetRef}
+        tabIndex={-1}
+        role={open ? 'dialog' : undefined}
+        aria-modal={open ? true : undefined}
+        aria-label={open ? 'Setup' : undefined}
+        className={cn(
+          'flex flex-col gap-3',
+          !open && 'max-md:hidden',
+          open &&
+            'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-panel max-md:max-h-[85dvh] max-md:overflow-y-auto max-md:rounded-t-2xl max-md:border max-md:border-border max-md:bg-background max-md:p-4'
+        )}
+      >
+        {open && (
+          <div className="flex justify-end md:hidden">
+            <RoleButton emphasis="quiet" dense onClick={close}>
+              {verbLabel('close')}
+            </RoleButton>
+          </div>
+        )}
+        {children}
+      </div>
+    </div>
+  )
+}

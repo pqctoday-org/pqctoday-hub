@@ -16,6 +16,10 @@ import {
   ChipRow,
   CompareBlock,
   DataSourceLine,
+  DeltaTable,
+  OperationBar,
+  SetupSheet,
+  ToolOutput,
   DataTable,
   EmptyState,
   EngineBar,
@@ -633,6 +637,54 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
               explanation: 'ML-KEM is a lattice scheme.',
             },
           ]}
+        />
+      </div>
+    ),
+  },
+  {
+    id: 'tool-output',
+    covers: ['ToolOutput', 'DeltaTable', 'OperationBar', 'SetupSheet'],
+    render: () => (
+      <div className="flex flex-col gap-4">
+        <SetupSheet count={2} current="SHA2-128s">
+          <p>Parameter set</p>
+        </SetupSheet>
+        <OperationBar
+          ordered
+          operations={[
+            { id: 'keygen', label: 'Generate key pair', onRun: noop, done: true },
+            { id: 'sign', label: 'Sign', onRun: noop },
+            { id: 'verify', label: 'Verify', onRun: noop, disabled: true },
+          ]}
+          onStartOver={noop}
+        />
+        <ToolOutput state="ready" label="Signature output" firstVerb="Generate key pair" />
+        <ToolOutput
+          state="error"
+          label="Key output"
+          error="The HSM session is not ready."
+          onRetry={noop}
+          onRunWithoutHsm={noop}
+        />
+        <ToolOutput
+          state="done"
+          label="Verify output"
+          operations={[{ id: 'o1', status: 'ok', label: 'C_Sign', durationMs: 48 }]}
+          values={[
+            { id: 'sig', label: 'Signature', value: [1, 2, 3, 4], note: 'What is verified.' },
+          ]}
+          verdicts={[{ id: 'v1', label: 'Signature', word: 'Valid' }]}
+          tables={
+            <DeltaTable
+              caption="Sizes"
+              rowHeader="Set"
+              columns={['Signature']}
+              rows={[
+                { id: 'a', label: 'ML-DSA-65', cells: ['3,309 B'] },
+                { id: 'b', label: 'SLH-DSA-128s', cells: ['7,856 B'], delta: '×2.4' },
+              ]}
+            />
+          }
         />
       </div>
     ),

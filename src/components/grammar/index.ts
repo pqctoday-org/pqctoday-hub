@@ -223,3 +223,19 @@ export {
   type PickerOption,
   type SwitchFieldProps,
 } from './tool/fields'
+
+// Tool output (T7), operation bar (T6) and the phone setup sheet (T5)
+export {
+  DeltaTable,
+  OperationBar,
+  SetupSheet,
+  ToolOutput,
+  nextOperation,
+  type DeltaRow,
+  type OperationBarProps,
+  type SetupSheetProps,
+  type ToolOperationSpec,
+  type ToolOutputProps,
+  type ToolOutputState,
+  type VerdictRowData,
+} from './tool/outputs'

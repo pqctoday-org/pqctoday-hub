@@ -39,6 +39,8 @@ export interface ToolSessionState {
   error: string | null
   /** Where the engine bar draws (slot T3), so the tool's own HSM hook can place it there. */
   engineBarHost: HTMLElement | null
+  /** How many outputs of the tool draw the operation log themselves (T7); the frame then leaves its own out. */
+  outputClaims: number
 }
 
 type Listener = () => void
@@ -51,6 +53,7 @@ export class ToolSessionStore {
     manifest: null,
     error: null,
     engineBarHost: null,
+    outputClaims: 0,
   }
   private listeners = new Set<Listener>()
   private counter = 0
@@ -111,6 +114,11 @@ export class ToolSessionStore {
     if (this.state.error === error) return
     this.set({ error })
   }
+  /** A tool's output draws the operation log itself; returns the call that gives the claim back. */
+  claimOutput(): () => void {
+    this.set({ outputClaims: this.state.outputClaims + 1 })
+    return () => this.set({ outputClaims: Math.max(0, this.state.outputClaims - 1) })
+  }
 }
 
 const ToolSessionContext = React.createContext<ToolSessionStore | null>(null)
@@ -134,6 +142,7 @@ const EMPTY_STATE: ToolSessionState = {
   manifest: null,
   error: null,
   engineBarHost: null,
+  outputClaims: 0,
 }
 const NO_SUBSCRIBE = () => () => {}
 

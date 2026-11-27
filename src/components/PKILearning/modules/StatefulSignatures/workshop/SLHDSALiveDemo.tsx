@@ -1,17 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { Verdict } from '@/components/grammar'
+import {
+  OperationBar,
+  RoleButton,
+  SetupSheet,
+  TamperTest,
+  Verdict,
+  verbLabel,
+  type VerdictRowData,
+} from '@/components/grammar'
+import { useToolParam } from '@/components/Playground/toolFrame/toolAddress'
+import {
+  PlaygroundToolOutput,
+  logLinesToOperations,
+} from '@/components/Playground/toolFrame/PlaygroundToolOutput'
 import { readAlgorithmLaunch } from '@/data/algorithmLaunch'
 import React, { useState, useCallback, useRef } from 'react'
-import { Loader2, Info, RotateCcw } from 'lucide-react'
+import { Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
-import { ErrorAlert } from '@/components/ui/error-alert'
-import {
-  WorkshopOperationLog,
-  type LogEntry,
-} from '@/components/PKILearning/common/WorkshopOperationLog'
-import { CodeBlock } from '@/components/ui/code-block'
+import type { LogEntry } from '@/components/PKILearning/common/WorkshopOperationLog'
 import { useHSM, type HsmKey } from '@/hooks/useHSM'
 import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
@@ -341,9 +349,12 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
   const isLive = hsm.isReady && !!hsm.moduleRef.current
 
   // Parameter set & pre-hash selection
-  const [paramSetId, setParamSetId] = useState(
-    () => readAlgorithmLaunch('slh-dsa')?.parameter ?? 'sha2-128s'
-  )
+  // ?alg= keeps the parameter set in the address inside the tool frame (P3); a launch link
+  // (?launchAlgo=) still picks one when the address has none.
+  const [algParam, setAlgParam] = useToolParam('alg', {
+    allowed: paramSets().map((p) => p.id),
+  })
+  const paramSetId = algParam ?? readAlgorithmLaunch('slh-dsa')?.parameter ?? 'sha2-128s'
   const [preHash, setPreHash] = useState('')
   const [signContext, setSignContext] = useState('')
   const [verifyContext, setVerifyContext] = useState('')
@@ -371,6 +382,14 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState<string | null>(null)
   const [logEntries, setLogEntries] = useState<LogEntry[]>([])
+  // The tamper test: the signature as signed, the same signature with one byte changed, then
+  // the signature restored. Three results, always.
+  const [tamper, setTamper] = useState<{
+    before: boolean
+    tampered: boolean
+    restored: boolean
+  } | null>(null)
+  const [tamperChanged, setTamperChanged] = useState('byte 0 of the signature')
 
   // Track pre-hash used during signing for verify consistency
   const signPreHashRef = useRef<string>('')
@@ -393,15 +412,16 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
     setVerifyResult(null)
     setError(null)
     setSignedPreHash('')
+    setTamper(null)
     signPreHashRef.current = ''
   }, [])
 
   const handleParamSetChange = useCallback(
     (id: string) => {
-      setParamSetId(id)
+      setAlgParam(id)
       resetResults()
     },
-    [resetResults]
+    [resetResults, setAlgParam]
   )
 
   // A7 — wrap an async op with a single pending→success/error log entry.
@@ -550,6 +570,37 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
     }
   }
 
+  const handleTamper = async () => {
+    if (!hsm.isReady || !hsm.moduleRef.current || !keyHandles || !signature) return
+    setLoading('tamper')
+    setError(null)
+    setTamper(null)
+    try {
+      await runOp('Tamper test: original, changed copy, restored…', () => {
+        const M = hsm.moduleRef.current as unknown as SoftHSMModule
+        const session = hsm.hSessionRef.current
+        const opts = {
+          preHash: (signPreHashRef.current || undefined) as SLHDSAPreHash | undefined,
+          context: new TextEncoder().encode(signedContext),
+        }
+        const changed = new Uint8Array(signature)
+        const at = 0
+        changed[at] ^= 0x01
+        setTamperChanged(
+          `byte ${at} of the signature (${signature[at].toString(16).padStart(2, '0')} → ${changed[at].toString(16).padStart(2, '0')})`
+        )
+        const before = hsm_slhdsaVerify(M, session, keyHandles.pub, message, signature, opts)
+        const tampered = hsm_slhdsaVerify(M, session, keyHandles.pub, message, changed, opts)
+        const restored = hsm_slhdsaVerify(M, session, keyHandles.pub, message, signature, opts)
+        setTamper({ before, tampered, restored })
+      })
+    } catch (err) {
+      setError(translateCryptoError(err instanceof Error ? err.message : String(err)))
+    } finally {
+      setLoading(null)
+    }
+  }
+
   const handleVerify = useCallback(async () => {
     if (!hsm.isReady || !hsm.moduleRef.current || !keyHandles || !signature) return
     setLoading('verify')
@@ -586,6 +637,22 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
     runOp,
   ])
 
+  const verdictRows: VerdictRowData[] =
+    verifyResult === null
+      ? []
+      : [
+          {
+            id: 'verify',
+            label: 'Signature',
+            // A different verification context is the rejection the page asks the learner to try.
+            word: verifyResult
+              ? 'Valid'
+              : verifyContext !== signedContext
+                ? 'Rejected as expected'
+                : 'Invalid',
+          },
+        ]
+
   return (
     <div className="space-y-6">
       {/* Live HSM Toggle — MUST be first child per hsm-ui-layout-pattern.md §2 */}
@@ -612,347 +679,329 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
 
       {isLive ? (
         <div className="space-y-5">
-          {/* Parameter Set + Pre-hash Selection */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor="slhdsa-param-set"
-                className="block text-xs font-medium text-muted-foreground mb-1.5"
-              >
-                Parameter Set (12 FIPS 205 variants)
-              </label>
-              <FilterDropdown
-                items={dropdownItems()}
-                selectedId={paramSetId}
-                onSelect={handleParamSetChange}
-                defaultLabel="Select parameter set"
-                triggerId="slhdsa-param-set"
-                ariaLabel="Parameter Set (12 FIPS 205 variants)"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="slhdsa-prehash-mode"
-                className="block text-xs font-medium text-muted-foreground mb-1.5"
-              >
-                Pre-hash mode
-              </label>
-              {showAdvancedPreHash ? (
-                <>
-                  <FilterDropdown
-                    items={PREHASH_OPTIONS}
-                    selectedId={preHash || 'All'}
-                    onSelect={(id) => setPreHash(id === 'All' ? '' : id)}
-                    defaultLabel="Pure (no pre-hash)"
-                    triggerId="slhdsa-prehash-mode"
-                    ariaLabel="Pre-hash mode"
-                  />
-                  {preHash && !PREHASH_OPTIONS_BASE.find((o) => o.id === preHash)?.fips205Slh && (
-                    <p className="text-[10px] text-status-warning mt-1 leading-relaxed">
-                      ⚠ FIPS 205 section 10.2.2 lists OIDs for SHA-256, SHA-512, SHAKE128 and
-                      SHAKE256 and allows other approved hash functions or XOFs. Section 10.2 says
-                      the digest needs at least 8n bits of classical security strength against both
-                      collision and second-preimage attacks (n = 16, 24 or 32, by parameter set).
-                      SHA-256 and SHAKE128 are only appropriate for category 1 parameter sets.
-                    </p>
-                  )}
-                  {(preHash === 'sha256' || preHash === 'shake128') &&
-                    selectedParam.nistLevel !== 1 && (
-                      <p
-                        data-testid="prehash-category-warning"
-                        className="text-[10px] text-status-warning mt-1 leading-relaxed"
-                      >
-                        ⚠ FIPS 205 section 10.2.2: SHA-256 and SHAKE128 are only appropriate for use
-                        with SLH-DSA parameter sets that are claimed to be in security category 1.{' '}
-                        {selectedParam.label} is a category {selectedParam.nistLevel} parameter set.
+          <SetupSheet count={6} current={selectedParam.label} className="space-y-5">
+            {/* Parameter Set + Pre-hash Selection */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="slhdsa-param-set"
+                  className="block text-xs font-medium text-muted-foreground mb-1.5"
+                >
+                  Parameter Set (12 FIPS 205 variants)
+                </label>
+                <FilterDropdown
+                  items={dropdownItems()}
+                  selectedId={paramSetId}
+                  onSelect={handleParamSetChange}
+                  defaultLabel="Select parameter set"
+                  triggerId="slhdsa-param-set"
+                  ariaLabel="Parameter Set (12 FIPS 205 variants)"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="slhdsa-prehash-mode"
+                  className="block text-xs font-medium text-muted-foreground mb-1.5"
+                >
+                  Pre-hash mode
+                </label>
+                {showAdvancedPreHash ? (
+                  <>
+                    <FilterDropdown
+                      items={PREHASH_OPTIONS}
+                      selectedId={preHash || 'All'}
+                      onSelect={(id) => setPreHash(id === 'All' ? '' : id)}
+                      defaultLabel="Pure (no pre-hash)"
+                      triggerId="slhdsa-prehash-mode"
+                      ariaLabel="Pre-hash mode"
+                    />
+                    {preHash && !PREHASH_OPTIONS_BASE.find((o) => o.id === preHash)?.fips205Slh && (
+                      <p className="text-[10px] text-status-warning mt-1 leading-relaxed">
+                        ⚠ FIPS 205 section 10.2.2 lists OIDs for SHA-256, SHA-512, SHAKE128 and
+                        SHAKE256 and allows other approved hash functions or XOFs. Section 10.2 says
+                        the digest needs at least 8n bits of classical security strength against
+                        both collision and second-preimage attacks (n = 16, 24 or 32, by parameter
+                        set). SHA-256 and SHAKE128 are only appropriate for category 1 parameter
+                        sets.
                       </p>
                     )}
-                </>
-              ) : (
-                <div className="flex items-center gap-2 mt-2">
-                  <span className="text-sm text-foreground">Pure (FIPS 205 — recommended)</span>
-                  <Button
-                    variant="link"
-                    onClick={() => setShowAdvancedPreHash(true)}
-                    className="text-xs h-auto p-0 text-muted-foreground"
-                  >
-                    Show HashSLH-DSA variants
-                  </Button>
+                    {(preHash === 'sha256' || preHash === 'shake128') &&
+                      selectedParam.nistLevel !== 1 && (
+                        <p
+                          data-testid="prehash-category-warning"
+                          className="text-[10px] text-status-warning mt-1 leading-relaxed"
+                        >
+                          ⚠ FIPS 205 section 10.2.2: SHA-256 and SHAKE128 are only appropriate for
+                          use with SLH-DSA parameter sets that are claimed to be in security
+                          category 1. {selectedParam.label} is a category {selectedParam.nistLevel}{' '}
+                          parameter set.
+                        </p>
+                      )}
+                  </>
+                ) : (
+                  <div className="flex items-center gap-2 mt-2">
+                    <span className="text-sm text-foreground">Pure (FIPS 205 — recommended)</span>
+                    <Button
+                      variant="link"
+                      onClick={() => setShowAdvancedPreHash(true)}
+                      className="text-xs h-auto p-0 text-muted-foreground"
+                    >
+                      Show HashSLH-DSA variants
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Parameter Details */}
+            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+                <div>
+                  <span className="text-muted-foreground block">Param set</span>
+                  <span className="font-mono font-bold text-primary">{selectedParam.label}</span>
                 </div>
-              )}
-            </div>
-          </div>
-
-          {/* Parameter Details */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
-              <div>
-                <span className="text-muted-foreground block">Param set</span>
-                <span className="font-mono font-bold text-primary">{selectedParam.label}</span>
-              </div>
-              <div>
-                <span className="text-muted-foreground block">NIST Level</span>
-                <span className="font-bold text-foreground">{selectedParam.nistLevel}</span>
-              </div>
-              <div>
-                <span className="text-muted-foreground block">Hash</span>
-                <span className="font-mono text-foreground">{selectedParam.hash}</span>
-              </div>
-              <div>
-                <span className="text-muted-foreground block">Public key</span>
-                <span className="font-mono text-foreground">{selectedParam.pubBytes} B</span>
-              </div>
-              <div>
-                <span className="text-muted-foreground block">Signature</span>
-                <span className="font-mono text-foreground">
-                  {formatBytes(selectedParam.sigBytes)}
-                </span>
-              </div>
-            </div>
-            <div className="mt-2 text-[10px] text-muted-foreground">
-              <strong>{selectedParam.category === 's' ? 'Small (s)' : 'Fast (f)'}:</strong>
-              {selectedParam.category === 's'
-                ? ' Optimized for smaller signatures — slower signing.'
-                : ' Optimized for faster signing — larger signatures.'}
-            </div>
-          </div>
-
-          {/* Message Input */}
-          <div>
-            <label
-              htmlFor="slhdsa-message-input"
-              className="block text-xs font-medium text-muted-foreground mb-1.5"
-            >
-              Message to sign
-            </label>
-            <Input
-              id="slhdsa-message-input"
-              value={message}
-              onChange={(e) => {
-                setMessage(e.target.value)
-                setVerifyResult(null)
-              }}
-              placeholder="Enter message..."
-              className="font-mono text-sm"
-            />
-          </div>
-
-          <div className="space-y-3 text-xs">
-            <p>
-              Context is optional: leave empty for zero bytes. A space is not empty. The same
-              context must be used for signing and verification, in pure and pre-hash modes. The
-              limit is 255 UTF-8 B, not characters; whitespace is preserved.
-            </p>
-            <label className="block" htmlFor="slhdsa-sign-context">
-              Signing context ({new TextEncoder().encode(signContext).length} B)
-            </label>
-            <Input
-              id="slhdsa-sign-context"
-              value={signContext}
-              onChange={(e) => setSignContext(e.target.value)}
-            />
-            <label className="block" htmlFor="slhdsa-verify-context">
-              Verification context ({new TextEncoder().encode(verifyContext).length} B)
-            </label>
-            <Input
-              id="slhdsa-verify-context"
-              value={verifyContext}
-              onChange={(e) => {
-                setVerifyContext(e.target.value)
-                setVerifyResult(null)
-              }}
-            />
-            <p>
-              Try “firmware-update” in both fields: sign, then verify. Change only the verification
-              context to “document-signing” and verify again. Rejection is expected: it demonstrates
-              that the signature binds the context. An engine error is not a successful mismatch
-              test.
-            </p>
-            {signature && (
-              <p className="font-mono break-all">
-                Signed context: {JSON.stringify(signedContext)}; verification context:{' '}
-                {JSON.stringify(verifyContext)}; signed mode: {signedPreHash || 'Pure'}; parameter
-                set: {selectedParam.label}.
-              </p>
-            )}
-          </div>
-
-          <fieldset disabled={!!loading} className="space-y-2 text-sm">
-            <legend className="text-xs">Signing mode</legend>
-            <label className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="slhdsa-signing-mode"
-                checked={signingMode === 'hedged'}
-                onChange={() => setSigningMode('hedged')}
-              />
-              Hedged — fresh randomness required
-            </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="slhdsa-signing-mode"
-                checked={signingMode === 'deterministic'}
-                onChange={() => setSigningMode('deterministic')}
-              />
-              Deterministic — repeatable signatures required
-            </label>
-          </fieldset>
-          <Button onClick={handleCompare} disabled={!!loading || !keyHandles} variant="outline">
-            Sign twice and compare
-          </Button>
-          {comparison && (
-            <section
-              aria-label="Signing-mode comparison"
-              className="space-y-2 text-xs border border-border rounded p-3"
-            >
-              <p>
-                Saved run: {comparison.mode}; {comparison.parameter}; {comparison.preHash || 'Pure'}
-                ; context {JSON.stringify(comparison.context)}; message{' '}
-                {JSON.stringify(comparison.message)}. Both operations used the same key and these
-                saved inputs, regardless of later field edits.
-              </p>
-              <p>
-                Signatures:{' '}
-                {toHex(comparison.first) === toHex(comparison.second) ? 'identical' : 'different'}.
-              </p>
-              <p>
-                First signature: {comparison.validFirst ? 'valid' : 'invalid'}. Second signature:{' '}
-                {comparison.validSecond ? 'valid' : 'invalid'}.
-              </p>
-              <p>
-                Deterministic mode should produce identical signatures; hedged mode normally
-                produces different signatures. Both should verify. Unexpected results need
-                investigation; this comparison does not prove randomness quality, attack resistance
-                or certification compliance.
-              </p>
-              <details>
-                <summary>Inspect both signatures (hex)</summary>
-                <p className="break-all font-mono">First: {toHex(comparison.first)}</p>
-                <p className="break-all font-mono">Second: {toHex(comparison.second)}</p>
-              </details>
-            </section>
-          )}
-
-          {/* Action Buttons */}
-          <div className="flex flex-wrap gap-3">
-            <Button
-              onClick={handleGenerateKey}
-              disabled={!!loading}
-              variant="gradient"
-              className="text-sm"
-            >
-              {loading === 'keygen' ? (
-                <>
-                  <Loader2 size={14} className="animate-spin mr-1" aria-hidden="true" />{' '}
-                  Generating...
-                </>
-              ) : (
-                '1. Generate Key Pair'
-              )}
-            </Button>
-            <Button
-              onClick={handleSign}
-              disabled={!!loading || !keyHandles}
-              variant="outline"
-              className="text-sm"
-            >
-              {loading === 'sign' ? (
-                <>
-                  <Loader2 size={14} className="animate-spin mr-1" aria-hidden="true" /> Signing...
-                </>
-              ) : (
-                '2. Sign Message'
-              )}
-            </Button>
-            <Button
-              onClick={handleVerify}
-              disabled={!!loading || !signature}
-              variant="outline"
-              className="text-sm"
-            >
-              {loading === 'verify' ? (
-                <>
-                  <Loader2 size={14} className="animate-spin mr-1" aria-hidden="true" />{' '}
-                  Verifying...
-                </>
-              ) : (
-                '3. Verify Signature'
-              )}
-            </Button>
-            {signature && preHash !== signedPreHash && (
-              <span className="text-[10px] text-status-warning self-center">
-                Verify will use {signedPreHash || 'Pure'} (signed with), not {preHash || 'Pure'}{' '}
-                (currently selected)
-              </span>
-            )}
-          </div>
-
-          {/* Error display */}
-          {logEntries.length > 0 && (
-            <WorkshopOperationLog entries={logEntries} className="max-h-40" />
-          )}
-
-          {error && <ErrorAlert message={error} onRetry={() => void handleGenerateKey()} />}
-
-          {/* Results */}
-          {pubKeyHex && (
-            <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
-              <div className="text-xs font-bold text-foreground">Public Key (CKA_VALUE)</div>
-              <CodeBlock
-                code={
-                  pubKeyHex.length > 120
-                    ? `${pubKeyHex.slice(0, 60)}...${pubKeyHex.slice(-60)}`
-                    : pubKeyHex
-                }
-              />
-              <div className="text-[10px] text-muted-foreground">
-                {(pubKeyHex.length / 2).toLocaleString()} B — extracted via C_GetAttributeValue.
-                Private key is HSM-protected (CKA_EXTRACTABLE=FALSE).
-              </div>
-            </div>
-          )}
-
-          {signature && (
-            <div className="bg-primary/5 rounded-lg p-4 border border-primary/20 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="text-xs font-bold text-primary">
-                  SLH-DSA Signature
-                  {signedPreHash ? ` (HashSLH-DSA-${signedPreHash})` : ' (Pure)'}
+                <div>
+                  <span className="text-muted-foreground block">NIST Level</span>
+                  <span className="font-bold text-foreground">{selectedParam.nistLevel}</span>
                 </div>
-                <span className="text-xs font-mono text-primary">
-                  {formatBytes(signature.length)}
-                </span>
+                <div>
+                  <span className="text-muted-foreground block">Hash</span>
+                  <span className="font-mono text-foreground">{selectedParam.hash}</span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground block">Public key</span>
+                  <span className="font-mono text-foreground">{selectedParam.pubBytes} B</span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground block">Signature</span>
+                  <span className="font-mono text-foreground">
+                    {formatBytes(selectedParam.sigBytes)}
+                  </span>
+                </div>
               </div>
-              <CodeBlock code={`${toHex(signature).slice(0, 120)}...`} />
-              <p className="text-[11px] text-muted-foreground mt-1">
-                An SLH-DSA signature is a randomizer R, a FORS signature and a hypertree signature
-                (d XMSS signatures, each a WOTS+ signature plus a Merkle authentication path) — see
-                FIPS 205 §9.2, Figure 17 (FORS is §8, the hypertree §7).
-              </p>
+              <div className="mt-2 text-[10px] text-muted-foreground">
+                <strong>{selectedParam.category === 's' ? 'Small (s)' : 'Fast (f)'}:</strong>
+                {selectedParam.category === 's'
+                  ? ' Optimized for smaller signatures — slower signing.'
+                  : ' Optimized for faster signing — larger signatures.'}
+              </div>
             </div>
-          )}
 
-          {verifyResult !== null && (
-            <div
-              className={`flex items-center justify-between gap-2 rounded-lg p-3 border ${
-                verifyResult
-                  ? 'border-status-success/30 bg-status-success/10'
-                  : 'border-status-error/30 bg-status-error/10'
-              }`}
-            >
-              <Verdict word={verifyResult ? 'Valid' : 'Invalid'} />
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={resetResults}
-                className="gap-1.5 text-xs"
+            {/* Message Input */}
+            <div>
+              <label
+                htmlFor="slhdsa-message-input"
+                className="block text-xs font-medium text-muted-foreground mb-1.5"
               >
-                <RotateCcw size={12} aria-hidden="true" />
-                Start Over
-              </Button>
+                Message to sign
+              </label>
+              <Input
+                id="slhdsa-message-input"
+                value={message}
+                onChange={(e) => {
+                  setMessage(e.target.value)
+                  setVerifyResult(null)
+                }}
+                placeholder="Enter message..."
+                className="font-mono text-sm"
+              />
             </div>
+
+            <div className="space-y-3 text-xs">
+              <p>
+                Context is optional: leave empty for zero bytes. A space is not empty. The same
+                context must be used for signing and verification, in pure and pre-hash modes. The
+                limit is 255 UTF-8 B, not characters; whitespace is preserved.
+              </p>
+              <label className="block" htmlFor="slhdsa-sign-context">
+                Signing context ({new TextEncoder().encode(signContext).length} B)
+              </label>
+              <Input
+                id="slhdsa-sign-context"
+                value={signContext}
+                onChange={(e) => setSignContext(e.target.value)}
+              />
+              <label className="block" htmlFor="slhdsa-verify-context">
+                Verification context ({new TextEncoder().encode(verifyContext).length} B)
+              </label>
+              <Input
+                id="slhdsa-verify-context"
+                value={verifyContext}
+                onChange={(e) => {
+                  setVerifyContext(e.target.value)
+                  setVerifyResult(null)
+                }}
+              />
+              <p>
+                Try “firmware-update” in both fields: sign, then verify. Change only the
+                verification context to “document-signing” and verify again. Rejection is expected:
+                it demonstrates that the signature binds the context. An engine error is not a
+                successful mismatch test.
+              </p>
+              {signature && (
+                <p className="font-mono break-all">
+                  Signed context: {JSON.stringify(signedContext)}; verification context:{' '}
+                  {JSON.stringify(verifyContext)}; signed mode: {signedPreHash || 'Pure'}; parameter
+                  set: {selectedParam.label}.
+                </p>
+              )}
+            </div>
+
+            <fieldset disabled={!!loading} className="space-y-2 text-sm">
+              <legend className="text-xs">Signing mode</legend>
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="slhdsa-signing-mode"
+                  checked={signingMode === 'hedged'}
+                  onChange={() => setSigningMode('hedged')}
+                />
+                Hedged — fresh randomness required
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="slhdsa-signing-mode"
+                  checked={signingMode === 'deterministic'}
+                  onChange={() => setSigningMode('deterministic')}
+                />
+                Deterministic — repeatable signatures required
+              </label>
+            </fieldset>
+          </SetupSheet>
+
+          <OperationBar
+            ordered
+            runningId={loading}
+            operations={[
+              {
+                id: 'keygen',
+                label: verbLabel('generateKeyPair'),
+                onRun: () => void handleGenerateKey(),
+                done: keyHandles !== null,
+              },
+              {
+                id: 'sign',
+                label: verbLabel('sign'),
+                onRun: () => void handleSign(),
+                done: signature !== null,
+                disabled: !keyHandles,
+              },
+              {
+                id: 'verify',
+                label: verbLabel('verify'),
+                onRun: () => void handleVerify(),
+                done: verifyResult !== null,
+                disabled: !signature,
+              },
+            ]}
+            extras={
+              <>
+                <RoleButton
+                  onClick={() => void handleCompare()}
+                  disabled={!!loading || !keyHandles}
+                >
+                  Sign twice and compare
+                </RoleButton>
+                <RoleButton onClick={() => void handleTamper()} disabled={!!loading || !signature}>
+                  {verbLabel('runTamperTest')}
+                </RoleButton>
+              </>
+            }
+            onStartOver={keyHandles ? resetResults : undefined}
+          />
+          {signature && preHash !== signedPreHash && (
+            <p className="text-[10px] text-status-warning">
+              Verify will use {signedPreHash || 'Pure'} (signed with), not {preHash || 'Pure'}{' '}
+              (currently selected)
+            </p>
           )}
+
+          <PlaygroundToolOutput
+            state={
+              error ? 'error' : loading ? 'running' : keyHandles || comparison ? 'done' : 'ready'
+            }
+            label="SLH-DSA output"
+            firstVerb={verbLabel('generateKeyPair')}
+            error={error ?? undefined}
+            onRetry={() => void handleGenerateKey()}
+            operations={logLinesToOperations(logEntries)}
+            values={[
+              ...(pubKeyHex
+                ? [
+                    {
+                      id: 'public-key',
+                      label: 'Public key (CKA_VALUE)',
+                      value: pubKeyHex,
+                      note: 'Extracted via C_GetAttributeValue. The private key is HSM-protected (CKA_EXTRACTABLE=FALSE).',
+                    },
+                  ]
+                : []),
+              ...(signature
+                ? [
+                    {
+                      id: 'signature',
+                      label: `SLH-DSA signature${signedPreHash ? ` (HashSLH-DSA-${signedPreHash})` : ' (Pure)'}`,
+                      value: signature,
+                      note: 'A randomizer R, a FORS signature and a hypertree signature (d XMSS signatures, each a WOTS+ signature plus a Merkle authentication path): FIPS 205 §9.2, Figure 17 (FORS is §8, the hypertree §7).',
+                    },
+                  ]
+                : []),
+            ]}
+            verdicts={verdictRows}
+            tables={
+              comparison && (
+                <section
+                  aria-label="Signing-mode comparison"
+                  className="space-y-2 text-xs border border-border rounded p-3"
+                >
+                  <p>
+                    Saved run: {comparison.mode}; {comparison.parameter};{' '}
+                    {comparison.preHash || 'Pure'}; context {JSON.stringify(comparison.context)};
+                    message {JSON.stringify(comparison.message)}. Both operations used the same key
+                    and these saved inputs, regardless of later field edits.
+                  </p>
+                  <p>
+                    Signatures:{' '}
+                    {toHex(comparison.first) === toHex(comparison.second)
+                      ? 'identical'
+                      : 'different'}
+                    .
+                  </p>
+                  <ul className="flex flex-col gap-1">
+                    {(
+                      [
+                        ['First signature', comparison.validFirst],
+                        ['Second signature', comparison.validSecond],
+                      ] as const
+                    ).map(([name, ok]) => (
+                      <li key={name} className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold">{name}</span>
+                        <Verdict word={ok ? 'Valid' : 'Invalid'} />
+                      </li>
+                    ))}
+                  </ul>
+                  <p>
+                    Deterministic mode should produce identical signatures; hedged mode normally
+                    produces different signatures. Both should verify. Unexpected results need
+                    investigation; this comparison does not prove randomness quality, attack
+                    resistance or certification compliance.
+                  </p>
+                  <details>
+                    <summary>Inspect both signatures (hex)</summary>
+                    <p className="break-all font-mono">First: {toHex(comparison.first)}</p>
+                    <p className="break-all font-mono">Second: {toHex(comparison.second)}</p>
+                  </details>
+                </section>
+              )
+            }
+          >
+            {signature && (
+              <section aria-label="Tamper checks" className="flex flex-col gap-2">
+                <TamperTest changed={tamperChanged} result={tamper} />
+              </section>
+            )}
+          </PlaygroundToolOutput>
 
           {/* PKCS#11 Call Log */}
         </div>

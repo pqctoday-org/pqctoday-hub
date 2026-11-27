@@ -463,10 +463,10 @@ export function PlaygroundToolFrame({
         {children}
       </>
     )
-  if (has('T7') && (entries.length > 0 || hasEngine)) {
+  if (has('T7') && ((entries.length > 0 && live.outputClaims === 0) || hasEngine)) {
     slots.T7 = (
       <div className="flex flex-col gap-2">
-        {entries.length > 0 && <OperationLog entries={entries} />}
+        {entries.length > 0 && live.outputClaims === 0 && <OperationLog entries={entries} />}
         {hasEngine && has('T9') && panelTab === null && (
           <div>
             <RoleButton onClick={() => setPanel('calls')}>
