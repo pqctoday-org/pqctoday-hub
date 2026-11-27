@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
 import { getViolations, injectAxe } from 'axe-playwright'
+import { closeSetup, openSetup } from './helpers/toolSetup'
 
 async function expectNoSeriousAxeViolations(page: import('@playwright/test').Page) {
   await page.waitForTimeout(300)
@@ -32,8 +33,10 @@ for (const width of [1280, 390]) {
     await expect(sign).toBeEnabled({ timeout: 20_000 })
     await expectNoSeriousAxeViolations(page)
 
+    await openSetup(page)
     await page.getByRole('button', { name: 'Algorithm:' }).click()
     await page.getByRole('option', { name: /^ML-DSA-65/ }).click()
+    await closeSetup(page)
     await expect(verify).toBeDisabled()
     await sign.click()
     await expect(page.getByText(/Signed via PKCS#11/)).toBeVisible()
@@ -41,11 +44,15 @@ for (const width of [1280, 390]) {
     await expect(page.getByText('Signature verified', { exact: true })).toBeVisible()
     await expect(page.getByText('Signed via PKCS#11 v3.2 — 3,309 B', { exact: true })).toBeVisible()
 
+    await openSetup(page)
     await change.check()
+    await closeSetup(page)
     await expect(page.getByText('Signature verified', { exact: true })).toHaveCount(0)
     await verify.click()
     await expect(page.getByText('Signature did not verify', { exact: true })).toBeVisible()
+    await openSetup(page)
     await change.uncheck()
+    await closeSetup(page)
     await verify.click()
     await expect(page.getByText('Signature verified', { exact: true })).toBeVisible()
     await expectNoSeriousAxeViolations(page)

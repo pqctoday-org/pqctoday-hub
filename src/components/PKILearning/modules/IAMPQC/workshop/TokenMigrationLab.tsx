@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { estimateCompactTokenSize } from './tokenSizeModel'
 import React, { useState, useCallback, useEffect, useRef } from 'react'
+import { AlertTriangle, CheckCircle2, TrendingUp, ShieldCheck, Info } from 'lucide-react'
 import {
-  Play,
-  AlertTriangle,
-  CheckCircle2,
-  TrendingUp,
-  Loader2,
-  ShieldCheck,
-  Info,
-} from 'lucide-react'
-import { Button } from '@/components/ui/button'
+  DeltaTable,
+  OperationBar,
+  SetupSheet,
+  ValueCard,
+  verbLabel,
+  type VerdictRowData,
+} from '@/components/grammar'
+import { PlaygroundToolOutput } from '@/components/Playground/toolFrame/PlaygroundToolOutput'
+import { useToolParam } from '@/components/Playground/toolFrame/toolAddress'
+import { useToolOperation } from '@/components/Playground/toolFrame/toolSession'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { SIGNATURE_SIZE_DATA, type SigningAlgorithm } from '../data/iamConstants'
 import { useHSM, type HsmKey } from '@/hooks/useHSM'
@@ -35,7 +37,7 @@ import type { SoftHSMModule } from '@pqctoday/softhsm-wasm'
 import type { HsmFamily } from '@/components/Playground/hsm/HsmContext'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
-import { formatSessionTime } from '@/lib/format'
+import { formatBytes, formatDuration, formatRatio, formatSessionTime } from '@/lib/format'
 
 const IAM_KAT_SPECS: KatTestSpec[] = [
   {
@@ -241,7 +243,13 @@ interface KeyCache {
 }
 
 export const TokenMigrationLab: React.FC = () => {
-  const [selectedAlgorithm, setSelectedAlgorithm] = useState<SigningAlgorithm>('RS256')
+  // ?alg= keeps the signing algorithm in the address; RS256, the first, has no parameter (P3).
+  const [algParam, setAlgParam] = useToolParam('alg', {
+    allowed: Object.keys(SIGNATURE_SIZE_DATA),
+    initial: 'RS256',
+  })
+  const selectedAlgorithm = (algParam ?? 'RS256') as SigningAlgorithm
+  const runOperation = useToolOperation()
   const [signed, setSigned] = useState(false)
   const [signing, setSigning] = useState(false)
   const [liveSignatureHex, setLiveSignatureHex] = useState<string | null>(null)
@@ -277,7 +285,7 @@ export const TokenMigrationLab: React.FC = () => {
 
   const handleAlgorithmSelect = (id: string) => {
     if (id === 'All') return
-    setSelectedAlgorithm(id as SigningAlgorithm)
+    setAlgParam(id)
     setSigned(false)
     setLiveSignatureHex(null)
     setLiveSignatureBytes(null)
@@ -363,30 +371,32 @@ export const TokenMigrationLab: React.FC = () => {
 
     if (isLive) {
       try {
-        const keys = await getOrGenerateKey(selectedAlgorithm)
-        if (!keys) throw new Error('Key generation failed')
+        await runOperation(`Sign a token with ${selectedAlgorithm}`, async () => {
+          const keys = await getOrGenerateKey(selectedAlgorithm)
+          if (!keys) throw new Error('Key generation failed')
 
-        const M = hsm.moduleRef.current as unknown as SoftHSMModule
-        const hSession = hsm.hSessionRef.current
-        const { privHandle } = keys
+          const M = hsm.moduleRef.current as unknown as SoftHSMModule
+          const hSession = hsm.hSessionRef.current
+          const { privHandle } = keys
 
-        // Build JWT signing input: base64url(header).base64url(payload)
-        const signingInput = `${base64url(JWT_HEADERS[selectedAlgorithm])}.${base64url(JWT_PAYLOAD)}`
+          // Build JWT signing input: base64url(header).base64url(payload)
+          const signingInput = `${base64url(JWT_HEADERS[selectedAlgorithm])}.${base64url(JWT_PAYLOAD)}`
 
-        let sig: Uint8Array
-        if (selectedAlgorithm === 'RS256') {
-          sig = hsm_rsaSign(M, hSession, privHandle, signingInput, CKM_SHA256_RSA_PKCS)
-        } else if (selectedAlgorithm === 'ES256') {
-          sig = hsm_ecdsaSign(M, hSession, privHandle, signingInput, CKM_ECDSA_SHA256)
-        } else {
-          // ML-DSA variants use message signing (hsm_sign)
-          sig = hsm_sign(M, hSession, privHandle, signingInput)
-        }
+          let sig: Uint8Array
+          if (selectedAlgorithm === 'RS256') {
+            sig = hsm_rsaSign(M, hSession, privHandle, signingInput, CKM_SHA256_RSA_PKCS)
+          } else if (selectedAlgorithm === 'ES256') {
+            sig = hsm_ecdsaSign(M, hSession, privHandle, signingInput, CKM_ECDSA_SHA256)
+          } else {
+            // ML-DSA variants use message signing (hsm_sign)
+            sig = hsm_sign(M, hSession, privHandle, signingInput)
+          }
 
-        liveSigBytesRef.current = sig
-        setLiveSignatureHex(toHex(sig))
-        setLiveSignatureBytes(sig.length)
-        setSigned(true)
+          liveSigBytesRef.current = sig
+          setLiveSignatureHex(toHex(sig))
+          setLiveSignatureBytes(sig.length)
+          setSigned(true)
+        })
       } catch (err) {
         setSignError(err instanceof Error ? err.message : String(err))
       }
@@ -394,7 +404,7 @@ export const TokenMigrationLab: React.FC = () => {
       setSigned(true)
     }
     setSigning(false)
-  }, [selectedAlgorithm, isLive, hsm, getOrGenerateKey])
+  }, [selectedAlgorithm, isLive, hsm, getOrGenerateKey, runOperation])
 
   const handleVerify = useCallback(async () => {
     if (!isLive || !liveSigBytesRef.current) return
@@ -403,31 +413,46 @@ export const TokenMigrationLab: React.FC = () => {
     setVerifyError(null)
 
     try {
-      const keys = keyCacheRef.current[selectedAlgorithm]
-      if (!keys) throw new Error('No key pair cached — sign first')
-
-      const M = hsm.moduleRef.current as unknown as SoftHSMModule
-      const hSession = hsm.hSessionRef.current
-      const { pubHandle } = keys
-      const payload = changedPayload ? CHANGED_JWT_PAYLOAD : JWT_PAYLOAD
-      const signingInput = `${base64url(JWT_HEADERS[selectedAlgorithm])}.${base64url(payload)}`
       const sig = liveSigBytesRef.current
+      if (!sig) throw new Error('No signature to verify — sign first')
+      await runOperation(`Verify the token with ${selectedAlgorithm}`, () => {
+        const keys = keyCacheRef.current[selectedAlgorithm]
+        if (!keys) throw new Error('No key pair cached — sign first')
 
-      let ok: boolean
-      if (selectedAlgorithm === 'RS256') {
-        ok = hsm_rsaVerify(M, hSession, pubHandle, signingInput, sig, CKM_SHA256_RSA_PKCS)
-      } else if (selectedAlgorithm === 'ES256') {
-        ok = hsm_ecdsaVerify(M, hSession, pubHandle, signingInput, sig, CKM_ECDSA_SHA256)
-      } else {
-        ok = hsm_verify(M, hSession, pubHandle, signingInput, sig)
-      }
+        const M = hsm.moduleRef.current as unknown as SoftHSMModule
+        const hSession = hsm.hSessionRef.current
+        const { pubHandle } = keys
+        const payload = changedPayload ? CHANGED_JWT_PAYLOAD : JWT_PAYLOAD
+        const signingInput = `${base64url(JWT_HEADERS[selectedAlgorithm])}.${base64url(payload)}`
 
-      setVerifyResult(ok)
+        let ok: boolean
+        if (selectedAlgorithm === 'RS256') {
+          ok = hsm_rsaVerify(M, hSession, pubHandle, signingInput, sig, CKM_SHA256_RSA_PKCS)
+        } else if (selectedAlgorithm === 'ES256') {
+          ok = hsm_ecdsaVerify(M, hSession, pubHandle, signingInput, sig, CKM_ECDSA_SHA256)
+        } else {
+          ok = hsm_verify(M, hSession, pubHandle, signingInput, sig)
+        }
+
+        setVerifyResult(ok)
+      })
     } catch (err) {
       setVerifyError(err instanceof Error ? err.message : String(err))
     }
     setVerifying(false)
-  }, [selectedAlgorithm, changedPayload, isLive, hsm])
+  }, [selectedAlgorithm, changedPayload, isLive, hsm, runOperation])
+
+  const verifyVerdicts: VerdictRowData[] =
+    verifyResult === null
+      ? []
+      : [
+          {
+            id: 'verify',
+            label: 'Token signature',
+            word: verifyResult ? 'Valid' : changedPayload ? 'Rejected as expected' : 'Invalid',
+            detail: verifyResult ? 'Signature verified' : 'Signature did not verify',
+          },
+        ]
 
   const displayedSigBytes = liveSignatureBytes ?? algoData.bytes
   const displayedSigHex = liveSignatureHex ?? (signed ? MOCK_SIGNATURES[selectedAlgorithm] : null)
@@ -456,42 +481,64 @@ export const TokenMigrationLab: React.FC = () => {
 
       {hsm.isReady && <WasmModeIndicator isLive className="mb-3" />}
 
-      {/* Algorithm Selector */}
-      <div className="glass-panel p-5">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <div className="flex-1">
-            <div className="text-sm font-bold text-foreground mb-1">Signing Algorithm</div>
-            <p className="text-xs text-muted-foreground">
-              Select algorithm to see header changes and signature size impact
-            </p>
+      <SetupSheet count={2} current={selectedAlgorithm}>
+        {/* Algorithm Selector */}
+        <div className="glass-panel p-5">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="flex-1">
+              <div className="text-sm font-bold text-foreground mb-1">Signing Algorithm</div>
+              <p className="text-xs text-muted-foreground">
+                Select algorithm to see header changes and signature size impact
+              </p>
+            </div>
+            <FilterDropdown
+              items={ALGORITHM_OPTIONS}
+              selectedId={selectedAlgorithm}
+              onSelect={handleAlgorithmSelect}
+              label="Algorithm"
+              ariaLabel="Signing Algorithm"
+              defaultLabel="Select Algorithm"
+              noContainer
+            />
           </div>
-          <FilterDropdown
-            items={ALGORITHM_OPTIONS}
-            selectedId={selectedAlgorithm}
-            onSelect={handleAlgorithmSelect}
-            label="Algorithm"
-            ariaLabel="Signing Algorithm"
-            defaultLabel="Select Algorithm"
-            noContainer
-          />
+
+          {/* Status Badge */}
+          <div className="mt-4 flex items-center gap-3">
+            {isQuantumSafe ? (
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-status-success/10 border border-status-success/30">
+                <CheckCircle2 size={14} className="text-status-success" aria-hidden="true" />
+                <span className="text-xs font-bold text-status-success">
+                  Quantum-Safe (FIPS 204)
+                </span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-status-error/10 border border-status-error/30">
+                <AlertTriangle size={14} className="text-status-error" aria-hidden="true" />
+                <span className="text-xs font-bold text-status-error">Quantum-Vulnerable</span>
+              </div>
+            )}
+            <div className="text-xs text-muted-foreground">
+              {ALGORITHM_NOTES[selectedAlgorithm]}
+            </div>
+          </div>
         </div>
 
-        {/* Status Badge */}
-        <div className="mt-4 flex items-center gap-3">
-          {isQuantumSafe ? (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-status-success/10 border border-status-success/30">
-              <CheckCircle2 size={14} className="text-status-success" aria-hidden="true" />
-              <span className="text-xs font-bold text-status-success">Quantum-Safe (FIPS 204)</span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-status-error/10 border border-status-error/30">
-              <AlertTriangle size={14} className="text-status-error" aria-hidden="true" />
-              <span className="text-xs font-bold text-status-error">Quantum-Vulnerable</span>
-            </div>
-          )}
-          <div className="text-xs text-muted-foreground">{ALGORITHM_NOTES[selectedAlgorithm]}</div>
+        <div className="glass-panel p-4">
+          <label className="flex items-start gap-2 text-xs">
+            <input
+              type="checkbox"
+              checked={changedPayload}
+              disabled={!isLive || !liveSignatureHex || verifying}
+              onChange={(event) => {
+                setChangedPayload(event.target.checked)
+                setVerifyResult(null)
+                setVerifyError(null)
+              }}
+            />
+            Change received subject from user-1234 to user-4321
+          </label>
         </div>
-      </div>
+      </SetupSheet>
 
       {/* JWT Panels */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -531,18 +578,15 @@ export const TokenMigrationLab: React.FC = () => {
           </div>
           {signed && displayedSigHex ? (
             <>
-              <pre
-                className={`text-[10px] font-mono bg-muted/50 rounded p-3 border overflow-x-auto whitespace-pre-wrap break-all ${isQuantumSafe ? 'text-status-success border-status-success/30' : 'text-status-error border-status-error/30'}`}
-              >
-                {liveSignatureHex
-                  ? `${liveSignatureHex.slice(0, 80)}...${liveSignatureHex.slice(-20)}`
-                  : displayedSigHex}
-              </pre>
-              <p className="mt-2 text-[10px] text-muted-foreground">
-                {liveSignatureHex
-                  ? `Signed via PKCS#11 v3.2 — ${displayedSigBytes.toLocaleString()} B`
-                  : 'Illustrative signature bytes'}
-              </p>
+              <ValueCard
+                label={`${selectedAlgorithm} signature`}
+                value={liveSignatureHex ?? displayedSigHex}
+                note={
+                  liveSignatureHex
+                    ? `Signed via PKCS#11 v3.2 — ${displayedSigBytes.toLocaleString()} B`
+                    : 'Illustrative signature bytes'
+                }
+              />
             </>
           ) : (
             <div className="bg-muted/30 rounded p-3 border border-border min-h-[80px] flex items-center justify-center">
@@ -556,32 +600,62 @@ export const TokenMigrationLab: React.FC = () => {
         </div>
       </div>
 
-      {/* Sign Button */}
-      <div className="flex flex-col items-center gap-2">
-        <Button
-          onClick={handleSign}
-          disabled={signing || waitingForHsm}
-          variant="gradient"
-          className="flex items-center gap-2"
-        >
-          {signing ? (
-            <>
-              <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-              Signing...
-            </>
-          ) : (
-            <>
-              <Play size={14} fill="currentColor" aria-hidden="true" />
-              {isLive ? 'Sign' : 'Show Signature Illustration'}
-            </>
-          )}
-        </Button>
-        {signError && (
-          <p role="alert" className="text-sm text-status-error">
-            Signing failed. {signError}
-          </p>
-        )}
-      </div>
+      <OperationBar
+        runningId={signing ? 'sign' : verifying ? 'verify' : null}
+        operations={[
+          {
+            id: 'sign',
+            label: isLive ? verbLabel('sign') : 'Show Signature Illustration',
+            onRun: () => void handleSign(),
+            done: signed,
+            disabled: waitingForHsm,
+          },
+          {
+            id: 'verify',
+            label: verbLabel('verify'),
+            onRun: () => void handleVerify(),
+            done: verifyResult !== null,
+            disabled: !isLive || !signed || !liveSignatureHex,
+          },
+        ]}
+      />
+
+      <PlaygroundToolOutput
+        state={
+          signError || verifyError
+            ? 'error'
+            : signing || verifying
+              ? 'running'
+              : signed
+                ? 'done'
+                : 'ready'
+        }
+        label="Token signing output"
+        firstVerb={isLive ? verbLabel('sign') : 'Show Signature Illustration'}
+        error={
+          signError
+            ? `Signing failed. ${signError}`
+            : verifyError
+              ? `Verification failed. ${verifyError}`
+              : undefined
+        }
+        onRetry={() => void (signError ? handleSign() : handleVerify())}
+        verdicts={verifyVerdicts}
+        tables={
+          <DeltaTable
+            caption="Signature size by algorithm"
+            rowHeader="Algorithm"
+            columns={['Signature']}
+            deltaHeader="vs RS256"
+            rows={Object.entries(SIGNATURE_SIZE_DATA).map(([id, data], i) => ({
+              id,
+              label: id,
+              cells: [formatBytes(data.bytes)],
+              delta: i === 0 ? undefined : formatRatio(data.bytes, rs256Size),
+            }))}
+          />
+        }
+      />
 
       {/* Size Impact Analysis */}
       <div className="glass-panel p-5">
@@ -603,12 +677,14 @@ export const TokenMigrationLab: React.FC = () => {
             <div
               className={`text-xl font-bold ${parseFloat(sizeRatio) > 1 ? 'text-warning' : 'text-status-success'}`}
             >
-              {sizeRatio}x
+              {formatRatio(displayedSigBytes, rs256Size)}
             </div>
             <div className="text-[10px] text-muted-foreground">vs RS256 (256 B)</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-xl font-bold text-foreground">{algoData.timingMs}ms</div>
+            <div className="text-xl font-bold text-foreground">
+              {formatDuration(algoData.timingMs, 'ms')}
+            </div>
             <div className="text-[10px] text-muted-foreground">Signing time (est.)</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
@@ -817,68 +893,7 @@ export const TokenMigrationLab: React.FC = () => {
           ))}
         </div>
 
-        <label className="mb-3 flex items-start gap-2 text-xs">
-          <input
-            type="checkbox"
-            checked={changedPayload}
-            disabled={!isLive || !liveSignatureHex || verifying}
-            onChange={(event) => {
-              setChangedPayload(event.target.checked)
-              setVerifyResult(null)
-              setVerifyError(null)
-            }}
-          />
-          Change received subject from user-1234 to user-4321
-        </label>
-        {/* Live verify button + result */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-          <Button
-            onClick={handleVerify}
-            disabled={!isLive || !signed || !liveSignatureHex || verifying}
-            variant="outline"
-            className="flex items-center gap-2"
-          >
-            {verifying ? (
-              <>
-                <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-                Verifying...
-              </>
-            ) : (
-              <>
-                <ShieldCheck size={14} aria-hidden="true" />
-                Verify
-              </>
-            )}
-          </Button>
-
-          {verifyResult !== null && (
-            <div
-              role="status"
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-bold ${
-                verifyResult
-                  ? 'bg-status-success/10 border-status-success/30 text-status-success'
-                  : 'bg-status-error/10 border-status-error/30 text-status-error'
-              }`}
-            >
-              {verifyResult ? (
-                <>
-                  <CheckCircle2 size={14} aria-hidden="true" />
-                  Signature verified
-                </>
-              ) : (
-                <>
-                  <AlertTriangle size={14} aria-hidden="true" />
-                  Signature did not verify
-                </>
-              )}
-            </div>
-          )}
-          {verifyError && (
-            <p role="alert" className="text-sm text-status-error">
-              Verification failed. {verifyError}
-            </p>
-          )}
-
+        <div className="flex flex-col gap-1">
           {!isLive && (
             <p className="text-[10px] text-muted-foreground">
               Turn on the browser HSM above, then sign a token to unlock verification.

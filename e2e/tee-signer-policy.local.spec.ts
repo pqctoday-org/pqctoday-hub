@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
 import { getViolations, injectAxe } from 'axe-playwright'
+import { closeSetup, openSetup } from './helpers/toolSetup'
 
 async function expectNoSeriousAxeViolations(page: import('@playwright/test').Page) {
   await page.waitForTimeout(300)
@@ -46,15 +47,23 @@ for (const route of routes) {
         page.getByText(/the sample uses extractable secrets during derivation/i)
       ).toBeVisible()
 
+      await openSetup(page)
       await signer.selectOption('staging')
+      await closeSetup(page)
       await expect(outcome).toHaveCount(0)
       await execute.click()
+      // A signer other than the expected one is a rejection the learner asked for: it shows as
+      // "Rejected as expected" with the reason, and nothing was unwrapped.
       await expect(
-        page.getByRole('alert').filter({ hasText: 'No provisioning key was unwrapped.' })
+        page
+          .locator('[data-verdict="Rejected as expected"]')
+          .filter({ hasText: 'No provisioning key was unwrapped.' })
       ).toBeVisible()
       await expect(outcome).toHaveCount(0)
 
+      await openSetup(page)
       await signer.selectOption('provisioning')
+      await closeSetup(page)
       await expect(
         page.getByText('No provisioning key was unwrapped.', { exact: false })
       ).toHaveCount(0)
