@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import data from '@/services/assistant/data/data.generated.json'
 import { TAB_DEFINITIONS, tabOf } from './resourceTabs'
-import { MORE_TYPES, TAB_BY_TYPE, tabOfType } from './typeTabs'
+import { MORE_ALLOWED_TYPES, recordTypeInfo, recordTypes } from '@/data/recordTypes'
 
 interface CoreRecord {
   id: string
@@ -16,42 +16,33 @@ const core = JSON.parse(
 ) as { records: CoreRecord[] }
 const chips = data.rows.kind_chip as Record<string, string>
 
-/** The types the owner chose to keep in "More" (handoff 2.10). */
-const OWNER_MORE_TYPES = [
-  'source',
-  'kat',
-  'usecase',
-  'mission',
-  'roleboard',
-  'industry',
-  'sector',
-  'workrole',
-  'nicearea',
-  'persona',
-  'requirement',
-]
-
-describe('the tab of a record type', () => {
+describe('the tab of a record type, read from the record-type table', () => {
   it('names a real tab for every type', () => {
-    for (const [type, tab] of Object.entries(TAB_BY_TYPE)) {
+    for (const [type, tab] of Object.entries(recordTypes).map(
+      ([type, info]) => [type, info.tab] as const
+    )) {
       expect(TAB_DEFINITIONS[tab], type).toBeDefined()
       expect(tab, type).not.toBe('top')
     }
   })
 
   it('holds every type of the knowledge file', () => {
-    const missing = [...new Set(core.records.map((r) => r.type))].filter((t) => !tabOfType(t))
+    const missing = [...new Set(core.records.map((r) => r.type))].filter((t) => !recordTypeInfo(t))
     expect(missing).toEqual([])
   })
 
   it('keeps in "More" only the owner allow-list', () => {
-    expect([...MORE_TYPES].sort()).toEqual([...OWNER_MORE_TYPES].sort())
+    expect(
+      Object.values(recordTypes)
+        .filter((info) => info.tab === 'more')
+        .map((info) => info.type)
+        .sort()
+    ).toEqual([...MORE_ALLOWED_TYPES].sort())
   })
 
   it('reads an unknown or missing type as no tab, and a row without a type by its tag', () => {
-    expect(tabOfType('no-such-type')).toBeUndefined()
-    expect(tabOfType(undefined)).toBeUndefined()
-    expect(tabOfType('constructor')).toBeUndefined()
+    expect(recordTypeInfo('no-such-type')).toBeUndefined()
+    expect(recordTypeInfo('constructor')).toBeUndefined()
     expect(tabOf({ tag: 'LIB:x', kind: 'Compliance framework' })).toBe('library')
     expect(tabOf({ tag: 'LIB:x', kind: 'Compliance framework', type: 'no-such-type' })).toBe(
       'library'

@@ -24,6 +24,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { RAIL_ICON_MAP } from '@/components/Layout/railNav'
+import { TAB_ORDER, recordTypeInfo, type ResourceTabKey } from '@/data/recordTypes'
 import type { AssistantRow } from '@/services/assistant/contract'
 import {
   nameCardAsRow,
@@ -32,45 +33,9 @@ import {
   type RenderableAnswer,
 } from './answerRules'
 import { COPY } from './copy'
-import { tabOfType } from './typeTabs'
 
-export type ResourceTabKey =
-  | 'top'
-  | 'learn'
-  | 'timeline'
-  | 'threats'
-  | 'algorithms'
-  | 'products'
-  | 'compliance'
-  | 'certifications'
-  | 'tools'
-  | 'library'
-  | 'leaders'
-  | 'patents'
-  | 'pages'
-  | 'releases'
-  | 'glossary'
-  | 'more'
-
-/** The Hub's left menu order, then what the menu does not hold. "Top 5" always comes first. */
-export const TAB_ORDER: readonly ResourceTabKey[] = [
-  'top',
-  'learn',
-  'timeline',
-  'threats',
-  'algorithms',
-  'products',
-  'compliance',
-  'certifications',
-  'tools',
-  'library',
-  'leaders',
-  'patents',
-  'pages',
-  'releases',
-  'glossary',
-  'more',
-]
+export { TAB_ORDER }
+export type { ResourceTabKey }
 
 /** How many resources "Top 5" holds. */
 export const TOP_COUNT = 5
@@ -218,7 +183,7 @@ export const MORE_TAG_PREFIXES: readonly string[] = [
  * kind. A row without a type (a role-path row, an answer saved before the type existed) is placed by its tag as before.
  */
 export function tabOf(row: Pick<AssistantRow, 'tag' | 'kind' | 'type'>): ResourceTabKey {
-  const byType = tabOfType(row.type)
+  const byType = row.type ? recordTypeInfo(row.type)?.tab : undefined
   if (byType) return byType
   const tag = row.tag ?? ''
   for (const key of TAB_ORDER) {

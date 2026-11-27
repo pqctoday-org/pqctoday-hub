@@ -10,7 +10,7 @@
  * this table, or when a type is in `more` without being on the owner allow-list.
  *
  * `tab` follows the 4.228.0 decisions and the intended I2 moves (guidance and framework to
- * Compliance, algorithm to Algorithms); it is not yet read by the Assistant (that is WP3).
+ * Compliance, algorithm to Algorithms). The Assistant's `tabOf` reads it (WP3).
  */
 import {
   AlertTriangle,
@@ -31,10 +31,45 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { RAIL_ICON_MAP } from '@/components/Layout/railNav'
-import { TAB_ORDER, type ResourceTabKey } from '@/components/Assistant/resourceTabs'
 
-export { TAB_ORDER }
-export type { ResourceTabKey }
+/** The tabs of the Assistant card (handoff 2.10). `resourceTabs.ts` re-exports this type and `TAB_ORDER`. */
+export type ResourceTabKey =
+  | 'top'
+  | 'learn'
+  | 'timeline'
+  | 'threats'
+  | 'algorithms'
+  | 'products'
+  | 'compliance'
+  | 'certifications'
+  | 'tools'
+  | 'library'
+  | 'leaders'
+  | 'patents'
+  | 'pages'
+  | 'releases'
+  | 'glossary'
+  | 'more'
+
+/** The Hub's left menu order, then what the menu does not hold. "Top 5" always comes first. */
+export const TAB_ORDER: readonly ResourceTabKey[] = [
+  'top',
+  'learn',
+  'timeline',
+  'threats',
+  'algorithms',
+  'products',
+  'compliance',
+  'certifications',
+  'tools',
+  'library',
+  'leaders',
+  'patents',
+  'pages',
+  'releases',
+  'glossary',
+  'more',
+]
 
 export type RecordGroup =
   | 'learning'
