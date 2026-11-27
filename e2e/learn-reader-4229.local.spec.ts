@@ -458,7 +458,33 @@ test.describe('axe, both themes, desktop and phone', () => {
     axeOptions: { runOnly: { type: 'tag' as const, values: ['wcag2a', 'wcag2aa'] } },
     includedImpacts: ['critical', 'serious'] as ('critical' | 'serious')[],
   }
-  for (const slug of ['hybrid-crypto', 'hsm-pqc', 'quantum-threats', 'tls-basics']) {
+  // Four of the 38, and the 19 lessons outside the 38 whose headings now sit in sections.
+  const AXE_LESSONS = [
+    'hybrid-crypto',
+    'hsm-pqc',
+    'quantum-threats',
+    'tls-basics',
+    'ai-security-pqc',
+    'api-security-jwt',
+    'automotive-pqc',
+    'confidential-computing',
+    'custody-governance',
+    'custody-lifecycle-ops',
+    'custody-pqc-migration',
+    'custody-threats-controls',
+    'database-encryption-pqc',
+    'healthcare-pqc',
+    'homomorphic-encryption',
+    'mls-group-messaging',
+    'merkle-tree-certs',
+    'ot-pqc',
+    'pki-enrollment-protocols',
+    'pqc-testing-validation',
+    'platform-eng-pqc',
+    'qkd',
+    'secure-boot-pqc',
+  ]
+  for (const slug of AXE_LESSONS) {
     for (const theme of ['light', 'dark'] as const) {
       for (const [name, size] of [
         ['desktop', DESKTOP],

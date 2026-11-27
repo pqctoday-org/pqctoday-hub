@@ -252,7 +252,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
               <strong className="text-foreground">Maturity &amp; foundational reading:</strong>{' '}
               Agent wallet MCP integrations (such as Coinbase Wallet MCP&rsquo;s scoped agent-wallet
               mode) remain early-deployment capabilities. See{' '}
-              <Link to="/learn/ai-security-pqc" className="text-primary hover:underline">
+              <Link to="/learn/ai-security-pqc" className="text-primary underline">
                 AI Security &amp; PQC (LM-033)
               </Link>{' '}
               for agentic-commerce framing. Post-quantum credential binding for x402 remains an

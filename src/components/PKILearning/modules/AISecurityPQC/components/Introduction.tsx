@@ -297,7 +297,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               Service
             </span>
           </div>
-          <p className="text-xs text-foreground/60 mt-2">
+          <p className="text-xs text-muted-foreground mt-2">
             In a delegation design like this one, each hop carries a signed{' '}
             <InlineTooltip term="Delegation Token">delegation token</InlineTooltip> — a
             cryptographic credential granting limited authority with scope, expiration, and a

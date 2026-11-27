@@ -85,7 +85,7 @@ interface IntroductionProps {
 }
 
 const LibLink: React.FC<{ id: string; children: React.ReactNode }> = ({ id, children }) => (
-  <Link to={`/library?ref=${encodeURIComponent(id)}`} className="text-primary hover:underline">
+  <Link to={`/library?ref=${encodeURIComponent(id)}`} className="text-primary underline">
     {children}
   </Link>
 )
