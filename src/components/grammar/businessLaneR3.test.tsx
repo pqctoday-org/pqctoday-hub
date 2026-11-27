@@ -72,4 +72,15 @@ describe('ChartPanel formatValue', () => {
     )
     expect(screen.getByText('$1.5K')).toBeInTheDocument()
   })
+
+  it('an empty source draws no source line', () => {
+    render(
+      <ChartPanel title="Bars" source="" table={{ columns: ['A'], rows: [['1']] }}>
+        <div>chart</div>
+      </ChartPanel>
+    )
+    expect(screen.getByText('chart')).toBeInTheDocument()
+    expect(screen.queryByText('Source line')).toBeNull()
+    expect(screen.queryByText(/./, { selector: 'p' })).toBeNull()
+  })
 })

@@ -583,7 +583,7 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
           title="Range across CRQC-arrival scenarios"
           source="Range across CRQC-arrival scenarios (GRI 2025 survey bounds) — not a single point estimate."
           table={{
-            columns: ['Scenario', 'CRQC probability in the horizon', 'Expected annual loss'],
+            columns: ['Scenario', 'CRQC probability', 'Annual expected loss'],
             rows: arrivalRange.map((r) => [
               r.label,
               `${Math.round(r.pCrqc * 100)}%`,
@@ -591,10 +591,7 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
             ]),
           }}
         >
-          <ul
-            className="flex flex-col gap-3"
-            aria-label="Expected annual loss by CRQC-arrival scenario"
-          >
+          <ul className="flex flex-col gap-3" aria-label="Range across CRQC-arrival scenarios">
             {arrivalRange.map((r) => (
               <li key={r.label} className="type-small">
                 <div className="flex justify-between gap-2 font-mono">

@@ -492,7 +492,7 @@ export interface ChartPanelProps extends BlockBase {
   children?: React.ReactNode
   /** The same data as a real table; "Show as table" swaps it in. */
   table: { columns: string[]; rows: (string | number)[][] }
-  /** The source line under the chart. */
+  /** The source line under the chart. An empty string draws no line (a slot whose wording is not written yet). */
   source: string
   /** On a phone the chart becomes horizontal bars with their values. */
   bars?: { label: string; value: number }[]
@@ -584,7 +584,7 @@ export function ChartPanel({
           )}
         </>
       )}
-      <p className="type-small text-muted-foreground">{source}</p>
+      {source && <p className="type-small text-muted-foreground">{source}</p>}
     </BlockFrame>
   )
 }

@@ -662,7 +662,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
               <div className="sticky top-4 rounded-2xl border border-border bg-card p-4">
                 <p className="type-eyebrow mb-2">{title}</p>
                 <div className="max-h-[70vh] overflow-y-auto">
-                  <MarkdownView content={exportMarkdown} />
+                  <MarkdownView content={exportMarkdown} headingOffset={2} />
                 </div>
               </div>
             </aside>
