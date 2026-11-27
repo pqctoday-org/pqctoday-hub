@@ -111,10 +111,12 @@ describe('shared parts, mockup look', () => {
     expect(screen.getByRole('heading', { name: 'Documents' })).toBeInTheDocument()
     expect(screen.getByText('most linked first')).toBeInTheDocument()
     const row = screen.getByRole('button', { name: 'Open A document' })
-    expect(within(row).getByText('Standard')).toHaveAttribute('data-chip-tone', 'info')
+    // The type chip leads line 1 on a desktop and line 2 on a phone (decision 118): two copies, one shown per width.
+    expect(within(row).getAllByText('Standard')[0]).toHaveAttribute('data-chip-tone', 'info')
+    expect(row.querySelector('[data-row-line2-phone]')).toHaveClass('md:hidden')
     expect(within(row).getByText('Final')).toBeInTheDocument()
     expect(within(row).getByText('A document')).toHaveClass('line-clamp-1')
-    expect(within(row).getByText('NIST · 13 Aug 2024')).toHaveClass('line-clamp-1')
+    expect(within(row).getAllByText('NIST · 13 Aug 2024')[0]).toHaveClass('line-clamp-1')
   })
 
   it('StatTiles: the number first, the label, then the action line of a tile that filters', () => {

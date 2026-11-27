@@ -146,6 +146,8 @@ export interface NextCard {
   eyebrow: string
   title: string
   to: string
+  /** One line on why this comes next ("Board Pitch Builder is the next Risk & Strategy tool"), Small muted. */
+  note?: string
 }
 
 /** T11 as a row of up to three cards: the lesson the tool practises and the next tools in its category. */
@@ -165,11 +167,13 @@ export function NextCards({ cards, className }: { cards: NextCard[]; className?:
             <Link to={c.to} className={cardClass}>
               <span className="type-eyebrow">{c.eyebrow}</span>
               <span className="type-block-title">{c.title}</span>
+              {c.note && <span className="type-small text-muted-foreground">{c.note}</span>}
             </Link>
           ) : (
             <a href={c.to} className={cardClass}>
               <span className="type-eyebrow">{c.eyebrow}</span>
               <span className="type-block-title">{c.title}</span>
+              {c.note && <span className="type-small text-muted-foreground">{c.note}</span>}
             </a>
           )}
         </li>

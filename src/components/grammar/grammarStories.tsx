@@ -563,6 +563,9 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
         <Expander title="Details">
           <p>Body text.</p>
         </Expander>
+        <Expander title="Why we ask" compact>
+          <p>It sets which steps your report puts first.</p>
+        </Expander>
         <DataSourceLine name="quiz_11222026.csv" updated="2026-11-22" />
       </div>
     ),

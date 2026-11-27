@@ -246,16 +246,22 @@ export interface ExpanderProps {
   defaultOpen?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
+  /**
+   * One small inline link ("Why we ask ▸") under a question instead of the full-width row: the
+   * text opens under it. Still 44 px to touch on a phone.
+   */
+  compact?: boolean
   className?: string
 }
 
-/** A chevron-down on the right and the whole row clickable. */
+/** A chevron-down on the right and the whole row clickable (`compact`: one inline "Title ▸" link). */
 export function Expander({
   title,
   children,
   defaultOpen = false,
   open,
   onOpenChange,
+  compact,
   className,
 }: ExpanderProps) {
   const [inner, setInner] = React.useState(defaultOpen)
@@ -266,6 +272,33 @@ export function Expander({
     if (open === undefined) setInner(next)
     onOpenChange?.(next)
   }
+  if (compact)
+    return (
+      <div data-fixed-line="expander" data-compact className={cn('flex flex-col gap-1', className)}>
+        {/* eslint-disable-next-line no-restricted-syntax -- an inline text control */}
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          aria-controls={id}
+          onClick={toggle}
+          className="inline-flex min-h-[24px] items-center gap-1 self-start type-small font-semibold text-primary-legible underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-[44px]"
+        >
+          {title}
+          <span
+            aria-hidden="true"
+            className={cn(
+              'inline-block transition-transform motion-reduce:transition-none',
+              isOpen && 'rotate-90'
+            )}
+          >
+            ▸
+          </span>
+        </button>
+        <div id={id} hidden={!isOpen} className="type-small text-fg2">
+          {children}
+        </div>
+      </div>
+    )
   return (
     <div data-fixed-line="expander" className={cn('border-b border-border', className)}>
       {/* eslint-disable-next-line no-restricted-syntax -- the whole row is the control, which Button's pill shape cannot be */}
