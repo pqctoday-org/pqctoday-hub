@@ -465,8 +465,7 @@ export const HybridJWT: React.FC = () => {
               </code>
             </div>
             <div className="mt-2 text-xs text-muted-foreground">
-              Size: {result.innerJwt.length} chars · ES256 signature: {result.innerSignatureBytes}{' '}
-              bytes
+              Size: {result.innerJwt.length} chars · ES256 signature: {result.innerSignatureBytes} B
             </div>
           </div>
 
@@ -492,7 +491,7 @@ export const HybridJWT: React.FC = () => {
             </div>
             <div className="mt-2 text-xs text-muted-foreground">
               Size: {result.outerJwt.token.length} chars · ML-DSA-65 signature:{' '}
-              {result.outerSignatureBytes} bytes
+              {result.outerSignatureBytes} B
             </div>
           </div>
         </>
@@ -520,8 +519,8 @@ export const HybridJWT: React.FC = () => {
             </code>
           </div>
           <div className="mt-2 text-xs text-muted-foreground">
-            Size: {result.jwt.token.length} chars · composite signature: {result.signatureBytes}{' '}
-            bytes (3,309 B ML-DSA-65 + 64 B Ed25519, directly concatenated)
+            Size: {result.jwt.token.length} chars · composite signature: {result.signatureBytes} B
+            (3,309 B ML-DSA-65 + 64 B Ed25519, directly concatenated)
           </div>
         </div>
       )}
@@ -552,7 +551,7 @@ export const HybridJWT: React.FC = () => {
                     : 'Composite ML-DSA-65-Ed25519'}
                 </span>
                 <span className="font-mono text-foreground">
-                  {totalSize.toLocaleString()} chars ({(totalSize / 1024).toFixed(1)} KB)
+                  {totalSize.toLocaleString()} chars ({(totalSize / 1024).toFixed(1)} KiB)
                 </span>
               </div>
               <div className="w-full bg-muted rounded-full h-3">

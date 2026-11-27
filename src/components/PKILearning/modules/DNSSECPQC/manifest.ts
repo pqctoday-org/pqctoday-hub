@@ -19,7 +19,7 @@ const manifest: ModuleManifest = {
   // Round 9, wave 2 (2026-09-19): "Start here" — one real workshop step, written from that step's component.
   startHere: {
     step: 'signature-size-explorer',
-    text: 'Click each algorithm row in the Signature Size Explorer: its signature is drawn against the 1,232-byte DNS UDP limit, and the two post-quantum rows show why an ML-DSA-44 or SLH-DSA response needs TCP.',
+    text: 'Click each algorithm row in the Signature Size Explorer: its signature is drawn against the 1,232 B DNS UDP limit, and the two post-quantum rows show why an ML-DSA-44 or SLH-DSA response needs TCP.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.DNSSECPQCModule })),

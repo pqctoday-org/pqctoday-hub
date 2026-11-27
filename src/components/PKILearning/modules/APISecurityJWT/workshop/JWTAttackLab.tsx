@@ -153,7 +153,7 @@ export const JWTAttackLab: React.FC = () => {
           </div>
           <div className="text-[10px] text-muted-foreground">
             Signature:{' '}
-            {sig ? `${base64urlDecode(sig).length.toLocaleString()} bytes` : 'empty (no signature)'}
+            {sig ? `${base64urlDecode(sig).length.toLocaleString()} B` : 'empty (no signature)'}
           </div>
         </div>
       )}

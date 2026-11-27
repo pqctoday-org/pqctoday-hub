@@ -203,10 +203,10 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
                 <>
                   <strong>Post-quantum:</strong> ML-KEM-768 provides NIST Level 3 quantum
                   resistance. The keyExchange() call site stays the same because the abstraction
-                  layer maps it to KEM encapsulation. What the layer cannot hide: the 1,184-byte
-                  public key and 1,088-byte ciphertext must fit your buffers, storage and messages,
-                  and peers must support ML-KEM. Code that used RSA to encrypt data directly needs a
-                  new call pattern, because a KEM cannot encrypt data directly (NIST SP 800-227).
+                  layer maps it to KEM encapsulation. What the layer cannot hide: the 1,184 B public
+                  key and 1,088 B ciphertext must fit your buffers, storage and messages, and peers
+                  must support ML-KEM. Code that used RSA to encrypt data directly needs a new call
+                  pattern, because a KEM cannot encrypt data directly (NIST SP 800-227).
                 </>
               ) : (
                 <>

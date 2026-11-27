@@ -315,7 +315,7 @@ export const CarKeyProtocolExplorer: React.FC = () => {
           <div>
             Whole-flow payload:{' '}
             <span className="font-mono text-foreground font-bold">
-              {active.totalBytes.toLocaleString()} bytes
+              {active.totalBytes.toLocaleString()} B
             </span>
             {cryptoMode === 'pqc' && (
               <span className="text-status-warning ml-2">
@@ -326,12 +326,12 @@ export const CarKeyProtocolExplorer: React.FC = () => {
           <div>
             Carmaker network:{' '}
             <span className="font-mono text-foreground">
-              {(networkTotals?.bytes ?? 0).toLocaleString()} bytes in {networkTotals?.messages ?? 0}{' '}
+              {(networkTotals?.bytes ?? 0).toLocaleString()} B in {networkTotals?.messages ?? 0}{' '}
               messages
             </span>
             {' · '}
             Local radio:{' '}
-            <span className="font-mono text-foreground">{radioBytes.toLocaleString()} bytes</span>
+            <span className="font-mono text-foreground">{radioBytes.toLocaleString()} B</span>
             {radioTransports.map((t) => (
               <span key={t} className="font-mono text-foreground">
                 {' · '}
@@ -349,16 +349,16 @@ export const CarKeyProtocolExplorer: React.FC = () => {
           <div>
             <div className="text-sm font-bold text-foreground">NFC Fragmentation</div>
             <p className="text-xs text-muted-foreground mt-1">
-              This calculation assumes short NFC commands of about {FRAGMENT_BOUND_BYTES.nfc} bytes,
-              not a universal ISO 7816 APDU limit. The ML-KEM-768 public value (1,184 bytes) takes{' '}
-              {kemPublicFragments} fragments and the returned ciphertext (1,088 bytes) takes{' '}
+              This calculation assumes short NFC commands of about {FRAGMENT_BOUND_BYTES.nfc} B, not
+              a universal ISO 7816 APDU limit. The ML-KEM-768 public value (1,184 B) takes{' '}
+              {kemPublicFragments} fragments and the returned ciphertext (1,088 B) takes{' '}
               {kemCiphertextFragments} more, because the two travel as separate messages:{' '}
               <strong className="text-foreground">
                 {kemPublicFragments} + {kemCiphertextFragments} ={' '}
                 {kemPublicFragments + kemCiphertextFragments} fragments
               </strong>{' '}
-              for each key agreement (2,272 bytes in all). Over the whole flow the local radio
-              carries {pqc.transports.nfc?.payloadFragments} fragments (
+              for each key agreement (2,272 B in all). Over the whole flow the local radio carries{' '}
+              {pqc.transports.nfc?.payloadFragments} fragments (
               {classical.transports.nfc?.payloadFragments} classical). This page shows no elapsed
               time unless you enter the service times below. Actual implementations may support
               extended-length APDUs or chaining; evaluate the exact profile, framing and device
@@ -626,7 +626,7 @@ export const CarKeyProtocolExplorer: React.FC = () => {
           Fragments are counted per message (a payload of n bytes takes ceil(n / bound) fragments),
           so the public value and the ciphertext of a key agreement are never merged. Payload bounds
           and fit ratings describe this authored scenario, not universal NFC, BLE or UWB limits. BLE
-          segmentation and reassembly depend on the negotiated MTU; the 512-byte assumption is not a
+          segmentation and reassembly depend on the negotiated MTU; the 512 B assumption is not a
           general L2CAP ceiling. In your own tools, test the complete encoded exchange, framing,
           latency and supported transport profile before choosing a design.
         </p>

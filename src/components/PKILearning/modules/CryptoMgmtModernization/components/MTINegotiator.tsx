@@ -347,7 +347,7 @@ function computeWatchOuts(
   // Low-bandwidth + ML-DSA-65
   if (inputs.hardwareConstraints.includes('low-bandwidth') && /ML-DSA-65/.test(sig.mti)) {
     out.push(
-      'Low-bandwidth radio link + ML-DSA-65 (3309-byte signature) may exceed your link budget - measure handshake size before committing.'
+      'Low-bandwidth radio link + ML-DSA-65 (3309 B signature) may exceed your link budget - measure handshake size before committing.'
     )
   }
 

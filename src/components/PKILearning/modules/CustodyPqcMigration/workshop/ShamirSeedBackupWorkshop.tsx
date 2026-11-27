@@ -50,7 +50,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
         </div>
         <p className="text-sm text-muted-foreground">
           Interactive GF(256) 2-of-3 secret-sharing lab using a fictional 128-bit sample master
-          secret. Compare ideal Shamir t−1 uniformity against SLIP-39’s concrete 4-byte digest
+          secret. Compare ideal Shamir t−1 uniformity against SLIP-39’s concrete 4 B digest
           encoding, then compare RSA/ECDH share wrapping against a hybrid KEM-DEM envelope.
         </p>
       </div>
@@ -109,9 +109,9 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
               SLIP-39 Concrete Encoding (Interpolated 4-Byte Digest)
             </p>
             <p className="text-xs text-muted-foreground">
-              SLIP-39 interpolates a 4-byte digest alongside the secret (and wraps it in a
-              four-round PBKDF2-HMAC-SHA256 Feistel passphrase layer plus RS1024 checksum). That
-              digest gives a validity check on candidate reconstructions:
+              SLIP-39 interpolates a 4 B digest alongside the secret (and wraps it in a four-round
+              PBKDF2-HMAC-SHA256 Feistel passphrase layer plus RS1024 checksum). That digest gives a
+              validity check on candidate reconstructions:
             </p>
             <div className="text-xs font-mono space-y-1">
               <p>

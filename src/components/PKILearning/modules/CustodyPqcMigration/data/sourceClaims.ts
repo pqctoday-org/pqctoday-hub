@@ -470,7 +470,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-12.1': {
     id: 'DA-12.1',
-    text: 'SLIP-0039 replaces BIP-39 mnemonics with byte-wise GF(256) Shamir secret sharing, a four-round PBKDF2-HMAC-SHA256 Feistel passphrase layer, an interpolated 4-byte digest, and an RS1024 checksum.',
+    text: 'SLIP-0039 replaces BIP-39 mnemonics with byte-wise GF(256) Shamir secret sharing, a four-round PBKDF2-HMAC-SHA256 Feistel passphrase layer, an interpolated 4 B digest, and an RS1024 checksum.',
     sourceId: 'SLIP-0039',
     edition: 'SatoshiLabs SLIP-0039 (Final, 2017-12-18)',
     locator: 'Specification: Secret Sharing, Feistel & RS1024',
@@ -542,7 +542,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-12.6a': {
     id: 'DA-12.6a',
-    text: 'FIPS 204 defines deterministic ML-DSA key generation from a single 32-byte random seed ξ; deriving ξ from a wallet master seed via hardened HMAC is a proposed custody construction, not FIPS behaviour.',
+    text: 'FIPS 204 defines deterministic ML-DSA key generation from a single 32 B random seed ξ; deriving ξ from a wallet master seed via hardened HMAC is a proposed custody construction, not FIPS behaviour.',
     sourceId: 'FIPS 204',
     edition: 'NIST FIPS 204 (Final Standard, August 2024)',
     locator: 'Algorithm 6 (ML-DSA.KeyGen_internal) & Parameter Sizes',
@@ -553,7 +553,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-12.6b': {
     id: 'DA-12.6b',
-    text: 'FIPS 203 defines deterministic ML-KEM key generation from two 32-byte random seeds (d, z); compact seed backup works only when the HSM or wallet retains and restores that seed form.',
+    text: 'FIPS 203 defines deterministic ML-KEM key generation from two 32 B random seeds (d, z); compact seed backup works only when the HSM or wallet retains and restores that seed form.',
     sourceId: 'FIPS 203',
     edition: 'NIST FIPS 203 (Final Standard, August 2024)',
     locator: 'Algorithm 16 (ML-KEM.KeyGen_internal)',
@@ -589,7 +589,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-14.3': {
     id: 'DA-14.3',
-    text: 'FIPS 205 SLH-DSA-128s signatures are 7,856 bytes and SLH-DSA-128f signatures are 17,088 bytes (versus 2,420 bytes for FIPS 204 ML-DSA-44), stressing QR/air-gap transport, USB/BLE framing, and on-device clear signing.',
+    text: 'FIPS 205 SLH-DSA-128s signatures are 7,856 B and SLH-DSA-128f signatures are 17,088 B (versus 2,420 B for FIPS 204 ML-DSA-44), stressing QR/air-gap transport, USB/BLE framing, and on-device clear signing.',
     sourceId: 'FIPS 205',
     edition: 'NIST FIPS 205 (Final Standard, August 2024)',
     locator: 'Table 2 (SLH-DSA Parameter Sets)',

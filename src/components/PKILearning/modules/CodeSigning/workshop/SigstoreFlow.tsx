@@ -66,7 +66,7 @@ const STEP_DETAILS: Record<number, { classical: string; pqc: string; detail: str
     classical: 'ECDSA P-256 keypair (ephemeral, in memory)',
     pqc: 'ML-DSA-65 keypair (ephemeral, in memory)',
     detail:
-      'A short-lived keypair is generated in memory on the signing machine. The private key is destroyed shortly after signing. Private key: ECDSA P-256 = 32 bytes, ML-DSA-65 = 4,032 bytes. The ML-DSA-65 public key is 1,952 bytes.',
+      'A short-lived keypair is generated in memory on the signing machine. The private key is destroyed shortly after signing. Private key: ECDSA P-256 = 32 B, ML-DSA-65 = 4,032 B. The ML-DSA-65 public key is 1,952 B.',
   },
   3: {
     classical: 'X.509 cert with ECDSA P-256 public key',
@@ -75,14 +75,14 @@ const STEP_DETAILS: Record<number, { classical: string; pqc: string; detail: str
       'Fulcio issues a certificate binding the OIDC identity (e.g., "name@example.com") to the ephemeral public key. The certificate is short-lived (valid for 10 minutes) and published to a certificate transparency log.',
   },
   4: {
-    classical: 'ECDSA signature (64 bytes)',
-    pqc: 'ML-DSA-65 signature (3,309 bytes)',
+    classical: 'ECDSA signature (64 B)',
+    pqc: 'ML-DSA-65 signature (3,309 B)',
     detail:
       'The artifact (e.g., container image, npm package) is hashed (SHA-256) and the hash is signed with the ephemeral private key. This is the core signing operation.',
   },
   5: {
-    classical: 'Rekor entry with ECDSA signature (~200 bytes total)',
-    pqc: 'Rekor entry with ML-DSA-65 signature (3,309 B + ~300 B ≈ 3,600 bytes total)',
+    classical: 'Rekor entry with ECDSA signature (~200 B total)',
+    pqc: 'Rekor entry with ML-DSA-65 signature (3,309 B + ~300 B ≈ 3,600 B total)',
     detail:
       'The signature, certificate, and artifact hash are recorded in Rekor, an immutable, append-only transparency log. Each entry gets a unique log index and UUID. Once recorded, the entry cannot be modified or deleted.',
   },
@@ -336,14 +336,14 @@ export const SigstoreFlow: React.FC = () => {
                 </div>
                 <div className="ml-8">
                   <span className="text-muted-foreground">Content:</span>{' '}
-                  {compareMode === 'pqc' ? '3,309 bytes' : '64 bytes'}
+                  {compareMode === 'pqc' ? '3,309 B' : '64 B'}
                 </div>
                 <div className="ml-4">
                   <span className="text-primary">PublicKey:</span>
                 </div>
                 <div className="ml-8">
                   <span className="text-muted-foreground">Content:</span>{' '}
-                  {compareMode === 'pqc' ? '1,952 bytes (ML-DSA-65)' : '65 bytes (ECDSA P-256)'}
+                  {compareMode === 'pqc' ? '1,952 B (ML-DSA-65)' : '65 B (ECDSA P-256)'}
                 </div>
                 <div>
                   <span className="text-primary">IntegratedTime:</span> {logEntry.integratedTime}

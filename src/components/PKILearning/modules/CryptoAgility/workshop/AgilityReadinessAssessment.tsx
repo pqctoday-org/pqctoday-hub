@@ -35,8 +35,8 @@ const DIMENSIONS: DimensionDef[] = [
       },
       {
         id: 'alg-key-size',
-        text: 'Key material storage and transmission buffers are not hard-capped to classical sizes (e.g., no VARCHAR(256) for public keys, no fixed 32-byte shared secret assumptions).',
-        hint: 'PQC public keys range from 32 bytes (SLH-DSA-128s/f) and 800 bytes (ML-KEM-512) up to 1,357,824 bytes (Classic McEliece-8192128) — over a megabyte, and 261,120 even at the smallest McEliece parameter set. Check DB schema, HSM slot config, and network MTU handling.',
+        text: 'Key material storage and transmission buffers are not hard-capped to classical sizes (e.g., no VARCHAR(256) for public keys, no fixed 32 B shared secret assumptions).',
+        hint: 'PQC public keys range from 32 B (SLH-DSA-128s/f) and 800 B (ML-KEM-512) up to 1,357,824 B (Classic McEliece-8192128) — over a megabyte, and 261,120 even at the smallest McEliece parameter set. Check DB schema, HSM slot config, and network MTU handling.',
       },
     ],
   },

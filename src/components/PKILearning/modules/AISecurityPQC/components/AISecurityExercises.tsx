@@ -43,7 +43,7 @@ const SCENARIOS: Scenario[] = [
     badge: 'Authenticity',
     badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
     observe:
-      'The balanced example has 3 true positives, 1 missed positive, 1 false positive and 3 true negatives: accuracy, precision and recall are each 75%. The imbalanced example gets 7 of 8 right (87.5% accuracy) but misses its only positive (0% recall); precision is undefined because there are no predicted positives. Edit a result or leave a label unanswered and inspect the recalculated counts. Similarity and watermark presence do not establish synthetic origin. Selecting verification layers or a signing algorithm does not create evaluation evidence.',
+      'The balanced example has 3 true positives, 1 missed positive, 1 false positive and 3 true negatives: accuracy, precision and recall are each 75%. The imbalanced example gets 7 of 8 right (87.5% accuracy) but misses its only positive (0% recall); precision cannot be calculated because there are no predicted positives. Edit a result or leave a label unanswered and inspect the recalculated counts. Similarity and watermark presence do not establish synthetic origin. Selecting verification layers or a signing algorithm does not create evaluation evidence.',
     config: { step: 1 },
   },
   {
@@ -54,7 +54,7 @@ const SCENARIOS: Scenario[] = [
     badge: 'Model',
     badgeColor: 'bg-status-info/20 text-status-info border-status-info/50',
     observe:
-      'The model wraps an independent 32-byte symmetric DEK: 1,088 bytes of ML-KEM-768 ciphertext plus 40 bytes of AES-KW wrapped DEK = 1,128 bytes of data fields (not a complete envelope; a complete HKE1 project sample envelope for ML-KEM-768 is 1,191 bytes). The ML-DSA-65 signature is 3,309 bytes against 64 bytes for the sample raw ECDSA P-256 signature. Compare these per-key and per-signature bytes with the 140 GB model file, then consider how many keys, models and operations your system needs. The time cells are authored scenario inputs, not a benchmark.',
+      'The model wraps an independent 32 B symmetric DEK: 1,088 B of ML-KEM-768 ciphertext plus 40 B of AES-KW wrapped DEK = 1,128 B of data fields (not a complete envelope; a complete HKE1 project sample envelope for ML-KEM-768 is 1,191 B). The ML-DSA-65 signature is 3,309 B against 64 B for the sample raw ECDSA P-256 signature. Compare these per-key and per-signature bytes with the 140 GB model file, then consider how many keys, models and operations your system needs. The time cells are authored scenario inputs, not a benchmark.',
     config: { step: 2 },
   },
   {
@@ -87,7 +87,7 @@ const SCENARIOS: Scenario[] = [
     badge: 'Protocol',
     badgeColor: 'bg-accent/20 text-accent border-accent/50',
     observe:
-      'With ML-DSA-44 and Signed JSON, the sample adds a 2,420-byte signature and 200 authored format bytes = 2,620 bytes per message. At 1,000 messages/second, that is 2,620,000 bytes/second before transport overhead. ML-KEM-768 is category 3; ML-DSA-44 is category 2. Neither establishes an overall protocol category or tested interoperability. Change the signing, format and transport selections and compare their separate properties.',
+      'With ML-DSA-44 and Signed JSON, the sample adds a 2,420 B signature and 200 authored format bytes = 2,620 B per message. At 1,000 messages/second, that is 2,620,000 B/second before transport overhead. ML-KEM-768 is category 3; ML-DSA-44 is category 2. Neither establishes an overall protocol category or tested interoperability. Change the signing, format and transport selections and compare their separate properties.',
     config: { step: 5 },
   },
   {

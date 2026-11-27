@@ -143,7 +143,7 @@ function suggestSigPair(
 function watchOutsForTarget(targetState: TargetState, bandwidthBudget: string): string[] {
   const base: Record<TargetState, string[]> = {
     'hybrid-traditional+PQC': [
-      'Handshake size grows: ML-KEM-768 public key is 1184 bytes, ciphertext 1088 bytes; ML-DSA-65 signature is 3309 bytes.',
+      'Handshake size grows: ML-KEM-768 public key is 1184 B, ciphertext 1088 B; ML-DSA-65 signature is 3309 B.',
       'Plan a second transition when the traditional half is disallowed (CSWP-39 §3.2.4).',
       'Downgrade-attack risk if cipher-suite negotiation is not integrity-protected.',
     ],

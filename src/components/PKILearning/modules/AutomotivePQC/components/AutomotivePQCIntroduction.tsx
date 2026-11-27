@@ -104,9 +104,9 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             (BSMs) 10 times per second, each signed with ECDSA P-256. A future{' '}
             <InlineTooltip term="CRQC">CRQC</InlineTooltip> could forge BSMs to cause phantom
             braking or mask real obstacles &mdash; a direct safety-of-life threat. Transitioning V2X
-            to PQC signatures is complicated by the size of PQC signatures (2,420 bytes for
-            ML-DSA-44) relative to the ~300-byte BSM payload, and the strict 100 ms end-to-end
-            latency requirement.
+            to PQC signatures is complicated by the size of PQC signatures (2,420 B for ML-DSA-44)
+            relative to the ~300 B BSM payload, and the strict 100 ms end-to-end latency
+            requirement.
           </p>
 
           <p>
@@ -172,19 +172,19 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
 
           <p>
             In-vehicle bus protocols create hard constraints:{' '}
-            <InlineTooltip term="CAN Bus">CAN 2.0</InlineTooltip> frames are limited to 8 bytes of
-            payload &mdash; impossibly small for any PQC signature. CAN FD extends this to 64 bytes,
-            still insufficient for <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> (3,309 bytes
-            at security level 3). Both would need the signature split across several frames by a
-            transport or application protocol. Automotive Ethernet (typically a 1,500-byte MTU) can
-            carry an ML-KEM-768 ciphertext (1,088 bytes) in one packet if the path MTU also
-            accommodates its protocol headers and framing. An ML-DSA-44 signature (2,420 bytes)
-            already exceeds that MTU. Over TCP, the transport splits the byte stream into segments,
-            and TLS can split handshake messages across records (RFC 9846 Section 5.1). Over UDP,
-            the protocol or application is expected to avoid IP fragmentation, for example by
-            fragmenting DTLS handshake messages across records that each fit one datagram (RFC 9147
-            sections 3.3 and 4.3) or by sizing messages to the path MTU. How a large signature is
-            split depends on the protocol&rsquo;s framing.
+            <InlineTooltip term="CAN Bus">CAN 2.0</InlineTooltip> frames are limited to 8 B of
+            payload &mdash; impossibly small for any PQC signature. CAN FD extends this to 64 B,
+            still insufficient for <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> (3,309 B at
+            security level 3). Both would need the signature split across several frames by a
+            transport or application protocol. Automotive Ethernet (typically a 1,500 B MTU) can
+            carry an ML-KEM-768 ciphertext (1,088 B) in one packet if the path MTU also accommodates
+            its protocol headers and framing. An ML-DSA-44 signature (2,420 B) already exceeds that
+            MTU. Over TCP, the transport splits the byte stream into segments, and TLS can split
+            handshake messages across records (RFC 9846 Section 5.1). Over UDP, the protocol or
+            application is expected to avoid IP fragmentation, for example by fragmenting DTLS
+            handshake messages across records that each fit one datagram (RFC 9147 sections 3.3 and
+            4.3) or by sizing messages to the path MTU. How a large signature is split depends on
+            the protocol&rsquo;s framing.
           </p>
         </div>
       </LearnSection>
@@ -797,8 +797,8 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             <strong>butterfly key expansion</strong> protocol generates pseudonym keys from a single
             seed, allowing the SCMS to issue thousands of certificates without knowing the private
             keys. Transitioning butterfly key expansion from ECDSA to PQC requires careful redesign:
-            ML-DSA public keys are over 20x larger (1,312 bytes vs 64 bytes), and the expansion
-            protocol must be adapted for lattice-based algebra.
+            ML-DSA public keys are over 20x larger (1,312 B vs 64 B), and the expansion protocol
+            must be adapted for lattice-based algebra.
           </p>
 
           <p>
@@ -1074,13 +1074,13 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
 
           <p>
             The <strong>NFC APDU fragmentation problem</strong> is the most acute PQC challenge for
-            digital car keys. Short APDUs (Application Protocol Data Units) carry about 256 bytes.
-            An <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip>-768 public key is 1,184 bytes,
-            and the resulting ciphertext requires another 1,088 bytes. A car and phone that support
-            only short APDUs need 5 fragments for the key and 5 more for the ciphertext, 10 in all,
-            because the two travel as separate messages; APDUs with extended length fields (which
-            ICAO Doc 9303-11 requires for large cryptographic objects) avoid the split where both
-            sides support them. Each extra fragment adds time that depends on the phone, the NFC
+            digital car keys. Short APDUs (Application Protocol Data Units) carry about 256 B. An{' '}
+            <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip>-768 public key is 1,184 B, and the
+            resulting ciphertext requires another 1,088 B. A car and phone that support only short
+            APDUs need 5 fragments for the key and 5 more for the ciphertext, 10 in all, because the
+            two travel as separate messages; APDUs with extended length fields (which ICAO Doc
+            9303-11 requires for large cryptographic objects) avoid the split where both sides
+            support them. Each extra fragment adds time that depends on the phone, the NFC
             controller and the vehicle, so measure it on your own hardware; it can push the total
             NFC transaction time beyond the 500 ms user experience threshold that CCC requires for
             &ldquo;tap and go&rdquo; unlock. Solutions under investigation include extended-length
@@ -1347,7 +1347,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               <h4 className="text-sm font-semibold text-foreground">In-Vehicle Networks</h4>
               <ul className="space-y-1 list-disc list-inside">
                 <li>ISO 11898-1:2015 / -2:2016 &mdash; CAN &amp; CAN FD</li>
-                <li>ISO 11898-1:2024 &mdash; CAN XL (up to 2,048 bytes)</li>
+                <li>ISO 11898-1:2024 &mdash; CAN XL (up to 2,048 B)</li>
                 <li>ISO 10681:2010 &mdash; FlexRay communication</li>
                 <li>IEEE 802.3 100BASE-T1/1000BASE-T1 &mdash; Automotive Ethernet</li>
                 <li>AUTOSAR SecOC &mdash; Secure Onboard Communication</li>

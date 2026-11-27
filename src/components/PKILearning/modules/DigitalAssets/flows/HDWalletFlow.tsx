@@ -216,7 +216,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
         explanationTable: [
           {
             label: 'Entropy size',
-            value: '256 bits (32 bytes)',
+            value: '256 bits (32 B)',
             description: 'More entropy → more words (256 bits → 24 words). 128 bits → 12 words.',
           },
           {
@@ -279,7 +279,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
           },
           {
             label: 'Output',
-            value: '512 bits (64 bytes)',
+            value: '512 bits (64 B)',
             description:
               'The seed. From this single value the entire tree of keys for Bitcoin, Ethereum, Solana and thousands of other coins is deterministically derived.',
           },
@@ -418,7 +418,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
       }
       setSeed(newSeed)
 
-      result = `Seed (${seedSource}):\n${bytesToHex(newSeed)}\n\nLength: ${newSeed.length} bytes`
+      result = `Seed (${seedSource}):\n${bytesToHex(newSeed)}\n\nLength: ${newSeed.length} B`
     } else if (step.id === 'hardened') {
       if (!seed) throw new Error('Seed not found — complete Step 2 first')
 

@@ -810,8 +810,7 @@ export const CHANGE_CASES: ChangeCase[] = [
   {
     id: 'store-seeds',
     label: 'Store seeds instead of expanded private keys',
-    detail:
-      'The firmware stores the 64-byte ML-KEM / 32-byte ML-DSA seed and re-expands keys on use.',
+    detail: 'The firmware stores the 64 B ML-KEM / 32 B ML-DSA seed and re-expands keys on use.',
     likely: ['bounded', 'broad'],
     explanation:
       'A change to how a sensitive parameter is represented and protected. Under the CMVP it is security-relevant but narrow. Under Common Criteria and EUCC it may be treated as a cryptographic-implementation change, which ENISA’s continuity scenarios class as major.',

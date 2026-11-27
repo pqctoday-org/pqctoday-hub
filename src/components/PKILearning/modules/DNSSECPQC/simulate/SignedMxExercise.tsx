@@ -37,7 +37,7 @@ export function SignedMxExercise() {
                 setResult(undefined)
               }}
             />{' '}
-            {size} bytes
+            {size} B
           </label>
         ))}
       </fieldset>
@@ -58,7 +58,7 @@ export function SignedMxExercise() {
       <p role="status" aria-live="polite">
         {result && (
           <>
-            {transport.toUpperCase()} · Complete sample answer: {result.responseBytes} bytes.{' '}
+            {transport.toUpperCase()} · Complete sample answer: {result.responseBytes} B.{' '}
             {result.status === 'truncated' &&
               'TC=1. The answer exceeds the UDP budget. Retry over TCP to obtain the complete RRset before validation.'}
             {result.status === 'secure' &&

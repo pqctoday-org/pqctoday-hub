@@ -248,9 +248,9 @@ export const PROVIDER_CAPABILITY_MATRIX: ProviderCapabilityRow[] = [
     status: 'ga',
     statusLabel: 'GA (launched 26 Oct 2026)',
     summary:
-      'AWS KMS supports ML-KEM key-establishment keys (Encapsulate / Decapsulate) in commercial and US GovCloud Regions. AWS KMS has no KMIP endpoint, and Decapsulate returns the 32-byte ML-KEM shared secret in plaintext to the calling application.',
+      'AWS KMS supports ML-KEM key-establishment keys (Encapsulate / Decapsulate) in commercial and US GovCloud Regions. AWS KMS has no KMIP endpoint, and Decapsulate returns the 32 B ML-KEM shared secret in plaintext to the calling application.',
     regionalOrTierCaveat:
-      'Not available in the China, Middle East (UAE), and Middle East (Bahrain) Regions. Application code must handle the returned 32-byte shared secret safely in memory.',
+      'Not available in the China, Middle East (UAE), and Middle East (Bahrain) Regions. Application code must handle the returned 32 B shared secret safely in memory.',
     verificationCommand:
       'aws kms create-key --key-spec ML_KEM_768 --key-usage KEY_AGREEMENT --region us-east-1 --dry-run',
     evidenceToCollect:
@@ -411,9 +411,9 @@ export const CUTOVER_FAILURE_MODES: CutoverFailureMode[] = [
     symptom:
       'TLS 1.3 handshakes with X25519MLKEM768 stall or reset after ClientHello on specific partner networks or legacy inline appliances.',
     rootCause:
-      'An X25519MLKEM768 key_share adds ~1,216 bytes (32-byte X25519 + 1,184-byte ML-KEM-768 public key) to ClientHello, pushing it across two TCP segments (~1,460-byte MSS). Legacy DPI middleboxes that expect single-packet ClientHello messages drop or reset the connection.',
+      'An X25519MLKEM768 key_share adds ~1,216 B (32 B X25519 + 1,184 B ML-KEM-768 public key) to ClientHello, pushing it across two TCP segments (~1,460 B MSS). Legacy DPI middleboxes that expect single-packet ClientHello messages drop or reset the connection.',
     sampleTelemetry:
-      'SYN -> SYN-ACK -> ClientHello (1,682 bytes, 2 TCP segments) -> TCP RST from inline inspection appliance (timeout 3000ms).',
+      'SYN -> SYN-ACK -> ClientHello (1,682 B, 2 TCP segments) -> TCP RST from inline inspection appliance (timeout 3000ms).',
     mitigation:
       'Run canary probes from representative client/partner networks, update inline WAF/proxy firmware to RFC 9846/10024 multi-segment ClientHello parsing, and keep X25519 fallback enabled during staged rollout.',
     rollbackTrigger:

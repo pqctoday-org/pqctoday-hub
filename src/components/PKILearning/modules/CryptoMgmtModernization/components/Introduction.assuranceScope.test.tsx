@@ -30,7 +30,7 @@ describe('assurance records: algorithm validation, module certificate and entrop
     expect(text).toMatch(
       /security strength is at least 128, 192 or 256 bits for ML-KEM-512, -768 and -1024/
     )
-    expect(text).toMatch(/32-byte seed for ML-DSA key generation/)
+    expect(text).toMatch(/32 B seed for ML-DSA key generation/)
     expect(text).toMatch(/at least 192 bits for ML-DSA-65 and 256 bits for ML-DSA-87/)
   })
 

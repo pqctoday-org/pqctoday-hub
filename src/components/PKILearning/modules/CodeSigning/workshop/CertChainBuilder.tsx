@@ -174,11 +174,11 @@ export const CertChainBuilder: React.FC = () => {
                       <strong>Issuer:</strong> {template.issuer}
                     </div>
                     <div>
-                      <strong>Key Size:</strong> {template.keySize.toLocaleString()} bytes
+                      <strong>Key Size:</strong> {template.keySize.toLocaleString()} B
                     </div>
                     <div>
                       <strong>Signed with:</strong> {issuerOf(template).algorithm} (
-                      {issuerOf(template).sigSize.toLocaleString()}-byte signature)
+                      {issuerOf(template).sigSize.toLocaleString()} B signature)
                     </div>
                     <div>
                       <strong>Validity:</strong> {template.validity}
@@ -294,7 +294,7 @@ export const CertChainBuilder: React.FC = () => {
                         </div>
                         <div>
                           <span className="text-muted-foreground">Public Key:</span>{' '}
-                          {cert.keySize.toLocaleString()} bytes
+                          {cert.keySize.toLocaleString()} B
                         </div>
                         <div className="ml-4 text-[10px] text-muted-foreground break-all">
                           {truncateHex(cert.publicKeyHex, 80)}
@@ -323,7 +323,7 @@ export const CertChainBuilder: React.FC = () => {
                         </div>
                         <div className="mt-2">
                           <span className="text-muted-foreground">Signature:</span>{' '}
-                          {cert.signatureSize.toLocaleString()} bytes ({cert.signatureAlgorithm})
+                          {cert.signatureSize.toLocaleString()} B ({cert.signatureAlgorithm})
                         </div>
                         <div className="ml-4 text-[10px] text-muted-foreground break-all">
                           {truncateHex(cert.signatureHex, 80)}
@@ -383,7 +383,7 @@ export const CertChainBuilder: React.FC = () => {
           <p className="text-[10px] text-muted-foreground mt-2">
             Total chain overhead: ~
             {certificates.reduce((sum, c) => sum + c.keySize + c.signatureSize, 0).toLocaleString()}{' '}
-            bytes (keys + signatures). A classical RSA-2048 chain would be ~1,536 bytes total.
+            B (keys + signatures). A classical RSA-2048 chain would be ~1,536 B total.
           </p>
         </div>
       )}

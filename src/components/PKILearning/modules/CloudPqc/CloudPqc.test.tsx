@@ -102,7 +102,7 @@ describe('CloudPqc module (LM-080)', () => {
   it('Step 3 (EdgeTlsKmsPlanner) switches failure modes and toggles cutover sequencer gates', () => {
     render(<EdgeTlsKmsPlanner />)
 
-    expect(screen.getByText(/ClientHello \(1,682 bytes/i)).toBeInTheDocument()
+    expect(screen.getByText(/ClientHello \(1,682 B/i)).toBeInTheDocument()
 
     const byokBtn = screen.getByRole('button', { name: /RSA-Only BYOK Import Boundary/i })
     fireEvent.click(byokBtn)

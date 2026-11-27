@@ -601,8 +601,8 @@ ${DIGITAL_ASSETS_CONSTANTS.COMMANDS.ML_DSA_65.VERIFY(filenames.mlPub, filenames.
               const ratio = Math.round(mlSig.length / ecSig.length)
               return (
                 `Message: "${DEMO_MESSAGE}"\n\n` +
-                `[PKCS#11] ECDSA P-256 C_Sign(CKM_ECDSA_SHA256): ${ecSig.length} bytes\n` +
-                `[PKCS#11] ML-DSA-65 C_SignMessage:             ${mlSig.length} bytes\n` +
+                `[PKCS#11] ECDSA P-256 C_Sign(CKM_ECDSA_SHA256): ${ecSig.length} B\n` +
+                `[PKCS#11] ML-DSA-65 C_SignMessage:             ${mlSig.length} B\n` +
                 `\nSize ratio: ~${ratio}× larger for ML-DSA-65`
               )
             }
@@ -742,10 +742,10 @@ ${DIGITAL_ASSETS_CONSTANTS.COMMANDS.ML_DSA_65.VERIFY(filenames.mlPub, filenames.
             }))
 
             return (
-              `secp256k1 private key: ${ecPrivFile?.data.length ?? '?'} bytes (PEM)\n` +
-              `secp256k1 public key:  ${ecPubFile?.data.length ?? '?'} bytes (PEM)\n` +
-              `ML-DSA-65 private key: ${mlPrivFile?.data.length ?? '?'} bytes (PEM)\n` +
-              `ML-DSA-65 public key:  ${mlPubFile?.data.length ?? '?'} bytes (PEM)\n` +
+              `secp256k1 private key: ${ecPrivFile?.data.length ?? '?'} B (PEM)\n` +
+              `secp256k1 public key:  ${ecPubFile?.data.length ?? '?'} B (PEM)\n` +
+              `ML-DSA-65 private key: ${mlPrivFile?.data.length ?? '?'} B (PEM)\n` +
+              `ML-DSA-65 public key:  ${mlPubFile?.data.length ?? '?'} B (PEM)\n` +
               `\nKey-generation calls returned; measurements describe only the file outputs present in this sample.`
             )
           }
@@ -809,8 +809,8 @@ ${DIGITAL_ASSETS_CONSTANTS.COMMANDS.ML_DSA_65.VERIFY(filenames.mlPub, filenames.
 
             return (
               `Message: "${DEMO_MESSAGE}"\n\n` +
-              `secp256k1 signature: ${ecSigFile?.data.length ?? '?'} bytes\n` +
-              `ML-DSA-65 signature: ${mlSigFile?.data.length ?? '?'} bytes\n` +
+              `secp256k1 signature: ${ecSigFile?.data.length ?? '?'} B\n` +
+              `ML-DSA-65 signature: ${mlSigFile?.data.length ?? '?'} B\n` +
               `\nSize ratio: ~${ratio}× larger for ML-DSA-65`
             )
           }

@@ -29,9 +29,9 @@ describe('simulated certificate chain fields', () => {
     const buttons = screen.getAllByRole('button', { name: /Expand/ })
     expect(buttons).toHaveLength(3)
     const expected = [
-      { sig: /^ML-DSA-87/, size: /^4,627 bytes/, key: 'ML-DSA-87' },
-      { sig: /^ML-DSA-87/, size: /^4,627 bytes/, key: 'ML-DSA-65' },
-      { sig: /^ML-DSA-65/, size: /^3,309 bytes/, key: 'ML-DSA-44' },
+      { sig: /^ML-DSA-87/, size: /^4,627 B/, key: 'ML-DSA-87' },
+      { sig: /^ML-DSA-87/, size: /^4,627 B/, key: 'ML-DSA-65' },
+      { sig: /^ML-DSA-65/, size: /^3,309 B/, key: 'ML-DSA-44' },
     ]
     for (let i = 0; i < 3; i++) {
       fireEvent.click(screen.getAllByRole('button', { name: /Expand|Collapse/ })[i])

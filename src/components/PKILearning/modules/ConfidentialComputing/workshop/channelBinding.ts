@@ -30,9 +30,9 @@ const utf8 = (s: string): Uint8Array => new TextEncoder().encode(s)
  */
 export function bindingDigest(ek: Uint8Array, challenge: Uint8Array, context: string): Uint8Array {
   if (ek.length !== ML_KEM_768_EK_BYTES)
-    throw new Error(`ML-KEM-768 encapsulation key must be ${ML_KEM_768_EK_BYTES} bytes`)
+    throw new Error(`ML-KEM-768 encapsulation key must be ${ML_KEM_768_EK_BYTES} B`)
   if (challenge.length !== CHALLENGE_BYTES)
-    throw new Error(`challenge must be ${CHALLENGE_BYTES} bytes`)
+    throw new Error(`challenge must be ${CHALLENGE_BYTES} B`)
   return sha512(Uint8Array.from([...ek, ...challenge, ...utf8(context)]))
 }
 

@@ -212,7 +212,7 @@ export const ATTESTATION_FLOWS: AttestationFlow[] = [
           'Guest VM issues SNP_GUEST_REQUEST to the AMD Secure Processor (ASP) via the hypervisor. The ASP generates an Attestation Report containing the launch measurement, guest policy, and platform info.',
         cryptoUsed: ['SHA-384 (measurement hash)'],
         quantumVulnerable: false,
-        dataExchanged: 'SNP Attestation Report request (64 bytes)',
+        dataExchanged: 'SNP Attestation Report request (64 B)',
       },
       {
         id: 'snp-2',
@@ -225,7 +225,7 @@ export const ATTESTATION_FLOWS: AttestationFlow[] = [
         cryptoUsed: ['ECDSA P-384 (VCEK signing)'],
         quantumVulnerable: true,
         pqcReplacement: 'ML-DSA-87',
-        dataExchanged: 'Signed Attestation Report (1,184 bytes)',
+        dataExchanged: 'Signed Attestation Report (1,184 B)',
       },
       {
         id: 'snp-3',
@@ -333,7 +333,7 @@ export const MEMORY_ENCRYPTION_ENGINES: MemoryProtectionRecord[] = [
     algorithm:
       'AES-XTS-128 (sample configuration; the Intel specification also describes 256-bit keys)',
     keyWidth: 128,
-    granularity: 'Cache line (64 bytes)',
+    granularity: 'Cache line (64 B)',
     integrityProtection: true,
     integrityKind: 'Cryptographic, optional (SHA-3 based variants)',
     integrityMechanism:

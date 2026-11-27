@@ -72,7 +72,7 @@ export const ConfidentialComputingExercises: React.FC<ExercisesProps> = ({
       badge: 'Integration',
       badgeColor: 'bg-status-success/20 text-status-success border-status-success/50',
       observe:
-        'The PQC channel replaces ECDSA P-256 with ML-DSA-65 for attestation and ECDH P-256 with ML-KEM-768 for key exchange. ML-KEM-768 ciphertext (1,088 bytes) is ~33x larger than a compressed ECDH P-256 public key (33 bytes). Migration requires both Intel DCAP PQC update and Luna HSM firmware v7.9+.',
+        'The PQC channel replaces ECDSA P-256 with ML-DSA-65 for attestation and ECDH P-256 with ML-KEM-768 for key exchange. ML-KEM-768 ciphertext (1,088 B) is ~33x larger than a compressed ECDH P-256 public key (33 B). Migration requires both Intel DCAP PQC update and Luna HSM firmware v7.9+.',
       config: { step: 3 },
     },
     {

@@ -73,7 +73,7 @@ const ROLE_EXERCISES: RoleExercise[] = [
     workshopLabel: 'Open Step 3: Edge TLS & KMS Cutover Lab',
     icon: <Wrench size={18} className="text-status-warning" />,
     checklist: [
-      'Run canary multi-segment ClientHello tests (~1,682-byte ClientHello with X25519MLKEM768) through inline WAFs and partner proxies before full cutover.',
+      'Run canary multi-segment ClientHello tests (~1,682 B ClientHello with X25519MLKEM768) through inline WAFs and partner proxies before full cutover.',
       'Verify negotiated NamedGroup 0x11EC independently in both CDN edge logs and origin load-balancer logs.',
       'Check region-specific AWS KMS hybrid PQ TLS documentation (noting China and GovCloud US FIPS endpoint exclusions) against live endpoint probes.',
       'Map legacy FIPS 140-2 clusters to FIPS 140-3 validated hsm2m.medium clusters and record active CMVP certificate numbers.',
@@ -97,7 +97,7 @@ const ROLE_EXERCISES: RoleExercise[] = [
     icon: <Code2 size={18} className="text-primary" />,
     checklist: [
       'Correct the TLS enforcement assumption: no AWS KMS key policy condition can require post-quantum TLS — configure the client SDK/TLS stack and verify via CloudTrail tlsDetails.keyExchange.',
-      'Account for regional exclusions (ML-KEM unavailable in China, Middle East UAE, and Middle East Bahrain) and handle the 32-byte plaintext shared secret returned by AWS KMS Decapsulate securely in application memory.',
+      'Account for regional exclusions (ML-KEM unavailable in China, Middle East UAE, and Middle East Bahrain) and handle the 32 B plaintext shared secret returned by AWS KMS Decapsulate securely in application memory.',
       'Do not claim quantum-safe BYOK on AWS KMS or Azure Key Vault: AWS import wrapping is RSA-only (or SM2 in China) and Azure uses CKM_RSA_AES_KEY_WRAP under an RSA-HSM KEK.',
       'Note that Google Cloud KMS HPKE quantum-safe import (RFC 9180) is in Preview and covers software-protected keys only.',
     ],
