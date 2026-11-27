@@ -67,7 +67,12 @@ interface TextRule {
 // ("duration-[2000ms]"), ids ("dev-6mo-1") and URL paths.
 const TEXT_RULES: TextRule[] = [
   { id: 'bytes', re: /(?<![\w.])\d[\d,]*(?:\.\d+)? bytes\b/ },
-  { id: 'byteCount', re: /(?<![\w$.])\d[\d,]*B\b/ },
+  {
+    id: 'byteCount',
+    // Not part numbers ("SP 800-90B", "CSWP 37B", "MIL-STD-1553B"), money ("USD 2B") or model
+    // sizes ("70B parameters", "1B output tokens").
+    re: /(?<![\w$.\-\u2013\u00a7/%])(?<!USD\s)(?<!\b(?:SP|CSWP|section|Section|DO|ED|STD|Part|part|Regs?\.?)\s)(\d[\d,]*)B\b(?!(?:\s+output)?\s*(?:[Pp]aram|tokens?|[-\u2013]\d|\/\d|&))/,
+  },
   { id: 'KB', re: /\bKB\b/ },
   { id: 'bracketMs', re: /(?<![-\w])\[\d+ms\]/ },
   { id: 'minusMoney', re: /(?<![\w$])-\$\d/ },
