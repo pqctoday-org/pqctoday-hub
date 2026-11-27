@@ -7,11 +7,12 @@ import {
   PickerField,
   RecordExportBar,
   RoleButton,
+  StatTiles,
   StepStrip,
   useToolUrlParamOrLocal,
   verbLabel,
 } from '@/components/grammar'
-import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
+import { useToolStart, useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -154,6 +155,20 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
     }
     return initial
   })
+
+  // "Seed from my assessment": every field back at the default the sections now carry, which the
+  // tool computes from the reader's own assessment. A tool that holds the draft itself
+  // (`controlledForm`) offers its own action.
+  const seedFromDefaults = useCallback(() => {
+    const next: Record<string, Record<string, string | string[]>> = {}
+    for (const section of sections) {
+      next[section.id] = {}
+      for (const field of section.fields)
+        next[section.id][field.id] = field.defaultValue ?? (field.type === 'checklist' ? [] : '')
+    }
+    setInternalFormData(next)
+  }, [sections])
+  useToolStart({ seedFromAssessment: controlledForm ? undefined : seedFromDefaults })
 
   const formData = controlledForm?.value ?? internalFormData
   const mutateFormData = useCallback(
@@ -359,6 +374,31 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   // is covered. (Audit 2026-08-10, W6.)
   const unresolved = useMemo(() => findUnresolvedPlaceholders(exportMarkdown), [exportMarkdown])
 
+  // Progress of a checklist: what the reader selected, group by group (the `groups` layout shows it as tiles).
+  const progress = useMemo(() => {
+    let items = 0
+    let selected = 0
+    let groups = 0
+    let started = 0
+    for (const section of sections) {
+      let inGroup = 0
+      let chosenInGroup = 0
+      for (const field of section.fields) {
+        if (field.type !== 'checklist') continue
+        const chosen = formData[section.id]?.[field.id]
+        const count = Array.isArray(chosen) ? chosen.length : 0
+        inGroup += field.options?.length ?? 0
+        chosenInGroup += count
+      }
+      if (inGroup === 0) continue
+      items += inGroup
+      selected += chosenInGroup
+      groups += 1
+      if (chosenInGroup > 0) started += 1
+    }
+    return { items, selected, groups, started }
+  }, [sections, formData])
+
   const renderFields = (section: ArtifactSection) => (
     <div className="space-y-4">
       {section.fields.map((field) => {
@@ -526,24 +566,55 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
 
       {mode === 'edit' ? (
         layout === 'groups' ? (
-          <AccordionGroup
-            title={title}
-            hideTitle
-            openId={urlGroup ?? sections[0]?.id ?? null}
-            onOpenChange={(id) => setUrlGroup(id === sections[0]?.id ? null : id)}
-            items={sections.map((section) => ({
-              id: section.id,
-              title: section.title,
-              content: (
-                <div className="space-y-4 pt-2">
-                  {section.description && (
-                    <p className="text-sm text-muted-foreground">{section.description}</p>
-                  )}
-                  {renderFields(section)}
-                </div>
-              ),
-            }))}
-          />
+          <div className="space-y-4">
+            <StatTiles
+              title="Progress"
+              tiles={[
+                {
+                  id: 'selected',
+                  label: 'Selected',
+                  value: `${progress.selected} of ${progress.items}`,
+                  origin: { word: 'Yours' },
+                },
+                {
+                  id: 'not-selected',
+                  label: 'Not yet selected',
+                  value: String(progress.items - progress.selected),
+                  origin: { word: 'Yours' },
+                },
+                {
+                  id: 'groups-started',
+                  label: 'Groups started',
+                  value: `${progress.started} of ${progress.groups}`,
+                  origin: { word: 'Yours' },
+                },
+                {
+                  id: 'groups-open',
+                  label: 'Groups with no selection',
+                  value: String(progress.groups - progress.started),
+                  origin: { word: 'Yours' },
+                },
+              ]}
+            />
+            <AccordionGroup
+              title={title}
+              hideTitle
+              openId={urlGroup ?? sections[0]?.id ?? null}
+              onOpenChange={(id) => setUrlGroup(id === sections[0]?.id ? null : id)}
+              items={sections.map((section) => ({
+                id: section.id,
+                title: section.title,
+                content: (
+                  <div className="space-y-4 pt-2">
+                    {section.description && (
+                      <p className="text-sm text-muted-foreground">{section.description}</p>
+                    )}
+                    {renderFields(section)}
+                  </div>
+                ),
+              }))}
+            />
+          </div>
         ) : layout === 'steps' ? (
           <div className="space-y-4">
             <StepStrip
@@ -559,9 +630,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
             {sections[stepIndex] && (
               <div key={sections[stepIndex].id} className="glass-panel p-6 space-y-4">
                 <div>
-                  <h2 className="type-section-title">
-                    {sections[stepIndex].title}
-                  </h2>
+                  <h2 className="type-section-title">{sections[stepIndex].title}</h2>
                   {sections[stepIndex].description && (
                     <p className="text-sm text-muted-foreground mt-1">
                       {sections[stepIndex].description}

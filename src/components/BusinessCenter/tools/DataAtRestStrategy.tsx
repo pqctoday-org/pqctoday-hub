@@ -19,6 +19,7 @@
  * store so it can be carried into the CBOM, like the other Phase-5 tools.
  */
 import React, { useMemo, useState } from 'react'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { Database } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { StandardRef } from '@/components/common/StandardRef'
@@ -220,6 +221,8 @@ export const DataAtRestStrategy: React.FC = () => {
     return { stores: SEED_STORES.map((row) => ({ ...row })) }
   })
 
+  const loadSample = () => setState({ stores: SEED_STORES.map((row) => ({ ...row })) })
+
   const setStore = (id: string, patch: Partial<StoreRow>) =>
     setState((prev) => ({
       ...prev,
@@ -247,6 +250,7 @@ export const DataAtRestStrategy: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <ToolStartBar loadSample={loadSample} />
       <header className="flex items-start gap-3">
         <Database size={24} className="text-primary shrink-0 mt-0.5" />
         <div>

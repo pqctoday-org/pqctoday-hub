@@ -31,6 +31,8 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { ExportableArtifact } from '@/components/PKILearning/common/executive/ExportableArtifact'
 import { rowsToSpreadsheetCsv } from '@/services/export/csvExport'
 import { useModuleStore } from '@/store/useModuleStore'
+import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import {
   FRAMEWORK_AUTHOR,
   FRAMEWORK_LICENSE,
@@ -307,6 +309,7 @@ function isVerifyState(x: unknown): x is VerifyState {
 export const MigrationVerification: React.FC = () => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const executiveDocuments = useModuleStore((s) => s.artifacts.executiveDocuments)
+  const { myProducts } = useExecutiveModuleData()
 
   // Restore the user's last saved verification record (round-trip via `inputs`).
   const restored = useMemo<VerifyState | null>(() => {
@@ -437,6 +440,29 @@ export const MigrationVerification: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <ToolStartBar
+        loadSample={() =>
+          setState({
+            records: SEED_STATE.records.map((r) => ({ ...r, evidence: emptyEvidence() })),
+            decommissions: SEED_STATE.decommissions.map((d) => ({ ...d })),
+            closure: { ...SEED_STATE.closure, bauOwners: { ...SEED_STATE.closure.bauOwners } },
+          })
+        }
+        // One verification record for each product the reader selected on Migrate.
+        seedFromAssessment={() =>
+          setState((prev) => ({
+            ...prev,
+            records:
+              myProducts.length > 0
+                ? myProducts.slice(0, 8).map((p) => ({
+                    id: newId(),
+                    system: p.softwareName,
+                    evidence: emptyEvidence(),
+                  }))
+                : prev.records,
+          }))
+        }
+      />
       <header className="flex items-start gap-3">
         <ClipboardCheck size={24} className="text-primary shrink-0 mt-0.5" />
         <div>

@@ -13,6 +13,7 @@
  * Timing alone does not establish task scope or sufficient funded capacity.
  */
 import React, { useMemo, useState } from 'react'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { CalendarClock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -210,6 +211,17 @@ export const RefreshCycleAlignment: React.FC = () => {
     }
   })
 
+  const loadSample = () =>
+    setState({
+      planningHorizonYears: '3',
+      rows: SEED_PROGRAM_NAMES.map((programName) => ({
+        id: newId(),
+        programName,
+        nextRefreshYear: '',
+        pqcTaskToEmbed: '',
+      })),
+    })
+
   const set = <K extends keyof RefreshState>(key: K, value: RefreshState[K]) =>
     setState((prev) => ({ ...prev, [key]: value }))
 
@@ -253,6 +265,7 @@ export const RefreshCycleAlignment: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <ToolStartBar loadSample={loadSample} />
       <header className="flex items-start gap-3">
         <CalendarClock size={24} className="text-primary shrink-0 mt-0.5" />
         <div>

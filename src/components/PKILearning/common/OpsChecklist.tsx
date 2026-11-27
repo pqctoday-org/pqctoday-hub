@@ -1,8 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { ScenarioComparison } from './executive/ScenarioComparison'
 import React, { useState, useCallback, useMemo } from 'react'
-import { Wrench, ChevronDown, ChevronRight } from 'lucide-react'
-import { RecordExportBar } from '@/components/grammar'
+import { Wrench } from 'lucide-react'
+import {
+  AccordionGroup,
+  EvidenceChip,
+  RecordExportBar,
+  StatTiles,
+  slugify,
+  useToolUrlParamOrLocal,
+} from '@/components/grammar'
+import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import {
   ARTIFACT_STORE_NAME,
   downloadArtifact,
@@ -10,7 +18,6 @@ import {
   useOpenCommandCenter,
   type ExportFormat,
 } from './executive/artifactDownload'
-import { Button } from '@/components/ui/button'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { cn } from '@/lib/utils'
 import { copyToClipboard } from '@/utils/clipboard'
@@ -73,9 +80,9 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
   const isOps = selectedPersona === 'ops'
 
   const [checkedItems, setCheckedItems] = useState<Set<string>>(() => new Set(initialCheckedItems))
-  const [expandedSections, setExpandedSections] = useState<Set<string>>(
-    new Set(sections.map((s) => s.title))
-  )
+  // Inside the Business tool frame the open group is ?group=; elsewhere the part keeps it itself.
+  const routed = useToolStartFrame()
+  const [urlGroup, setUrlGroup] = useToolUrlParamOrLocal('group', undefined, routed)
   const [copied, setCopied] = useState(false)
   // Persistent done-state keyed on the checked items (survives further edits).
   // Seeded from a restored save so reopening this checklist right after
@@ -91,22 +98,12 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
 
   const totalItems = useMemo(() => sections.reduce((sum, s) => sum + s.items.length, 0), [sections])
   const checkedCount = checkedItems.size
-  const progress = totalItems > 0 ? (checkedCount / totalItems) * 100 : 0
 
   const toggleItem = useCallback((id: string) => {
     setCheckedItems((prev) => {
       const next = new Set(prev)
       if (next.has(id)) next.delete(id)
       else next.add(id)
-      return next
-    })
-  }, [])
-
-  const toggleSection = useCallback((sectionTitle: string) => {
-    setExpandedSections((prev) => {
-      const next = new Set(prev)
-      if (next.has(sectionTitle)) next.delete(sectionTitle)
-      else next.add(sectionTitle)
       return next
     })
   }, [])
@@ -187,83 +184,101 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
       </div>
 
       <ScenarioComparison reportId={title} report={buildMarkdown()} />
-      {/* Progress bar */}
-      <div
-        className="w-full bg-muted rounded-full h-2"
-        role="progressbar"
-        aria-valuenow={progress}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={`Checklist progress: ${checkedCount} of ${totalItems} items complete`}
-      >
-        <div
-          className="bg-primary h-2 rounded-full transition-all duration-300"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
+      <StatTiles
+        title="Progress"
+        tiles={[
+          {
+            id: 'done',
+            label: 'Done',
+            value: `${checkedCount} of ${totalItems}`,
+            origin: { word: 'Yours' },
+          },
+          {
+            id: 'open',
+            label: 'Still open',
+            value: String(totalItems - checkedCount),
+            origin: { word: 'Yours' },
+          },
+          {
+            id: 'groups-done',
+            label: 'Groups finished',
+            value: `${sections.filter((x) => x.items.every((i) => checkedItems.has(i.id))).length} of ${sections.length}`,
+            origin: { word: 'Yours' },
+          },
+          {
+            id: 'critical-open',
+            label: 'Critical items still open',
+            value: String(
+              sections.reduce(
+                (n, x) => n + x.items.filter((i) => i.critical && !checkedItems.has(i.id)).length,
+                0
+              )
+            ),
+            origin: { word: 'Yours' },
+          },
+        ]}
+      />
 
-      {/* Sections */}
-      {sections.map((section) => {
-        const isExpanded = expandedSections.has(section.title)
-        const sectionChecked = section.items.filter((i) => checkedItems.has(i.id)).length
-
-        return (
-          <div key={section.title} className="border border-border rounded-lg overflow-hidden">
-            <Button
-              variant="ghost"
-              onClick={() => toggleSection(section.title)}
-              className="w-full flex items-center justify-between p-3 h-auto rounded-none text-left"
-              aria-expanded={isExpanded}
-            >
-              <div className="flex items-center gap-2">
-                {isExpanded ? (
-                  <ChevronDown size={16} className="text-muted-foreground" />
-                ) : (
-                  <ChevronRight size={16} className="text-muted-foreground" />
-                )}
-                <span className="font-medium text-foreground">{section.title}</span>
-              </div>
-              <span className="text-xs text-muted-foreground">
-                {sectionChecked}/{section.items.length}
-              </span>
-            </Button>
-
-            {isExpanded && (
-              <div className="border-t border-border p-3 space-y-2">
+      <AccordionGroup
+        title={title}
+        hideTitle
+        openId={
+          sections.find((x) => slugify(x.title) === urlGroup)?.title ?? sections[0]?.title ?? null
+        }
+        onOpenChange={(id) =>
+          setUrlGroup(id === null || id === sections[0]?.title ? null : slugify(id))
+        }
+        items={sections.map((section) => {
+          const sectionChecked = section.items.filter((i) => checkedItems.has(i.id)).length
+          return {
+            id: section.title,
+            title: (
+              <>
+                <span>{section.title}</span>
+                <span className="type-small font-normal text-muted-foreground">
+                  {sectionChecked}/{section.items.length}
+                </span>
+              </>
+            ),
+            content: (
+              <div className="space-y-2 pt-2">
                 {section.items.map((item) => (
-                  <label
+                  <div
                     key={item.id}
                     className={cn(
-                      'flex items-start gap-3 p-2 rounded-md hover:bg-muted/30 cursor-pointer transition-colors',
+                      'flex items-start gap-2 rounded-md p-2',
                       item.critical && 'border border-destructive/30 bg-destructive/5'
                     )}
                   >
-                    <input
-                      type="checkbox"
-                      checked={checkedItems.has(item.id)}
-                      onChange={() => toggleItem(item.id)}
-                      className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-primary"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <span
-                        className={cn(
-                          'text-sm text-foreground',
-                          checkedItems.has(item.id) && 'line-through text-muted-foreground'
+                    <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
+                      <input
+                        type="checkbox"
+                        checked={checkedItems.has(item.id)}
+                        onChange={() => toggleItem(item.id)}
+                        className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <span
+                          className={cn(
+                            'text-sm text-foreground',
+                            checkedItems.has(item.id) && 'line-through text-muted-foreground'
+                          )}
+                        >
+                          {item.label}
+                        </span>
+                        {item.detail && (
+                          <p className="text-xs text-muted-foreground mt-0.5">{item.detail}</p>
                         )}
-                      >
-                        {item.label}
-                      </span>
-                      {item.detail && (
-                        <p className="text-xs text-muted-foreground mt-0.5">{item.detail}</p>
-                      )}
-                    </div>
-                  </label>
+                      </div>
+                    </label>
+                    <EvidenceChip word={checkedItems.has(item.id) ? 'Recorded' : 'Planned'} />
+                  </div>
                 ))}
               </div>
-            )}
-          </div>
-        )
-      })}
+            ),
+          }
+        })}
+      />
     </div>
   )
 }

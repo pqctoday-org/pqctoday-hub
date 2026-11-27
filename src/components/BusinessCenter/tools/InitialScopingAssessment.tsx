@@ -21,6 +21,7 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { INSTANCES_PER_PRODUCT_ESTIMATE } from '@/data/roleCrosswalk'
 import { formatDateStamp } from '@/lib/format'
 
@@ -443,6 +444,17 @@ export const InitialScopingAssessment: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <ToolStartBar
+        seedFromAssessment={() =>
+          setState({
+            systems: seedSystems.length > 0 ? seedSystems : [emptySystem()],
+            vendors: seedVendors.length > 0 ? seedVendors : [''],
+            estateInstances: seedInstances,
+            estate: emptyEstate(),
+            seeded: seedSystems.length > 0 || seedVendors.length > 0,
+          })
+        }
+      />
       {state.seeded && sources.length > 0 && (
         <PreFilledBanner
           sources={sources}
