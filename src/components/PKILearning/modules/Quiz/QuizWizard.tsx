@@ -16,13 +16,15 @@ interface QuizWizardProps {
   questions: QuizQuestion[]
   onComplete: (data: QuizCompletionData) => void
   onExit: () => void
+  /** The page title, for a quiz that is the whole page (the phone's checkpoint quiz). Without it the title is hidden. */
+  title?: string
 }
 
 const asList = (answer: string | string[] | undefined): string[] =>
   answer === undefined ? [] : Array.isArray(answer) ? answer : [answer]
 
 /** The quiz: one question at a time in Check yourself (focus layout). The score is kept by the quiz state. */
-export const QuizWizard: React.FC<QuizWizardProps> = ({ questions, onComplete, onExit }) => {
+export const QuizWizard: React.FC<QuizWizardProps> = ({ questions, onComplete, onExit, title }) => {
   const {
     state,
     currentQuestion,
@@ -114,7 +116,11 @@ export const QuizWizard: React.FC<QuizWizardProps> = ({ questions, onComplete, o
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
-      <h1 className="sr-only">PQC Knowledge Quiz</h1>
+      {title ? (
+        <h1 className="page-title">{title}</h1>
+      ) : (
+        <h1 className="sr-only">PQC Knowledge Quiz</h1>
+      )}
       <div className="flex items-center justify-between">
         <RoleButton emphasis="quiet" onClick={onExit}>
           Exit quiz

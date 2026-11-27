@@ -20,7 +20,7 @@ describe('MobileQuizResults', () => {
   // allowlisted for this file — hardcoding "80%" as the test's own
   // expectation would have kept passing even if the re-typed copy drifted
   // from the real constant. Deriving both from the same import closes that.
-  it('shows PASSED at the real threshold', () => {
+  it('shows Pass at the real threshold', () => {
     render(
       <MobileQuizResults
         summary={summary(CHECKPOINT_PASS_THRESHOLD, 4, 5)}
@@ -28,12 +28,12 @@ describe('MobileQuizResults', () => {
         onExit={vi.fn()}
       />
     )
-    expect(screen.getByText('PASSED')).toBeInTheDocument()
+    expect(screen.getByText('Pass')).toBeInTheDocument()
     expect(screen.getByText(`${CHECKPOINT_PASS_THRESHOLD}%`)).toBeInTheDocument()
     expect(screen.getByText(/4 of 5 correct/)).toBeInTheDocument()
   })
 
-  it('shows NOT PASSED just below the threshold', () => {
+  it('shows Fail just below the threshold', () => {
     render(
       <MobileQuizResults
         summary={summary(CHECKPOINT_PASS_THRESHOLD - 1, 4, 5)}
@@ -41,14 +41,14 @@ describe('MobileQuizResults', () => {
         onExit={vi.fn()}
       />
     )
-    expect(screen.getByText('NOT PASSED')).toBeInTheDocument()
+    expect(screen.getByText('Fail')).toBeInTheDocument()
   })
 
-  it('Retake and Back to Learn call their real handlers', () => {
+  it('Try again and Back to Learn call their real handlers', () => {
     const onRetake = vi.fn()
     const onExit = vi.fn()
     render(<MobileQuizResults summary={summary(90, 9, 10)} onRetake={onRetake} onExit={onExit} />)
-    fireEvent.click(screen.getByRole('button', { name: /Retake/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(onRetake).toHaveBeenCalledTimes(1)
     fireEvent.click(screen.getByRole('button', { name: 'Back to Learn' }))
     expect(onExit).toHaveBeenCalledTimes(1)

@@ -14,7 +14,6 @@ import { QuizResults } from './QuizResults'
 import type { QuizCategory, QuizMode, QuizQuestion } from './types'
 import { logQuizSession } from '@/utils/analytics'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { MobileQuizWizard } from '@/components/Mobile/screens/MobileQuizWizard'
 import { MobileQuizResults } from '@/components/Mobile/screens/MobileQuizResults'
 import { Button } from '@/components/ui/button'
 
@@ -528,12 +527,16 @@ export const QuizModule: React.FC = () => {
     let body: ReactNode
     if (view === 'quiz') {
       body = (
-        <MobileQuizWizard
-          questions={quizQuestions}
-          title={title}
-          onComplete={handleComplete}
-          onExit={() => navigate(-1)}
-        />
+        // The same Check yourself quiz as on a laptop, in the phone's side gutter, with the
+        // checkpoint's name as the page title.
+        <div className="px-4 pb-4 pt-4">
+          <QuizWizard
+            questions={quizQuestions}
+            title={title}
+            onComplete={handleComplete}
+            onExit={() => navigate(-1)}
+          />
+        </div>
       )
     } else if (view === 'results' && completionData) {
       body = (
@@ -595,10 +598,11 @@ export const QuizModule: React.FC = () => {
         </div>
       )
     }
-    // The phone header title is plain text, so the page names itself, whichever view shows.
+    // The phone header title is plain text, so the page names itself, whichever view shows
+    // (a running quiz draws its own title).
     return (
       <>
-        <h1 className="sr-only">PQC Quiz</h1>
+        {view !== 'quiz' && <h1 className="sr-only">PQC Quiz</h1>}
         {body}
       </>
     )
