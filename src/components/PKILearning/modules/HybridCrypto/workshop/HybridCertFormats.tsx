@@ -689,7 +689,7 @@ export const HybridCertFormats: React.FC = () => {
           state={
             isGeneratingThis ? 'running' : result ? (result.error ? 'error' : 'done') : 'ready'
           }
-          label={`${fmt.label} output`}
+          label={`Output: ${fmt.label}`}
           firstVerb="Generate"
           error={result?.error}
           onRetry={generating === null && hsm.isReady ? () => generateFormat(fmt.id) : undefined}
