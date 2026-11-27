@@ -30,6 +30,7 @@ import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { formatDate } from '@/lib/format'
 import { certsByProduct } from '@/data/certificationXrefData'
 import { softwareData } from '@/data/migrateData'
+import { productIndustryFacts } from '@/data/dimensionFacts'
 import { useMigrateSelectionStore } from '@/store/useMigrateSelectionStore'
 import type { CertificationXref, SoftwareItem } from '@/types/MigrateTypes'
 import { recordTypeLabel } from '../recordSemantics'
@@ -352,6 +353,7 @@ function productViewerRecord(row: ProductCertification): ViewerRecord {
       { key: 'certification', value: schemeText(row) },
       { key: 'coverage', value: COVERAGE_LABEL[row.coverage] },
       ...(item?.fipsStatus ? [{ key: 'fips_status', value: item.fipsStatus }] : []),
+      ...(item ? productIndustryFacts(item) : []),
     ],
     detail: (
       <ul

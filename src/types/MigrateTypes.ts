@@ -137,6 +137,8 @@ export interface SoftwareItem {
   pqcMigrationPriority: string
   primaryPlatforms: string
   targetIndustries: string
+  /** The industries from the `industries` column (the Hub's industry list); undefined until the column is filled. */
+  industries?: string[]
   authoritativeSource: string
   repositoryUrl: string
   productBrief: string

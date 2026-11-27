@@ -360,7 +360,8 @@ export function typesOfTab(tab: ResourceTabKey): RecordType[] {
  */
 export const LABEL_DICTIONARY = {
   'Issued by': ['OrgName', 'authors_or_organization', 'enforcement_body', 'assignee', 'vendor'],
-  Country: ['Country', 'countries', 'hq_country'],
+  Country: ['Country', 'countries', 'hq_country', 'country'],
+  Industry: ['industry', 'industries'],
   Published: ['initial_publication_date', 'StartYear', 'issue_date'],
   Updated: ['last_update_date'],
   Status: ['document_status', 'pqc_support', 'cert_type'],

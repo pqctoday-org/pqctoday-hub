@@ -3,6 +3,7 @@ import Papa from 'papaparse'
 import { compareDatasets, type ItemStatus } from '../utils/dataComparison'
 import { loadLatestCSV, splitPipe, parseIntSafe } from './csvUtils'
 import { getThreatLineage } from './threatClaimStatus'
+import { parseCountry } from './dimensionColumns'
 import {
   canonicalThreatIndustry,
   isPublishedThreatStatus,
@@ -19,6 +20,9 @@ export interface ThreatData {
   /** A short readable title (at most 8 words) from the `title` column. Absent until the column is
    *  filled: the record viewer then shows the tag and says the title is taken from the summary. */
   title?: string
+  /** The country the threat's own source names, one name per country (D13), from the `country` column. Absent
+   *  until the column is filled: the record viewer then says "Not mapped" once any threat has one. */
+  country?: string
   description: string
   /** 'Unrated' when the CSV cell is blank — shown as such, never guessed. */
   criticality: 'Critical' | 'High' | 'Medium' | 'Medium-High' | 'Low' | 'Unrated'
@@ -103,6 +107,8 @@ interface RawThreatRow {
   threat_id: string
   /** Added 2026-11-26 (UX grammar D2); absent from older files and blank until filled. */
   title?: string
+  /** Added 2026-11-27 (UX grammar D9); absent from older files and blank until filled. */
+  country?: string
   threat_description: string
   criticality: string
   crypto_at_risk: string
@@ -150,6 +156,7 @@ function transformThreat(row: RawThreatRow): ThreatData | null {
     industry: canonicalThreatIndustry(row.industry || ''),
     threatId: row.threat_id || '',
     title: row.title?.trim() || undefined,
+    country: parseCountry(row.country),
     description: row.threat_description || '',
     criticality: (row.criticality?.trim() as ThreatData['criticality']) || UNRATED_CRITICALITY,
     cryptoAtRisk: row.crypto_at_risk || '',
