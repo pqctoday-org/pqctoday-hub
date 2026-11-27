@@ -43,7 +43,7 @@ describe('Quiz setup: one panel, one question at a time (block 9)', () => {
     const line = document.querySelector('[data-fixed-line="notice"]')
     expect(line).not.toBeNull()
     expect(line?.textContent).toMatch(
-      /^ⓘ?About this content: questions from \w+ · updated \d{1,2} [A-Z][a-z]{2} \d{4}\.\s*$/
+      /^ⓘAbout this content: questions from \w+ · updated \d{1,2} [A-Z][a-z]{2} \d{4}\.\s*$/
     )
     expect(line?.textContent).not.toMatch(/\d{1,2}\/\d{1,2}\/\d{4}|\.csv/)
   })
