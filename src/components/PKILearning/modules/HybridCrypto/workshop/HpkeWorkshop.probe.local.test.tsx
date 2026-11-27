@@ -57,7 +57,7 @@ describe('HPKE probe controls dependent wizard steps (composed hybrid sequence)'
     render(<HpkeWorkshop />)
     fireEvent.click(screen.getByRole('button', { name: 'Encapsulate' }))
     expect(await screen.findByText(/Sample plaintext-read refusal observed:/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Next Step' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Next step' })).toBeEnabled()
   })
   it('keeps a session error incomplete and does not unlock Next', async () => {
     sample.read.mockImplementation(() => {
@@ -68,8 +68,9 @@ describe('HPKE probe controls dependent wizard steps (composed hybrid sequence)'
     expect(
       (await screen.findAllByText(/Protected-key read check incomplete:/)).length
     ).toBeGreaterThan(0)
-    expect(screen.queryByRole('button', { name: 'Next Step' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Skip to next step' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Next step' })).not.toBeInTheDocument()
+    // Skip step is always on; Next step stays hidden until the step has run.
+    expect(screen.getByRole('button', { name: 'Skip step' })).toBeEnabled()
     expect(screen.queryByText(/Sample plaintext-read refusal observed:/)).not.toBeInTheDocument()
   })
   it('keeps an unexpectedly readable key failed and does not unlock Next', async () => {
@@ -79,7 +80,8 @@ describe('HPKE probe controls dependent wizard steps (composed hybrid sequence)'
     expect(
       (await screen.findAllByText(/reading CKA_VALUE unexpectedly succeeded/)).length
     ).toBeGreaterThan(0)
-    expect(screen.queryByRole('button', { name: 'Next Step' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Skip to next step' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Next step' })).not.toBeInTheDocument()
+    // Skip step is always on; Next step stays hidden until the step has run.
+    expect(screen.getByRole('button', { name: 'Skip step' })).toBeEnabled()
   })
 })

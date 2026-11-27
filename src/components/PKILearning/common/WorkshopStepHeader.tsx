@@ -32,6 +32,8 @@ interface WorkshopStepHeaderProps {
   steps?: WorkshopStep[]
   /** IDs of already-completed steps (passed through to WorkshopStepper). */
   completedSteps?: string[]
+  /** IDs of the steps the learner skipped: the strip shows them with the skip mark. */
+  skippedSteps?: string[]
   /** Allows clicking a previous step to navigate back. */
   onStepClick?: (index: number) => void
 }
@@ -48,6 +50,7 @@ export const WorkshopStepHeader: React.FC<WorkshopStepHeaderProps> = ({
   cswp39Step,
   steps,
   completedSteps,
+  skippedSteps,
   onStepClick,
 }) => {
   const openWorksheet = useContext(WorkshopEvidenceNavigation)
@@ -129,6 +132,7 @@ export const WorkshopStepHeader: React.FC<WorkshopStepHeaderProps> = ({
           steps={resolvedSteps}
           currentId={resolvedSteps[stepIndex]?.id ?? ''}
           doneIds={resolvedCompleted ?? []}
+          skippedIds={skippedSteps}
           onSelect={
             onStepClick
               ? (id) =>

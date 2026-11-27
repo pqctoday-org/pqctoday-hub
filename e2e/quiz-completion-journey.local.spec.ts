@@ -66,7 +66,7 @@ for (const viewport of [
       await options.first().check()
       await page.getByRole('button', { name: 'Check answer' }).click()
       answered += 1
-      const next = page.getByRole('button', { name: 'Next', exact: true })
+      const next = page.getByRole('button', { name: 'Next question', exact: true })
       if (await next.isVisible().catch(() => false)) await next.click()
       else break
     }

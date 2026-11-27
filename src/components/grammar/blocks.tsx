@@ -8,7 +8,7 @@
  *  7 AccordionGroup  8 TimelineLanes  9 WizardStep  10 Workbench   11 ProseBlock  12 StepStrip
  */
 import * as React from 'react'
-import { Check } from 'lucide-react'
+import { Check, SkipForward } from 'lucide-react'
 import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { formatNumberOrMissing } from '@/lib/format'
@@ -798,15 +798,24 @@ export interface TimelineLanesProps extends BlockBase {
    * above it on a phone); dates are not used.
    */
   sequence?: boolean
+  /** A sequence: the id of the message the learner has selected (`aria-current`, highlighted). */
+  selectedId?: string
 }
 
 const SEQUENCE_COLUMN = ['md:col-start-1', 'md:col-start-2', 'md:col-start-3'] as const
 const SEQUENCE_GRID = ['md:grid-cols-1', 'md:grid-cols-2', 'md:grid-cols-3'] as const
 
 /** Dated items on lanes; undated items under "No structured date recorded"; a phone shows one row per lane with its count. */
-export function TimelineLanes({ lanes, onOpen, sequence, ...frame }: TimelineLanesProps) {
+export function TimelineLanes({
+  lanes,
+  onOpen,
+  sequence,
+  selectedId,
+  ...frame
+}: TimelineLanesProps) {
   const all = lanes.flatMap((l) => l.items)
-  if (sequence) return <MessageSequence lanes={lanes} onOpen={onOpen} {...frame} />
+  if (sequence)
+    return <MessageSequence lanes={lanes} onOpen={onOpen} selectedId={selectedId} {...frame} />
   const undated = all.filter((i) => i.date === null)
   const item = (i: LaneItem) =>
     i.tag && onOpen ? (
@@ -866,7 +875,12 @@ export function TimelineLanes({ lanes, onOpen, sequence, ...frame }: TimelineLan
   )
 }
 
-function MessageSequence({ lanes, onOpen, ...frame }: Omit<TimelineLanesProps, 'sequence'>) {
+function MessageSequence({
+  lanes,
+  onOpen,
+  selectedId,
+  ...frame
+}: Omit<TimelineLanesProps, 'sequence'>) {
   const columns = Math.min(lanes.length, SEQUENCE_GRID.length)
   const messages = lanes
     .flatMap((l, lane) => l.items.map((i) => ({ ...i, lane, party: l.label })))
@@ -892,8 +906,12 @@ function MessageSequence({ lanes, onOpen, ...frame }: Omit<TimelineLanesProps, '
           <li
             key={m.id}
             data-lane={lanes[m.lane].id}
+            aria-current={m.id === selectedId ? 'true' : undefined}
             className={cn(
-              'grid grid-cols-1 gap-x-3 rounded-2xl border border-border bg-card px-3 py-2',
+              'grid grid-cols-1 gap-x-3 rounded-2xl border px-3 py-2',
+              m.id === selectedId
+                ? 'border-highlight-border bg-highlight'
+                : 'border-border bg-card',
               SEQUENCE_GRID[Math.max(columns, 1) - 1]
             )}
           >
@@ -1245,6 +1263,8 @@ export interface StepStripProps {
   currentId: string
   /** Completed steps carry a tick. */
   doneIds?: string[]
+  /** Steps the reader skipped: shown with a skip mark and the word "Skipped", not a tick. */
+  skippedIds?: string[]
   /** Steps the reader cannot reach yet: shown, but not selectable. */
   disabledIds?: string[]
   onSelect?: (id: string) => void
@@ -1259,6 +1279,7 @@ export function StepStrip({
   steps,
   currentId,
   doneIds = [],
+  skippedIds = [],
   disabledIds = [],
   onSelect,
   label,
@@ -1277,11 +1298,18 @@ export function StepStrip({
       >
         {steps.map((s, i) => {
           const current = s.id === currentId
-          const done = doneIds.includes(s.id)
+          const skipped = skippedIds.includes(s.id)
+          const done = doneIds.includes(s.id) && !skipped
           const body = (
             <>
               <span aria-hidden="true" className="type-chip">
-                {done ? <Check size={12} /> : (s.mark ?? i + 1)}
+                {done ? (
+                  <Check size={12} />
+                ) : skipped ? (
+                  <SkipForward size={12} />
+                ) : (
+                  (s.mark ?? i + 1)
+                )}
               </span>
               {s.detail ? (
                 <span className="flex min-w-0 flex-1 flex-col text-left">
@@ -1297,12 +1325,16 @@ export function StepStrip({
               )}
               {s.trailing}
               {done && <span className="sr-only">(done)</span>}
+              {skipped && (
+                <span className="type-chip text-muted-foreground">{verbLabel('skipped')}</span>
+              )}
             </>
           )
           const cls = cn(
             'flex min-h-[44px] items-center gap-2 border-2 px-3',
             vertical ? 'w-full rounded-2xl py-1.5' : 'rounded-full',
-            current ? 'border-highlight-border bg-highlight' : 'border-border bg-card'
+            current ? 'border-highlight-border bg-highlight' : 'border-border bg-card',
+            skipped && !current && 'border-dashed'
           )
           const dataAttrs = Object.fromEntries(
             Object.entries(s.data ?? {}).map(([k, v]) => [`data-${k}`, v])

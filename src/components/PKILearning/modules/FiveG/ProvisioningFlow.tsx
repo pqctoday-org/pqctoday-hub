@@ -205,6 +205,9 @@ export const ProvisioningFlow: React.FC<ProvisioningFlowProps> = ({ onBack }) =>
         onNext={() => {
           if (complete && currentStep < steps.length - 1) move(currentStep + 1)
         }}
+        onSkip={() => {
+          if (currentStep < steps.length - 1) move(currentStep + 1)
+        }}
         onBack={() => {
           if (currentStep > 0) move(currentStep - 1)
           else onBack()

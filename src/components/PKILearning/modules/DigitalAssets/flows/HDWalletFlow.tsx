@@ -754,6 +754,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
         error={wizard.error}
         isStepComplete={wizard.isStepComplete}
         onNext={gatedHandleNext}
+        onSkip={wizard.handleNext}
         onBack={wizard.handleBack}
         onComplete={onComplete ?? onBack}
       />

@@ -120,23 +120,6 @@ export class ToolSessionStore {
     if (this.state.engineBarHost === host) return
     this.set({ engineBarHost: host })
   }
-  private paramWriter: ((key: string, value: string | null) => void) | null = null
-  private pendingParams = new Map<string, string | null>()
-  /**
-   * The frame hands over the one function that writes the tool's address (`?alg=`, `?step=`).
-   * The tool inside mounts first, so what it wrote before the writer arrived waits and is sent now.
-   */
-  setParamWriter(writer: ((key: string, value: string | null) => void) | null) {
-    this.paramWriter = writer
-    if (!writer) return
-    for (const [key, value] of this.pendingParams) writer(key, value)
-    this.pendingParams.clear()
-  }
-  /** Write one address parameter (null removes it). */
-  writeParam(key: string, value: string | null) {
-    if (this.paramWriter) this.paramWriter(key, value)
-    else this.pendingParams.set(key, value)
-  }
   setError(error: string | null) {
     if (this.state.error === error) return
     this.set({ error })

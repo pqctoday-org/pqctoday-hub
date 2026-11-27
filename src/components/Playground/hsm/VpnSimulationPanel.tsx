@@ -18,12 +18,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import { Link } from 'react-router'
-import {
-  readAlgAddress,
-  readTabAddress,
-  useAlgAddress,
-  useTabAddress,
-} from '../toolFrame/useToolAddress'
+import { useSyncedToolParam } from '../toolFrame/toolAddress'
 import { RoleButton, verbLabel } from '@/components/grammar'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -563,6 +558,9 @@ const IKE_PHASE_CLASS: Record<IkePhase, string> = {
   IKE_AUTH: 'bg-accent/20 text-foreground',
 }
 
+const IKEV2_MODE_IDS = ['classical', 'hybrid', 'pure-pqc'] as const satisfies readonly IKEv2Mode[]
+const LENS_IDS = ['form', 'config'] as const
+
 export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialMode }) => {
   const {
     moduleRef,
@@ -582,19 +580,20 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
     hsmKeysRef.current = hsmKeys
   }, [hsmKeys])
   const browserSupport = useChromiumGate()
-  const [selectedMode, setSelectedMode] = useState<IKEv2Mode>(() => {
-    const p = new URLSearchParams(window.location.search).get('vpnMode')
-    if (p === 'classical' || p === 'hybrid' || p === 'pure-pqc') return p
-    return (
-      initialMode ?? readAlgAddress(['classical', 'hybrid', 'pure-pqc'] as const) ?? 'classical'
-    )
-  })
-  useAlgAddress(selectedMode)
-  // The Form or Config view is in the address too (?tab=config; Form, the first, leaves it).
-  const [lens, setLens] = useState<'form' | 'config'>(
-    () => readTabAddress(['form', 'config'] as const) ?? 'form'
+  const vpnModeParam = new URLSearchParams(window.location.search).get('vpnMode')
+  const [selectedMode, setSelectedMode] = useSyncedToolParam<IKEv2Mode>(
+    'alg',
+    IKEV2_MODE_IDS,
+    'classical',
+    {
+      start:
+        vpnModeParam === 'classical' || vpnModeParam === 'hybrid' || vpnModeParam === 'pure-pqc'
+          ? vpnModeParam
+          : initialMode,
+    }
   )
-  useTabAddress(lens, 'form')
+  // The Form or Config view is in the address too (?tab=config; Form, the first, leaves it).
+  const [lens, setLens] = useSyncedToolParam<'form' | 'config'>('tab', LENS_IDS, 'form')
   const selectedModeRef = React.useRef<IKEv2Mode>(selectedMode)
   React.useEffect(() => {
     selectedModeRef.current = selectedMode

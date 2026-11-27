@@ -114,7 +114,7 @@ describe('Quiz setup: one panel, one question at a time (block 9)', () => {
       fireEvent.click(choice)
       fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
       expect(screen.getByRole('status')).toHaveTextContent(/Correct\.|Not quite\./)
-      if (n < smallest.n) fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      if (n < smallest.n) fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
     }
     fireEvent.click(screen.getByRole('button', { name: 'See results' }))
     expect(screen.queryByLabelText('Check yourself')).not.toBeInTheDocument()

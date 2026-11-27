@@ -25,7 +25,7 @@ for (const fixture of [
       await page.getByRole('tab', { name: 'Workshop', exact: true }).click()
     }
     await expect(page.getByText(/Running in PKCS#11/)).toBeVisible({ timeout: 45_000 })
-    const next = page.getByRole('button', { name: 'Next Step', exact: true })
+    const next = page.getByRole('button', { name: 'Next step', exact: true })
     const decrypt = page.getByRole('button', { name: 'Decrypt PSC1 Envelope at SIDF' })
     for (let step = 0; step < 15; step++) {
       if (await decrypt.isVisible()) break

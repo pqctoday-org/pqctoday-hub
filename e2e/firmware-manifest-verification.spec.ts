@@ -34,7 +34,7 @@ for (const { route, width } of [
       timeout: 20_000,
     })
     await expectNoSeriousAxeViolations(page)
-    const next = page.getByRole('button', { name: 'Next Step', exact: true })
+    const next = page.getByRole('button', { name: 'Next step', exact: true })
     await next.click()
     await page.getByRole('button', { name: 'Generate Both Keys', exact: true }).first().click()
     await next.click()
@@ -43,17 +43,17 @@ for (const { route, width } of [
 
     const verify = page.getByRole('button', { name: 'Verify Both Signatures', exact: true }).first()
     const changed = page.getByRole('checkbox', { name: 'Change the received firmware manifest' })
-    const finished = page.getByRole('button', { name: 'Start Over', exact: true })
+    const finished = page.getByRole('button', { name: 'Start over', exact: true })
     await changed.check()
     await verify.click()
-    await expect(page.getByText('Failed', { exact: true })).toHaveCount(2)
+    await expect(page.getByText('Invalid', { exact: true })).toHaveCount(2)
     await expect(finished).toHaveCount(0)
     const decision = page.getByRole('status', { name: 'Sample rollback decision' })
     await expect(decision).toHaveText('Sample rejected because signature verification failed.')
 
     await changed.uncheck()
     await verify.click()
-    await expect(page.getByText('VERIFIED', { exact: true })).toHaveCount(2)
+    await expect(page.getByText('Valid', { exact: true })).toHaveCount(2)
     await expect(finished).toBeEnabled()
     await expect(decision).toHaveText(
       'Sample meets the sequence policy and both signatures verify.'
@@ -63,7 +63,7 @@ for (const { route, width } of [
     await expect(decision).toHaveText(
       'Sample rejected by the rollback policy. Both signatures still verify.'
     )
-    await expect(page.getByText('VERIFIED', { exact: true })).toHaveCount(2)
+    await expect(page.getByText('Valid', { exact: true })).toHaveCount(2)
     await minimum.fill('7')
     await expect(decision).toHaveText(
       'Sample meets the sequence policy and both signatures verify.'

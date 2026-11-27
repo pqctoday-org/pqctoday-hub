@@ -461,7 +461,7 @@ describe('tool frame and tool components', () => {
   })
   it('the wizard footer says Finish once, on the last step', () => {
     const { rerender } = render(<WizardFooter step={1} total={2} onNext={() => {}} />)
-    expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next step' })).toBeInTheDocument()
     rerender(<WizardFooter step={2} total={2} onNext={() => {}} />)
     expect(screen.getAllByRole('button', { name: 'Finish' })).toHaveLength(1)
     expect(screen.getByText('Step 2 of 2')).toBeInTheDocument()
@@ -488,10 +488,10 @@ describe('tool frame and tool components', () => {
       />
     )
     expect(screen.getByText('Question 1 of 2')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Next question' })).toBeDisabled()
     fireEvent.click(screen.getByRole('radio', { name: 'Yes' }))
     expect(screen.getByRole('status')).toHaveTextContent('Correct. Because.')
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
     expect(screen.getByText('Question 2 of 2')).toBeInTheDocument()
   })
   it('the export bar names the store and the time of a save', () => {

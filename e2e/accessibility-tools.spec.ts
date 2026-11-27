@@ -331,7 +331,7 @@ test.describe('WS14 — scrollable visualisations reachable by keyboard', () => 
     'The VPN/SSH simulators are Chromium-gated (browserDetect.ts)'
   )
 
-  test('vpn-sim: IKEv2 handshake diagram + wire visualisation are tab-reachable', async ({
+  test('vpn-sim: IKEv2 handshake diagram is tab-reachable; the wire capture is a message sequence', async ({
     page,
   }) => {
     test.slow() // ~4000-line WASM-backed panel; mount alone can take seconds.
@@ -340,10 +340,19 @@ test.describe('WS14 — scrollable visualisations reachable by keyboard', () => 
     await page.waitForTimeout(600)
 
     await assertScrollRegionReachable(page, '[data-testid="vpn-handshake-diagram"]')
-    await assertScrollRegionReachable(page, '[data-testid="vpn-wire-scroll"]')
+    // The wire capture is the grammar's message sequence (a list, not a scrolling picture), so it
+    // has no scroll region to reach; it must be there and never widen the page.
+    await expect(
+      page.locator('[data-testid="vpn-wire-viz"] [data-message-sequence]')
+    ).toBeAttached()
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+      .toBeLessThanOrEqual(1)
   })
 
-  test('pqc-ssh-sim: wire packet ladder is tab-reachable', async ({ page }) => {
+  test('pqc-ssh-sim: the wire packets are a message sequence that never widens the page', async ({
+    page,
+  }) => {
     // The ladder only exists once a handshake has produced wire packets, so this
     // one test does drive the live engine — same flow, same waits as the sibling
     // `ssh-pqc-simulator.spec.ts` live tests. It is the single heavy test here;
@@ -364,8 +373,10 @@ test.describe('WS14 — scrollable visualisations reachable by keyboard', () => 
       .first()
       .click()
 
-    // Two ladders render (classical + PQC leg); `assertScrollRegionReachable`
-    // asserts on the first and scopes the axe scan to both.
-    await assertScrollRegionReachable(page, '[data-testid="ssh-wire-ladder"]')
+    // Two sequences render (classical + PQC leg), each a numbered list in its party lanes.
+    await expect(page.locator('[data-message-sequence]')).toHaveCount(2)
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+      .toBeLessThanOrEqual(1)
   })
 })

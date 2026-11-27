@@ -178,7 +178,7 @@ for (const module of modules) {
         }
         if (index < module.steps.length - 1)
           await page
-            .getByRole('button', { name: /Next Step/ })
+            .getByRole('button', { name: /Next step/ })
             .last()
             .click()
       }

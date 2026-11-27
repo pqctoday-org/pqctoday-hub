@@ -59,7 +59,7 @@ test('Profile C pure SUCI completes and recovers subscriber identity on phone wi
   await expectNoSeriousAxeViolations(page)
   await page.getByRole('button', { name: 'Close reference vectors', exact: true }).click()
 
-  const next = page.getByRole('button', { name: 'Next Step', exact: true })
+  const next = page.getByRole('button', { name: 'Next step', exact: true })
   const decrypt = page.getByRole('button', { name: 'Decrypt PSC1 Envelope at SIDF' })
   for (let step = 0; step < 15; step++) {
     if (await decrypt.isVisible()) break

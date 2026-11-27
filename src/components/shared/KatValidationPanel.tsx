@@ -13,7 +13,7 @@ const CryptoTamperExercise = lazy(() =>
   import('./CryptoTamperExercise').then((m) => ({ default: m.CryptoTamperExercise }))
 )
 import { ShieldCheck, Loader2 } from 'lucide-react'
-import { KnownAnswerTable } from '@/components/grammar'
+import { KnownAnswerTable, type KnownAnswerRow } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { useHSM } from '@/hooks/useHSM'
 import { runKAT, advertisedMechanisms, summarizeKatResults } from '@/utils/katRunner'
@@ -34,10 +34,34 @@ import {
 import { useRestoreFocusAfterRun } from '@/hooks/useRestoreFocusAfterRun'
 import { CaseEvidenceBadge } from '@/components/shared/CaseEvidenceBadge'
 
+/** The results split into the groups a panel names; a result in no group goes in the last one. */
+function groupedResults(
+  groups: NonNullable<KatValidationPanelProps['groups']>,
+  results: KATResult[]
+): { id: string; heading?: string; results: KATResult[] }[] {
+  const named = new Set(groups.flatMap((g) => g.specIds))
+  return groups
+    .map((g, i) => ({
+      id: g.id,
+      heading: g.heading,
+      results: results.filter(
+        (r) => g.specIds.includes(r.id) || (i === groups.length - 1 && !named.has(r.id))
+      ),
+    }))
+    .filter((g) => g.results.length > 0)
+}
+
 interface KatValidationPanelProps {
   specs: KatTestSpec[]
   label: string
   authorityNote: string
+  /**
+   * One button runs every spec, but the results of unlike kinds are not counted together: each
+   * group has its own table and its own "n of n passed" (a published vector comparison is not
+   * pooled with algorithm tests). A spec in no group goes in the last table. `heading` names the
+   * table.
+   */
+  groups?: { id: string; heading?: string; specIds: string[] }[]
   /** Called once a run finishes without an exception, with every result and the run's start/end times. */
   onComplete?: (results: KATResult[], run: { startedAt: string; finishedAt: string }) => void
 }
@@ -46,6 +70,7 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
   specs,
   label,
   authorityNote,
+  groups,
   onComplete,
 }) => {
   const sampleKind = specs.find((spec) =>
@@ -137,6 +162,38 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
   }
 
   const counts = summarizeKatResults(results)
+  const toRow = (r: KATResult): KnownAnswerRow => {
+    const spec = specs.find((sp) => sp.id === r.id)
+    const records = spec ? evidenceRecordsForKind(spec.kind) : []
+    return {
+      id: r.id,
+      status: r.status === 'pass' ? 'Pass' : r.status === 'skip' ? 'Warning' : 'Fail',
+      rawStatus: r.status,
+      check: r.useCase,
+      algorithm: r.algorithm,
+      source: r.standard,
+      sourceHref: r.referenceUrl || undefined,
+      detail: r.details,
+      evidence: (
+        <span className="mt-1 flex flex-col gap-0.5">
+          {records.length > 0 ? (
+            <CaseEvidenceBadge records={records} />
+          ) : (
+            <KatEvidenceChip evidence={r.evidence} />
+          )}
+          {r.libraryRefId && (
+            <a
+              href={`/library?ref=${r.libraryRefId}`}
+              className="type-small text-muted-foreground hover:text-primary hover:underline"
+            >
+              View in Library →
+            </a>
+          )}
+        </span>
+      ),
+    }
+  }
+
   const done = results.length === specs.length && !running
   const actionLabel = katActionLabel(specs)
   const evidenceClasses = evidenceClassesFor(specs)
@@ -180,7 +237,13 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
         {error
           ? `${label}: the checks could not run. ${error}`
           : done && counts.total > 0
-            ? katRunAnnouncement(label, counts)
+            ? groups
+              ? groupedResults(groups, results)
+                  .map((g) =>
+                    katRunAnnouncement(g.heading ?? label, summarizeKatResults(g.results))
+                  )
+                  .join(' ')
+              : katRunAnnouncement(label, counts)
             : ''}
       </p>
 
@@ -199,41 +262,17 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
       {error && <ErrorAlert message={error} onRetry={() => void runKATs()} />}
 
       {/* Results: the grammar's known-answer table, with "n of n passed" */}
-      {results.length > 0 && (
-        <KnownAnswerTable
-          rows={results.map((r) => {
-            const spec = specs.find((sp) => sp.id === r.id)
-            const records = spec ? evidenceRecordsForKind(spec.kind) : []
-            return {
-              id: r.id,
-              status: r.status === 'pass' ? 'Pass' : r.status === 'skip' ? 'Warning' : 'Fail',
-              rawStatus: r.status,
-              check: r.useCase,
-              algorithm: r.algorithm,
-              source: r.standard,
-              sourceHref: r.referenceUrl || undefined,
-              detail: r.details,
-              evidence: (
-                <span className="mt-1 flex flex-col gap-0.5">
-                  {records.length > 0 ? (
-                    <CaseEvidenceBadge records={records} />
-                  ) : (
-                    <KatEvidenceChip evidence={r.evidence} />
-                  )}
-                  {r.libraryRefId && (
-                    <a
-                      href={`/library?ref=${r.libraryRefId}`}
-                      className="type-small text-muted-foreground hover:text-primary hover:underline"
-                    >
-                      View in Library →
-                    </a>
-                  )}
-                </span>
-              ),
-            }
-          })}
-        />
-      )}
+      {results.length > 0 &&
+        (groups ? (
+          groupedResults(groups, results).map((g) => (
+            <section key={g.id} aria-label={g.heading ?? label} className="space-y-2">
+              {g.heading && <h4 className="text-xs font-semibold text-foreground">{g.heading}</h4>}
+              <KnownAnswerTable rows={g.results.map(toRow)} />
+            </section>
+          ))
+        ) : (
+          <KnownAnswerTable rows={results.map(toRow)} />
+        ))}
 
       {/* Empty state */}
       {results.length === 0 && !running && !error && (

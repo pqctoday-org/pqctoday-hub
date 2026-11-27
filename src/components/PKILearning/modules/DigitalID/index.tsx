@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo, useCallback } from 'react'
-import { useStepAddress } from '@/components/Playground/toolFrame/useToolAddress'
+import { useSkippedSteps } from '@/components/PKILearning/common/useSkippedSteps'
+import { useSyncedToolStep } from '@/components/Playground/toolFrame/toolAddress'
 import { Shield, FileText, PenTool, Building2, CheckSquare } from 'lucide-react'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useHSM } from '@/hooks/useHSM'
@@ -72,16 +73,18 @@ const WORKSHOP_STEPS = [
 export const DigitalIDModule: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const resetModuleProgress = useModuleStore((state) => state.resetModuleProgress)
   const markStepComplete = useModuleStore((state) => state.markStepComplete)
+  const completedSteps = useModuleStore((state) => state.modules[MODULE_ID]?.completedSteps)
+  const { skipped, skip } = useSkippedSteps(completedSteps)
 
   // The workshop is a bespoke shared-state stepper (the EUDI actors pass one
   // `wallet` between them), so it rides the ModuleShell `workshop` slot verbatim
   // rather than the generic stepper. ModuleShell owns the tabs, header, deep-link
   // and time tracking; this component owns only the workshop's own step state.
   // `?step=N` opens that actor's step, like the generic stepper does.
-  const [currentStep, setCurrentStep] = useState(
-    () => getModuleDeepLink({ maxStep: WORKSHOP_STEPS.length - 1 }).initialStep
+  const [currentStep, setCurrentStep] = useSyncedToolStep(
+    WORKSHOP_STEPS.length,
+    getModuleDeepLink({ maxStep: WORKSHOP_STEPS.length - 1 }).initialStep
   )
-  useStepAddress(currentStep)
   const [wallet, setWallet] = useState<WalletInstance>(INITIAL_WALLET)
   // One PKCS#11 session for the whole workshop: the wallet is a single physical
   // device, so a key generated in one actor's step (e.g. PID Issuer) must still
@@ -124,10 +127,13 @@ export const DigitalIDModule: React.FC<{ onBack?: () => void }> = ({ onBack }) =
     }))
   }
 
-  const navigateTo = useCallback((stepId: string) => {
-    const idx = WORKSHOP_STEPS.findIndex((s) => s.id === stepId)
-    if (idx !== -1) setCurrentStep(idx)
-  }, [])
+  const navigateTo = useCallback(
+    (stepId: string) => {
+      const idx = WORKSHOP_STEPS.findIndex((s) => s.id === stepId)
+      if (idx !== -1) setCurrentStep(idx)
+    },
+    [setCurrentStep]
+  )
 
   // Components mapping for workshop steps
   const currentStepComponent = useMemo(() => {
@@ -203,6 +209,7 @@ export const DigitalIDModule: React.FC<{ onBack?: () => void }> = ({ onBack }) =
           stepIndex={currentStep}
           totalSteps={WORKSHOP_STEPS.length}
           steps={WORKSHOP_STEPS.map((s) => ({ id: s.id, label: s.title }))}
+          skippedSteps={skipped}
           onStepClick={setCurrentStep}
         />
         {currentStepComponent}
@@ -213,7 +220,10 @@ export const DigitalIDModule: React.FC<{ onBack?: () => void }> = ({ onBack }) =
         position={currentStep}
         total={WORKSHOP_STEPS.length}
         onBack={() => setCurrentStep(Math.max(0, currentStep - 1))}
-        onSkip={() => setCurrentStep(currentStep + 1)}
+        onSkip={() => {
+          skip(WORKSHOP_STEPS[currentStep].id)
+          setCurrentStep(currentStep + 1)
+        }}
         onNext={() => {
           markStepComplete(MODULE_ID, WORKSHOP_STEPS[currentStep].id, currentStep)
           setCurrentStep(currentStep + 1)

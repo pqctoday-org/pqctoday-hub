@@ -61,7 +61,7 @@ for (const width of [1280, 390]) {
         timeout: 30_000,
       })
       if (index < actions.length - 1) {
-        await page.getByRole('button', { name: 'Next Step' }).click()
+        await page.getByRole('button', { name: 'Next step' }).click()
       }
     }
 

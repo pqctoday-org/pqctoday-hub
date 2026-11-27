@@ -125,9 +125,9 @@ test.describe('protocol simulator', () => {
     await expect(page.locator('[data-tool-frame="protocolSimulator"]')).toBeVisible({
       timeout: 45_000,
     })
-    await expect(page.getByRole('button', { name: /^mlkem512-curve25519-sha256/ })).toHaveAttribute(
-      'aria-pressed',
-      'true'
+    // The 7 key-exchange options are a select; the chosen one shows on its trigger.
+    await expect(page.getByRole('button', { name: /PQC KEX algorithm/ })).toContainText(
+      'mlkem512-curve25519-sha256'
     )
     await expect(page.getByRole('button', { name: /start over/i })).toBeVisible()
   })

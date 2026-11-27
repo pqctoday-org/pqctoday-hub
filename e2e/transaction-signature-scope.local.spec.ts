@@ -41,7 +41,7 @@ for (const width of [1280, 390]) {
           bitcoin ? 'Sign Transaction' : 'Sign Message',
         ]) {
           await page.getByRole('button', { name: action, exact: true }).press('Enter')
-          await page.getByRole('button', { name: 'Next Step', exact: true }).press('Enter')
+          await page.getByRole('button', { name: 'Next step', exact: true }).press('Enter')
         }
 
         const verify = page.getByRole('button', { name: 'Verify Signature', exact: true })

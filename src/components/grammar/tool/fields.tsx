@@ -156,6 +156,12 @@ export interface PickerOption {
   icon?: React.ReactNode
   /** A hover note on a check chip (for example the size a choice adds). */
   title?: string
+  /**
+   * A chip that says how this option runs (the real/model marker). In a select it sits after the
+   * label in the option's row, and the chosen option's marker stays beside the select; in a
+   * segmented control it sits after the label.
+   */
+  marker?: React.ReactNode
 }
 
 interface PickerBase {
@@ -214,17 +220,20 @@ export function PickerField(props: PickerFieldProps) {
   return (
     <div data-field="picker-select" className={cn('flex flex-col gap-1', className)}>
       {head}
-      <FilterDropdown
-        noContainer
-        hideDefaultOption
-        ariaLabel={label}
-        triggerId={`${id}-trigger`}
-        disabled={disabled}
-        selectedId={selected}
-        defaultLabel={NO_CHOICE_LABEL}
-        onSelect={(v) => props.onChange(v)}
-        items={options.map((o) => ({ id: o.value, label: o.label }))}
-      />
+      <div className="flex flex-wrap items-center gap-2">
+        <FilterDropdown
+          noContainer
+          hideDefaultOption
+          ariaLabel={label}
+          triggerId={`${id}-trigger`}
+          disabled={disabled}
+          selectedId={selected}
+          defaultLabel={NO_CHOICE_LABEL}
+          onSelect={(v) => props.onChange(v)}
+          items={options.map((o) => ({ id: o.value, label: o.label, trailing: o.marker }))}
+        />
+        {options.find((o) => o.value === selected)?.marker}
+      </div>
     </div>
   )
 }
@@ -271,6 +280,7 @@ function Segmented(
               }}
             >
               {o.label}
+              {o.marker}
             </RoleButton>
           )
         })}

@@ -22,6 +22,7 @@ import { RoleButton } from '../RoleButton'
 import { verbLabel } from '../verbs'
 import {
   OperationLog,
+  PINNED_NEXT_ON_PHONE,
   ValueCard,
   Verdict,
   type OperationEntry,
@@ -312,8 +313,7 @@ export function OperationBar({
               // On a phone, in a tool page, the next operation is pinned above the bottom bar, full
               // width, 48 px. The same tool inside a Learn workshop is not pinned: the workshop
               // has a bar of its own there.
-              isNext &&
-                'max-md:[[data-tool-frame]_&]:fixed max-md:[[data-tool-frame]_&]:inset-x-4 max-md:[[data-tool-frame]_&]:bottom-[calc(var(--mobile-nav-height)+8px)] max-md:[[data-tool-frame]_&]:z-40 max-md:[[data-tool-frame]_&]:min-h-12 max-md:[[data-tool-frame]_&]:w-full max-md:[[data-tool-frame]_&]:max-w-[calc(100%-2rem)] max-md:[[data-tool-frame]_&]:shadow-lg'
+              isNext && PINNED_NEXT_ON_PHONE
             )}
           >
             {running ? 'Running…' : ordered ? `${i + 1}. ${o.label}` : o.label}

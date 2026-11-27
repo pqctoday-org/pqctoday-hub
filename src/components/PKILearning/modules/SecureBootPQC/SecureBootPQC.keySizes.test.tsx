@@ -25,16 +25,18 @@ describe('Firmware Signing Migrator: key-size comparison names the form of each 
     renderAtStep(3)
     const row = screen.getByRole('row', { name: /^Public key/ })
     const cells = within(row).getAllByRole('cell')
-    expect(cells[0]).toHaveTextContent('Public key (raw key material; RSA = modulus only)')
+    expect(within(row).getByRole('rowheader')).toHaveTextContent(
+      'Public key (raw key material; RSA = modulus only)'
+    )
     // the sizes are those of the forms named: the 256-byte RSA-2048 modulus, the 1,952-byte ML-DSA-65 key
-    expect(cells[1]).toHaveTextContent('256 B')
-    expect(cells[2]).toHaveTextContent('1,952 B')
+    expect(cells[0]).toHaveTextContent('256 B')
+    expect(cells[1]).toHaveTextContent('1,952 B')
   })
 
   it('labels the private-key row with the form each size is for', () => {
     renderAtStep(3)
     const row = screen.getByRole('row', { name: /^Private key/ })
-    const label = within(row).getAllByRole('cell')[0]
+    const label = within(row).getByRole('rowheader')
     expect(label).toHaveTextContent(
       'Private key (as stored: RSA PKCS#1 DER with CRT values; ECDSA and post-quantum raw)'
     )

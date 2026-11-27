@@ -24,6 +24,7 @@ import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
 import { HsmKeyInspector } from '@/components/shared/HsmKeyInspector'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
+import { TamperTest } from '@/components/grammar'
 
 const PLAIN_ENGLISH_LS_KEY = 'suci.plainEnglish'
 const SCENARIO_VIEW_SS_KEY = 'suci.scenarioView'
@@ -357,6 +358,15 @@ const Z = zKemBytes`,
     ephPrivKey?: string
     ephPubKey?: string
   }>({})
+
+  // The tamper test of the SIDF step (T8): the stored MAC tag against the ciphertext, a copy with
+  // its last byte changed, and the original again. Kept with the profile it was run for.
+  const [sidfTamper, setSidfTamper] = useState<{
+    key: string
+    before: boolean
+    tampered: boolean
+    restored: boolean
+  } | null>(null)
 
   const buildDualEngineResult = (hsmRes: string, osslRes: string) => ({
     'SoftHSM3 output': hsmRes,
@@ -1278,6 +1288,21 @@ ${
               .toUpperCase()
             const storedTag = (fiveGService.state.macTagHex || '').toUpperCase()
             macOk = !!(storedTag && recomputedTag === storedTag)
+            if (storedTag) {
+              const tagOf = (bytes: Uint8Array) =>
+                Array.from(hsm_hmac(M, hSession, sidfMacHandle, bytes).slice(0, 8))
+                  .map((b) => b.toString(16).padStart(2, '0'))
+                  .join('')
+                  .toUpperCase()
+              const changedCipher = cipherBytes.slice()
+              changedCipher[changedCipher.length - 1] ^= 0x01
+              setSidfTamper({
+                key: `${profile}-${pqcMode}`,
+                before: macOk,
+                tampered: tagOf(changedCipher) === storedTag,
+                restored: tagOf(cipherBytes) === storedTag,
+              })
+            }
             macLine = `4. Verifying MAC (HMAC-SHA256)...
    Recomputed tag: ${recomputedTag}
    Stored tag:     ${storedTag || '(missing)'}
@@ -1684,6 +1709,10 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
         <WorkshopOperationLog entries={wizard.logEntries} className="max-h-40" />
       )}
 
+      {sidfTamper?.key === `${profile}-${pqcMode}` && (
+        <TamperTest changed="the last byte of the ciphertext" result={sidfTamper} />
+      )}
+
       {hsm.isReady && (
         <div className="space-y-4">
           <Pkcs11LogPanel
@@ -1717,17 +1746,19 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
           Profile C.
         </p>
         <KatValidationPanel
-          specs={OFFICIAL_PROFILE_B_SPECS}
-          label="Official Profile B fixed-vector comparison"
-          authorityNote="Published 3GPP TS 33.501 V19.7.0 Annex C.4.4.1 sample — all five required checks must pass"
+          specs={[...OFFICIAL_PROFILE_B_SPECS, ...FIVEG_KAT_SPECS]}
+          label="5G PQC Known Answer Tests"
+          groups={[
+            {
+              id: 'published-profile-b',
+              heading: 'Official Profile B fixed-vector comparison',
+              specIds: OFFICIAL_PROFILE_B_SPECS.map((spec) => spec.id),
+            },
+            { id: 'algorithm-tests', specIds: FIVEG_KAT_SPECS.map((spec) => spec.id) },
+          ]}
+          authorityNote="Published 3GPP TS 33.501 V19.7.0 Annex C.4.4.1 sample — all five required checks must pass · NIST FIPS 203/204 · NIST SP 800-227 (hybrid combiner) · 3GPP TS 33.501 Annex C.4"
         />
       </section>
-
-      <KatValidationPanel
-        specs={FIVEG_KAT_SPECS}
-        label="5G PQC Known Answer Tests"
-        authorityNote="NIST FIPS 203/204 · NIST SP 800-227 (hybrid combiner) · 3GPP TS 33.501 Annex C.4"
-      />
     </div>
   )
 }

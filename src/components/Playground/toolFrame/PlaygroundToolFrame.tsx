@@ -348,23 +348,6 @@ export function PlaygroundToolFrame({
   const location = useLocation()
   const navigate = useNavigate()
   const startedAt = React.useRef(new Date())
-  // The tool's own choices (?alg=, ?step=) are written to the address through the frame, which
-  // replaces the history entry and keeps every other parameter.
-  React.useEffect(() => {
-    session.setParamWriter((key, value) =>
-      setParams(
-        (prev) => {
-          if (prev.get(key) === value || (value === null && !prev.has(key))) return prev
-          const next = new URLSearchParams(prev)
-          if (value === null) next.delete(key)
-          else next.set(key, value)
-          return next
-        },
-        { replace: true, state: location.state, preventScrollReset: true }
-      )
-    )
-    return () => session.setParamWriter(null)
-  }, [session, setParams, location.state])
   const engineBarHostRef = React.useCallback(
     (el: HTMLDivElement | null) => session.setEngineBarHost(el),
     [session]

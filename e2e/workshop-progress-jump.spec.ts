@@ -55,7 +55,9 @@ for (const moduleId of modules) {
       const steps = nav.getByRole('listitem')
       const first = steps.first()
       const last = steps.last()
-      const next = hasSharedStepper ? shellNext : page.getByRole('button', { name: 'Next' }).last()
+      const next = hasSharedStepper
+        ? shellNext
+        : page.getByRole('button', { name: 'Next step' }).last()
       await expect(first).toHaveAttribute('aria-current', 'step', { timeout: 20_000 })
       await last.getByRole('button').click()
       await expect(last).toHaveAttribute('aria-current', 'step')

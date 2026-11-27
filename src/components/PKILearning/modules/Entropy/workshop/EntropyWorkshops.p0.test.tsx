@@ -58,7 +58,8 @@ describe('SourceCombiningDemo — raw-boundary health tests and assessment', () 
 
   it('flags a stuck source before conditioning and cannot conclude "secure"', async () => {
     renderDemo()
-    fireEvent.click(screen.getByRole('button', { name: 'Stuck source, detected' }))
+    fireEvent.click(screen.getByRole('button', { name: /Counterexamples/ }))
+    fireEvent.click(screen.getByRole('option', { name: 'Stuck source, detected' }))
     expect(await screen.findAllByText(/Failure signalled — samples excluded/)).toHaveLength(1)
     const verdict = screen.getByTestId('construction-verdict')
     expect(verdict).toHaveTextContent('Not enough evidence')
@@ -67,7 +68,8 @@ describe('SourceCombiningDemo — raw-boundary health tests and assessment', () 
 
   it('conditioning a failed source ends in "Construction is unsafe"', async () => {
     renderDemo()
-    fireEvent.click(screen.getByRole('button', { name: 'Conditioned output from a failed source' }))
+    fireEvent.click(screen.getByRole('button', { name: /Counterexamples/ }))
+    fireEvent.click(screen.getByRole('option', { name: 'Conditioned output from a failed source' }))
     await waitFor(() =>
       expect(screen.getByTestId('construction-verdict')).toHaveTextContent('Construction is unsafe')
     )
@@ -75,7 +77,8 @@ describe('SourceCombiningDemo — raw-boundary health tests and assessment', () 
 
   it('shows the malicious-cancellation XOR panel and an unsafe verdict', async () => {
     renderDemo()
-    fireEvent.click(screen.getByRole('button', { name: 'Malicious cancellation' }))
+    fireEvent.click(screen.getByRole('button', { name: /Counterexamples/ }))
+    fireEvent.click(screen.getByRole('option', { name: 'Malicious cancellation' }))
     expect(await screen.findByText(/Attacker sets A = B/)).toBeInTheDocument()
     expect(screen.getByTestId('construction-verdict')).toHaveTextContent('Construction is unsafe')
   })

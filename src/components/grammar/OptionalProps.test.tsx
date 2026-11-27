@@ -190,8 +190,8 @@ describe('WizardFooter', () => {
         targets={{ back: 'b', skip: 's', next: 'n' }}
       />
     )
-    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Next step' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Next step' })).toHaveAttribute(
       'data-workshop-target',
       'n'
     )

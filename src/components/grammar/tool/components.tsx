@@ -208,6 +208,14 @@ export function Pkcs11Panel({ calls, keys, tab, onTabChange, className }: Pkcs11
 
 /* ------------------------------------------------------------------ WizardFooter (T6) */
 
+/**
+ * On a phone, in a tool page, the next operation is pinned above the bottom bar, full width, 48 px
+ * (handoff 7.1). The same part inside a Learn workshop is not pinned: the workshop has a bar of its
+ * own there. `OperationBar` and `WizardFooter` both use this one class.
+ */
+export const PINNED_NEXT_ON_PHONE =
+  'max-md:[[data-tool-frame]_&]:fixed max-md:[[data-tool-frame]_&]:inset-x-4 max-md:[[data-tool-frame]_&]:bottom-[calc(var(--mobile-nav-height)+8px)] max-md:[[data-tool-frame]_&]:z-40 max-md:[[data-tool-frame]_&]:min-h-12 max-md:[[data-tool-frame]_&]:w-full max-md:[[data-tool-frame]_&]:max-w-[calc(100%-2rem)] max-md:[[data-tool-frame]_&]:shadow-lg'
+
 export interface WizardFooterProps {
   step: number
   total: number
@@ -227,9 +235,18 @@ export interface WizardFooterProps {
   className?: string
   /** `data-workshop-target` of each button, for the guided cues that point at them. */
   targets?: Partial<Record<'back' | 'skip' | 'run' | 'next', string>>
+  /** What Next says when the step is not the last one. Default "Next step". */
+  nextLabel?: string
+  /** What the last step's button says. Default "Finish". */
+  finishLabel?: string
+  /** Back also shows on step 1 (it leaves the flow); default only from step 2. */
+  backOnFirst?: boolean
 }
 
-/** Back · Skip step · Run step · Next / Finish, with "Step n of N". */
+/**
+ * Back · Skip step · Run step · Next step / Finish, with "Step n of N". Skip step is always on
+ * (the caller marks the step skipped); on a phone the next operation is pinned full width.
+ */
 export function WizardFooter({
   step,
   total,
@@ -243,14 +260,20 @@ export function WizardFooter({
   hideNext = false,
   className,
   targets,
+  nextLabel,
+  finishLabel,
+  backOnFirst = false,
 }: WizardFooterProps) {
   const last = step >= total
   return (
-    <div className={cn('flex flex-wrap items-center gap-2', className)}>
+    <div
+      className={cn('flex flex-wrap items-center gap-2', className)}
+      data-slot-part="wizard-footer"
+    >
       <p className="type-small mr-auto" aria-live="polite">
         Step {step} of {total}
       </p>
-      {onBack && step > 1 && (
+      {onBack && (step > 1 || backOnFirst) && (
         <RoleButton onClick={onBack} data-workshop-target={targets?.back}>
           {verbLabel('back')}
         </RoleButton>
@@ -267,6 +290,7 @@ export function WizardFooter({
           disabled={running}
           aria-busy={running}
           data-workshop-target={targets?.run}
+          className={cn(hideNext && PINNED_NEXT_ON_PHONE)}
         >
           {running ? 'Running…' : (runLabel ?? verbLabel('runStep'))}
         </RoleButton>
@@ -277,10 +301,13 @@ export function WizardFooter({
           onClick={onNext}
           disabled={nextDisabled || running}
           data-workshop-target={targets?.next}
+          className={PINNED_NEXT_ON_PHONE}
         >
-          {last ? verbLabel('finish') : verbLabel('next')}
+          {last ? (finishLabel ?? verbLabel('finish')) : (nextLabel ?? verbLabel('nextStep'))}
         </RoleButton>
       )}
+      {/* Room under the content for the pinned button on a phone. */}
+      <div aria-hidden="true" className="hidden h-14 w-full max-md:[[data-tool-frame]_&]:block" />
     </div>
   )
 }
@@ -709,7 +736,7 @@ export function CheckYourself({
         )}
         {!last && (!controller || checked) && (
           <RoleButton emphasis="primary" disabled={!checked} onClick={() => setIndex(index + 1)}>
-            {verbLabel('next')}
+            {verbLabel('nextQuestion')}
           </RoleButton>
         )}
         {last && finish && controller && checked && (
