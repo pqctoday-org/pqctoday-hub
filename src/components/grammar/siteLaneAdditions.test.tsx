@@ -135,3 +135,29 @@ describe('NumberedProse', () => {
     expect(await screen.findByText('#4-requests-to-modify-content')).toBeInTheDocument()
   })
 })
+
+describe('CardGrid action options', () => {
+  it('has no action for a card that only informs, and opens an external action in a new tab', () => {
+    render(
+      <MemoryRouter>
+        <CardGrid
+          title="Cards"
+          cards={[
+            { id: 'a', title: 'Plain card' },
+            {
+              id: 'b',
+              title: 'Tier',
+              action: { label: 'Sponsor', href: 'https://example.org/x', external: true },
+            },
+            { id: 'c', title: 'Inside', action: { label: 'Open page', href: '/revisions' } },
+          ]}
+        />
+      </MemoryRouter>
+    )
+    expect(screen.getAllByRole('link')).toHaveLength(2)
+    const external = screen.getByRole('link', { name: 'Sponsor' })
+    expect(external).toHaveAttribute('target', '_blank')
+    expect(external).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(screen.getByRole('link', { name: 'Open page' })).toHaveAttribute('href', '/revisions')
+  })
+})

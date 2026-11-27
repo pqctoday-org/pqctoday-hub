@@ -9,6 +9,7 @@
  */
 import * as React from 'react'
 import { Check } from 'lucide-react'
+import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { formatNumberOrMissing } from '@/lib/format'
 import { StickerCard } from '@/components/storybook'
@@ -377,8 +378,14 @@ export interface GridCard {
   title: string
   body?: React.ReactNode
   chips?: React.ReactNode
-  /** One action per card. */
-  action: { label: string; onClick?: () => void; href?: string; ariaLabel?: string }
+  /** One action per card; a card that only informs has none. `external` opens `href` in a new tab. */
+  action?: {
+    label: string
+    onClick?: () => void
+    href?: string
+    ariaLabel?: string
+    external?: boolean
+  }
 }
 
 export interface CardGridProps extends BlockBase {
@@ -387,6 +394,9 @@ export interface CardGridProps extends BlockBase {
 
 /** StickerCard cards, one action each; one column on a phone. */
 export function CardGrid({ cards, ...frame }: CardGridProps) {
+  const inRouter = useInRouterContext()
+  const linkClass =
+    'type-button text-primary-legible underline underline-offset-4 min-h-[44px] inline-flex items-center'
   return (
     <BlockFrame
       {...frame}
@@ -399,21 +409,28 @@ export function CardGrid({ cards, ...frame }: CardGridProps) {
             <h4 className="type-block-title">{c.title}</h4>
             {c.chips}
             {c.body && <div className="type-body">{c.body}</div>}
-            <div className="mt-auto pt-2">
-              {c.action.href ? (
-                <a
-                  href={c.action.href}
-                  aria-label={c.action.ariaLabel}
-                  className="type-button text-primary-legible underline underline-offset-4 min-h-[44px] inline-flex items-center"
-                >
-                  {c.action.label}
-                </a>
-              ) : (
-                <RoleButton onClick={c.action.onClick} aria-label={c.action.ariaLabel}>
-                  {c.action.label}
-                </RoleButton>
-              )}
-            </div>
+            {c.action && (
+              <div className="mt-auto pt-2">
+                {c.action.href && inRouter && !c.action.external && /^[/#]/.test(c.action.href) ? (
+                  <Link to={c.action.href} aria-label={c.action.ariaLabel} className={linkClass}>
+                    {c.action.label}
+                  </Link>
+                ) : c.action.href ? (
+                  <a
+                    href={c.action.href}
+                    aria-label={c.action.ariaLabel}
+                    {...(c.action.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className={linkClass}
+                  >
+                    {c.action.label}
+                  </a>
+                ) : (
+                  <RoleButton onClick={c.action.onClick} aria-label={c.action.ariaLabel}>
+                    {c.action.label}
+                  </RoleButton>
+                )}
+              </div>
+            )}
           </StickerCard>
         ))}
       </ul>

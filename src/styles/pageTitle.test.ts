@@ -75,4 +75,8 @@ describe('page-title style', () => {
   ])('%s is a hero exception and does not use the page-title class', (file) => {
     expect(read(file)).not.toMatch(/<h1[^>]*page-title/)
   })
+
+  it('the Sponsor hero uses the grammar Hero style, with no size of its own', () => {
+    expect(read('src/components/Sponsor/SponsorView.tsx')).toMatch(/<h1 className="type-hero/)
+  })
 })

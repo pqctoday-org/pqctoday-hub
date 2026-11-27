@@ -68,11 +68,13 @@ for (const width of [1280, 390]) {
     await expect(once).toBeChecked()
     const checkout = tiers.getByRole('link', { name: 'Contribute once as Supporter on GitHub' })
     await expect(checkout).toHaveAttribute('href', 'https://github.com/sponsors/pqctoday-org')
-    await expect(checkout.locator('..')).toContainText('$25')
+    await expect(checkout.locator('xpath=ancestor::li[1]')).toContainText('$25')
     await once.press('ArrowLeft')
     await expect(monthly).toBeChecked()
     await expect(
-      tiers.getByRole('link', { name: 'Sponsor monthly as Supporter on GitHub' }).locator('..')
+      tiers
+        .getByRole('link', { name: 'Sponsor monthly as Supporter on GitHub' })
+        .locator('xpath=ancestor::li[1]')
     ).toContainText('$5')
 
     await page.getByRole('link', { name: 'Read the full policy' }).press('Enter')
