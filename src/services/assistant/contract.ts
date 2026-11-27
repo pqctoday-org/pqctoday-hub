@@ -177,6 +177,8 @@ export interface AssistantNameCard {
   kind: string
   title: string
   tag: string
+  /** The knowledge record's type, read from the knowledge file when the answer is built, so the card is placed on its type's tab. */
+  type?: string
   link: string
   goLink: string
   extract: string

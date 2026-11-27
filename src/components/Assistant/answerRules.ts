@@ -183,6 +183,7 @@ export function nameCardAsRow(card: AssistantNameCard): AssistantRow {
   return {
     kind: card.kind,
     tag: card.tag,
+    ...(card.type ? { type: card.type } : {}),
     title: card.title,
     source: null,
     status: null,
