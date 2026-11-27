@@ -428,6 +428,8 @@ export interface StatTile {
   label: string
   value: string
   hint?: string
+  /** A short cue word for a tile past its threshold, drawn under the value ("Review cue"). */
+  cue?: string
   /** A tile that filters is a button linking to the list it counts. */
   onSelect?: () => void
   pressed?: boolean
@@ -458,6 +460,11 @@ export function StatTiles({ tiles, ...frame }: StatTilesProps) {
                 {t.value}
               </span>
               {t.hint && <span className="type-small text-muted-foreground">{t.hint}</span>}
+              {t.cue && (
+                <span className="type-eyebrow text-status-warning" data-stat-cue>
+                  {t.cue}
+                </span>
+              )}
               {t.extra}
               {t.origin && <Chip family="origin" word={t.origin.word} from={t.origin.from} />}
             </>

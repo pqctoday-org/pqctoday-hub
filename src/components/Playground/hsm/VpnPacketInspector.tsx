@@ -159,7 +159,7 @@ export const VpnPacketInspector: React.FC<VpnPacketInspectorProps> = ({ defaultO
         </>
       ) : (
         <p className="text-xs text-muted-foreground">
-          Click a packet on The Wire or in the list above to inspect.
+          Click a packet in the message sequence or in the list above to inspect.
         </p>
       )}
     </div>

@@ -122,7 +122,7 @@ describe('SUCI separate functional wizard and fixed published comparison', () =>
     fireEvent.change(screen.getByPlaceholderText('310260123456789'), {
       target: { value: '310260987654321' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Execute Step' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Run step' }))
     await screen.findByRole('button', { name: /SoftHSM3 output/ })
     expect(controlled.generate).toHaveBeenCalledWith('B', 'hybrid')
     expect(controlled.pair).toHaveBeenCalledWith(

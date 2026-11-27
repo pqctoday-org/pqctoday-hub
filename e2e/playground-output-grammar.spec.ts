@@ -123,7 +123,7 @@ test.describe('P3: the address restores the choice', () => {
 
   test('the randomness analysers restore their view, sample and sources', async ({ page }) => {
     await page.goto('/playground/entropy-test?tab=bit-flipper')
-    await expect(page.getByRole('tab', { name: 'Bit Flipper' })).toHaveAttribute(
+    await expect(page.getByRole('tab', { name: 'Bit flipper' })).toHaveAttribute(
       'aria-selected',
       'true',
       { timeout: 60_000 }

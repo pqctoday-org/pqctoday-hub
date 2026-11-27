@@ -24,12 +24,12 @@ for (const { route, width } of [
     await expect(page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible({
       timeout: 20_000,
     })
-    await page.getByRole('button', { name: /^1\. Fetch QKD Key$/ }).click()
+    await page.getByRole('button', { name: /^1\. Fetch QKD key$/ }).click()
     const input = page.getByText('QKD Secret (32 B)', { exact: true }).locator('..').locator('code')
     const secret = await input.innerText()
     expect(secret).toMatch(/^[\da-f]{64}$/)
     await page.getByRole('button', { name: /^2\. Import into HSM$/ }).click()
-    await page.getByRole('button', { name: /^3\. Attempt Sample HSM Derivation$/ }).click()
+    await page.getByRole('button', { name: /^3\. Attempt sample HSM derivation$/ }).click()
 
     // The output draws each derived value as a card (four-byte words); read it back as plain hex.
     const card = async (name: string) =>
@@ -83,9 +83,9 @@ test('software illustration labels its random output and omits the derivation co
     )
   })
   await page.goto('/playground/kdf-derivation')
-  await page.getByRole('button', { name: /^1\. Fetch QKD Key$/ }).click()
+  await page.getByRole('button', { name: /^1\. Fetch QKD key$/ }).click()
   await page.getByRole('button', { name: /^2\. Import into HSM$/ }).click()
-  await page.getByRole('button', { name: /^3\. Show Illustrative Random Output$/ }).click()
+  await page.getByRole('button', { name: /^3\. Show illustrative random output$/ }).click()
   await expect(page.getByText('Illustrative random output — no KDF executed.')).toBeVisible()
   await expect(page.getByText('Repeated context', { exact: true })).toHaveCount(0)
   await expect(page.getByText('Changed context', { exact: true })).toHaveCount(0)

@@ -269,6 +269,7 @@ const SourceCard: React.FC<{
         <ValueCard
           label="Bytes returned"
           value={result.data}
+          note="Random bytes returned by the chosen random source for this run."
           onCopy={(full) => void navigator.clipboard?.writeText(full)}
         />
         <BitMatrixGrid data={result.data} compact />

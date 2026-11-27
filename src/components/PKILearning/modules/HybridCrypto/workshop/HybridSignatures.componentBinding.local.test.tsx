@@ -115,7 +115,7 @@ describe('shared-binding model result attribution', () => {
     expect(
       screen.getByText('Separable ⚠ — ML-DSA verifies on raw message alone')
     ).toBeInTheDocument()
-    click(/Recombination Attack/)
+    click(/Run recombination attack/)
     await tick()
     expect(fixture.replace).toHaveBeenCalledTimes(1)
     const call = fixture.replace.mock.calls[0]
@@ -148,12 +148,12 @@ describe('shared-binding model result attribution', () => {
       mlAloneValid: false,
       error: 'Controlled replacement verification failure',
     })
-    click(/Recombination Attack/)
+    click(/Run recombination attack/)
     await tick()
     expect(screen.getByText('Error: Controlled replacement verification failure')).toBeVisible()
     expect(screen.queryByText('Recombination Attack Result')).not.toBeInTheDocument()
     expect(screen.queryByText(/Observed: the replacement ML check passed/)).not.toBeInTheDocument()
-    click(/Recombination Attack/)
+    click(/Run recombination attack/)
     await tick()
     expect(
       screen.queryByText('Error: Controlled replacement verification failure')
@@ -165,7 +165,7 @@ describe('shared-binding model result attribution', () => {
     await ready()
     click(/^Verify$/)
     await tick()
-    click(/Recombination Attack/)
+    click(/Run recombination attack/)
     await tick()
     expect(screen.getByText('Both components valid')).toBeInTheDocument()
     fireEvent.change(screen.getByRole('textbox', { name: 'Message to sign' }), {
@@ -174,7 +174,7 @@ describe('shared-binding model result attribution', () => {
     expect(screen.queryByText('Both components valid')).not.toBeInTheDocument()
     expect(screen.queryByText('Recombination Attack Result')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^Verify$/ })).toBeDisabled()
-    expect(screen.getByRole('button', { name: /Recombination Attack/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Run recombination attack/ })).toBeDisabled()
   })
 
   it.each(['sign', 'verify', 'replacement'] as const)(
@@ -183,7 +183,7 @@ describe('shared-binding model result attribution', () => {
       await ready()
       if (operation === 'sign') click(/^Sign$/)
       if (operation === 'verify') click(/^Verify$/)
-      if (operation === 'replacement') click(/Recombination Attack/)
+      if (operation === 'replacement') click(/Run recombination attack/)
       fireEvent.change(screen.getByRole('textbox', { name: 'Message to sign' }), {
         target: { value: 'Current sample input' },
       })

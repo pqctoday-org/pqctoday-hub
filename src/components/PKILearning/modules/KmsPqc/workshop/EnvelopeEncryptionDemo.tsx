@@ -1648,7 +1648,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
 
       {/* Back · Skip step · Next step (after this step's live demo has run), Finish on the last. */}
       <GateReason when={!executedSteps.has(currentStep)} className="mt-0">
-        Run the live demo for this step to unlock Next step.
+        Use this step&apos;s operation button to turn on Next step.
       </GateReason>
       {!inLesson && (
         <WizardFooter

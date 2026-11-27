@@ -4,7 +4,11 @@ import { render, screen, fireEvent, within, act } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { MobilePlaygroundView } from './MobilePlaygroundView'
 import { WORKSHOP_TOOLS } from '@/components/Playground/workshopRegistry'
-import { INDEX_CATEGORIES, indexCategoryOf } from '@/components/Playground/cryptoLabMeta'
+import {
+  INDEX_CATEGORIES,
+  indexCategoryName,
+  indexCategoryOf,
+} from '@/components/Playground/cryptoLabMeta'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { playgroundToolMeta } from '@/components/Playground/toolFrame/toolMeta'
@@ -100,7 +104,7 @@ describe('MobilePlaygroundView', () => {
       if (count === 0) continue // a category could be fully dropped in principle
       expect(
         screen.getByRole('button', {
-          name: new RegExp(`^${cat.replace(/[&]/g, '\\$&')}\\s*${count}$`),
+          name: new RegExp(`^${indexCategoryName(cat).replace(/[&]/g, '\\$&')}\\s*${count}$`),
         })
       ).toBeInTheDocument()
     }

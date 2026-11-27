@@ -126,7 +126,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
 );
 // Production wallets: BIP-39 → PBKDF2 → SLIP-0010(m/44'/501'/0'/0') → Ed25519 seed`,
         language: 'javascript',
-        actionLabel: 'Generate Source Key',
+        actionLabel: 'Generate source key',
         diagram: <SolanaFlowDiagram />,
       },
       {
@@ -166,7 +166,7 @@ const spki = hsm_getPublicKeyInfo(M, hSession, pubHandle)
 // Raw Ed25519 pubkey = last 32 bytes of the SPKI structure
 const pubKeyBytes = spki.slice(-32) // 32 bytes (Ed25519 raw public key)`,
         language: 'javascript',
-        actionLabel: 'Extract Public Key',
+        actionLabel: 'Extract public key',
       },
       {
         id: 'address',
@@ -204,7 +204,7 @@ const pubKeyBytes = spki.slice(-32) // 32 bytes (Ed25519 raw public key)`,
         ),
         code: `// JavaScript Execution\nconst pubKeyBytes = ...; // 32 bytes\nconst address = base58.encode(pubKeyBytes);\n// Wallet address: on-curve Ed25519 pubkey (has private key)\n// PDA: off-curve, no private key — program-controlled`,
         language: 'javascript',
-        actionLabel: 'Generate Source Address',
+        actionLabel: 'Generate source address',
       },
       {
         id: 'gen_recipient_key',
@@ -234,7 +234,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
   false // non-extractable — private key stays in HSM
 );`,
         language: 'javascript',
-        actionLabel: 'Generate Recipient Key',
+        actionLabel: 'Generate recipient key',
       },
       {
         id: 'recipient_address',
@@ -253,7 +253,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
         ),
         code: `// JavaScript Execution\nconst recipientAddress = base58.encode(recipientPubKeyBytes);`,
         language: 'javascript',
-        actionLabel: 'Generate Recipient Address',
+        actionLabel: 'Generate recipient address',
       },
       {
         id: 'format_tx',
@@ -292,7 +292,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
         ),
         code: `const transaction = {\n  recentBlockhash: "Gh9...",\n  instructions: [\n    {\n      programIdIndex: 2,\n      accounts: [0, 1],\n      data: "020000000065cd1d00000000" // Transfer instruction (type 2) + 0.5 SOL in lamports\n    }\n  ]\n};`,
         language: 'javascript',
-        actionLabel: 'Format Transaction',
+        actionLabel: 'Format transaction',
         customControls: (
           <div className="mb-4 p-3 bg-muted/20 border border-border rounded-lg">
             <label
@@ -328,7 +328,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
           'View the Solana Message structure that will be serialized and signed. This demo uses a simplified JSON representation for readability; production Solana transactions use a compact binary wire format (shown in the table below). The JSON and binary represent the same logical message — the cryptographic operations in steps 8–9 are identical either way.',
         code: '',
         language: 'javascript',
-        actionLabel: 'Visualize Message',
+        actionLabel: 'Visualize message',
         explanationTable: [
           {
             label: 'Header',
@@ -458,7 +458,7 @@ const signature = hsm_eddsaSign(
   msgBytes
 );`,
         language: 'javascript',
-        actionLabel: 'Sign Message',
+        actionLabel: 'Sign message',
       },
       {
         id: 'verify',
@@ -506,7 +506,7 @@ const isValid = hsm_eddsaVerify(
   signature
 );`,
         language: 'javascript',
-        actionLabel: 'Verify Signature',
+        actionLabel: 'Verify signature',
       },
     ],
     [sourceAddress, editableRecipientAddress, recipientAddress, transactionData]

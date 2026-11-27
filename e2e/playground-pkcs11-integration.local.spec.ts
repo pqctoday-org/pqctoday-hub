@@ -80,13 +80,13 @@ const TOOLS: Tool[] = [
     // drives exactly one step and then finds nothing. These are the real
     // action labels; keygen/sign/verify are steps 2-4.
     steps: [
-      'Confirm Configuration',
+      'Confirm configuration',
       'Next step',
-      'Generate Both Keys',
+      'Generate both keys',
       'Next step',
-      'Sign Both',
+      'Sign both',
       'Next step',
-      'Verify Both Signatures',
+      'Verify both signatures',
     ],
   },
   {
@@ -96,7 +96,7 @@ const TOOLS: Tool[] = [
     // The two middle steps are where the PKCS#11 work happens
     // (C_CreateObject then C_DeriveKey); an earlier list skipped straight from
     // the fetch to the KAT and so never touched the engine.
-    steps: ['Fetch QKD Key', 'Import into HSM', 'Run KDF', 'Run known-answer checks'],
+    steps: ['Fetch QKD key', 'Import into HSM', 'Run KDF', 'Run known-answer checks'],
   },
   {
     id: 'hybrid-sigs',
@@ -143,14 +143,7 @@ const TOOLS: Tool[] = [
     id: 'suci-flow',
     label: '5G SUCI Construction',
     route: '/playground/suci-flow',
-    steps: [
-      'Execute Step',
-      'Execute Step',
-      'Execute Step',
-      'Execute Step',
-      'Execute Step',
-      'Run known-answer checks',
-    ],
+    steps: ['Run step', 'Run step', 'Run step', 'Run step', 'Run step', 'Run known-answer checks'],
   },
 ]
 

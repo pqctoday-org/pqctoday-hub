@@ -1155,6 +1155,7 @@ export function SeededFromLine({
   details,
   onLoadSample,
   onSeedFromAssessment,
+  seedNote,
   assessmentReady = true,
   needsDataHref = '/assess',
   className,
@@ -1168,6 +1169,8 @@ export function SeededFromLine({
   onLoadSample?: () => void
   /** The tool can fill itself from the reader's assessment. */
   onSeedFromAssessment?: () => void
+  /** One line on what "Seed from my assessment" fills for this tool. */
+  seedNote?: string
   /** False: the assessment is not complete, so the seed action is disabled with a "Needs data ›" cue. */
   assessmentReady?: boolean
   /** Where the "Needs data ›" cue leads (a Hub address). */
@@ -1208,6 +1211,11 @@ export function SeededFromLine({
           </RoleButton>
         )}
       </div>
+      {onSeedFromAssessment && seedNote && (
+        <p className="type-small text-muted-foreground" data-seed-note>
+          {seedNote}
+        </p>
+      )}
       {details && details.length > 0 && (
         <Expander title="Details" className="border-b-0">
           <ul className="flex flex-col gap-1">

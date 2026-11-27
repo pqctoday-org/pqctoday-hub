@@ -987,7 +987,7 @@ export const HybridSignatures: React.FC = () => {
               onClick={() => void handleRecombinationAttack()}
               disabled={!current.sigResult || current.loading}
             >
-              Recombination Attack
+              Run recombination attack
             </RoleButton>
           ) : undefined
         }
@@ -1059,8 +1059,16 @@ export const HybridSignatures: React.FC = () => {
 
             {/* Component values */}
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-              <ValueCard label="EC component (R‖s)" value={current.sigResult.components.ecPart} />
-              <ValueCard label="ML-DSA component" value={current.sigResult.components.mlPart} />
+              <ValueCard
+                label="EC component (R‖s)"
+                note="The EC part of the hybrid signature, verified in the full-binding and raw-message EC checks."
+                value={current.sigResult.components.ecPart}
+              />
+              <ValueCard
+                label="ML-DSA component"
+                note="The ML-DSA part of the hybrid signature, verified in the full-binding and raw-message ML checks."
+                value={current.sigResult.components.mlPart}
+              />
             </div>
             {current.sigResult.components.sharedChallenge && (
               <div className="space-y-1 border-t border-border pt-2 text-xs font-mono">

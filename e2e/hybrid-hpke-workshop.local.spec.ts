@@ -36,12 +36,12 @@ const GROUP_PROPOSAL = /PQCToday proposal — CKM_HPKE/
 const GROUP_V33 = /PKCS#11 v3\.3 draft — CKM_COMP_KEM/
 
 const STEPS = [
-  'Generate Recipient Keypair',
-  'Provision Sender Key + PSK',
+  'Generate recipient key pair',
+  'Provision sender key and PSK',
   'Encapsulate',
-  /^(Derive Keys & Seal|Seal)$/,
+  /^(Derive keys and seal|Seal)$/,
   'Decapsulate',
-  /^(Derive Keys & Open|Open)$/,
+  /^(Derive keys and open|Open)$/,
 ] as const
 
 /** Open the module's workshop and its HPKE step, the way a learner does. */
@@ -244,13 +244,13 @@ test.describe('HPKE workshop — three sequences in a real browser', () => {
     await openHpke(page)
     await enableHsm(page, 'Rust')
     await page.getByRole('button', { name: GROUP_V33 }).click()
-    await page.getByRole('button', { name: 'Generate Recipient Keypair' }).click()
+    await page.getByRole('button', { name: 'Generate recipient key pair' }).click()
     await page.getByRole('button', { name: 'Next step', exact: true }).click()
-    await expect(page.getByRole('button', { name: 'Provision Sender Key + PSK' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Provision sender key and PSK' })).toBeVisible()
     await chooseKem(page, 'ML-KEM-768 (PQ only)')
     // the sequence changed to the v3.2 one and the run starts again at step 1
     await expect(page.getByText('Its encapsulation key IS pkR').first()).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Generate Recipient Keypair' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Generate recipient key pair' })).toBeVisible()
     await expect(page.getByText('CKK_COMP_KEM keypair')).toHaveCount(0)
   })
 
@@ -259,13 +259,13 @@ test.describe('HPKE workshop — three sequences in a real browser', () => {
     await openHpke(page)
     await enableHsm(page, 'Rust')
     await chooseKem(page, 'ML-KEM-768 (PQ only)')
-    await page.getByRole('button', { name: 'Generate Recipient Keypair' }).click()
+    await page.getByRole('button', { name: 'Generate recipient key pair' }).click()
     await page.getByRole('button', { name: 'Next step', exact: true }).click()
-    await expect(page.getByRole('button', { name: 'Provision Sender Key + PSK' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Provision sender key and PSK' })).toBeVisible()
     await chooseKem(page, 'MLKEM768-X25519 (PQ-hybrid)')
     // back at step 1: the keypair has to be made again for the new KEM
-    await expect(page.getByRole('button', { name: 'Generate Recipient Keypair' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Provision Sender Key + PSK' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Generate recipient key pair' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Provision sender key and PSK' })).toHaveCount(0)
   })
 })
 

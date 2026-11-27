@@ -103,7 +103,7 @@ describe('KPITrackerTemplate sample baseline', () => {
     render(<KPITrackerTemplate />)
     expect(overall()).toMatch(/Not yet available/)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Load sample baseline' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Load sample' }))
     const executive = overall().match(/(\d+) \/ 100/)?.[1]
     expect(executive).toBeDefined()
     expect(overall()).toMatch(/coverage: 100%/)
@@ -117,16 +117,16 @@ describe('KPITrackerTemplate sample baseline', () => {
     expect(overall()).toMatch(/Not yet available/)
     // No stale sample origin survives Clear, including ids of the lens not on
     // screen (the executive KPIs filled before the switch to ops).
-    expect(screen.getByRole('button', { name: 'Load sample baseline' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Load sample' })).toBeInTheDocument()
     expect(screen.queryByText(/Hub sample baseline value/)).not.toBeInTheDocument()
     fireEvent.click(screen.getByTestId('persona-tab-executive'))
     expect(overall()).toMatch(/Not yet available/)
-    expect(screen.getByRole('button', { name: 'Load sample baseline' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Load sample' })).toBeInTheDocument()
   })
   it('says in the saved worksheet that the score includes sample values', () => {
     mockPersona = 'executive'
     render(<KPITrackerTemplate />)
-    fireEvent.click(screen.getByRole('button', { name: 'Load sample baseline' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Load sample' }))
     fireEvent.click(screen.getAllByRole('button', { name: /^save$/i })[0])
     const doc = addExecutiveDocument.mock.calls.at(-1)![0] as { data: string }
     expect(doc.data).toMatch(/Overall Score: \d+\/100/)
@@ -153,7 +153,7 @@ describe('KPITrackerTemplate sample baseline', () => {
         ) as HTMLInputElement
       ).value
     expect(value()).toBe('80')
-    fireEvent.click(screen.getByRole('button', { name: 'Load sample baseline' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Load sample' }))
     expect(value()).toBe('80')
     fireEvent.click(screen.getByRole('button', { name: 'Clear sample baseline' }))
     expect(value()).toBe('80')

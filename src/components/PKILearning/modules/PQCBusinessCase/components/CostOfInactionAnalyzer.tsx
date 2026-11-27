@@ -956,7 +956,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
       {/* Cumulative NPV by year, migrate now against delay: the chart and the same figures as a table. */}
       <ChartPanel
         title={`${inputs.horizonYears}-Year Cost Comparison (cumulative NPV)`}
-        source=""
+        source="Cumulative NPV calculated from your inputs and assumptions."
         formatValue={fmt}
         bars={
           nowResult.rows.length > 0

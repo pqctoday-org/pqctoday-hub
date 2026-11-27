@@ -88,13 +88,13 @@ describe('worked-example numbers come from the live calculation (B8)', () => {
     }
   })
 
-  it('quotes the score the dashboard shows for each lens after Load sample baseline', () => {
+  it('quotes the score the dashboard shows for each lens after Load sample', () => {
     const resolved = resolveWorkedExample(example('kpi-dashboard'), data)
     const quoted = [...resolved.matchAll(/(\d+)\/100/g)].map((m) => m[1])
     expect(quoted).toHaveLength(2)
 
     render(<KPIDashboardBuilder />)
-    fireEvent.click(screen.getByRole('button', { name: 'Load sample baseline' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Load sample' }))
     const shown = () =>
       screen.getByTestId('kpi-overall-score').textContent!.match(/^(\d+) \/ 100/)?.[1]
     expect(shown()).toBe(quoted[0])

@@ -60,7 +60,7 @@ describe('ApprovalStatusControl practice states', () => {
   it('clearing the role back to the optional row advances with no role', () => {
     const onAdvance = vi.fn()
     render(<ApprovalStatusControl status="in-review" reviewer="CISO" onAdvance={onAdvance} />)
-    fireEvent.click(screen.getByRole('button', { name: /Approved/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Ready/ }))
     openRoleMenu()
     fireEvent.click(screen.getByRole('option', { name: 'Example reviewer role (optional)' }))
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
@@ -70,7 +70,7 @@ describe('ApprovalStatusControl practice states', () => {
   it('preselects a stored role that is on the list', () => {
     const onAdvance = vi.fn()
     render(<ApprovalStatusControl status="in-review" reviewer="ciso" onAdvance={onAdvance} />)
-    fireEvent.click(screen.getByRole('button', { name: /Approved/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Ready/ }))
     openRoleMenu()
     expect(screen.getByRole('option', { name: 'CISO' })).toHaveAttribute('aria-selected', 'true')
     fireEvent.click(screen.getByRole('option', { name: 'CISO' }))
@@ -83,7 +83,7 @@ describe('ApprovalStatusControl practice states', () => {
     render(
       <ApprovalStatusControl status="in-review" reviewer="R. Reviewer" onAdvance={onAdvance} />
     )
-    fireEvent.click(screen.getByRole('button', { name: /Approved/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Ready/ }))
     expect(screen.getByRole('button', { name: 'Example reviewer role' })).toHaveTextContent(
       'Example reviewer role (optional)'
     )

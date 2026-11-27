@@ -377,7 +377,7 @@ function RowList({
 export const InitialScopingAssessment: React.FC = () => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const savedInputs = useSavedArtifactInputs<ScopingState>('initial-scoping')
-  const { myProducts, industry, totalProducts } = useExecutiveModuleData()
+  const { myProducts, industry } = useExecutiveModuleData()
 
   const seedSystems = useMemo<ScopedSystem[]>(
     () =>
@@ -494,11 +494,7 @@ export const InitialScopingAssessment: React.FC = () => {
       {state.seeded && sources.length > 0 && (
         <PreFilledBanner
           sources={sources}
-          summary={`Scope seeded from ${sources.join(' + ')}${
-            totalProducts
-              ? ` (the catalogue lists ${totalProducts} products; that is not your estate)`
-              : ''
-          }.`}
+          summary="Seed from my assessment fills systems, vendors, and instance count from your Migrate selection and industry context."
           onClear={() =>
             setState({
               systems: [emptySystem()],

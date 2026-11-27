@@ -331,9 +331,9 @@ const Z = zKemBytes`,
       language: 'bash',
       actionLabel: isDecryptClimax
         ? profile === 'C'
-          ? 'Decrypt PSC1 Envelope at SIDF'
+          ? 'Decrypt PSC1 envelope at SIDF'
           : 'Decrypt SUCI at SIDF'
-        : 'Execute Step',
+        : 'Run step',
       explanationTable: step.explanationTable,
       diagram: <FiveGDiagram step={index} profile={profile} />,
       phase: meta?.phase,

@@ -23,6 +23,8 @@ export interface ToolStart {
   id: string
   loadSample?: () => void
   seedFromAssessment?: () => void
+  /** One line on what "Seed from my assessment" fills for this tool. */
+  seedNote?: string
 }
 
 export interface ToolSeedApi {
@@ -77,6 +79,7 @@ export function useToolSeedStore(): {
 export function useToolStart(actions: {
   loadSample?: () => void
   seedFromAssessment?: () => void
+  seedNote?: string
 }) {
   const frame = React.useContext(ToolSeedContext)
   const id = React.useId()
@@ -86,14 +89,16 @@ export function useToolStart(actions: {
   })
   const hasSample = actions.loadSample !== undefined
   const hasSeed = actions.seedFromAssessment !== undefined
+  const seedNote = actions.seedNote
   React.useEffect(() => {
     if (!frame) return
     return frame.registerStart({
       id,
       loadSample: hasSample ? () => ref.current.loadSample?.() : undefined,
       seedFromAssessment: hasSeed ? () => ref.current.seedFromAssessment?.() : undefined,
+      seedNote,
     })
-  }, [frame, id, hasSample, hasSeed])
+  }, [frame, id, hasSample, hasSeed, seedNote])
 }
 
 /** True when the tool is drawn inside the Business tool frame (which draws the start actions itself). */

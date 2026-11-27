@@ -532,7 +532,14 @@ export const LeadersGrid = ({
           ? [{ key: 'Organization', value: leader.organizations.join(', ') }]
           : []),
         ...(leader.peerReviewed === 'yes'
-          ? [{ key: 'Review', label: 'Review', value: 'review flag recorded' }]
+          ? [
+              {
+                key: 'Review',
+                label: 'Review',
+                value:
+                  'Review flag recorded in the source data; this does not establish endorsement.',
+              },
+            ]
           : []),
       ],
       detail: <LeaderKeyResources leader={leader} />,

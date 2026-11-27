@@ -85,19 +85,19 @@ test('Bitcoin records completion after the live signing and verification journey
     timeout: 20_000,
   })
   for (const action of [
-    'Generate Source Key',
-    'Extract Public Key',
-    'Create Source Address',
-    'Generate Recipient Key',
-    'Create Recipient Address',
-    'Format Transaction',
-    'Visualize Message',
-    'Sign Transaction',
+    'Generate source key',
+    'Extract public key',
+    'Create source address',
+    'Generate recipient key',
+    'Create recipient address',
+    'Format transaction',
+    'Visualize message',
+    'Sign transaction',
   ]) {
     await chain.getByRole('button', { name: action, exact: true }).click()
     await chain.getByRole('button', { name: 'Next step', exact: true }).click()
   }
-  await chain.getByRole('button', { name: 'Verify Signature', exact: true }).click()
+  await chain.getByRole('button', { name: 'Verify signature', exact: true }).click()
   await expect(page.getByText('Original sample signature verified.').first()).toBeVisible()
   await chain.getByRole('button', { name: 'Finish', exact: true }).click()
   // Finishing a chain records it and opens the next chain's step.

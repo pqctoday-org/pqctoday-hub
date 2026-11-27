@@ -62,6 +62,8 @@ import { applyRecordScope } from './recordSemantics'
 import { certificateTag } from './certRecordLinks'
 import { resolveOpenParam } from './openParam'
 import { usePersonaStore } from '../../store/usePersonaStore'
+import { PERSONAS } from '@/data/learningPersonas'
+import type { PersonaId } from '@/data/personaIds'
 import { useWorkflowPhaseTracker } from '@/hooks/useWorkflowPhaseTracker'
 import {
   allComplianceFrameworks,
@@ -120,6 +122,23 @@ function stableTabFor(activeTab: MobileSection): StableTab {
 // visible label; the old keys keep working as aliases (see useComplianceUrlState).
 type PageTabSlug =
   'rules-standards' | 'sources-practices' | 'progress' | 'products' | 'landscape' | 'for-you'
+
+/** One line per role for the For you strip under the page title. */
+const FOR_YOU_LINE: Record<PersonaId, string> = {
+  executive:
+    'Groups scoped instruments as Binding, Relevant / recognized, Cross-border, and Advisory above Deadline timeline, Sector threats, and Industry events.',
+  grc: 'Filters standards, threats, library docs, and milestones for your role, country, and industry; see Rules & Standards for binding basis.',
+  developer:
+    'Provides an inventory-policy CI example with Copy CI gate YAML, Algorithm coverage, and an Implementation jump bar.',
+  architect:
+    'Shows a Crypto-Agility Maturity panel, Jurisdiction map, and Standards to read for your scope.',
+  researcher:
+    'Sorts frameworks by data confidence alongside a Source library and Cited timeline events.',
+  'cert-engineer': 'Lists the certification schemes that expect PQC and the tests to run first.',
+  ops: 'Shows a Rotation clock grouped by when frameworks bind, Toolchain quick jumps, and Framework deadlines.',
+  curious:
+    'Opens with "Does this affect me?" to show which standards, threats, and milestones apply to your profile.',
+}
 
 const PAGE_TABS: (PageTab & { slug: PageTabSlug })[] = [
   { slug: 'rules-standards', label: 'Rules & Standards' },
@@ -569,7 +588,7 @@ export const ComplianceView = ({
     if (!record) {
       setCertNotice({
         kind: 'not-found',
-        message: `No certification record with the ID “${certParam}” is in this snapshot — it may have been withdrawn, renumbered or not yet published.`,
+        message: `No certification record matches “${certParam}” in this snapshot; this tag is not a certificate ID and has no record here.`,
       })
       return
     }
@@ -893,6 +912,16 @@ export const ComplianceView = ({
           title="Standardization, Certification & Compliance"
           titleClassName="page-title"
           summary="Learn who defines algorithms, how products are validated or evaluated, and how to investigate which regulatory sources may matter in a real engagement."
+          forYou={
+            personaForLens
+              ? {
+                  // eslint-disable-next-line security/detect-object-injection -- the typed PersonaId union
+                  role: PERSONAS[personaForLens].label,
+                  // eslint-disable-next-line security/detect-object-injection -- the typed PersonaId union
+                  content: <p>{FOR_YOU_LINE[personaForLens]}</p>,
+                }
+              : undefined
+          }
         />
       )}
 

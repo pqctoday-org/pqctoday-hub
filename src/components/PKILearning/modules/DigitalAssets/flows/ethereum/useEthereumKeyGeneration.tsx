@@ -55,7 +55,7 @@ await keyGen.generateKeyPair(
 );
 // Software PEM files and raw sample key bytes are retained in the browser.`,
       language: 'javascript',
-      actionLabel: 'Generate Source Key',
+      actionLabel: 'Generate source key',
       diagram: <EthereumFlowDiagram />,
     },
     {
@@ -75,7 +75,7 @@ await keyGen.generateKeyPair(
 const publicKeyHex = keyGen.publicKeyHex;
 // This step also reads its saved PEM file through the OpenSSL service.`,
       language: 'javascript',
-      actionLabel: 'Extract Public Key',
+      actionLabel: 'Extract public key',
     },
     {
       id: 'address',
@@ -95,7 +95,7 @@ const publicKeyHex = keyGen.publicKeyHex;
       ),
       code: `// JavaScript Execution\nconst hash = keccak_256(rawPubKey);\nconst addressBytes = hash.slice(-20);\nconst address = toChecksumAddress(bytesToHex(addressBytes));`,
       language: 'javascript',
-      actionLabel: 'Generate Source Address',
+      actionLabel: 'Generate source address',
     },
     {
       id: 'gen_recipient_key',
@@ -115,7 +115,7 @@ await recipientKeyGen.generateKeyPair(
   filenames.DST_PUBLIC_KEY
 );`,
       language: 'javascript',
-      actionLabel: 'Generate Recipient Key',
+      actionLabel: 'Generate recipient key',
     },
     {
       id: 'recipient_address',
@@ -132,7 +132,7 @@ await recipientKeyGen.generateKeyPair(
       ),
       code: `// JavaScript Execution\nconst recipientAddress = deriveAddress(recipientPubKey);`,
       language: 'javascript',
-      actionLabel: 'Derive Recipient Address',
+      actionLabel: 'Derive recipient address',
     },
   ]
 

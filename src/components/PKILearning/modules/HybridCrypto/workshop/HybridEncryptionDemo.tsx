@@ -64,7 +64,7 @@ const STEPS: Step[] = [
       'Alice generates an ephemeral X25519 (Curve25519) keypair. The 32 B public key will be shared with Bob for ECDH key agreement.',
     code: `const { pubHandle, privHandle } = hsm_generateECKeyPair(\n  module, session,\n  'X25519', false, 'Alice X25519'\n)`,
     language: 'javascript',
-    actionLabel: 'Generate Alice Keypair',
+    actionLabel: 'Generate Alice key pair',
     explanationTable: [
       {
         label: 'Mechanism',
@@ -95,7 +95,7 @@ const STEPS: Step[] = [
       'Bob generates his own X25519 keypair. Both parties now hold key material for bidirectional ECDH. The Diffie-Hellman property guarantees they will arrive at the same shared secret.',
     code: `const { pubHandle, privHandle } = hsm_generateECKeyPair(\n  module, session,\n  'X25519', false, 'Bob X25519'\n)`,
     language: 'javascript',
-    actionLabel: 'Generate Bob Keypair',
+    actionLabel: 'Generate Bob key pair',
     explanationTable: [
       {
         label: 'Protocol Role',
@@ -151,7 +151,7 @@ const STEPS: Step[] = [
       "The recipient (Bob) generates an ML-KEM-768 keypair. ML-KEM is a lattice-based Key Encapsulation Mechanism standardised in FIPS 203, resistant to both Grover's algorithm (symmetric) and Shor's algorithm (asymmetric).",
     code: `const { pubHandle, privHandle } = hsm_generateMLKEMKeyPair(\n  module, session, 768\n)`,
     language: 'javascript',
-    actionLabel: 'Generate ML-KEM Keypair',
+    actionLabel: 'Generate ML-KEM key pair',
     explanationTable: [
       {
         label: 'Mechanism',
@@ -211,7 +211,7 @@ const STEPS: Step[] = [
       'Bob decapsulates the ML-KEM ciphertext, then concatenates the two shared secrets, ML-KEM first and X25519 second (the order RFC 10024 §4.3 gives for X25519MLKEM768), and feeds the 64 B into HKDF-SHA-256 to get a 32 B hybrid session key. Feeding the concatenation into an SP 800-56C KDF such as HKDF is the combiner form CMVP IG D.S accepts, and SP 800-227 §4.6 describes the aim: the result is secure if at least one component is. A quantum break of X25519 alone, or a flaw in ML-KEM alone, should not expose the session key.',
     code: `const kemSS = hsm_extractKeyValue(module, session,\n  hsm_decapsulate(module, session, kemPriv, ct, 768))\n// RFC 10024 §4.3 order for X25519MLKEM768: ML-KEM_ss || X25519_ss\nconst ikm = concat(kemSS, ecdhSS)            // 64 bytes\nconst ikmHandle = hsm_importGenericSecret(module, session, ikm)\nconst hybridKey = hsm_hkdf(\n  module, session, ikmHandle,\n  CKM_SHA256, true, true,\n  undefined,                                  // no salt: HKDF uses HashLen zero bytes\n  encode('hybrid-kem-x25519-mlkem768-v1'),\n  32\n)`,
     language: 'javascript',
-    actionLabel: 'Decapsulate & Combine',
+    actionLabel: 'Decapsulate and combine',
     explanationTable: [
       {
         label: 'HKDF-Extract IKM',

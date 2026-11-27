@@ -341,7 +341,11 @@ export const QRNGDemo: React.FC = () => {
           <span className="inline-flex items-center text-xs text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
             crypto.getRandomValues() stand-in
           </span>
-          <ValueCard label="Sample bytes" value={qrngSample} />
+          <ValueCard
+            label="Sample bytes"
+            value={qrngSample}
+            note="Simulated QRNG sample bytes from crypto.getRandomValues(), not a quantum hardware source."
+          />
           <FrequencyHistogram data={qrngSample} />
         </div>
 
@@ -356,7 +360,11 @@ export const QRNGDemo: React.FC = () => {
           </span>
           {trngData ? (
             <>
-              <ValueCard label="Sample bytes" value={trngData} />
+              <ValueCard
+                label="Sample bytes"
+                value={trngData}
+                note="CSPRNG sample bytes from live Web Crypto output."
+              />
               <FrequencyHistogram data={trngData} />
             </>
           ) : (
@@ -380,7 +388,11 @@ export const QRNGDemo: React.FC = () => {
           <span className="inline-flex items-center text-xs text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
             Math.random() &amp; 0x0F · high nibble forced to 0
           </span>
-          <ValueCard label="Sample bytes" value={weakSample} />
+          <ValueCard
+            label="Sample bytes"
+            value={weakSample}
+            note="Sample bytes from a deliberately broken PRNG."
+          />
           <FrequencyHistogram data={weakSample} />
         </div>
       </div>

@@ -39,14 +39,14 @@ for (const { route, width } of [
     const next = page.getByRole('button', { name: 'Next step', exact: true })
     await expect(next).toHaveCount(1)
     await next.click()
-    await page.getByRole('button', { name: 'Generate Both Keys', exact: true }).first().click()
+    await page.getByRole('button', { name: 'Generate both keys', exact: true }).first().click()
     await next.click()
-    await page.getByRole('button', { name: 'Sign Both', exact: false }).first().click()
+    await page.getByRole('button', { name: 'Sign both', exact: false }).first().click()
     await next.click()
 
     // The changed-manifest toggle is gone: the tamper test is the one check of a changed copy.
     await expect(page.getByRole('checkbox', { name: /received firmware manifest/ })).toHaveCount(0)
-    const verify = page.getByRole('button', { name: 'Verify Both Signatures', exact: true }).first()
+    const verify = page.getByRole('button', { name: 'Verify both signatures', exact: true }).first()
     await verify.click()
     await expect(page.locator('[data-verdict="Valid"]')).toHaveCount(2)
     const decision = page.getByRole('status', { name: 'Sample rollback decision' })
@@ -62,7 +62,7 @@ for (const { route, width } of [
     await expect(decision).toHaveText(
       'Sample rejected by the rollback policy. Both signatures still verify.'
     )
-    // Two from Verify Both Signatures and four from the tamper test's original and restored rows.
+    // Two from Verify both signatures and four from the tamper test's original and restored rows.
     await expect(page.locator('[data-verdict="Valid"]')).toHaveCount(6)
     await minimum.fill('7')
     await expect(decision).toHaveText(

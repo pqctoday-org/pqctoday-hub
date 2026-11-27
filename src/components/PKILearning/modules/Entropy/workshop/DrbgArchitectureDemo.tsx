@@ -265,7 +265,12 @@ export const DrbgArchitectureDemo: React.FC = () => {
 
             <div className="space-y-3">
               <div className="space-y-1">
-                <ValueCard label="Entropy input" value={entropyInput} onCopy={copyHex} />
+                <ValueCard
+                  label="Entropy input"
+                  note="32-byte entropy input used to instantiate the HMAC_DRBG state."
+                  value={entropyInput}
+                  onCopy={copyHex}
+                />
                 <RoleButton
                   emphasis="quiet"
                   dense
@@ -278,7 +283,12 @@ export const DrbgArchitectureDemo: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div>
-                  <ValueCard label="Nonce, auto" value={nonce} onCopy={copyHex} />
+                  <ValueCard
+                    label="Nonce, auto"
+                    note="Auto-generated nonce paired with the entropy input to instantiate HMAC_DRBG."
+                    value={nonce}
+                    onCopy={copyHex}
+                  />
                   <label
                     htmlFor="drbg-nonce"
                     className="text-[10px] uppercase font-bold text-muted-foreground mt-2 block"
@@ -457,14 +467,29 @@ export const DrbgArchitectureDemo: React.FC = () => {
 
             <div className="space-y-4 flex-grow">
               {/* Key K */}
-              <ValueCard label="Working key (K)" value={K} onCopy={copyHex} />
+              <ValueCard
+                label="Working key (K)"
+                note="Internal working key K tracked in the HMAC_DRBG state."
+                value={K}
+                onCopy={copyHex}
+              />
 
               {/* Value V */}
-              <ValueCard label="State value (V)" value={V} onCopy={copyHex} />
+              <ValueCard
+                label="State value (V)"
+                note="Internal state value V tracked in the HMAC_DRBG state."
+                value={V}
+                onCopy={copyHex}
+              />
 
               {lastGenerated && (
                 <div className="mt-6 border-t border-border/50 pt-4">
-                  <ValueCard label="Last generated output" value={lastGenerated} onCopy={copyHex} />
+                  <ValueCard
+                    label="Last generated output"
+                    note="Pseudorandom bytes produced by the most recent Generate call."
+                    value={lastGenerated}
+                    onCopy={copyHex}
+                  />
                 </div>
               )}
             </div>

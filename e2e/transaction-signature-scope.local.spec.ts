@@ -36,20 +36,20 @@ for (const width of [1280, 390]) {
         const bitcoin = network === 'bitcoin'
         const result = page.getByLabel('Command output')
         for (const action of [
-          'Generate Source Key',
-          'Extract Public Key',
-          bitcoin ? 'Create Source Address' : 'Generate Source Address',
-          'Generate Recipient Key',
-          bitcoin ? 'Create Recipient Address' : 'Generate Recipient Address',
-          'Format Transaction',
-          'Visualize Message',
-          bitcoin ? 'Sign Transaction' : 'Sign Message',
+          'Generate source key',
+          'Extract public key',
+          bitcoin ? 'Create source address' : 'Generate source address',
+          'Generate recipient key',
+          bitcoin ? 'Create recipient address' : 'Generate recipient address',
+          'Format transaction',
+          'Visualize message',
+          bitcoin ? 'Sign transaction' : 'Sign message',
         ]) {
           await page.getByRole('button', { name: action, exact: true }).press('Enter')
           await chain.getByRole('button', { name: 'Next step', exact: true }).press('Enter')
         }
 
-        const verify = page.getByRole('button', { name: 'Verify Signature', exact: true })
+        const verify = page.getByRole('button', { name: 'Verify signature', exact: true })
         await verify.press('Enter')
         if (bitcoin) {
           await expect(result).toContainText('Original sample signature verified.')

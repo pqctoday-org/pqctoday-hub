@@ -108,9 +108,9 @@ const TONE_TEXT: Record<SideCardTone, string> = {
  * whole point — a page that grades its own claims cannot mis-grade them.
  */
 export const PROVENANCE_LABEL: Record<SideCardProvenance, string> = {
-  sourced: 'SOURCED — REPO DATA',
-  illustrative: "ILLUSTRATIVE — THIS USER'S INPUTS",
-  guidance: 'GUIDANCE — OUR RULE OF THUMB',
+  sourced: 'Sourced data',
+  illustrative: "Illustrative from this user's inputs",
+  guidance: 'Guidance: a rule of thumb',
 }
 
 /**

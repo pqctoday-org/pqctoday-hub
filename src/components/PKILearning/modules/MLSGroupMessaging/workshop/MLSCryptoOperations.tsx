@@ -112,6 +112,7 @@ function StepPanel({
         }
         label={`${title} output`}
         firstVerb={verbLabel('runStep')}
+        readyLine={`Select ${verbLabel('runStep')} for ${title} to see its real-key output (ML-DSA-65, ML-KEM-768, or AES-128-GCM), ratchet tree updates, and softhsmv3 calls.`}
         error={result.error ? `Error: ${result.error}` : undefined}
         onRetry={onRun}
         verdicts={

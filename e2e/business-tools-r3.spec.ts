@@ -127,7 +127,7 @@ test.describe('scorecard, timeline and guided planners', () => {
       const score = page.getByTestId('kpi-overall-score')
       await expect(score).toBeVisible({ timeout: 30_000 })
       await expect(score).toHaveText('Not yet available')
-      await page.getByRole('button', { name: 'Load sample baseline' }).click()
+      await page.getByRole('button', { name: 'Load sample' }).click()
       await expect(score).toHaveText(/^\d+ \/ 100 · .+ lens · 100% coverage$/)
     })
   }

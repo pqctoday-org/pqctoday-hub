@@ -114,6 +114,7 @@ export const BusinessToolRoute = () => {
   const canStartBlank = seedStore.seeds.some((s) => s.onClear)
   const loadSample = seedStore.starts.find((s) => s.loadSample)?.loadSample
   const seedFromAssessment = seedStore.starts.find((s) => s.seedFromAssessment)?.seedFromAssessment
+  const seedNote = seedStore.starts.find((s) => s.seedFromAssessment)?.seedNote
 
   const header = (
     <div className="flex flex-col gap-2">
@@ -259,6 +260,7 @@ export const BusinessToolRoute = () => {
                     onStartBlank={canStartBlank ? seedStore.startBlank : undefined}
                     onLoadSample={loadSample}
                     onSeedFromAssessment={seedFromAssessment}
+                    seedNote={seedNote}
                     assessmentReady={assessmentReady}
                   />
                 ) : undefined,

@@ -180,10 +180,10 @@ export const TOOL_EXERCISES: Record<string, StepExercise[]> = {
   'tls-simulator': [
     {
       prompt:
-        'Choose X25519MLKEM768 as the key share and mldsa65 as the signature, then Start Full Interaction. Where does the certificate chain size appear?',
+        'Choose X25519MLKEM768 as the key share and mldsa65 as the signature, then press Run handshake. Where does the certificate chain size appear?',
       options: [
         'In the TXT and HEX views of the server Certificate message',
-        'In the Config File tab only',
+        'In Config only',
         'It is not shown',
       ],
       answer: 0,

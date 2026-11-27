@@ -331,7 +331,7 @@ export const CostModelExplorer: React.FC = () => {
             row.band ? `${formatCurrency(row.band.lo)} – ${formatCurrency(row.band.hi)}` : '',
           ]),
         }}
-        source="Hub cost model, driven by the sliders above"
+        source="Hub cost estimates, driven by the sliders above"
       >
         <div className="relative space-y-3">
           {/* ALE reference line across the whole chart */}

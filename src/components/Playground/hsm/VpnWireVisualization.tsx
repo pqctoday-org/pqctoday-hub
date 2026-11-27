@@ -23,10 +23,10 @@ const classifyPacket = (packet: VpnPacket, mtu: number, fragmentationEnabled: bo
   if (oversized && exchangeType === EXCHANGE_TYPE.IKE_SA_INIT) {
     // RFC 7383 cannot fragment IKE_SA_INIT (no SK payload yet) — an
     // over-MTU SA_INIT survives only via IP-layer fragmentation.
-    return 'IP-FRAG'
+    return 'IP-fragmented'
   }
-  if (oversized && !fragmentationEnabled) return 'DROPPED'
-  if (oversized) return 'FRAG'
+  if (oversized && !fragmentationEnabled) return 'Dropped'
+  if (oversized) return 'Fragmented'
   if (exchangeType === EXCHANGE_TYPE.IKE_SA_INIT) return 'SA_INIT'
   if (exchangeType === EXCHANGE_TYPE.IKE_INTERMEDIATE) return 'INT'
   if (exchangeType === EXCHANGE_TYPE.IKE_AUTH) return 'AUTH'

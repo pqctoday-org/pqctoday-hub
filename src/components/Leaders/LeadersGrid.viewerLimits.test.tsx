@@ -46,7 +46,11 @@ describe('Community viewer: source limits', () => {
     const flagged = leadersData.find((l) => l.sourceKind === 'curated' && l.peerReviewed === 'yes')!
     expect(flagged, 'fixture: a person with the flag').toBeDefined()
     const viewer = await open(flagged)
-    expect(await within(viewer).findByText('review flag recorded')).toBeInTheDocument()
+    expect(
+      await within(viewer).findByText(
+        'Review flag recorded in the source data; this does not establish endorsement.'
+      )
+    ).toBeInTheDocument()
   })
 
   it('leaves both out for a person with neither', async () => {
@@ -56,6 +60,10 @@ describe('Community viewer: source limits', () => {
     if (!plain) return
     const viewer = await open(plain)
     expect(within(viewer).queryByTestId('leader-source-limits')).not.toBeInTheDocument()
-    expect(within(viewer).queryByText('review flag recorded')).not.toBeInTheDocument()
+    expect(
+      within(viewer).queryByText(
+        'Review flag recorded in the source data; this does not establish endorsement.'
+      )
+    ).not.toBeInTheDocument()
   })
 })
