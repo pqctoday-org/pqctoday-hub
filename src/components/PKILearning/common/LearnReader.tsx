@@ -20,6 +20,7 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { CheckYourself, RoleButton, StepStrip, verbLabel } from '@/components/grammar'
 import { FOLD_VIEW_ENABLED, READER_ATTR, READER_MAP_TOP_CLASS } from './readerConfig'
 import { idOf, readSections, sectionElement, type MapSection } from './readerDom'
+import { useDeepLinkTarget } from './useDeepLinkTarget'
 import { SECTION_SLOTS, sectionSlotsFor, type SectionSlotTable } from './sectionSlots'
 
 const prefersReducedMotion = () =>
@@ -151,6 +152,31 @@ export function LearnReader({
     return () => document.removeEventListener('keydown', onKey)
   }, [listOpen])
 
+  // A link to a section (`?section=` or `#id`, from the Assistant, a shared address or `/go/`) must land on it.
+  // The page can still grow above the section while it loads (images, lazy parts, glossary markup), so the
+  // landing is corrected a few times, until the reader scrolls or presses a key.
+  const target = useDeepLinkTarget()
+  const haveSections = sections.length > 0
+  React.useEffect(() => {
+    const root = rootRef.current
+    if (!root || !target || !haveSections) return
+    let stopped = false
+    const stop = () => {
+      stopped = true
+    }
+    const gestures = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
+    for (const g of gestures) window.addEventListener(g, stop, { passive: true, once: true })
+    const land = () => {
+      if (stopped) return
+      sectionElement(root, target)?.scrollIntoView({ block: 'start', behavior: 'auto' })
+    }
+    const timers = [350, 900, 1800, 3500].map((ms) => window.setTimeout(land, ms))
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id))
+      for (const g of gestures) window.removeEventListener(g, stop)
+    }
+  }, [target, haveSections])
+
   // A click on a folded section opens it.
   React.useEffect(() => {
     const root = rootRef.current
@@ -207,6 +233,8 @@ export function LearnReader({
       data-fold={foldView && fold ? 'on' : undefined}
       className={cn(
         'w-full',
+        // every tracked section lands below the map, whatever margin the lesson gave it
+        '[&_[data-section-id]]:scroll-mt-24 [&_section[id]]:scroll-mt-24',
         foldView &&
           fold &&
           "[&_[data-folded='true']]:max-h-24 [&_[data-folded='true']]:cursor-pointer [&_[data-folded='true']]:overflow-hidden"

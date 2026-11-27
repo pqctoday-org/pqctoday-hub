@@ -84,6 +84,7 @@ async function readerReport(page: Page) {
       .filter((s) => !s.parentElement?.closest(SEL))
       .map((s) => ({
         id: s.dataset.sectionId ?? s.id,
+        first: (s.querySelector('h1, h2, h3, h4')?.textContent ?? '').trim().replace(/\s+/g, ' '),
         height: Math.round(s.getBoundingClientRect().height),
         kind: s.dataset.readerKind ?? '',
         stepped: s.querySelector('[data-testid="subsection-steps"]') !== null,
@@ -125,6 +126,28 @@ test.describe('the 38 essential lessons: no heading outside a section', () => {
       const { outside, sections } = await readerReport(page)
       expect(outside, 'headings outside a section').toEqual([])
       expect(sections.length).toBeGreaterThan(0)
+    })
+
+    // A section is named by its first heading (the id stays). pqc-101 draws one section at a time, so
+    // only the one in view can be compared.
+    test(`${slug}: every section name is its first heading`, async ({ page }) => {
+      test.setTimeout(90_000)
+      await seedHub(page, { persona: 'developer' })
+      await openLesson(page, slug)
+      const { sections } = await readerReport(page)
+      const counted = sections.filter((s) => s.kind === '')
+      const map = page.getByTestId('module-map')
+      if ((await map.count()) === 0) return
+      await map.getByRole('button', { name: 'Sections' }).click()
+      const names = await map
+        .getByRole('list', { name: 'Sections' })
+        .getByRole('listitem')
+        .evaluateAll((items) => items.map((i) => (i.textContent ?? '').replace(/\s+/g, ' ').trim()))
+      expect(names.length).toBe(counted.length)
+      counted.forEach((s, i) => {
+        // a section with no heading of its own keeps the name it had
+        if (s.first) expect(names[i], `section ${s.id}`).toContain(s.first)
+      })
     })
   }
 })

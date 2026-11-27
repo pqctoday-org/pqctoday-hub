@@ -178,6 +178,29 @@ describe('LearnReader module map', () => {
     expect(screen.queryByRole('navigation', { name: 'Module map' })).not.toBeInTheDocument()
   })
 
+  it('does not count the prerequisites or the end-of-module card as reading sections', () => {
+    renderReader(
+      <LearnReader moduleId={MODULE_ID}>
+        <ReaderSection sectionId="before" kind="prerequisites">
+          <h2>Before you start</h2>
+        </ReaderSection>
+        <ReaderSection sectionId="crqc">
+          <h2>One</h2>
+        </ReaderSection>
+        <ReaderSection sectionId="hndl">
+          <h2>Two</h2>
+        </ReaderSection>
+        <ReaderSection sectionId="end-of-module" kind="end">
+          <h3>Done</h3>
+        </ReaderSection>
+      </LearnReader>
+    )
+    expect(screen.getByText('Section 1 of 2')).toBeInTheDocument()
+    // they are still sections: they keep their ids
+    expect(document.querySelector('[data-section-id="before"]')).toBeInTheDocument()
+    expect(document.querySelector('[data-section-id="end-of-module"]')).toBeInTheDocument()
+  })
+
   it('counts only the outermost sections, not ones nested in a section', () => {
     renderReader(
       <LearnReader moduleId={MODULE_ID}>
@@ -193,6 +216,70 @@ describe('LearnReader module map', () => {
       </LearnReader>
     )
     expect(screen.getByText('Section 1 of 2')).toBeInTheDocument()
+  })
+})
+
+describe('a link to a section lands on it', () => {
+  beforeEach(() => {
+    useModuleStore.getState().resetProgress()
+    vi.useFakeTimers()
+    stubLayout()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    Element.prototype.getBoundingClientRect = realRect
+  })
+
+  it('is corrected as the page settles, so growth above the section cannot leave it behind', () => {
+    const spy = vi.fn()
+    Element.prototype.scrollIntoView = spy
+    renderReader(
+      <LearnReader moduleId={MODULE_ID}>
+        <Lesson />
+      </LearnReader>,
+      `/learn/${MODULE_ID}?section=hndl`
+    )
+    expect(spy).not.toHaveBeenCalled()
+    act(() => {
+      vi.advanceTimersByTime(400)
+    })
+    expect(spy).toHaveBeenCalledTimes(1)
+    expect(spy.mock.contexts[0]).toBe(document.querySelector('[data-section-id="hndl"]'))
+    act(() => {
+      vi.advanceTimersByTime(4000)
+    })
+    expect(spy).toHaveBeenCalledTimes(4)
+  })
+
+  it('stops correcting once the reader scrolls', () => {
+    const spy = vi.fn()
+    Element.prototype.scrollIntoView = spy
+    renderReader(
+      <LearnReader moduleId={MODULE_ID}>
+        <Lesson />
+      </LearnReader>,
+      `/learn/${MODULE_ID}#hndl`
+    )
+    act(() => {
+      window.dispatchEvent(new Event('wheel'))
+      vi.advanceTimersByTime(4000)
+    })
+    expect(spy).not.toHaveBeenCalled()
+  })
+
+  it('does nothing for an address that names no section', () => {
+    const spy = vi.fn()
+    Element.prototype.scrollIntoView = spy
+    renderReader(
+      <LearnReader moduleId={MODULE_ID}>
+        <Lesson />
+      </LearnReader>,
+      `/learn/${MODULE_ID}?section=nothing-here`
+    )
+    act(() => {
+      vi.advanceTimersByTime(4000)
+    })
+    expect(spy).not.toHaveBeenCalled()
   })
 })
 
