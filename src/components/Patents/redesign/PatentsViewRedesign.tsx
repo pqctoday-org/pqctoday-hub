@@ -68,6 +68,7 @@ import {
   PageHeader,
   PageTabBar,
   RecordList,
+  RoleButton,
   SortControl,
   StatTiles,
   ViewSwitch,
@@ -888,6 +889,11 @@ export function PatentsViewRedesign({
             />
           )}
           {explore && facetColumn}
+          {(insights || explore) && (
+            <RoleButton emphasis="quiet" disabled={!exportPatents.length} onClick={handleExport}>
+              Export matching patents
+            </RoleButton>
+          )}
         </>
       }
       activeFilterCount={explore ? activeFilters.length : 0}
