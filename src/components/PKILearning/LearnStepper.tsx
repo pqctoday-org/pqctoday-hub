@@ -18,7 +18,7 @@ export interface LearnStep {
   content: React.ReactNode
   /** D2: show the section's subsections (`ReaderSubsection`) as steps. Set for a section taller than
    *  the 1,800 px budget; the section keeps its one id. */
-  steps?: boolean | 'headings'
+  steps?: boolean | 'headings' | 'auto'
 }
 
 interface LearnStepperProps {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { KeyEncodingSizingExercise } from '@/components/ui/KeyEncodingSizingExercise'
 import { HsmCapabilityEvidence } from '@/components/PKILearning/common/HsmCapabilityEvidence'
-import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
+import { ReaderSection, ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import React from 'react'
 import { LearnSection, useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
@@ -211,6 +211,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
       {/* Section 2: PKCS#11 v3.2 PQC Mechanisms */}
       <LearnSection
         sectionId="pkcs11"
+        steps="headings"
         title="PKCS#11 v3.2 PQC Mechanisms"
         icon={<Lock size={24} className="text-primary" />}
       >
@@ -333,6 +334,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
       {/* Section 3: On-Prem HSM PQC Deep Dive */}
       <LearnSection
         sectionId="vendors"
+        steps="headings"
         title="On-Prem HSM PQC Deep Dive"
         icon={<Cpu size={24} className="text-primary" />}
       >
@@ -619,6 +621,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
       {/* Section 4: Cloud HSM PQC Deep Dive */}
       <LearnSection
         sectionId="cloud-hsm-deep-dive"
+        steps="headings"
         title="Cloud HSM PQC Deep Dive"
         icon={<Cloud size={24} className="text-primary" />}
       >
@@ -1032,6 +1035,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
       {/* Section 5: Side-Channel Attack Surfaces */}
       <LearnSection
         sectionId="side-channel-attack-surfaces"
+        steps
         title="Side-Channel Attack Surfaces"
         icon={<Eye size={24} className="text-primary" />}
       >
@@ -1072,53 +1076,59 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
 
           <div className="grid grid-cols-1 gap-3">
             {SIDE_CHANNEL_VECTORS.map((vector) => (
-              <div key={vector.id} className="bg-muted/50 rounded-lg p-4 border border-border">
-                <div className="flex items-start justify-between gap-3 mb-2">
-                  <div className="flex items-center gap-2">
-                    <Zap
-                      size={16}
-                      className={
-                        vector.hsmRelevance === 'high'
-                          ? 'text-destructive'
-                          : vector.hsmRelevance === 'medium'
-                            ? 'text-warning'
-                            : 'text-muted-foreground'
-                      }
-                    />
-                    <h3 className="text-sm font-bold text-foreground">{vector.name}</h3>
-                  </div>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold shrink-0 ${
-                      vector.hsmRelevance === 'high'
-                        ? 'bg-destructive/10 text-status-error border-destructive/20'
-                        : vector.hsmRelevance === 'medium'
-                          ? 'bg-warning/10 text-warning border-warning/20'
-                          : 'bg-muted/50 text-muted-foreground border-border'
-                    }`}
-                  >
-                    {vector.hsmRelevance.toUpperCase()} RELEVANCE
-                  </span>
-                </div>
-                <p className="text-xs text-muted-foreground mb-2">{vector.description}</p>
-                <div className="flex flex-wrap gap-1 mb-2">
-                  {vector.affectedAlgorithms.map((alg) => (
+              <ReaderSubsection
+                key={vector.id}
+                subsectionId={`vector-${vector.id}`}
+                title={vector.name}
+              >
+                <div className="bg-muted/50 rounded-lg p-4 border border-border">
+                  <div className="flex items-start justify-between gap-3 mb-2">
+                    <div className="flex items-center gap-2">
+                      <Zap
+                        size={16}
+                        className={
+                          vector.hsmRelevance === 'high'
+                            ? 'text-destructive'
+                            : vector.hsmRelevance === 'medium'
+                              ? 'text-warning'
+                              : 'text-muted-foreground'
+                        }
+                      />
+                      <h3 className="text-sm font-bold text-foreground">{vector.name}</h3>
+                    </div>
                     <span
-                      key={alg}
-                      className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
+                      className={`text-[10px] px-2 py-0.5 rounded border font-bold shrink-0 ${
+                        vector.hsmRelevance === 'high'
+                          ? 'bg-destructive/10 text-status-error border-destructive/20'
+                          : vector.hsmRelevance === 'medium'
+                            ? 'bg-warning/10 text-warning border-warning/20'
+                            : 'bg-muted/50 text-muted-foreground border-border'
+                      }`}
                     >
-                      {alg}
+                      {vector.hsmRelevance.toUpperCase()} RELEVANCE
                     </span>
-                  ))}
+                  </div>
+                  <p className="text-xs text-muted-foreground mb-2">{vector.description}</p>
+                  <div className="flex flex-wrap gap-1 mb-2">
+                    {vector.affectedAlgorithms.map((alg) => (
+                      <span
+                        key={alg}
+                        className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
+                      >
+                        {alg}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="text-xs">
+                    <span className="text-muted-foreground font-medium">Attack type: </span>
+                    <span className="text-foreground">{vector.attackType}</span>
+                  </div>
+                  <div className="mt-2 bg-success/5 rounded p-2 border border-success/10">
+                    <span className="text-xs text-success font-medium">Countermeasure: </span>
+                    <span className="text-xs text-foreground/80">{vector.countermeasure}</span>
+                  </div>
                 </div>
-                <div className="text-xs">
-                  <span className="text-muted-foreground font-medium">Attack type: </span>
-                  <span className="text-foreground">{vector.attackType}</span>
-                </div>
-                <div className="mt-2 bg-success/5 rounded p-2 border border-success/10">
-                  <span className="text-xs text-success font-medium">Countermeasure: </span>
-                  <span className="text-xs text-foreground/80">{vector.countermeasure}</span>
-                </div>
-              </div>
+              </ReaderSubsection>
             ))}
           </div>
 
@@ -1152,6 +1162,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
       {/* Section 6: HSM Firmware Migration */}
       <LearnSection
         sectionId="migration"
+        steps="headings"
         title="HSM Firmware Migration"
         icon={<RefreshCw size={24} className="text-primary" />}
       >

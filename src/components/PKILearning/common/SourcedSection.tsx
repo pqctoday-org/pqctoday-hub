@@ -86,7 +86,7 @@ export const SourcedSectionBody: React.FC<{ section: SourcedSectionData }> = ({ 
 /** A sourced section as a standalone panel, for modules whose learn tab is a stack of plain `<section data-section-id>` blocks. */
 export const SourcedSectionPanel: React.FC<{
   section: SourcedSectionData
-  steps?: boolean | 'headings'
+  steps?: boolean | 'headings' | 'auto'
 }> = ({ section, steps }) => (
   <ReaderSection sectionId={section.id} steps={steps} bodyClassName="space-y-4">
     <h2 className="text-xl font-bold text-gradient">{section.title}</h2>
@@ -99,7 +99,7 @@ export const SourcedLearnSection: React.FC<{
   section: SourcedSectionData
   icon: React.ReactNode
   /** D2: show the blocks as steps, for a section taller than the budget. */
-  steps?: boolean | 'headings'
+  steps?: boolean | 'headings' | 'auto'
 }> = ({ section, icon, steps }) => (
   <div data-section-id={section.id} className="scroll-mt-20">
     <LearnSection sectionId={section.id} title={section.title} icon={icon} steps={steps}>

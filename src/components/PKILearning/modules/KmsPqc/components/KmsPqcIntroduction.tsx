@@ -24,6 +24,7 @@ import { KMS_PROVIDERS, KMS_STATUS_LABELS, getKmsPqcStatus } from '../data/kmsPr
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import { Button } from '@/components/ui/button'
 import { SourcedLearnSection } from '@/components/PKILearning/common/SourcedSection'
 import { KEY_ESCROW_SECTION } from '../data/keyEscrowSection'
@@ -556,6 +557,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
       {/* Section 4: KMS Provider PQC Landscape */}
       <LearnSection
         sectionId="kms-provider-landscape"
+        steps
         icon={<Cloud size={24} className="text-primary" />}
         title="KMS Provider PQC Landscape"
         bodyClassName="text-sm text-foreground/80"
@@ -583,68 +585,76 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           {KMS_PROVIDERS.map((provider) => {
             const status = KMS_STATUS_LABELS[getKmsPqcStatus(provider)]
             return (
-              <div key={provider.id} className="bg-muted/50 rounded-lg p-4 border border-border">
-                <div className="flex items-center gap-2 mb-3 flex-wrap">
-                  <span className="text-sm font-bold text-foreground">{provider.product}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border uppercase">
-                    {provider.type}
-                  </span>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${status.className}`}
-                  >
-                    {status.label}
-                  </span>
-                  {provider.fipsLevel && (
-                    <span className="text-[10px] text-muted-foreground">{provider.fipsLevel}</span>
-                  )}
-                </div>
+              <ReaderSubsection
+                key={provider.id}
+                subsectionId={`provider-${provider.id}`}
+                title={provider.product}
+              >
+                <div className="bg-muted/50 rounded-lg p-4 border border-border">
+                  <div className="flex items-center gap-2 mb-3 flex-wrap">
+                    <span className="text-sm font-bold text-foreground">{provider.product}</span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border uppercase">
+                      {provider.type}
+                    </span>
+                    <span
+                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${status.className}`}
+                    >
+                      {status.label}
+                    </span>
+                    {provider.fipsLevel && (
+                      <span className="text-[10px] text-muted-foreground">
+                        {provider.fipsLevel}
+                      </span>
+                    )}
+                  </div>
 
-                {/* Algorithms */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
-                  {provider.pqcAlgorithms.kem.length > 0 && (
-                    <div>
-                      <div className="text-[10px] font-bold text-primary mb-1">KEM</div>
-                      <div className="space-y-1">
-                        {provider.pqcAlgorithms.kem.map((algo) => (
-                          <div key={algo.name} className="text-[10px] text-muted-foreground">
-                            {algo.name}{' '}
-                            <span className="text-foreground/50">&mdash; {algo.status}</span>
-                          </div>
-                        ))}
+                  {/* Algorithms */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+                    {provider.pqcAlgorithms.kem.length > 0 && (
+                      <div>
+                        <div className="text-[10px] font-bold text-primary mb-1">KEM</div>
+                        <div className="space-y-1">
+                          {provider.pqcAlgorithms.kem.map((algo) => (
+                            <div key={algo.name} className="text-[10px] text-muted-foreground">
+                              {algo.name}{' '}
+                              <span className="text-foreground/50">&mdash; {algo.status}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )}
-                  {provider.pqcAlgorithms.sign.length > 0 && (
-                    <div>
-                      <div className="text-[10px] font-bold text-secondary mb-1">Signing</div>
-                      <div className="space-y-1">
-                        {provider.pqcAlgorithms.sign.map((algo) => (
-                          <div key={algo.name} className="text-[10px] text-muted-foreground">
-                            {algo.name}{' '}
-                            <span className="text-foreground/50">&mdash; {algo.status}</span>
-                          </div>
-                        ))}
+                    )}
+                    {provider.pqcAlgorithms.sign.length > 0 && (
+                      <div>
+                        <div className="text-[10px] font-bold text-secondary mb-1">Signing</div>
+                        <div className="space-y-1">
+                          {provider.pqcAlgorithms.sign.map((algo) => (
+                            <div key={algo.name} className="text-[10px] text-muted-foreground">
+                              {algo.name}{' '}
+                              <span className="text-foreground/50">&mdash; {algo.status}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    </div>
+                    )}
+                  </div>
+
+                  {/* API Pattern */}
+                  <pre className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre mb-2">
+                    {provider.apiPattern}
+                  </pre>
+
+                  {provider.launchStageNote && (
+                    <p className="text-[10px] text-warning mb-2">{provider.launchStageNote}</p>
                   )}
+                  <p className="text-[10px] text-muted-foreground">{provider.notes}</p>
+                  <p className="text-[10px] text-muted-foreground mt-2">
+                    <strong>Key import:</strong> {provider.keyImportPath}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground mt-1">
+                    <strong>Rotation:</strong> {provider.autoRotationNote}
+                  </p>
                 </div>
-
-                {/* API Pattern */}
-                <pre className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre mb-2">
-                  {provider.apiPattern}
-                </pre>
-
-                {provider.launchStageNote && (
-                  <p className="text-[10px] text-warning mb-2">{provider.launchStageNote}</p>
-                )}
-                <p className="text-[10px] text-muted-foreground">{provider.notes}</p>
-                <p className="text-[10px] text-muted-foreground mt-2">
-                  <strong>Key import:</strong> {provider.keyImportPath}
-                </p>
-                <p className="text-[10px] text-muted-foreground mt-1">
-                  <strong>Rotation:</strong> {provider.autoRotationNote}
-                </p>
-              </div>
+              </ReaderSubsection>
             )
           })}
         </div>
@@ -910,6 +920,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
 
       <LearnSection
         sectionId="cloud-responsibility"
+        steps="headings"
         title="Cloud Shared Responsibility & Key Ownership"
         icon={<Cloud size={20} className="text-primary" />}
       >

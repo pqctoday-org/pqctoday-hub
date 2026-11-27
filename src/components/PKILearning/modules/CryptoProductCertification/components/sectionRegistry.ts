@@ -35,10 +35,12 @@ export type SectionGroup = 'core' | 'fips' | 'cc-eu' | 'pci' | 'shared'
 export interface SectionEntry {
   Component: FC
   group: SectionGroup
+  /** D2: the section is taller than one screen budget, so it shows its parts as steps. */
+  steps?: boolean | 'headings'
 }
 
 export const SECTION_COMPONENTS: ReadonlyMap<string, SectionEntry> = new Map<string, SectionEntry>([
-  ['four-questions', { Component: FourQuestions, group: 'core' }],
+  ['four-questions', { Component: FourQuestions, group: 'core', steps: 'headings' }],
   ['scope-before-level', { Component: ScopeBeforeLevel, group: 'core' }],
   ['pqc-impact', { Component: PqcImpact, group: 'shared' }],
   ['hybrid-scope', { Component: HybridScope, group: 'shared' }],

@@ -244,8 +244,8 @@ export function LearnReader({
             <RoleButton
               emphasis="quiet"
               dense
-              disabled={!above && activeIndex <= 0}
-              onClick={() => goTo(above ? 0 : activeIndex - 1)}
+              disabled={activeIndex <= 0}
+              onClick={() => goTo(activeIndex - 1)}
             >
               {verbLabel('back')}
             </RoleButton>

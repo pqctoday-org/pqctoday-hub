@@ -735,7 +735,7 @@ export const ModuleShell = ({
     const learnContent = (
       <>
         <ModuleNoticeLine moduleId={manifest.id} className="mb-3" />
-        <LearnReader moduleId={manifest.id} showMap={false}>
+        <LearnReader moduleId={manifest.id}>
           {learnRaw !== undefined ? (
             resolve(learnRaw)
           ) : (

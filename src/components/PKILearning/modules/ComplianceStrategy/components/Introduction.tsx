@@ -16,6 +16,7 @@ import {
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Button } from '@/components/ui/button'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
+import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import {
   CNSA_2022_PREFERRED_LABEL,
   CNSA_ACQUISITION_LABEL,
@@ -330,356 +331,366 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
 }) => (
   <div className="space-y-8 w-full">
     {/* Section 5: Country-Specific Deadlines */}
-    <section className="glass-panel p-6">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 rounded-lg bg-primary/10">
-          <MapPin size={24} className="text-primary" />
+    <ReaderSubsection subsectionId="audit-1">
+      <section className="glass-panel p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <MapPin size={24} className="text-primary" />
+          </div>
+          <h2 className="text-xl font-bold text-gradient">Country-Specific Deadlines</h2>
         </div>
-        <h2 className="text-xl font-bold text-gradient">Country-Specific Deadlines</h2>
-      </div>
-      <div className="space-y-4 text-sm text-foreground/80">
-        <p>
-          Individual countries are setting their own PQC transition deadlines, and they do not line
-          up. Organizations operating internationally must track every jurisdiction they touch — the
-          binding date is the earliest one, not the average.
-        </p>
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="text-left py-2 px-2 font-bold text-muted-foreground">Country</th>
-                <th className="text-left py-2 px-2 font-bold text-muted-foreground">Agency</th>
-                <th className="text-left py-2 px-2 font-bold text-muted-foreground">
-                  Key Deadline
-                </th>
-                <th className="text-left py-2 px-2 font-bold text-muted-foreground">Details</th>
-              </tr>
-            </thead>
-            <tbody className="text-muted-foreground">
-              <tr className="border-b border-border/50">
-                <td className="py-2 px-2 font-medium text-foreground">United States</td>
-                <td className="py-2 px-2">EOP / OMB / NSA</td>
-                <td className="py-2 px-2 font-mono text-primary">2030</td>
-                <td className="py-2 px-2">
-                  Two parallel clocks.{' '}
-                  <strong>Federal agencies, excluding National Security Systems</strong>: EO 14412
-                  (22 June 2026) requires High Value Assets and high-impact systems to use PQC for
-                  key establishment by 31 December 2030 and for digital signatures by 31 December
-                  2031, implemented by OMB M-26-15; it also directs a proposed FAR rule that would
-                  require covered contractors to comply with NIST&rsquo;s FIPS by 31 December 2030.{' '}
-                  <strong>National security systems</strong> (a separate scope: whether a contract
-                  or system is an NSS is an input to check first, not an assumption): CNSA 2.0 per
-                  NSA FAQ version 2.2 — CNSA 2.0 algorithms required in new acquisitions from 1
-                  January 2027; equipment and services that cannot support CNSA 2.0 phased out by 31
-                  December 2030 absent an exception; CNSA 2.0 algorithms mandated for use by 31
-                  December 2031 unless otherwise noted. NSM-10&apos;s 2035 goal is separate.
-                </td>
-              </tr>
-              <tr className="border-b border-border/50">
-                <td className="py-2 px-2 font-medium text-foreground">Australia</td>
-                <td className="py-2 px-2">ASD</td>
-                <td className="py-2 px-2 font-mono text-primary">2030</td>
-                <td className="py-2 px-2">
-                  ASD recommends ceasing the use of traditional asymmetric cryptography (RSA, DH,
-                  ECDH, ECDSA) by the end of 2030; the ISM states these algorithms &ldquo;will not
-                  be approved beyond 2030&rdquo;. ASD&apos;s milestones: by end of 2026
-                  organisations should have a refined transition plan; by end of 2028 they should
-                  have commenced the transition, starting with critical systems and data; by end of
-                  2030 they should have completed it.
-                </td>
-              </tr>
-              <tr className="border-b border-border/50">
-                <td className="py-2 px-2 font-medium text-foreground">Canada</td>
-                <td className="py-2 px-2">CCCS</td>
-                <td className="py-2 px-2 font-mono text-primary">2026</td>
-                <td className="py-2 px-2">
-                  Federal departments submit PQC migration plans by April 2026; high-priority
-                  systems by 2031; full transition by 2035
-                </td>
-              </tr>
-              <tr className="border-b border-border/50">
-                <td className="py-2 px-2 font-medium text-foreground">United Kingdom</td>
-                <td className="py-2 px-2">NCSC</td>
-                <td className="py-2 px-2 font-mono text-primary">2028</td>
-                <td className="py-2 px-2">
-                  Three-phase roadmap: discovery (2025&ndash;2028), priority migration
-                  (2028&ndash;2031), full migration (2031&ndash;2035)
-                </td>
-              </tr>
-              <tr className="border-b border-border/50">
-                <td className="py-2 px-2 font-medium text-foreground">Czech Republic</td>
-                <td className="py-2 px-2">NUKIB</td>
-                <td className="py-2 px-2 font-mono text-primary">2030</td>
-                <td className="py-2 px-2">
-                  NÚKIB&apos;s annex on the quantum threat (English translation of Czech version
-                  2.0, valid from 1 February 2025) says it estimates the end of 2030 as the
-                  appropriate completion date for moving key establishment that protects sensitive
-                  information of a critical level of confidentiality to hybrid or stand-alone
-                  post-quantum schemes, and recommends starting the move to LMS or XMSS for firmware
-                  and software integrity as soon as possible. The related Minimum Requirements
-                  document (version 4.0) lists ML-KEM-1024 for stand-alone key establishment and
-                  says that entities liable under the Cyber Security Act must take NÚKIB&apos;s
-                  recommendations into account. We found no 2027 migration deadline in either
-                  document.
-                </td>
-              </tr>
-              <tr className="border-b border-border/50">
-                <td className="py-2 px-2 font-medium text-foreground">European Union</td>
-                <td className="py-2 px-2">EC</td>
-                <td className="py-2 px-2 font-mono text-primary">2030</td>
-                <td className="py-2 px-2">
-                  Coordinated Implementation Roadmap (v1.1, June 2025): high-risk systems by 2030,
-                  full transition by 2035 &mdash; aligned with NIST timelines
-                </td>
-              </tr>
-              <tr className="border-b border-border/50">
-                <td className="py-2 px-2 font-medium text-foreground">Israel</td>
-                <td className="py-2 px-2">INCD</td>
-                <td className="py-2 px-2 font-mono text-primary">&mdash;</td>
-                <td className="py-2 px-2">
-                  No PQC deadline found: the INCD cybersecurity strategy document we hold does not
-                  mention quantum
-                </td>
-              </tr>
-              <tr className="border-b border-border/50">
-                <td className="py-2 px-2 font-medium text-foreground">Taiwan</td>
-                <td className="py-2 px-2">PQC-CIA / III</td>
-                <td className="py-2 px-2 font-mono text-primary">&mdash;</td>
-                <td className="py-2 px-2">
-                  The Post-Quantum Cybersecurity Industry Alliance and the Institute for Information
-                  Industry published a PQC Migration Guide, version 1.00, on 16 April 2025. We found
-                  no Taiwan-specific migration deadline in it: its 2027 mentions are NIST&apos;s
-                  target for finishing the HQC standard and the CNSA 2.0 acquisition date. A 2027
-                  semiconductor-sector target is not verified here; check the original Taiwanese
-                  instrument before relying on one.
-                </td>
-              </tr>
-              <tr className="border-b border-border/50">
-                <td className="py-2 px-2 font-medium text-foreground">Singapore</td>
-                <td className="py-2 px-2">MAS</td>
-                <td className="py-2 px-2 font-mono text-primary">Guidance</td>
-                <td className="py-2 px-2">
-                  <strong>Financial institutions</strong>: MAS Circular MAS/TCRS/2024/01 (20
-                  February 2024) is an advisory listing measures to consider, such as a
-                  cryptographic inventory and crypto-agility; it sets no deadline. On 28 July 2026
-                  MAS said it will issue supervisory expectations later in 2026 with milestones and
-                  timelines, aiming for quantum resilience before the end of this decade. Those
-                  expectations had not yet been issued as of that statement.{' '}
-                  <strong>CII owners, government agencies and other organisations</strong>: CSA,
-                  GovTech and IMDA released a draft Quantum-Safe Migration Handbook (version 0.1, 23
-                  October 2025) for public consultation; it is voluntary and not prescriptive.
-                </td>
-              </tr>
-              <tr className="border-b border-border/50">
-                <td className="py-2 px-2 font-medium text-foreground">Germany</td>
-                <td className="py-2 px-2">BSI/DLR</td>
-                <td className="py-2 px-2 font-mono text-primary">2030</td>
-                <td className="py-2 px-2">
-                  QUANTITY initiative (March 2025) for quantum cryptanalysis; critical applications
-                  PQC-protected by end of 2030
-                </td>
-              </tr>
-              <tr>
-                <td className="py-2 px-2 font-medium text-foreground">G7</td>
-                <td className="py-2 px-2">CEG</td>
-                <td className="py-2 px-2 font-mono text-primary">2035</td>
-                <td className="py-2 px-2">
-                  Cyber Expert Group (January 2026): a roadmap for the financial sector that does
-                  not prescribe fixed timelines; guidance from several jurisdictions often points to
-                  2035 as an overall target date, and the period 2030&ndash;32 reflects the
-                  approaches G7 jurisdictions envisage for migrating critical systems
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div className="bg-muted/50 rounded-lg p-3 border border-border">
-          <p className="text-xs text-muted-foreground">
-            <strong className="text-foreground">Key takeaway:</strong> Organizations must meet the{' '}
-            <em>earliest</em> deadline across all jurisdictions where they operate. A
-            multi-jurisdiction organisation can plan to the earliest date that applies to it. ASD
-            recommends ceasing the use of traditional asymmetric cryptography by the end of 2030;
-            the EU roadmap recommends that high-risk use cases be transitioned as soon as possible
-            and no later than the end of 2030, and that the transition be completed for as many
-            systems as practically feasible by 2035.
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            Individual countries are setting their own PQC transition deadlines, and they do not
+            line up. Organizations operating internationally must track every jurisdiction they
+            touch — the binding date is the earliest one, not the average.
           </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-border">
+                  <th className="text-left py-2 px-2 font-bold text-muted-foreground">Country</th>
+                  <th className="text-left py-2 px-2 font-bold text-muted-foreground">Agency</th>
+                  <th className="text-left py-2 px-2 font-bold text-muted-foreground">
+                    Key Deadline
+                  </th>
+                  <th className="text-left py-2 px-2 font-bold text-muted-foreground">Details</th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                <tr className="border-b border-border/50">
+                  <td className="py-2 px-2 font-medium text-foreground">United States</td>
+                  <td className="py-2 px-2">EOP / OMB / NSA</td>
+                  <td className="py-2 px-2 font-mono text-primary">2030</td>
+                  <td className="py-2 px-2">
+                    Two parallel clocks.{' '}
+                    <strong>Federal agencies, excluding National Security Systems</strong>: EO 14412
+                    (22 June 2026) requires High Value Assets and high-impact systems to use PQC for
+                    key establishment by 31 December 2030 and for digital signatures by 31 December
+                    2031, implemented by OMB M-26-15; it also directs a proposed FAR rule that would
+                    require covered contractors to comply with NIST&rsquo;s FIPS by 31 December
+                    2030. <strong>National security systems</strong> (a separate scope: whether a
+                    contract or system is an NSS is an input to check first, not an assumption):
+                    CNSA 2.0 per NSA FAQ version 2.2 — CNSA 2.0 algorithms required in new
+                    acquisitions from 1 January 2027; equipment and services that cannot support
+                    CNSA 2.0 phased out by 31 December 2030 absent an exception; CNSA 2.0 algorithms
+                    mandated for use by 31 December 2031 unless otherwise noted. NSM-10&apos;s 2035
+                    goal is separate.
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="py-2 px-2 font-medium text-foreground">Australia</td>
+                  <td className="py-2 px-2">ASD</td>
+                  <td className="py-2 px-2 font-mono text-primary">2030</td>
+                  <td className="py-2 px-2">
+                    ASD recommends ceasing the use of traditional asymmetric cryptography (RSA, DH,
+                    ECDH, ECDSA) by the end of 2030; the ISM states these algorithms &ldquo;will not
+                    be approved beyond 2030&rdquo;. ASD&apos;s milestones: by end of 2026
+                    organisations should have a refined transition plan; by end of 2028 they should
+                    have commenced the transition, starting with critical systems and data; by end
+                    of 2030 they should have completed it.
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="py-2 px-2 font-medium text-foreground">Canada</td>
+                  <td className="py-2 px-2">CCCS</td>
+                  <td className="py-2 px-2 font-mono text-primary">2026</td>
+                  <td className="py-2 px-2">
+                    Federal departments submit PQC migration plans by April 2026; high-priority
+                    systems by 2031; full transition by 2035
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="py-2 px-2 font-medium text-foreground">United Kingdom</td>
+                  <td className="py-2 px-2">NCSC</td>
+                  <td className="py-2 px-2 font-mono text-primary">2028</td>
+                  <td className="py-2 px-2">
+                    Three-phase roadmap: discovery (2025&ndash;2028), priority migration
+                    (2028&ndash;2031), full migration (2031&ndash;2035)
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="py-2 px-2 font-medium text-foreground">Czech Republic</td>
+                  <td className="py-2 px-2">NUKIB</td>
+                  <td className="py-2 px-2 font-mono text-primary">2030</td>
+                  <td className="py-2 px-2">
+                    NÚKIB&apos;s annex on the quantum threat (English translation of Czech version
+                    2.0, valid from 1 February 2025) says it estimates the end of 2030 as the
+                    appropriate completion date for moving key establishment that protects sensitive
+                    information of a critical level of confidentiality to hybrid or stand-alone
+                    post-quantum schemes, and recommends starting the move to LMS or XMSS for
+                    firmware and software integrity as soon as possible. The related Minimum
+                    Requirements document (version 4.0) lists ML-KEM-1024 for stand-alone key
+                    establishment and says that entities liable under the Cyber Security Act must
+                    take NÚKIB&apos;s recommendations into account. We found no 2027 migration
+                    deadline in either document.
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="py-2 px-2 font-medium text-foreground">European Union</td>
+                  <td className="py-2 px-2">EC</td>
+                  <td className="py-2 px-2 font-mono text-primary">2030</td>
+                  <td className="py-2 px-2">
+                    Coordinated Implementation Roadmap (v1.1, June 2025): high-risk systems by 2030,
+                    full transition by 2035 &mdash; aligned with NIST timelines
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="py-2 px-2 font-medium text-foreground">Israel</td>
+                  <td className="py-2 px-2">INCD</td>
+                  <td className="py-2 px-2 font-mono text-primary">&mdash;</td>
+                  <td className="py-2 px-2">
+                    No PQC deadline found: the INCD cybersecurity strategy document we hold does not
+                    mention quantum
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="py-2 px-2 font-medium text-foreground">Taiwan</td>
+                  <td className="py-2 px-2">PQC-CIA / III</td>
+                  <td className="py-2 px-2 font-mono text-primary">&mdash;</td>
+                  <td className="py-2 px-2">
+                    The Post-Quantum Cybersecurity Industry Alliance and the Institute for
+                    Information Industry published a PQC Migration Guide, version 1.00, on 16 April
+                    2025. We found no Taiwan-specific migration deadline in it: its 2027 mentions
+                    are NIST&apos;s target for finishing the HQC standard and the CNSA 2.0
+                    acquisition date. A 2027 semiconductor-sector target is not verified here; check
+                    the original Taiwanese instrument before relying on one.
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="py-2 px-2 font-medium text-foreground">Singapore</td>
+                  <td className="py-2 px-2">MAS</td>
+                  <td className="py-2 px-2 font-mono text-primary">Guidance</td>
+                  <td className="py-2 px-2">
+                    <strong>Financial institutions</strong>: MAS Circular MAS/TCRS/2024/01 (20
+                    February 2024) is an advisory listing measures to consider, such as a
+                    cryptographic inventory and crypto-agility; it sets no deadline. On 28 July 2026
+                    MAS said it will issue supervisory expectations later in 2026 with milestones
+                    and timelines, aiming for quantum resilience before the end of this decade.
+                    Those expectations had not yet been issued as of that statement.{' '}
+                    <strong>CII owners, government agencies and other organisations</strong>: CSA,
+                    GovTech and IMDA released a draft Quantum-Safe Migration Handbook (version 0.1,
+                    23 October 2025) for public consultation; it is voluntary and not prescriptive.
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="py-2 px-2 font-medium text-foreground">Germany</td>
+                  <td className="py-2 px-2">BSI/DLR</td>
+                  <td className="py-2 px-2 font-mono text-primary">2030</td>
+                  <td className="py-2 px-2">
+                    QUANTITY initiative (March 2025) for quantum cryptanalysis; critical
+                    applications PQC-protected by end of 2030
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-2 px-2 font-medium text-foreground">G7</td>
+                  <td className="py-2 px-2">CEG</td>
+                  <td className="py-2 px-2 font-mono text-primary">2035</td>
+                  <td className="py-2 px-2">
+                    Cyber Expert Group (January 2026): a roadmap for the financial sector that does
+                    not prescribe fixed timelines; guidance from several jurisdictions often points
+                    to 2035 as an overall target date, and the period 2030&ndash;32 reflects the
+                    approaches G7 jurisdictions envisage for migrating critical systems
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <p className="text-xs text-muted-foreground">
+              <strong className="text-foreground">Key takeaway:</strong> Organizations must meet the{' '}
+              <em>earliest</em> deadline across all jurisdictions where they operate. A
+              multi-jurisdiction organisation can plan to the earliest date that applies to it. ASD
+              recommends ceasing the use of traditional asymmetric cryptography by the end of 2030;
+              the EU roadmap recommends that high-risk use cases be transitioned as soon as possible
+              and no later than the end of 2030, and that the transition be completed for as many
+              systems as practically feasible by 2035.
+            </p>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </ReaderSubsection>
 
     {/* Section 6: Compliance Dependencies */}
-    <section className="glass-panel p-6">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 rounded-lg bg-secondary/10">
-          <Lock size={24} className="text-secondary" />
+    <ReaderSubsection subsectionId="audit-2">
+      <section className="glass-panel p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-secondary/10">
+            <Lock size={24} className="text-secondary" />
+          </div>
+          <h2 className="text-xl font-bold text-gradient">Compliance Dependencies</h2>
         </div>
-        <h2 className="text-xl font-bold text-gradient">Compliance Dependencies</h2>
-      </div>
-      <div className="space-y-4 text-sm text-foreground/80">
-        <p>
-          Several cross-cutting compliance requirements affect PQC migration timelines regardless of
-          jurisdiction.
-        </p>
-        <div className="space-y-3">
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <div className="text-sm font-bold text-foreground mb-1">
-              <InlineTooltip term="FIPS 140-3">FIPS 140-3</InlineTooltip> &amp;{' '}
-              <InlineTooltip term="CMVP">CMVP</InlineTooltip>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              The Cryptographic Module Validation Program certifies cryptographic implementations
-              for government use. PQC algorithm implementations (FIPS 203/204/205) must undergo CMVP
-              validation before deployment in federal systems. These are separate assurance
-              programs, not points on one scale. CAVP validates an algorithm implementation. CMVP
-              validates a cryptographic module (FIPS 140-3), and a module &ldquo;in process&rdquo;
-              is not yet validated. &ldquo;FIPS mode&rdquo; is a vendor configuration claim unless a
-              CMVP certificate covers that exact module and version. FedRAMP authorizes a cloud
-              service, and WebTrust audits a certificate authority; neither validates cryptography.
-              This certification backlog is a key dependency in migration timelines.
-            </p>
-          </div>
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <div className="text-sm font-bold text-foreground mb-1">
-              <InlineTooltip term="eIDAS">eIDAS 2.0</InlineTooltip> (EU Digital Identity)
-            </div>
-            <p className="text-xs text-muted-foreground">
-              The updated EU regulation for electronic identification requires each Member State to
-              provide at least one European Digital Identity (EUDI) wallet within 24 months of the
-              entry into force of the wallet implementing acts (Implementing Regulation (EU)
-              2024/2981 was published on 4 December 2024). The regulation text and the EUDI Wallet
-              architecture and reference framework (ARF) we checked do not mention quantum
-              computing; the SD-JWT standard (RFC 9901) leaves the choice of signature algorithm to
-              the application, including post-quantum algorithms &ldquo;when they are ready&rdquo;.
-            </p>
-          </div>
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <div className="text-sm font-bold text-foreground mb-1">
-              Executive Order 14306 &amp; CISA PQC Product Guidance
-            </div>
-            <p className="text-xs text-muted-foreground">
-              EO 14306 (June 6, 2025) &mdash; &ldquo;Sustaining Select Efforts to Strengthen the
-              Nation&apos;s Cybersecurity&rdquo; &mdash; directs CISA, in consultation with NSA, to
-              publish and maintain a list of product categories in which PQC-capable products are
-              widely available (initial list due December 1, 2025). CISA subsequently issued
-              advisory procurement guidance recommending that agencies acquire PQC capabilities in
-              new federal product and service acquisitions (EO 14306 removed EO 14144&apos;s binding
-              solicitation requirement), encouraging market demand for PQC-capable solutions.
-            </p>
-          </div>
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <div className="text-sm font-bold text-foreground mb-1">
-              Executive Order 14412 &amp; OMB M-26-15 &mdash; the binding federal civilian mandate
-            </div>
-            <p className="text-xs text-muted-foreground">
-              EO 14412 (signed June 22, 2026) &mdash; &ldquo;Securing the Nation Against Advanced
-              Cryptographic Attacks&rdquo; &mdash; is the order that actually sets dates. Federal
-              agencies&rsquo; High Value Assets and high-impact systems (National Security Systems
-              excluded) must use PQC for <strong>key establishment by December 31, 2030</strong> and
-              for <strong>digital signatures by December 31, 2031</strong>. The function split is
-              deliberate: key establishment carries harvest-now-decrypt-later exposure, so it moves
-              first. It further directs the FAR Council to publish a proposed rule (due 19 December
-              2026, 180 days after EO 14412) that would require covered contractors to comply by 31
-              December 2030 with NIST&rsquo;s FIPS, including all applicable FIPS incorporating
-              PQC-compliant algorithms; the order directs that proposed rule, it is not itself the
-              rule. It also directs CISA guidance on minimum{' '}
-              <InlineTooltip term="CBOM">CBOM</InlineTooltip> elements (due 19 March 2027, 270 days
-              after EO 14412). OMB Memorandum M-26-15 (June 24, 2026) is the implementing guidance:
-              a five-phase agency schedule and PQC migration plans filed with OMB. National security
-              systems are out of scope &mdash; they remain under CNSA 2.0.
-            </p>
-          </div>
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <div className="text-sm font-bold text-foreground mb-1">
-              <InlineTooltip term="DORA">DORA</InlineTooltip> (EU Digital Operational Resilience)
-            </div>
-            <p className="text-xs text-muted-foreground">
-              The EU&apos;s Digital Operational Resilience Act (enforcement January 2025) requires
-              financial institutions to implement robust ICT risk management including cryptographic
-              controls. While not PQC-specific yet, organizations subject to DORA must demonstrate
-              encryption resilience planning that will inevitably encompass quantum threats.
-            </p>
-          </div>
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <div className="text-sm font-bold text-foreground mb-1">
-              <InlineTooltip term="CBOM">CBOM</InlineTooltip> (Cryptographic Bill of Materials)
-            </div>
-            <p className="text-xs text-muted-foreground">
-              A CBOM is your foundational compliance artifact &mdash; you cannot migrate what you
-              haven&apos;t inventoried, and in most organizations the inventory does not yet exist
-              in any auditable form. EO 14412 puts a date on it: CISA guidance on the minimum
-              elements of a CBOM is due 19 March 2027, 270 days after the order, to enable automated
-              assessment of cryptographic assets. For the full CBOM framework, including CycloneDX
-              format requirements and vendor contract language, see{' '}
-              <Link to="/learn/vendor-risk" className="text-primary hover:underline">
-                Vendor &amp; Supply Chain Risk
-              </Link>
-              .
-            </p>
-          </div>
-        </div>
-        <div className="bg-muted/50 rounded-lg p-3 border border-status-warning/20">
-          <p className="text-xs text-muted-foreground">
-            <AlertTriangle size={12} className="inline text-status-warning mr-1" />
-            <strong className="text-foreground">Industry finding:</strong> most financial-sector
-            organisations report being unprepared for post-quantum cybersecurity (Europol&apos;s
-            Quantum Safe Financial Forum, Call to Action, 2025).
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            Several cross-cutting compliance requirements affect PQC migration timelines regardless
+            of jurisdiction.
           </p>
+          <div className="space-y-3">
+            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div className="text-sm font-bold text-foreground mb-1">
+                <InlineTooltip term="FIPS 140-3">FIPS 140-3</InlineTooltip> &amp;{' '}
+                <InlineTooltip term="CMVP">CMVP</InlineTooltip>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                The Cryptographic Module Validation Program certifies cryptographic implementations
+                for government use. PQC algorithm implementations (FIPS 203/204/205) must undergo
+                CMVP validation before deployment in federal systems. These are separate assurance
+                programs, not points on one scale. CAVP validates an algorithm implementation. CMVP
+                validates a cryptographic module (FIPS 140-3), and a module &ldquo;in process&rdquo;
+                is not yet validated. &ldquo;FIPS mode&rdquo; is a vendor configuration claim unless
+                a CMVP certificate covers that exact module and version. FedRAMP authorizes a cloud
+                service, and WebTrust audits a certificate authority; neither validates
+                cryptography. This certification backlog is a key dependency in migration timelines.
+              </p>
+            </div>
+            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div className="text-sm font-bold text-foreground mb-1">
+                <InlineTooltip term="eIDAS">eIDAS 2.0</InlineTooltip> (EU Digital Identity)
+              </div>
+              <p className="text-xs text-muted-foreground">
+                The updated EU regulation for electronic identification requires each Member State
+                to provide at least one European Digital Identity (EUDI) wallet within 24 months of
+                the entry into force of the wallet implementing acts (Implementing Regulation (EU)
+                2024/2981 was published on 4 December 2024). The regulation text and the EUDI Wallet
+                architecture and reference framework (ARF) we checked do not mention quantum
+                computing; the SD-JWT standard (RFC 9901) leaves the choice of signature algorithm
+                to the application, including post-quantum algorithms &ldquo;when they are
+                ready&rdquo;.
+              </p>
+            </div>
+            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div className="text-sm font-bold text-foreground mb-1">
+                Executive Order 14306 &amp; CISA PQC Product Guidance
+              </div>
+              <p className="text-xs text-muted-foreground">
+                EO 14306 (June 6, 2025) &mdash; &ldquo;Sustaining Select Efforts to Strengthen the
+                Nation&apos;s Cybersecurity&rdquo; &mdash; directs CISA, in consultation with NSA,
+                to publish and maintain a list of product categories in which PQC-capable products
+                are widely available (initial list due December 1, 2025). CISA subsequently issued
+                advisory procurement guidance recommending that agencies acquire PQC capabilities in
+                new federal product and service acquisitions (EO 14306 removed EO 14144&apos;s
+                binding solicitation requirement), encouraging market demand for PQC-capable
+                solutions.
+              </p>
+            </div>
+            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div className="text-sm font-bold text-foreground mb-1">
+                Executive Order 14412 &amp; OMB M-26-15 &mdash; the binding federal civilian mandate
+              </div>
+              <p className="text-xs text-muted-foreground">
+                EO 14412 (signed June 22, 2026) &mdash; &ldquo;Securing the Nation Against Advanced
+                Cryptographic Attacks&rdquo; &mdash; is the order that actually sets dates. Federal
+                agencies&rsquo; High Value Assets and high-impact systems (National Security Systems
+                excluded) must use PQC for <strong>key establishment by December 31, 2030</strong>{' '}
+                and for <strong>digital signatures by December 31, 2031</strong>. The function split
+                is deliberate: key establishment carries harvest-now-decrypt-later exposure, so it
+                moves first. It further directs the FAR Council to publish a proposed rule (due 19
+                December 2026, 180 days after EO 14412) that would require covered contractors to
+                comply by 31 December 2030 with NIST&rsquo;s FIPS, including all applicable FIPS
+                incorporating PQC-compliant algorithms; the order directs that proposed rule, it is
+                not itself the rule. It also directs CISA guidance on minimum{' '}
+                <InlineTooltip term="CBOM">CBOM</InlineTooltip> elements (due 19 March 2027, 270
+                days after EO 14412). OMB Memorandum M-26-15 (June 24, 2026) is the implementing
+                guidance: a five-phase agency schedule and PQC migration plans filed with OMB.
+                National security systems are out of scope &mdash; they remain under CNSA 2.0.
+              </p>
+            </div>
+            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div className="text-sm font-bold text-foreground mb-1">
+                <InlineTooltip term="DORA">DORA</InlineTooltip> (EU Digital Operational Resilience)
+              </div>
+              <p className="text-xs text-muted-foreground">
+                The EU&apos;s Digital Operational Resilience Act (enforcement January 2025) requires
+                financial institutions to implement robust ICT risk management including
+                cryptographic controls. While not PQC-specific yet, organizations subject to DORA
+                must demonstrate encryption resilience planning that will inevitably encompass
+                quantum threats.
+              </p>
+            </div>
+            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div className="text-sm font-bold text-foreground mb-1">
+                <InlineTooltip term="CBOM">CBOM</InlineTooltip> (Cryptographic Bill of Materials)
+              </div>
+              <p className="text-xs text-muted-foreground">
+                A CBOM is your foundational compliance artifact &mdash; you cannot migrate what you
+                haven&apos;t inventoried, and in most organizations the inventory does not yet exist
+                in any auditable form. EO 14412 puts a date on it: CISA guidance on the minimum
+                elements of a CBOM is due 19 March 2027, 270 days after the order, to enable
+                automated assessment of cryptographic assets. For the full CBOM framework, including
+                CycloneDX format requirements and vendor contract language, see{' '}
+                <Link to="/learn/vendor-risk" className="text-primary hover:underline">
+                  Vendor &amp; Supply Chain Risk
+                </Link>
+                .
+              </p>
+            </div>
+          </div>
+          <div className="bg-muted/50 rounded-lg p-3 border border-status-warning/20">
+            <p className="text-xs text-muted-foreground">
+              <AlertTriangle size={12} className="inline text-status-warning mr-1" />
+              <strong className="text-foreground">Industry finding:</strong> most financial-sector
+              organisations report being unprepared for post-quantum cybersecurity (Europol&apos;s
+              Quantum Safe Financial Forum, Call to Action, 2025).
+            </p>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </ReaderSubsection>
 
     {/* Section 7: Workshop Preview */}
-    <section className="glass-panel p-6">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 rounded-lg bg-primary/10">
-          <CheckSquare size={24} className="text-primary" />
+    <ReaderSubsection subsectionId="audit-3">
+      <section className="glass-panel p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <CheckSquare size={24} className="text-primary" />
+          </div>
+          <h2 className="text-xl font-bold text-gradient">Workshop Overview</h2>
         </div>
-        <h2 className="text-xl font-bold text-gradient">Workshop Overview</h2>
-      </div>
-      <div className="space-y-4 text-sm text-foreground/80">
-        <p>
-          This workshop guides you through building a comprehensive compliance strategy in three
-          steps:
-        </p>
-        <div className="space-y-2">
-          {[
-            {
-              n: 1,
-              t: 'Jurisdiction Mapper',
-              d: 'Select your operating jurisdictions and see which frameworks, deadlines, and requirements apply. Identify conflicts between jurisdictions.',
-              icon: Globe,
-            },
-            {
-              n: 2,
-              t: 'Audit Readiness Checklist',
-              d: 'Build a comprehensive audit readiness checklist covering cryptographic inventory, policy, technical controls, vendor management, and documentation.',
-              icon: CheckSquare,
-            },
-            {
-              n: 3,
-              t: 'Compliance Timeline Builder',
-              d: 'Overlay regulatory deadlines with your migration milestones. Identify gaps and build a timeline to close them.',
-              icon: CalendarRange,
-            },
-          ].map((step) => {
-            const Icon = step.icon
-            return (
-              <div key={step.n} className="flex items-start gap-3 bg-muted/50 rounded-lg p-3">
-                <div className="p-1.5 rounded bg-primary/10 shrink-0">
-                  <Icon size={16} className="text-primary" />
-                </div>
-                <div>
-                  <div className="text-sm font-medium text-foreground">
-                    Step {step.n}: {step.t}
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            This workshop guides you through building a comprehensive compliance strategy in three
+            steps:
+          </p>
+          <div className="space-y-2">
+            {[
+              {
+                n: 1,
+                t: 'Jurisdiction Mapper',
+                d: 'Select your operating jurisdictions and see which frameworks, deadlines, and requirements apply. Identify conflicts between jurisdictions.',
+                icon: Globe,
+              },
+              {
+                n: 2,
+                t: 'Audit Readiness Checklist',
+                d: 'Build a comprehensive audit readiness checklist covering cryptographic inventory, policy, technical controls, vendor management, and documentation.',
+                icon: CheckSquare,
+              },
+              {
+                n: 3,
+                t: 'Compliance Timeline Builder',
+                d: 'Overlay regulatory deadlines with your migration milestones. Identify gaps and build a timeline to close them.',
+                icon: CalendarRange,
+              },
+            ].map((step) => {
+              const Icon = step.icon
+              return (
+                <div key={step.n} className="flex items-start gap-3 bg-muted/50 rounded-lg p-3">
+                  <div className="p-1.5 rounded bg-primary/10 shrink-0">
+                    <Icon size={16} className="text-primary" />
                   </div>
-                  <p className="text-xs text-muted-foreground">{step.d}</p>
+                  <div>
+                    <div className="text-sm font-medium text-foreground">
+                      Step {step.n}: {step.t}
+                    </div>
+                    <p className="text-xs text-muted-foreground">{step.d}</p>
+                  </div>
                 </div>
-              </div>
-            )
-          })}
+              )
+            })}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </ReaderSubsection>
 
     {/* CTA */}
     <div className="text-center">
@@ -711,6 +722,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       id: 'audit',
       label: 'Deadlines & Workshop',
       content: <Step3CountriesAndWorkshop onNavigateToWorkshop={onNavigateToWorkshop} />,
+      steps: true,
     },
   ]
 

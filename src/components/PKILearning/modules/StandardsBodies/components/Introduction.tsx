@@ -21,6 +21,7 @@ import {
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Button } from '@/components/ui/button'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
+import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import { ETSI_MEMBERS, ITU_MEMBERS, SC27_MEMBERS, THREEGPP_MEMBERSHIP } from '../data'
 
 interface IntroductionProps {
@@ -551,226 +552,232 @@ const Step3GlobalRegional: React.FC = () => (
 
 const Step4AppPagesGuide: React.FC = () => (
   <div className="space-y-8 w-full">
-    <section className="glass-panel p-6">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 rounded-lg bg-primary/10">
-          <Scale size={24} className="text-primary" />
-        </div>
-        <h2 className="text-xl font-bold text-gradient">Reading the App: The Compliance Page</h2>
-      </div>
-      <div className="space-y-4 text-sm text-foreground/80">
-        <p>
-          The app&apos;s{' '}
-          <Link to="/compliance" className="text-primary hover:underline font-medium">
-            /compliance page
-          </Link>{' '}
-          tracks 48+ PQC compliance frameworks. Each framework maps directly to a body covered in
-          this module.
-        </p>
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="text-left py-2 px-3 font-bold text-muted-foreground">Framework</th>
-                <th className="text-left py-2 px-3 font-bold text-muted-foreground">
-                  Enforcement Body
-                </th>
-                <th className="text-left py-2 px-3 font-bold text-muted-foreground">Body Type</th>
-                <th className="text-left py-2 px-3 font-bold text-muted-foreground">Scope</th>
-              </tr>
-            </thead>
-            <tbody className="text-muted-foreground">
-              {[
-                {
-                  fw: 'FIPS 140-3',
-                  body: 'NIST / CMVP',
-                  type: 'Standards + Certification',
-                  scope: 'US',
-                },
-                { fw: 'CNSA 2.0', body: 'NSA', type: 'Government Agency', scope: 'US (NSS)' },
-                {
-                  fw: 'NIS2 Directive',
-                  body: 'EU Member States / ENISA',
-                  type: 'Regulatory / Certification',
-                  scope: 'EU',
-                },
-                {
-                  fw: 'eIDAS 2.0',
-                  body: 'Member State supervisory bodies',
-                  type: 'Regulatory',
-                  scope: 'EU',
-                },
-                { fw: 'ANSSI PQC', body: 'ANSSI', type: 'Government Agency', scope: 'France' },
-                { fw: 'BSI TR-02102', body: 'BSI', type: 'Government Agency', scope: 'Germany' },
-                {
-                  fw: 'ETSI TS 103 744',
-                  body: 'ETSI TC CYBER',
-                  type: 'Standards Body',
-                  scope: 'EU/Global',
-                },
-                {
-                  fw: 'EUCC',
-                  body: 'Accredited certification bodies',
-                  type: 'Certification Body',
-                  scope: 'EU',
-                },
-              ].map((row) => (
-                <tr key={row.fw} className="border-b border-border/50">
-                  <td className="py-2 px-3 font-medium text-foreground">{row.fw}</td>
-                  <td className="py-2 px-3">{row.body}</td>
-                  <td className="py-2 px-3">{row.type}</td>
-                  <td className="py-2 px-3">{row.scope}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <Link
-          to="/compliance"
-          className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
-        >
-          <ExternalLink size={14} />
-          Explore all 48+ frameworks in the Compliance Tracker
-        </Link>
-      </div>
-    </section>
-
-    <section className="glass-panel p-6">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 rounded-lg bg-secondary/10">
-          <CheckCircle2 size={24} className="text-secondary" />
-        </div>
-        <h2 className="text-xl font-bold text-gradient">Reading the App: The Migrate Page</h2>
-      </div>
-      <div className="space-y-4 text-sm text-foreground/80">
-        <p>
-          The{' '}
-          <Link to="/migrate" className="text-primary hover:underline font-medium">
-            /migrate page
-          </Link>{' '}
-          shows PQC readiness for products across 7 infrastructure layers. Each product&apos;s FIPS
-          validation badge maps to a specific certification body and program.
-        </p>
-        <div className="space-y-3">
-          <div className="bg-status-success/5 rounded-lg p-3 border border-status-success/20">
-            <div className="flex items-center gap-2 mb-1">
-              <CheckCircle2 size={14} className="text-status-success" />
-              <span className="font-semibold text-sm text-foreground">
-                FIPS Validated (green badge)
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              The product has a CMVP certificate. FIPS 140-3 certificates are the current ones: FIPS
-              140-2 certificates moved to the CMVP Historical list on 21/22 September 2026; CMVP
-              supports the purchase and use of historical-list modules for existing systems. Check
-              the certificate status on the official NIST CMVP database.
-            </p>
+    <ReaderSubsection subsectionId="app-pages-1">
+      <section className="glass-panel p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <Scale size={24} className="text-primary" />
           </div>
-          <div className="bg-status-warning/5 rounded-lg p-3 border border-status-warning/20">
-            <div className="flex items-center gap-2 mb-1">
-              <AlertTriangle size={14} className="text-status-warning" />
-              <span className="font-semibold text-sm text-foreground">Partial (amber badge)</span>
+          <h2 className="text-xl font-bold text-gradient">Reading the App: The Compliance Page</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            The app&apos;s{' '}
+            <Link to="/compliance" className="text-primary hover:underline font-medium">
+              /compliance page
+            </Link>{' '}
+            tracks 48+ PQC compliance frameworks. Each framework maps directly to a body covered in
+            this module.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-border">
+                  <th className="text-left py-2 px-3 font-bold text-muted-foreground">Framework</th>
+                  <th className="text-left py-2 px-3 font-bold text-muted-foreground">
+                    Enforcement Body
+                  </th>
+                  <th className="text-left py-2 px-3 font-bold text-muted-foreground">Body Type</th>
+                  <th className="text-left py-2 px-3 font-bold text-muted-foreground">Scope</th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                {[
+                  {
+                    fw: 'FIPS 140-3',
+                    body: 'NIST / CMVP',
+                    type: 'Standards + Certification',
+                    scope: 'US',
+                  },
+                  { fw: 'CNSA 2.0', body: 'NSA', type: 'Government Agency', scope: 'US (NSS)' },
+                  {
+                    fw: 'NIS2 Directive',
+                    body: 'EU Member States / ENISA',
+                    type: 'Regulatory / Certification',
+                    scope: 'EU',
+                  },
+                  {
+                    fw: 'eIDAS 2.0',
+                    body: 'Member State supervisory bodies',
+                    type: 'Regulatory',
+                    scope: 'EU',
+                  },
+                  { fw: 'ANSSI PQC', body: 'ANSSI', type: 'Government Agency', scope: 'France' },
+                  { fw: 'BSI TR-02102', body: 'BSI', type: 'Government Agency', scope: 'Germany' },
+                  {
+                    fw: 'ETSI TS 103 744',
+                    body: 'ETSI TC CYBER',
+                    type: 'Standards Body',
+                    scope: 'EU/Global',
+                  },
+                  {
+                    fw: 'EUCC',
+                    body: 'Accredited certification bodies',
+                    type: 'Certification Body',
+                    scope: 'EU',
+                  },
+                ].map((row) => (
+                  <tr key={row.fw} className="border-b border-border/50">
+                    <td className="py-2 px-3 font-medium text-foreground">{row.fw}</td>
+                    <td className="py-2 px-3">{row.body}</td>
+                    <td className="py-2 px-3">{row.type}</td>
+                    <td className="py-2 px-3">{row.scope}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Link
+            to="/compliance"
+            className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+          >
+            <ExternalLink size={14} />
+            Explore all 48+ frameworks in the Compliance Tracker
+          </Link>
+        </div>
+      </section>
+    </ReaderSubsection>
+
+    <ReaderSubsection subsectionId="app-pages-2">
+      <section className="glass-panel p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-secondary/10">
+            <CheckCircle2 size={24} className="text-secondary" />
+          </div>
+          <h2 className="text-xl font-bold text-gradient">Reading the App: The Migrate Page</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            The{' '}
+            <Link to="/migrate" className="text-primary hover:underline font-medium">
+              /migrate page
+            </Link>{' '}
+            shows PQC readiness for products across 7 infrastructure layers. Each product&apos;s
+            FIPS validation badge maps to a specific certification body and program.
+          </p>
+          <div className="space-y-3">
+            <div className="bg-status-success/5 rounded-lg p-3 border border-status-success/20">
+              <div className="flex items-center gap-2 mb-1">
+                <CheckCircle2 size={14} className="text-status-success" />
+                <span className="font-semibold text-sm text-foreground">
+                  FIPS Validated (green badge)
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                The product has a CMVP certificate. FIPS 140-3 certificates are the current ones:
+                FIPS 140-2 certificates moved to the CMVP Historical list on 21/22 September 2026;
+                CMVP supports the purchase and use of historical-list modules for existing systems.
+                Check the certificate status on the official NIST CMVP database.
+              </p>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Covers FedRAMP authorization, WebTrust audit, or FIPS-mode operation — partial
-              certification evidence but not a full CMVP certificate.
-            </p>
+            <div className="bg-status-warning/5 rounded-lg p-3 border border-status-warning/20">
+              <div className="flex items-center gap-2 mb-1">
+                <AlertTriangle size={14} className="text-status-warning" />
+                <span className="font-semibold text-sm text-foreground">Partial (amber badge)</span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Covers FedRAMP authorization, WebTrust audit, or FIPS-mode operation — partial
+                certification evidence but not a full CMVP certificate.
+              </p>
+            </div>
+            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div className="flex items-center gap-2 mb-1">
+                <Lock size={14} className="text-muted-foreground" />
+                <span className="font-semibold text-sm text-foreground">No (gray badge)</span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                No CMVP certificate found. The product may claim PQC support but has not undergone
+                formal certification.
+              </p>
+            </div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="flex items-center gap-2 mb-1">
-              <Lock size={14} className="text-muted-foreground" />
-              <span className="font-semibold text-sm text-foreground">No (gray badge)</span>
-            </div>
             <p className="text-xs text-muted-foreground">
-              No CMVP certificate found. The product may claim PQC support but has not undergone
-              formal certification.
+              <strong className="text-foreground">Also shown:</strong> CC certification badges
+              (Common Criteria CCRA / EUCC) and CAVP algorithm validation (algorithm-level, below
+              module-level). These link back to ENISA (EUCC) and NIST CAVP respectively.
+            </p>
+          </div>
+          <Link
+            to="/migrate"
+            className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+          >
+            <ExternalLink size={14} />
+            Explore the PQC Migration Workbench
+          </Link>
+        </div>
+      </section>
+    </ReaderSubsection>
+
+    <ReaderSubsection subsectionId="app-pages-3">
+      <section className="glass-panel p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <Network size={24} className="text-primary" />
+          </div>
+          <h2 className="text-xl font-bold text-gradient">
+            The Full Standards → Certification → Compliance Pipeline
+          </h2>
+        </div>
+        <div className="space-y-3 text-sm text-foreground/80">
+          <p>
+            Here is how NIST IR 8547, CMVP, and CNSA 2.0 work together in a single procurement
+            scenario:
+          </p>
+          {[
+            {
+              n: 1,
+              title: 'NIST publishes FIPS 203',
+              body: 'Standards body',
+              desc: 'Defines the ML-KEM algorithm specification, parameters (ML-KEM-512/768/1024), and security levels.',
+            },
+            {
+              n: 2,
+              title: 'CAVP algorithm validation (via ACVP)',
+              body: 'NIST CAVP (algorithm testing)',
+              desc: 'An accredited lab tests the ML-KEM implementation through NIST’s ACVTS: ACVP delivers FIPS 203 test vector sets, the implementation returns its answers, and NIST issues a CAVP algorithm certificate once they are accepted.',
+            },
+            {
+              n: 3,
+              title: 'CMVP lab validates module',
+              body: 'Certification body',
+              desc: 'An NVLAP-accredited lab tests the HSM against FIPS 140-3; CMVP (NIST/CSE) reviews the report and issues the certificate. The time this takes varies; the CMVP Modules in Process list shows where a submission is.',
+            },
+            {
+              n: 4,
+              title: 'CNSA 2.0 mandate activates',
+              body: 'Regulatory agency (NSA)',
+              desc: "NSA CNSA 2.0 requires National Security Systems to use ML-KEM-1024 (from FIPS 203) for key establishment. NSA's CNSA 2.0 FAQ (v2.2, October 2026) quotes CNSSP 15 as requiring CNSA 2.0 algorithms in all new NSS acquisitions by 1 January 2027, says that by 31 December 2030 NSS equipment and services that cannot support CNSA 2.0 must be phased out unless otherwise granted an exception, and that by 31 December 2031 CNSA 2.0 algorithms are mandated for use, unless otherwise noted.",
+            },
+            {
+              n: 5,
+              title: 'Agency procurement requires CMVP certificate',
+              body: 'Procurement',
+              desc: 'Federal agency buyers verify the product uses a module with an active CMVP certificate whose approved-algorithm list includes ML-KEM (with the parameter set they need, e.g. ML-KEM-1024 for CNSA 2.0), used in its validated configuration. The certificate states one overall security level for the module; it does not assign a level to each algorithm.',
+            },
+          ].map((step) => (
+            <div key={step.n} className="flex gap-3 bg-muted/50 rounded-lg p-3">
+              <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                {step.n}
+              </div>
+              <div>
+                <div className="text-sm font-semibold text-foreground">{step.title}</div>
+                <div className="text-xs text-primary mb-1">{step.body}</div>
+                <p className="text-xs text-muted-foreground">{step.desc}</p>
+              </div>
+            </div>
+          ))}
+          <div className="bg-status-warning/5 rounded-lg p-3 border border-status-warning/20">
+            <p className="text-xs text-muted-foreground">
+              <AlertTriangle size={12} className="inline text-status-warning mr-1" />
+              <strong className="text-foreground">CMVP backlog warning:</strong> FIPS 140-3
+              validation can take a long time, and a place in the Modules in Process queue is not
+              evidence of the outcome. Plan procurement timelines around this certification lag.
             </p>
           </div>
         </div>
-        <div className="bg-muted/50 rounded-lg p-3 border border-border">
-          <p className="text-xs text-muted-foreground">
-            <strong className="text-foreground">Also shown:</strong> CC certification badges (Common
-            Criteria CCRA / EUCC) and CAVP algorithm validation (algorithm-level, below
-            module-level). These link back to ENISA (EUCC) and NIST CAVP respectively.
-          </p>
-        </div>
-        <Link
-          to="/migrate"
-          className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
-        >
-          <ExternalLink size={14} />
-          Explore the PQC Migration Workbench
-        </Link>
-      </div>
-    </section>
-
-    <section className="glass-panel p-6">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 rounded-lg bg-primary/10">
-          <Network size={24} className="text-primary" />
-        </div>
-        <h2 className="text-xl font-bold text-gradient">
-          The Full Standards → Certification → Compliance Pipeline
-        </h2>
-      </div>
-      <div className="space-y-3 text-sm text-foreground/80">
-        <p>
-          Here is how NIST IR 8547, CMVP, and CNSA 2.0 work together in a single procurement
-          scenario:
-        </p>
-        {[
-          {
-            n: 1,
-            title: 'NIST publishes FIPS 203',
-            body: 'Standards body',
-            desc: 'Defines the ML-KEM algorithm specification, parameters (ML-KEM-512/768/1024), and security levels.',
-          },
-          {
-            n: 2,
-            title: 'CAVP algorithm validation (via ACVP)',
-            body: 'NIST CAVP (algorithm testing)',
-            desc: 'An accredited lab tests the ML-KEM implementation through NIST’s ACVTS: ACVP delivers FIPS 203 test vector sets, the implementation returns its answers, and NIST issues a CAVP algorithm certificate once they are accepted.',
-          },
-          {
-            n: 3,
-            title: 'CMVP lab validates module',
-            body: 'Certification body',
-            desc: 'An NVLAP-accredited lab tests the HSM against FIPS 140-3; CMVP (NIST/CSE) reviews the report and issues the certificate. The time this takes varies; the CMVP Modules in Process list shows where a submission is.',
-          },
-          {
-            n: 4,
-            title: 'CNSA 2.0 mandate activates',
-            body: 'Regulatory agency (NSA)',
-            desc: "NSA CNSA 2.0 requires National Security Systems to use ML-KEM-1024 (from FIPS 203) for key establishment. NSA's CNSA 2.0 FAQ (v2.2, October 2026) quotes CNSSP 15 as requiring CNSA 2.0 algorithms in all new NSS acquisitions by 1 January 2027, says that by 31 December 2030 NSS equipment and services that cannot support CNSA 2.0 must be phased out unless otherwise granted an exception, and that by 31 December 2031 CNSA 2.0 algorithms are mandated for use, unless otherwise noted.",
-          },
-          {
-            n: 5,
-            title: 'Agency procurement requires CMVP certificate',
-            body: 'Procurement',
-            desc: 'Federal agency buyers verify the product uses a module with an active CMVP certificate whose approved-algorithm list includes ML-KEM (with the parameter set they need, e.g. ML-KEM-1024 for CNSA 2.0), used in its validated configuration. The certificate states one overall security level for the module; it does not assign a level to each algorithm.',
-          },
-        ].map((step) => (
-          <div key={step.n} className="flex gap-3 bg-muted/50 rounded-lg p-3">
-            <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
-              {step.n}
-            </div>
-            <div>
-              <div className="text-sm font-semibold text-foreground">{step.title}</div>
-              <div className="text-xs text-primary mb-1">{step.body}</div>
-              <p className="text-xs text-muted-foreground">{step.desc}</p>
-            </div>
-          </div>
-        ))}
-        <div className="bg-status-warning/5 rounded-lg p-3 border border-status-warning/20">
-          <p className="text-xs text-muted-foreground">
-            <AlertTriangle size={12} className="inline text-status-warning mr-1" />
-            <strong className="text-foreground">CMVP backlog warning:</strong> FIPS 140-3 validation
-            can take a long time, and a place in the Modules in Process queue is not evidence of the
-            outcome. Plan procurement timelines around this certification lag.
-          </p>
-        </div>
-      </div>
-    </section>
+      </section>
+    </ReaderSubsection>
   </div>
 )
 
@@ -780,168 +787,174 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
   onNavigateToWorkshop,
 }) => (
   <div className="space-y-8 w-full">
-    <section className="glass-panel p-6">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 rounded-lg bg-primary/10">
-          <Network size={24} className="text-primary" />
+    <ReaderSubsection subsectionId="ietf-1">
+      <section className="glass-panel p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <Network size={24} className="text-primary" />
+          </div>
+          <h2 className="text-xl font-bold text-gradient">
+            IETF Working Groups &amp; the RFC Process
+          </h2>
         </div>
-        <h2 className="text-xl font-bold text-gradient">
-          IETF Working Groups &amp; the RFC Process
-        </h2>
-      </div>
-      <div className="space-y-4 text-sm text-foreground/80">
-        <p>
-          The <InlineTooltip term="IETF">IETF</InlineTooltip> integrates NIST PQC algorithms into
-          Internet protocols. Unlike NIST (which defines the algorithm), IETF defines how the
-          algorithm is used in specific protocols. Both are standards bodies, but with different
-          domains of authority.
-        </p>
-        <div className="space-y-3">
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            The <InlineTooltip term="IETF">IETF</InlineTooltip> integrates NIST PQC algorithms into
+            Internet protocols. Unlike NIST (which defines the algorithm), IETF defines how the
+            algorithm is used in specific protocols. Both are standards bodies, but with different
+            domains of authority.
+          </p>
+          <div className="space-y-3">
+            {[
+              {
+                wg: 'PQUIP (Post-Quantum Use in Protocols)',
+                role: 'PQC transition guidance WG',
+                output:
+                  'RFC 9958 (formerly draft-ietf-pquip-pqc-engineers), an Informational document on PQC for engineers. The WG does not specify new protocols; its output is meant to inform protocol work and guidance developed by other WGs.',
+              },
+              {
+                wg: 'LAMPS (Limited Additional Mechanisms for PKIX and SMIME)',
+                role: 'CMS / PKIX PQC',
+                output:
+                  'RFC 9629 (KEM in CMS), RFC 9882 (ML-DSA in CMS), RFC 9814 (SLH-DSA in CMS), RFC 10073 (composite ML-DSA for X.509/PKIX), and RFC 10082 (composite ML-DSA for CMS).',
+              },
+              {
+                wg: 'TLS Working Group',
+                role: 'TLS 1.3 PQC integration',
+                output:
+                  'RFC 9846 (TLS 1.3 base specification, July 2026, obsoleting RFC 8446), RFC 9954 (hybrid design), and RFC 10024 (TLS 1.3 hybrid key agreement); implementation support depends on the TLS product and version.',
+              },
+              {
+                wg: 'COSE (CBOR Object Signing and Encryption)',
+                role: 'IoT / CBOR-based PQC',
+                output: 'PQC algorithm profiles for COSE headers (ML-DSA, SLH-DSA for IoT).',
+              },
+              {
+                wg: 'SSH WG',
+                role: 'SSH key exchange PQC',
+                output: 'Hybrid ML-KEM/X25519 key exchange for SSH protocol.',
+              },
+            ].map((item) => (
+              <div key={item.wg} className="bg-muted/50 rounded-lg p-3 border border-border">
+                <div className="font-semibold text-sm text-foreground">{item.wg}</div>
+                <div className="text-xs text-primary mb-1">{item.role}</div>
+                <p className="text-xs text-muted-foreground">{item.output}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </ReaderSubsection>
+
+    <ReaderSubsection subsectionId="ietf-2">
+      <section className="glass-panel p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-secondary/10">
+            <BookOpen size={24} className="text-secondary" />
+          </div>
+          <h2 className="text-xl font-bold text-gradient">Reading the Standards Landscape</h2>
+        </div>
+        <div className="space-y-3 text-sm text-foreground/80">
+          <p>A quick reference for interpreting standard citations:</p>
           {[
             {
-              wg: 'PQUIP (Post-Quantum Use in Protocols)',
-              role: 'PQC transition guidance WG',
-              output:
-                'RFC 9958 (formerly draft-ietf-pquip-pqc-engineers), an Informational document on PQC for engineers. The WG does not specify new protocols; its output is meant to inform protocol work and guidance developed by other WGs.',
+              when: 'You see "FIPS 203"',
+              meaning:
+                'NIST published it (US standards body); CMVP certifies implementations; CNSA 2.0 mandates ML-KEM-1024 from it for NSS.',
             },
             {
-              wg: 'LAMPS (Limited Additional Mechanisms for PKIX and SMIME)',
-              role: 'CMS / PKIX PQC',
-              output:
-                'RFC 9629 (KEM in CMS), RFC 9882 (ML-DSA in CMS), RFC 9814 (SLH-DSA in CMS), RFC 10073 (composite ML-DSA for X.509/PKIX), and RFC 10082 (composite ML-DSA for CMS).',
+              when: 'You see "RFC 9629"',
+              meaning:
+                'IETF LAMPS WG published it (global SDO); defines how a KEM algorithm, including a quantum-secure one, is used to encrypt and decrypt CMS content.',
             },
             {
-              wg: 'TLS Working Group',
-              role: 'TLS 1.3 PQC integration',
-              output:
-                'RFC 9846 (TLS 1.3 base specification, July 2026, obsoleting RFC 8446), RFC 9954 (hybrid design), and RFC 10024 (TLS 1.3 hybrid key agreement); implementation support depends on the TLS product and version.',
+              when: 'You see "ETSI TS 103 744"',
+              meaning:
+                'ETSI TC CYBER published it (EU SDO); a normative specification for hybrid key establishment that combines a traditional exchange such as ECDH with ML-KEM (FIPS 203). It covers key establishment only.',
             },
             {
-              wg: 'COSE (CBOR Object Signing and Encryption)',
-              role: 'IoT / CBOR-based PQC',
-              output: 'PQC algorithm profiles for COSE headers (ML-DSA, SLH-DSA for IoT).',
+              when: 'You see "BSI TR-02102-1"',
+              meaning:
+                'BSI published it (German governmental); a technical guideline of recommendations, not a binding requirement. Reviewed annually.',
             },
             {
-              wg: 'SSH WG',
-              role: 'SSH key exchange PQC',
-              output: 'Hybrid ML-KEM/X25519 key exchange for SSH protocol.',
+              when: 'You see "CNSA 2.0"',
+              meaning:
+                'NSA published it (US governmental); binding mandate for National Security Systems. It names ML-KEM (FIPS 203) and ML-DSA (FIPS 204); SLH-DSA (FIPS 205) is not part of CNSA and is not approved for any use in NSS.',
+            },
+            {
+              when: 'You see "EUCC"',
+              meaning:
+                'The EU Common Criteria-based certification scheme, set up by Commission Implementing Regulation (EU) 2024/482; certificates are issued by accredited certification bodies, supervised by national cybersecurity certification authorities; ENISA supports the scheme and publishes the certificates and supporting documents; the Regulation applies in all EU Member States.',
             },
           ].map((item) => (
-            <div key={item.wg} className="bg-muted/50 rounded-lg p-3 border border-border">
-              <div className="font-semibold text-sm text-foreground">{item.wg}</div>
-              <div className="text-xs text-primary mb-1">{item.role}</div>
-              <p className="text-xs text-muted-foreground">{item.output}</p>
+            <div key={item.when} className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div className="font-semibold text-xs text-primary mb-1">{item.when}</div>
+              <p className="text-xs text-muted-foreground">{item.meaning}</p>
             </div>
           ))}
         </div>
-      </div>
-    </section>
-
-    <section className="glass-panel p-6">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 rounded-lg bg-secondary/10">
-          <BookOpen size={24} className="text-secondary" />
-        </div>
-        <h2 className="text-xl font-bold text-gradient">Reading the Standards Landscape</h2>
-      </div>
-      <div className="space-y-3 text-sm text-foreground/80">
-        <p>A quick reference for interpreting standard citations:</p>
-        {[
-          {
-            when: 'You see "FIPS 203"',
-            meaning:
-              'NIST published it (US standards body); CMVP certifies implementations; CNSA 2.0 mandates ML-KEM-1024 from it for NSS.',
-          },
-          {
-            when: 'You see "RFC 9629"',
-            meaning:
-              'IETF LAMPS WG published it (global SDO); defines how a KEM algorithm, including a quantum-secure one, is used to encrypt and decrypt CMS content.',
-          },
-          {
-            when: 'You see "ETSI TS 103 744"',
-            meaning:
-              'ETSI TC CYBER published it (EU SDO); a normative specification for hybrid key establishment that combines a traditional exchange such as ECDH with ML-KEM (FIPS 203). It covers key establishment only.',
-          },
-          {
-            when: 'You see "BSI TR-02102-1"',
-            meaning:
-              'BSI published it (German governmental); a technical guideline of recommendations, not a binding requirement. Reviewed annually.',
-          },
-          {
-            when: 'You see "CNSA 2.0"',
-            meaning:
-              'NSA published it (US governmental); binding mandate for National Security Systems. It names ML-KEM (FIPS 203) and ML-DSA (FIPS 204); SLH-DSA (FIPS 205) is not part of CNSA and is not approved for any use in NSS.',
-          },
-          {
-            when: 'You see "EUCC"',
-            meaning:
-              'The EU Common Criteria-based certification scheme, set up by Commission Implementing Regulation (EU) 2024/482; certificates are issued by accredited certification bodies, supervised by national cybersecurity certification authorities; ENISA supports the scheme and publishes the certificates and supporting documents; the Regulation applies in all EU Member States.',
-          },
-        ].map((item) => (
-          <div key={item.when} className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="font-semibold text-xs text-primary mb-1">{item.when}</div>
-            <p className="text-xs text-muted-foreground">{item.meaning}</p>
-          </div>
-        ))}
-      </div>
-    </section>
+      </section>
+    </ReaderSubsection>
 
     {/* Workshop CTA */}
-    <section className="glass-panel p-6">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 rounded-lg bg-primary/10">
-          <Puzzle size={24} className="text-primary" />
+    <ReaderSubsection subsectionId="ietf-3">
+      <section className="glass-panel p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <Puzzle size={24} className="text-primary" />
+          </div>
+          <h2 className="text-xl font-bold text-gradient">Workshop Overview</h2>
         </div>
-        <h2 className="text-xl font-bold text-gradient">Workshop Overview</h2>
-      </div>
-      <div className="space-y-4 text-sm text-foreground/80">
-        <p>Apply what you learned in 5 interactive workshop steps:</p>
-        <div className="space-y-2">
-          {[
-            {
-              n: 1,
-              icon: '🧩',
-              t: 'Body Classifier',
-              d: 'Classify 12 organizations by type, scope, and authority. Color-coded feedback per attribute.',
-            },
-            {
-              n: 2,
-              icon: '🔍',
-              t: 'Organization Explorer',
-              d: 'Deep-dive into 12 key bodies — founding, decision-making, PQC outputs, and library references.',
-            },
-            {
-              n: 3,
-              icon: '🔗',
-              t: 'Standards → Certification → Compliance Chain',
-              d: 'Match the links of 4 real-world chains to their jobs: algorithm standard, certification, or mandate.',
-            },
-            {
-              n: 4,
-              icon: '🗺️',
-              t: 'Regional Coverage Grid',
-              d: 'Interactive 5-region × 4-type matrix. Click cells to see which bodies operate there.',
-            },
-            {
-              n: 5,
-              icon: '💡',
-              t: 'Scenario Challenge',
-              d: '5 scored workplace scenarios with detailed explanations after each submission.',
-            },
-          ].map((step) => (
-            <div key={step.n} className="flex items-start gap-3 bg-muted/50 rounded-lg p-3">
-              <span className="text-xl shrink-0">{step.icon}</span>
-              <div>
-                <div className="text-sm font-medium text-foreground">
-                  Step {step.n}: {step.t}
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>Apply what you learned in 5 interactive workshop steps:</p>
+          <div className="space-y-2">
+            {[
+              {
+                n: 1,
+                icon: '🧩',
+                t: 'Body Classifier',
+                d: 'Classify 12 organizations by type, scope, and authority. Color-coded feedback per attribute.',
+              },
+              {
+                n: 2,
+                icon: '🔍',
+                t: 'Organization Explorer',
+                d: 'Deep-dive into 12 key bodies — founding, decision-making, PQC outputs, and library references.',
+              },
+              {
+                n: 3,
+                icon: '🔗',
+                t: 'Standards → Certification → Compliance Chain',
+                d: 'Match the links of 4 real-world chains to their jobs: algorithm standard, certification, or mandate.',
+              },
+              {
+                n: 4,
+                icon: '🗺️',
+                t: 'Regional Coverage Grid',
+                d: 'Interactive 5-region × 4-type matrix. Click cells to see which bodies operate there.',
+              },
+              {
+                n: 5,
+                icon: '💡',
+                t: 'Scenario Challenge',
+                d: '5 scored workplace scenarios with detailed explanations after each submission.',
+              },
+            ].map((step) => (
+              <div key={step.n} className="flex items-start gap-3 bg-muted/50 rounded-lg p-3">
+                <span className="text-xl shrink-0">{step.icon}</span>
+                <div>
+                  <div className="text-sm font-medium text-foreground">
+                    Step {step.n}: {step.t}
+                  </div>
+                  <p className="text-xs text-muted-foreground">{step.d}</p>
                 </div>
-                <p className="text-xs text-muted-foreground">{step.d}</p>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </ReaderSubsection>
 
     <div className="text-center">
       <Button variant="gradient" size="lg" onClick={onNavigateToWorkshop}>
@@ -977,11 +990,13 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       id: 'app-pages-guide',
       label: 'App Pages Guide',
       content: <Step4AppPagesGuide />,
+      steps: true,
     },
     {
       id: 'ietf-process',
       label: 'IETF & RFC Process',
       content: <Step5IETFProcess onNavigateToWorkshop={onNavigateToWorkshop} />,
+      steps: true,
     },
   ]
 

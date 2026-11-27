@@ -17,7 +17,7 @@ import * as React from 'react'
 import { cn } from '@/lib/utils'
 import { RoleButton, StepStrip, verbLabel } from '@/components/grammar'
 import { useDeepLinkTarget } from './useDeepLinkTarget'
-import { READER_SCROLL_MARGIN_CLASS, SUBSECTION_ATTR } from './readerConfig'
+import { READER_SCROLL_MARGIN_CLASS, SECTION_BUDGET_PX, SUBSECTION_ATTR } from './readerConfig'
 import { slugify } from '@/components/grammar'
 import { squash } from './readerDom'
 
@@ -34,47 +34,101 @@ interface HeadingGroup {
   nodes: HTMLElement[]
 }
 
-/**
- * A section whose body is a flat run of paragraphs and headings (no `ReaderSubsection` wrappers) is split at
- * its headings: the first container with two or more headings among its direct children is cut into one group
- * per heading. Text before the first heading is a group named by the section's own title.
- */
-function groupByHeadings(root: HTMLElement): HeadingGroup[] {
-  const isHeading = (e: Element) => /^H[2-4]$/.test(e.tagName)
-  const queue: Element[] = [root]
-  let container: Element | null = null
+const isHeadingEl = (e: Element) => /^H[2-4]$/.test(e.tagName)
+
+/** The heading a block opens with: itself, or the first element within its first two levels of first children. */
+function openingHeading(e: Element): HTMLElement | null {
+  let cur: Element | null = e
+  for (let depth = 0; depth < 3 && cur; depth++) {
+    if (isHeadingEl(cur)) return cur as HTMLElement
+    cur = cur.firstElementChild
+  }
+  return null
+}
+
+/** The first element, searching down from `from`, that has two or more direct children opening with a heading. */
+function headingContainer(from: Element): Element | null {
+  const queue: Element[] = [from]
   while (queue.length > 0) {
     const e = queue.shift() as Element
     const kids = [...e.children]
-    if (kids.filter(isHeading).length >= 2) {
-      container = e
-      break
-    }
+    if (kids.filter((k) => openingHeading(k)).length >= 2) return e
     for (const k of kids) queue.push(k)
   }
-  if (!container) return []
-  const sectionEl = root.closest('[data-section-id]')
-  const sectionId = sectionEl?.getAttribute('data-section-id') ?? 'section'
-  const sectionTitle = squash(sectionEl?.querySelector('h1, h2')?.textContent) || sectionId
-  const groups: HeadingGroup[] = []
-  const used = new Set<string>()
+  return null
+}
+
+const blockHeight = (nodes: HTMLElement[]) =>
+  nodes.reduce((sum, n) => sum + n.getBoundingClientRect().height, 0)
+
+/**
+ * A section whose body is a flat run of paragraphs and headings (no `ReaderSubsection` wrappers) is split at
+ * its headings: the first container with two or more blocks that open with a heading is cut into one group per
+ * heading. Text before the first heading is a group named by `leadTitle`. A group that is still close to the
+ * screen budget is cut again at the headings inside its tallest block.
+ */
+function buildGroups(
+  container: Element,
+  leadTitle: string,
+  sectionId: string,
+  used: Set<string>,
+  depth = 0
+): HeadingGroup[] {
   const open = (title: string) => {
     let id = `${sectionId}--${slugify(title) || 'part'}`
     for (let n = 2; used.has(id); n++) id = `${sectionId}--${slugify(title) || 'part'}-${n}`
     used.add(id)
-    const g: HeadingGroup = { id, title, nodes: [] }
-    groups.push(g)
-    return g
+    return { id, title, nodes: [] as HTMLElement[] }
   }
+  const groups: HeadingGroup[] = []
   let current: HeadingGroup | null = null
   for (const k of container.children) {
     if (!(k instanceof HTMLElement)) continue
-    if (isHeading(k)) current = open(squash(k.textContent) || sectionTitle)
-    else if (!current) current = open(sectionTitle)
+    const h = openingHeading(k)
+    if (h) {
+      current = open(squash(h.textContent) || leadTitle)
+      groups.push(current)
+      h.id = h.id || current.id
+    } else if (!current) {
+      current = open(leadTitle)
+      groups.push(current)
+    }
     current.nodes.push(k)
-    if (isHeading(k)) k.id = k.id || current.id
   }
-  return groups
+  if (depth >= 2) return groups
+  // Refine: a group nearly as tall as the budget is cut again inside its tallest block.
+  const out: HeadingGroup[] = []
+  for (const g of groups) {
+    if (blockHeight(g.nodes) <= SECTION_BUDGET_PX - 200) {
+      out.push(g)
+      continue
+    }
+    const tallest = g.nodes.reduce((a, b) =>
+      b.getBoundingClientRect().height > a.getBoundingClientRect().height ? b : a
+    )
+    const inner = headingContainer(tallest)
+    const subs = inner ? buildGroups(inner, g.title, g.id, used, depth + 1) : []
+    if (subs.length < 2) {
+      out.push(g)
+      continue
+    }
+    // The blocks around the tallest one ride with the first and last part, so nothing is left unshown.
+    const at = g.nodes.indexOf(tallest)
+    subs[0].nodes.unshift(...g.nodes.slice(0, at))
+    subs[subs.length - 1].nodes.push(...g.nodes.slice(at + 1))
+    if (at > 0) subs[0].title = g.title
+    out.push(...subs)
+  }
+  return out
+}
+
+function groupByHeadings(root: HTMLElement): HeadingGroup[] {
+  const container = headingContainer(root)
+  if (!container) return []
+  const sectionEl = root.closest('[data-section-id]')
+  const sectionId = sectionEl?.getAttribute('data-section-id') ?? 'section'
+  const sectionTitle = squash(sectionEl?.querySelector('h1, h2')?.textContent) || sectionId
+  return buildGroups(container, sectionTitle, sectionId, new Set())
 }
 
 /**
@@ -87,8 +141,12 @@ export function SubsectionSteps({
   className,
   children,
 }: {
-  /** `true`: the section holds `ReaderSubsection`s. `'headings'`: it holds a flat run of text, split at its headings. */
-  steps: boolean | 'headings'
+  /**
+   * `true`: the section holds `ReaderSubsection`s. `'headings'`: it holds a flat run of text, split at its
+   * headings. `'auto'`: decided when the section first draws; steps only if its body is close to the screen
+   * budget and has parts to show one at a time.
+   */
+  steps: boolean | 'headings' | 'auto'
   /** Spacing of the body, so a section keeps the layout it had before it was wrapped. */
   className?: string
   children: React.ReactNode
@@ -99,19 +157,48 @@ export function SubsectionSteps({
   const target = useDeepLinkTarget()
 
   const groupsRef = React.useRef<HeadingGroup[]>([])
+  const [auto, setAuto] = React.useState<'subsections' | 'headings' | false | null>(null)
+  const mode: 'subsections' | 'headings' | false =
+    steps === 'auto'
+      ? (auto ?? false)
+      : steps === true
+        ? 'subsections'
+        : steps === 'headings'
+          ? 'headings'
+          : false
+
+  const subsectionsIn = (root: HTMLElement) =>
+    [...root.querySelectorAll<HTMLElement>(`[${SUBSECTION_ATTR}]`)].filter(
+      (el) => el.closest('[data-steps-host]') === root
+    )
+
+  // 'auto': look once, while every part is on screen, whether this body needs steps.
+  React.useLayoutEffect(() => {
+    if (steps !== 'auto' || auto !== null) return
+    const root = ref.current
+    if (!root) return
+    if (root.getBoundingClientRect().height <= SECTION_BUDGET_PX - 200) {
+      setAuto(false)
+    } else if (subsectionsIn(root).length >= 2) {
+      setAuto('subsections')
+    } else {
+      groupsRef.current = groupByHeadings(root)
+      setAuto(groupsRef.current.length >= 2 ? 'headings' : false)
+    }
+  })
 
   // The subsections that belong to this body, in page order, named by their first heading.
   React.useLayoutEffect(() => {
-    if (!steps) return
+    if (!mode) return
     const root = ref.current
     if (!root) return
     const found: StepItem[] = []
-    if (steps === 'headings') {
-      groupsRef.current = groupByHeadings(root)
+    if (mode === 'headings') {
+      // Cut once, while every part is on screen and can be measured.
+      if (groupsRef.current.length === 0) groupsRef.current = groupByHeadings(root)
       groupsRef.current.forEach((g) => found.push({ id: g.id, title: g.title }))
     } else {
-      root.querySelectorAll<HTMLElement>(`[${SUBSECTION_ATTR}]`).forEach((el) => {
-        if (el.closest('[data-steps-host]') !== root) return
+      subsectionsIn(root).forEach((el) => {
         const id = el.getAttribute(SUBSECTION_ATTR) ?? ''
         const heading = el.querySelector('h1, h2, h3, h4')
         found.push({
@@ -128,11 +215,11 @@ export function SubsectionSteps({
     )
   })
 
-  const shownId = steps ? (active ?? items[0]?.id ?? null) : null
+  const shownId = mode ? (active ?? items[0]?.id ?? null) : null
 
   // Flat text: show the group of the current step. The rest stays in the page for Find (`until-found`).
   React.useLayoutEffect(() => {
-    if (steps !== 'headings' || !shownId) return
+    if (mode !== 'headings' || !shownId) return
     const cleanups: (() => void)[] = []
     for (const g of groupsRef.current) {
       for (const node of g.nodes) {
@@ -151,7 +238,7 @@ export function SubsectionSteps({
 
   // A link to a subsection (`#id`) opens its step and lands on it.
   React.useEffect(() => {
-    if (!steps || !target || !items.some((i) => i.id === target)) return
+    if (!mode || !target || !items.some((i) => i.id === target)) return
     setActive(target)
     const raf = requestAnimationFrame(() => {
       ref.current
@@ -161,11 +248,11 @@ export function SubsectionSteps({
         ?.scrollIntoView({ block: 'start' })
     })
     return () => cancelAnimationFrame(raf)
-  }, [steps, target, items])
+  }, [mode, target, items])
 
   const ctx = React.useMemo<StepsContextValue | null>(
-    () => (steps ? { activeId, activate: setActive } : null),
-    [steps, activeId]
+    () => (mode === 'subsections' ? { activeId, activate: setActive } : null),
+    [mode, activeId]
   )
 
   const go = (to: number) => {
@@ -177,13 +264,14 @@ export function SubsectionSteps({
     <div
       ref={ref}
       data-steps-host=""
-      data-subsection-steps={steps ? '' : undefined}
+      data-subsection-steps={mode ? '' : undefined}
       className={className}
     >
-      {steps && items.length > 1 && activeId && (
+      {mode && items.length > 1 && activeId && (
         <div className="mb-4 flex flex-col gap-2" data-testid="subsection-steps">
           <StepStrip
             label="Subsections"
+            className="pb-1 [&_li]:shrink-0 [&_li_button]:max-w-[16rem] [&_li_button>span:nth-child(2)]:truncate"
             steps={items.map((i) => ({ id: i.id, label: i.title }))}
             currentId={activeId}
             onSelect={(id) => setActive(id)}
@@ -215,7 +303,7 @@ export interface ReaderSectionProps {
   /** Must match the module manifest's `learnSections[].id` where the manifest declares one. */
   sectionId: string
   /** D2: show the subsections as steps. Set it for a section taller than the budget. `'headings'` splits a flat body at its headings. */
-  steps?: boolean | 'headings'
+  steps?: boolean | 'headings' | 'auto'
   /**
    * What the section is for, where it is not plain reading: the module's prerequisites ("Before you
    * start") or its end-of-module card (workshop and resources). Both keep their section ids.

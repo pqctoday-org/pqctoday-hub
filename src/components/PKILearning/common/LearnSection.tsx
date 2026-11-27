@@ -51,8 +51,8 @@ export interface LearnSectionProps {
    *  text stays findable and reading progress honest. Pass `false` for a reference panel that
    *  should start closed. */
   defaultOpen?: boolean
-  /** D2: show the section's subsections (`ReaderSubsection`) as steps. Set for a section taller than the budget. */
-  steps?: boolean | 'headings'
+  /** D2: show the section's parts as steps. `'auto'` (the default) does so when the body is close to the 1,800 px budget; `false` never. */
+  steps?: boolean | 'headings' | 'auto'
   /** Classes for the body, for a lesson whose text is set smaller than the page default. */
   bodyClassName?: string
   /** The lesson's prerequisites or its end-of-module card: the section keeps its id and tick, and is not counted as a reading section. */
@@ -245,7 +245,7 @@ export const LearnSection: React.FC<LearnSectionProps> = ({
   title,
   icon,
   defaultOpen = true,
-  steps = false,
+  steps = 'auto',
   bodyClassName,
   kind,
   children,

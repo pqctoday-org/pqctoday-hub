@@ -22,7 +22,7 @@ import {
 } from './sections/CcEuSections'
 
 export const SECTION_COMPONENTS: ReadonlyMap<string, SectionEntry> = new Map<string, SectionEntry>([
-  ['cc-model', { Component: CcModel, group: 'cc-eu' }],
+  ['cc-model', { Component: CcModel, group: 'cc-eu', steps: 'headings' }],
   ['cc-eal-decoding', { Component: CcEalDecoding, group: 'cc-eu' }],
   ['cc-lifecycle', { Component: CcLifecycle, group: 'cc-eu' }],
   ['cc-continuity', { Component: CcContinuity, group: 'cc-eu' }],

@@ -630,6 +630,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
 
       <SourcedLearnSection
         section={TAILORING_CODE_ANALYSIS_SECTION}
+        steps
         icon={<Wrench size={20} className="text-primary" />}
       />
 

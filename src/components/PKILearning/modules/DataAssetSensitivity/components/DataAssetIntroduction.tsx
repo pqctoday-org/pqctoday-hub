@@ -496,6 +496,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
       {/* Section 6: Stored data, backups and key recovery */}
       <LearnSection
         sectionId="stored-data-key-recovery"
+        steps
         icon={<Database size={24} className="text-primary" />}
         title={STORED_DATA_SECTION.title}
         bodyClassName="text-sm text-foreground/80"
