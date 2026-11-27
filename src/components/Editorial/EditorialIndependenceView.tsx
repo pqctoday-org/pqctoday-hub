@@ -1,21 +1,31 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { ExternalLink } from 'lucide-react'
 import { Link } from 'react-router'
+import { cn } from '@/lib/utils'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { useScrollToHash } from '@/hooks/useScrollToHash'
 import { DATA_SUGGESTION_URL } from '@/components/About/aboutData'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { NumberedProse, NumberedSection, PageHeader } from '@/components/grammar'
 
 const EFFECTIVE_DATE = 'May 9, 2026'
 const POLICY_VERSION = '1.0'
 
+/** The numbered sections below; the header's count says it. */
+export const EDITORIAL_SECTION_COUNT = 7
+
 export function EditorialIndependenceView() {
   useScrollToHash({ focusTarget: true })
+  const phoneGutter = usePhoneGutter()
+  const forYou = usePersonaForYou('/editorial-independence')
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
+    <div className={cn('flex flex-col gap-6 md:gap-8', phoneGutter)}>
       <PageHeader
+        eyebrow="Policy"
         title="Editorial Independence"
         titleClassName="page-title"
+        count={{ value: EDITORIAL_SECTION_COUNT, unit: 'sections' }}
+        forYou={forYou}
         summary={
           <>
             The binding policy that governs how sponsorship and editorial content interact at PQC
@@ -27,9 +37,8 @@ export function EditorialIndependenceView() {
           </>
         }
       />
-      <PersonaPageNote route="/editorial-independence" />
 
-      <p className="type-body text-secondary">
+      <p className="type-body">
         PQC Today provides reference data, assessments, and educational content used by enterprises,
         consultants, and vendors to plan post-quantum cryptography migration. The credibility of
         that content depends on its independence from commercial influence. This page is the binding

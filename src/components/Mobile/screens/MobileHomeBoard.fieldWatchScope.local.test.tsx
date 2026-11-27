@@ -128,7 +128,9 @@ describe('phone reuses the functional shared field-watch card', () => {
     const fieldWatch = PERSONA_JOURNEY_BOARD_VARIANTS.researcher.find(
       (variant) => variant.id === RESEARCHER_FIELD_WATCH_VARIANT_ID
     )!
-    fireEvent.click(screen.getByRole('radio', { name: fieldWatch.chipLabel }))
+    fireEvent.click(
+      screen.getByRole('radio', { name: new RegExp(`^${fieldWatch.chipLabel}( P\\d+)?$`) })
+    )
     expect(onSelectVariant).toHaveBeenCalledWith(RESEARCHER_FIELD_WATCH_VARIANT_ID)
   })
 

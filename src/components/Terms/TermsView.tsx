@@ -1,20 +1,30 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { ExternalLink } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { useScrollToHash } from '@/hooks/useScrollToHash'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { NumberedProse, NumberedSection, PageHeader } from '@/components/grammar'
 
 // Bump this date whenever a substantive edit is made to this file.
 const EFFECTIVE_DATE = 'October 4, 2026'
 const LAST_UPDATED = 'November 26, 2026'
 
+/** The numbered sections below; the header's count says it. */
+export const TERMS_SECTION_COUNT = 13
+
 export function TermsView() {
   useScrollToHash({ focusTarget: true })
+  const phoneGutter = usePhoneGutter()
+  const forYou = usePersonaForYou('/terms')
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
+    <div className={cn('flex flex-col gap-6 md:gap-8', phoneGutter)}>
       <PageHeader
+        eyebrow="Terms"
         title="Terms of Service"
         titleClassName="page-title"
+        count={{ value: TERMS_SECTION_COUNT, unit: 'sections' }}
+        forYou={forYou}
         summary={
           <>
             Legal terms governing the use of PQC Today and its embedded cryptographic software
@@ -24,7 +34,6 @@ export function TermsView() {
           </>
         }
       />
-      <PersonaPageNote route="/terms" />
       <p className="type-small text-muted-foreground">
         This document is updated when the platform&apos;s terms materially change; see the date
         above.

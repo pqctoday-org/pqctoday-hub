@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useEffect, useRef } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { ReleaseNotesSection } from './sections/ReleaseNotesSection'
 import { VisionSection } from './sections/VisionSection'
 import { PersonalizationSection } from './sections/PersonalizationSection'
@@ -23,16 +23,18 @@ import { useIsEmbedded } from '../../embed/EmbedProvider'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { logAboutOutboundLink } from '@/utils/analytics'
 import { useScrollToHash } from '@/hooks/useScrollToHash'
-import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { cn } from '@/lib/utils'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { PageHeader, ProseBlock, StatTiles, roleButtonClass } from '@/components/grammar'
-import { MODULE_COUNT, TOOL_COUNT, CATALOG_COUNT, PATENT_COUNT } from './aboutCounts'
+import { SOURCE_COUNT, LIBRARY_COUNT, ALGORITHM_COUNT, VENDOR_COUNT } from './aboutCounts'
 
 export function AboutView() {
   const { hash } = useLocation()
   const isEmbedded = useIsEmbedded()
-  const isMobileShell = useIsMobileShell()
+  const phoneGutter = usePhoneGutter()
+  const navigate = useNavigate()
+  const forYou = usePersonaForYou('/about')
   const isExecutive = usePersonaStore((s) => s.selectedPersona) === 'executive'
   const containerRef = useRef<HTMLDivElement>(null)
   // /about#about-<slug> links: scroll the section into view once it renders.
@@ -63,9 +65,16 @@ export function AboutView() {
     return () => node.removeEventListener('click', handler)
   }, [])
 
-  const sections: { slug: string; heading: string; node: React.ReactNode; show?: boolean }[] = [
+  const sections: {
+    slug: string
+    heading: string
+    group: string
+    node: React.ReactNode
+    show?: boolean
+  }[] = [
     {
       slug: 'vision',
+      group: 'Vision & how it adapts',
       heading: 'About PQC Today',
       node: <VisionSection defaultExpanded={isExecutive} />,
     },
@@ -75,56 +84,117 @@ export function AboutView() {
     // it has to be read early to do its job.
     {
       slug: 'personalization',
+      group: 'Vision & how it adapts',
       heading: 'How this hub adapts to you',
       node: <PersonalizationSection />,
     },
-    { slug: 'release-notes', heading: 'Release Notes', node: <ReleaseNotesSection /> },
-    { slug: 'transparency', heading: 'Transparency & Disclaimer', node: <TransparencySection /> },
-    { slug: 'trust-engine', heading: 'Content Audit Trail', node: <TrustEngineSection /> },
+    {
+      slug: 'release-notes',
+      group: 'Vision & how it adapts',
+      heading: 'Release Notes',
+      node: <ReleaseNotesSection />,
+    },
+    {
+      slug: 'transparency',
+      group: 'Trust & verification',
+      heading: 'Transparency & Disclaimer',
+      node: <TransparencySection />,
+    },
+    {
+      slug: 'trust-engine',
+      group: 'Trust & verification',
+      heading: 'Content Audit Trail',
+      node: <TrustEngineSection />,
+    },
     // Cloud sync, community, embedding docs, and appearance are standalone-only
     {
       slug: 'cloud-sync',
+      group: 'Data & privacy',
       heading: 'Google Drive Sync — Privacy Terms',
       node: <CloudSyncPrivacySection />,
       show: !isEmbedded,
     },
-    { slug: 'community', heading: 'Community', node: <CommunitySection />, show: !isEmbedded },
-    { slug: 'data-foundation', heading: 'Platform Data', node: <DataFoundationSection /> },
+    {
+      slug: 'community',
+      group: 'Assistant, community & preferences',
+      heading: 'Community',
+      node: <CommunitySection />,
+      show: !isEmbedded,
+    },
+    {
+      slug: 'data-foundation',
+      group: 'Data & privacy',
+      heading: 'Platform Data',
+      node: <DataFoundationSection />,
+    },
     {
       slug: 'sbom',
+      group: 'Open source & enterprise',
       heading: 'Software Bill of Materials (SBOM)',
       node: <SbomSection openFromLink={hash === '#about-sbom'} />,
     },
-    { slug: 'security-audit', heading: 'Recorded Security Review', node: <SecurityAuditSection /> },
-    { slug: 'data-privacy', heading: 'Data Privacy', node: <DataPrivacySection /> },
-    { slug: 'enterprise', heading: 'Enterprise', node: <EnterpriseSection />, show: !isEmbedded },
-    { slug: 'license', heading: 'Open Source License', node: <LicenseSection /> },
-    { slug: 'rag-ai', heading: 'PQC Assistant', node: <RagAiSection /> },
+    {
+      slug: 'security-audit',
+      group: 'Trust & verification',
+      heading: 'Recorded Security Review',
+      node: <SecurityAuditSection />,
+    },
+    {
+      slug: 'data-privacy',
+      group: 'Data & privacy',
+      heading: 'Data Privacy',
+      node: <DataPrivacySection />,
+    },
+    {
+      slug: 'enterprise',
+      group: 'Open source & enterprise',
+      heading: 'Enterprise',
+      node: <EnterpriseSection />,
+      show: !isEmbedded,
+    },
+    {
+      slug: 'license',
+      group: 'Open source & enterprise',
+      heading: 'Open Source License',
+      node: <LicenseSection />,
+    },
+    {
+      slug: 'rag-ai',
+      group: 'Assistant, community & preferences',
+      heading: 'PQC Assistant',
+      node: <RagAiSection />,
+    },
     {
       slug: 'cryptobuff',
+      group: 'Assistant, community & preferences',
       heading: 'Cryptography Buff',
       node: <CryptoBuffSection />,
       show: !isEmbedded,
     },
-    { slug: 'appearance', heading: 'Appearance', node: <AppearanceSection />, show: !isEmbedded },
+    {
+      slug: 'appearance',
+      group: 'Assistant, community & preferences',
+      heading: 'Appearance',
+      node: <AppearanceSection />,
+      show: !isEmbedded,
+    },
   ]
+
+  const visible = sections.filter((section) => section.show !== false)
+  const goTo = (to: string) => () => navigate(to)
 
   return (
     // The phone shell gives a page no side margin of its own, so the page brings its gutter.
-    <div
-      ref={containerRef}
-      className={cn(
-        'mx-auto flex max-w-6xl flex-col gap-6 md:gap-8',
-        isMobileShell && 'px-4 pb-4 pt-4'
-      )}
-    >
+    <div ref={containerRef} className={cn('flex flex-col gap-6 md:gap-8', phoneGutter)}>
       <PageHeader
+        eyebrow="About"
         title="About PQC Today"
         titleClassName="page-title"
-        summary="Preparing the world for the quantum cryptographic transition"
+        summary="What the hub is, how it adapts to you, its data and trust engine."
+        count={{ value: visible.length, unit: 'sections' }}
+        forYou={forYou}
       />
-      <PersonaPageNote route="/about" />
-      <nav aria-label="Project sources and policies" className="flex flex-wrap gap-3">
+      <nav aria-label="Project sources and policies" className="flex flex-wrap gap-x-3 gap-y-0">
         <Link to="#about-sbom" className={roleButtonClass('quiet')}>
           Find a software component
         </Link>
@@ -139,36 +209,52 @@ export function AboutView() {
         </Link>
       </nav>
       <StatTiles
-        title="The Hub in numbers"
+        title="What the hub holds"
+        hideTitle={false}
         tiles={[
-          { id: 'modules', label: 'learning modules', value: MODULE_COUNT.toLocaleString('en-GB') },
           {
-            id: 'tools',
-            label: 'business planning tools',
-            value: TOOL_COUNT.toLocaleString('en-GB'),
+            id: 'sources',
+            label: 'sources',
+            value: SOURCE_COUNT.toLocaleString('en-GB'),
+            action: 'See the list ›',
+            onSelect: goTo('#about-data-foundation'),
           },
           {
-            id: 'catalog',
-            label: 'migration catalog products',
-            value: CATALOG_COUNT.toLocaleString('en-GB'),
+            id: 'library',
+            label: 'library records',
+            value: LIBRARY_COUNT.toLocaleString('en-GB'),
+            action: 'See the list ›',
+            onSelect: goTo('/library'),
           },
-          { id: 'patents', label: 'PQC patents', value: PATENT_COUNT.toLocaleString('en-GB') },
+          {
+            id: 'algorithms',
+            label: 'algorithms',
+            value: ALGORITHM_COUNT.toLocaleString('en-GB'),
+            action: 'See the list ›',
+            onSelect: goTo('/algorithms'),
+          },
+          {
+            id: 'vendors',
+            label: 'vendors',
+            value: VENDOR_COUNT.toLocaleString('en-GB'),
+            action: 'See the list ›',
+            onSelect: goTo('/migrate?tab=vendor-roadmaps'),
+          },
         ]}
       />
       {isExecutive && !isEmbedded && <ExecutiveAboutSummary />}
       <ProseBlock
-        title="About this site"
-        hideTitle
+        title="About"
+        aside={`${visible.length} sections`}
         wide
-        sections={sections
-          .filter((section) => section.show !== false)
-          .map((section) => ({
-            id: `about-${section.slug}`,
-            heading: section.heading,
-            hideHeading: true,
-            dataAttrs: { 'data-workshop-target': `section-${section.slug}` },
-            body: section.node,
-          }))}
+        sections={visible.map((section) => ({
+          id: `about-${section.slug}`,
+          heading: section.heading,
+          group: section.group,
+          hideHeading: true,
+          dataAttrs: { 'data-workshop-target': `section-${section.slug}` },
+          body: section.node,
+        }))}
       />
 
       <AboutNextStepCTA />

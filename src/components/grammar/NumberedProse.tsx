@@ -57,10 +57,15 @@ export function NumberedProse({ title, oldAnchorPrefix, children }: NumberedPros
     <ProseBlock
       title={title}
       hideTitle
+      contentsOpenOnPhone
       sections={items.map((el) => ({
         id: numberedSectionId(el.props.number, el.props.title),
         heading: `${el.props.number}. ${el.props.title}`,
-        body: <div className="space-y-3 text-secondary">{el.props.children}</div>,
+        body: (
+          <div className="space-y-3 text-foreground [&_a]:text-secondary [&_a]:underline [&_strong]:text-secondary">
+            {el.props.children}
+          </div>
+        ),
       }))}
     />
   )

@@ -2,7 +2,9 @@
 import { Link, useSearchParams } from 'react-router'
 import { GlobalRevisionsFeed } from '@/components/ui/GlobalRevisionsFeed'
 import { useRevisions, type RevisionEntry } from '@/hooks/useRevisions'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
 import { PageHeader } from '@/components/grammar'
 
 // Kept as a module-level helper (like formatRelative in GlobalRevisionsFeed) so the
@@ -50,10 +52,14 @@ export function RevisionsView() {
   const entityFilter = searchParams.get('entity') ?? undefined
   const domainFilter = searchParams.get('domain') ?? undefined
   const { revisions } = useRevisions()
+  const forYou = usePersonaForYou('/revisions')
+  const phoneGutter = usePhoneGutter()
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
+    <div className={cn('flex flex-col gap-5', phoneGutter)}>
       <PageHeader
+        eyebrow="Revisions"
+        forYou={forYou}
         title="Content Revisions"
         titleClassName="page-title"
         count={revisions.length > 0 ? { value: revisions.length, unit: 'revisions' } : undefined}
@@ -75,8 +81,6 @@ export function RevisionsView() {
         or confirm that the changed claim is accurate.
       </p>
       <RevisionsSummary />
-
-      <PersonaPageNote route="/revisions" />
 
       <GlobalRevisionsFeed
         pageSize={25}

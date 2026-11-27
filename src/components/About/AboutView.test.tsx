@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { AboutView } from './AboutView'
-import { MODULE_COUNT, TOOL_COUNT, CATALOG_COUNT, PATENT_COUNT } from './aboutCounts'
+import { SOURCE_COUNT, LIBRARY_COUNT, ALGORITHM_COUNT, VENDOR_COUNT } from './aboutCounts'
 import '@testing-library/jest-dom'
 
 // Mock dependencies
@@ -225,11 +225,11 @@ describe('AboutView as a page of prose', () => {
       'data-workshop-target',
       'section-sbom'
     )
-    expect(screen.getByText('learning modules')).toBeInTheDocument()
-    expect(screen.getByText('business planning tools')).toBeInTheDocument()
+    expect(screen.getByText('library records')).toBeInTheDocument()
+    expect(screen.getByText('vendors')).toBeInTheDocument()
   })
 
-  it('is block 11 prose plus four tiles, the numbers read from the data files, every section anchored', () => {
+  it('is block 11 prose plus four tiles (sources, library records, algorithms, vendors), the numbers read from the data files, every section anchored', () => {
     render(
       <MemoryRouter>
         <AboutView />
@@ -237,7 +237,7 @@ describe('AboutView as a page of prose', () => {
     )
     const tiles = Array.from(document.querySelectorAll('[data-stat-tile]'))
     expect(tiles).toHaveLength(4)
-    const counts = [MODULE_COUNT, TOOL_COUNT, CATALOG_COUNT, PATENT_COUNT].map((n) =>
+    const counts = [SOURCE_COUNT, LIBRARY_COUNT, ALGORITHM_COUNT, VENDOR_COUNT].map((n) =>
       n.toLocaleString('en-GB')
     )
     for (const count of counts) {

@@ -50,6 +50,8 @@ export interface PageHeaderProps {
   /** What sits right under the title: a chip row, a provenance line, a back link (tool pages). */
   meta?: React.ReactNode
   className?: string
+  /** The id of the title, for a section that names itself by it (`aria-labelledby`). */
+  headingId?: string
 }
 
 export function PageHeader({
@@ -65,6 +67,7 @@ export function PageHeader({
   headingLevel = 1,
   meta,
   className,
+  headingId,
 }: PageHeaderProps) {
   const Title = headingLevel === 2 ? 'h2' : 'h1'
   const inRouter = useInRouterContext()
@@ -122,7 +125,9 @@ export function PageHeader({
       {eyebrow && <p className="type-eyebrow text-heading -mb-1">{eyebrow}</p>}
       {count ? (
         <div className="flex items-end justify-between gap-3">
-          <Title className={titleClassName}>{title}</Title>
+          <Title id={headingId} className={titleClassName}>
+            {title}
+          </Title>
           <span
             data-count
             data-chip-count
@@ -132,7 +137,9 @@ export function PageHeader({
           </span>
         </div>
       ) : (
-        <Title className={titleClassName}>{title}</Title>
+        <Title id={headingId} className={titleClassName}>
+          {title}
+        </Title>
       )}
       {meta}
       {summary && <p className="type-body text-muted-foreground">{summary}</p>}
@@ -388,6 +395,8 @@ export interface FilterRowProps {
   allLabel?: string
   /** Pills that sit with the facets but filter by another key ("New & updated"); drawn after the facet pills. */
   extra?: React.ReactNode
+  /** One row of pills that scrolls sideways instead of wrapping (a page with many topics: FAQ). */
+  scroll?: boolean
 }
 
 export function FilterRow({
@@ -401,6 +410,7 @@ export function FilterRow({
   label,
   allLabel = 'All',
   extra,
+  scroll,
 }: FilterRowProps) {
   const searchBox = React.useRef<HTMLInputElement>(null)
   const focusToken = search?.focusToken
@@ -415,15 +425,24 @@ export function FilterRow({
     >
       {label && <span className="type-eyebrow text-muted-foreground mr-1">{label}</span>}
       {facets.length > 0 && (
-        <div role="group" aria-label="Filter" className="flex flex-wrap items-center gap-1.5">
+        <div
+          role="group"
+          aria-label="Filter"
+          className={cn(
+            'flex items-center gap-1.5',
+            scroll ? 'min-w-0 flex-1 overflow-x-auto pb-1 max-md:basis-full' : 'flex-wrap'
+          )}
+        >
           <FacetPill
             label={allLabel}
             pressed={value === null}
             onToggle={() => onFacetChange(null)}
+            className={scroll ? 'shrink-0 whitespace-nowrap' : undefined}
           />
           {facets.map((f) => (
             <FacetPill
               key={f.slug}
+              className={scroll ? 'shrink-0 whitespace-nowrap' : undefined}
               label={f.label}
               count={f.count}
               pressed={value === f.slug}

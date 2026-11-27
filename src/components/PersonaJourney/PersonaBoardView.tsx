@@ -7,11 +7,20 @@ import {
   CardGrid,
   Chip,
   ChoiceChips,
+  PageHeader,
+  PageSection,
+  RecordList,
   RoleButton,
+  StatTiles,
   roleButtonClass,
   verbLabel,
   type GridCard,
 } from '@/components/grammar'
+import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { RoleCardGrid } from '@/components/RoleHome/RoleHomeView'
+import { LEARN_MODULES } from '@/data/generated/learnModules.generated'
+import { MODULE_STEP_COUNTS, LEARN_MODULE_COUNT } from '@/components/PKILearning/moduleData'
 import { cn } from '@/lib/utils'
 import {
   PERSONA_JOURNEY_BOARD_VARIANTS,
@@ -127,25 +136,22 @@ export const WORKSHOP_NAME_BY_ID: Record<string, string> = Object.fromEntries(
   WORKSHOP_TOOLS.map((w) => [w.id, w.name])
 )
 
-const PROVENANCE_CLASS: Record<SideCardProvenance, string> = {
-  sourced: 'bg-accent/10 text-accent-legible',
-  illustrative: 'bg-muted text-muted-foreground',
-  // Distinct from illustrative: this is us talking, not your data pending.
-  guidance: 'bg-chip text-chip-foreground',
-}
-
-function ProvenanceChip({ provenance, label }: { provenance: SideCardProvenance; label: string }) {
+/** The side card's tag: what its numbers are (decision 32). One category chip, the words carry the meaning. */
+function ProvenanceChip({ label }: { label: string }) {
   return (
-    <span
-      className={cn(
-        'inline-flex w-fit items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide',
-        PROVENANCE_CLASS[provenance]
-      )}
-    >
-      {label}
+    <span className="w-fit">
+      <Chip family="category" word={label} />
     </span>
   )
 }
+
+/** The path position of a step, "P3" from the framework phase id `p3`; none for a step with no phase. */
+const phaseMark = (phaseId: string): string | undefined =>
+  /^p\d+$/.test(phaseId) ? phaseId.toUpperCase() : undefined
+const phaseNumber = (phaseId: string): number =>
+  /^p\d+$/.test(phaseId) ? Number(phaseId.slice(1)) : Number.MAX_SAFE_INTEGER
+
+const STAGE_BY_MODULE = new Map(LEARN_MODULES.map((m) => [m.id, m]))
 
 export function PersonaBoardView({
   personaId,
@@ -166,6 +172,9 @@ export function PersonaBoardView({
   const [moreOpen, setMoreOpen] = useState(false)
   const nextHeadingId = useId()
   const moreRegionId = useId()
+  const forYou = usePersonaForYou('/')
+  const { setPersona } = usePersonaStore()
+  const [stageFilter, setStageFilter] = useState<string | null>(null)
 
   // Live region/industry badge (2026-09-03, home-scenarios remediation
   // WS7.2). `board.heroBadge.text` used to be static per-board copy —
@@ -267,10 +276,7 @@ export function PersonaBoardView({
           )}
           data-testid="default-side-card"
         >
-          <ProvenanceChip
-            provenance={board.sideCard.provenance}
-            label={PROVENANCE_LABEL[board.sideCard.provenance]}
-          />
+          <ProvenanceChip label={PROVENANCE_LABEL[board.sideCard.provenance]} />
 
           <h2 className={cn('type-section-title', TONE_TEXT[board.sideCard.tone])}>
             {board.sideCard.title}
@@ -308,44 +314,38 @@ export function PersonaBoardView({
   )
 
   const gridAndRelated = (
-    <>
+    <div className="flex flex-col gap-6 md:gap-8">
       {/* 3-card grid: the grammar's card grid, one action per linked card, the third card put forward */}
-      <div>
-        <h2 className="type-section-title">{board.gridTitle}</h2>
-        <p className="type-small mt-1 text-muted-foreground">{board.gridSub}</p>
-
-        <div className="mt-4">
-          <CardGrid
-            title={board.gridTitle}
-            hideTitle
-            cards={board.gridCards.map((card, i): GridCard => ({
-              id: card.title,
-              title: card.title,
-              body: card.body,
-              emphasis: i === 2,
-              data: { testid: `grid-card-${i}`, highlighted: String(i === 2) },
-              action: card.href
-                ? {
-                    label: verbLabel('open'),
-                    ariaLabel: `${verbLabel('open')} ${card.title}`,
-                    href: card.href,
-                    onNavigate: () =>
-                      logRoleBoardCtaClick(personaId, active.id, `grid_card_href:${i}`, card.href!),
-                  }
-                : undefined,
-            }))}
-          />
-        </div>
-      </div>
+      <PageSection title={board.gridTitle} description={board.gridSub}>
+        <CardGrid
+          title={board.gridTitle}
+          hideTitle
+          cards={board.gridCards.map((card, i): GridCard => ({
+            id: card.title,
+            title: card.title,
+            body: card.body,
+            emphasis: i === 2,
+            data: { testid: `grid-card-${i}`, highlighted: String(i === 2) },
+            action: card.href
+              ? {
+                  label: verbLabel('open'),
+                  ariaLabel: `${verbLabel('open')} ${card.title}`,
+                  href: card.href,
+                  onNavigate: () =>
+                    logRoleBoardCtaClick(personaId, active.id, `grid_card_href:${i}`, card.href!),
+                }
+              : undefined,
+          }))}
+        />
+      </PageSection>
 
       {/* Related on this site — the variant's modules, workshops and Command
         Center tools. Until round 9 (2026-09-19) only the workshops rendered;
         the moduleIds and businessToolIds were validated metadata nobody could
         reach from the board. See src/data/boardRelatedLinks.ts. */}
       {relatedLinks.length > 0 && (
-        <div className="mt-6">
-          <h2 className="type-block-title">Related on this site</h2>
-          <ul className="mt-2 flex flex-wrap gap-2" aria-label="Related on this site">
+        <PageSection title="Related on this site">
+          <ul className="flex flex-wrap gap-2" aria-label="Related on this site">
             {relatedLinks.map((l) => (
               <li key={l.to}>
                 <Link to={l.to} className={roleButtonClass('secondary', true)}>
@@ -368,9 +368,9 @@ export function PersonaBoardView({
               </li>
             ))}
           </ul>
-        </div>
+        </PageSection>
       )}
-    </>
+    </div>
   )
 
   const toolsRow = (
@@ -387,6 +387,7 @@ export function PersonaBoardView({
     const persona = PERSONAS[personaId]
     return (
       <div className="w-full" data-testid="exec-decision-mode">
+        <PersonaPageNote route="/" className="mb-6" />
         {variantChips}
 
         <div className="min-w-0">{heroText}</div>
@@ -500,42 +501,126 @@ export function PersonaBoardView({
     )
   }
 
+  // ── The role's board: the mockup's page first, the board's live sections after it (decision 84).
+  const persona = PERSONAS[personaId]
+  const steps = [...variants].sort(
+    (x, y) => phaseNumber(x.phaseId) - phaseNumber(y.phaseId) || x.order - y.order
+  )
+  // The role's own modules, Basics first (the stage of each lesson), the quiz left out.
+  const roleModules = persona.recommendedPath
+    .filter((id) => id !== 'quiz')
+    .map((id, i) => ({ id, i, meta: STAGE_BY_MODULE.get(id) }))
+    .filter((m) => m.meta)
+    .sort((x, y) => (x.meta?.stage ?? 99) - (y.meta?.stage ?? 99) || x.i - y.i)
+  const atStage = (name: string) => roleModules.filter((m) => m.meta?.stageName === name).length
+  const listed = stageFilter
+    ? roleModules.filter((m) => m.meta?.stageName === stageFilter)
+    : roleModules
+  const tile = (id: string, label: string, value: number, stage: string | null) => ({
+    id,
+    label,
+    value: value.toLocaleString('en-GB'),
+    action: 'See the list ›',
+    pressed: stage !== null && stageFilter === stage,
+    onSelect: () => setStageFilter(stage !== null && stageFilter === stage ? null : stage),
+  })
+
   return (
-    <div className="w-full">
-      {variantChips}
+    <div className="flex w-full flex-col gap-5">
+      <PageHeader
+        eyebrow={`Home · ${persona.label}`}
+        title={board.headline}
+        titleClassName="page-title"
+        summary="Your role board: what to do next, the background you need, and the tools for this role."
+        count={{ value: variants.length, unit: 'steps for your role' }}
+        forYou={forYou}
+      />
 
-      {/* Hero + side card row */}
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        {/* Hero */}
-        <div className="min-w-0 flex-1">
-          {heroText}
-          {personaId === 'developer' && <DeveloperPythonEntry />}
-          {ctaRow}
-          {proofChips}
+      <PageSection title={`Your path as ${persona.label}`} aside="role-board steps, by phase">
+        <ChoiceChips
+          arrows
+          label="Choose what you want to do"
+          testId="board-variant-chips"
+          value={active.id}
+          options={steps.map((v) => ({
+            value: v.id,
+            label: v.chipLabel,
+            suffix: phaseMark(v.phaseId),
+            title: v.chipDescription,
+            testId: `board-variant-chip-${v.id}`,
+          }))}
+          onChange={(id) => {
+            logRoleBoardVariantSelected(personaId, id)
+            onSelectVariant?.(id)
+          }}
+        />
+        <p className="type-small -mt-2 text-muted-foreground">{active.chipDescription}</p>
+      </PageSection>
+
+      <PageSection title="Your background" aside="modules tagged for this role">
+        <StatTiles
+          title="Your background"
+          tiles={[
+            tile('role-modules', 'modules for your role', roleModules.length, null),
+            tile('basics', 'at Basics', atStage('Basics'), 'Basics'),
+            tile('practitioner', 'at Practitioner', atStage('Practitioner'), 'Practitioner'),
+            {
+              id: 'all-modules',
+              label: 'modules in total',
+              value: LEARN_MODULE_COUNT.toLocaleString('en-GB'),
+              action: 'See the list ›',
+              onSelect: () => navigate('/learn?mode=browse'),
+            },
+          ]}
+        />
+      </PageSection>
+
+      <PageSection title="Start with these" aside="modules for your role, Basics first">
+        <RecordList
+          title="Start with these"
+          hideTitle
+          rows={listed}
+          initialSize={12}
+          emptyThing="modules"
+          toRow={(m) => ({
+            tag: m.id,
+            title: MODULE_TITLE(m.id),
+            before: <Chip family="category" word="Module" />,
+            meta: [`${m.meta?.stageName ?? ''} · ${MODULE_STEP_COUNTS[m.id] ?? 0} workshop steps`],
+          })}
+          onOpen={(id) => navigate(`/learn/${id}`)}
+        />
+      </PageSection>
+
+      {/* The selected step's own board: its why, the two actions, the proof and the side card. */}
+      <PageSection title={board.heroEyebrow}>
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+          <div className="min-w-0 flex-1">
+            {liveBadgeText && (
+              <div className="mb-2">
+                <Chip family="category" word={liveBadgeText} />
+              </div>
+            )}
+            <p className="type-body max-w-2xl text-muted-foreground">{board.sub}</p>
+            {personaId === 'developer' && <DeveloperPythonEntry />}
+            {ctaRow}
+            {proofChips}
+          </div>
+          {sideCard}
         </div>
-
-        {/* Side card — 340px-ish, tone-tinted */}
-        {sideCard}
-      </div>
-
-      <hr className="my-8 border-border" />
+      </PageSection>
 
       {gridAndRelated}
 
-      {/* Track strip */}
-      <div className="mt-8 border-t border-border pt-6">
-        <h2 className="type-block-title">{board.trackTitle}</h2>
-        {board.trackNote && (
-          <p className="type-small mt-1 text-muted-foreground">{board.trackNote}</p>
-        )}
+      <RoleToolsRow personaId={personaId} />
 
-        <ul className="mt-3 flex flex-wrap gap-2">
+      <PageSection title={board.trackTitle} description={board.trackNote}>
+        <ul className="flex flex-wrap gap-2">
           {essentialsTrackChips(personaId, board.trackChips).map((chip, i) => {
             // trackChips are persona-appropriate labels, not module titles (see
             // personaConfig.test.ts's drift guard) - but they're positionally
             // 1:1 with the persona's real essentials module ids, so each chip
-            // can still link to its real /learn/:moduleId (2026-08-01 fix:
-            // these were plain <li>s with no link at all).
+            // can still link to its real /learn/:moduleId.
             // eslint-disable-next-line security/detect-object-injection -- personaId is the typed PersonaId union, i is a small array index, neither is user input
             const moduleId = PERSONAS[personaId].essentials[i]
             return (
@@ -554,9 +639,15 @@ export function PersonaBoardView({
             </li>
           )}
         </ul>
-      </div>
+      </PageSection>
 
-      {toolsRow}
+      <RoleCardGrid
+        title="Switch role"
+        aside={`${Object.keys(PERSONAS).length} roles`}
+        onSelect={(id) => setPersona(id)}
+      />
     </div>
   )
 }
+
+const MODULE_TITLE = (id: string): string => STAGE_BY_MODULE.get(id)?.title ?? id

@@ -18,6 +18,12 @@ export function revisionReviewLabel(revision: RevisionEntry): string {
   }`
 }
 
+/** The one word of the Review column: what the record holds, never a claim that a review took place. */
+export function revisionReviewStatus(revision: RevisionEntry): 'Recorded' | 'Unknown' {
+  const reviewer = revision.reviewer_display?.trim() || revision.reviewer_id?.trim()
+  return reviewer || revision.approval_method?.trim() ? 'Recorded' : 'Unknown'
+}
+
 /** Syntax check only: recorded abbreviated/full Git hashes, not proof the commit exists. */
 export function hasCommitReference(reference: unknown): reference is string {
   return typeof reference === 'string' && /^[0-9a-f]{7,40}$/i.test(reference)

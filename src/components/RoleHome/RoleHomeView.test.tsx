@@ -32,9 +32,15 @@ const FIRST_WIN_COPY: Record<PersonaId, string> = {
   curious: 'First win — see what breaks · 6 min',
 }
 
-function getCard(id: PersonaId) {
+/** The card's action: a button named by the role (the card's pill, "Use this role"). */
+function getButton(id: PersonaId) {
   const persona = PERSONAS[id]
   return screen.getByRole('button', { name: `${persona.label} — ${persona.subtitle}` })
+}
+
+/** The card the button sits in, for what the card says. */
+function getCard(id: PersonaId) {
+  return getButton(id).closest('li') as HTMLElement
 }
 
 describe('RoleHomeView', () => {
@@ -90,7 +96,7 @@ describe('RoleHomeView', () => {
     const user = userEvent.setup()
     const onSelectPersona = vi.fn()
     render(<RoleHomeView onSelectPersona={onSelectPersona} onSkip={vi.fn()} />)
-    await user.click(getCard(id))
+    await user.click(getButton(id))
     expect(onSelectPersona).toHaveBeenCalledTimes(1)
     expect(onSelectPersona).toHaveBeenCalledWith(id)
   })
@@ -99,7 +105,7 @@ describe('RoleHomeView', () => {
     const user = userEvent.setup()
     const onSelectPersona = vi.fn()
     render(<RoleHomeView onSelectPersona={onSelectPersona} onSkip={vi.fn()} />)
-    getCard('developer').focus()
+    getButton('developer').focus()
     await user.keyboard('{Enter}')
     expect(onSelectPersona).toHaveBeenCalledWith('developer')
   })
@@ -108,7 +114,7 @@ describe('RoleHomeView', () => {
     const user = userEvent.setup()
     const onSelectPersona = vi.fn()
     render(<RoleHomeView onSelectPersona={onSelectPersona} onSkip={vi.fn()} />)
-    getCard('architect').focus()
+    getButton('architect').focus()
     await user.keyboard(' ')
     expect(onSelectPersona).toHaveBeenCalledTimes(1)
     expect(onSelectPersona).toHaveBeenCalledWith('architect')
@@ -118,7 +124,7 @@ describe('RoleHomeView', () => {
     const user = userEvent.setup()
     const onSelectPersona = vi.fn()
     render(<RoleHomeView onSelectPersona={onSelectPersona} onSkip={vi.fn()} />)
-    getCard('ops').focus()
+    getButton('ops').focus()
     await user.keyboard('a')
     expect(onSelectPersona).not.toHaveBeenCalled()
   })

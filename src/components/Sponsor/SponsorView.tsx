@@ -4,9 +4,18 @@ import { Link } from 'react-router'
 import { CheckCircle2 } from 'lucide-react'
 import { EXAMPLE_REPORT_URL } from '@/data/exampleReport'
 import { useScrollToHash } from '@/hooks/useScrollToHash'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
 import { StickerCard } from '@/components/storybook'
-import { CardGrid, PickerField, roleButtonClass, verbLabel } from '@/components/grammar'
+import {
+  CardGrid,
+  PageHeader,
+  PageSection,
+  PickerField,
+  roleButtonClass,
+  verbLabel,
+} from '@/components/grammar'
 
 export const SPONSORSHIP_EMAIL = 'sponsor@pqctoday.com'
 const GITHUB_SPONSORS_URL = 'https://github.com/sponsors/pqctoday-org'
@@ -155,19 +164,22 @@ const FUNDED: FundedItem[] = [
 ]
 
 function Hero() {
+  const forYou = usePersonaForYou('/sponsor')
   return (
-    <section className="mb-12 flex flex-col items-center gap-4 text-center md:mb-16">
-      <p className="type-eyebrow">Sponsor program</p>
-      <h1 className="type-hero text-heading">Sponsor PQC Today</h1>
-      <p className="type-body max-w-2xl text-muted-foreground">
-        Help fund the independent reference platform for post-quantum cryptography migration.
-      </p>
-      <p className="type-small max-w-2xl text-muted-foreground">
+    <section className="flex flex-col gap-3">
+      <PageHeader
+        eyebrow="Sponsor program"
+        title="Sponsor PQC Today"
+        titleClassName="page-title"
+        count={{ value: TIERS.length, unit: 'tiers' }}
+        forYou={forYou}
+        summary="Help fund the independent reference platform for post-quantum cryptography migration."
+      />
+      <p className="type-small max-w-3xl text-muted-foreground">
         Designed for security architects, compliance officers, vendors and consultants comparing PQC
         capabilities and planning against milestones that apply to their systems.
       </p>
-      <PersonaPageNote route="/sponsor" className="max-w-2xl text-left" />
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <a
           href={GITHUB_SPONSORS_URL}
           target="_blank"
@@ -176,25 +188,28 @@ function Hero() {
         >
           Sponsor on GitHub
         </a>
+        <a href={sponsorEnquiryHref()} className={roleButtonClass('secondary')}>
+          Contact us
+        </a>
+        <nav aria-label="Sponsorship information" className="flex flex-wrap gap-3">
+          <Link to="#sponsorship-tiers" className={roleButtonClass('quiet')}>
+            Compare sponsorship tiers
+          </Link>
+          <Link
+            to="/editorial-independence#1-what-sponsorship-buys-and-what-it-does-not"
+            className={roleButtonClass('quiet')}
+          >
+            Editorial independence policy
+          </Link>
+        </nav>
       </div>
-      <nav aria-label="Sponsorship information" className="flex flex-wrap justify-center gap-3">
-        <Link to="#sponsorship-tiers" className={roleButtonClass('quiet')}>
-          Compare sponsorship tiers
-        </Link>
-        <Link
-          to="/editorial-independence#1-what-sponsorship-buys-and-what-it-does-not"
-          className={roleButtonClass('quiet')}
-        >
-          Editorial independence policy
-        </Link>
-      </nav>
     </section>
   )
 }
 
 function MarketContext() {
   return (
-    <StickerCard as="section" className="mb-8 flex flex-col gap-3">
+    <StickerCard as="section" className="flex flex-col gap-3">
       <h2 className="type-section-title">Why this matters now</h2>
       <p className="type-body text-muted-foreground">
         Government policies, technical recommendations and sector requirements create different PQC
@@ -229,8 +244,7 @@ const benefitList = (items: string[]) => (
 
 function SponsorAudiences() {
   return (
-    <section className="mb-12 flex flex-col gap-4">
-      <h2 className="type-section-title text-center">Who sponsors PQC Today</h2>
+    <PageSection title="Who sponsors PQC Today" aside="three audiences">
       <CardGrid
         title="Who sponsors PQC Today"
         hideTitle
@@ -246,7 +260,7 @@ function SponsorAudiences() {
           action: audience.cta ? { label: audience.cta.label, href: audience.cta.to } : undefined,
         }))}
       />
-    </section>
+    </PageSection>
   )
 }
 
@@ -283,16 +297,16 @@ function Tiers() {
   const ctaLabel = mode === 'monthly' ? 'Sponsor monthly' : 'Contribute once'
 
   return (
-    <section
+    <PageSection
       id="sponsorship-tiers"
-      tabIndex={-1}
-      className="mb-12 flex scroll-mt-20 flex-col gap-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+      title="Sponsorship tiers"
+      aside="Supporter · Sponsor · Patron"
+      className="scroll-mt-20"
     >
-      <h2 className="type-section-title text-center">Sponsorship tiers</h2>
-      <p className="type-body text-center text-muted-foreground">
+      <p className="type-body text-muted-foreground">
         Billed through GitHub Sponsors. Pick a recurring monthly amount or a single contribution.
       </p>
-      <div className="flex justify-center">
+      <div className="flex">
         <BillingToggle mode={mode} onChange={setMode} />
       </div>
       <CardGrid
@@ -322,13 +336,13 @@ function Tiers() {
           }
         })}
       />
-    </section>
+    </PageSection>
   )
 }
 
 function EditorialPromise() {
   return (
-    <StickerCard as="section" className="mb-12 flex flex-col items-start gap-3">
+    <StickerCard as="section" className="flex flex-col items-start gap-3">
       <h2 className="type-section-title">The editorial-independence promise</h2>
       <p className="type-body text-muted-foreground">
         Sponsorship of PQC Today does <strong>not</strong> influence inclusion in, ordering of, or
@@ -355,7 +369,7 @@ function EditorialPromise() {
 
 function Goal() {
   return (
-    <StickerCard as="section" className="mb-12 flex flex-col gap-3">
+    <StickerCard as="section" className="flex flex-col gap-3">
       <h2 className="type-section-title">Where your sponsorship goes</h2>
       <p className="type-body text-muted-foreground">
         Our goal is <strong className="text-foreground">$15,000/month</strong> in recurring GitHub
@@ -365,7 +379,10 @@ function Goal() {
         {FUNDED.map(({ label, to }) => (
           <li key={label}>
             {to ? (
-              <Link to={to} className={`${roleButtonClass('secondary')} w-full justify-between`}>
+              <Link
+                to={to}
+                className={`${roleButtonClass('secondary')} w-full justify-between gap-3`}
+              >
                 <span>{label}</span>
                 <span className="type-small">Verify →</span>
               </Link>
@@ -382,8 +399,7 @@ function Goal() {
 function ContactCTA() {
   const [tier, setTier] = useState('')
   return (
-    <section className="flex flex-col items-center gap-3 py-8 text-center">
-      <h2 className="type-section-title">Ready to sponsor?</h2>
+    <PageSection title="Ready to sponsor?">
       <p className="type-body max-w-xl text-muted-foreground">
         Sponsor directly through GitHub for the Supporter, Sponsor, and Patron tiers, or reach out
         to discuss a custom vendor or enterprise sponsorship.
@@ -395,7 +411,7 @@ function ContactCTA() {
         onChange={setTier}
         options={TIERS.map((t) => ({ value: t.name, label: t.name }))}
       />
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="flex flex-wrap gap-3">
         <a href={sponsorEnquiryHref(tier || undefined)} className={roleButtonClass('primary')}>
           {verbLabel('sendEnquiry')}
         </a>
@@ -409,14 +425,15 @@ function ContactCTA() {
         </a>
       </div>
       <p className="type-small text-muted-foreground">{SPONSORSHIP_EMAIL}</p>
-    </section>
+    </PageSection>
   )
 }
 
 export function SponsorView() {
   useScrollToHash({ focusTarget: true })
+  const phoneGutter = usePhoneGutter()
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className={cn('flex flex-col gap-5 md:gap-6', phoneGutter)}>
       <Hero />
       <MarketContext />
       <SponsorAudiences />

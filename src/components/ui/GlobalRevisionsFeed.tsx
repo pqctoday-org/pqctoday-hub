@@ -2,6 +2,7 @@
 import {
   revisionAuthorshipLabel,
   revisionReviewLabel,
+  revisionReviewStatus,
   hasCommitReference,
   nonCommitReferenceLabel,
 } from './revisionProvenance'
@@ -93,24 +94,35 @@ const RevisionArtifactLinks = lazy(() => import('./RevisionArtifactLinks'))
 /** The calendar day the author recorded, whatever the reader's time zone. */
 const dayOf = (timestamp: string): string => /^\d{4}-\d{2}-\d{2}/.exec(timestamp)?.[0] ?? ''
 
+/** An area slug in words: "trusted-sources" reads "Trusted sources". */
+const domainWords = (slug: string): string => {
+  const words = slug.replace(/-/g, ' ')
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
 const changeWords = (r: RevisionEntry) => r.change_type.replace(/_/g, ' ')
+
+/** Who wrote the change: the icon the reader and a screen reader get beside the review word. */
+function AuthorshipMark({ r }: { r: RevisionEntry }) {
+  return r.authored_by_llm ? (
+    <Bot
+      className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+      aria-label={revisionAuthorshipLabel(r.authored_by_llm)}
+    />
+  ) : (
+    <GitMerge
+      className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+      aria-label={revisionAuthorshipLabel(r.authored_by_llm)}
+    />
+  )
+}
 
 function ReviewCell({ r }: { r: RevisionEntry }) {
   const offline =
     r.approval_method === 'offline' && r.approved_via ? ` · via ${r.approved_via}` : ''
   return (
     <span className="flex items-start gap-2">
-      {r.authored_by_llm ? (
-        <Bot
-          className="mt-0.5 h-4 w-4 shrink-0 text-accent"
-          aria-label={revisionAuthorshipLabel(r.authored_by_llm)}
-        />
-      ) : (
-        <GitMerge
-          className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
-          aria-label={revisionAuthorshipLabel(r.authored_by_llm)}
-        />
-      )}
+      <AuthorshipMark r={r} />
       <span className="min-w-0 [overflow-wrap:anywhere]">
         {revisionReviewLabel(r)}
         {offline}
@@ -241,6 +253,7 @@ export function GlobalRevisionsFeed({
       key: 'date',
       header: 'Date',
       phone: 'meta',
+      className: 'whitespace-nowrap',
       render: (r) => formatDate(dayOf(r.merge_timestamp) || null, 'day'),
     },
     {
@@ -249,8 +262,30 @@ export function GlobalRevisionsFeed({
       phone: 'meta',
       render: (r) => `${r.domain} · ${changeWords(r)}`,
     },
+    {
+      key: 'item',
+      header: 'Item',
+      phone: 'meta',
+      render: (r) =>
+        r.record_ids && r.record_ids.length > 0 ? (
+          <span className="type-code [overflow-wrap:anywhere]">
+            {r.record_ids[0]}
+            {r.record_ids.length > 1 ? ` +${r.record_ids.length - 1} more` : ''}
+          </span>
+        ) : null,
+    },
     { key: 'summary', header: 'What changed', phone: 'title', render: (r) => r.scope_summary },
-    { key: 'review', header: 'Review', render: (r) => <ReviewCell r={r} /> },
+    {
+      key: 'review',
+      header: 'Review',
+      phone: 'status',
+      render: (r) => (
+        <span className="flex items-center gap-2" title={revisionReviewLabel(r)}>
+          <AuthorshipMark r={r} />
+          <Chip family="evidence" word={revisionReviewStatus(r)} />
+        </span>
+      ),
+    },
     { key: 'reference', header: 'Reference', render: (r) => <ReferenceCell r={r} /> },
   ]
 
@@ -350,7 +385,7 @@ export function GlobalRevisionsFeed({
               facetKey="domain"
               facets={chipDomains.map((d) => ({
                 slug: d,
-                label: d,
+                label: domainWords(d),
                 count: domainCounts.get(d) ?? 0,
               }))}
               value={activeDomain}

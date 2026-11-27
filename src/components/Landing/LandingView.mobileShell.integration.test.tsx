@@ -108,7 +108,11 @@ describe('LandingView — mobile UX layer (Phase 4)', () => {
       const variants = PERSONA_JOURNEY_BOARD_VARIANTS[persona]
       expect(variants).toHaveLength(6)
       for (const v of variants) {
-        expect(await screen.findByRole('radio', { name: v.chipLabel })).toBeInTheDocument()
+        expect(
+          await screen.findByRole('radio', {
+            name: new RegExp(`^${v.chipLabel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( P\\d+)?$`),
+          })
+        ).toBeInTheDocument()
       }
       unmount()
       usePersonaStore.getState().setPersona(null)
