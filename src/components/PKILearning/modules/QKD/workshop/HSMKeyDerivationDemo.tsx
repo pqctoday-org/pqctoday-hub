@@ -10,6 +10,8 @@ import { WasmModeIndicator } from '@/components/shared/WasmModeIndicator'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
 import { HsmKeyInspector } from '@/components/shared/HsmKeyInspector'
 import { Button } from '@/components/ui/button'
+import { StepStrip, Verdict } from '@/components/grammar'
+import { useSyncedToolStep } from '@/components/Playground/toolFrame/toolAddress'
 import { WhyThisMatters } from '@/components/ui/WhyThisMatters'
 import { ScopeTransparencyBanner } from '@/components/ui/ScopeTransparencyBanner'
 
@@ -85,7 +87,11 @@ interface DemoState {
 }
 
 export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initialStep = 0 }) => {
-  const [currentStep, setCurrentStep] = useState<number>(() => clampStep(initialStep, STEPS.length)) // 0 = not started
+  // ?step= keeps the step in the address (P3, 1-based); 0 is "not started" and has no parameter.
+  const [currentStep, setCurrentStep] = useSyncedToolStep(
+    STEPS.length + 1,
+    clampStep(initialStep, STEPS.length)
+  )
   const [state, setState] = useState<Partial<DemoState>>({})
   const [processing, setProcessing] = useState(false)
   const hsm = useHSM()
@@ -507,29 +513,14 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
         </p>
       </div>
 
-      {/* Step progress pills */}
-      <div role="list" aria-label="Key derivation workflow steps" className="flex flex-wrap gap-2">
-        {STEPS.map((step, idx) => {
-          const Icon = step.icon
-          return (
-            <div
-              key={step.id}
-              role="listitem"
-              aria-current={idx + 1 === currentStep ? 'step' : undefined}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-full border transition-colors ${
-                idx + 1 === currentStep
-                  ? 'bg-primary/10 border-primary/30 text-primary font-bold'
-                  : stepCompleted(idx)
-                    ? 'bg-status-success/10 border-status-success/30 text-status-success'
-                    : 'bg-muted border-border text-muted-foreground'
-              }`}
-            >
-              <Icon size={12} aria-hidden="true" />
-              {step.label}
-            </div>
-          )
-        })}
-      </div>
+      {/* The five steps, in order; the current one is highlighted and finished ones are ticked */}
+      <StepStrip
+        label="Key derivation workflow steps"
+        steps={STEPS.map((step) => ({ id: step.id, label: step.label }))}
+        // Panel n+1 is showing while the walkthrough is at n; at the end no step is current.
+        currentId={STEPS[currentStep]?.id ?? 'complete'}
+        doneIds={STEPS.filter((_, idx) => stepCompleted(idx)).map((step) => step.id)}
+      />
 
       {/* Step 1: QKD 014 Key Retrieval */}
       {currentStep === 0 && (
@@ -749,7 +740,10 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
                 className="space-y-1 rounded border p-3 text-xs"
               >
                 <h3 className="font-semibold">Repeated context</h3>
-                <p>Deriving again with the same inputs returned the same key.</p>
+                <Verdict
+                  word={state.comparison.repeatedKey === state.sessionKey ? 'Pass' : 'Fail'}
+                  detail="Deriving again with the same inputs returned the same key."
+                />
                 <code className="block break-all">{state.comparison.repeatedKey}</code>
               </section>
               <section
@@ -757,10 +751,10 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
                 className="space-y-1 rounded border p-3 text-xs"
               >
                 <h3 className="font-semibold">Changed context</h3>
-                <p>
-                  Changing one context bit produced a different key with the same master secret and
-                  label.
-                </p>
+                <Verdict
+                  word={state.comparison.changedKey !== state.sessionKey ? 'Pass' : 'Fail'}
+                  detail="Changing one context bit produced a different key with the same master secret and label."
+                />
                 <p>
                   Session ID <code className="break-all">{state.comparison.changedSessionId}</code>
                 </p>

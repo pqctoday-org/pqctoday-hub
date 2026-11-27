@@ -108,7 +108,7 @@ for (const [route, archetype, word] of ROUTES) {
           .filter(
             (t) =>
               /^[A-Z][A-Z &/]{5,}$/.test(t) &&
-              !/^(CKR|ML|SLH|PKCS|JSON|HTTPS|HKDF|AES|RSA|ECDSA|ECDH|HEX|ASCII|TXT)/.test(t)
+              !/^(CKR|ML|SLH|PKCS|JSON|HTTPS|HKDF|AES|RSA|ECDSA|ECDH|HEX|ASCII|TXT|AWS)/.test(t)
           )
       )
     expect(capitals).toEqual([])

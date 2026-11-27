@@ -2,7 +2,9 @@ import { useState, useCallback, useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Info, CheckCircle2, XCircle, ShieldCheck, ShieldAlert } from 'lucide-react'
+import { KnownAnswerTable, PageTabBar, Verdict } from '@/components/grammar'
+import { useToolParam } from '@/components/Playground/toolFrame/toolAddress'
+import { Info, ShieldCheck, ShieldAlert } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { ErrorAlert } from '@/components/ui/error-alert'
@@ -67,10 +69,25 @@ const VERIFY_OPERATIONS = [
   'C_GetAttributeValue',
 ]
 
+type TabId = 'hss' | 'xmss' | 'comparison' | 'kat'
+
+/** The four sections, with the slug of each visible label for ?tab=. */
+const TAB_SLUGS: { id: TabId; slug: string; label: string }[] = [
+  { id: 'hss', slug: 'hss-lms-explorer', label: 'HSS / LMS Explorer' },
+  { id: 'xmss', slug: 'xmss-mt-explorer', label: 'XMSS / MT Explorer' },
+  { id: 'comparison', slug: 'architecture-comparison', label: 'Architecture Comparison' },
+  { id: 'kat', slug: 'kat-vectors', label: 'KAT Vectors' },
+]
+
 export function StatefulSignaturesDemo() {
   const hsm = useHSM('rust') // signing engine
   const hsmCpp = useHSM('cpp') // verification engine
-  const [activeTab, setActiveTab] = useState<'hss' | 'xmss' | 'comparison' | 'kat'>('hss')
+  // ?tab= keeps the section in the address (P3); the first section has no parameter.
+  const [tabParam, setTabParam] = useToolParam('tab', {
+    allowed: TAB_SLUGS.map((t) => t.slug),
+    initial: TAB_SLUGS[0].slug,
+  })
+  const activeTab: TabId = TAB_SLUGS.find((t) => t.slug === tabParam)?.id ?? 'hss'
   const [katScheme, setKatScheme] = useState<'hss' | 'xmss'>('hss')
   const [hssKatStatus, setHssKatStatus] = useState<string | null>(null)
   const [xmssKatStatus, setXmssKatStatus] = useState<string | null>(null)
@@ -488,51 +505,12 @@ export function StatefulSignaturesDemo() {
           <p className="px-4 pt-2 text-[11px] font-medium text-muted-foreground sm:hidden">
             Scroll sideways to see all sections →
           </p>
-          <div
-            className="flex border-b overflow-x-auto"
-            role="tablist"
-            aria-label="Stateful signature sections"
-          >
-            {['hss', 'xmss', 'comparison', 'kat'].map((tab) => (
-              <Button
-                variant="ghost"
-                key={tab}
-                onClick={() => setActiveTab(tab as 'hss' | 'xmss' | 'comparison' | 'kat')}
-                role="tab"
-                aria-selected={activeTab === tab}
-                tabIndex={activeTab === tab ? 0 : -1}
-                onKeyDown={(event) => {
-                  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
-                  event.preventDefault()
-                  const tabs = Array.from(
-                    event.currentTarget.parentElement?.querySelectorAll<HTMLElement>(
-                      '[role="tab"]'
-                    ) ?? []
-                  )
-                  const current = tabs.indexOf(event.currentTarget)
-                  const next =
-                    event.key === 'Home'
-                      ? 0
-                      : event.key === 'End'
-                        ? tabs.length - 1
-                        : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) %
-                          tabs.length
-                  tabs[next]?.focus()
-                  tabs[next]?.click()
-                }}
-                className={`flex-1 min-w-[160px] py-3 px-4 text-sm font-medium transition-colors whitespace-nowrap ${
-                  activeTab === tab
-                    ? 'border-b-2 border-primary text-primary bg-primary/5'
-                    : 'text-muted-foreground hover:bg-muted/50'
-                }`}
-              >
-                {tab === 'hss' && 'HSS / LMS Explorer'}
-                {tab === 'xmss' && 'XMSS / MT Explorer'}
-                {tab === 'comparison' && 'Architecture Comparison'}
-                {tab === 'kat' && 'KAT Vectors'}
-              </Button>
-            ))}
-          </div>
+          <PageTabBar
+            label="Stateful signature sections"
+            tabs={TAB_SLUGS.map((t) => ({ slug: t.slug, label: t.label }))}
+            value={TAB_SLUGS.find((t) => t.id === activeTab)!.slug}
+            onChange={(slug) => setTabParam(slug)}
+          />
 
           <div className="p-6 space-y-6">
             {activeTab === 'hss' && (
@@ -775,21 +753,20 @@ export function StatefulSignaturesDemo() {
                       {verifyBlockedReason ? `Verify is waiting: ${verifyBlockedReason}` : ''}
                     </p>
                     {verifyResult !== null && (
-                      <div
-                        className={`flex items-center gap-2 text-sm font-semibold ${verifyResult ? 'text-status-success' : 'text-status-error'}`}
-                      >
-                        {verifyResult ? (
-                          <>
-                            <CheckCircle2 size={16} aria-hidden="true" /> Cross-Engine Parity: Rust
-                            signature verified by C++ — CKR_OK
-                          </>
-                        ) : (
-                          <>
-                            <XCircle size={16} aria-hidden="true" /> Signature Invalid —
-                            CKR_SIGNATURE_INVALID — tampered data detected
-                          </>
-                        )}
-                      </div>
+                      <Verdict
+                        word={
+                          verifyResult
+                            ? 'Valid'
+                            : tamperMessage || tamperSignature
+                              ? 'Rejected as expected'
+                              : 'Invalid'
+                        }
+                        detail={
+                          verifyResult
+                            ? 'Cross-Engine Parity: Rust signature verified by C++ — CKR_OK'
+                            : 'Signature Invalid — CKR_SIGNATURE_INVALID — tampered data detected'
+                        }
+                      />
                     )}
                   </div>
 
@@ -1055,21 +1032,20 @@ export function StatefulSignaturesDemo() {
                       {verifyBlockedReason ? `Verify is waiting: ${verifyBlockedReason}` : ''}
                     </p>
                     {verifyResult !== null && (
-                      <div
-                        className={`flex items-center gap-2 text-sm font-semibold ${verifyResult ? 'text-status-success' : 'text-status-error'}`}
-                      >
-                        {verifyResult ? (
-                          <>
-                            <CheckCircle2 size={16} aria-hidden="true" /> Cross-Engine Parity: Rust
-                            signature verified by C++ — CKR_OK
-                          </>
-                        ) : (
-                          <>
-                            <XCircle size={16} aria-hidden="true" /> Signature Invalid —
-                            CKR_SIGNATURE_INVALID — tampered data detected
-                          </>
-                        )}
-                      </div>
+                      <Verdict
+                        word={
+                          verifyResult
+                            ? 'Valid'
+                            : tamperMessage || tamperSignature
+                              ? 'Rejected as expected'
+                              : 'Invalid'
+                        }
+                        detail={
+                          verifyResult
+                            ? 'Cross-Engine Parity: Rust signature verified by C++ — CKR_OK'
+                            : 'Signature Invalid — CKR_SIGNATURE_INVALID — tampered data detected'
+                        }
+                      />
                     )}
                   </div>
 
@@ -1413,23 +1389,22 @@ export function StatefulSignaturesDemo() {
                       <Button onClick={handleHssKAT} disabled={!hsm.isReady} variant="gradient">
                         Run HSS KAT
                       </Button>
-                      {hssKatStatus && (
-                        <div className="flex items-center gap-2 text-sm">
-                          {hssKatStatus.startsWith('PASS') ? (
-                            <CheckCircle2
-                              className="h-4 w-4 text-status-success shrink-0"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <XCircle
-                              className="h-4 w-4 text-status-error shrink-0"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="font-mono text-xs text-foreground">{hssKatStatus}</span>
-                        </div>
-                      )}
                     </div>
+                    {hssKatStatus && (
+                      <KnownAnswerTable
+                        rows={[
+                          {
+                            id: 'hss-rfc8554-tc1',
+                            status: hssKatStatus.startsWith('PASS') ? 'Pass' : 'Fail',
+                            check: 'HSS/LMS signature verification, Test Case 1',
+                            algorithm: 'LMS_SHA256_M32_H5, L=2',
+                            source: 'RFC 8554 Appendix F',
+                            sourceHref: 'https://www.rfc-editor.org/rfc/rfc8554#appendix-F',
+                            detail: hssKatStatus,
+                          },
+                        ]}
+                      />
+                    )}
                     {hssHexRows.length > 0 && (
                       <div className="overflow-x-auto">
                         <table className="w-full text-xs font-mono border-collapse mt-1">
@@ -1492,28 +1467,26 @@ export function StatefulSignaturesDemo() {
                       <Button onClick={handleXmssKAT} disabled={!hsm.isReady} variant="gradient">
                         Run XMSS KAT
                       </Button>
-                      {xmssKatStatus && (
-                        <div className="flex items-center gap-2 text-sm">
-                          {xmssKatStatus.startsWith('PASS') ? (
-                            <CheckCircle2
-                              className="h-4 w-4 text-status-success shrink-0"
-                              aria-hidden="true"
-                            />
-                          ) : xmssKatStatus.startsWith('WARN') ? (
-                            <Info
-                              className="h-4 w-4 text-status-warning shrink-0"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <XCircle
-                              className="h-4 w-4 text-status-error shrink-0"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="font-mono text-xs text-foreground">{xmssKatStatus}</span>
-                        </div>
-                      )}
                     </div>
+                    {xmssKatStatus && (
+                      <KnownAnswerTable
+                        rows={[
+                          {
+                            id: 'xmss-sha2-10-256',
+                            status: xmssKatStatus.startsWith('PASS')
+                              ? 'Pass'
+                              : xmssKatStatus.startsWith('WARN')
+                                ? 'Warning'
+                                : 'Fail',
+                            check: 'XMSS key generation from a known seed, then verify',
+                            algorithm: 'XMSS-SHA2_10_256',
+                            source: 'NIST SP 800-208 / RFC 8391',
+                            sourceHref: 'https://www.rfc-editor.org/rfc/rfc8391',
+                            detail: xmssKatStatus,
+                          },
+                        ]}
+                      />
+                    )}
                     {xmssHexRows.length > 0 && (
                       <div className="overflow-x-auto">
                         <table className="w-full text-xs font-mono border-collapse mt-1">

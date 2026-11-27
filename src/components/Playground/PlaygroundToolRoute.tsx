@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { algorithmLaunchError } from '@/data/algorithmLaunch'
-import React, { Suspense, useEffect } from 'react'
+import React, { Suspense, useEffect, useState } from 'react'
 import { useLocation, useParams, useNavigate, useSearchParams, Link } from 'react-router'
 import { playgroundCatalogReturn } from '@/hooks/usePlaygroundCatalogState'
 import { Skeleton } from '../ui/skeleton'
@@ -17,6 +17,7 @@ import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import { SANDBOX_SCENARIOS } from '@/data/sandboxScenarios'
 import { PlaygroundToolFrame } from './toolFrame/PlaygroundToolFrame'
 import { routeKeyOfTool, sandboxCounterpart } from './toolFrame/toolMeta'
+import { TOOL_CHANGE_MARK } from './toolFrame/toolAddress'
 
 /** `?step=<n>` is 1-based (the address contract). The tools count their steps from 0. */
 export function stepIndexFromParam(param: string | null): number | undefined {
@@ -107,6 +108,12 @@ export const PlaygroundToolRoute = () => {
   // address). Each tool clamps the value into its own range; anything that is not a whole
   // number is ignored. (suci-flow reads its own ?profile= / ?pqcMode= in SuciFlowRoute.)
   const initialStep = stepIndexFromParam(searchParams.get('step'))
+  // A step the tool wrote into the address itself must not start the tool over; only a link does.
+  const changedByTool = Boolean(
+    (location.state as Record<string, unknown> | null)?.[TOOL_CHANGE_MARK]
+  )
+  const [keyStep, setKeyStep] = useState(initialStep)
+  if (!changedByTool && keyStep !== initialStep) setKeyStep(initialStep)
 
   const tool = toolId ? WORKSHOP_TOOLS.find((t) => t.id === toolId) : null
 
@@ -180,7 +187,7 @@ export const PlaygroundToolRoute = () => {
           <Comp hideTitle hideUseCase />
         ) : (
           <Comp
-            key={`${toolId}:${searchParams.get('launchAlgo')}:${initialStep ?? ''}`}
+            key={`${toolId}:${searchParams.get('launchAlgo')}:${keyStep ?? ''}`}
             initialStep={initialStep}
           />
         ))

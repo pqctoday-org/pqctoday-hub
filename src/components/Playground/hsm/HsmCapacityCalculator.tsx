@@ -1,6 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo, useState } from 'react'
-import { Button } from '@/components/ui/button'
+import {
+  DeltaTable,
+  RoleButton,
+  SetupSheet,
+  Verdict,
+  verbLabel,
+  type VerdictWord,
+} from '@/components/grammar'
+import { formatRatio } from '@/lib/format'
+import { PlaygroundToolOutput } from '@/components/Playground/toolFrame/PlaygroundToolOutput'
+import { useRegisterToolDownloads } from '@/components/Playground/toolFrame/toolSession'
 import { CapacityChoice } from './CapacityChoice'
 import { SaveToOperationsPack } from '@/components/BusinessCenter/operationsPack/SaveToOperationsPack'
 import { hsmCapacityPlanMarkdown, type HsmCapacityPlanInputs } from '@/services/opsArtifacts'
@@ -151,58 +161,51 @@ export function TpsToHsmExplainer({
   )
 }
 
+/** The model result in the verdict words: meets the assumptions, falls short, or cannot be modelled. */
+const RESULT_WORD = {
+  meets: ['Pass', 'Meets assumptions'],
+  shortfall: ['Fail', 'Shortfall'],
+  unsupported: ['Warning', 'Unsupported'],
+} as const satisfies Record<string, readonly [VerdictWord, string]>
+
 function ScenarioTable({ scenarios }: { scenarios: ScenarioResult[] }) {
+  const base = scenarios[0]
   return (
-    <div className="overflow-x-auto glass-panel p-4">
-      <table className="w-full text-sm">
-        <caption className="text-left font-semibold pb-3">
-          Per-site requirements and actual allocations
-        </caption>
-        <thead>
-          <tr>
-            {[
-              'Scenario',
-              'Site',
-              'Required incl. headroom',
-              'Required incl. redundancy',
-              'Allocated',
-              'Model result',
-              'Assumed utilisation',
-            ].map((h) => (
-              <th key={h} scope="col" className="text-left p-2">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {scenarios.flatMap((s) =>
-            s.siteResults.map((site, i) => (
-              <tr key={`${s.key}-${i}`} className="border-t border-border">
-                <th scope="row" className="text-left p-2">
-                  {s.label}
-                </th>
-                <td className="p-2">{i + 1}</td>
-                <td className="p-2">{format(s.perLocationRaw)}</td>
-                <td className="p-2">{format(s.perLocationRequired)}</td>
-                <td className="p-2">{site.deployed}</td>
-                <td className="p-2">
-                  {!s.supported
-                    ? 'Unsupported'
-                    : site.sufficient
-                      ? 'Meets assumptions'
-                      : 'Shortfall'}
-                </td>
-                <td className="p-2">
-                  {format(site.utilizationPct)}
-                  {Number.isFinite(site.utilizationPct) ? '%' : ''}
-                </td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-    </div>
+    <DeltaTable
+      caption="Per-site requirements and actual allocations"
+      rowHeader="Scenario"
+      columns={[
+        'Site',
+        'Required incl. headroom',
+        'Required incl. redundancy',
+        'Allocated',
+        'Model result',
+        'Assumed utilisation',
+      ]}
+      deltaHeader="Required vs first scenario"
+      rows={scenarios.flatMap((s, si) =>
+        s.siteResults.map((site, i) => {
+          const [word, text] =
+            RESULT_WORD[!s.supported ? 'unsupported' : site.sufficient ? 'meets' : 'shortfall']
+          return {
+            id: `${s.key}-${i}`,
+            label: s.label,
+            cells: [
+              String(i + 1),
+              format(s.perLocationRaw),
+              format(s.perLocationRequired),
+              String(site.deployed),
+              <Verdict key="result" word={word} detail={text} />,
+              `${format(site.utilizationPct)}${Number.isFinite(site.utilizationPct) ? '%' : ''}`,
+            ],
+            delta:
+              si === 0 || !s.supported || !base?.supported
+                ? undefined
+                : formatRatio(s.perLocationRequired, base.perLocationRequired),
+          }
+        })
+      )}
+    />
   )
 }
 
@@ -234,15 +237,16 @@ function ProfileControls({
   )
 }
 
-export function HsmCapacityCalculator() {
-  const [state, setState] = useState<UseCaseState>(() =>
-    Object.fromEntries(
-      USE_CASES.map((u) => [
-        u.id,
-        { enabled: u.defaultEnabled, tps: deriveUseCaseTps(u.id, ORG_PARAM_DEFAULTS.medium) },
-      ])
-    )
+const defaultState = (): UseCaseState =>
+  Object.fromEntries(
+    USE_CASES.map((u) => [
+      u.id,
+      { enabled: u.defaultEnabled, tps: deriveUseCaseTps(u.id, ORG_PARAM_DEFAULTS.medium) },
+    ])
   )
+
+export function HsmCapacityCalculator() {
+  const [state, setState] = useState<UseCaseState>(defaultState)
   const [size, setSize] = useState<DeploymentSize>('medium')
   const [sites, setSites] = useState(1)
   const [target, setTarget] = useState(70)
@@ -287,6 +291,20 @@ export function HsmCapacityCalculator() {
     [state, payment, redundancy, sites, target, paymentInventory]
   )
   const allScenarios = [...scenarios, ...paymentScenarios]
+  const resetInputs = () => {
+    setState(defaultState())
+    setSize('medium')
+    setSites(1)
+    setTarget(70)
+    setRedundancy('n+1')
+    setInventory(10)
+    setProfileBPerSite(2)
+    setPaymentInventory(2)
+    setA(CLASSICAL_HSM_DEFAULT)
+    setB(PQC_HSM_DEFAULT)
+    setPayment(PAYMENT_HSM_DEFAULT)
+    setCodeSigningAlg('ml-dsa-65')
+  }
   const update = (id: string, values: Partial<UseCaseState[string]>) =>
     setState((prev) => ({ ...prev, [id]: { ...prev[id], ...values } }))
   const snapshot = (profile: HsmProfile, defaults: HsmProfile) => ({
@@ -400,6 +418,9 @@ export function HsmCapacityCalculator() {
       csvFilename('hsm-educational-estimate')
     )
   }
+  const framed = useRegisterToolDownloads([
+    { id: 'estimate-csv', label: 'Download estimate (CSV)', onSelect: exportCsv },
+  ])
   return (
     <div className="space-y-6">
       <div className="glass-panel p-4 space-y-2">
@@ -410,77 +431,86 @@ export function HsmCapacityCalculator() {
           is a hypothetical scenario, not a product deployment recommendation.
         </p>
       </div>
-      <div className="glass-panel p-4 grid gap-4 md:grid-cols-3">
-        <NumberControl
-          label="Number of sites"
-          value={sites}
-          onChange={setSites}
-          min={1}
-          max={32}
-          integer
-        />
-        <NumberControl
-          label="Target utilisation (%)"
-          value={target}
-          onChange={setTarget}
-          min={1}
-          max={100}
-        />
-        <CapacityChoice
-          label="Local redundancy per site"
-          selectedId={redundancy}
-          items={[
-            { id: 'n+1', label: 'N+1' },
-            { id: '2n', label: '2N' },
-          ]}
-          onSelect={(id) => setRedundancy(id as Redundancy)}
-          hideDefaultOption
-        />
-        <NumberControl
-          label="General-purpose profile A inventory (total)"
-          value={inventory}
-          onChange={setInventory}
-          max={100000}
-          integer
-        />
-        <NumberControl
-          label="General-purpose profile B allocation (per site)"
-          value={profileBPerSite}
-          onChange={setProfileBPerSite}
-          max={100000}
-          integer
-        />
-        <CapacityChoice
-          label="Fictional workload preset"
-          selectedId={size}
-          items={[
-            { id: 'small', label: 'Small example' },
-            { id: 'medium', label: 'Medium example' },
-            { id: 'large', label: 'Large example' },
-          ]}
-          hideDefaultOption
-          onSelect={(id) => {
-            const next = id as DeploymentSize
-            setSize(next)
-            setState((prev) =>
-              Object.fromEntries(
-                USE_CASES.map((u) => [
-                  u.id,
-                  {
-                    ...prev[u.id],
-                    tps: deriveUseCaseTps(u.id, ORG_PARAM_DEFAULTS[next]),
-                  },
-                ])
+      <SetupSheet
+        count={6}
+        current={`${sites} ${sites === 1 ? 'site' : 'sites'} · ${target}% utilisation`}
+        className="glass-panel p-4"
+      >
+        <div className="grid gap-4 md:grid-cols-3">
+          <NumberControl
+            label="Number of sites"
+            value={sites}
+            onChange={setSites}
+            min={1}
+            max={32}
+            integer
+          />
+          <NumberControl
+            label="Target utilisation (%)"
+            value={target}
+            onChange={setTarget}
+            min={1}
+            max={100}
+          />
+          <CapacityChoice
+            label="Local redundancy per site"
+            selectedId={redundancy}
+            items={[
+              { id: 'n+1', label: 'N+1' },
+              { id: '2n', label: '2N' },
+            ]}
+            onSelect={(id) => setRedundancy(id as Redundancy)}
+            hideDefaultOption
+          />
+          <NumberControl
+            label="General-purpose profile A inventory (total)"
+            value={inventory}
+            onChange={setInventory}
+            max={100000}
+            integer
+          />
+          <NumberControl
+            label="General-purpose profile B allocation (per site)"
+            value={profileBPerSite}
+            onChange={setProfileBPerSite}
+            max={100000}
+            integer
+          />
+          <CapacityChoice
+            label="Fictional workload preset"
+            selectedId={size}
+            items={[
+              { id: 'small', label: 'Small example' },
+              { id: 'medium', label: 'Medium example' },
+              { id: 'large', label: 'Large example' },
+            ]}
+            hideDefaultOption
+            onSelect={(id) => {
+              const next = id as DeploymentSize
+              setSize(next)
+              setState((prev) =>
+                Object.fromEntries(
+                  USE_CASES.map((u) => [
+                    u.id,
+                    {
+                      ...prev[u.id],
+                      tps: deriveUseCaseTps(u.id, ORG_PARAM_DEFAULTS[next]),
+                    },
+                  ])
+                )
               )
-            )
-          }}
-        />
-        <p className="text-sm md:col-span-3">
-          Utilisation target leaves {format(100 - target)}% nominal headroom before local spares.
-          The 70% default is a teaching choice, not a universal threshold. Changing the preset
-          replaces all per-site transaction rates, including payments.
-        </p>
-      </div>
+            }}
+          />
+          <p className="text-sm md:col-span-3">
+            Utilisation target leaves {format(100 - target)}% nominal headroom before local spares.
+            The 70% default is a teaching choice, not a universal threshold. Changing the preset
+            replaces all per-site transaction rates, including payments.
+          </p>
+        </div>
+        <RoleButton onClick={resetInputs} className="self-start">
+          {verbLabel('resetInputs')}
+        </RoleButton>
+      </SetupSheet>
       <section className="space-y-3">
         <h3 className="font-semibold">General-purpose workloads</h3>
         <p className="text-sm">
@@ -530,9 +560,18 @@ export function HsmCapacityCalculator() {
           ))}
         </div>
       </section>
-      <PqcReadinessVerdict scenarios={scenarios} numLocations={sites} />
-      <ScenarioTable scenarios={scenarios} />
-      <TpsToHsmExplainer scenarios={scenarios} redundancy={redundancy} numLocations={sites} />
+      <PlaygroundToolOutput
+        state="done"
+        label="Capacity estimate"
+        tables={
+          <div className="space-y-4">
+            <PqcReadinessVerdict scenarios={scenarios} numLocations={sites} />
+            <ScenarioTable scenarios={scenarios} />
+          </div>
+        }
+      >
+        <TpsToHsmExplainer scenarios={scenarios} redundancy={redundancy} numLocations={sites} />
+      </PlaygroundToolOutput>
       <details className="glass-panel p-4">
         <summary className="font-semibold cursor-pointer">
           Fictional general-purpose performance profiles
@@ -605,7 +644,7 @@ export function HsmCapacityCalculator() {
       </section>
       <HsmStorageExplorer />
       <div className="flex flex-wrap gap-2">
-        <Button onClick={exportCsv}>Export educational estimate (CSV)</Button>
+        {!framed && <RoleButton onClick={exportCsv}>Download estimate (CSV)</RoleButton>}
         <SaveToOperationsPack
           build={() => ({
             type: 'hsm-capacity-plan' as const,

@@ -1146,51 +1146,55 @@ export function StepStrip({
   label,
   className,
 }: StepStripProps) {
+  // The list itself never scrolls: the app gives a scrollable element a region role, and a list
+  // that is a region has list items outside a list. The wrapper scrolls instead.
   return (
-    <ol aria-label={label} data-block="12" className={cn('flex gap-2 overflow-x-auto', className)}>
-      {steps.map((s, i) => {
-        const current = s.id === currentId
-        const done = doneIds.includes(s.id)
-        const body = (
-          <>
-            <span aria-hidden="true" className="type-chip">
-              {done ? <Check size={12} /> : i + 1}
-            </span>
-            <span className="type-small font-semibold">{s.label}</span>
-            {s.count !== undefined && (
-              <span className="type-chip text-muted-foreground">{s.count}</span>
-            )}
-            {done && <span className="sr-only">(done)</span>}
-          </>
-        )
-        const cls = cn(
-          'flex min-h-[44px] items-center gap-2 rounded-full border-2 px-3',
-          current ? 'border-highlight-border bg-highlight' : 'border-border bg-card'
-        )
-        const dataAttrs = Object.fromEntries(
-          Object.entries(s.data ?? {}).map(([k, v]) => [`data-${k}`, v])
-        )
-        return (
-          <li key={s.id} aria-current={current ? 'step' : undefined}>
-            {onSelect ? (
-              // eslint-disable-next-line no-restricted-syntax -- the whole stage is the control
-              <button
-                type="button"
-                disabled={disabledIds.includes(s.id)}
-                onClick={() => onSelect(s.id)}
-                className={cn(cls, 'disabled:opacity-60')}
-                {...dataAttrs}
-              >
-                {body}
-              </button>
-            ) : (
-              <div className={cls} {...dataAttrs}>
-                {body}
-              </div>
-            )}
-          </li>
-        )
-      })}
-    </ol>
+    <div className={cn('overflow-x-auto', className)}>
+      <ol aria-label={label} data-block="12" className="flex w-max min-w-full gap-2">
+        {steps.map((s, i) => {
+          const current = s.id === currentId
+          const done = doneIds.includes(s.id)
+          const body = (
+            <>
+              <span aria-hidden="true" className="type-chip">
+                {done ? <Check size={12} /> : i + 1}
+              </span>
+              <span className="type-small font-semibold">{s.label}</span>
+              {s.count !== undefined && (
+                <span className="type-chip text-muted-foreground">{s.count}</span>
+              )}
+              {done && <span className="sr-only">(done)</span>}
+            </>
+          )
+          const cls = cn(
+            'flex min-h-[44px] items-center gap-2 rounded-full border-2 px-3',
+            current ? 'border-highlight-border bg-highlight' : 'border-border bg-card'
+          )
+          const dataAttrs = Object.fromEntries(
+            Object.entries(s.data ?? {}).map(([k, v]) => [`data-${k}`, v])
+          )
+          return (
+            <li key={s.id} aria-current={current ? 'step' : undefined}>
+              {onSelect ? (
+                // eslint-disable-next-line no-restricted-syntax -- the whole stage is the control
+                <button
+                  type="button"
+                  disabled={disabledIds.includes(s.id)}
+                  onClick={() => onSelect(s.id)}
+                  className={cn(cls, 'disabled:opacity-60')}
+                  {...dataAttrs}
+                >
+                  {body}
+                </button>
+              ) : (
+                <div className={cls} {...dataAttrs}>
+                  {body}
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </div>
   )
 }
