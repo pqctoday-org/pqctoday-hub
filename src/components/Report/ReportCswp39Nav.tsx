@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { StepStrip, verbLabel } from '@/components/grammar'
+import { StepStrip, roleButtonClass, verbLabel } from '@/components/grammar'
 import { REPORT_SECTION_LABELS, getReportSectionsForStep } from '@/data/reportSectionToCswp39'
 import type { CSWP39StepId } from '@/components/shared/CSWP39StepBadge'
 
@@ -50,7 +50,7 @@ export function ReportCswp39Nav() {
       <p className="mt-2 type-small">
         <Link
           to={`/business#step-${step.id}`}
-          className="underline underline-offset-2 text-primary-legible"
+          className={roleButtonClass('quiet', true)}
           title={`Open the ${step.title} step on Command Center`}
         >
           {verbLabel('open')}

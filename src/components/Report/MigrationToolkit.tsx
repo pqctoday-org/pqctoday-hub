@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { roleButtonClass } from '@/components/grammar'
+import { cn } from '@/lib/utils'
 import React, { useState, useMemo, useContext, useEffect } from 'react'
 import { Link } from 'react-router'
 import { Package, ArrowRight, ChevronDown, EyeOff } from 'lucide-react'
@@ -189,7 +191,7 @@ export const MigrationToolkit: React.FC<MigrationToolkitProps> = ({
               <ArrowRight size={14} />
             </Link>
             {noInfraSelected && (
-              <Link to="/migrate" className="text-sm text-primary hover:underline">
+              <Link to="/migrate" className={cn(roleButtonClass('quiet', true))}>
                 Browse the Migrate catalog
               </Link>
             )}
@@ -250,7 +252,7 @@ export const MigrationToolkit: React.FC<MigrationToolkitProps> = ({
           {useSelectedMode ? (
             <>
               Your bookmarked products from the{' '}
-              <Link to="/migrate" className="text-primary hover:underline">
+              <Link to="/migrate" className={cn(roleButtonClass('quiet', true))}>
                 Migrate catalog
               </Link>
               . Select or remove products in the Migrate view or in Step {INFRA_STEP_NUMBER} of the
@@ -261,7 +263,7 @@ export const MigrationToolkit: React.FC<MigrationToolkitProps> = ({
               Products from the Migrate catalog in the infrastructure layers and sub-categories you
               selected in the assessment, ordered by migration priority. Your industry does not
               change this list. Manage selections in the{' '}
-              <Link to={profileHref} className="text-primary hover:underline">
+              <Link to={profileHref} className={cn(roleButtonClass('quiet', true))}>
                 Migrate view
               </Link>
               .
@@ -387,10 +389,7 @@ export const MigrationToolkit: React.FC<MigrationToolkitProps> = ({
         </div>
 
         <div className="mt-4 pt-3 border-t border-border flex items-center justify-between print:hidden">
-          <Link
-            to={profileHref}
-            className="text-sm text-primary hover:underline flex items-center gap-1"
-          >
+          <Link to={profileHref} className={cn(roleButtonClass('quiet', true))}>
             {useSelectedMode ? 'Manage product selections' : 'Explore more tools'}
             <ArrowRight size={14} />
           </Link>

@@ -24,6 +24,8 @@
  *
  * See cbom-cyclonedx17-registry-report-section-plan-07092026.md, Part 2.
  */
+import { roleButtonClass } from '@/components/grammar'
+import { cn } from '@/lib/utils'
 import clsx from 'clsx'
 import { FileJson, ShieldCheck, ShieldAlert, Layers, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
@@ -225,7 +227,7 @@ function AlgorithmList({ summary }: { summary: CbomReportSummary }) {
                         href={algo.standardUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-primary hover:underline"
+                        className={cn(roleButtonClass('quiet', true))}
                       >
                         {algo.standard}
                       </a>
@@ -272,7 +274,7 @@ export function CbomSection({ defaultOpen = false }: { defaultOpen?: boolean }) 
           </p>
           <Link
             to={CBOM_BUILDER_LINK}
-            className="flex items-center gap-1.5 text-xs text-primary hover:underline print:hidden"
+            className={cn(roleButtonClass('quiet', true), 'print:hidden')}
           >
             <ArrowRight size={12} />
             Build your CBOM in the CBOM Builder
@@ -291,7 +293,7 @@ export function CbomSection({ defaultOpen = false }: { defaultOpen?: boolean }) 
           </div>
           <Link
             to={CBOM_BUILDER_LINK}
-            className="flex items-center gap-1.5 text-xs text-primary hover:underline print:hidden"
+            className={cn(roleButtonClass('quiet', true), 'print:hidden')}
           >
             <ArrowRight size={12} />
             Re-open the CBOM Builder
@@ -338,7 +340,7 @@ export function CbomSection({ defaultOpen = false }: { defaultOpen?: boolean }) 
           <div className="pt-2 border-t border-border">
             <Link
               to={CBOM_BUILDER_LINK}
-              className="flex items-center gap-1.5 text-xs text-primary hover:underline print:hidden"
+              className={cn(roleButtonClass('quiet', true), 'print:hidden')}
             >
               <ArrowRight size={12} />
               Open the CBOM Builder to refresh or export the full CycloneDX 1.7 document

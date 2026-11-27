@@ -13,10 +13,11 @@
  * "does this affect me?" card and one link to the full Landscape, per the
  * original design intent.
  */
-import { ruleMakerBodies } from './forYouSelection'
+import { ruleMakerBodies, type RuleMakerBody } from './forYouSelection'
 import { Link } from 'react-router'
 import { useEffect, useMemo, type FC } from 'react'
-import { Compass, ArrowRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
+import { CardGrid, DataTable, roleButtonClass, type DataColumn } from '@/components/grammar'
 import type { UserProfile } from '../../../utils/applicabilityEngine'
 import type { ComplianceFramework } from '../../../data/complianceData'
 import type { LibraryItem } from '../../../data/libraryData'
@@ -57,78 +58,86 @@ export const CuriousOrientationView: FC<CuriousOrientationViewProps> = () => {
    */
   const ruleMakers = useMemo(() => ruleMakerBodies(), [])
 
-  return (
-    <section
-      data-section-id="curious-explainer"
-      className="rounded-lg border border-primary/30 bg-primary/5 p-5 md:p-6 scroll-mt-20"
-    >
-      <header className="flex items-center gap-2 mb-3">
-        <Compass size={18} className="text-primary" />
-        <h2 className="text-lg md:text-xl font-bold font-display text-heading">
-          Does this affect me?
-        </h2>
-      </header>
-      <p className="text-sm text-foreground/85 leading-relaxed mb-3">
-        Rules about cryptography come in different kinds, and only some of them name an algorithm.
-        Which ones apply to you depends on your country, sector and systems, so check each rule's
-        scope. The full Landscape below lists them, filterable by country and industry.
-      </p>
-      <ul className="mb-4 space-y-1.5 text-sm leading-snug text-muted-foreground">
-        <li>
-          <span className="font-medium text-foreground">Risk obligations</span> — a legal duty to
-          manage risk that names no algorithm. For example, the EU's NIS2 Directive has Member
-          States require essential and important entities to take risk-management measures, which
-          include policies on the use of cryptography and, where appropriate, encryption (Article
-          21).
-        </li>
-        <li>
-          <span className="font-medium text-foreground">Technical standards</span> — define how
-          cryptography is built or tested. For example, FIPS 140-3 sets security requirements for
-          cryptographic modules; it applies to US federal agencies and others may choose to adopt
-          it.
-        </li>
-        <li>
-          <span className="font-medium text-foreground">Guidance</span> — recommendations an
-          authority publishes. For example, Germany's BSI TR-02102 technical guidelines assess
-          cryptographic mechanisms and give longer-term guidance on choosing them.
-        </li>
-        <li>
-          <span className="font-medium text-foreground">Scoped algorithm mandates</span> — a rule
-          that names algorithms for a defined scope. For example, CNSA 2.0 requires specific
-          post-quantum algorithms (ML-KEM-1024 and ML-DSA-87, among others) in US national security
-          systems; NSA does not mandate it outside them.
-        </li>
-      </ul>
-      {ruleMakers.length > 0 && (
-        <div className="mb-4">
-          <h3 className="mb-1.5 text-sm font-semibold font-display text-heading">
-            Who makes the rules, and when they start
-          </h3>
-          <ul className="space-y-1">
-            {ruleMakers.map((r) => (
-              <li key={r.body} className="text-sm leading-snug text-muted-foreground">
-                <span className="font-medium text-foreground">{r.body}</span>
-                {' — '}
-                {r.earliest !== null ? (
-                  <>
-                    first deadline {r.earliest}
-                    {r.count > 1 ? `, across ${r.count} rules` : ''}
-                  </>
-                ) : (
-                  <>{r.count > 1 ? `${r.count} rules, ` : ''}no date set yet</>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+  const columns: DataColumn<RuleMakerBody>[] = [
+    { key: 'body', header: 'Rule maker', phone: 'title' },
+    {
+      key: 'when',
+      header: 'When they start',
+      phone: 'meta',
+      render: (r) =>
+        r.earliest !== null
+          ? `first deadline ${r.earliest}${r.count > 1 ? `, across ${r.count} rules` : ''}`
+          : `${r.count > 1 ? `${r.count} rules, ` : ''}no date set yet`,
+    },
+  ]
 
-      <Link
-        to="/compliance?tab=compliance"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-      >
-        See the full Compliance Landscape <ArrowRight size={14} />
+  return (
+    <div className="space-y-4">
+      <CardGrid
+        title="Does this affect me?"
+        description="Rules about cryptography come in different kinds, and only some of them name an algorithm. Which ones apply to you depends on your country, sector and systems, so check each rule's scope. The full Landscape below lists them, filterable by country and industry."
+        dataAttrs={{ 'data-section-id': 'curious-explainer' }}
+        className="scroll-mt-20"
+        cards={[
+          {
+            id: 'risk-obligations',
+            title: 'Risk obligations',
+            body: (
+              <p className="type-small text-muted-foreground">
+                A legal duty to manage risk that names no algorithm. For example, the EU's NIS2
+                Directive has Member States require essential and important entities to take
+                risk-management measures, which include policies on the use of cryptography and,
+                where appropriate, encryption (Article 21).
+              </p>
+            ),
+          },
+          {
+            id: 'technical-standards',
+            title: 'Technical standards',
+            body: (
+              <p className="type-small text-muted-foreground">
+                Define how cryptography is built or tested. For example, FIPS 140-3 sets security
+                requirements for cryptographic modules; it applies to US federal agencies and others
+                may choose to adopt it.
+              </p>
+            ),
+          },
+          {
+            id: 'guidance',
+            title: 'Guidance',
+            body: (
+              <p className="type-small text-muted-foreground">
+                Recommendations an authority publishes. For example, Germany's BSI TR-02102
+                technical guidelines assess cryptographic mechanisms and give longer-term guidance
+                on choosing them.
+              </p>
+            ),
+          },
+          {
+            id: 'scoped-algorithm-mandates',
+            title: 'Scoped algorithm mandates',
+            body: (
+              <p className="type-small text-muted-foreground">
+                A rule that names algorithms for a defined scope. For example, CNSA 2.0 requires
+                specific post-quantum algorithms (ML-KEM-1024 and ML-DSA-87, among others) in US
+                national security systems; NSA does not mandate it outside them.
+              </p>
+            ),
+          },
+        ]}
+      />
+      {ruleMakers.length > 0 && (
+        <DataTable
+          title="Who makes the rules, and when they start"
+          columns={columns}
+          rows={ruleMakers}
+          getTag={(r) => r.body}
+          emptyThing="rule makers"
+        />
+      )}
+      <Link to="/compliance?tab=compliance" className={roleButtonClass('secondary')}>
+        See the full Compliance Landscape <ArrowRight size={14} aria-hidden="true" />
       </Link>
-    </section>
+    </div>
   )
 }

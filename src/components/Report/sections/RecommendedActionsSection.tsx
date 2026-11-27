@@ -2,6 +2,8 @@
 // /report's "Recommended Actions" section (REPORT_SECTION_ORDER:
 // 'recommendedActions'). Extracted from ReportContent.tsx — see
 // reportSectionToCswp39.ts.
+import { roleButtonClass } from '@/components/grammar'
+import { cn } from '@/lib/utils'
 import { Link } from 'react-router'
 import { ArrowRight } from 'lucide-react'
 import clsx from 'clsx'
@@ -96,7 +98,7 @@ export const RecommendedActionsSection = ({
                       ? `/migrate?productIds=${encodeURIComponent(relevantSoftware.map((sw) => sw.productId).join(','))}`
                       : action.relatedModule
                   }
-                  className="text-xs text-primary hover:underline flex items-center gap-1 print:hidden"
+                  className={cn(roleButtonClass('quiet', true), 'print:hidden')}
                 >
                   <ArrowRight size={10} />
                   {action.drivers?.includes('currentCrypto:unknown')
@@ -112,7 +114,7 @@ export const RecommendedActionsSection = ({
                   <Link
                     to={migrateProductHref(sw.productId)}
                     key={sw.softwareName}
-                    className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium hover:bg-primary/20 transition-colors"
+                    className={roleButtonClass('quiet', true)}
                   >
                     {sw.softwareName}
                   </Link>

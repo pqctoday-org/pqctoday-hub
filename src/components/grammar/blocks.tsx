@@ -21,7 +21,13 @@ import { RecordRow, ListFooter, type RecordRowProps } from './parts'
 import { RoleButton } from './RoleButton'
 import { verbLabel } from './verbs'
 
-type BlockBase = BlockStateProps & { title: string; hideTitle?: boolean; className?: string }
+type BlockBase = BlockStateProps & {
+  title: string
+  hideTitle?: boolean
+  className?: string
+  description?: React.ReactNode
+  dataAttrs?: Record<`data-${string}`, string>
+}
 
 /* ------------------------------------------------------------------ 1 Record list */
 
@@ -281,7 +287,7 @@ export function DataTable<T>({
           </tbody>
         </table>
       </div>
-      <ul className="flex flex-col gap-2 md:hidden">
+      <ul className={cn('flex flex-col gap-2 md:hidden', printAll && 'print:hidden')}>
         {visible.map((r) => {
           const tag = getTag(r)
           if (!onOpen)
@@ -987,6 +993,9 @@ export function WizardOptions({
   value,
   onChange,
   columns = 1,
+  multiple,
+  values,
+  onToggle,
 }: {
   /** Names the radiogroup. */
   label: string
@@ -994,11 +1003,19 @@ export function WizardOptions({
   value: string | null
   onChange: (value: string) => void
   columns?: 1 | 2
+  /**
+   * A step that takes several answers ("select all that apply"): the cards are check boxes in a
+   * group named by `label`; `values` holds the chosen ones and `onToggle` flips one. `value` and
+   * `onChange` are then unused.
+   */
+  multiple?: boolean
+  values?: string[]
+  onToggle?: (value: string) => void
 }) {
   const name = React.useId()
   return (
     <div
-      role="radiogroup"
+      role={multiple ? 'group' : 'radiogroup'}
       aria-label={label}
       className={cn('grid grid-cols-1 gap-2', columns === 2 && 'md:grid-cols-2')}
     >
@@ -1009,12 +1026,12 @@ export function WizardOptions({
         >
           <input
             ref={o.inputRef}
-            type="radio"
+            type={multiple ? 'checkbox' : 'radio'}
             name={name}
             value={o.value}
-            checked={value === o.value}
+            checked={multiple ? (values ?? []).includes(o.value) : value === o.value}
             aria-describedby={o.describedBy}
-            onChange={() => onChange(o.value)}
+            onChange={() => (multiple ? onToggle?.(o.value) : onChange(o.value))}
             className="mt-1"
           />
           <span className="flex min-w-0 flex-col gap-0.5">

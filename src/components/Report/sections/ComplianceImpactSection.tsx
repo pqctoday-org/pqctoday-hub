@@ -2,6 +2,8 @@
 // /report's "Compliance Impact" section (REPORT_SECTION_ORDER:
 // 'complianceImpact'). Extracted from ReportContent.tsx — see
 // reportSectionToCswp39.ts.
+import { roleButtonClass } from '@/components/grammar'
+import { cn } from '@/lib/utils'
 import { Link } from 'react-router'
 import { CheckCircle, ArrowRight, BookOpen, Calendar } from 'lucide-react'
 import clsx from 'clsx'
@@ -72,7 +74,7 @@ export const ComplianceImpactSection = ({
               return fw ? (
                 <Link
                   to={`/compliance?framework=${encodeURIComponent(fw.id)}`}
-                  className="font-semibold text-foreground hover:text-primary hover:underline"
+                  className={cn(roleButtonClass('quiet', true))}
                 >
                   {c.framework}
                 </Link>
@@ -229,7 +231,7 @@ export const ComplianceImpactSection = ({
       )}
       <Link
         to={`/compliance?tab=compliance${industry ? `&industry=${encodeURIComponent(industry)}` : ''}${country ? `&country=${encodeURIComponent(country)}` : ''}`}
-        className="flex items-center gap-1.5 text-xs text-primary hover:underline mt-3 print:hidden"
+        className={cn(roleButtonClass('quiet', true), 'mt-3 print:hidden')}
       >
         <ArrowRight size={12} />
         Explore all compliance frameworks

@@ -5,6 +5,7 @@
  */
 import * as React from 'react'
 import { cn } from '@/lib/utils'
+import { EmptyState, type EmptyReason } from './FixedLines'
 import { Heading, HeadingLevelBelow, useHeadingLevel } from './headingLevel'
 import { RoleButton } from './RoleButton'
 import { verbLabel } from './verbs'
@@ -30,6 +31,11 @@ export interface BlockStateProps {
   partialNote?: string
   /** Loading: a skeleton in the block's own shape; the default is three bars. */
   skeleton?: React.ReactNode
+  /**
+   * Empty, for a block with no filters on: why nothing shows. The block then draws the fixed empty
+   * state ("No [thing] yet." and one line on why) instead of the filter sentence.
+   */
+  emptyReason?: EmptyReason
 }
 
 export interface BlockFrameProps extends BlockStateProps {
@@ -38,6 +44,10 @@ export interface BlockFrameProps extends BlockStateProps {
   /** Hides the heading visually but keeps it for assistive technology. */
   hideTitle?: boolean
   className?: string
+  /** One line under the heading that says what the block holds (Small style). Shown in every state. */
+  description?: React.ReactNode
+  /** Data attributes on the block's section (a guided cue's or a jump link's marker). */
+  dataAttrs?: Record<`data-${string}`, string>
   children?: React.ReactNode
 }
 
@@ -63,7 +73,10 @@ export function BlockFrame({
   onReport,
   partialNote,
   skeleton,
+  emptyReason,
   className,
+  description,
+  dataAttrs,
   children,
 }: BlockFrameProps) {
   const headingId = React.useId()
@@ -74,16 +87,19 @@ export function BlockFrame({
       aria-busy={status === 'loading' ? true : undefined}
       data-block-status={status}
       className={cn('flex flex-col gap-3', className)}
+      {...dataAttrs}
     >
       <Heading id={headingId} className={cn('type-block-title', hideTitle && 'sr-only')}>
         {title}
       </Heading>
+      {description && <p className="type-small text-muted-foreground">{description}</p>}
       {status === 'loading' && (
         <div role="status" aria-label={`Loading ${title}`}>
           {skeleton ?? <BlockSkeleton />}
         </div>
       )}
-      {status === 'empty' && (
+      {status === 'empty' && emptyReason && <EmptyState thing={emptyThing} reason={emptyReason} />}
+      {status === 'empty' && !emptyReason && (
         <div className="flex flex-col items-start gap-2 py-2">
           <p className="type-body font-semibold">No {emptyThing} match these filters.</p>
           {activeFilter && <p className="type-small text-muted-foreground">{activeFilter}</p>}

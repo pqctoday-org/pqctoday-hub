@@ -13,6 +13,8 @@
  * section existed still renders (phases/readiness/clock), it just won't show
  * the grade/objectives/closure blocks until the player re-commits.
  */
+import { roleButtonClass } from '@/components/grammar'
+import { cn } from '@/lib/utils'
 import { PlayCircle, ShieldCheck, ListChecks, Award, ArrowRight, Lock } from 'lucide-react'
 import { Link } from 'react-router'
 import { CollapsibleSection } from './reportContentShared'
@@ -103,10 +105,7 @@ export function SimulationOutcomesSection({ defaultOpen = false }: { defaultOpen
             pilot/wave progress, illustrative scenario measures and an educational closure record
             here when it is recorded in the exercise.
           </p>
-          <Link
-            to="/simulation"
-            className="flex items-center gap-1.5 text-xs text-primary hover:underline print:hidden"
-          >
+          <Link to="/simulation" className={cn(roleButtonClass('quiet', true), 'print:hidden')}>
             <ArrowRight size={12} />
             Open the Simulation
           </Link>
@@ -220,10 +219,7 @@ export function SimulationOutcomesSection({ defaultOpen = false }: { defaultOpen
           )}
 
           <div className="border-t border-border pt-2">
-            <Link
-              to="/simulation"
-              className="flex items-center gap-1.5 text-xs text-primary hover:underline print:hidden"
-            >
+            <Link to="/simulation" className={cn(roleButtonClass('quiet', true), 'print:hidden')}>
               <ArrowRight size={12} />
               Return to the Simulation to keep playing or re-commit
             </Link>

@@ -48,6 +48,7 @@ import type { ComplianceFramework } from '@/data/complianceData'
 import { useApplicability } from '@/hooks/useApplicability'
 import { logComplianceFilter, logComplianceSearch } from '../../utils/analytics'
 import {
+  HeadingLevelProvider,
   KnowledgeRecordViewer,
   PageHeader,
   PageTabBar,
@@ -248,25 +249,28 @@ function ForYouSection({
 
   return (
     <>
-      {persona === 'executive' ? (
-        <ExecutiveTimelineView {...callbacks} />
-      ) : persona === 'grc' ? (
-        <GrcApplicabilityView {...callbacks} />
-      ) : persona === 'architect' ? (
-        <ArchitectStandardsView {...callbacks} />
-      ) : persona === 'researcher' ? (
-        <ResearcherEvidenceView {...callbacks} />
-      ) : persona === 'cert-engineer' ? (
-        <CertEngineerSchemesView {...callbacks} />
-      ) : persona === 'developer' ? (
-        <DeveloperImplementationView {...callbacks} />
-      ) : persona === 'ops' ? (
-        <OpsRotationView {...callbacks} />
-      ) : persona === 'curious' ? (
-        <CuriousOrientationView {...callbacks} />
-      ) : (
-        <ApplicabilityPanel variant="tab" {...callbacks} />
-      )}
+      {/* The For You heading above is the section's H2, so the blocks below it are H3. */}
+      <HeadingLevelProvider level={3}>
+        {persona === 'executive' ? (
+          <ExecutiveTimelineView {...callbacks} />
+        ) : persona === 'grc' ? (
+          <GrcApplicabilityView {...callbacks} />
+        ) : persona === 'architect' ? (
+          <ArchitectStandardsView {...callbacks} />
+        ) : persona === 'researcher' ? (
+          <ResearcherEvidenceView {...callbacks} />
+        ) : persona === 'cert-engineer' ? (
+          <CertEngineerSchemesView {...callbacks} />
+        ) : persona === 'developer' ? (
+          <DeveloperImplementationView {...callbacks} />
+        ) : persona === 'ops' ? (
+          <OpsRotationView {...callbacks} />
+        ) : persona === 'curious' ? (
+          <CuriousOrientationView {...callbacks} />
+        ) : (
+          <ApplicabilityPanel variant="tab" {...callbacks} />
+        )}
+      </HeadingLevelProvider>
       <KnowledgeRecordViewer
         tag={openTag}
         onClose={() => setOpenTag(null)}
@@ -274,9 +278,7 @@ function ForYouSection({
           if (tag.startsWith('LIB:') || tag.startsWith('TL:')) setOpenTag(tag)
           else navigate(goPath(tag))
         }}
-        extra={(rec) =>
-          libraryViewerExtra(rec, (referenceId) => setOpenTag(`LIB:${referenceId}`))
-        }
+        extra={(rec) => libraryViewerExtra(rec, (referenceId) => setOpenTag(`LIB:${referenceId}`))}
         feedbackCategory={isLibrary ? 'library-resource-endorsement' : 'timeline-endorsement'}
         pagePath={isLibrary ? '/library' : '/timeline'}
       />

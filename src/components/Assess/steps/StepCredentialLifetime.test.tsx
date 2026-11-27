@@ -16,11 +16,11 @@ describe('StepCredentialLifetime', () => {
         <StepCredentialLifetime />
       </MemoryRouter>
     )
-    const underOneYear = screen.getByRole('radio', { name: /Under 1 year/i })
+    const underOneYear = screen.getByRole('checkbox', { name: /Under 1 year/i }).closest('label')!
     expect(underOneYear).toHaveTextContent(/publicly trusted TLS/i)
     expect(underOneYear).toHaveTextContent(/200 days/)
 
-    const oneToThree = screen.getByRole('radio', { name: /1–3 years/i })
+    const oneToThree = screen.getByRole('checkbox', { name: /1–3 years/i }).closest('label')!
     // A 1-3 year certificate lifetime is a private-PKI policy choice; it must not be
     // presented as the standard lifetime of a publicly trusted TLS certificate.
     expect(oneToThree).toHaveTextContent(/private-PKI/i)

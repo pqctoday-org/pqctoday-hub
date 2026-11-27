@@ -2,7 +2,8 @@
 import { tierGroups } from '../Compliance/views/forYouSelection'
 import { useMemo } from 'react'
 import { Link } from 'react-router'
-import { ShieldAlert, Calendar, BookOpen, Scale, Link2, ArrowRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
+import { BlockFrame, roleButtonClass } from '@/components/grammar'
 import { useApplicabilityWithPaths } from '../../hooks/useApplicabilityWithPaths'
 import {
   TIER_META,
@@ -15,8 +16,8 @@ import { seeAllLink, type SeeAllLink } from '../../utils/applicabilityLens'
 import { ProfileEditor } from './parts/ProfileEditor'
 import { ProfileSummary } from './parts/ProfileSummary'
 import { TIER_STYLES } from './parts/tierStyles'
-import { FrameworkItem, ThreatItem, LibraryDocItem, TimelineItem } from './parts/items'
-import { TrustPathPopover } from '../Compliance/TrustPathPopover'
+import { FrameworkList, LibraryList, ThreatList, TimelineList } from './parts/ApplicabilityList'
+import { DerivedStandardsTable } from './parts/DerivedStandardsTable'
 import type { DerivedResult } from '../../utils/trustPathTraversal'
 import type { LibraryItem } from '../../data/libraryData'
 import type { ThreatData } from '../../data/threatsData'
@@ -91,15 +92,13 @@ export function ApplicabilityPanel({
     frameworks: () => (
       <Section
         key="frameworks"
-        icon={<Scale size={isCompact ? 14 : 16} className="text-primary" />}
         title="Compliance Frameworks"
         results={frameworks}
         dropped={droppedCounts.frameworks}
         seeAll={seeAllLink('frameworks', profile)}
-        renderItem={(r) => (
-          <FrameworkItem result={r} compact={isCompact} onSelect={onSelectFramework} />
+        list={(props) => (
+          <FrameworkList {...props} compact={isCompact} onSelect={onSelectFramework} />
         )}
-        compact={isCompact}
         // The Report does not call a framework "Mandatory" just because a body in
         // your country issues it: once frameworks have been reviewed, the displayed
         // frameworks are grouped as Binding, Guidance and drafts, or Not yet classified.
@@ -116,37 +115,31 @@ export function ApplicabilityPanel({
     threats: () => (
       <Section
         key="threats"
-        icon={<ShieldAlert size={16} className="text-status-warning" />}
         title="Threats"
         results={threats}
         dropped={droppedCounts.threats}
         seeAll={seeAllLink('threats', profile)}
-        renderItem={(r) => <ThreatItem result={r} onSelect={onSelectThreat} />}
-        compact={isCompact}
+        list={(props) => <ThreatList {...props} onSelect={onSelectThreat} />}
       />
     ),
     library: () => (
       <Section
         key="library"
-        icon={<BookOpen size={16} className="text-secondary" />}
         title="Library — Standards & Specifications"
         results={library}
         dropped={droppedCounts.library}
         seeAll={seeAllLink('library', profile)}
-        renderItem={(r) => <LibraryDocItem result={r} onSelect={onSelectLibrary} />}
-        compact={isCompact}
+        list={(props) => <LibraryList {...props} onSelect={onSelectLibrary} />}
       />
     ),
     timeline: () => (
       <Section
         key="timeline"
-        icon={<Calendar size={16} className="text-status-info" />}
         title="Timeline Milestones"
         results={timeline}
         dropped={droppedCounts.timeline}
         seeAll={seeAllLink('timeline', profile)}
-        renderItem={(r) => <TimelineItem result={r} onSelect={onSelectTimeline} />}
-        compact={isCompact}
+        list={(props) => <TimelineList {...props} onSelect={onSelectTimeline} />}
       />
     ),
   }
@@ -158,7 +151,7 @@ export function ApplicabilityPanel({
     <div className="space-y-4">
       <ProfileSummary profile={profile} editable={alwaysShowProfileEditor || variant === 'tab'} />
       {variant === 'tab' && lens.framing && (
-        <p className="text-xs text-muted-foreground italic px-1">{lens.framing}</p>
+        <p className="type-small text-muted-foreground italic">{lens.framing}</p>
       )}
       {sectionsToRender.map((id) =>
         // eslint-disable-next-line security/detect-object-injection
@@ -173,130 +166,88 @@ export function ApplicabilityPanel({
 
 // ── Subcomponents ────────────────────────────────────────────────────────
 
+/** What a section hands its list: the block title, a line that says what it holds, a marker. */
+interface ListHandOver<T> {
+  results: ApplicabilityResult<T>[]
+  title: string
+  description?: string
+  dataAttrs?: Record<`data-${string}`, string>
+}
+
 interface SectionProps<T> {
-  icon: React.ReactNode
   title: string
   results: ApplicabilityResult<T>[]
   /** Per-tier counts of items hidden by the persona lens cap — surfaced as "+N more" hints. */
   dropped?: Record<ApplicabilityTier, number>
   /** Where the full list lives; shown only when the lens hides something from this section. */
   seeAll?: SeeAllLink
-  renderItem: (r: ApplicabilityResult<T>) => React.ReactNode
-  compact: boolean
+  /** The kind's record list (block 1). */
+  list: (props: ListHandOver<T>) => React.ReactNode
   /** Replaces applicability tiers with reviewed binding groups (Report, frameworks only). */
   bindingGroups?: (
     items: ApplicabilityResult<T>[]
   ) => Array<{ id: BindingGroup; items: ApplicabilityResult<T>[] }>
 }
 
-function Section<T>({
-  icon,
-  title,
-  results,
-  dropped,
-  seeAll,
-  renderItem,
-  compact,
-  bindingGroups,
-}: SectionProps<T>) {
+/** A domain's section: one block, with a record list (block 1) for each tier or binding group. */
+function Section<T>({ title, results, dropped, seeAll, list, bindingGroups }: SectionProps<T>) {
   const grouped = useMemo(() => tierGroups(results), [results])
   const reviewedGroups = bindingGroups?.(results).filter((g) => g.items.length > 0)
   const total = results.length
   const totalDropped = dropped ? TIER_ORDER.reduce((sum, t) => sum + (dropped[t] ?? 0), 0) : 0
 
   return (
-    <section className="rounded-lg border border-border bg-card overflow-hidden">
-      <header className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border bg-muted/30">
-        <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-          {icon}
-          {title}
-        </div>
-        <span className="text-xs text-muted-foreground">
-          {total} shown
-          {totalDropped > 0 ? ` (+${totalDropped} hidden by persona lens)` : ''}
-        </span>
-      </header>
-
-      {total === 0 ? (
-        <div className="px-3 py-3 text-xs text-muted-foreground">
-          {totalDropped > 0
-            ? 'Nothing is shown here for your role.'
-            : 'No items match this profile.'}
-        </div>
-      ) : (
-        <div className="divide-y divide-border">
-          {reviewedGroups
-            ? reviewedGroups.map((g) => {
-                const meta = BINDING_GROUP_META[g.id]
-                return (
-                  <div key={g.id} className="px-3 py-2" data-testid={`binding-group-${g.id}`}>
-                    <div className="flex items-center gap-2 mb-1.5">
-                      <span className={`w-2 h-2 rounded-full ${meta.dot}`} aria-hidden="true" />
-                      <span className="text-xs font-medium text-foreground">{meta.label}</span>
-                      <span className="text-xs text-muted-foreground">({g.items.length})</span>
-                      <span
-                        className="text-xs text-muted-foreground/80 hidden sm:inline truncate"
-                        title={meta.description}
-                      >
-                        — {meta.description}
-                      </span>
-                    </div>
-                    <ul className={compact ? 'space-y-0.5' : 'space-y-1'}>
-                      {g.items.map((r, i) => (
-                        <li key={i}>{renderItem(r)}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )
-              })
-            : TIER_ORDER.map((tier) => {
-                const items = grouped[tier]
-                if (items.length === 0) return null
-                const styles = TIER_STYLES[tier]
-                // eslint-disable-next-line security/detect-object-injection
-                const droppedHere = dropped?.[tier] ?? 0
-                return (
-                  <div key={tier} className="px-3 py-2">
-                    <div className="flex items-center gap-2 mb-1.5">
-                      <span className={`w-2 h-2 rounded-full ${styles.dot}`} aria-hidden="true" />
-                      <span className="text-xs font-medium text-foreground">{styles.label}</span>
-                      <span className="text-xs text-muted-foreground">({items.length})</span>
-                      {droppedHere > 0 && (
-                        <span className="text-xs text-muted-foreground/80">
-                          +{droppedHere} more
-                        </span>
-                      )}
-                      <span
-                        className="text-xs text-muted-foreground/80 hidden sm:inline truncate"
-                        title={TIER_META[tier].description}
-                      >
-                        — {TIER_META[tier].description}
-                      </span>
-                    </div>
-                    <ul className={compact ? 'space-y-0.5' : 'space-y-1'}>
-                      {items.map((r, i) => (
-                        <li key={i}>{renderItem(r)}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )
-              })}
-        </div>
+    <BlockFrame
+      title={title}
+      description={`${total} shown${totalDropped > 0 ? ` (+${totalDropped} hidden by persona lens)` : ''}`}
+      status={total === 0 && totalDropped === 0 ? 'empty' : 'ready'}
+      emptyThing="items"
+      emptyReason="does-not-apply"
+    >
+      {total === 0 && totalDropped > 0 && (
+        <p className="type-small text-muted-foreground">Nothing is shown here for your role.</p>
       )}
+      {reviewedGroups
+        ? reviewedGroups.map((g) => {
+            const meta = BINDING_GROUP_META[g.id]
+            return (
+              <div key={g.id}>
+                {list({
+                  results: g.items,
+                  title: `${meta.label} (${g.items.length})`,
+                  description: meta.description,
+                  dataAttrs: { 'data-testid': `binding-group-${g.id}` },
+                })}
+              </div>
+            )
+          })
+        : TIER_ORDER.map((tier) => {
+            const items = grouped[tier]
+            if (items.length === 0) return null
+            const styles = TIER_STYLES[tier]
+            // eslint-disable-next-line security/detect-object-injection
+            const droppedHere = dropped?.[tier] ?? 0
+            return (
+              <div key={tier}>
+                {list({
+                  results: items,
+                  title: `${styles.label} (${items.length})`,
+                  description: `${droppedHere > 0 ? `+${droppedHere} more — ` : ''}${TIER_META[tier].description}`,
+                })}
+              </div>
+            )
+          })}
 
       {seeAll && totalDropped > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-x-3 px-3 border-t border-border text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 type-small text-muted-foreground">
           <span>{totalDropped} more not shown here.</span>
-          <Link
-            to={seeAll.href}
-            className="inline-flex items-center gap-1 min-h-[44px] md:min-h-0 md:py-1.5 font-medium text-primary hover:underline"
-          >
+          <Link to={seeAll.href} className={roleButtonClass('quiet')}>
             {seeAll.label}
             <ArrowRight size={12} aria-hidden="true" />
           </Link>
         </div>
       )}
-    </section>
+    </BlockFrame>
   )
 }
 
@@ -304,36 +255,11 @@ function Section<T>({
 
 function DerivedSection({ results, omitted }: { results: DerivedResult[]; omitted: number }) {
   return (
-    <section className="rounded-lg border border-border bg-card overflow-hidden">
-      <header className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border bg-muted/30">
-        <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-          <Link2 size={16} className="text-accent" />
-          Related via IR 8477
-        </div>
-        <span className="text-xs text-muted-foreground">
-          {results.length} standard{results.length !== 1 ? 's' : ''} shown
-          {omitted > 0 ? ` (+${omitted} hidden by persona lens)` : ''} — trust path derivations
-        </span>
-      </header>
-      <div className="divide-y divide-border">
-        {results.map((r) => (
-          <div key={r.standardId} className="px-3 py-2 flex items-center justify-between gap-2">
-            <div className="min-w-0 flex-1">
-              <span className="text-sm text-foreground font-medium truncate">{r.standardId}</span>
-              <span className="ml-2 text-xs text-muted-foreground font-mono">
-                {r.bestPath.relationshipType}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-xs text-muted-foreground">
-                {r.bestPath.derivedConfidence}/100
-              </span>
-              <TrustPathPopover path={r.bestPath} standardLabel={r.standardId} />
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
+    <DerivedStandardsTable
+      title="Related via IR 8477"
+      description={`${results.length} standard${results.length !== 1 ? 's' : ''} shown${omitted > 0 ? ` (+${omitted} hidden by persona lens)` : ''} — trust path derivations`}
+      results={results}
+    />
   )
 }
 

@@ -17,6 +17,8 @@ export interface FacetPillProps {
   title?: string
   /** Not changeable now. */
   disabled?: boolean
+  /** `data-workshop-target`, for the guided cues that point at the pill. */
+  targetId?: string
 }
 
 /**
@@ -32,6 +34,7 @@ export function FacetPill({
   className,
   title,
   disabled,
+  targetId,
 }: FacetPillProps) {
   return (
     <ToggleChip
@@ -39,6 +42,7 @@ export function FacetPill({
       onClick={() => onToggle(!pressed)}
       className={cn('max-md:min-h-[44px]', disabled && 'opacity-60', className)}
       title={title}
+      data-workshop-target={targetId}
       {...(disabled ? ({ disabled: true } as object) : {})}
     >
       {icon}

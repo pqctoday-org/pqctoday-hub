@@ -81,8 +81,8 @@ describe('OpsRotationView', () => {
 
   it('buckets frameworks by deadlinePhase — imminent + long', () => {
     renderView()
-    expect(screen.getByText(/Imminent/)).toBeInTheDocument()
-    expect(screen.getByText(/Long term/)).toBeInTheDocument()
+    expect(screen.getAllByText(/Imminent/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Long term/).length).toBeGreaterThan(0)
     // Each framework name renders twice — once in the clock bucket, once in
     // the deadlines table — so use getAllByText.
     expect(screen.getAllByText('CNSA 2.0').length).toBeGreaterThan(0)

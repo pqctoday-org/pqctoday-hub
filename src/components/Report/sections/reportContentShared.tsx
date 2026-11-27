@@ -15,7 +15,7 @@ import {
   Layers,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { Button } from '../../ui/button'
+import { RoleButton } from '@/components/grammar'
 import { CollapsibleSection as BaseCollapsibleSection } from '../../ui/CollapsibleSection'
 import { HNDLHNFLSection as SharedHNDLHNFLSection } from '../../shared/HNDLHNFLSection'
 import { SectionInfoModal } from '../SectionInfoModal'
@@ -54,17 +54,17 @@ export function SectionInfoTip({ sectionId }: { sectionId: string }) {
   const [open, setOpen] = useState(false)
   return (
     <span className="relative inline-flex print:hidden">
-      <Button
-        variant="ghost"
+      <RoleButton
+        emphasis="quiet"
+        dense
         onClick={(e) => {
           e.stopPropagation()
           setOpen(true)
         }}
-        className="p-1 min-h-[44px] min-w-[44px] md:h-auto md:w-auto md:min-h-0 md:min-w-0 rounded hover:bg-muted/30 text-muted-foreground hover:text-foreground"
         aria-label="Section info"
       >
-        <Info size={14} />
-      </Button>
+        <Info size={14} aria-hidden="true" />
+      </RoleButton>
       <SectionInfoModal isOpen={open} onClose={() => setOpen(false)} sectionId={sectionId} />
     </span>
   )

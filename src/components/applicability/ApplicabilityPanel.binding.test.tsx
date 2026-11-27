@@ -68,7 +68,7 @@ describe('ApplicabilityPanel in the Report, with reviewed frameworks', () => {
     const binding = screen.getByTestId('binding-group-binding')
     expect(within(binding).getByText(a.label)).toBeInTheDocument()
     expect(within(binding).getByText(b.label)).toBeInTheDocument()
-    expect(within(binding).getByText('(2)')).toBeInTheDocument()
+    expect(within(binding).getByRole('heading', { name: 'Binding (2)' })).toBeInTheDocument()
 
     const guidance = screen.getByTestId('binding-group-guidance')
     expect(within(guidance).getByText(c.label)).toBeInTheDocument()
@@ -79,10 +79,12 @@ describe('ApplicabilityPanel in the Report, with reviewed frameworks', () => {
     const unclassified = screen.getByTestId('binding-group-unclassified')
     const listed = within(unclassified).getAllByRole('listitem')
     expect(listed.length).toBeGreaterThan(0)
-    expect(within(unclassified).getByText(`(${listed.length})`)).toBeInTheDocument()
+    expect(
+      within(unclassified).getByRole('heading', { name: `Not yet classified (${listed.length})` })
+    ).toBeInTheDocument()
     expect(within(unclassified).queryByText(a.label)).not.toBeInTheDocument()
 
-    expect(screen.queryByText('Mandatory')).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /^Mandatory/ })).not.toBeInTheDocument()
   })
 
   it('never puts a framework in two groups', () => {
@@ -102,7 +104,7 @@ describe('ApplicabilityPanel in the Report, with reviewed frameworks', () => {
     mark(applicable()[0], 'binding')
     renderPanel('tab')
     expect(screen.queryByTestId('binding-group-binding')).not.toBeInTheDocument()
-    expect(screen.getAllByText('Mandatory').length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('heading', { name: /^Mandatory \(/ }).length).toBeGreaterThan(0)
   })
 })
 
@@ -111,7 +113,7 @@ describe('ApplicabilityPanel in the Report, before any framework is reviewed', (
     renderPanel()
     expect(screen.queryByTestId('binding-group-binding')).not.toBeInTheDocument()
     expect(screen.queryByTestId('binding-group-unclassified')).not.toBeInTheDocument()
-    expect(screen.getAllByText('Recognized').length).toBeGreaterThan(0)
-    expect(screen.queryByText('Mandatory')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { name: /^Recognized \(/ }).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('heading', { name: /^Mandatory/ })).not.toBeInTheDocument()
   })
 })

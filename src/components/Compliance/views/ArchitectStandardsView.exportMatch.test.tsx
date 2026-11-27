@@ -61,15 +61,16 @@ describe('Architect For You: the view and the export list the same rows', () => 
 
     const expected = exported.map((r) => `${r.section}|${titleFor(r.label, r.tier)}`)
 
-    // Every framework button the view renders, with its region, in document order.
+    // Every framework row the view renders, with its region, in document order. A region's list
+    // is a block titled with the region; its rows are the Open buttons inside it.
     const rendered: string[] = []
-    for (const heading of screen.getAllByRole('heading', { level: 4 })) {
-      const region = heading.textContent ?? ''
-      const panel = heading.closest('.glass-panel')
-      for (const li of Array.from(panel?.querySelectorAll('li') ?? [])) {
-        const button = li.querySelector('[title]')
-        if (!button) continue
-        rendered.push(`${region}|${button.getAttribute('title') ?? ''}`)
+    const jurisdiction = screen
+      .getByRole('heading', { name: 'Jurisdiction map' })
+      .closest('section')
+    for (const section of Array.from(jurisdiction?.querySelectorAll('section') ?? [])) {
+      const region = section.querySelector('h3, h4')?.textContent ?? ''
+      for (const row of Array.from(section.querySelectorAll('[data-record-tag]'))) {
+        rendered.push(`${region}|${row.getAttribute('title') ?? ''}`)
       }
     }
     expect(rendered).toEqual(expected)

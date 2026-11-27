@@ -4,6 +4,8 @@
 // since each is a small, single-CollapsibleSection block. Visibility/phase
 // gating stays in ReportContent.tsx; these components only render the body.
 // Extracted from ReportContent.tsx — see reportSectionToCswp39.ts.
+import { roleButtonClass } from '@/components/grammar'
+import { cn } from '@/lib/utils'
 import { Calendar, ShieldAlert, AlertTriangle, ArrowRight, Briefcase } from 'lucide-react'
 import { Link } from 'react-router'
 import clsx from 'clsx'
@@ -41,7 +43,7 @@ export const CountryTimelineSection = ({
     <ReportTimelineStrip countryName={country} />
     <Link
       to={country ? `/timeline?country=${encodeURIComponent(country)}` : '/timeline'}
-      className="flex items-center gap-1.5 text-xs text-primary hover:underline mt-3 print:hidden"
+      className={cn(roleButtonClass('quiet', true), 'mt-3 print:hidden')}
     >
       <ArrowRight size={12} />
       View full {country ? `${country} ` : ''}timeline

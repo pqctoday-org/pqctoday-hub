@@ -23,10 +23,13 @@ describe('ReportThreatsAppendix links', () => {
         <ReportThreatsAppendix industry={industry} hiddenThreatIds={[]} onHideThreat={() => {}} />
       </MemoryRouter>
     )
-    expect(
-      screen.getByRole('link', { name: `Open ${threat.threatId} on the Threats page` })
-    ).toHaveAttribute('href', `/threats?id=${encodeURIComponent(threat.threatId)}`)
-    const source = screen.getByRole('link', { name: `Source for ${threat.threatId}` })
+    // The table (from 768 px) and the phone cards each hold the links, so every link is listed twice.
+    const open = screen.getAllByRole('link', {
+      name: `Open ${threat.threatId} on the Threats page`,
+    })
+    for (const link of open)
+      expect(link).toHaveAttribute('href', `/threats?id=${encodeURIComponent(threat.threatId)}`)
+    const source = screen.getAllByRole('link', { name: `Source for ${threat.threatId}` })[0]
     expect(source).toHaveAttribute('href', threat.sourceUrl)
     expect(source).toHaveAttribute('target', '_blank')
   })

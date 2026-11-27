@@ -2,10 +2,11 @@
 import { revisionAuthorshipLabel, revisionReviewLabel } from './revisionProvenance'
 import { useMemo } from 'react'
 import { Link } from 'react-router'
-import { GitMerge, Bot, ChevronRight, History } from 'lucide-react'
+import { GitMerge, Bot, History } from 'lucide-react'
 import { useRevisions, byDomain, type RevisionEntry } from '@/hooks/useRevisions'
 import { CollapsibleSection } from '@/components/ui/CollapsibleSection'
 import { FormattedDate } from '@/lib/format'
+import { roleButtonClass } from '@/components/grammar'
 
 interface ContentUpdatesFeedProps {
   /** Filter to a specific domain; omit for all domains */
@@ -59,23 +60,30 @@ export function ContentUpdatesFeed({
 
   if (isLoading || entries.length === 0) return null
 
+  const rows = (
+    <>
+      <div className="divide-y divide-border">
+        {entries.map((r, i) => (
+          <UpdateRow key={`${r.pr_number}-${i}`} r={r} />
+        ))}
+      </div>
+      <Link to="/revisions" className={roleButtonClass('quiet', true)}>
+        View all revisions
+      </Link>
+    </>
+  )
+
+  // A page that draws its own heading passes an empty title: the rows then show as they are,
+  // with no collapsible header (a header with no words has no name for a screen reader).
+  if (!title) return rows
+
   return (
     <CollapsibleSection
       title={title}
       icon={<History className="w-4 h-4 text-muted-foreground" />}
       defaultOpen={!defaultCollapsed}
     >
-      <div className="divide-y divide-border">
-        {entries.map((r, i) => (
-          <UpdateRow key={`${r.pr_number}-${i}`} r={r} />
-        ))}
-      </div>
-      <Link
-        to="/revisions"
-        className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-2"
-      >
-        View all revisions <ChevronRight className="w-3 h-3" />
-      </Link>
+      {rows}
     </CollapsibleSection>
   )
 }

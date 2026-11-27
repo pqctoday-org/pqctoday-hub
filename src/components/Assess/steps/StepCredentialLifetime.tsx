@@ -7,8 +7,8 @@ import { AVAILABLE_CREDENTIAL_LIFETIME } from '../../../hooks/assessmentData'
 
 import { InlineTooltip } from '../../ui/InlineTooltip'
 
-import { Button } from '../../ui/button'
-import clsx from 'clsx'
+import { WizardOptions } from '@/components/grammar'
+import { NotSureToggle } from './NotSureToggle'
 
 import { PersonaHint } from './PersonaHint'
 import { WhyWeAskHint } from './WhyWeAskHint'
@@ -68,7 +68,7 @@ const StepCredentialLifetime = ({
     <div className="space-y-4">
       {!hideHeading && (
         <>
-          <h3 className="text-xl font-bold font-display text-heading">
+          <h3 className="type-block-title">
             How long must your digital signatures &amp; certificates remain trusted?
           </h3>
           <p className="text-sm text-muted-foreground">
@@ -98,51 +98,24 @@ const StepCredentialLifetime = ({
       </div>
 
       {/* I don't know — Step 3 model */}
-      <Button
-        variant="ghost"
-        aria-pressed={credentialLifetimeUnknown}
-        onClick={() => setCredentialLifetimeUnknown(!credentialLifetimeUnknown)}
-        className={clsx(
-          'w-full h-auto p-3 justify-start gap-2 whitespace-normal border',
-          credentialLifetimeUnknown
-            ? 'border-muted-foreground bg-muted/20 text-foreground hover:bg-muted/20'
-            : 'border-dashed border-muted-foreground/40 text-muted-foreground hover:border-muted-foreground/60 hover:text-foreground hover:bg-transparent'
-        )}
-        data-workshop-target="assess-not-sure"
-      >
-        <Info size={14} className="shrink-0" />
-        I&apos;m not sure — help me choose
-      </Button>
-      {credentialLifetimeUnknown && (
-        <p className="text-xs text-muted-foreground italic">
-          Recommended for {industry || 'your industry'}. You can adjust any selection.
-        </p>
-      )}
+      <NotSureToggle
+        pressed={credentialLifetimeUnknown}
+        onToggle={setCredentialLifetimeUnknown}
+        hint={`Recommended for ${industry || 'your industry'}. You can adjust any selection.`}
+      />
 
-      <div className="space-y-3" role="group" aria-label="Credential lifetime selection">
-        {AVAILABLE_CREDENTIAL_LIFETIME.map((id) => {
+      <WizardOptions
+        label="Credential lifetime selection"
+        multiple
+        values={credentialLifetime}
+        onToggle={toggleCredentialLifetime}
+        value={null}
+        onChange={() => undefined}
+        options={AVAILABLE_CREDENTIAL_LIFETIME.flatMap((id) => {
           const opt = options.find((o) => o.id === id)
-          if (!opt) return null
-          return (
-            <Button
-              key={opt.id}
-              variant="ghost"
-              role="radio"
-              aria-checked={credentialLifetime.includes(opt.id)}
-              onClick={() => toggleCredentialLifetime(opt.id)}
-              className={clsx(
-                'w-full h-auto p-4 flex-col items-start whitespace-normal border',
-                credentialLifetime.includes(opt.id)
-                  ? 'border-primary bg-primary/10 text-primary hover:bg-primary/10'
-                  : 'border-border text-muted-foreground hover:border-primary/30 hover:bg-transparent'
-              )}
-            >
-              <span className="font-bold text-sm">{opt.label}</span>
-              <p className="text-xs mt-1 opacity-80">{opt.description}</p>
-            </Button>
-          )
+          return opt ? [{ value: opt.id, label: opt.label, description: opt.description }] : []
         })}
-      </div>
+      />
 
       <p className="text-xs text-muted-foreground">
         Root CA certificates issued today with a 20-year validity period must be trusted past the

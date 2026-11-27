@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { roleButtonClass } from '@/components/grammar'
+import { cn } from '@/lib/utils'
 import React, { useMemo, useCallback } from 'react'
 import {
   GraduationCap,
@@ -84,7 +86,7 @@ export const NiceGapReportSection: React.FC<NiceGapReportSectionProps> = ({ resu
               href="https://www.nist.gov/nice/framework"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-primary"
+              className={roleButtonClass('quiet', true)}
             >
               pqctoday.org
             </a>
@@ -144,7 +146,7 @@ export const NiceGapReportSection: React.FC<NiceGapReportSectionProps> = ({ resu
                       <Link
                         key={moduleId}
                         to={`/learn/${moduleId}`}
-                        className="inline-flex items-center gap-1 text-xs bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground px-2 py-1 rounded transition-colors"
+                        className={roleButtonClass('quiet', true)}
                       >
                         <BookOpen size={10} />
                         {moduleId}
@@ -193,11 +195,7 @@ export const NiceGapReportSection: React.FC<NiceGapReportSectionProps> = ({ resu
                 {role.onboardingModules.length > 0 && (
                   <div className="flex flex-wrap gap-1 pt-1">
                     {role.onboardingModules.slice(0, 3).map((m) => (
-                      <Link
-                        key={m}
-                        to={`/learn/${m}`}
-                        className="text-xs bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground px-1.5 py-0.5 rounded transition-colors"
-                      >
+                      <Link key={m} to={`/learn/${m}`} className={roleButtonClass('quiet', true)}>
                         {m}
                       </Link>
                     ))}
@@ -240,10 +238,7 @@ export const NiceGapReportSection: React.FC<NiceGapReportSectionProps> = ({ resu
               )
             })}
             {report.learningSequence.length > 8 && (
-              <Link
-                to="/learn"
-                className="flex items-center gap-2 text-xs text-primary hover:underline px-3 py-2"
-              >
+              <Link to="/learn" className={cn(roleButtonClass('quiet', true))}>
                 +{report.learningSequence.length - 8} more modules in the full learning path
                 <ArrowRight size={12} />
               </Link>
@@ -267,7 +262,7 @@ export const NiceGapReportSection: React.FC<NiceGapReportSectionProps> = ({ resu
             const topRole = report.workRoleRecommendations[0]?.workRoleId
             return topRole ? `/learn?view=nice&role=${topRole}` : '/learn?view=nice'
           })()}
-          className="inline-flex items-center gap-2 text-xs font-medium text-primary hover:underline"
+          className={cn(roleButtonClass('quiet', true))}
         >
           <ArrowRight size={13} />
           Explore your curriculum in NICE Framework view
