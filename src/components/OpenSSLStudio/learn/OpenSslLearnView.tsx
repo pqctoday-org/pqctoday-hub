@@ -10,7 +10,7 @@
 // rail. The GlossaryProvider lives in OpenSSLStudioView so the Workbench's
 // own command preview could (in a later pass) share the same glossary
 // session; for now this view is its own consumer.
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import {
   AlertTriangle,
@@ -18,11 +18,23 @@ import {
   ChevronRight,
   ExternalLink,
   Loader2,
-  PlayCircle,
   RotateCcw,
   XCircle,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import {
+  BlockFrame,
+  ChoiceRows,
+  EmptyState,
+  Expander,
+  FramePanel,
+  FramePanels,
+  Heading,
+  MonoBox,
+  OutputPane,
+  RoleButton,
+} from '@/components/grammar'
+import { StoryRow } from '@/components/storybook'
 import { cn } from '@/lib/utils'
 import { logEvent } from '../../../utils/analytics'
 import { tokenizeCommand } from '../../../utils/opensslDocsData'
@@ -56,31 +68,6 @@ interface StepRunState {
   log?: LogEntry[]
 }
 
-function LogBlock({ entries }: { entries: LogEntry[] }) {
-  if (entries.length === 0) return null
-  return (
-    <div className="mt-2 space-y-1.5 rounded-lg border border-border bg-background/60 p-2 font-mono text-[11px] leading-snug">
-      {entries.map((e, i) => (
-        <div key={i}>
-          <div className="text-muted-foreground">
-            <span className="select-none text-primary/70">$ </span>
-            openssl {e.cmd}
-          </div>
-          <div
-            className={
-              e.failed
-                ? 'whitespace-pre-wrap text-destructive'
-                : 'whitespace-pre-wrap text-foreground'
-            }
-          >
-            {e.output.trim() || '(no console output — succeeded silently)'}
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
 function OpTokens({ op }: { op: string }) {
   return (
     <>
@@ -97,54 +84,56 @@ function StepRow({
   step,
   index,
   state,
-  onRun,
-  disabled,
+  selected,
+  onSelect,
 }: {
   step: OpenSslLessonStep
   index: number
   state: StepRunState
-  onRun: () => void
-  disabled: boolean
+  selected: boolean
+  onSelect: () => void
 }) {
   return (
-    <li className="rounded-lg border border-border bg-background/40 p-3">
+    <li className="flex flex-col gap-1.5">
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-[11px] font-mono text-muted-foreground break-all">
-            <OpTokens op={step.op} />
-          </p>
-          <p className="text-[13px] font-medium text-foreground">
-            {index + 1}. {step.label}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {(state.status === 'pending' || state.status === 'failed') && (
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={onRun}
-              disabled={disabled}
-              className="h-7 gap-1 px-2 text-[11px]"
-            >
-              <PlayCircle size={13} /> {state.status === 'failed' ? 'Retry' : 'Run'}
-            </Button>
-          )}
+        {/* eslint-disable-next-line no-restricted-syntax -- the whole step line is the control that picks which command Run uses */}
+        <button
+          type="button"
+          onClick={onSelect}
+          aria-current={selected ? 'true' : undefined}
+          className="min-h-[28px] flex-1 text-left type-small font-semibold text-foreground max-md:min-h-[44px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+        >
+          {index + 1}. {step.label}
+        </button>
+        <div className="flex shrink-0 items-center gap-2 pt-1">
           {state.status === 'running' && (
-            <Loader2 size={15} className="animate-spin text-primary" />
+            <Loader2 size={15} className="animate-spin text-primary" aria-label="Running" />
           )}
-          {state.status === 'ok' && <CheckCircle2 size={15} className="text-status-success" />}
+          {state.status === 'ok' && (
+            <CheckCircle2 size={15} className="text-status-success" aria-label="Done" />
+          )}
           {state.status === 'refused-ok' && (
             <span className="rounded bg-status-success/15 px-1.5 py-0.5 text-[10px] font-semibold text-status-success">
               Refused, as expected
             </span>
           )}
-          {state.status === 'failed' && <XCircle size={15} className="text-destructive" />}
+          {state.status === 'failed' && (
+            <XCircle size={15} className="text-destructive" aria-label="Failed" />
+          )}
         </div>
       </div>
+      <MonoBox
+        className={cn(
+          'break-all border-2',
+          selected ? 'border-highlight-border bg-highlight' : 'border-transparent'
+        )}
+      >
+        <OpTokens op={step.op} />
+      </MonoBox>
       {state.detail && (
         <p
           className={cn(
-            'mt-2 border-l-2 py-1.5 pl-2.5 text-[11.5px] leading-snug',
+            'border-l-2 py-1.5 pl-2.5 type-small',
             state.status === 'failed'
               ? 'border-destructive/60 bg-destructive/5 text-destructive'
               : 'border-primary/60 bg-muted/30 text-muted-foreground'
@@ -153,7 +142,6 @@ function StepRow({
           {state.detail}
         </p>
       )}
-      {state.log && <LogBlock entries={state.log} />}
     </li>
   )
 }
@@ -164,12 +152,15 @@ export function OpenSslLearnView({
   retryLoad,
   runCommand,
   onTryInWorkbench,
+  filesPanel,
 }: {
   isReady: boolean
   loadError?: string | null
   retryLoad?: () => void
   runCommand: (cmd: string) => Promise<{ stdout: string }>
   onTryInWorkbench: (category: OpenSSLCategory) => void
+  /** The Files row of the side panel (the engine's file manager); the Studio passes it. */
+  filesPanel?: ReactNode
 }) {
   const comparisonSummaryId = useId()
   const [lessonIdx, setLessonIdx] = useState(0)
@@ -178,6 +169,9 @@ export function OpenSslLearnView({
     lesson.steps.map(() => ({ status: 'pending' }))
   )
 
+  // The step Run uses (null: the first step not done yet) and the step whose output shows.
+  const [picked, setPicked] = useState<number | null>(null)
+  const [outputIdx, setOutputIdx] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const busyRef = useRef(false)
   const generation = useRef(0)
@@ -192,6 +186,8 @@ export function OpenSslLearnView({
   const selectLesson = (idx: number) => {
     generation.current++
     setLessonIdx(idx)
+    setPicked(null)
+    setOutputIdx(null)
     setStepStates(OPENSSL_LESSONS.at(idx)!.steps.map(() => ({ status: 'pending' })))
   }
 
@@ -241,6 +237,7 @@ export function OpenSslLearnView({
       },
     }
     if (!current()) return false
+    setOutputIdx(i)
     setStepStates((prev) => prev.map((s, j) => (j === i ? { status: 'running' } : s)))
     try {
       const result = await step.run(ctx)
@@ -329,7 +326,10 @@ export function OpenSslLearnView({
     } finally {
       // Keep the local lock until the outstanding backend call actually settles.
       busyRef.current = false
-      if (mounted.current) setBusy(false)
+      if (mounted.current) {
+        setBusy(false)
+        setPicked(null)
+      }
     }
   }
 
@@ -344,47 +344,29 @@ export function OpenSslLearnView({
     lesson,
     stepStates.map((state) => state.result)
   )
-  const allDone = stepStates.every((s) => s.status === 'ok' || s.status === 'refused-ok')
+  const isDone = (st: StepRunState) => st.status === 'ok' || st.status === 'refused-ok'
+  const allDone = stepStates.every(isDone)
+  const firstPending = stepStates.findIndex((st) => !isDone(st))
+  const selectedIdx = picked ?? (firstPending === -1 ? 0 : firstPending)
+  const selectedState = stepStates.at(selectedIdx)!
+  const shownIdx = outputIdx ?? null
+  const shownState = shownIdx === null ? undefined : stepStates.at(shownIdx)
 
   return (
-    <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-col gap-4 lg:flex-row">
-          <nav className="w-full shrink-0 space-y-1 lg:w-52">
-            {OPENSSL_LESSONS.map((l, i) => (
-              <Button
-                key={l.id}
-                variant="ghost"
-                onClick={() => selectLesson(i)}
-                className={cn(
-                  'flex h-auto w-full items-start justify-start gap-1.5 whitespace-normal break-words rounded-md px-2 py-1.5 text-left text-[12px] font-normal',
-                  i === lessonIdx
-                    ? 'bg-primary/15 font-semibold text-primary'
-                    : 'text-muted-foreground hover:bg-muted/50'
-                )}
-              >
-                <span className="mt-0.5 shrink-0 font-mono text-[10px]">L{l.n}</span>
-                <span>{l.title}</span>
-              </Button>
-            ))}
-          </nav>
-
-          <div className="min-w-0 flex-1 space-y-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
-                  {lesson.tag}
-                </span>
-                <h2 className="text-[15px] font-bold text-foreground">{lesson.title}</h2>
-              </div>
-              <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground">
-                {lesson.blurb}
-              </p>
-              <p className="mt-2 rounded-lg border border-border bg-muted/20 p-2.5 text-[12px] leading-relaxed text-foreground">
-                {lesson.setup}
-              </p>
-            </div>
-
+    <BlockFrame title="Lessons">
+      <FramePanels
+        start={
+          <FramePanel label="Lessons">
+            <ChoiceRows
+              label="Lessons"
+              value={lesson.id}
+              onChange={(id) => selectLesson(OPENSSL_LESSONS.findIndex((l) => l.id === id))}
+              options={OPENSSL_LESSONS.map((l) => ({ value: l.id, label: `L${l.n} ${l.title}` }))}
+            />
+          </FramePanel>
+        }
+        main={
+          <FramePanel label="Command" className="gap-3">
             {loadError ? (
               <p className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-[12px] text-destructive">
                 <AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -412,32 +394,62 @@ export function OpenSslLearnView({
               )
             )}
 
-            <div className="flex items-center justify-between">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-                Steps
-              </p>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={runAll}
-                disabled={allDone || !isReady || busy}
-                className="h-7 text-[11px]"
-              >
-                Run all
-              </Button>
-            </div>
-            <ol className="space-y-2">
+            <ol className="flex flex-col gap-2" aria-label="Steps">
               {lesson.steps.map((step, i) => (
                 <StepRow
                   key={i}
                   step={step}
                   index={i}
                   state={stepStates.at(i)!}
-                  onRun={() => void runSteps([i])}
-                  disabled={busy || !isReady}
+                  selected={i === selectedIdx}
+                  onSelect={() => {
+                    setPicked(i)
+                    if (stepStates.at(i)!.status !== 'pending') setOutputIdx(i)
+                  }}
                 />
               ))}
             </ol>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <RoleButton
+                emphasis="primary"
+                onClick={() => void runSteps([selectedIdx])}
+                disabled={busy || !isReady || isDone(selectedState)}
+              >
+                {selectedState.status === 'failed' ? 'Retry' : 'Run'}
+              </RoleButton>
+              <RoleButton onClick={runAll} disabled={allDone || !isReady || busy}>
+                Run all
+              </RoleButton>
+            </div>
+
+            <OutputPane
+              emptyLine="Run the command to see its output here. Nothing runs until you press Run."
+              minHeight={160}
+            >
+              {shownState?.log && shownState.log.length > 0
+                ? shownState.log.map((e, i) => (
+                    <div key={i} className={e.failed ? 'text-destructive' : undefined}>
+                      <span className="select-none text-primary/70">$ </span>openssl {e.cmd}
+                      {'\n'}
+                      {e.output.trim() || '(no console output — succeeded silently)'}
+                    </div>
+                  ))
+                : undefined}
+            </OutputPane>
+
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
+                  {lesson.tag}
+                </span>
+                <Heading className="type-block-title text-heading">{lesson.title}</Heading>
+              </div>
+              <p className="mt-1.5 type-small text-muted-foreground">{lesson.blurb}</p>
+              <StoryRow padding="none" className="mt-2 px-3 py-2 type-small text-foreground">
+                {lesson.setup}
+              </StoryRow>
+            </div>
 
             {allDone && comparison && (
               <div className="overflow-x-auto rounded-xl border border-border bg-card p-4">
@@ -550,10 +562,25 @@ export function OpenSslLearnView({
                 {lesson.crossPlaygroundLink.label} <ExternalLink size={11} aria-hidden="true" />
               </Link>
             )}
-          </div>
-        </div>
-      </div>
-      <GlossaryRail />
-    </div>
+          </FramePanel>
+        }
+        end={
+          <FramePanel label="Side panel">
+            <GlossaryRail
+              variant="panel"
+              extraSections={
+                filesPanel ? (
+                  <Expander title="Files">{filesPanel}</Expander>
+                ) : (
+                  <Expander title="Files">
+                    <EmptyState thing="files" reason="not-recorded" />
+                  </Expander>
+                )
+              }
+            />
+          </FramePanel>
+        }
+      />
+    </BlockFrame>
   )
 }

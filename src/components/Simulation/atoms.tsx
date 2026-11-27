@@ -10,8 +10,8 @@ import { PHASE_WIN_LEVEL } from '@/data/phaseMaturity'
 import { TIMELINE_COUNTRY_DEADLINE_MANDATE_BY_NAME } from '@/data/timelineFacts.generated'
 import { cn } from '@/lib/utils'
 
-export const eyebrow =
-  'font-mono text-sim-micro font-bold uppercase tracking-[0.14em] text-muted-foreground'
+/** The grammar's Eyebrow style (teal caps); a caller's own text colour class still wins. */
+export const eyebrow = 'type-eyebrow'
 
 export function Eyebrow({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <span className={`${eyebrow} ${className}`}>{children}</span>

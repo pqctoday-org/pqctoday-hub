@@ -12,7 +12,7 @@
 // gets a real functional probe (genpkey through it) before its algorithms
 // are shown as usable — see algorithmListParser.ts's provider-honesty
 // section and openssl-studio-phase3-algorithm-explorer-plan-07242026.md.
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   Search,
   ChevronDown,
@@ -24,6 +24,7 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import { Button } from '../../ui/button'
+import { Expander, FramePanel, FramePanels } from '@/components/grammar'
 import { Input } from '../../ui/input'
 import { FilterDropdown } from '../../common/FilterDropdown'
 import { Term } from '../../Playground/learnkit/Term'
@@ -225,7 +226,10 @@ export function AlgorithmExplorerPanel({
   retryLoad,
   runCommand,
   hsmKeygen,
+  filesPanel,
 }: {
+  /** The Files row of the side panel (the engine's file manager); the Studio passes it. */
+  filesPanel?: ReactNode
   isReady: boolean
   loadError?: string | null
   retryLoad?: () => void
@@ -329,9 +333,9 @@ export function AlgorithmExplorerPanel({
   })).filter((g) => g.entries.length > 0)
 
   return (
-    <div className="flex items-start gap-4">
-      <div className="min-w-0 flex-1 space-y-4">
-        <div className="glass-panel p-4 space-y-4">
+    <FramePanels
+      main={
+        <FramePanel label="Query" className="gap-4">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div>
               <div className="flex items-center gap-2">
@@ -456,10 +460,17 @@ export function AlgorithmExplorerPanel({
               </div>
             </>
           )}
-        </div>
-      </div>
-      <GlossaryRail />
-    </div>
+        </FramePanel>
+      }
+      end={
+        <FramePanel label="Side panel">
+          <GlossaryRail
+            variant="panel"
+            extraSections={filesPanel ? <Expander title="Files">{filesPanel}</Expander> : undefined}
+          />
+        </FramePanel>
+      }
+    />
   )
 }
 

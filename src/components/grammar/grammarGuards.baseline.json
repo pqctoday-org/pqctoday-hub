@@ -130,7 +130,6 @@
     "components/OpenSSLStudio/FileEditor.tsx": 1,
     "components/OpenSSLStudio/components/FileViewer.tsx": 1,
     "components/OpenSSLStudio/learn/AlgorithmExplorerPanel.tsx": 1,
-    "components/OpenSSLStudio/learn/OpenSslLearnView.tsx": 1,
     "components/PKILearning/MobileLearnFilterDrawer.tsx": 1,
     "components/PKILearning/ModuleCard.tsx": 1,
     "components/PKILearning/ModuleCompletionCard.tsx": 1,

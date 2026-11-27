@@ -81,6 +81,8 @@ export interface NoticeLineProps {
   about?: string
   /** One action after the line ("Start assessment"); a Hub address is a link. */
   action?: { label: string; href?: string; onClick?: () => void }
+  /** With `onMore`: whether what More opens is showing now (written as `aria-expanded` on More). */
+  expanded?: boolean
   className?: string
   /** More controls after the line (for example two quiet buttons). */
   actions?: React.ReactNode
@@ -130,6 +132,7 @@ export function NoticeLine({
   action,
   className,
   actions,
+  expanded,
 }: NoticeLineProps) {
   const [open, setOpen] = React.useState(defaultOpen)
   const foldId = React.useId()
@@ -156,7 +159,7 @@ export function NoticeLine({
           <button
             type="button"
             className={MORE_CLASS}
-            aria-expanded={more ? open : undefined}
+            aria-expanded={expanded ?? (more ? open : undefined)}
             aria-controls={more ? foldId : undefined}
             onClick={() => {
               if (more) setOpen((v) => !v)

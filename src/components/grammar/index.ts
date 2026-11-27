@@ -38,6 +38,19 @@ export {
   type ContentsRailProps,
 } from './ContentsRail'
 export { ChoiceChips, type ChoiceChipOption, type ChoiceChipsProps } from './ChoiceChips'
+export {
+  ChoiceRows,
+  FramePanel,
+  FramePanels,
+  MonoBox,
+  OutputPane,
+  type ChoiceRowOption,
+  type ChoiceRowsProps,
+  type FramePanelProps,
+  type FramePanelsProps,
+  type MonoBoxProps,
+  type OutputPaneProps,
+} from './panels'
 export { VERBS, VERB_ICONS, verbIcon, verbLabel, type VerbKey, type VerbIconName } from './verbs'
 export {
   DataSourceLine,
