@@ -73,12 +73,10 @@ describe('Visual tab', () => {
     expect(screen.getByRole('img')).toHaveAttribute('alt')
   })
 
-  it('leaves out a part the summary does not have, never shows it empty', () => {
-    // Cbom's summary has no "What's happening".
+  it('shows each part the summary has, never empty (every summary has all four now; readExplainer leaves out one that is missing)', () => {
     expect(curiousSummaryModuleIds()).toContain('cbom')
     view('cbom')
-    expect(partHeadings()).not.toContain("What's happening")
-    expect(partHeadings()[0]).toBe('In simple terms')
+    expect(partHeadings()).toEqual(ORDER)
     for (const section of document.querySelectorAll('[data-explainer-part]')) {
       expect((section.textContent ?? '').replace(/\s+/g, ' ').trim().length).toBeGreaterThan(
         (section.querySelector('h5')?.textContent ?? '').length

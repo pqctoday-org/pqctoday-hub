@@ -86,8 +86,9 @@ describe('rule 1: what the learner just read, finished or is viewing', () => {
     expect(rankSuggestions(view('LM-008/s:key-establishment'))[0].question).toBe(
       'Where can I read about Key Establishment?'
     )
-    const odd = [...NOT_ASKABLE][0]
-    expect(rankSuggestions(view(odd))[0].question).toBe('What is the lesson “TLS Basics” about?')
+    // The list is empty while every section's title can be asked about (the lesson-reader lane renamed the one that could not).
+    for (const odd of NOT_ASKABLE)
+      expect(rankSuggestions(view(odd))[0].question).toBe('What is the lesson “TLS Basics” about?')
   })
   it('asks what a record is when the page is a record of the Hub', () => {
     const [main] = rankSuggestions({

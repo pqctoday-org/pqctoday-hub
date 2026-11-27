@@ -125,7 +125,8 @@ describe('pages embedded in the simulation (NAV-2)', () => {
     expect(screen.getByTestId('explore-sim-note')).toBeInTheDocument()
     const notes = screen.getAllByText(/leaves the simulation ↗/)
     expect(notes.length).toBeGreaterThan(0)
-    fireEvent.click(notes[0]!.closest('button')!)
+    // Each topic card says it leaves the simulation in its text; its one Open button does the leaving.
+    fireEvent.click(screen.getAllByRole('button', { name: /^Open / })[0]!)
     expect(onLeave).toHaveBeenCalledTimes(1)
   })
 })

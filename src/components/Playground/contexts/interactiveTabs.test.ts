@@ -27,12 +27,13 @@ describe('INTERACTIVE_TAB_IDS', () => {
     ])
   })
 
-  it('are exactly the tabs the interactive lab renders', () => {
-    const rendered = [...read('../InteractivePlayground.tsx').matchAll(/id="tab-([a-z_]+)"/g)].map(
-      (m) => m[1]
-    )
-    expect(new Set(rendered)).toEqual(new Set(INTERACTIVE_TAB_IDS))
+  it('are exactly the tabs the interactive lab renders, plus the Sym Encrypt link that opens Encrypt & KEM', () => {
+    const source = read('../InteractivePlayground.tsx')
+    const rendered = [...source.matchAll(/\{ slug: '([a-z_]+)'/g)].map((m) => m[1])
     expect(new Set(rendered).size).toBe(rendered.length)
+    // `symmetric` is no tab of its own: its content sits under Encrypt & KEM, and the link shows that tab.
+    expect(new Set([...rendered, 'symmetric'])).toEqual(new Set(INTERACTIVE_TAB_IDS))
+    expect(source).toMatch(/activeTab === 'symmetric' \? 'kem_ops'/)
   })
 
   it('include the default tab, which the lab leaves out of the URL', () => {
