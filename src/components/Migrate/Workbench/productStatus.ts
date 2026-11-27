@@ -118,6 +118,9 @@ export function productFipsBadge(item: SoftwareItem): FipsBadge | null {
 
 export interface VerificationBadge {
   label: string
+  /** The Evidence word (grammar family 8) the product's verification status is shown as. A product's
+   *  PQC support is never folded into it: that is the support chip beside it. */
+  word: ChipWord<'evidence'>
   tone: 'success' | 'info' | 'warning' | 'muted'
   /** Tooltip text — the actual last_verified_date. ADDED 2026-07-16
    *  (migrate-process remediation Phase 5, U1): a collapsed ProductRow used
@@ -162,24 +165,31 @@ export function productVerificationBadge(item: SoftwareItem): VerificationBadge 
       if ((item.pqcStatusCanonical || '').trim().toLowerCase() === 'unknown') {
         return {
           label: 'Evidence reviewed: PQC unknown',
+          word: 'Reviewed',
           tone: stale ? 'warning' : 'info',
           title: `The cited evidence was reviewed and does not establish whether this product supports PQC. ${title}`,
         }
       }
-      return { label: 'Verified', tone: stale ? 'warning' : 'success', title }
+      return { label: 'Verified', word: 'Verified', tone: stale ? 'warning' : 'success', title }
     case 'verified (no pqc)':
-      return { label: 'Verified (No PQC)', tone: stale ? 'warning' : 'success', title }
+      return {
+        label: 'Verified (No PQC)',
+        word: 'Verified',
+        tone: stale ? 'warning' : 'success',
+        title,
+      }
     case 'needs review':
       return {
         label: 'Needs Review',
+        word: 'Reviewed',
         tone: 'warning',
         title: `A claim on this product was contradicted by its evidence and is under review. ${title}`,
       }
     case 'partially verified':
-      return { label: 'Partially Verified', tone: 'info', title }
+      return { label: 'Partially Verified', word: 'Recorded', tone: 'info', title }
     case 'pending verification':
-      return { label: 'Pending Verification', tone: 'warning', title }
+      return { label: 'Pending Verification', word: 'Planned', tone: 'warning', title }
     default:
-      return { label: 'Needs Verification', tone: 'muted', title }
+      return { label: 'Needs Verification', word: 'Unknown', tone: 'muted', title }
   }
 }

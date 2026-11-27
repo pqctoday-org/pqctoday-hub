@@ -19,7 +19,7 @@ import { useModuleStore } from '../../store/useModuleStore'
 import { useWorkflowPhaseTracker } from '@/hooks/useWorkflowPhaseTracker'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import {
   useResolvedSharedReportState,
   sampleReportView,
@@ -82,6 +82,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // (breadcrumb + PageHeader) is hidden so the sim's own header stays on top.
   // ReportView only reads searchParams (no writes), so no URL isolation is needed.
   const phoneGutter = usePhoneGutter(simEmbed)
+  const forYou = usePersonaForYou('/report')
   const { assessmentStatus, getInput, setResult, lastResult } = useAssessmentStore()
   const livePersona = usePersonaStore((state) => state.selectedPersona)
   const [searchParams] = useSearchParams()
@@ -421,11 +422,10 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
           title="PQC Assessment Report"
           summary="An educational PQC prioritization report derived from your self-reported answers and model assumptions."
           titleClassName="page-title"
+          forYou={forYou}
           className="mb-3"
         />
       )}
-
-      {!simEmbed && <PersonaPageNote route="/report" className="mb-4" />}
 
       {!simEmbed && (
         <>

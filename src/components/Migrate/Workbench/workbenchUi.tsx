@@ -2,63 +2,8 @@
 // Small presentational helpers shared across the workbench. Semantic tokens only.
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import type { DecisionKey } from '@/data/migrationAssets'
-import {
-  CheckCircle2,
-  Shuffle,
-  RefreshCw,
-  Clock,
-  AlertTriangle,
-  type LucideIcon,
-} from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button, type ButtonProps } from '../../ui/button'
-import { TONE_CLASS, type Tone } from '@/data/migrateToneClass'
-
-export type { Tone }
-
-/** tone → solid dot color (decision indicator). */
-export const TONE_DOT: Record<Tone, string> = {
-  success: 'bg-status-success',
-  primary: 'bg-primary',
-  info: 'bg-status-info',
-  warning: 'bg-status-warning',
-  destructive: 'bg-status-error',
-  muted: 'bg-muted-foreground',
-}
-
-export function Pill({
-  tone,
-  icon: Icon,
-  children,
-  className = '',
-  title,
-}: {
-  tone: Tone
-  icon?: LucideIcon
-  children: ReactNode
-  className?: string
-  /** Native tooltip text — e.g. the exact date behind a "Verified" badge. */
-  title?: string
-}) {
-  return (
-    <span
-      title={title}
-      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium ${TONE_CLASS[tone]} ${className}`}
-    >
-      {Icon && <Icon size={11} aria-hidden />}
-      {children}
-    </span>
-  )
-}
-
-export const DECISION_ICON: Record<DecisionKey, LucideIcon> = {
-  dropin: CheckCircle2,
-  hybrid: Shuffle,
-  rekey: RefreshCw,
-  roadmap: Clock,
-  mitigate: AlertTriangle,
-}
 
 const ARM_MS = 3000
 

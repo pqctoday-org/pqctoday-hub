@@ -83,15 +83,15 @@ describe('ProductRow PQC status badge', () => {
         })}
       />
     )
-    expect(screen.getByText('PSK')).toBeInTheDocument()
+    expect(screen.getByText('PSK only')).toBeInTheDocument()
     expect(screen.queryByText('Partial')).not.toBeInTheDocument()
-    expect(screen.queryByText('Unknown')).not.toBeInTheDocument()
+    expect(screen.queryByText('Not determined')).not.toBeInTheDocument()
   })
 
   it('still shows Partial for a partial product', () => {
     render(<ProductRow product={makeItem({ pqcStatusCanonical: 'partial' })} />)
     expect(screen.getByText('Partial')).toBeInTheDocument()
-    expect(screen.queryByText('PSK')).not.toBeInTheDocument()
+    expect(screen.queryByText('PSK only')).not.toBeInTheDocument()
   })
 })
 

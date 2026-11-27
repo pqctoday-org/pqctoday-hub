@@ -10,9 +10,7 @@
 import React, { useState } from 'react'
 import { GraduationCap } from 'lucide-react'
 import { Link } from 'react-router'
-import { AccordionGroup, Chip, RoleButton } from '@/components/grammar'
-import { buttonVariants } from '@/components/ui/button-variants'
-import { cn } from '@/lib/utils'
+import { AccordionGroup, Chip, RoleButton, roleButtonClass } from '@/components/grammar'
 import { CSWP39_ZONE_DETAILS, type ZoneId } from '@/data/cswp39ZoneData'
 import type { ExecutiveDocument, ExecutiveDocumentType } from '@/services/storage/types'
 import type { BusinessMetrics } from '../hooks/useBusinessMetrics'
@@ -201,44 +199,29 @@ export const CSWP39ZonePanel: React.FC<CSWP39ZonePanelProps> = ({
                   href={detail.cswpUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide px-2 py-0.5 rounded bg-muted/60 hover:bg-muted hover:text-primary transition-colors"
+                  className="inline-flex rounded-full focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                   title="Open NIST CSWP 39 (DOI)"
                 >
-                  {detail.cswpRef}
+                  <Chip family="category" word={detail.cswpRef} />
                 </a>
                 <TierBadge result={tier} />
               </>
             )}
             <span
-              className="text-[10px] text-muted-foreground"
+              className="type-small text-muted-foreground"
               title={missingNames.length > 0 ? `Missing: ${missingNames.join(', ')}` : undefined}
             >
               {existing.size}/{sectionTypes.length} created
               {missingNames.length > 0 && ` — missing ${missingPreview}${missingExtra}`}
             </span>
-            {detail.learnRoute && !open && (
-              // Collapsed: promote "Learn this zone" to a primary button so
-              // first-time learners have an obvious entry point.
+            {detail.learnRoute && (
               <Link
                 to={detail.learnRoute}
-                className={cn(
-                  buttonVariants({ size: 'sm', variant: 'default' }),
-                  'h-6 px-2 gap-1 text-[10px]'
-                )}
-              >
-                <GraduationCap size={11} aria-hidden="true" />
-                Learn this zone
-              </Link>
-            )}
-            {detail.learnRoute && open && (
-              // Expanded: keep the original lightweight inline link.
-              <Link
-                to={detail.learnRoute}
-                className="inline-flex items-center gap-1 text-[10px] font-medium text-primary hover:underline"
+                className={roleButtonClass(open ? 'quiet' : 'primary', true)}
                 title={`Learn ${detail.title.toLowerCase()} in the workshop`}
               >
                 <GraduationCap size={11} aria-hidden="true" />
-                Learn this zone →
+                Learn this zone{open ? ' →' : ''}
               </Link>
             )}
           </div>
@@ -278,9 +261,7 @@ export const CSWP39ZonePanel: React.FC<CSWP39ZonePanelProps> = ({
                artifact-placeholder copy because the wire IS the content. */}
           {hasContent ? (
             <div>
-              <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">
-                Artifacts
-              </div>
+              <div className="type-eyebrow text-muted-foreground mb-1.5">Artifacts</div>
               <div className="space-y-3">
                 {artifacts.length > 0 && (
                   <div className="space-y-1.5">

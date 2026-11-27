@@ -35,7 +35,7 @@ import { EndorseButton } from '@/components/ui/EndorseButton'
 import { FlagButton } from '@/components/ui/FlagButton'
 import { ItemShareButton, itemShareTitle } from '@/components/common/ItemShareButton'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
-import { Pill } from './workbenchUi'
+import { Chip } from '@/components/grammar'
 import { productVerificationBadge } from './productStatus'
 import { HybridSupportBadges } from './HybridSupportBadges'
 import { hybridSupportBadges } from '@/data/hybridSupport'
@@ -168,7 +168,7 @@ export function ProductDetail({
         <span className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
           Verification status
         </span>
-        <Pill tone={verification.tone}>{verification.label}</Pill>
+        <Chip family="evidence" word={verification.word} title={verification.title} />
         {product.lastVerifiedDate && (
           <span className="text-[11px] text-muted-foreground">
             evidence fetched {product.lastVerifiedDate}
@@ -540,7 +540,7 @@ export function ProductDetail({
               ]
                 .filter(Boolean)
                 .join('\n'),
-              pageUrl: `/migrate?product=${encodeURIComponent(product.softwareName)}`,
+              pageUrl: `/migrate?open=${encodeURIComponent(product.productId || product.softwareName)}`,
             })}
             resourceLabel={product.softwareName}
             resourceType="Product"
@@ -559,7 +559,7 @@ export function ProductDetail({
               ]
                 .filter(Boolean)
                 .join('\n'),
-              pageUrl: `/migrate?product=${encodeURIComponent(product.softwareName)}`,
+              pageUrl: `/migrate?open=${encodeURIComponent(product.productId || product.softwareName)}`,
             })}
             resourceLabel={product.softwareName}
             resourceType="Product"
@@ -569,7 +569,7 @@ export function ProductDetail({
             carries its own clean link — just this product. */}
           <ItemShareButton
             title={itemShareTitle(product.softwareName)}
-            path={`/migrate?product=${encodeURIComponent(product.productId || product.softwareName)}`}
+            path={`/migrate?open=${encodeURIComponent(product.productId || product.softwareName)}`}
           />
         </div>
       )}

@@ -521,7 +521,7 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
   },
   {
     id: 'blocks-flow',
-    covers: ['WizardStep', 'Workbench', 'ProseBlock', 'StepStrip'],
+    covers: ['WizardStep', 'WizardOptions', 'Workbench', 'ProseBlock', 'StepStrip'],
     render: () => (
       <div className="flex flex-col gap-4">
         <WizardStep
@@ -534,9 +534,10 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
           onContinue={noop}
           onBack={noop}
           options={[
-            { value: 'a', label: 'Records' },
+            { value: 'a', label: 'Records', description: 'Kept for years.' },
             { value: 'b', label: 'Logs' },
           ]}
+          columns={2}
         />
         <Workbench
           title="Sign a message"

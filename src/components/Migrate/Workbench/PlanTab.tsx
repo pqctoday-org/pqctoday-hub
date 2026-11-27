@@ -6,12 +6,12 @@ import { DECISIONS, type DomainId } from '@/data/migrationAssets'
 import { useMigrateSelectionStore } from '@/store/useMigrateSelectionStore'
 import { softwareData, softwareMetadata } from '@/data/migrateData'
 import { Button } from '../../ui/button'
-import { Pill, DECISION_ICON, TONE_DOT, ConfirmButton } from './workbenchUi'
+import { ConfirmButton } from './workbenchUi'
 import type { MigrationPosture } from './useMigrationPlan'
 import { downloadPlanCbom } from './cbomExport'
 import { productsForDomain, resolveProductRef, resolveDomainRef } from './workbenchCatalog'
 import { MigrateRecordViewer } from './MigrateRecordViewer'
-import { StepStrip, RoleButton, verbLabel } from '@/components/grammar'
+import { Chip, StepStrip, RoleButton, verbLabel } from '@/components/grammar'
 import { DeepLinkNotice } from '../../common/DeepLinkNotice'
 import { useScrollToDeepLinkTarget, deepLinkSelector } from '@/hooks/useScrollToDeepLinkTarget'
 
@@ -305,11 +305,6 @@ export function PlanTab({ posture, onGoToReplace, openRef, onOpenChange }: PlanT
                     <div key={asset.id} data-deeplink-id={asset.id}>
                       {/* Asset header — decision + deadline + remove-whole-asset */}
                       <div className="flex flex-wrap items-center gap-2.5 px-3 py-2.5">
-                        <span
-                          className={`h-2.5 w-2.5 shrink-0 rounded-full ${TONE_DOT[decision.tone]}`}
-                          title={decision.label}
-                          aria-hidden
-                        />
                         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
                           <span className="text-sm font-semibold text-foreground">
                             {asset.label}
@@ -318,9 +313,7 @@ export function PlanTab({ posture, onGoToReplace, openRef, onOpenChange }: PlanT
                             → {asset.target}
                           </span>
                         </span>
-                        <Pill tone={decision.tone} icon={DECISION_ICON[asset.decision]}>
-                          {decision.label}
-                        </Pill>
+                        <Chip family="category" word={decision.label} />
                         {chosen.length > 1 ? (
                           <ConfirmButton
                             size="sm"
@@ -427,9 +420,8 @@ export function PlanTab({ posture, onGoToReplace, openRef, onOpenChange }: PlanT
       )}
 
       <div className="flex justify-end">
-        <Button
-          variant="gradient"
-          size="sm"
+        <RoleButton
+          emphasis="primary"
           onClick={() =>
             downloadPlanCbom({
               planIds: plan,
@@ -441,8 +433,8 @@ export function PlanTab({ posture, onGoToReplace, openRef, onOpenChange }: PlanT
             })
           }
         >
-          <FileText size={14} /> Export planning draft (JSON)
-        </Button>
+          <FileText size={14} aria-hidden="true" /> Export planning draft (JSON)
+        </RoleButton>
       </div>
 
       <MigrateRecordViewer tag={viewerTag} onOpen={(tag) => (tag ? openRow(tag) : closeRow())} />

@@ -830,6 +830,10 @@ export function TimelineLanes({ lanes, onOpen, ...frame }: TimelineLanesProps) {
 export interface WizardOption {
   value: string
   label: string
+  /** A line under the label that says what the choice means. */
+  description?: React.ReactNode
+  /** A chip or word after the label (for example the one a role is recommended). */
+  badge?: React.ReactNode
   /** The id of the line that describes this option, read with it by assistive technology. */
   describedBy?: string
   /** The option's input, for moving focus to it. */
@@ -858,6 +862,70 @@ export interface WizardStepProps extends BlockBase {
   canContinue?: boolean
   /** `data-workshop-target` of the Continue button, for the guided cues that point at it. */
   continueTarget?: string
+  /** Lines between the question and its options (what the question is for, what the answer changes). */
+  intro?: React.ReactNode
+  /** More controls after Back and Continue (Copy link, Start over, Skip step). */
+  actions?: React.ReactNode
+  /** What Back says when the step is not the first one: default Back. */
+  backLabel?: string
+  /** Back also shows on step 1 (it leaves the wizard); default only from step 2. */
+  backOnFirst?: boolean
+  /** What Continue says when the step is not the last one. Default Continue. */
+  continueLabel?: string
+  /** 2 sets the options in two columns from 768 px; default one column. */
+  columns?: 1 | 2
+}
+
+/** The options of a single-choice step: a radiogroup of cards, one chosen. Used by the step and by a step that brings its own body. */
+export function WizardOptions({
+  label,
+  options,
+  value,
+  onChange,
+  columns = 1,
+}: {
+  /** Names the radiogroup. */
+  label: string
+  options: WizardOption[]
+  value: string | null
+  onChange: (value: string) => void
+  columns?: 1 | 2
+}) {
+  const name = React.useId()
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={cn('grid grid-cols-1 gap-2', columns === 2 && 'md:grid-cols-2')}
+    >
+      {options.map((o) => (
+        <label
+          key={o.value}
+          className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-2xl border border-border bg-card px-4 py-2 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-solid"
+        >
+          <input
+            ref={o.inputRef}
+            type="radio"
+            name={name}
+            value={o.value}
+            checked={value === o.value}
+            aria-describedby={o.describedBy}
+            onChange={() => onChange(o.value)}
+            className="mt-1"
+          />
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="flex flex-wrap items-center gap-2">
+              <span className="type-body">{o.label}</span>
+              {o.badge}
+            </span>
+            {o.description && (
+              <span className="type-small text-muted-foreground">{o.description}</span>
+            )}
+          </span>
+        </label>
+      ))}
+    </div>
+  )
 }
 
 export function WizardStep({
@@ -874,9 +942,14 @@ export function WizardStep({
   body,
   canContinue,
   continueTarget,
+  intro,
+  actions,
+  backLabel,
+  backOnFirst,
+  continueLabel,
+  columns,
   ...frame
 }: WizardStepProps) {
-  const name = React.useId()
   return (
     <BlockFrame {...frame}>
       <p className="type-eyebrow">
@@ -884,39 +957,31 @@ export function WizardStep({
       </p>
       <fieldset className="flex flex-col gap-2">
         <legend className="type-body font-semibold mb-2">{question}</legend>
+        {intro}
         {options.length > 0 && (
-          <div role="radiogroup" aria-label={question} className="flex flex-col gap-2">
-            {options.map((o) => (
-              <label
-                key={o.value}
-                className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-2xl border border-border bg-card px-4 py-2 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-solid"
-              >
-                <input
-                  ref={o.inputRef}
-                  type="radio"
-                  name={name}
-                  value={o.value}
-                  checked={value === o.value}
-                  aria-describedby={o.describedBy}
-                  onChange={() => onChange?.(o.value)}
-                />
-                <span className="type-body">{o.label}</span>
-              </label>
-            ))}
-          </div>
+          <WizardOptions
+            label={question}
+            options={options}
+            value={value}
+            onChange={(v) => onChange?.(v)}
+            columns={columns}
+          />
         )}
         {body}
       </fieldset>
-      <div className="flex gap-2">
-        {onBack && step > 1 && <RoleButton onClick={onBack}>{verbLabel('back')}</RoleButton>}
+      <div className="flex flex-wrap items-center gap-2">
+        {onBack && (step > 1 || backOnFirst) && (
+          <RoleButton onClick={onBack}>{backLabel ?? verbLabel('back')}</RoleButton>
+        )}
         <RoleButton
           emphasis="primary"
           disabled={!(canContinue ?? value !== null)}
           onClick={onContinue}
           data-workshop-target={continueTarget}
         >
-          {last ? (finishLabel ?? verbLabel('finish')) : verbLabel('continue')}
+          {last ? (finishLabel ?? verbLabel('finish')) : (continueLabel ?? verbLabel('continue'))}
         </RoleButton>
+        {actions}
       </div>
     </BlockFrame>
   )

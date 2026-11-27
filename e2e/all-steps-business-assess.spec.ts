@@ -71,6 +71,6 @@ for (const mode of ['quick', 'comprehensive'] as const) {
     await page.getByRole('radio', { name: /Finance & Banking/i }).click()
     await page.getByRole('button', { name: /^Continue/ }).click()
     await expect(firstQuestion).toBeHidden()
-    await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible()
+    await expect(page.getByRole('heading', { name: /which jurisdiction/i })).toBeVisible()
   })
 }

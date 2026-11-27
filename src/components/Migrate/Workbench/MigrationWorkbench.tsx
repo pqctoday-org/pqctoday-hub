@@ -46,7 +46,7 @@ import { WhoHasMovedPanel } from './WhoHasMovedPanel'
 import { CatalogScopeNote } from './CatalogScopeNote'
 import { MigrationEducationScope } from '@/components/shared/MigrationEducationScope'
 import { VendorCommitmentPanel, ClaimsAndEvidencePanel } from './VendorCommitmentPanel'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { DeepLinkNotice } from '../../common/DeepLinkNotice'
 import {
   resolveMigrateLink,
@@ -91,6 +91,7 @@ function tabFromParam(v: string | null): MigrateTab | null {
 const tabSlug = (key: MigrateTab): string => MIGRATE_TABS.find((t) => t.key === key)!.slug
 
 export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkbenchProps) {
+  const forYou = usePersonaForYou('/migrate')
   const [showScope, setShowScope] = useState(false)
   const persona = usePersonaStore((s) => s.selectedPersona)
   const posture = useMigrationPlan()
@@ -478,6 +479,7 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
           title="PQC Migration Workbench"
           summary="Explore catalog evidence and build an illustrative post-quantum migration sequence."
           titleClassName="page-title"
+          forYou={persona ? forYou : undefined}
         />
       )}
 
@@ -489,8 +491,6 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
           />
         </div>
       )}
-
-      {!embedded && persona && <PersonaPageNote route="/migrate" className="mb-4" />}
 
       {!embedded && showScope && (
         <div className="mt-2 flex flex-col gap-2">

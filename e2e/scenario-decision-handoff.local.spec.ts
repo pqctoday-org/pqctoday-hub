@@ -142,7 +142,7 @@ const cases: Case[] = [
   {
     tool: 'crypto-vulnerability-watch',
     async setUp(page) {
-      await page.getByRole('button', { name: 'Load sample watchlist' }).click()
+      await page.getByRole('button', { name: 'Load sample', exact: true }).click()
       await expect(
         page.getByRole('heading', { name: 'Vulnerability snapshot results' })
       ).toBeVisible()

@@ -13,7 +13,7 @@
 import React from 'react'
 import { useNavigate } from 'react-router'
 import { ArrowRight, Wrench } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
 import type { BusinessMetrics } from '../../hooks/useBusinessMetrics'
 
@@ -32,14 +32,9 @@ export const MitigationWire: React.FC<MitigationWireProps> = () => {
           <Wrench size={16} className="text-muted-foreground shrink-0 mt-0.5" />
           <p className="text-xs text-muted-foreground inline-flex items-center gap-1 flex-wrap">
             No bookmarked playground tools yet — bookmark tools on
-            <Button
-              variant="link"
-              size="sm"
-              onClick={() => navigate('/playground')}
-              className="h-auto p-0 text-xs"
-            >
+            <RoleButton emphasis="quiet" dense onClick={() => navigate('/playground')}>
               /playground
-            </Button>
+            </RoleButton>
             to list them here as prototypes.
           </p>
         </div>
@@ -56,14 +51,9 @@ export const MitigationWire: React.FC<MitigationWireProps> = () => {
             Bookmarked playground tools ({myPlaygroundTools.length}) — prototypes
           </span>
         </div>
-        <Button
-          variant="link"
-          size="sm"
-          onClick={() => navigate('/playground')}
-          className="h-auto p-0 text-xs"
-        >
+        <RoleButton emphasis="quiet" dense onClick={() => navigate('/playground')}>
           Open Playground <ArrowRight size={12} className="ml-0.5" />
-        </Button>
+        </RoleButton>
       </div>
       <p className="text-[11px] text-muted-foreground">
         This is a general list of the playground tools you bookmarked, not a list of mitigation
@@ -77,15 +67,9 @@ export const MitigationWire: React.FC<MitigationWireProps> = () => {
       </p>
       <div className="flex flex-wrap gap-1.5">
         {myPlaygroundTools.slice(0, 12).map((id) => (
-          <Button
-            key={id}
-            variant="outline"
-            size="sm"
-            className="h-7 px-2 text-[11px] font-mono"
-            onClick={() => navigate(`/playground/${id}`)}
-          >
+          <RoleButton dense key={id} onClick={() => navigate(`/playground/${id}`)}>
             {id}
-          </Button>
+          </RoleButton>
         ))}
         {myPlaygroundTools.length > 12 && (
           <span className="text-[10px] text-muted-foreground self-center">

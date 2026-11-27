@@ -21,7 +21,7 @@ const make = (overrides: Partial<TrackedFramework>): TrackedFramework =>
 const thisYear = new Date().getFullYear()
 
 describe('FrameworkDeadlineList passed dates', () => {
-  it('says "Date passed" in the neutral style when the deadline year is behind us', () => {
+  it('says "Date passed" as a neutral category chip when the deadline year is behind us', () => {
     render(
       <FrameworkDeadlineList
         frameworks={[make({ deadline: String(thisYear - 3), daysUntilDeadline: -30 })]}
@@ -29,8 +29,8 @@ describe('FrameworkDeadlineList passed dates', () => {
     )
     const badge = screen.getByText('Date passed')
     expect(screen.queryByText('Overdue')).not.toBeInTheDocument()
-    expect(badge).toHaveClass('text-muted-foreground')
-    expect(badge).not.toHaveClass('text-status-error')
+    expect(badge).toHaveAttribute('data-chip-family', 'category')
+    expect(badge).toHaveAttribute('data-chip-tone', 'neutral')
   })
 
   it.each([
@@ -44,13 +44,30 @@ describe('FrameworkDeadlineList passed dates', () => {
     expect(screen.getByText(deadline)).toBeInTheDocument()
   })
 
-  it('keeps the urgency colour for a future date', () => {
+  it('shows the time left for a future date as a neutral category chip', () => {
     render(
       <FrameworkDeadlineList
         frameworks={[make({ daysUntilDeadline: 400, urgency: 'warning', deadline: '2030' })]}
       />
     )
-    const badge = screen.getByText('1y 1m')
-    expect(badge).toHaveClass('text-status-warning')
+    expect(screen.getByText('1y 1m')).toHaveAttribute('data-chip-family', 'category')
+  })
+
+  it('names where a framework came from with an Origin chip', () => {
+    render(
+      <FrameworkDeadlineList
+        frameworks={[
+          make({ id: 'a', label: 'From assess', source: 'assess' }),
+          make({ id: 'b', label: 'From compliance', source: 'compliance' }),
+          make({ id: 'c', label: 'From jurisdiction', source: 'auto-mandatory' }),
+        ]}
+      />
+    )
+    expect(screen.getByText('Seeded from your assessment')).toHaveAttribute(
+      'data-chip-family',
+      'origin'
+    )
+    expect(screen.getByText('Yours')).toHaveAttribute('data-chip-family', 'origin')
+    expect(screen.getByText('Seeded from your jurisdiction')).toBeInTheDocument()
   })
 })

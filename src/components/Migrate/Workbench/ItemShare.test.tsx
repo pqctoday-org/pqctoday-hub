@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 // Deep-link PR 4 (2026-09-29): an open product row carries its own Share — the top-bar Share can hold the plan
-// token — and it copies the CLEAN item link, never the reader's filters.
+// token — and it copies the CLEAN item link (?open=<id>, the one record key), never the reader's filters.
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, within, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -25,7 +25,7 @@ async function copyVia(button: HTMLElement): Promise<string> {
 }
 
 describe('Migrate inline item Share', () => {
-  it('ProductDetail shares /migrate?product=<product_id>', async () => {
+  it('ProductDetail shares /migrate?open=<product_id>', async () => {
     const [p] = productsForDomain('tls')
     render(
       <MemoryRouter initialEntries={['/migrate?tab=replace&domain=tls&q=foo']}>
@@ -34,7 +34,7 @@ describe('Migrate inline item Share', () => {
     )
     const share = screen.getByRole('button', { name: `Share ${p.softwareName} — PQC Today` })
     expect(await copyVia(share)).toBe(
-      `${window.location.origin}/migrate?product=${encodeURIComponent(p.productId)}`
+      `${window.location.origin}/migrate?open=${encodeURIComponent(p.productId)}`
     )
   })
 

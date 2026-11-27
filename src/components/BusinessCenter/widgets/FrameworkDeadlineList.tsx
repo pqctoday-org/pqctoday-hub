@@ -2,26 +2,28 @@
 import type { TrackedFramework } from '../hooks/useBusinessMetrics'
 import type { ApplicabilityTier } from '@/utils/applicabilityEngine'
 import { deadlineUrgency } from '@/utils/deadlineUrgency'
+import { Chip, type ChipProps } from '@/components/grammar'
 
-const URGENCY_STYLES: Record<string, string> = {
-  critical: 'bg-status-error/15 text-status-error border-status-error/30',
-  warning: 'bg-status-warning/15 text-status-warning border-status-warning/30',
-  safe: 'bg-status-success/15 text-status-success border-status-success/30',
-  unknown: 'bg-muted text-muted-foreground border-border',
-}
-
-const SOURCE_LABEL: Record<TrackedFramework['source'], string> = {
-  compliance: 'from /compliance',
-  assess: 'from /assess',
-  both: 'both',
-  'auto-mandatory': 'auto · jurisdiction',
-}
-
-const SOURCE_STYLE: Record<TrackedFramework['source'], string> = {
-  compliance: 'bg-primary/10 text-primary border-primary/20',
-  assess: 'bg-accent/10 text-accent border-accent/20',
-  both: 'bg-status-success/15 text-status-success border-status-success/30',
-  'auto-mandatory': 'bg-status-info/10 text-status-info border-status-info/20',
+/** Where a tracked framework came from, as an Origin chip (family 7). */
+const SOURCE_CHIP: Record<TrackedFramework['source'], ChipProps> = {
+  compliance: { family: 'origin', word: 'Yours', title: 'Source: tracked on the Compliance page' },
+  assess: {
+    family: 'origin',
+    word: 'Seeded',
+    from: 'your assessment',
+    title: 'Source: your assessment',
+  },
+  both: {
+    family: 'origin',
+    word: 'Yours',
+    title: 'Source: tracked on the Compliance page and in your assessment',
+  },
+  'auto-mandatory': {
+    family: 'origin',
+    word: 'Seeded',
+    from: 'your jurisdiction',
+    title: 'Source: your jurisdiction',
+  },
 }
 
 const TIER_LABEL: Record<ApplicabilityTier, string> = {
@@ -33,15 +35,6 @@ const TIER_LABEL: Record<ApplicabilityTier, string> = {
   informational: 'Informational',
 }
 
-const TIER_STYLE: Record<ApplicabilityTier, string> = {
-  mandatory: 'bg-status-error/15 text-status-error border-status-error/30',
-  recognized: 'bg-status-warning/15 text-status-warning border-status-warning/30',
-  'cross-border': 'bg-accent/10 text-accent border-accent/20',
-  advisory: 'bg-primary/10 text-primary border-primary/20',
-  derived: 'bg-muted text-muted-foreground border-border',
-  informational: 'bg-muted text-muted-foreground border-border',
-}
-
 function FrameworkRow({ framework }: { framework: TrackedFramework }) {
   // A date that has passed is shown neutrally: the list does not know whether
   // anything is still outstanding for this reader. "Passed" follows the same
@@ -49,9 +42,6 @@ function FrameworkRow({ framework }: { framework: TrackedFramework }) {
   // current year), so a deadline in the current year, a range that starts now,
   // or an "Ongoing" entry is never called passed.
   const datePassed = deadlineUrgency(framework.deadline) === 'overdue'
-  const style = datePassed
-    ? URGENCY_STYLES.unknown
-    : (URGENCY_STYLES[framework.urgency] ?? URGENCY_STYLES.unknown)
   const tier = framework.applicability?.tier
   const reason = framework.applicability?.reason
 
@@ -67,27 +57,17 @@ function FrameworkRow({ framework }: { framework: TrackedFramework }) {
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-sm font-medium text-foreground truncate">{framework.label}</span>
           {tier && (
-            <span
-              className={`text-[9px] font-semibold uppercase tracking-wider px-1 py-0 rounded border ${TIER_STYLE[tier]}`} // eslint-disable-line security/detect-object-injection
-            >
-              {TIER_LABEL[tier] /* eslint-disable-line security/detect-object-injection */}
-            </span>
+            // eslint-disable-next-line security/detect-object-injection
+            <Chip family="category" word={TIER_LABEL[tier]} />
           )}
-          <span
-            className={`text-[9px] font-semibold uppercase tracking-wider px-1 py-0 rounded border ${SOURCE_STYLE[framework.source]}`}
-            title={`Source: ${SOURCE_LABEL[framework.source]}`}
-          >
-            {SOURCE_LABEL[framework.source]}
-          </span>
+          <Chip {...SOURCE_CHIP[framework.source]} />
         </div>
         {reason && <span className="block text-xs text-muted-foreground">{reason}</span>}
         {framework.requiresPQC && (
           <span className="text-xs text-muted-foreground">PQC required</span>
         )}
       </div>
-      <div className={`px-2 py-0.5 rounded text-xs font-medium border ${style}`}>
-        {deadlineLabel}
-      </div>
+      <Chip family="category" word={deadlineLabel} />
     </div>
   )
 }
