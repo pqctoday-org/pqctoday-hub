@@ -171,7 +171,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       </section>
 
       {/* Section 2b: Algorithm-Specific Vulnerability Weighting */}
-      <section className="glass-panel p-6">
+      <section
+        data-section-id="weight-by-quantum-vulnerability"
+        className="glass-panel p-6 scroll-mt-20"
+      >
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-status-error/10">
             <AlertTriangle size={24} className="text-status-error" />
@@ -260,7 +263,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       </section>
 
       {/* Section 3: The Risk Management Process */}
-      <section className="glass-panel p-6">
+      <section data-section-id="risk-management-process" className="glass-panel p-6 scroll-mt-20">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <ClipboardList size={24} className="text-primary" />

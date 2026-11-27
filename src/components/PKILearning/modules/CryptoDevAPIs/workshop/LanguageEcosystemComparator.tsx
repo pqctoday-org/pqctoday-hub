@@ -5,7 +5,6 @@ import { PYTHON_SIGNATURE_EXERCISE_PATH } from '@/data/pythonWorkbench'
 import { ChevronDown, ChevronUp, CheckSquare, Square } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { DEV_LANGUAGES, type DevLanguage, type MemorySafety } from '../data/languageData'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 
 type MemFilter = 'All' | MemorySafety
@@ -293,8 +292,6 @@ export const LanguageEcosystemComparator: React.FC = () => {
       <p className="text-xs text-muted-foreground">
         Filter by the memory-model category recorded for each catalogue entry.
       </p>
-
-      <VendorCoverageNotice migrateLayer="Libraries" className="mb-2" />
 
       {compareMode && compareLangs.length >= 2 && (
         <div className="glass-panel p-4">

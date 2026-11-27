@@ -14,6 +14,7 @@ import {
   Shuffle,
   Users,
 } from 'lucide-react'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { Button } from '@/components/ui/button'
@@ -159,23 +160,25 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
         </p>
       </div>
 
-      <Callout title="Revision discipline: ACVP is a moving protocol family">
-        <p>
-          The current published core protocol remains <strong>draft-ietf-acvp-spec-01</strong> and
-          this is still an Internet-Draft, not a final standard <Cite s="acvpSpec" />. The Hub pins
-          an older repository snapshot for reproducible protocol examples; it is not the newest
-          published text. Algorithm JSON specifications evolve separately. For example, NIST
-          published a newer ML-DSA draft on 30 October 2026 <Cite s="acvpMlDsaCurrent" />. Evidence
-          must name the exact protocol and algorithm-specification revisions, operational
-          environment and vector-set source.
-        </p>
-        <p>
-          The eight evidence classes and the nine-rung claim ladder in this module are PQC Today’s
-          own scale for describing test results; NIST does not define one. The scale prevents a
-          public ACVP-Server sample, an imported prompt and an ACVTS-issued vector set from being
-          reported as if they were interchangeable.
-        </p>
-      </Callout>
+      <ReaderSection sectionId="revision-discipline" kind="prerequisites" bare>
+        <Callout title="Revision discipline: ACVP is a moving protocol family">
+          <p>
+            The current published core protocol remains <strong>draft-ietf-acvp-spec-01</strong> and
+            this is still an Internet-Draft, not a final standard <Cite s="acvpSpec" />. The Hub
+            pins an older repository snapshot for reproducible protocol examples; it is not the
+            newest published text. Algorithm JSON specifications evolve separately. For example,
+            NIST published a newer ML-DSA draft on 30 October 2026 <Cite s="acvpMlDsaCurrent" />.
+            Evidence must name the exact protocol and algorithm-specification revisions, operational
+            environment and vector-set source.
+          </p>
+          <p>
+            The eight evidence classes and the nine-rung claim ladder in this module are PQC Today’s
+            own scale for describing test results; NIST does not define one. The scale prevents a
+            public ACVP-Server sample, an imported prompt and an ACVTS-issued vector set from being
+            reported as if they were interchangeable.
+          </p>
+        </Callout>
+      </ReaderSection>
 
       {/* 1 ─────────────────────────────────────────────────────────────── */}
       <Section

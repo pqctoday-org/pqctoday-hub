@@ -2,7 +2,9 @@
 import React from 'react'
 import { Link } from 'react-router'
 import { getStandard } from '@/data/standardsRegistry'
+import { slugify } from '@/components/grammar'
 import { LearnSection } from './LearnSection'
+import { ReaderSection, ReaderSubsection } from './ReaderSection'
 
 /** One lesson sentence that reports what a named Library document says, with the place it rests on. */
 export interface SourcedSentence {
@@ -63,7 +65,12 @@ export const SourcedSectionBody: React.FC<{ section: SourcedSectionData }> = ({ 
   <div className="space-y-5" data-sourced-section={section.id}>
     <p className="text-sm text-foreground/80">{section.lead}</p>
     {section.blocks.map((block) => (
-      <div key={block.heading} className="space-y-2">
+      // Each block is a subsection: it has an anchor, and a section too tall for one screen shows them as steps.
+      <ReaderSubsection
+        key={block.heading}
+        subsectionId={`${section.id}--${slugify(block.heading)}`}
+        className="space-y-2"
+      >
         <h3 className="font-semibold text-foreground">{block.heading}</h3>
         {block.bridge ? <p className="text-sm text-foreground/80">{block.bridge}</p> : null}
         <ul className="space-y-2">
@@ -71,26 +78,31 @@ export const SourcedSectionBody: React.FC<{ section: SourcedSectionData }> = ({ 
             <SourcedLine key={s.id} sentence={s} />
           ))}
         </ul>
-      </div>
+      </ReaderSubsection>
     ))}
   </div>
 )
 
 /** A sourced section as a standalone panel, for modules whose learn tab is a stack of plain `<section data-section-id>` blocks. */
-export const SourcedSectionPanel: React.FC<{ section: SourcedSectionData }> = ({ section }) => (
-  <section data-section-id={section.id} className="glass-panel p-6 space-y-4 scroll-mt-20">
+export const SourcedSectionPanel: React.FC<{
+  section: SourcedSectionData
+  steps?: boolean | 'headings'
+}> = ({ section, steps }) => (
+  <ReaderSection sectionId={section.id} steps={steps} bodyClassName="space-y-4">
     <h2 className="text-xl font-bold text-gradient">{section.title}</h2>
     <SourcedSectionBody section={section} />
-  </section>
+  </ReaderSection>
 )
 
 /** A sourced section inside the shared anchored accordion, for modules whose learn tab is a stack of `LearnSection`s. */
 export const SourcedLearnSection: React.FC<{
   section: SourcedSectionData
   icon: React.ReactNode
-}> = ({ section, icon }) => (
+  /** D2: show the blocks as steps, for a section taller than the budget. */
+  steps?: boolean | 'headings'
+}> = ({ section, icon, steps }) => (
   <div data-section-id={section.id} className="scroll-mt-20">
-    <LearnSection sectionId={section.id} title={section.title} icon={icon}>
+    <LearnSection sectionId={section.id} title={section.title} icon={icon} steps={steps}>
       <SourcedSectionBody section={section} />
     </LearnSection>
   </div>

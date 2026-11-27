@@ -18,7 +18,6 @@ import { Button } from '@/components/ui/button'
 import { HEALTHCARE_DATA_PROFILES } from '../data/healthcareConstants'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 
 // -- Local CollapsibleSection ------------------------------------------------
 
@@ -746,8 +745,6 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
           </Button>
         </div>
       </div>
-
-      <VendorCoverageNotice migrateLayer="AppServers" />
 
       {/* -- Reading Complete ------------------------------------------------- */}
       <ReadingCompleteButton />

@@ -24,7 +24,6 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { EstimateNote } from '@/components/ui/EstimateNote'
 import { SourcedLearnSection } from '@/components/PKILearning/common/SourcedSection'
 import { SYSTEM_LIFE_CYCLES_SECTION } from '../data/systemLifeCyclesSection'
@@ -1385,8 +1384,6 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
           </div>
         </div>
       </CollapsibleSection>
-
-      <VendorCoverageNotice migrateLayer="AppServers" migrateDomain="network" />
 
       {/* -- Reading Complete + Workshop CTA ----------------------------------- */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 glass-panel p-6">

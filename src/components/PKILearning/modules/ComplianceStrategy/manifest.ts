@@ -6,9 +6,9 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     "PQC deadlines (CNSA 2.0, EO 14412, the EU PQC roadmap) sit beside general cyber-resilience duties (NIS2, DORA) that reach the same systems — a strategy built from live framework data, not last year's summary, is the difference between meeting a deadline and discovering it too late.",
   learnSections: [
-    { id: 'frameworks', label: 'Compliance Landscape' },
-    { id: 'jurisdiction', label: 'Compliance vs Risk' },
-    { id: 'audit', label: 'Deadlines & Dependencies' },
+    { id: 'frameworks', label: 'The PQC Compliance Landscape' },
+    { id: 'jurisdiction', label: 'Compliance-First vs Risk-First' },
+    { id: 'audit', label: 'Country-Specific Deadlines' },
   ],
   workshopSteps: [
     { id: 'jurisdiction-mapper', label: 'Jurisdiction Mapper' },

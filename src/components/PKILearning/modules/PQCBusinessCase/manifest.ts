@@ -6,8 +6,8 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     'Migration competes with everything else for budget; a quantified harvest-now-decrypt-later case is how PQC wins the funding.',
   learnSections: [
-    { id: 'roi', label: 'Investment & Costs' },
-    { id: 'board', label: 'Workshop & Resources' },
+    { id: 'roi', label: 'Why Build a PQC Business Case?' },
+    { id: 'board', label: 'Workshop: Build Your Business Case' },
   ],
   workshopSteps: [
     { id: 'cost-model-explorer', label: 'Cost Model Explorer' },

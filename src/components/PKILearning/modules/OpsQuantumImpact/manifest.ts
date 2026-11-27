@@ -6,10 +6,11 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     'Certificate scaling and fleet upgrades are operational problems, not cryptographic ones — choose the algorithms per migration wave, and plan to revisit them: parameter sets, provider support and cryptanalysis change. The rollout across thousands of endpoints is where PQC migrations actually succeed or fail.',
   learnSections: [
-    { id: 'why-it-matters', label: 'Why It Matters' },
-    { id: 'what-to-learn', label: 'Knowledge & Skills' },
-    { id: 'how-to-act', label: 'How to Act' },
-    { id: 'vpn-device-administration', label: 'Administering VPN Devices' },
+    { id: 'why-it-matters', label: 'For the IT Ops / DevOps' },
+    { id: 'what-to-learn', label: 'Knowledge Domains' },
+    { id: 'how-to-act', label: 'Workshop: 4 Steps' },
+    { id: 'vpn-device-administration', label: 'Administering Virtual Private Network Devices' },
+    { id: 'worked-operations-checks', label: 'Count completed rewraps, not request latency' },
   ],
   workshopSteps: [
     { id: 'why-it-matters', label: 'Why It Matters' },

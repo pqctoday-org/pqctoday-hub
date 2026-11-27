@@ -6,15 +6,15 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     'A passing test is only evidence for the exact operation, parameters, build and source it was run against. Laboratories, vendors and buyers who blur a public reference sample, an ACVTS-issued vector set and a validation certificate make claims no evidence supports.',
   learnSections: [
-    { id: 'algorithm-vs-module', label: 'Algorithm vs Module Validation' },
-    { id: 'capability-registration', label: 'Capability Registration & Vector Sets' },
-    { id: 'prompt-response-lifecycle', label: 'Prompt → Response → Validation' },
-    { id: 'test-types', label: 'AFT, VAL, MCT & Test Types' },
-    { id: 'deterministic-randomized', label: 'Deterministic vs Randomized' },
+    { id: 'algorithm-vs-module', label: 'Algorithm Validation vs Module Validation' },
+    { id: 'capability-registration', label: 'Capability Registration & Vector-Set Negotiation' },
+    { id: 'prompt-response-lifecycle', label: 'Prompt → Response → Disposition → Validation' },
+    { id: 'test-types', label: 'AFT, VAL, MCT and Algorithm-Specific Test Types' },
+    { id: 'deterministic-randomized', label: 'Deterministic vs Randomized Algorithms' },
     { id: 'pkcs11-adapter-boundaries', label: 'PKCS#11 Adapter Boundaries' },
-    { id: 'negative-testing', label: 'Negative & Failure Testing' },
-    { id: 'evidence-provenance', label: 'Evidence Provenance' },
-    { id: 'cross-implementation-limits', label: 'Cross-Implementation Limits' },
+    { id: 'negative-testing', label: 'Negative and Failure Testing' },
+    { id: 'evidence-provenance', label: 'Evidence Provenance & Reproducibility' },
+    { id: 'cross-implementation-limits', label: 'Cross-Implementation & Cross-Platform Limits' },
     { id: 'contributing-tests', label: 'Contributing a Source-Backed Test' },
   ],
   workshopSteps: [

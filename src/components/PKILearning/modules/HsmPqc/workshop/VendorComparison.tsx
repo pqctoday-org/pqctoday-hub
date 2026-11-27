@@ -8,7 +8,6 @@ import {
   getVendorPqcSupportStatus,
   type PqcSupportStatusKey,
 } from '../data/hsmVendorData'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 
 type FilterType = 'all' | 'on-prem' | 'cloud'
@@ -74,7 +73,6 @@ export const VendorComparison: React.FC = () => {
           Click a row to expand vendor details.
         </p>
       </div>
-      <VendorCoverageNotice migrateLayer="Hardware" migrateDomain="hsm" className="mb-2" />
 
       {/* Summary Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

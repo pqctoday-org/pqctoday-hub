@@ -15,7 +15,6 @@ import {
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 
 interface DatabaseEncryptionIntroductionProps {
@@ -691,8 +690,6 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
       >
         <DataAtRestStrategyChooser />
       </CollapsibleSection>
-
-      <VendorCoverageNotice migrateLayer="Database" />
 
       {/* CTA */}
       <div className="text-center">

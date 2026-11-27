@@ -6,13 +6,13 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     'Certificate outages and unmanaged keys create present-day costs. Compare a management programme’s expected savings with its costs, including a case without quantum-related benefits; the return depends on scoped work and assumptions.',
   learnSections: [
-    { id: 'why-now', label: 'Why Modernize Crypto Now' },
-    { id: 'cpm-defined', label: 'CPM vs Crypto-Agility' },
-    { id: 'asset-classes', label: 'Four Crypto Asset Classes' },
+    { id: 'why-now', label: 'Why Modernize Crypto Management Now' },
+    { id: 'cpm-defined', label: 'CPM vs Crypto-Agility vs CryptoCOE' },
+    { id: 'asset-classes', label: 'Four Asset Classes, One Inventory' },
     { id: 'five-pillars', label: 'The Five Pillars of CPM' },
-    { id: 'dual-loop', label: 'Dual-Loop Process' },
+    { id: 'dual-loop', label: 'The Dual-Loop Iterative Process' },
     { id: 'no-regret-roi', label: 'The No-Regret ROI' },
-    { id: 'systems-engineering-practice', label: 'Systems engineering principles' },
+    { id: 'systems-engineering-practice', label: 'Systems engineering principles and practices' },
   ],
   workshopSteps: [
     { id: 'maturity-assessment', label: 'CPM Maturity Self-Assessment' },

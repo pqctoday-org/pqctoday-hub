@@ -9,10 +9,16 @@ const manifest: ModuleManifest = {
   // sit in a renamed Visual tab is the last Workshop step; `?tab=downgrade-attack` still
   // opens it (see MODULE_TAB_ALIASES).
   learnSections: [
-    { id: 'handshake', label: 'TLS 1.3 Handshake' },
-    { id: 'certificates', label: 'PQC Certificate Chains' },
-    { id: 'ciphers', label: 'Cipher Suites' },
-    { id: 'pqc-tls', label: 'PQC in TLS & Hybrid Modes' },
+    { id: 'before-you-start', label: 'Before You Start', optional: true },
+    { id: 'what-is-tls-13', label: 'What is TLS 1.3?' },
+    { id: 'handshake', label: 'The TLS 1.3 Handshake' },
+    { id: 'ciphers', label: 'Cipher Suites Explained' },
+    { id: 'key-exchange', label: 'Key Exchange: Classical, PQC, and Hybrid' },
+    { id: 'key-schedule', label: 'Key Schedule (HKDF)' },
+    { id: 'hello-retry-request', label: 'HelloRetryRequest (HRR)' },
+    { id: 'pqc-tls', label: 'Post-Quantum Cryptography in TLS' },
+    { id: 'certificates', label: 'Scaling PQC for HTTPS' },
+    { id: 'encrypted-client-hello', label: 'Encrypted Client Hello (ECH)' },
   ],
   workshopSteps: [
     { id: 'simulate', label: 'TLS Handshake Simulation' },

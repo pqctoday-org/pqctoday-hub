@@ -1253,7 +1253,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       </section>
 
       {/* Footer cross-links */}
-      <section className="glass-panel p-6">
+      <section
+        data-section-id="end-of-module"
+        data-reader-kind="end"
+        className="glass-panel p-6 scroll-mt-20"
+      >
         <div className="flex items-center gap-3 mb-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <ShieldCheck size={20} className="text-primary" />

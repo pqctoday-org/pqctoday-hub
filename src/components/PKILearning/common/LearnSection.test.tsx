@@ -15,10 +15,15 @@ import { setAutoRunFill } from '@/components/Simulation/autorun/autoRunFill'
 import { useModuleStore } from '@/store/useModuleStore'
 import manifest from '@/components/PKILearning/modules/EMVPaymentPQC/manifest'
 
-const renderAt = (url: string) =>
+const renderAt = (url: string, defaultOpen?: boolean) =>
   render(
     <MemoryRouter initialEntries={[url]}>
-      <LearnSection sectionId="interbank-rails" title="Interbank Rails" icon={null}>
+      <LearnSection
+        sectionId="interbank-rails"
+        title="Interbank Rails"
+        icon={null}
+        defaultOpen={defaultOpen}
+      >
         <p>settlement body copy</p>
       </LearnSection>
     </MemoryRouter>
@@ -29,8 +34,14 @@ describe('LearnSection deep linking', () => {
     useModuleStore.getState().resetProgress()
   })
 
-  it('stays collapsed when the URL does not name it', () => {
+  // Handoff 6.1 point 5: accordions are open in the reader, so their text is findable and progress honest.
+  it('is open when the page loads, unless a reference panel asks to start closed', () => {
     renderAt('/learn/emv-payment-pqc')
+    expect(screen.getByText('settlement body copy')).toBeInTheDocument()
+  })
+
+  it('stays collapsed when the URL does not name it and the panel starts closed', () => {
+    renderAt('/learn/emv-payment-pqc', false)
     expect(screen.queryByText('settlement body copy')).not.toBeInTheDocument()
   })
 
@@ -44,8 +55,8 @@ describe('LearnSection deep linking', () => {
     expect(screen.getByText('settlement body copy')).toBeInTheDocument()
   })
 
-  it('does not open for a different section id', () => {
-    renderAt('/learn/emv-payment-pqc?section=card-auth')
+  it('does not open for a different section id when it starts closed', () => {
+    renderAt('/learn/emv-payment-pqc?section=card-auth', false)
     expect(screen.queryByText('settlement body copy')).not.toBeInTheDocument()
   })
 

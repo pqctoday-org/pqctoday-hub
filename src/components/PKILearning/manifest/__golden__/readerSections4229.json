@@ -1,0 +1,884 @@
+{
+  "acvp-lab-workflow": [
+    {
+      "id": "algorithm-vs-module",
+      "label": "Algorithm Validation vs Module Validation"
+    },
+    {
+      "id": "capability-registration",
+      "label": "Capability Registration & Vector-Set Negotiation"
+    },
+    {
+      "id": "prompt-response-lifecycle",
+      "label": "Prompt → Response → Disposition → Validation"
+    },
+    {
+      "id": "test-types",
+      "label": "AFT, VAL, MCT and Algorithm-Specific Test Types"
+    },
+    {
+      "id": "deterministic-randomized",
+      "label": "Deterministic vs Randomized Algorithms"
+    },
+    {
+      "id": "pkcs11-adapter-boundaries",
+      "label": "PKCS#11 Adapter Boundaries"
+    },
+    {
+      "id": "negative-testing",
+      "label": "Negative and Failure Testing"
+    },
+    {
+      "id": "evidence-provenance",
+      "label": "Evidence Provenance & Reproducibility"
+    },
+    {
+      "id": "cross-implementation-limits",
+      "label": "Cross-Implementation & Cross-Platform Limits"
+    },
+    {
+      "id": "contributing-tests",
+      "label": "Contributing a Source-Backed Test"
+    }
+  ],
+  "arch-quantum-impact": [
+    {
+      "id": "why-it-matters",
+      "label": "For the Security Architect"
+    },
+    {
+      "id": "what-to-learn",
+      "label": "Knowledge Domains"
+    },
+    {
+      "id": "how-to-act",
+      "label": "Workshop: 6 Steps"
+    },
+    {
+      "id": "system-design-standards",
+      "label": "System Design Standards and Best Practices"
+    }
+  ],
+  "cbom": [
+    {
+      "id": "cbom-why",
+      "label": "Why a CBOM, and where Phase 2 sits"
+    },
+    {
+      "id": "cbom-formats",
+      "label": "Formats & governance: CycloneDX vs SPDX"
+    },
+    {
+      "id": "cbom-discovery",
+      "label": "Find all the crypto: layered discovery"
+    },
+    {
+      "id": "cbom-estate",
+      "label": "Estate mapping — what to record per instance"
+    },
+    {
+      "id": "cbom-context",
+      "label": "Key identity, provenance & where it's managed"
+    },
+    {
+      "id": "cbom-codify",
+      "label": "Codifying & normalizing crypto"
+    },
+    {
+      "id": "cbom-verify",
+      "label": "Make it machine-verifiable & protect it"
+    }
+  ],
+  "cert-quantum-impact": [
+    {
+      "id": "why-it-matters",
+      "label": "The Certification Engineer’s PQC Challenge"
+    },
+    {
+      "id": "what-to-learn",
+      "label": "Why Now? Validation & Policy Clocks"
+    },
+    {
+      "id": "how-to-act",
+      "label": "What This Module Covers"
+    }
+  ],
+  "code-signing": [
+    {
+      "id": "why-code-signing-matters",
+      "label": "Why Code Signing Matters"
+    },
+    {
+      "id": "supply-chain-risk",
+      "label": "Supply Chain Risk & the Quantum Amplifier"
+    },
+    {
+      "id": "classical",
+      "label": "Classical vs PQC Code Signing"
+    },
+    {
+      "id": "code-signing-certificate-chains",
+      "label": "Code Signing Certificate Chains"
+    },
+    {
+      "id": "packages",
+      "label": "Package Manager Signing"
+    },
+    {
+      "id": "sigstore",
+      "label": "Sigstore & Keyless Signing"
+    },
+    {
+      "id": "secure-boot",
+      "label": "Secure Boot & Firmware Signing"
+    }
+  ],
+  "compliance-strategy": [
+    {
+      "id": "frameworks",
+      "label": "The PQC Compliance Landscape"
+    },
+    {
+      "id": "jurisdiction",
+      "label": "Compliance-First vs Risk-First"
+    },
+    {
+      "id": "audit",
+      "label": "Country-Specific Deadlines"
+    }
+  ],
+  "crypto-agility": [
+    {
+      "id": "what-is-crypto-agility",
+      "label": "What is Crypto Agility?"
+    },
+    {
+      "id": "abstraction",
+      "label": "Architecture Patterns"
+    },
+    {
+      "id": "cbom",
+      "label": "CBOM: Cryptographic Bill of Materials"
+    },
+    {
+      "id": "migration",
+      "label": "7-Phase Migration Framework"
+    },
+    {
+      "id": "industry-case-studies",
+      "label": "Industry Case Studies"
+    },
+    {
+      "id": "systems-security-engineering",
+      "label": "Systems security engineering and cryptographic agility"
+    }
+  ],
+  "crypto-dev-apis": [
+    {
+      "id": "landscape",
+      "label": "The Crypto API Landscape"
+    },
+    {
+      "id": "principles",
+      "label": "Common Principles Across All APIs"
+    },
+    {
+      "id": "jca-bc",
+      "label": "JCA/JCE & Bouncy Castle"
+    },
+    {
+      "id": "openssl",
+      "label": "OpenSSL & libcrypto"
+    },
+    {
+      "id": "pkcs11",
+      "label": "PKCS#11 — Hardware Abstraction"
+    },
+    {
+      "id": "cng",
+      "label": "KSP & Windows CNG"
+    },
+    {
+      "id": "build-buy",
+      "label": "Build vs Buy vs Open Source"
+    },
+    {
+      "id": "pqc-libs",
+      "label": "Open-Source PQC Libraries"
+    },
+    {
+      "id": "languages",
+      "label": "Language Ecosystem Overview"
+    },
+    {
+      "id": "pqc-roadmap",
+      "label": "PQC Readiness & Roadmap"
+    },
+    {
+      "id": "tailoring-code-analysis",
+      "label": "Tailoring code analysis to find cryptography"
+    },
+    {
+      "id": "static-code-analysis",
+      "label": "Performing static code analysis for cryptography"
+    },
+    {
+      "id": "dynamic-analysis",
+      "label": "Dynamic analysis of cryptographic code"
+    },
+    {
+      "id": "open-source-security",
+      "label": "Open-source software security for PQC libraries"
+    },
+    {
+      "id": "middleware-providers",
+      "label": "Cryptographic Middleware Interfaces and Provider Capabilities"
+    }
+  ],
+  "crypto-mgmt-modernization": [
+    {
+      "id": "why-now",
+      "label": "Why Modernize Crypto Management Now"
+    },
+    {
+      "id": "cpm-defined",
+      "label": "CPM vs Crypto-Agility vs CryptoCOE"
+    },
+    {
+      "id": "asset-classes",
+      "label": "Four Asset Classes, One Inventory"
+    },
+    {
+      "id": "five-pillars",
+      "label": "The Five Pillars of CPM"
+    },
+    {
+      "id": "dual-loop",
+      "label": "The Dual-Loop Iterative Process"
+    },
+    {
+      "id": "no-regret-roi",
+      "label": "The No-Regret ROI"
+    },
+    {
+      "id": "systems-engineering-practice",
+      "label": "Systems engineering principles and practices"
+    }
+  ],
+  "data-asset-sensitivity": [
+    {
+      "id": "why-data-classification",
+      "label": "Why Data Classification Matters for PQC"
+    },
+    {
+      "id": "classification",
+      "label": "The Four-Tier Data Classification Model"
+    },
+    {
+      "id": "hndl-implications",
+      "label": "HNDL Implications for Data Governance"
+    },
+    {
+      "id": "compliance",
+      "label": "Global Data Protection Laws"
+    },
+    {
+      "id": "methodology",
+      "label": "Risk Management Methodology Overview"
+    },
+    {
+      "id": "stored-data-key-recovery",
+      "label": "Stored data, backups and key recovery under harvest now, decrypt later"
+    },
+    {
+      "id": "cia-quantum-threat",
+      "label": "Confidentiality, integrity and availability and the quantum threat"
+    },
+    {
+      "id": "cyber-resiliency-goals",
+      "label": "Cyber Resiliency Goals and Objectives"
+    },
+    {
+      "id": "workshop-overview",
+      "label": "Workshop Overview — What You Will Build",
+      "optional": true
+    }
+  ],
+  "dev-quantum-impact": [
+    {
+      "id": "why-it-matters",
+      "label": "For the Developer / Engineer"
+    },
+    {
+      "id": "what-to-learn",
+      "label": "Knowledge Domains"
+    },
+    {
+      "id": "how-to-act",
+      "label": "Workshop: 4 Steps"
+    }
+  ],
+  "entropy-randomness": [
+    {
+      "id": "entropy",
+      "label": "Why Entropy Matters"
+    },
+    {
+      "id": "nist-sp-800-90-family",
+      "label": "NIST SP 800-90 Family"
+    },
+    {
+      "id": "drbg",
+      "label": "DRBG Mechanisms (SP 800-90A)"
+    },
+    {
+      "id": "testing",
+      "label": "Entropy Testing (SP 800-90B)"
+    },
+    {
+      "id": "esv",
+      "label": "CMVP Entropy Source Validation (ESV) Process"
+    },
+    {
+      "id": "qrng",
+      "label": "TRNG vs QRNG"
+    },
+    {
+      "id": "combining",
+      "label": "Combining Sources for PQC"
+    }
+  ],
+  "exec-quantum-impact": [
+    {
+      "id": "why-it-matters",
+      "label": "The Executive Quantum Challenge"
+    },
+    {
+      "id": "what-to-learn",
+      "label": "Why Now?"
+    },
+    {
+      "id": "how-to-act",
+      "label": "What This Module Covers"
+    }
+  ],
+  "hsm-pqc": [
+    {
+      "id": "hsm-architecture",
+      "label": "HSM Architecture for PQC"
+    },
+    {
+      "id": "pkcs11",
+      "label": "PKCS#11 v3.2 PQC Mechanisms"
+    },
+    {
+      "id": "vendors",
+      "label": "On-Prem HSM PQC Deep Dive"
+    },
+    {
+      "id": "cloud-hsm-deep-dive",
+      "label": "Cloud HSM PQC Deep Dive"
+    },
+    {
+      "id": "side-channel-attack-surfaces",
+      "label": "Side-Channel Attack Surfaces"
+    },
+    {
+      "id": "migration",
+      "label": "HSM Firmware Migration"
+    },
+    {
+      "id": "stateful-signature-state",
+      "label": "Stateful Signature State in HSMs"
+    },
+    {
+      "id": "hardware-maintenance",
+      "label": "Hardware maintenance policies and lifecycle procedures"
+    }
+  ],
+  "hybrid-crypto": [
+    {
+      "id": "why-hybrid",
+      "label": "Why Hybrid Cryptography?"
+    },
+    {
+      "id": "hybrid-risks",
+      "label": "Hybrid or Pure PQC: The Risks"
+    },
+    {
+      "id": "who-recommends",
+      "label": "Who Recommends Hybrid, and Who Does Not"
+    },
+    {
+      "id": "kem",
+      "label": "Hybrid KEMs"
+    },
+    {
+      "id": "kem-tls",
+      "label": "Hybrid KEMs in TLS 1.3"
+    },
+    {
+      "id": "kem-implementation",
+      "label": "Implementation and Validation (SP 800-227, FIPS 140-3)"
+    },
+    {
+      "id": "hpke",
+      "label": "HPKE — Hybrid Public Key Encryption (RFC 9180)"
+    },
+    {
+      "id": "composite",
+      "label": "Hybrid Signatures"
+    },
+    {
+      "id": "cert-formats",
+      "label": "Certificate Format Approaches"
+    },
+    {
+      "id": "crypto-apis",
+      "label": "Hybrid in Crypto APIs and HSMs"
+    },
+    {
+      "id": "protocol-design-principles",
+      "label": "Principles for developing post-quantum cryptographic protocols"
+    }
+  ],
+  "kms-pqc": [
+    {
+      "id": "key-hierarchy",
+      "label": "PQC Key Management Fundamentals"
+    },
+    {
+      "id": "envelope",
+      "label": "Envelope Encryption with ML-KEM"
+    },
+    {
+      "id": "hybrid-wrap",
+      "label": "Hybrid Key Wrapping"
+    },
+    {
+      "id": "kms-provider-landscape",
+      "label": "KMS Provider PQC Landscape"
+    },
+    {
+      "id": "rotation",
+      "label": "PQC Key Rotation Strategies"
+    },
+    {
+      "id": "kmip",
+      "label": "Enterprise Architecture Patterns"
+    },
+    {
+      "id": "cloud-responsibility",
+      "label": "Cloud Shared Responsibility & Key Ownership"
+    },
+    {
+      "id": "key-escrow-recovery",
+      "label": "Enterprise key escrow and key recovery"
+    }
+  ],
+  "migration-program": [
+    {
+      "id": "roadmap",
+      "label": "PQC Migration: A Program Management Challenge"
+    },
+    {
+      "id": "working-together",
+      "label": "Collaborating Across Teams, Vendors, and Organizations"
+    },
+    {
+      "id": "deployment",
+      "label": "Critical Success Factors"
+    }
+  ],
+  "os-pqc": [
+    {
+      "id": "os-crypto-landscape",
+      "label": "OS Cryptography: Where PQC Fits in the System Stack"
+    },
+    {
+      "id": "system-tls",
+      "label": "System-Wide TLS Policy: OpenSSL, CNG, and GnuTLS"
+    },
+    {
+      "id": "ssh-host-keys",
+      "label": "SSH Host Key Migration to ML-DSA-65"
+    },
+    {
+      "id": "package-signing",
+      "label": "Package Manager Signing: RPM/DEB Migration to ML-DSA"
+    },
+    {
+      "id": "fips-mode",
+      "label": "FIPS Mode, OS Hardening, and PQC Compatibility"
+    }
+  ],
+  "ops-quantum-impact": [
+    {
+      "id": "why-it-matters",
+      "label": "For the IT Ops / DevOps"
+    },
+    {
+      "id": "what-to-learn",
+      "label": "Knowledge Domains"
+    },
+    {
+      "id": "how-to-act",
+      "label": "Workshop: 4 Steps"
+    },
+    {
+      "id": "vpn-device-administration",
+      "label": "Administering Virtual Private Network Devices"
+    },
+    {
+      "id": "worked-operations-checks",
+      "label": "Count completed rewraps, not request latency"
+    }
+  ],
+  "pki-workshop": [
+    {
+      "id": "fundamentals",
+      "label": "What is PKI?"
+    },
+    {
+      "id": "ca-hierarchy",
+      "label": "CA Hierarchies"
+    },
+    {
+      "id": "lifecycle",
+      "label": "The Certificate Lifecycle"
+    },
+    {
+      "id": "cert-structure",
+      "label": "X.509 Certificate Structure"
+    },
+    {
+      "id": "digital-signatures-in-pki",
+      "label": "Digital Signatures in PKI"
+    },
+    {
+      "id": "classical-vs-pqc-algorithms",
+      "label": "Classical vs PQC Algorithms in PKI"
+    },
+    {
+      "id": "pqc-pki",
+      "label": "PQC Migration for PKI"
+    },
+    {
+      "id": "merkle-tree-certificates",
+      "label": "Merkle Tree Certificates: Solving PQC Certificate Bloat"
+    }
+  ],
+  "pqc-business-case": [
+    {
+      "id": "roi",
+      "label": "Why Build a PQC Business Case?"
+    },
+    {
+      "id": "board",
+      "label": "Workshop: Build Your Business Case"
+    }
+  ],
+  "pqc-candidates": [
+    {
+      "id": "rolling-process",
+      "label": "Standardisation is a rolling process"
+    },
+    {
+      "id": "validation",
+      "label": "How candidates are validated"
+    },
+    {
+      "id": "families",
+      "label": "Four math families on the table"
+    },
+    {
+      "id": "worldwide",
+      "label": "Worldwide parallel processes"
+    },
+    {
+      "id": "whats-next",
+      "label": "What's coming next"
+    }
+  ],
+  "pqc-governance": [
+    {
+      "id": "model",
+      "label": "Why PQC Governance Matters"
+    },
+    {
+      "id": "policy",
+      "label": "Governance Models"
+    },
+    {
+      "id": "kpi",
+      "label": "Resources & Workshop"
+    }
+  ],
+  "pqc-risk-management": [
+    {
+      "id": "crqc",
+      "label": "Why PQC Risk Management?"
+    },
+    {
+      "id": "register",
+      "label": "Key Concepts"
+    },
+    {
+      "id": "weight-by-quantum-vulnerability",
+      "label": "Weight by Quantum Vulnerability, Not Classical Strength"
+    },
+    {
+      "id": "risk-management-process",
+      "label": "The Risk Management Process"
+    },
+    {
+      "id": "heatmap",
+      "label": "Executive Perspective"
+    },
+    {
+      "id": "threat-environment-assessment",
+      "label": "Assessing an Organization's Threat Environment"
+    }
+  ],
+  "pqc-grc": [
+    {
+      "id": "cascade",
+      "label": "Why Quantum Risk Breaks the ERM Playbook"
+    },
+    {
+      "id": "appetite",
+      "label": "Risk Appetite & Tolerance"
+    },
+    {
+      "id": "handoff",
+      "label": "The GRC-SOC Handoff"
+    },
+    {
+      "id": "assurance",
+      "label": "Audit, Assurance & Insurance"
+    },
+    {
+      "id": "resources",
+      "label": "Resources & Workshop"
+    }
+  ],
+  "quantum-threats": [
+    {
+      "id": "qubits-superposition",
+      "label": "Qubits & Superposition"
+    },
+    {
+      "id": "shors-algorithm",
+      "label": "Shor's Algorithm — Threat to RSA & ECC"
+    },
+    {
+      "id": "grovers-algorithm",
+      "label": "Grover's Algorithm — Search and Symmetric-Key Effects"
+    },
+    {
+      "id": "crqc",
+      "label": "CRQC Timeline Projections"
+    },
+    {
+      "id": "hndl",
+      "label": "Harvest Now, Decrypt Later (HNDL)"
+    },
+    {
+      "id": "security-levels",
+      "label": "Harvest Now, Forge Later (HNFL)"
+    }
+  ],
+  "research-quantum-impact": [
+    {
+      "id": "why-it-matters",
+      "label": "For the Researcher / Academic"
+    },
+    {
+      "id": "what-to-learn",
+      "label": "Knowledge Domains"
+    },
+    {
+      "id": "how-to-act",
+      "label": "Workshop: 4 Steps"
+    }
+  ],
+  "slh-dsa": [
+    {
+      "id": "overview",
+      "label": "What is SLH-DSA?"
+    },
+    {
+      "id": "internals",
+      "label": "FIPS 205 §§5–8: The Three Building Blocks"
+    },
+    {
+      "id": "parameters",
+      "label": "FIPS 205 §11 — Parameter Sets"
+    },
+    {
+      "id": "advanced",
+      "label": "Pure SLH-DSA vs HashSLH-DSA (§10.2.1 vs §10.2.2)"
+    }
+  ],
+  "standards-bodies": [
+    {
+      "id": "three-roles",
+      "label": "Three Distinct Roles in the PQC Ecosystem"
+    },
+    {
+      "id": "gov-vs-nongov",
+      "label": "Governmental vs Non-Governmental"
+    },
+    {
+      "id": "global-regional",
+      "label": "Global Tier — Universal Authority"
+    },
+    {
+      "id": "app-pages-guide",
+      "label": "Reading the App: The Compliance Page"
+    },
+    {
+      "id": "ietf-process",
+      "label": "IETF Working Groups & the RFC Process"
+    }
+  ],
+  "tls-basics": [
+    {
+      "id": "before-you-start",
+      "label": "Before You Start",
+      "optional": true
+    },
+    {
+      "id": "what-is-tls-13",
+      "label": "What is TLS 1.3?"
+    },
+    {
+      "id": "handshake",
+      "label": "The TLS 1.3 Handshake"
+    },
+    {
+      "id": "ciphers",
+      "label": "Cipher Suites Explained"
+    },
+    {
+      "id": "key-exchange",
+      "label": "Key Exchange: Classical, PQC, and Hybrid"
+    },
+    {
+      "id": "key-schedule",
+      "label": "Key Schedule (HKDF)"
+    },
+    {
+      "id": "hello-retry-request",
+      "label": "HelloRetryRequest (HRR)"
+    },
+    {
+      "id": "pqc-tls",
+      "label": "Post-Quantum Cryptography in TLS"
+    },
+    {
+      "id": "certificates",
+      "label": "Scaling PQC for HTTPS"
+    },
+    {
+      "id": "encrypted-client-hello",
+      "label": "Encrypted Client Hello (ECH)"
+    }
+  ],
+  "talking-about-pqc": [
+    {
+      "id": "one-minute",
+      "label": "The one-minute version"
+    },
+    {
+      "id": "real-dates",
+      "label": "Dates that are real — and whose they are"
+    },
+    {
+      "id": "certificates",
+      "label": "What a certificate proves"
+    },
+    {
+      "id": "words",
+      "label": "Words to check before you use them"
+    },
+    {
+      "id": "customer-questions",
+      "label": "Answering “are you quantum-safe?”"
+    }
+  ],
+  "vpn-ssh-pqc": [
+    {
+      "id": "ikev2-handshake-overview",
+      "label": "IKEv2 Handshake Overview"
+    },
+    {
+      "id": "ikev2",
+      "label": "ML-KEM in IKEv2"
+    },
+    {
+      "id": "pure-ml-kem-ikev2",
+      "label": "Pure ML-KEM in IKEv2: Known Limits"
+    },
+    {
+      "id": "ssh",
+      "label": "SSH Key Exchange with PQC"
+    },
+    {
+      "id": "wireguard",
+      "label": "WireGuard & PQC"
+    },
+    {
+      "id": "protocol-size-impact",
+      "label": "Protocol Size Impact"
+    },
+    {
+      "id": "authentication-missing-half",
+      "label": "Authentication: The Missing Half"
+    }
+  ],
+  "vendor-risk": [
+    {
+      "id": "readiness",
+      "label": "Why Vendor PQC Risk Matters"
+    },
+    {
+      "id": "supply-chain",
+      "label": "Vendor PQC Scorecards"
+    },
+    {
+      "id": "cbom",
+      "label": "CBOM: Crypto Bill of Materials"
+    },
+    {
+      "id": "fips-validation-tiers",
+      "label": "FIPS Validation Tiers"
+    },
+    {
+      "id": "contracts",
+      "label": "PQC Contract Requirements"
+    },
+    {
+      "id": "risk-matrix",
+      "label": "Vendor Assessment Framework"
+    }
+  ],
+  "verification-closure": [
+    {
+      "id": "decommission",
+      "label": "Retire classical crypto safely"
+    },
+    {
+      "id": "verify-evidence",
+      "label": "Prove it from observed behaviour"
+    },
+    {
+      "id": "verify-coverage",
+      "label": "Coverage at estate scale"
+    },
+    {
+      "id": "closure-handover",
+      "label": "Close into business-as-usual"
+    }
+  ]
+}

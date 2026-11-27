@@ -4,7 +4,6 @@ import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Shield, Radio, Key, Lock, Server, ArrowRight } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 
 interface FiveGIntroductionProps {
@@ -438,7 +437,6 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
         </Button>
       </section>
 
-      <VendorCoverageNotice migrateLayer="Network" />
       <ReadingCompleteButton />
     </div>
   )

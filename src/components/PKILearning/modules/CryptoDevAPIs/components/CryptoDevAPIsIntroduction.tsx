@@ -17,7 +17,6 @@ import {
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { describeRuntimeSupport } from '../data/pqcSupportData'
 import { SourcedLearnSection } from '@/components/PKILearning/common/SourcedSection'
 import { TAILORING_CODE_ANALYSIS_SECTION } from '../data/tailoringCodeAnalysisSection'
@@ -653,8 +652,6 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
         section={MIDDLEWARE_PROVIDERS_SECTION}
         icon={<Layers size={20} className="text-primary" />}
       />
-
-      <VendorCoverageNotice migrateLayer="Libraries" />
 
       <ReadingCompleteButton />
     </div>

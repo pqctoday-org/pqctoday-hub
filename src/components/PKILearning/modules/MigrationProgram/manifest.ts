@@ -6,8 +6,8 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     'Discovery, prioritization, rollout, validation: this is the operating model that turns a PQC mandate into shipped systems.',
   learnSections: [
-    { id: 'roadmap', label: 'Program Overview' },
-    { id: 'working-together', label: 'Collaborating Across Stakeholders' },
+    { id: 'roadmap', label: 'PQC Migration: A Program Management Challenge' },
+    { id: 'working-together', label: 'Collaborating Across Teams, Vendors, and Organizations' },
     { id: 'deployment', label: 'Critical Success Factors' },
   ],
   workshopSteps: [

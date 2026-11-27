@@ -18,7 +18,6 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { TLSHandshakeDiagram } from './TLSHandshakeDiagram'
 import { TLSKeyShareBudget } from './TLSKeyShareBudget'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import {
@@ -35,7 +34,11 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
   return (
     <div className="space-y-6 w-full">
       {/* Learning Objectives & Prerequisites */}
-      <section className="glass-panel p-6 border-l-4 border-l-primary/50">
+      <section
+        data-section-id="before-you-start"
+        data-reader-kind="prerequisites"
+        className="glass-panel p-6 border-l-4 border-l-primary/50 scroll-mt-20"
+      >
         <h2 className="text-sm font-bold text-primary uppercase tracking-wider mb-2">
           Before You Start
         </h2>
@@ -54,7 +57,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
       </section>
 
       {/* What is TLS 1.3? */}
-      <section className="glass-panel p-6">
+      <section data-section-id="what-is-tls-13" className="glass-panel p-6 scroll-mt-20">
         <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
           <Shield size={20} /> What is TLS 1.3?
         </h2>
@@ -170,7 +173,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
       </section>
 
       {/* Key Exchange */}
-      <section className="glass-panel p-6">
+      <section data-section-id="key-exchange" className="glass-panel p-6 scroll-mt-20">
         <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
           <Key size={20} /> Key Exchange: Classical, PQC, and Hybrid
         </h2>
@@ -210,7 +213,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
       </section>
 
       {/* Key Schedule */}
-      <section className="glass-panel p-6">
+      <section data-section-id="key-schedule" className="glass-panel p-6 scroll-mt-20">
         <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
           <Lock size={20} /> Key Schedule (HKDF)
         </h2>
@@ -263,7 +266,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
       </section>
 
       {/* HelloRetryRequest */}
-      <section className="glass-panel p-6">
+      <section data-section-id="hello-retry-request" className="glass-panel p-6 scroll-mt-20">
         <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
           <RefreshCw size={20} /> HelloRetryRequest (HRR)
         </h2>
@@ -505,7 +508,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
       </section>
 
       {/* Encrypted Client Hello */}
-      <section className="glass-panel p-6">
+      <section data-section-id="encrypted-client-hello" className="glass-panel p-6 scroll-mt-20">
         <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
           <EyeOff size={20} /> Encrypted Client Hello (ECH)
         </h2>
@@ -548,7 +551,6 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
         </div>
       </section>
 
-      <VendorCoverageNotice migrateLayer="Network" migrateDomain="tls" />
       <ReadingCompleteButton />
     </div>
   )

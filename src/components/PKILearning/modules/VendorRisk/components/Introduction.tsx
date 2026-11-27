@@ -187,7 +187,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       </section>
 
       {/* Section 4: FIPS Validation Tiers */}
-      <section className="glass-panel p-6">
+      <section data-section-id="fips-validation-tiers" className="glass-panel p-6 scroll-mt-20">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-secondary/10">
             <ShieldCheck size={24} className="text-secondary" />

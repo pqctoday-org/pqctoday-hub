@@ -3,9 +3,6 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { DatabaseMigrationReadiness } from './DatabaseMigrationReadiness'
-vi.mock('@/components/PKILearning/common/VendorCoverageNotice', () => ({
-  VendorCoverageNotice: () => null,
-}))
 // A labelled unit fixture exercises the low-complexity branch even though the
 // current five displayed catalogue rows are high/medium. This is not a product claim.
 vi.mock('../data/databaseConstants', async (importOriginal) => {

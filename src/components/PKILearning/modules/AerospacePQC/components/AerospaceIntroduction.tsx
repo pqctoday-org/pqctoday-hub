@@ -17,7 +17,6 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { EstimateNote } from '@/components/ui/EstimateNote'
 
 // -- Local CollapsibleSection ------------------------------------------------
@@ -727,8 +726,6 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
           </p>
         </div>
       </LearnSection>
-
-      <VendorCoverageNotice migrateLayer="Hardware" />
 
       {/* -- Reading Complete + Workshop CTA ----------------------------------- */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 glass-panel p-6">

@@ -8,7 +8,7 @@
  * notes). A change here should be a change to a source line, not a paraphrase.
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
@@ -83,7 +83,9 @@ const openIntroText = () => {
       </MemoryRouter>
     </EmbedProvider>
   )
-  for (const title of SECTIONS) fireEvent.click(screen.getByRole('heading', { name: title }))
+  // The reader opens every section by default, so all of them are on the page without a click.
+  for (const title of SECTIONS)
+    expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
   return flat(document.body.textContent ?? '')
 }
 

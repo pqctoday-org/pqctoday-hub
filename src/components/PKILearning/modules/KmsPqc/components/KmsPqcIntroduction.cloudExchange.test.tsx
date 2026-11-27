@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../../embed/EmbedProvider'
@@ -23,8 +23,9 @@ function lessonText(): string {
       </MemoryRouter>
     </EmbedProvider>
   )
+  // The reader opens every section by default; each is already expanded.
   for (const title of SECTION_TITLES) {
-    fireEvent.click(screen.getByRole('button', { name: title }))
+    expect(screen.getByRole('button', { name: title })).toHaveAttribute('aria-expanded', 'true')
   }
   return (document.body.textContent ?? '').replace(/\s+/g, ' ')
 }

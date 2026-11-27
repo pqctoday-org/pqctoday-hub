@@ -25,7 +25,6 @@ import {
   formatVendorDate,
 } from '../data/secureBootProviderData'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { LabTestsSummary } from './LabTestsSummary'
@@ -1148,8 +1147,6 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           </div>
         </div>
       </CollapsibleSection>
-
-      <VendorCoverageNotice migrateLayer="Hardware" migrateDomain="codesign" />
 
       {/* CTA */}
       <div className="text-center">

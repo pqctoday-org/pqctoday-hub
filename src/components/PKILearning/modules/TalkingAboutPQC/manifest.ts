@@ -6,11 +6,11 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     'Customers, buyers and journalists can now check a quantum claim against public records. A sentence that overstates a deadline or a certificate costs more trust than it ever wins.',
   learnSections: [
-    { id: 'one-minute', label: 'The One-Minute Version' },
-    { id: 'real-dates', label: 'Dates That Are Real' },
-    { id: 'certificates', label: 'What a Certificate Proves' },
-    { id: 'words', label: 'Words to Check' },
-    { id: 'customer-questions', label: 'Answering the Question' },
+    { id: 'one-minute', label: 'The one-minute version' },
+    { id: 'real-dates', label: 'Dates that are real — and whose they are' },
+    { id: 'certificates', label: 'What a certificate proves' },
+    { id: 'words', label: 'Words to check before you use them' },
+    { id: 'customer-questions', label: 'Answering “are you quantum-safe?”' },
   ],
   workshopSteps: [
     { id: 'claim-checker', label: 'Claim Checker' },

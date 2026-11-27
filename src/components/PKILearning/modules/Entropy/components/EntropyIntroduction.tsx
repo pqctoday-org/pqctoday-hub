@@ -89,7 +89,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
       </section>
 
       {/* Section 2: NIST SP 800-90 Family */}
-      <section className="glass-panel p-6">
+      <section data-section-id="nist-sp-800-90-family" className="glass-panel p-6 scroll-mt-20">
         <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
           <FileText size={20} /> NIST SP 800-90 Family
         </h2>

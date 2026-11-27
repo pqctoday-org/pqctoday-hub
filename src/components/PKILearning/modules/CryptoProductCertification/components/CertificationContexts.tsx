@@ -4,8 +4,10 @@ import { Link } from 'react-router'
 /** Keep the standard, evaluation criteria and scheme distinct at lesson entry. */
 export const CertificationContexts = () => (
   <section
+    data-section-id="separate-certification-contexts"
+    data-reader-kind="prerequisites"
     aria-label="Separate certification contexts"
-    className="rounded-lg border border-border p-4 space-y-3 text-sm"
+    className="rounded-lg border border-border p-4 space-y-3 text-sm scroll-mt-20"
   >
     <h3 className="font-semibold">FIPS 140-3, Common Criteria and EUCC are not interchangeable</h3>
     <dl className="space-y-3">

@@ -6,6 +6,8 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { LEARN_SECTIONS } from './moduleData'
 import { Button } from '@/components/ui/button'
 import { SectionReadControl } from './common/SectionReadControl'
+import { SubsectionSteps } from './common/ReaderSection'
+import { READER_SCROLL_MARGIN_CLASS } from './common/readerConfig'
 
 export interface LearnStep {
   /** Section id matching `LEARN_SECTIONS[moduleId][i].id`. Used as the
@@ -14,6 +16,9 @@ export interface LearnStep {
   id: string
   label: string
   content: React.ReactNode
+  /** D2: show the section's subsections (`ReaderSubsection`) as steps. Set for a section taller than
+   *  the 1,800 px budget; the section keeps its one id. */
+  steps?: boolean | 'headings'
 }
 
 interface LearnStepperProps {
@@ -110,9 +115,9 @@ export const LearnStepper = ({ steps }: LearnStepperProps) => {
               if (el) sectionRefs.current.set(step.id, el)
               else sectionRefs.current.delete(step.id)
             }}
-            className="glass-panel p-6 md:p-8 scroll-mt-20"
+            className={`glass-panel p-6 md:p-8 ${READER_SCROLL_MARGIN_CLASS}`}
           >
-            {step.content}
+            {step.steps ? <SubsectionSteps steps>{step.content}</SubsectionSteps> : step.content}
             {moduleId ? <SectionReadControl moduleId={moduleId} sectionId={step.id} /> : null}
           </section>
         ))}

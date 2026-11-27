@@ -39,6 +39,8 @@ import { ModuleReferencesTab } from './ModuleReferencesTab'
 import { ModuleMigrateTab } from './ModuleMigrateTab'
 import { WorkshopStepHeader } from './WorkshopStepHeader'
 import { GlossaryAutoWrap } from './GlossaryAutoWrap'
+import { LearnReader } from './LearnReader'
+import { ModuleNoticeLine } from './ModuleNoticeLine'
 import { useModuleProgress } from './useModuleProgress'
 import { STANDARD_TABS, type ModuleManifest, type ResolvedModuleManifest } from '../manifest/types'
 import { asResolved } from '../manifest/resolve'
@@ -730,12 +732,18 @@ export const ModuleShell = ({
   )
 
   if (isMobileShell) {
-    const learnContent =
-      learnRaw !== undefined ? (
-        resolve(learnRaw)
-      ) : (
-        <GlossaryAutoWrap>{resolve(learn)}</GlossaryAutoWrap>
-      )
+    const learnContent = (
+      <>
+        <ModuleNoticeLine moduleId={manifest.id} className="mb-3" />
+        <LearnReader moduleId={manifest.id} showMap={false}>
+          {learnRaw !== undefined ? (
+            resolve(learnRaw)
+          ) : (
+            <GlossaryAutoWrap>{resolve(learn)}</GlossaryAutoWrap>
+          )}
+        </LearnReader>
+      </>
+    )
     const mobileWorkshop = MOBILE_WORKSHOP_READY.has(manifest.id) ? workshopBody : null
     return (
       <LearnModuleContext.Provider value={manifest.id}>
@@ -776,6 +784,7 @@ export const ModuleShell = ({
     <LearnModuleContext.Provider value={manifest.id}>
       <div className="space-y-6">
         {header}
+        <ModuleNoticeLine moduleId={manifest.id} />
         {pathPicker}
         {!embedded && !iframeEmbedded && playgroundTools.length > 0 && (
           <nav
@@ -805,11 +814,13 @@ export const ModuleShell = ({
 
           {present.has('learn') && (
             <TabsContent value="learn">
-              {learnRaw !== undefined ? (
-                resolve(learnRaw)
-              ) : (
-                <GlossaryAutoWrap>{resolve(learn)}</GlossaryAutoWrap>
-              )}
+              <LearnReader moduleId={manifest.id} showMap={!embedded && !iframeEmbedded}>
+                {learnRaw !== undefined ? (
+                  resolve(learnRaw)
+                ) : (
+                  <GlossaryAutoWrap>{resolve(learn)}</GlossaryAutoWrap>
+                )}
+              </LearnReader>
             </TabsContent>
           )}
           {present.has('visual') && (

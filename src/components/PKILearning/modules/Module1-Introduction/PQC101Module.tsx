@@ -21,6 +21,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { ChoosePqcOperation } from './ChoosePqcOperation'
 import { useDeepLinkTarget } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { SectionReadControl } from '@/components/PKILearning/common/SectionReadControl'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { BUILDING_BLOCKS_SECTION } from './data/buildingBlocksSection'
@@ -709,12 +710,14 @@ export const PQC101Module: React.FC = () => {
 
   return (
     <div className="w-full">
-      <h2 className="text-3xl font-bold text-gradient mb-2">
-        PQC 101 — The Quantum Threat & What To Do About It
-      </h2>
-      <p className="text-muted-foreground mb-8">
-        A beginner-friendly introduction to Post-Quantum Cryptography in 5 steps.
-      </p>
+      <ReaderSection sectionId="introduction" kind="prerequisites" bare>
+        <h2 className="text-3xl font-bold text-gradient mb-2">
+          PQC 101 — The Quantum Threat & What To Do About It
+        </h2>
+        <p className="text-muted-foreground mb-8">
+          A beginner-friendly introduction to Post-Quantum Cryptography in 5 steps.
+        </p>
+      </ReaderSection>
 
       {/* Progress Steps */}
       <div className="mb-8">
