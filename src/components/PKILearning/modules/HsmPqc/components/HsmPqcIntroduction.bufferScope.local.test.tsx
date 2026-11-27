@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../../embed/EmbedProvider'
@@ -15,7 +15,8 @@ describe('HSM reader API output sizing scope', () => {
         </MemoryRouter>
       </EmbedProvider>
     )
-    fireEvent.click(screen.getByRole('heading', { name: 'PKCS#11 v3.2 PQC Mechanisms' }))
+    // The reader opens every section by default, so a click on the heading would now close it
+    expect(screen.getByRole('heading', { name: 'PKCS#11 v3.2 PQC Mechanisms' })).toBeInTheDocument()
     const explanation = screen.getByText(/a 64 B buffer is insufficient/)
     expect(explanation).toHaveTextContent('3,309 B (ML-DSA-65)')
     expect(explanation).toHaveTextContent(

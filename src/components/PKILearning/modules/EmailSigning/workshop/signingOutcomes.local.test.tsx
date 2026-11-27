@@ -113,17 +113,17 @@ describe('Email signing verification outcomes', () => {
       })
       render(<Component providerReady={false} />)
       fireEvent.click(screen.getByRole('button', { name: button }))
-      await waitFor(() =>
-        expect(
-          within(screen.getByRole('log', { name: 'Operation log' })).getByText(
-            /sample signature rejected/
-          )
-        ).toHaveClass('text-status-error')
-      )
+      // The shared operation log marks a failed line with a Failed icon and data-operation-status
+      const failedLine = () =>
+        within(screen.getByRole('log', { name: 'Operation log' }))
+          .getByText(/sample signature rejected/)
+          .closest('li')
+      await waitFor(() => expect(failedLine()).toHaveAttribute('data-operation-status', 'error'))
       const card = screen.getByRole('group', { name: group })
       expect(card).not.toHaveClass('border-status-success/30')
       const log = screen.getByRole('log', { name: 'Operation log' })
-      expect(within(log).getByText(/sample signature rejected/)).toHaveClass('text-status-error')
+      expect(within(failedLine() as HTMLElement).getByLabelText('Failed')).toBeInTheDocument()
+      expect(within(failedLine() as HTMLElement).queryByLabelText('Done')).not.toBeInTheDocument()
       expect(within(log).queryByText('Verify completed (see result)')).not.toBeInTheDocument()
     }
   )

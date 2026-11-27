@@ -94,7 +94,7 @@ describe('revision scope and recoverable loading', () => {
         <Peer />
       </MemoryRouter>
     )
-    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load revision history.")
+    expect(await screen.findByRole('alert')).toHaveTextContent('We couldn’t load revision history.')
     expect(screen.getByText('Revision history could not be loaded.')).toBeInTheDocument()
     expect(screen.getByLabelText('Peer revision count')).toHaveTextContent('unavailable')
     expect(screen.queryByText('No revision records yet.')).not.toBeInTheDocument()

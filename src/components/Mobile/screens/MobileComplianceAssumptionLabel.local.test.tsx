@@ -20,7 +20,7 @@ beforeEach(() => {
 describe('unknown compliance answer discloses profile assumptions', () => {
   it('uses the unchanged default setter and labels its real selections as model assumptions', () => {
     render(
-      <MemoryRouter initialEntries={['/assess?step=4']}>
+      <MemoryRouter initialEntries={['/assess?step=5']}>
         <MobileAssessView />
       </MemoryRouter>
     )
