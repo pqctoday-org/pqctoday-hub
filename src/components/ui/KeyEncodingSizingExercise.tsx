@@ -49,7 +49,7 @@ export function KeyEncodingSizingExercise() {
       <summary className="cursor-pointer font-semibold">Measure a public key buffer</summary>
       <p className="my-2 text-muted-foreground">
         The sample API expects the complete RSA public key as DER SubjectPublicKeyInfo (SPKI).
-        Predict whether a 256-byte buffer fits it, then generate a key and measure both encodings.
+        Predict whether a 256 B buffer fits it, then generate a key and measure both encodings.
       </p>
       <label className="block font-medium">
         Buffer capacity (bytes)
@@ -75,14 +75,14 @@ export function KeyEncodingSizingExercise() {
         {error && <p>{error}</p>}
         {sizes && (
           <>
-            <p>Measured modulus: {sizes.modulusBytes} bytes.</p>
-            <p>Measured DER SPKI: {sizes.spkiBytes} bytes.</p>
+            <p>Measured modulus: {sizes.modulusBytes} B.</p>
+            <p>Measured DER SPKI: {sizes.spkiBytes} B.</p>
             <p>
               {!validBudget
                 ? 'Enter a positive whole number of bytes.'
                 : sizes.spkiBytes <= capacity
-                  ? `The exported key fits with ${capacity - sizes.spkiBytes} bytes to spare.`
-                  : `The exported key needs ${sizes.spkiBytes - capacity} more ${sizes.spkiBytes - capacity === 1 ? 'byte' : 'bytes'}. Increase the buffer to fit the required encoding.`}
+                  ? `The exported key fits with ${capacity - sizes.spkiBytes} B to spare.`
+                  : `The exported key needs ${sizes.spkiBytes - capacity} more B. Increase the buffer to fit the required encoding.`}
             </p>
           </>
         )}

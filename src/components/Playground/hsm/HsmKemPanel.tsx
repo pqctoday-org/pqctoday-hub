@@ -332,7 +332,7 @@ export const HsmKemPanel = ({
                 <HsmResultRow label="Original Secret" value={toHex(encapSecret)} />
                 <HsmResultRow
                   label="Ciphertext snippet"
-                  value={`${hexSnippet(ciphertext!, 24)} (${ciphertext!.length} bytes)`}
+                  value={`${hexSnippet(ciphertext!, 24)} (${ciphertext!.length} B)`}
                 />
               </>
             )}

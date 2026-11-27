@@ -287,7 +287,7 @@ export const StatefulSignPanel = ({ family }: { family: StatefulFamily }) => {
               }`}
             />
           )}
-          {sig && <HsmResultRow label={`Sig (${sig.length}B)`} value={toHex(sig)} />}
+          {sig && <HsmResultRow label={`Sig (${sig.length} B)`} value={toHex(sig)} />}
           {verifyResult !== null && (
             <div
               className={`flex items-center gap-2 text-xs font-medium rounded px-2 py-1 ${verifyResult ? 'text-status-success bg-status-success/10' : 'text-status-error bg-status-error/10'}`}

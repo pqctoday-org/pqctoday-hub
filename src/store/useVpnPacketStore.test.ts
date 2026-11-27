@@ -81,11 +81,11 @@ describe('useVpnPacketStore', () => {
     expect(useVpnPacketStore.getState().packets[0].header?.messageId).toBe(0x01020304)
   })
 
-  it('sets parseError (and null header) for packets shorter than the 28-byte header', () => {
+  it('sets parseError (and null header) for packets shorter than the 28 B header', () => {
     useVpnPacketStore.getState().addPacket(basePacket(new Uint8Array(10)))
     const p = useVpnPacketStore.getState().packets[0]
     expect(p.header).toBeNull()
-    expect(p.parseError).toMatch(/shorter than 28-byte/i)
+    expect(p.parseError).toMatch(/shorter than 28 B/i)
   })
 
   it('increments seq monotonically across packets', () => {

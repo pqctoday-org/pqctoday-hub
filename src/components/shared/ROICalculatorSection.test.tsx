@@ -82,10 +82,10 @@ describe('ROICalculatorSection', () => {
         onSummaryChange={() => {}}
       />
     )
-    expect(screen.getAllByText(/Total Cost \(3yr\)/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Total Cost \(3 yr\)/i).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/Cost of Inaction/i).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/NPV @ 10%/i).length).toBeGreaterThan(0)
-    expect(screen.getByText(/Net ROI \(3yr\)/i)).toBeInTheDocument()
+    expect(screen.getByText(/Net ROI \(3 yr\)/i)).toBeInTheDocument()
     expect(screen.getAllByText(/Payback/i).length).toBeGreaterThan(0)
   })
 

@@ -163,21 +163,21 @@ describe('SLH-DSA sizes', () => {
   it('the hash-based-signature quiz names the 128s profile and its sizes from the shared table', () => {
     const q = quiz('hash-based-signatures')[0]
     expect(q.q).toContain('SLH-DSA-SHA2-128s')
-    expect(q.q).toContain(`${pub128s}-byte public key`)
-    expect(q.q).toContain(`${fmt(sig128s)}-byte signature`)
+    expect(q.q).toContain(`${pub128s} B public key`)
+    expect(q.q).toContain(`${fmt(sig128s)} B signature`)
   })
 
   it('the explanation keeps the 128f figure separate and labelled', () => {
     const q = quiz('hash-based-signatures')[0]
     expect(q.why).toContain(`${fmt(sig128f)} for SHA2-128f`)
-    expect(q.why).toContain(`${fmt(sig128s)} bytes for SHA2-128s`)
+    expect(q.why).toContain(`${fmt(sig128s)} B for SHA2-128s`)
   })
 
   it('the lesson notes agree with the quiz and the table', () => {
     const text = lessonText('hash-based-signatures')
-    expect(text).toContain(`${fmt(sig128s)}-byte signature`)
-    expect(text).toContain(`${fmt(sig128f)} bytes`)
-    expect(text).toContain(`${pub128s}-byte public key`)
+    expect(text).toContain(`${fmt(sig128s)} B signature`)
+    expect(text).toContain(`${fmt(sig128f)} B`)
+    expect(text).toContain(`${pub128s} B public key`)
   })
 })
 

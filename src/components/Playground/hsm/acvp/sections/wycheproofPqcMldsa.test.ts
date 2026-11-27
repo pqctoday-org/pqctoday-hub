@@ -301,7 +301,7 @@ describe('Wycheproof ML-DSA rows: only a refusal the standard names counts', () 
     expect(rows.filter((r) => r.status !== 'pass').map((r) => `${r.id}: ${r.details}`)).toEqual([])
   })
 
-  it('a context over 255 bytes refused by C_VerifyInit / C_SignInit with CKR_MECHANISM_PARAM_INVALID passes', async () => {
+  it('a context over 255 B refused by C_VerifyInit / C_SignInit with CKR_MECHANISM_PARAM_INVALID passes', async () => {
     const rows = await runMldsa()
     expectRefusedPass(rowFor(rows, CONTEXT_VERIFY), 'C_VerifyInit → CKR_MECHANISM_PARAM_INVALID')
     expectRefusedPass(rowFor(rows, CONTEXT_SIGN), 'C_SignInit → CKR_MECHANISM_PARAM_INVALID')
@@ -434,10 +434,10 @@ describe('Wycheproof ML-DSA rows: only a refusal the standard names counts', () 
   it('each invalid row names the refusal its case expects', async () => {
     const rows = await runMldsa()
     expect(rowFor(rows, CONTEXT_VERIFY).testCase).toMatch(
-      /expect refused at C_VerifyInit with CKR_MECHANISM_PARAM_INVALID \(context over 255 bytes\)$/
+      /expect refused at C_VerifyInit with CKR_MECHANISM_PARAM_INVALID \(context over 255 B\)$/
     )
     expect(rowFor(rows, CONTEXT_SIGN).testCase).toMatch(
-      /expect refused at C_SignInit with CKR_MECHANISM_PARAM_INVALID \(context over 255 bytes\)$/
+      /expect refused at C_SignInit with CKR_MECHANISM_PARAM_INVALID \(context over 255 B\)$/
     )
     expect(rowFor(rows, BAD_SIG).testCase).toMatch(
       /expect refused by C_Verify with CKR_SIGNATURE_INVALID or CKR_SIGNATURE_LEN_RANGE$/

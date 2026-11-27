@@ -220,7 +220,7 @@ export const roundTripKemSet = (ctx: V33Ctx, set: CompositeKemSet): V33CheckRow 
     section: 'coverage' as const,
     title: `Composite KEM round trip · ${set.ckpName}`,
     ckpName: set.ckpName,
-    expected: 'generate → encapsulate → decapsulate gives the same 32-byte secret',
+    expected: 'generate → encapsulate → decapsulate gives the same 32 B secret',
   }
   if (!support.compKem)
     return { ...base, status: 'not-in-engine', observed: 'CKM_COMP_KEM not advertised' }
@@ -710,7 +710,7 @@ const runErrorPathCase = (
           param: new Uint8Array([1, 2, 3, 4]),
         })
         if (r.secretHandle) handles.push(r.secretHandle)
-        return { rv: r.rv, note: 'C_EncapsulateKey with a 4-byte parameter' }
+        return { rv: r.rv, note: 'C_EncapsulateKey with a 4 B parameter' }
       }
       case 'comp-kem-ciphertext-wrong-length': {
         const k = hsm_generateCompositeKeyPair(M, hSession, 'kem', X25519_KEM().ckp)
@@ -721,7 +721,7 @@ const runErrorPathCase = (
         if (r.secretHandle) handles.push(r.secretHandle)
         return {
           rv: r.rv,
-          note: `C_DecapsulateKey with ${enc.ciphertext.length - 1} of ${enc.ciphertext.length} bytes`,
+          note: `C_DecapsulateKey with ${enc.ciphertext.length - 1} of ${enc.ciphertext.length} B`,
         }
       }
       case 'comp-sig-key-with-comp-kem': {
@@ -746,7 +746,7 @@ const runErrorPathCase = (
         const r = hsm_compositeSignRv(M, hSession, k.privHandle, new Uint8Array(63), {
           externalHash: true,
         })
-        return { rv: r.rv, note: `${r.step} with a 63-byte pre-hash (${set.preHash} needs 64)` }
+        return { rv: r.rv, note: `${r.step} with a 63 B pre-hash (${set.preHash} needs 64)` }
       }
       case 'comp-sig-external-hash-sign-update': {
         const k = hsm_generateCompositeKeyPair(M, hSession, 'sig', P256_SIG().ckp)
@@ -778,7 +778,7 @@ const runErrorPathCase = (
         if (r.handle) handles.push(r.handle)
         return {
           rv: r.rv,
-          note: `public CKA_VALUE of ${pub.length - 1} bytes (set needs ${pub.length})`,
+          note: `public CKA_VALUE of ${pub.length - 1} B (set needs ${pub.length})`,
         }
       }
       case 'comp-private-value-sensitive': {
@@ -796,7 +796,7 @@ const runErrorPathCase = (
           { hKey: k.pubHandle, tr: new Uint8Array(64) },
           MSG
         )
-        return { rv: r.rv, note: `${r.step} with hKey and a 64-byte pTR` }
+        return { rv: r.rv, note: `${r.step} with hKey and a 64 B pTR` }
       }
       case 'mu-gen-neither-key-nor-tr': {
         const r = hsm_externalMuGenRv(M, hSession, {}, MSG)

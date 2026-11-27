@@ -343,7 +343,7 @@ const RsaPanel = () => {
                 C_Verify
               </Button>
             </div>
-            {sig && <HsmResultRow label={`Sig (${sig.length}B)`} value={toHex(sig)} />}
+            {sig && <HsmResultRow label={`Sig (${sig.length} B)`} value={toHex(sig)} />}
             {verifyResult !== null && (
               <div
                 className={`flex items-center gap-2 text-xs font-medium rounded px-2 py-1 ${verifyResult ? 'text-status-success bg-status-success/10' : 'text-status-error bg-status-error/10'}`}
@@ -398,7 +398,7 @@ const RsaPanel = () => {
               </Button>
             </div>
             {ciphertext && (
-              <HsmResultRow label={`CT (${ciphertext.length}B)`} value={toHex(ciphertext)} />
+              <HsmResultRow label={`CT (${ciphertext.length} B)`} value={toHex(ciphertext)} />
             )}
             {decrypted !== null && (
               <HsmResultRow label="Decrypted" value={decrypted} mono={false} />
@@ -666,7 +666,7 @@ const EcdsaPanel = () => {
               C_Verify
             </Button>
           </div>
-          {sig && <HsmResultRow label={`Sig (${sig.length}B, DER-ASN.1)`} value={toHex(sig)} />}
+          {sig && <HsmResultRow label={`Sig (${sig.length} B, DER-ASN.1)`} value={toHex(sig)} />}
           {verifyResult !== null && (
             <div
               className={`flex items-center gap-2 text-xs font-medium rounded px-2 py-1 ${verifyResult ? 'text-status-success bg-status-success/10' : 'text-status-error bg-status-error/10'}`}
@@ -869,7 +869,7 @@ const EddsaPanel = () => {
               C_Verify
             </Button>
           </div>
-          {sig && <HsmResultRow label={`Sig (${sig.length}B)`} value={toHex(sig)} />}
+          {sig && <HsmResultRow label={`Sig (${sig.length} B)`} value={toHex(sig)} />}
           {verifyResult !== null && (
             <div
               className={`flex items-center gap-2 text-xs font-medium rounded px-2 py-1 ${verifyResult ? 'text-status-success bg-status-success/10' : 'text-status-error bg-status-error/10'}`}

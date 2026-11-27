@@ -627,7 +627,7 @@ export function useAcvpSuite() {
             )
             addLog(`  NIST vector Key: ${tv.key.slice(0, 32)}… | IV: ${tv.iv} | Tag: ${tv.tag}`)
             addLog(
-              `  NIST vector CT[${tv.ct.length / 2}B]: ${tv.ct.slice(0, 32)}… | Expected PT: ${tv.pt.slice(0, 32)}…`
+              `  NIST vector CT[${tv.ct.length / 2} B]: ${tv.ct.slice(0, 32)}… | Expected PT: ${tv.pt.slice(0, 32)}…`
             )
             try {
               const keyBytes = hexToBytes(tv.key)
@@ -682,8 +682,8 @@ export function useAcvpSuite() {
                 referenceUrl: REF.aesgcm,
                 status: matches ? 'pass' : 'fail',
                 details: matches
-                  ? `PT[${recoveredPt.length}B]: ${ptHex}`
-                  : `PT mismatch: got ${recoveredPt.length}B, expected ${expectedPt.length}B`,
+                  ? `PT[${recoveredPt.length} B]: ${ptHex}`
+                  : `PT mismatch: got ${recoveredPt.length} B, expected ${expectedPt.length} B`,
               })
               addLog(
                 `[${eName}] [id:${id1}] AES-GCM Decrypt (oracle vector): ${matches ? 'PASS' : 'FAIL'} | PT: ${ptHex}`
@@ -778,7 +778,7 @@ export function useAcvpSuite() {
                 referenceUrl: REF.hmac,
                 status: isValid ? 'pass' : 'fail',
                 details: isValid
-                  ? `MAC[${macBytes.length}B, ${tv.macLen}-bit truncated] verified: ${macHex}`
+                  ? `MAC[${macBytes.length} B, ${tv.macLen}-bit truncated] verified: ${macHex}`
                   : 'MAC verification failed against NIST ACVP vector',
               })
               addLog(
@@ -883,7 +883,7 @@ export function useAcvpSuite() {
                 referenceUrl: REF.ecdsa,
                 status: isValid ? 'pass' : 'fail',
                 details: isValid
-                  ? `Verified sig[${sigBytes.length}B]: ${ecSigHex}…`
+                  ? `Verified sig[${sigBytes.length} B]: ${ecSigHex}…`
                   : 'Signature verification failed against FIPS 186-5 vector',
               })
               addLog(
@@ -997,7 +997,7 @@ export function useAcvpSuite() {
             const variantNum = parseInt(algo.split('-')[2]) as 44 | 65 | 87
             const id5 = `mldsa-sigver-${algo}-${eName}`
             const lineage5 = `upstream sigGen tg${group.tgId}/tc${test.tcId} → local SigVer`
-            const testCase5 = `SigVer · ${lineage5} · pure · ctx 0B`
+            const testCase5 = `SigVer · ${lineage5} · pure · ctx 0 B`
             const caseMeta5: AcvpCaseMeta = {
               origin: 'nist-acvp-server',
               upstreamOperation: 'sigGen',
@@ -1018,7 +1018,7 @@ export function useAcvpSuite() {
             }
             addLog(`[${eName}] Testing ${algo} SigVer (FIPS 204)...`)
             addLog(
-              `  ACVP PK: ${test.pk.slice(0, 32)}… | Sig[${test.sig.length / 2}B]: ${test.sig.slice(0, 32)}…`
+              `  ACVP PK: ${test.pk.slice(0, 32)}… | Sig[${test.sig.length / 2} B]: ${test.sig.slice(0, 32)}…`
             )
 
             try {
@@ -1048,7 +1048,7 @@ export function useAcvpSuite() {
                 status: isValid ? 'pass' : 'fail',
                 details:
                   (isValid
-                    ? `Verified sig[${sigBytes.length}B]: ${mldsaSigHex}…`
+                    ? `Verified sig[${sigBytes.length} B]: ${mldsaSigHex}…`
                     : 'Signature verification failed') +
                   ` · NIST sigGen output re-used as a positive SigVer tuple (${sigGenLineage(mldsaTestVectors._provenance)})`,
               })
@@ -1080,7 +1080,7 @@ export function useAcvpSuite() {
           for (const [paramSet, tv] of Object.entries(mldsaExtendedTestVectors.context)) {
             const variantNum = parseInt(paramSet.split('-')[2]) as 44 | 65 | 87
             const id5b = `mldsa-ctx-sigver-${paramSet}-${eName}`
-            const testCase5b = `SigVer · upstream sigGen-tr1 tc${tv.tcId} → local SigVer · pure · ctx ${tv.context.length / 2}B`
+            const testCase5b = `SigVer · upstream sigGen-tr1 tc${tv.tcId} → local SigVer · pure · ctx ${tv.context.length / 2} B`
             const caseMeta5b: AcvpCaseMeta = {
               origin: 'nist-acvp-server',
               upstreamOperation: 'sigGen',
@@ -1153,7 +1153,7 @@ export function useAcvpSuite() {
           for (const [paramSet, tv] of Object.entries(mldsaExtendedTestVectors.preHash)) {
             const variantNum = parseInt(paramSet.split('-')[2]) as 44 | 65 | 87
             const id5c = `mldsa-prehash-sigver-${paramSet}-${eName}`
-            const testCase5c = `SigVer · upstream sigGen-tr1 tc${tv.tcId} → local SigVer · HashML-DSA/${tv.hashAlg} · ctx ${(tv.context ?? '').length / 2}B`
+            const testCase5c = `SigVer · upstream sigGen-tr1 tc${tv.tcId} → local SigVer · HashML-DSA/${tv.hashAlg} · ctx ${(tv.context ?? '').length / 2} B`
             const caseMeta5c: AcvpCaseMeta = {
               origin: 'nist-acvp-server',
               upstreamOperation: 'sigGen',
@@ -1327,7 +1327,7 @@ export function useAcvpSuite() {
                   testCase: 'Functional Sign+Verify',
                   referenceUrl: REF.mldsa,
                   status: 'pass',
-                  details: `sig[${sig.length}B]: ${signHex}…`,
+                  details: `sig[${sig.length} B]: ${signHex}…`,
                 })
                 addLog(
                   `[${eName}] [id:${id6}] ${dsaAlgo} Functional: PASS | sig[0:16]: ${signHex}…`
@@ -1425,7 +1425,7 @@ export function useAcvpSuite() {
                   testCase: 'Functional Sign+Verify',
                   referenceUrl: REF.slhdsa,
                   status: 'pass',
-                  details: `sig[${sigBytes.length}B]: ${sigHex}…`,
+                  details: `sig[${sigBytes.length} B]: ${sigHex}…`,
                 })
                 addLog(
                   `[${eName}] [id:${id9}] ${slhParam.name} Functional: PASS | sig[0:16]: ${sigHex}…`
@@ -1484,7 +1484,7 @@ export function useAcvpSuite() {
             )[slhParam.name]
             const id9b = `slhdsa-sigver-kat-${slhParam.name}-${eName}`
             const tg9b = Number(/tgId=(\d+)/.exec(tv.comment)?.[1] ?? NaN)
-            const testCase9b = `SigVer · upstream sigGen tg${tg9b}/tc${tv.tcId} → local SigVer · pure · ctx ${tv.context.length / 2}B`
+            const testCase9b = `SigVer · upstream sigGen tg${tg9b}/tc${tv.tcId} → local SigVer · pure · ctx ${tv.context.length / 2} B`
             const lineage9b =
               'NIST sigGen output re-used as a positive SigVer tuple (ACVP-Server@975de31e SLH-DSA-sigGen-FIPS205)'
             const caseMeta9b: AcvpCaseMeta = {
@@ -1509,7 +1509,7 @@ export function useAcvpSuite() {
               `[${eName}] Testing ${tv.parameterSet} SigVer KAT (FIPS 205, NIST ACVP tcId=${tv.tcId})...`
             )
             addLog(
-              `  ACVP PK: ${tv.pk.slice(0, 32)}… | ctx[${tv.context.length / 2}B] | Sig[${tv.signature.length / 2}B]`
+              `  ACVP PK: ${tv.pk.slice(0, 32)}… | ctx[${tv.context.length / 2} B] | Sig[${tv.signature.length / 2} B]`
             )
             try {
               const pkBytes = hexToBytes(tv.pk)
@@ -1666,7 +1666,7 @@ export function useAcvpSuite() {
                   referenceUrl: REF.sha256,
                   status: matches ? 'pass' : 'fail',
                   details: matches
-                    ? `MD[${digest.length}B]: ${mdHex}`
+                    ? `MD[${digest.length} B]: ${mdHex}`
                     : `MD mismatch: got ${toHex(digest, 8)}… expected ${toHex(expectedMd, 8)}…`,
                 })
                 addLog(
@@ -1762,7 +1762,7 @@ export function useAcvpSuite() {
                   referenceUrl: ref,
                   status: matches ? 'pass' : 'fail',
                   details: matches
-                    ? `MD[${digest.length}B]: ${mdHex}`
+                    ? `MD[${digest.length} B]: ${mdHex}`
                     : `MD mismatch: got ${toHex(digest, 8)}… expected ${toHex(expectedMd, 8)}…`,
                 })
                 addLog(
@@ -1892,8 +1892,8 @@ export function useAcvpSuite() {
                 referenceUrl: REF.aescbc,
                 status: matches ? 'pass' : 'fail',
                 details: matches
-                  ? `PT[${recoveredPt.length}B]: ${ptHex}`
-                  : `PT mismatch: got ${recoveredPt.length}B, expected ${expectedPt.length}B`,
+                  ? `PT[${recoveredPt.length} B]: ${ptHex}`
+                  : `PT mismatch: got ${recoveredPt.length} B, expected ${expectedPt.length} B`,
               })
               addLog(
                 `[${eName}] [id:${id11}] AES-CBC Decrypt KAT: ${matches ? 'PASS' : 'FAIL'} | PT: ${ptHex}`
@@ -1979,8 +1979,8 @@ export function useAcvpSuite() {
                 referenceUrl: REF.aesctr,
                 status: matches ? 'pass' : 'fail',
                 details: matches
-                  ? `PT[${recoveredPt.length}B]: ${ptHex}`
-                  : `PT mismatch: got ${recoveredPt.length}B, expected ${expectedPt.length}B`,
+                  ? `PT[${recoveredPt.length} B]: ${ptHex}`
+                  : `PT mismatch: got ${recoveredPt.length} B, expected ${expectedPt.length} B`,
               })
               addLog(
                 `[${eName}] [id:${id12}] AES-CTR Decrypt KAT: ${matches ? 'PASS' : 'FAIL'} | PT: ${ptHex}`
@@ -2079,7 +2079,7 @@ export function useAcvpSuite() {
                 referenceUrl: REF.hmac,
                 status: isValid ? 'pass' : 'fail',
                 details: isValid
-                  ? `MAC[${macBytes.length}B, ${tv.macLen}-bit truncated] verified: ${macHex}`
+                  ? `MAC[${macBytes.length} B, ${tv.macLen}-bit truncated] verified: ${macHex}`
                   : 'MAC verification failed against NIST ACVP vector',
               })
               addLog(
@@ -2145,7 +2145,7 @@ export function useAcvpSuite() {
                 referenceUrl: REF.hmac,
                 status: isValid ? 'pass' : 'fail',
                 details: isValid
-                  ? `MAC[${macBytes.length}B, ${tv.macLen}-bit truncated] verified: ${macHex}`
+                  ? `MAC[${macBytes.length} B, ${tv.macLen}-bit truncated] verified: ${macHex}`
                   : 'MAC verification failed against NIST ACVP vector',
               })
               addLog(
@@ -2217,7 +2217,7 @@ export function useAcvpSuite() {
                 referenceUrl: REF.ecdsa,
                 status: isValid ? 'pass' : 'fail',
                 details: isValid
-                  ? `Verified sig[${sigBytes.length}B]: ${ecSigHex}…`
+                  ? `Verified sig[${sigBytes.length} B]: ${ecSigHex}…`
                   : 'Signature verification failed against FIPS 186-5 vector',
               })
               addLog(
@@ -2277,7 +2277,7 @@ export function useAcvpSuite() {
                 referenceUrl: REF.eddsa,
                 status: isValid ? 'pass' : 'fail',
                 details: isValid
-                  ? `Verified sig[${sigBytes.length}B]: ${toHex(sigBytes, 16)}…`
+                  ? `Verified sig[${sigBytes.length} B]: ${toHex(sigBytes, 16)}…`
                   : 'Signature verification failed against RFC 8032 vector',
               })
               addLog(
@@ -2352,7 +2352,7 @@ export function useAcvpSuite() {
                 referenceUrl: REF.eddsa,
                 status: isValid448 ? 'pass' : 'fail',
                 details: isValid448
-                  ? `Verified sig[${sigBytes448.length}B]: ${toHex(sigBytes448, 16)}…`
+                  ? `Verified sig[${sigBytes448.length} B]: ${toHex(sigBytes448, 16)}…`
                   : `Signature verification failed against NIST ACVP Ed448 vector on ${eName}.`,
               })
               addLog(
@@ -2433,7 +2433,7 @@ export function useAcvpSuite() {
                 referenceUrl: REF.pbkdf2,
                 status: matches ? 'pass' : 'fail',
                 details: matches
-                  ? `DK[${derived.length}B] matches vector ✓: ${dkHex}`
+                  ? `DK[${derived.length} B] matches vector ✓: ${dkHex}`
                   : `DK mismatch: got ${toHex(derived, 12)}… expected ${toHex(expectedDk, 12)}…`,
               })
               addLog(
@@ -2515,7 +2515,7 @@ export function useAcvpSuite() {
                 referenceUrl: REF.hkdf,
                 status: matches ? 'pass' : 'fail',
                 details: matches
-                  ? `OKM[${okm.length}B] matches RFC 5869 A.1 ✓: ${dkHex}`
+                  ? `OKM[${okm.length} B] matches RFC 5869 A.1 ✓: ${dkHex}`
                   : `OKM mismatch: got ${toHex(okm, 12)}… expected ${toHex(expectedOkm, 12)}…`,
               })
               addLog(
@@ -2654,7 +2654,7 @@ export function useAcvpSuite() {
                 referenceUrl: REF.aeskw,
                 status: matches ? 'pass' : 'fail',
                 details: matches
-                  ? `Wrapped[${wrapped.length}B]: ${wrappedHex}`
+                  ? `Wrapped[${wrapped.length} B]: ${wrappedHex}`
                   : `Mismatch: got ${toHex(wrapped, 8)}… expected ${toHex(expectedWrapped, 8)}…`,
               })
               addLog(
@@ -2732,7 +2732,7 @@ export function useAcvpSuite() {
                 kekHandle,
                 targetHandle
               )
-              addLog(`[${eName}]   Wrapped[${wrapped.length}B]: ${toHex(wrapped, 16)}…`)
+              addLog(`[${eName}]   Wrapped[${wrapped.length} B]: ${toHex(wrapped, 16)}…`)
 
               const unwrappedHandle = hsm_unwrapKeyMech(
                 M,
@@ -2762,11 +2762,11 @@ export function useAcvpSuite() {
                 referenceUrl: REF.aeskwp,
                 status: matches ? 'pass' : 'fail',
                 details: matches
-                  ? `Key[${origValue.length}B] recovered | wrapped=${wrapped.length}B`
+                  ? `Key[${origValue.length} B] recovered | wrapped=${wrapped.length} B`
                   : 'Key mismatch after unwrap',
               })
               addLog(
-                `[${eName}] [id:${id20}] AES-KWP Round-Trip: ${matches ? 'PASS' : 'FAIL'} | key=${origValue.length}B wrapped=${wrapped.length}B`
+                `[${eName}] [id:${id20}] AES-KWP Round-Trip: ${matches ? 'PASS' : 'FAIL'} | key=${origValue.length} B wrapped=${wrapped.length} B`
               )
             } catch (e: unknown) {
               const errMessage = e instanceof Error ? e.message : String(e)
@@ -3027,7 +3027,7 @@ export function useAcvpSuite() {
                 referenceUrl: REF.slhdsa,
                 status: pass ? 'pass' : 'fail',
                 details: pass
-                  ? `sig[${sig1.length}B] reproducible ✓ | verify ✓`
+                  ? `sig[${sig1.length} B] reproducible ✓ | verify ✓`
                   : `equal=${equal} verify=${verifyOk}`,
               })
               addLog(
@@ -3162,7 +3162,7 @@ export function useAcvpSuite() {
                 referenceUrl: REF.x25519,
                 status: matches ? 'pass' : 'fail',
                 details: matches
-                  ? `A→B and B→A derive same 32B shared secret ✓ | Z=${toHex(secretAB, 8)}…`
+                  ? `A→B and B→A derive same 32 B shared secret ✓ | Z=${toHex(secretAB, 8)}…`
                   : `Secrets differ: A→B=${toHex(secretAB, 8)}… B→A=${toHex(secretBA, 8)}…`,
               })
               addLog(
@@ -3291,7 +3291,7 @@ export function useAcvpSuite() {
                 referenceUrl: REF.x448,
                 status: matches ? 'pass' : 'fail',
                 details: matches
-                  ? `A→B and B→A derive same 56B shared secret ✓ | Z=${toHex(secretAB, 8)}…`
+                  ? `A→B and B→A derive same 56 B shared secret ✓ | Z=${toHex(secretAB, 8)}…`
                   : `Secrets differ: A→B=${toHex(secretAB, 8)}… B→A=${toHex(secretBA, 8)}…`,
               })
               addLog(
@@ -3425,7 +3425,7 @@ export function useAcvpSuite() {
                 referenceUrl: REF.x963kdf,
                 status: pass ? 'pass' : 'fail',
                 details: pass
-                  ? `SHA3-256: A→B=B→A (32B) ✓ | SHA3-512: A→B=B→A (64B) ✓`
+                  ? `SHA3-256: A→B=B→A (32 B) ✓ | SHA3-512: A→B=B→A (64 B) ✓`
                   : `SHA3-256 match=${sha3_256Match} | SHA3-512 match=${sha3_512Match}`,
               })
               addLog(
@@ -3503,7 +3503,7 @@ export function useAcvpSuite() {
                 referenceUrl: 'https://datatracker.ietf.org/doc/html/rfc8439',
                 status: pass ? 'pass' : 'fail',
                 details: pass
-                  ? `PT -> CT (${ctWithTag.length}B) -> PT matched ✓`
+                  ? `PT -> CT (${ctWithTag.length} B) -> PT matched ✓`
                   : `PT mismatch after decryption`,
               })
               addLog(
@@ -3572,7 +3572,7 @@ export function useAcvpSuite() {
                 testCase: 'Counter Mode Derivation',
                 referenceUrl: 'https://csrc.nist.gov/publications/detail/sp/800-108/rev-1/final',
                 status: pass ? 'pass' : 'fail',
-                details: pass ? `Derived 32B Key: ${derivedHex}` : 'Key derivation failed',
+                details: pass ? `Derived 32 B Key: ${derivedHex}` : 'Key derivation failed',
               })
               addLog(
                 `[${eName}] [id:${id27}] SP800-108 KBKDF: ${pass ? 'PASS' : 'FAIL'} | Key: ${derivedHex}`
@@ -3621,7 +3621,7 @@ export function useAcvpSuite() {
                   testCase: 'PreHash Sign+Verify',
                   referenceUrl: REF.mldsa,
                   status: 'pass',
-                  details: `sig[${sig.length}B] validated successfully ✓`,
+                  details: `sig[${sig.length} B] validated successfully ✓`,
                 })
                 addLog(`[${eName}] [id:${id28}] ${dsaAlgo}: PASS`)
               } else {
@@ -3690,7 +3690,7 @@ export function useAcvpSuite() {
                 testCase: 'Feedback Mode Derivation',
                 referenceUrl: 'https://csrc.nist.gov/publications/detail/sp/800-108/rev-1/final',
                 status: pass ? 'pass' : 'fail',
-                details: pass ? `Derived 32B Key: ${derivedHex}` : 'Key derivation failed',
+                details: pass ? `Derived 32 B Key: ${derivedHex}` : 'Key derivation failed',
               })
               addLog(
                 `[${eName}] [id:${id29}] SP800-108 KBKDF Feedback: ${pass ? 'PASS' : 'FAIL'} | Key: ${derivedHex}`
@@ -3752,7 +3752,7 @@ export function useAcvpSuite() {
                   testCase: 'Stateful Sign+Verify',
                   referenceUrl: 'https://csrc.nist.gov/pubs/sp/800/208/final',
                   status: 'pass',
-                  details: `sig[${sig.length}B] validated successfully ✓`,
+                  details: `sig[${sig.length} B] validated successfully ✓`,
                 })
                 addLog(`[${eName}] [id:${id30}] XMSS: PASS`)
               } else {
@@ -3801,7 +3801,7 @@ export function useAcvpSuite() {
                   testCase: 'Stateful Sign+Verify',
                   referenceUrl: 'https://csrc.nist.gov/pubs/sp/800/208/final',
                   status: 'pass',
-                  details: `sig[${sig.length}B] validated successfully ✓`,
+                  details: `sig[${sig.length} B] validated successfully ✓`,
                 })
                 addLog(`[${eName}] [id:${id31}] HSS/LMS: PASS`)
               } else {
@@ -3864,9 +3864,9 @@ export function useAcvpSuite() {
                   testCase: 'Functional Sign+Verify',
                   referenceUrl: REF.ecdsa,
                   status: 'pass',
-                  details: `sig[${sig.length}B]: ${toHex(sig, 16)}…`,
+                  details: `sig[${sig.length} B]: ${toHex(sig, 16)}…`,
                 })
-                addLog(`[${eName}] [id:${id32}] ECDSA secp256k1: PASS | sig[${sig.length}B]`)
+                addLog(`[${eName}] [id:${id32}] ECDSA secp256k1: PASS | sig[${sig.length} B]`)
               } else {
                 throw new Error('secp256k1 signature verification failed on own signature')
               }
@@ -3936,7 +3936,7 @@ export function useAcvpSuite() {
                 referenceUrl: REF.ecdsa,
                 status: isValid ? 'pass' : 'fail',
                 details: isValid
-                  ? `Verified sig[${sigBytes.length}B]: ${ecSigHex}…`
+                  ? `Verified sig[${sigBytes.length} B]: ${ecSigHex}…`
                   : 'Signature verification failed against FIPS 186-5 NIST ACVP vector',
               })
               addLog(
@@ -4044,7 +4044,7 @@ export function useAcvpSuite() {
                 referenceUrl: REF.ecdsa,
                 status: matches ? 'pass' : 'fail',
                 details: matches
-                  ? `A→B and B→A derive same ${secretAB.length}B shared secret ✓ | Z=${toHex(secretAB, 8)}…`
+                  ? `A→B and B→A derive same ${secretAB.length} B shared secret ✓ | Z=${toHex(secretAB, 8)}…`
                   : `Secrets differ: A→B=${toHex(secretAB, 8)}… B→A=${toHex(secretBA, 8)}…`,
               })
               addLog(
@@ -4134,7 +4134,7 @@ export function useAcvpSuite() {
                 referenceUrl: REF.kmac,
                 status: isValid ? 'pass' : 'fail',
                 details: isValid
-                  ? `Verified mac[${macBytes.length}B]: ${toHex(macBytes, 8)}…`
+                  ? `Verified mac[${macBytes.length} B]: ${toHex(macBytes, 8)}…`
                   : 'MAC verification failed against SP 800-185 vector',
               })
               addLog(`[${eName}] [id:${id35}] KMAC128 KAT: ${isValid ? 'PASS' : 'FAIL'}`)
@@ -4240,7 +4240,7 @@ export function useAcvpSuite() {
                     referenceUrl: REF.rsaoaep,
                     status: matches ? 'pass' : 'fail',
                     details: matches
-                      ? `Decrypted NIST's ciphertext to NIST's ${decrypted.length}B plaintext ✓`
+                      ? `Decrypted NIST's ciphertext to NIST's ${decrypted.length} B plaintext ✓`
                       : `Decrypted ${decryptedHex.slice(0, 32)}… ≠ NIST ${tv.pt.slice(0, 32)}…`,
                   })
                   addLog(`[${eName}] [id:${id36}] RSA-OAEP: ${matches ? 'PASS' : 'FAIL'}`)

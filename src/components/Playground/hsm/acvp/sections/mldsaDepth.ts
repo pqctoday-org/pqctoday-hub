@@ -130,7 +130,7 @@ export async function runMldsaDepthSection(ctx: MldsaAcvpSectionCtx): Promise<vo
         const ctxBytes = hexToBytes(t.context ?? '')
         const msg = hexToBytes(t.message)
         const id = `mldsa-depth-siggen-${ps}-tg${g.tgId}-tc${t.tcId}-${eName}`
-        const testCase = `SigGen deterministic · NIST sigGen tg${g.tgId}/tc${t.tcId} · ${mode} · ctx ${ctxBytes.length}B · msg ${msg.length}B · byte-match`
+        const testCase = `SigGen deterministic · NIST sigGen tg${g.tgId}/tc${t.tcId} · ${mode} · ctx ${ctxBytes.length} B · msg ${msg.length} B · byte-match`
         const meta: AcvpCaseMeta = {
           origin: 'nist-acvp-server',
           upstreamOperation: 'sigGen',
@@ -177,7 +177,7 @@ export async function runMldsaDepthSection(ctx: MldsaAcvpSectionCtx): Promise<vo
             status: ok ? 'pass' : 'fail',
             details:
               (ok
-                ? `sig[${s.sig.length}B] byte-equal to NIST expected (CKH_DETERMINISTIC_REQUIRED, sk via C_CreateObject)`
+                ? `sig[${s.sig.length} B] byte-equal to NIST expected (CKH_DETERMINISTIC_REQUIRED, sk via C_CreateObject)`
                 : `signature mismatch: ${diff}`) + ` · ${srcTag(f._provenance)}`,
             caseMeta: { ...meta, observed: ok ? 'byte-equal' : diff },
           })
@@ -230,7 +230,7 @@ export async function runMldsaDepthSection(ctx: MldsaAcvpSectionCtx): Promise<vo
       {
         const id = `mldsa-depth-probe-ctx1-${eName}`
         const testCase =
-          'Context boundary · product-authored probe · 1-byte context (00): deterministic C_Sign, then C_Verify with ctx 1B (expect valid) and ctx 0B (expect invalid)'
+          'Context boundary · product-authored probe · 1 B context (00): deterministic C_Sign, then C_Verify with ctx 1 B (expect valid) and ctx 0 B (expect invalid)'
         const ctx1 = new Uint8Array([0x00])
         const s = signRv(M, hSession, priv, CKM_ML_DSA, CKH_DETERMINISTIC_REQUIRED, msg, ctx1)
         let observed: string
@@ -268,7 +268,7 @@ export async function runMldsaDepthSection(ctx: MldsaAcvpSectionCtx): Promise<vo
       for (const op of ['sign', 'verify'] as const) {
         const pin = MLDSA_CTX256_PINS[op]
         const id = `mldsa-depth-probe-ctx256-${op}-${eName}`
-        const testCase = `Context boundary · product-authored probe · ${op === 'sign' ? 'C_SignInit' : 'C_VerifyInit'} with a 256-byte context (FIPS 204 max 255) · expect refusal`
+        const testCase = `Context boundary · product-authored probe · ${op === 'sign' ? 'C_SignInit' : 'C_VerifyInit'} with a 256 B context (FIPS 204 max 255) · expect refusal`
         let observed: string
         let atInit = false
         if (op === 'sign') {
@@ -344,7 +344,7 @@ export async function runMldsaDepthSection(ctx: MldsaAcvpSectionCtx): Promise<vo
     details:
       'Skipped — the pinned ML-DSA-sigGen-FIPS204 sample has exactly one 1-byte-context case and it is hedged ' +
       '(rnd cannot be injected through CK_SIGN_ADDITIONAL_CONTEXT) and uses SHA2-512/256 (no PKCS#11 v3.2 ' +
-      'CKM_HASH_ML_DSA_<hash> mechanism); the 1-byte boundary is covered by the product-authored ctx1 probe instead' +
+      'CKM_HASH_ML_DSA_<hash> mechanism); the 1 B boundary is covered by the product-authored ctx1 probe instead' +
       ` · ${srcTag(PROV)}`,
     caseMeta: {
       origin: 'not-executed',

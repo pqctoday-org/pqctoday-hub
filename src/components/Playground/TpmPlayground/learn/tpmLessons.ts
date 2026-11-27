@@ -192,7 +192,7 @@ export const TPM_LESSONS: TpmLesson[] = [
       },
       {
         op: 'TPM2_GetRandom(32)',
-        label: 'Request 32 bytes from the software TPM emulator',
+        label: 'Request 32 B from the software TPM emulator',
         run: async (ctx) => {
           const resp = await execOk(ctx, buildGetRandomCmd(32))
           const size = getU16(resp, 10)
@@ -240,7 +240,7 @@ export const TPM_LESSONS: TpmLesson[] = [
     tone: 'primary',
     title: 'Create primary keys — same trust model, new math',
     blurb:
-      'Create an RSA-2048 key and an ML-KEM-768 key in the local software TPM and inspect the returned public areas. The command follows the TPM hierarchy and attributes; the emulator does not provide hardware-backed key protection. Public-key payloads measure 256 bytes and 1184 bytes.',
+      'Create an RSA-2048 key and an ML-KEM-768 key in the local software TPM and inspect the returned public areas. The command follows the TPM hierarchy and attributes; the emulator does not provide hardware-backed key protection. Public-key payloads measure 256 B and 1184 B.',
     setup:
       'TPM2_CreatePrimary (Part 3 §24.1) derives a key deterministically from hierarchy seed + template. The template’s `type` field selects the era: TPM_ALG_RSA (0x0001) or TPM_ALG_MLKEM (0x00A0). Everything else about the trust model carries over unchanged.',
     steps: [
@@ -299,7 +299,7 @@ export const TPM_LESSONS: TpmLesson[] = [
           const signatureSize = getU16(signed, 18)
           const rsaSignature = signed.slice(20, 20 + signatureSize)
           if (signatureSize !== 256 || rsaSignature.length !== signatureSize) {
-            throw new Error('The TPM did not return a complete 256-byte RSA signature.')
+            throw new Error('The TPM did not return a complete 256 B RSA signature.')
           }
           const verified = await execOk(
             ctx,
@@ -352,7 +352,7 @@ export const TPM_LESSONS: TpmLesson[] = [
     ],
     compareHeaders: ['', 'RSA-2048', 'ML-KEM-768'],
     notes: [
-      'Part 3 §14.3 requires a decrypt-enabled RSA object. The fictional 256-byte input tests the key-handle attribute check. The lesson accepts only TPM_RC_ATTRIBUTES for that handle, even though other requests can fail for other reasons.',
+      'Part 3 §14.3 requires a decrypt-enabled RSA object. The fictional 256 B input tests the key-handle attribute check. The lesson accepts only TPM_RC_ATTRIBUTES for that handle, even though other requests can fail for other reasons.',
       'The unique.size field read out of each response is the REAL byte count the live engine produced — 256 vs 1184 is measured here, not quoted.',
       'The ~4.6× public-key growth is why TPM_BUFFER_MAX grew to 8192 in V1.85: ML-DSA-87 signatures (4627 B) must fit one response.',
     ],
@@ -385,7 +385,7 @@ export const TPM_LESSONS: TpmLesson[] = [
       },
       {
         op: 'TPM2_RSA_Encrypt(OAEP)',
-        label: 'Classical: wrap a 32-byte secret we chose',
+        label: 'Classical: wrap a 32 B secret we chose',
         run: async (ctx) => {
           const resp = await execOk(
             ctx,
@@ -424,9 +424,7 @@ export const TPM_LESSONS: TpmLesson[] = [
         run: async (ctx) => {
           const original = ctx.chain.rsaCiphertext
           if (!original || original.length !== 256) {
-            throw new Error(
-              'Generate the 256-byte sample RSA ciphertext before testing its refusal.'
-            )
+            throw new Error('Generate the 256 B sample RSA ciphertext before testing its refusal.')
           }
           const corrupted = original.slice()
           // Lower one nonzero byte: the integer stays below the valid original (and modulus).
@@ -540,7 +538,7 @@ export const TPM_LESSONS: TpmLesson[] = [
     blurb:
       'Sign with RSA through the classic TPM2_Sign, then with ML-DSA through the NEW TPM2_SignDigest — and notice V1.85 gave PQC signing its own command surface, its own signature layout, and its own verified-ticket type.',
     setup:
-      'Classical signing: TPM2_Sign (§20.5) over a 32-byte digest. PQC signing: TPM2_SignDigest (§20.7, new) — for ML-DSA with allowExternalMu, the “digest” is the 64-byte external µ of FIPS 204 Algorithm 7. The API surface migrated along with the math.',
+      'Classical signing: TPM2_Sign (§20.5) over a 32 B digest. PQC signing: TPM2_SignDigest (§20.7, new) — for ML-DSA with allowExternalMu, the “digest” is the 64 B external µ of FIPS 204 Algorithm 7. The API surface migrated along with the math.',
     steps: [
       {
         op: 'TPM2_CreatePrimary(RSA-2048) + TPM2_Sign',
@@ -657,7 +655,7 @@ export const TPM_LESSONS: TpmLesson[] = [
     tone: 'spec',
     title: 'Streaming — why pure ML-DSA must see the message',
     blurb:
-      'Classical TPMs hash-then-sign: stream chunks into a hash sequence, sign the 32-byte digest. Pure ML-DSA signs the MESSAGE — hashing first changes the security claim — so V1.85 streams chunks into the signing operation itself. Run both flows.',
+      'Classical TPMs hash-then-sign: stream chunks into a hash sequence, sign the 32 B digest. Pure ML-DSA signs the MESSAGE — hashing first changes the security claim — so V1.85 streams chunks into the signing operation itself. Run both flows.',
     setup:
       'Classical: HashSequenceStart (§17.4) → SequenceUpdate (§17.7) → SequenceComplete (§17.8) → sign the digest. V1.85 PQC: SignSequenceStart (§17.5) → …Complete (§20.6), and on the verify side SequenceUpdate feeds the message before VerifySequenceComplete (§20.3).',
     steps: [
@@ -675,7 +673,7 @@ export const TPM_LESSONS: TpmLesson[] = [
       },
       {
         op: 'TPM2_SequenceUpdate + TPM2_SequenceComplete',
-        label: 'Classical: feed 64 bytes, close, receive digest + ticket',
+        label: 'Classical: feed 64 B, close, receive digest + ticket',
         run: async (ctx) => {
           await execOk(ctx, serializeDemoCommand('TPM2_SequenceUpdate', '', 0, ctx.chain))
           const resp = await execOk(
@@ -686,7 +684,7 @@ export const TPM_LESSONS: TpmLesson[] = [
           const digest = resp.slice(16, 16 + digestSize)
           ctx.chain.hashSeqHandle = undefined
           return {
-            detail: `Digest ${digestSize} B = ${toHex(digest.slice(0, 8))}… + a TPM_ST_HASHCHECK ticket. Classically you now sign THIS 32-byte digest — the message itself never needs to fit anywhere.`,
+            detail: `Digest ${digestSize} B = ${toHex(digest.slice(0, 8))}… + a TPM_ST_HASHCHECK ticket. Classically you now sign THIS 32 B digest — the message itself never needs to fit anywhere.`,
           }
         },
       },
@@ -708,7 +706,7 @@ export const TPM_LESSONS: TpmLesson[] = [
       },
       {
         op: 'TPM2_SignSequenceComplete',
-        label: 'PQC: close the sign sequence — a 3309-byte signature over the streamed message',
+        label: 'PQC: close the sign sequence — a 3309 B signature over the streamed message',
         run: async (ctx) => {
           const resp = await execOk(
             ctx,
@@ -724,7 +722,7 @@ export const TPM_LESSONS: TpmLesson[] = [
           ctx.chain.signSeqHandle = undefined
           if (sigSize !== 3309) throw new Error(`Expected 3309 B, got ${sigSize}`)
           return {
-            detail: `Signature ${sigSize} B over the accumulated 64-byte message. Sequence handle consumed.`,
+            detail: `Signature ${sigSize} B over the accumulated 64 B message. Sequence handle consumed.`,
           }
         },
       },
@@ -844,7 +842,7 @@ export const TPM_LESSONS: TpmLesson[] = [
       },
       {
         op: 'TPM2_ReadPublic(0x810100B5)',
-        label: 'Read the ML-DSA-65 EK public key and confirm its 1952-byte size',
+        label: 'Read the ML-DSA-65 EK public key and confirm its 1952 B size',
         run: async (ctx) => {
           // §12.4 — large response (ML-DSA pk), so use the large-buffer path.
           const cmd = serializeDemoCommand('TPM2_ReadPublic', 'MLDSA-65', 0x810100b5)
@@ -861,7 +859,7 @@ export const TPM_LESSONS: TpmLesson[] = [
           const pkSize = getU16(resp, uniqueOff)
           if (pkSize !== 1952) throw new Error(`Expected 1952 B ML-DSA-65 pk, got ${pkSize} B`)
           return {
-            detail: `EK public key ${pkSize} B (FIPS 204 ML-DSA-65) under a ${policySize}-byte auth policy (the V2.7 policyB). This is the key the NV certificate certifies.`,
+            detail: `EK public key ${pkSize} B (FIPS 204 ML-DSA-65) under a ${policySize} B auth policy (the V2.7 policyB). This is the key the NV certificate certifies.`,
           }
         },
       },

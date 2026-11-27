@@ -61,7 +61,7 @@ describe('Bounded TPM response decoding', () => {
         }
     }
   )
-  it('reads 1088 actual ciphertext bytes following the 32-byte secret, excluding prefixes and authorization', () => {
+  it('reads 1088 actual ciphertext bytes following the 32 B secret, excluding prefixes and authorization', () => {
     const en = response('TPM2_Encapsulate'),
       d = decodeTpmResponse('TPM2_Encapsulate', en)
     expect(d.fields.get('sharedSecret.buffer')).toEqual({ offset: 12, size: 32, variable: true })

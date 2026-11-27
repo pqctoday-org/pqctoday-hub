@@ -502,7 +502,7 @@ export function runEncapCase(
       ? {
           ok,
           observed: 'c and k byte-equal',
-          details: `c [${c.length}B] (${sha256Tag(c)}) and the shared secret [${k.length}B] byte-equal to NIST's`,
+          details: `c [${c.length} B] (${sha256Tag(c)}) and the shared secret [${k.length} B] byte-equal to NIST's`,
         }
       : // Never print the secret: report a position, not a value.
         { ok, observed: `c: ${cDiff}; k: ${kDiff}`, details: `mismatch — c: ${cDiff}; k: ${kDiff}` }
@@ -648,7 +648,7 @@ export function runSignCase(
       ? {
           ok: true,
           observed: 'byte-equal',
-          details: `signature [${out.sig.length}B] byte-equal to NIST's (${sha256Tag(out.sig)})`,
+          details: `signature [${out.sig.length} B] byte-equal to NIST's (${sha256Tag(out.sig)})`,
         }
       : { ok: false, observed: diff, details: `mismatch — ${diff}` }
   } finally {
@@ -856,7 +856,7 @@ export async function runOptionalInputSection(
         const testCase =
           `SigGen · NIST sigGen tg${g.tgId}/tc${t.tcId} · ${groupKind(g)} · ${g.deterministic ? 'deterministic' : 'hedged'}` +
           (g.preHash === 'preHash' ? ` · ${t.hashAlg}` : '') +
-          (g.signatureInterface === 'external' ? ` · ctx ${ctxLen}B` : '') +
+          (g.signatureInterface === 'external' ? ` · ctx ${ctxLen} B` : '') +
           ` · ${plan.mechLabel}` +
           (plan.testInput === 'rnd' ? ' + NIST rnd' : '') +
           (plan.testInput === 'addrnd' || plan.testInput === 'addrnd+internal-encoding'

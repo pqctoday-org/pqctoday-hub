@@ -129,7 +129,7 @@ export async function runPbkdf2AcvpSection(ctx: ClassicalSectionCtx): Promise<vo
     for (const t of g.tests) {
       const id = `pbkdf2-nist-tg${g.tgId}-tc${t.tcId}-${eName}`
       const algorithm = `PBKDF2-HMAC-${g.hmacAlg} (${eName})`
-      const testCase = `Derive · NIST PBKDF tg${g.tgId}/tc${t.tcId} · ${t.iterationCount} iteration(s) · password ${t.password.length}B · salt ${t.salt.length / 2}B · dk ${t.keyLen / 8}B · expect byte-match`
+      const testCase = `Derive · NIST PBKDF tg${g.tgId}/tc${t.tcId} · ${t.iterationCount} iteration(s) · password ${t.password.length} B · salt ${t.salt.length / 2} B · dk ${t.keyLen / 8} B · expect byte-match`
       const meta: AcvpCaseMeta = {
         origin: 'nist-acvp-server',
         upstreamOperation: 'none',
@@ -171,7 +171,7 @@ export async function runPbkdf2AcvpSection(ctx: ClassicalSectionCtx): Promise<vo
               ok,
               observed: ok ? 'byte-equal' : `dk ${hexUp(out)}`,
               details: ok
-                ? `derived key [${out.length}B] byte-equal to NIST expected`
+                ? `derived key [${out.length} B] byte-equal to NIST expected`
                 : `derived key mismatch: got ${hexUp(out)}, expected ${t.derivedKey}`,
             }
           } catch (e: unknown) {
@@ -238,7 +238,7 @@ export async function runKmacAcvpSection(ctx: ClassicalSectionCtx): Promise<void
       for (const t of g.tests) {
         const id = `kmac128-nist-${v.idPart}tg${g.tgId}-tc${t.tcId}-${eName}`
         const algorithm = `${v.label} (${eName})`
-        const testCase = `MAC verify · NIST KMAC-128 ${g.testType} tg${g.tgId}/tc${t.tcId} · key ${t.keyLen / 8}B · msg ${t.msgLen / 8}B · MAC ${t.macLen / 8}B · customization ${t.customizationHex.length / 2}B · expect ${t.testPassed ? 'valid' : 'invalid'}${v.numberText}`
+        const testCase = `MAC verify · NIST KMAC-128 ${g.testType} tg${g.tgId}/tc${t.tcId} · key ${t.keyLen / 8} B · msg ${t.msgLen / 8} B · MAC ${t.macLen / 8} B · customization ${t.customizationHex.length / 2} B · expect ${t.testPassed ? 'valid' : 'invalid'}${v.numberText}`
         const meta: AcvpCaseMeta = {
           origin: 'nist-acvp-server',
           upstreamOperation: 'mac-verify',

@@ -70,8 +70,8 @@ describe('parseIsakmpHeader', () => {
     expect(exchangeTypeName(99)).toBe('UNKNOWN(99)')
   })
 
-  it('throws on truncated input shorter than 28 bytes', () => {
-    expect(() => parseIsakmpHeader(new Uint8Array(20))).toThrow(/requires 28 bytes/)
+  it('throws on truncated input shorter than 28 B', () => {
+    expect(() => parseIsakmpHeader(new Uint8Array(20))).toThrow(/requires 28 B/)
   })
 
   it('reads big-endian 32-bit Length and Message ID', () => {
@@ -82,7 +82,7 @@ describe('parseIsakmpHeader', () => {
 })
 
 describe('formatHexDump', () => {
-  it('produces 16-byte rows with offset, hex, and ASCII gutters', () => {
+  it('produces 16 B rows with offset, hex, and ASCII gutters', () => {
     const bytes = new Uint8Array([
       0x48, 0x65, 0x6c, 0x6c, 0x6f, 0x20, 0x57, 0x6f, 0x72, 0x6c, 0x64, 0x21, 0x00, 0x01, 0x02,
       0x03, 0xff,

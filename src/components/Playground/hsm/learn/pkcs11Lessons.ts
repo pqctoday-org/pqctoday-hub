@@ -370,7 +370,7 @@ export const FOUNDATIONS_LESSONS: Pkcs11Lesson[] = [
             'gcm'
           )
           return {
-            detail: `${ciphertext.length}-byte ciphertext, ${iv.length}-byte IV, handle=${handle}, ct=${toHex(ciphertext).slice(0, 24)}…`,
+            detail: `${ciphertext.length} B ciphertext, ${iv.length} B IV, handle=${handle}, ct=${toHex(ciphertext).slice(0, 24)}…`,
           }
         },
       },
@@ -455,7 +455,7 @@ export const FOUNDATIONS_LESSONS: Pkcs11Lesson[] = [
           const M = requireModule(hsm)
           const data = new TextEncoder().encode('hello post-quantum world')
           const digest = hsm_digest(M, hsm.hSessionRef.current, data)
-          return { detail: `SHA-256 digest (${digest.length} bytes): ${toHex(digest)}` }
+          return { detail: `SHA-256 digest (${digest.length} B): ${toHex(digest)}` }
         },
       },
       {
@@ -469,7 +469,7 @@ export const FOUNDATIONS_LESSONS: Pkcs11Lesson[] = [
           if (bytesEqual(r1, r2))
             throw new Error('Two consecutive draws were identical — that would be a real problem.')
           return {
-            detail: `Two returned 32-byte samples differ: ${toHex(r1).slice(0, 16)}… vs ${toHex(r2).slice(0, 16)}…`,
+            detail: `Two returned 32 B samples differ: ${toHex(r1).slice(0, 16)}… vs ${toHex(r2).slice(0, 16)}…`,
           }
         },
       },
@@ -524,7 +524,7 @@ export const FOUNDATIONS_LESSONS: Pkcs11Lesson[] = [
             privHandle,
             'hello post-quantum world'
           )
-          return { detail: `${sig.length}-byte RSA-2048 signature: ${toHex(sig).slice(0, 32)}…` }
+          return { detail: `${sig.length} B RSA-2048 signature: ${toHex(sig).slice(0, 32)}…` }
         },
       },
       {
@@ -836,7 +836,7 @@ export const FOUNDATIONS_LESSONS: Pkcs11Lesson[] = [
           const M = requireModule(hsm)
           const secretHandle = Number((results[1]?.detail.match(/aliceSecret=(\d+)/) ?? [])[1])
           const derived = hsm_hkdf(M, hsm.hSessionRef.current, secretHandle, CKM_SHA256, true, true)
-          return { detail: `HKDF output: ${derived.length} bytes — ready to use as an AES key.` }
+          return { detail: `HKDF output: ${derived.length} B — ready to use as an AES key.` }
         },
       },
     ],

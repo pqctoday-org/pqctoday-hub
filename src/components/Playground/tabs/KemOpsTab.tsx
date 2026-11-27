@@ -1189,8 +1189,8 @@ const X25519ECDHPanel: React.FC = () => {
       <div className="p-4 bg-card rounded-xl border border-border space-y-4">
         <p className="text-sm text-muted-foreground">
           Two parties (Alice and Bob) each generate an ephemeral X25519 key pair, exchange public
-          keys, and independently derive the same 32-byte shared secret. Compare this to ML-KEM
-          above: same 32-byte output, but X25519 is broken by quantum computers.
+          keys, and independently derive the same 32 B shared secret. Compare this to ML-KEM above:
+          same 32 B output, but X25519 is broken by quantum computers.
         </p>
 
         <div className="flex items-center gap-3">

@@ -273,7 +273,7 @@ export function deriveInactionDoc(sector: DemoSector): DemoDoc {
       '| Metric | Value |',
       '|--------|-------|',
       `| Migrate now (${DELAY_MODEL_DEFAULTS.horizonYears}-yr NPV) | ${fmt(cur, now.total)} |`,
-      `| Delay ${DELAY_YEARS}yr (${DELAY_MODEL_DEFAULTS.horizonYears}-yr NPV) | ${fmt(cur, delayed.total)} |`,
+      `| Delay ${DELAY_YEARS} yr (${DELAY_MODEL_DEFAULTS.horizonYears}-yr NPV) | ${fmt(cur, delayed.total)} |`,
       `| **Cost of inaction** | **${fmt(cur, costOfInaction)}** |`,
       '',
       `Illustrative financial scenario, not a forecast. Discounted at ${DELAY_MODEL_DEFAULTS.discountRatePct}% over ${DELAY_MODEL_DEFAULTS.horizonYears} years; a residual HNDL tail persists after migration from data harvested before then. No framework-derived fine or contract loss is included. Derived from the Cost of Inaction Analyzer.`

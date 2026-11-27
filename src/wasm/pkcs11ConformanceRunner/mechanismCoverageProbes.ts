@@ -210,13 +210,13 @@ const deterministicKeygenProbe =
 
     if (firstPub.length === 0 || firstPub.length !== secondPub.length)
       throw new Error(
-        `public key length mismatch or empty: ${firstPub.length}B vs ${secondPub.length}B`
+        `public key length mismatch or empty: ${firstPub.length} B vs ${secondPub.length} B`
       )
     for (let i = 0; i < firstPub.length; i++) {
       if (firstPub[i] !== secondPub[i])
-        throw new Error(`same ${seedLen}B CKA_SEED produced DIFFERENT public keys at byte ${i}`)
+        throw new Error(`same ${seedLen} B CKA_SEED produced DIFFERENT public keys at byte ${i}`)
     }
-    return `two independent C_GenerateKeyPair(${kind}) calls with the same ${seedLen}B CKA_SEED produced byte-identical ${firstPub.length}B public keys`
+    return `two independent C_GenerateKeyPair(${kind}) calls with the same ${seedLen} B CKA_SEED produced byte-identical ${firstPub.length} B public keys`
   }
 
 // ── Hybrid KEM building blocks ──────────────────────────────────────────────
@@ -353,7 +353,7 @@ const hybridEcdhKemProbe = (ctx: MechanismProbeContext): string => {
       'C_EncapsulateKey(size)'
     )
     const ctLen = M.getValue(ctLenPtr, 'i32') >>> 0
-    if (ctLen === 0) throw new Error('C_EncapsulateKey reported a 0-byte ciphertext')
+    if (ctLen === 0) throw new Error('C_EncapsulateKey reported a 0 B ciphertext')
     const ctPtr = M._malloc(ctLen)
     try {
       M.setValue(ctLenPtr, ctLen, 'i32')
@@ -419,13 +419,13 @@ const hybridEcdhKemProbe = (ctx: MechanismProbeContext): string => {
 
   if (encapSecret.length === 0 || encapSecret.length !== decapSecret.length)
     throw new Error(
-      `shared-secret length mismatch or empty: encap=${encapSecret.length}B decap=${decapSecret.length}B`
+      `shared-secret length mismatch or empty: encap=${encapSecret.length} B decap=${decapSecret.length} B`
     )
   for (let i = 0; i < encapSecret.length; i++) {
     if (encapSecret[i] !== decapSecret[i])
       throw new Error(`encapsulate/decapsulate shared secrets differ at byte ${i}`)
   }
-  return `C_EncapsulateKey/C_DecapsulateKey(CKM_ECDH1_DERIVE) round-trip on a real P-256 key pair produced the same ${encapSecret.length}B shared secret; ciphertext=${ciphertext.length}B ephemeral public point`
+  return `C_EncapsulateKey/C_DecapsulateKey(CKM_ECDH1_DERIVE) round-trip on a real P-256 key pair produced the same ${encapSecret.length} B shared secret; ciphertext=${ciphertext.length} B ephemeral public point`
 }
 
 /** CKM_CONCATENATE_BASE_AND_KEY (PKCS#11 v2.40 §2.31.3, still current in
@@ -481,14 +481,16 @@ const concatenateBaseAndKeyProbe = (ctx: MechanismProbeContext): string => {
   expected.set(baseBytes, 0)
   expected.set(otherBytes, baseBytes.length)
   if (derived.length !== expected.length)
-    throw new Error(`derived length ${derived.length}B, expected ${expected.length}B (base‖other)`)
+    throw new Error(
+      `derived length ${derived.length} B, expected ${expected.length} B (base‖other)`
+    )
   for (let i = 0; i < expected.length; i++) {
     if (derived[i] !== expected[i])
       throw new Error(
         `derived value is not base‖other at byte ${i} (got 0x${derived[i].toString(16)}, expected 0x${expected[i].toString(16)}) — check concatenation order`
       )
   }
-  return `C_DeriveKey(CKM_CONCATENATE_BASE_AND_KEY) produced exactly base‖other (${derived.length}B)`
+  return `C_DeriveKey(CKM_CONCATENATE_BASE_AND_KEY) produced exactly base‖other (${derived.length} B)`
 }
 
 // ── Classical Asymmetric ─────────────────────────────────────────────────
@@ -558,7 +560,7 @@ const rsaSignVerifyRoundTrip = (
     throw new Error(
       `C_Verify(${mechName}) → rv=0x${verifyRv.toString(16)} (sign succeeded, verify did not)`
     )
-  return `${mechName} sign+verify round-trip on a real RSA-2048 key succeeded (${sigBytes.length}B signature)`
+  return `${mechName} sign+verify round-trip on a real RSA-2048 key succeeded (${sigBytes.length} B signature)`
 }
 
 /** CKM_RSA_X_509 specifically: the two engines expose it through DIFFERENT
@@ -686,7 +688,7 @@ const rsaX509Probe = (ctx: MechanismProbeContext): string => {
       const toBigInt = (b: Uint8Array): bigint =>
         b.reduce((acc, byte) => (acc << 8n) | BigInt(byte), 0n)
       ok = toBigInt(recovered) === toBigInt(data)
-      detail = `C_SignRecover/C_VerifyRecover round-trip (engine exposes CKM_RSA_X_509 via recovery, not plain Sign/Verify): recovered value ${ok ? 'matches' : 'does NOT match'} the original (compared as big-endian integers — recovered=${recovered.length}B, original=${data.length}B)`
+      detail = `C_SignRecover/C_VerifyRecover round-trip (engine exposes CKM_RSA_X_509 via recovery, not plain Sign/Verify): recovered value ${ok ? 'matches' : 'does NOT match'} the original (compared as big-endian integers — recovered=${recovered.length} B, original=${data.length} B)`
       if (!ok) throw new Error(detail)
     } else {
       const dataPtr2 = writeBytes(M, data)
@@ -698,7 +700,7 @@ const rsaX509Probe = (ctx: MechanismProbeContext): string => {
         M._free(dataPtr2)
       }
       ok = verifyRv === 0
-      detail = `C_Sign/C_Verify round-trip on a real RSA-2048 key succeeded (${sigBytes.length}B signature)`
+      detail = `C_Sign/C_Verify round-trip on a real RSA-2048 key succeeded (${sigBytes.length} B signature)`
       if (!ok) throw new Error(`C_Verify(CKM_RSA_X_509) → rv=0x${verifyRv.toString(16)}`)
     }
   } finally {
@@ -803,13 +805,13 @@ const ecdhCofactorProbe = (ctx: MechanismProbeContext): string => {
 
   if (secretA.length === 0 || secretA.length !== secretB.length)
     throw new Error(
-      `shared-secret length mismatch or empty: A=${secretA.length}B B=${secretB.length}B`
+      `shared-secret length mismatch or empty: A=${secretA.length} B B=${secretB.length} B`
     )
   for (let i = 0; i < secretA.length; i++) {
     if (secretA[i] !== secretB[i])
       throw new Error(`cofactor ECDH derived DIFFERENT secrets on each side at byte ${i}`)
   }
-  return `CKM_ECDH1_COFACTOR_DERIVE two-party round-trip on real P-256 keys produced the same ${secretA.length}B shared secret`
+  return `CKM_ECDH1_COFACTOR_DERIVE two-party round-trip on real P-256 keys produced the same ${secretA.length} B shared secret`
 }
 
 // ── Symmetric/AEAD ───────────────────────────────────────────────────────
@@ -866,13 +868,13 @@ const aesCbcPadProbe = (ctx: MechanismProbeContext): string => {
 
   if (recovered.length !== plaintext.length)
     throw new Error(
-      `recovered ${recovered.length}B, expected ${plaintext.length}B (PKCS#7 unpadding produced the wrong length)`
+      `recovered ${recovered.length} B, expected ${plaintext.length} B (PKCS#7 unpadding produced the wrong length)`
     )
   for (let i = 0; i < plaintext.length; i++) {
     if (recovered[i] !== plaintext[i])
       throw new Error(`recovered plaintext differs from the original at byte ${i}`)
   }
-  return `CKM_AES_CBC_PAD encrypt/decrypt round-trip on a non-block-aligned ${plaintext.length}B plaintext (ciphertext=${ciphertext.length}B, correctly PKCS#7-padded to a 16B multiple) recovered the exact original`
+  return `CKM_AES_CBC_PAD encrypt/decrypt round-trip on a non-block-aligned ${plaintext.length} B plaintext (ciphertext=${ciphertext.length} B, correctly PKCS#7-padded to a 16 B multiple) recovered the exact original`
 }
 
 /** CKM_AES_KEY_WRAP_PAD — the legacy arbitrary-length AES key wrap
@@ -909,12 +911,12 @@ const aesKeyWrapPadProbe = (ctx: MechanismProbeContext): string => {
   M._C_DestroyObject(hSession, kekHandle)
 
   if (recovered.length !== targetBytes.length)
-    throw new Error(`recovered ${recovered.length}B, expected ${targetBytes.length}B`)
+    throw new Error(`recovered ${recovered.length} B, expected ${targetBytes.length} B`)
   for (let i = 0; i < targetBytes.length; i++) {
     if (recovered[i] !== targetBytes[i])
       throw new Error(`unwrapped value differs from the original at byte ${i}`)
   }
-  return `CKM_AES_KEY_WRAP_PAD wrap/unwrap round-trip on a non-8-byte-aligned ${targetBytes.length}B secret (wrapped=${wrapped.length}B) recovered the exact original`
+  return `CKM_AES_KEY_WRAP_PAD wrap/unwrap round-trip on a non-8-byte-aligned ${targetBytes.length} B secret (wrapped=${wrapped.length} B) recovered the exact original`
 }
 
 // A lazy function, not a top-level literal: the production build wraps this
@@ -947,7 +949,7 @@ export const mechanismProbes = (): MechanismProbe[] => [
     mechanismName: 'CKM_SLH_DSA_KEY_PAIR_GEN (CKA_SEED)',
     family: 'PQC',
     citation:
-      'PKCS#11 v3.2 §6.69.2 (SLH-DSA deterministic key generation, SK.seed‖SK.prf‖PK.seed — SLH-DSA-SHA2-128s, n=16, 3n=48B)',
+      'PKCS#11 v3.2 §6.69.2 (SLH-DSA deterministic key generation, SK.seed‖SK.prf‖PK.seed — SLH-DSA-SHA2-128s, n=16, 3n=48 B)',
     run: deterministicKeygenProbe('slh-dsa', CKM_SLH_DSA_KEY_PAIR_GEN, CKP_SLH_DSA_SHA2_128S, 48),
   },
   {

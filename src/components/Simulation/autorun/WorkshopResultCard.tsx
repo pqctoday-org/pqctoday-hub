@@ -44,13 +44,13 @@ export function WorkshopResultCard({ workshopId }: { workshopId: string }) {
           <div className="grid grid-cols-2 gap-2">
             <Stat
               label="Classical-only (X25519)"
-              value={`${classicalBytes} bytes`}
+              value={`${classicalBytes} B`}
               note="both ephemeral public keys"
             />
             <Stat
               label="Hybrid (X25519MLKEM768)"
-              value={`${hybridBytes} bytes`}
-              note={`+${MLKEM768.publicKeyBytes}B key +${MLKEM768.signatureOrCiphertextBytes}B ciphertext`}
+              value={`${hybridBytes} B`}
+              note={`+${MLKEM768.publicKeyBytes} B key +${MLKEM768.signatureOrCiphertextBytes} B ciphertext`}
             />
           </div>
           <p className="text-[10.5px] text-muted-foreground">
@@ -83,12 +83,12 @@ export function WorkshopResultCard({ workshopId }: { workshopId: string }) {
           <div className="grid grid-cols-2 gap-2">
             <Stat
               label="RSA-2048-OAEP wrap"
-              value={`${RSA2048.signatureBytes} bytes`}
+              value={`${RSA2048.signatureBytes} B`}
               note="wrapped-key size"
             />
             <Stat
               label="ML-KEM-768 wrap"
-              value={`${MLKEM768.signatureOrCiphertextBytes} bytes`}
+              value={`${MLKEM768.signatureOrCiphertextBytes} B`}
               note="KEM ciphertext only; the wrapped DEK is stored as well"
             />
           </div>
@@ -113,7 +113,7 @@ export function WorkshopResultCard({ workshopId }: { workshopId: string }) {
           <div className="grid grid-cols-2 gap-2">
             <Stat
               label="Merkle root"
-              value="32 bytes"
+              value="32 B"
               note="with SHA-256 (the draft recommends it); fixed size regardless of tree size"
             />
             <Stat
@@ -123,8 +123,8 @@ export function WorkshopResultCard({ workshopId }: { workshopId: string }) {
             />
           </div>
           <p className="text-[10.5px] text-muted-foreground">
-            e.g. a 1M-leaf tree needs a ~20-hash (640-byte) inclusion proof with SHA-256, against an
-            ML-DSA-65 signature of {MLDSA65.signatureBytes} bytes. This compares the proof alone: a
+            e.g. a 1M-leaf tree needs a ~20-hash (640 B) inclusion proof with SHA-256, against an
+            ML-DSA-65 signature of {MLDSA65.signatureBytes} B. This compares the proof alone: a
             standalone certificate also carries cosignatures on the subtree.
           </p>
         </div>
@@ -142,13 +142,13 @@ export function WorkshopResultCard({ workshopId }: { workshopId: string }) {
           <div className="grid grid-cols-2 gap-2">
             <Stat
               label="ML-DSA-65 signature"
-              value={`${MLDSA65.signatureBytes} bytes`}
-              note="vs RSA-2048's 256 bytes"
+              value={`${MLDSA65.signatureBytes} B`}
+              note="vs RSA-2048's 256 B"
             />
             <Stat
               label="ML-DSA-65 raw public key"
-              value={`${MLDSA65.publicKeyBytes} bytes`}
-              note="vs RSA-2048's 256-byte modulus; encoding excluded"
+              value={`${MLDSA65.publicKeyBytes} B`}
+              note="vs RSA-2048's 256 B modulus; encoding excluded"
             />
           </div>
           <p className="text-[10.5px] text-muted-foreground">
@@ -172,13 +172,13 @@ export function WorkshopResultCard({ workshopId }: { workshopId: string }) {
           <div className="grid grid-cols-2 gap-2">
             <Stat
               label="Signature size Δ"
-              value={`+${deltaSig} bytes`}
-              note={`${RSA2048.signatureBytes}B → ${MLDSA65.signatureBytes}B`}
+              value={`+${deltaSig} B`}
+              note={`${RSA2048.signatureBytes} B → ${MLDSA65.signatureBytes} B`}
             />
             <Stat
               label="Raw key-material size Δ"
-              value={`+${deltaKey} bytes`}
-              note={`${RSA2048.publicKeyBytes}B → ${MLDSA65.publicKeyBytes}B`}
+              value={`+${deltaKey} B`}
+              note={`${RSA2048.publicKeyBytes} B → ${MLDSA65.publicKeyBytes} B`}
             />
           </div>
           <p className="text-[10.5px] text-muted-foreground">Sizes: NIST FIPS 204, Table 2.</p>

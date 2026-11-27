@@ -2085,7 +2085,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 }
                 strongSwanEngine.dispatchLog({
                   level: 'info',
-                  text: `[RPC] ECDH shared secret (${secretLen91}B): 0x${secretHex91 || '(read failed)'}${fp91 ? ` | FP: 0x${fp91}` : ''}`,
+                  text: `[RPC] ECDH shared secret (${secretLen91} B): 0x${secretHex91 || '(read failed)'}${fp91 ? ` | FP: 0x${fp91}` : ''}`,
                 })
               }
             } else {
@@ -2248,7 +2248,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 })
                 strongSwanEngine.dispatchLog({
                   level: 'info',
-                  text: `[RPC] ML-KEM shared secret (${secretLen92}B): 0x${secretHex92 || '(read failed)'}${fp92 ? ` | FP: 0x${fp92}` : ''}`,
+                  text: `[RPC] ML-KEM shared secret (${secretLen92} B): 0x${secretHex92 || '(read failed)'}${fp92 ? ` | FP: 0x${fp92}` : ''}`,
                 })
               }
               M._free(ctLenPtr92)
@@ -2338,7 +2338,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               })
               strongSwanEngine.dispatchLog({
                 level: 'info',
-                text: `[RPC] ML-KEM shared secret (${secretLen93}B): 0x${secretHex93 || '(read failed)'}${fp93 ? ` | FP: 0x${fp93}` : ''}`,
+                text: `[RPC] ML-KEM shared secret (${secretLen93} B): 0x${secretHex93 || '(read failed)'}${fp93 ? ` | FP: 0x${fp93}` : ''}`,
               })
             }
             M._free(mechPtr93)

@@ -121,10 +121,10 @@ export async function runShaAcvpSection(ctx: ClassicalSectionCtx): Promise<void>
             ? 'exactly one block'
             : bytes === g.blockBytes - 1 || bytes === g.blockBytes + 1
               ? `block ${bytes < g.blockBytes ? '-' : '+'} 1 byte`
-              : `${bytes}B`
+              : `${bytes} B`
       const testCase = mct
         ? `Digest MCT · NIST ${g.algorithm} tg${g.tgId}/tc${t.tcId} · standard MCT, outer iteration 0 of 100 (1000 chained C_Digest) · expect byte-match`
-        : `Digest · NIST ${g.algorithm} tg${g.tgId}/tc${t.tcId} · ${where} (block ${g.blockBytes}B) · expect byte-match`
+        : `Digest · NIST ${g.algorithm} tg${g.tgId}/tc${t.tcId} · ${where} (block ${g.blockBytes} B) · expect byte-match`
       const meta: AcvpCaseMeta = {
         origin: 'nist-acvp-server',
         upstreamOperation: 'digest',
@@ -177,7 +177,7 @@ export async function runShaAcvpSection(ctx: ClassicalSectionCtx): Promise<void>
             ok,
             observed: ok ? 'byte-equal' : `md ${hexUp(out)}`,
             details: ok
-              ? `md[${out.length}B] byte-equal to NIST expected${mct ? ' (MCT outer iteration 0)' : ''}`
+              ? `md[${out.length} B] byte-equal to NIST expected${mct ? ' (MCT outer iteration 0)' : ''}`
               : `digest mismatch: got ${hexUp(out)}, expected ${want}`,
           }
         },

@@ -47,7 +47,7 @@ export const ConfigUtlConfig: React.FC<ConfigUtlConfigProps> = ({
             .filter((f: { name: string }) => f.name.endsWith('.cnf') || f.name === 'openssl.cnf')
             .map((f: { name: string; size: number }) => ({
               id: f.name,
-              label: `${f.name} (${f.size} bytes)`,
+              label: `${f.name} (${f.size} B)`,
             }))}
           defaultLabel="Select a config file (default: openssl.cnf)..."
           noContainer

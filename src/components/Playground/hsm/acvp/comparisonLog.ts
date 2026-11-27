@@ -15,8 +15,8 @@ export function logByteComparison(
   const match = actual !== null && actual === reference
   addLog(
     `${identity} · Public test-vector comparison (hex; not production secrets)\n` +
-      `  Expected ${field} (${reference.length / 2} bytes): ${reference}\n` +
-      `  Computed ${field}${computed === null ? '' : ` (${computed.length} bytes)`}: ${actual ?? 'unavailable — no output returned'}\n` +
+      `  Expected ${field} (${reference.length / 2} B): ${reference}\n` +
+      `  Computed ${field}${computed === null ? '' : ` (${computed.length} B)`}: ${actual ?? 'unavailable — no output returned'}\n` +
       `  Comparison: ${actual === null ? 'NOT COMPARED' : match ? 'MATCH — byte for byte' : 'MISMATCH'} (see case verdict for expected behaviour)`
   )
   return match

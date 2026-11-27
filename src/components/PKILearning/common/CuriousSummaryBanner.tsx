@@ -46,7 +46,7 @@ const CURIOUS_INFOGRAPHIC_ALT_TEXT: Record<string, string> = {
   'ot-pqc':
     'Fictional control-loop timing budgets showing a feasible nine-millisecond case and an over-budget twelve-millisecond case, with safety-path and recovery checks.',
   'iot-pqc':
-    'Fictional constrained-device frame counts for ML-KEM and ML-DSA objects at 80-byte and 64-byte usable payloads; object sizes do not measure target-device performance.',
+    'Fictional constrained-device frame counts for ML-KEM and ML-DSA objects at 80 B and 64 B usable payloads; object sizes do not measure target-device performance.',
   'pki-enrollment-protocols':
     'Enrollment proof-of-possession choices for signing and KEM keys, trust in an RA, and the difference between parallel certificates and composite signatures.',
   'pqc-101':

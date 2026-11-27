@@ -80,7 +80,7 @@ export const ENGINEERING_TEST_CHECKLIST: { area: string; checks: string[] }[] = 
     area: 'Sizes and limits',
     checks: [
       'Messages, records and certificate chains with ML-KEM and ML-DSA sizes fit every buffer, MTU, proxy and load-balancer limit on the path.',
-      'Database columns, caches and queues that store keys, signatures or certificates accept the new sizes (an ML-DSA-65 signature is 3,309 bytes).',
+      'Database columns, caches and queues that store keys, signatures or certificates accept the new sizes (an ML-DSA-65 signature is 3,309 B).',
     ],
   },
   {

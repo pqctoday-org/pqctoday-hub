@@ -167,7 +167,7 @@ export function SshSimulationPanel() {
         if (!current()) return
         setPqcResult(pqc)
         appendLog(
-          `REAL PQC done: connection_ok=${pqc.connection_ok}, host C_Sign=${pqc.host_sig_bytes}B, user C_Sign=${pqc.client_sig_bytes}B, auth_ms=${pqc.auth_ms.toFixed(1)}ms`
+          `REAL PQC done: connection_ok=${pqc.connection_ok}, host C_Sign=${pqc.host_sig_bytes} B, user C_Sign=${pqc.client_sig_bytes} B, auth_ms=${pqc.auth_ms.toFixed(1)}ms`
         )
       } else {
         // Modeled combo — needs the shared softhsm.
@@ -769,7 +769,7 @@ const WirePacketLadder: React.FC<{ packets: SshWirePacket[] }> = ({ packets }) =
           />
         </div>
         <span className="shrink-0 w-12 text-right text-[10px] text-muted-foreground">
-          {pkt.sizeBytes}B
+          {pkt.sizeBytes} B
         </span>
       </div>
     ))}
@@ -789,7 +789,7 @@ const WirePacketCompare: React.FC<{
       <div key={i} className="flex gap-4 border-b border-border/30 py-1 text-[10px] font-mono">
         <div className="flex-1 flex justify-between pr-4">
           {c ? <span className="text-primary truncate max-w-[120px]">{c.msgType}</span> : <span />}
-          {c && <span className="text-muted-foreground">{c.sizeBytes}B</span>}
+          {c && <span className="text-muted-foreground">{c.sizeBytes} B</span>}
         </div>
         <div className="flex-1 flex justify-between border-l border-border/50 pl-4">
           {p ? <span className="text-primary truncate max-w-[120px]">{p.msgType}</span> : <span />}
@@ -801,8 +801,8 @@ const WirePacketCompare: React.FC<{
                   : 'text-muted-foreground'
               }
             >
-              {p.sizeBytes}B
-              {c && p.sizeBytes !== c.sizeBytes && ` (+${p.sizeBytes - c.sizeBytes}B)`}
+              {p.sizeBytes} B
+              {c && p.sizeBytes !== c.sizeBytes && ` (+${p.sizeBytes - c.sizeBytes} B)`}
             </span>
           )}
         </div>

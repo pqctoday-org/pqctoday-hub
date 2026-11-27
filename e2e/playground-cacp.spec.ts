@@ -67,7 +67,7 @@ test('boots the in-browser engine and runs a real Create → Activate → Sign �
   await page.getByRole('tab', { name: 'Inspect', exact: true }).click()
   await page.getByRole('button', { name: 'KMIP Wire' }).click()
   // Real TTLV came back on the wire (non-zero byte count in the wire panel).
-  await expect(page.getByText(/\d+ bytes on the wire/i)).toBeVisible()
+  await expect(page.getByText(/\d+ B on the wire/i)).toBeVisible()
   // The raw bytes are actually shown (not just claimed) — the literal hex view.
   await expect(page.getByText(/Raw bytes \(hex\)/i)).toBeVisible()
   await page.getByRole('tab', { name: 'Operate', exact: true }).click()

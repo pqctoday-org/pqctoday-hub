@@ -130,7 +130,7 @@ function externalStep() {
 }
 function shortInputStep() {
   const row = screen
-    .getByText('C_Sign (CKM_COMP_SIG_EXTERNAL_HASH, 63-byte input)', {
+    .getByText('C_Sign (CKM_COMP_SIG_EXTERNAL_HASH, 63 B input)', {
       exact: true,
     })
     .closest('li')

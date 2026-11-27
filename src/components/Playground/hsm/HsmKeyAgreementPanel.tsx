@@ -338,13 +338,13 @@ export const HsmKeyAgreementPanel = ({
           <div className="space-y-3">
             <div className="space-y-1">
               <p className="text-xs text-muted-foreground">
-                Alice's shared secret ({aliceSecret.length}B)
+                Alice's shared secret ({aliceSecret.length} B)
               </p>
               <HsmResultRow label="Z (hex)" value={toHex(aliceSecret)} />
             </div>
             <div className="space-y-1">
               <p className="text-xs text-muted-foreground">
-                Bob's shared secret ({bobSecret.length}B)
+                Bob's shared secret ({bobSecret.length} B)
               </p>
               <HsmResultRow label="Z (hex)" value={toHex(bobSecret)} />
             </div>

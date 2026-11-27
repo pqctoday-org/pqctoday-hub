@@ -210,7 +210,7 @@ export const INITIAL_CHECKS: Omit<CheckEntry, 'status' | 'detail'>[] = [
   { id: 'V185-004', name: 'ML-KEM Algorithm Registered (0x00A0)', section: 'Part 2 §6.3' },
   { id: 'V185-005', name: 'ML-DSA Algorithm Registered (0x00A1)', section: 'Part 2 §6.3' },
   { id: 'V185-006', name: 'TPM2_GetRandom Response Length', section: '§16.1' },
-  { id: 'V185-007', name: 'Nonconstant Output Sanity Check (32B)', section: '§16.1' },
+  { id: 'V185-007', name: 'Nonconstant Output Sanity Check (32 B)', section: '§16.1' },
   { id: 'V185-008', name: 'CreatePrimary ML-KEM-768 EK', section: '§11.2.6 Table 204' },
   { id: 'V185-009', name: 'ML-KEM-768 Public Key = 1184 B', section: 'FIPS 203' },
   { id: 'V185-010', name: 'CreatePrimary ML-DSA-65 AK', section: '§11.2.7 Table 207' },
@@ -367,7 +367,7 @@ export function ComplianceRunner() {
           const sizeOk = h.size === resp.length
           const rcOk = h.rc === 0
           if (tagOk && sizeOk && rcOk) {
-            markPass('V185-002', `Tag=0x${h.tag.toString(16)} Size=${h.size}B RC=0x00000000 ✓`)
+            markPass('V185-002', `Tag=0x${h.tag.toString(16)} Size=${h.size} B RC=0x00000000 ✓`)
           } else {
             markFail(
               'V185-002',
@@ -459,15 +459,15 @@ export function ComplianceRunner() {
             const randSize = getU16(resp, 10)
             randomBytes = resp.slice(12, 12 + randSize)
             if (randSize >= 32) {
-              markPass('V185-006', `${randSize} bytes reported by GetRandom`)
+              markPass('V185-006', `${randSize} B reported by GetRandom`)
               addLine(
                 'recv',
-                `    ← ${randSize} bytes reported by GetRandom; generator design and seeding not assessed ✓`,
+                `    ← ${randSize} B reported by GetRandom; generator design and seeding not assessed ✓`,
                 true
               )
             } else {
-              markFail('V185-006', `Only ${randSize} bytes (requested 32)`)
-              addLine('recv', `    ← Only ${randSize} bytes returned (requested 32) ✗`, false)
+              markFail('V185-006', `Only ${randSize} B (requested 32)`)
+              addLine('recv', `    ← Only ${randSize} B returned (requested 32) ✗`, false)
             }
           }
         } catch (e) {
@@ -566,7 +566,7 @@ export function ComplianceRunner() {
             // type(2)+nameAlg(2)+attrs(4)+policy(2)+parms(sym=AES:2+128:2+CFB:2 + paramSet:2 = 8) = 18
             const ekPkSize = getU16(resp, q + 18)
             if (pubType === ALG_MLKEM && ekPkSize === MLKEM_768_PK_SIZE) {
-              markPass('V185-009', `pk=${ekPkSize}B (FIPS 203 ML-KEM-768 ✓)`)
+              markPass('V185-009', `pk=${ekPkSize} B (FIPS 203 ML-KEM-768 ✓)`)
               addLine(
                 'recv',
                 `    ← pk = ${ekPkSize} B  ←  FIPS 203 §7.1 expects ${MLKEM_768_PK_SIZE} ✓`,
@@ -575,7 +575,7 @@ export function ComplianceRunner() {
             } else {
               markFail(
                 'V185-009',
-                `type=0x${pubType.toString(16)} pk=${ekPkSize}B (expected 0x00A0 + ${MLKEM_768_PK_SIZE})`
+                `type=0x${pubType.toString(16)} pk=${ekPkSize} B (expected 0x00A0 + ${MLKEM_768_PK_SIZE})`
               )
               addLine('recv', `    ← pk = ${ekPkSize} B  (expected ${MLKEM_768_PK_SIZE}) ✗`, false)
             }
@@ -629,7 +629,7 @@ export function ComplianceRunner() {
             // type(2)+nameAlg(2)+attrs(4)+policy(2)+parms(3) = 13
             const akPkSize = getU16(resp, q + 13)
             if (pubType === ALG_MLDSA && akPkSize === MLDSA_65_PK_SIZE) {
-              markPass('V185-011', `pk=${akPkSize}B (FIPS 204 ML-DSA-65 ✓)`)
+              markPass('V185-011', `pk=${akPkSize} B (FIPS 204 ML-DSA-65 ✓)`)
               addLine(
                 'recv',
                 `    ← pk = ${akPkSize} B  ←  FIPS 204 §7.1 expects ${MLDSA_65_PK_SIZE} ✓`,
@@ -638,7 +638,7 @@ export function ComplianceRunner() {
             } else {
               markFail(
                 'V185-011',
-                `type=0x${pubType.toString(16)} pk=${akPkSize}B (expected 0x00A1 + ${MLDSA_65_PK_SIZE})`
+                `type=0x${pubType.toString(16)} pk=${akPkSize} B (expected 0x00A1 + ${MLDSA_65_PK_SIZE})`
               )
               addLine('recv', `    ← pk = ${akPkSize} B  (expected ${MLDSA_65_PK_SIZE}) ✗`, false)
             }
@@ -694,7 +694,7 @@ export function ComplianceRunner() {
               const ssSize = getU16(resp, 10)
               const ctSize = getU16(resp, 10 + 2 + ssSize)
               if (ssSize === MLKEM_SHARED_SECRET_SIZE && ctSize === MLKEM_768_CT_SIZE) {
-                markPass('V185-013', `ss=${ssSize}B ct=${ctSize}B ✓`)
+                markPass('V185-013', `ss=${ssSize} B ct=${ctSize} B ✓`)
                 addLine('recv', `    ← sharedSecret = ${ssSize} B (FIPS 203: 32 B) ✓`, true)
                 addLine(
                   'recv',
@@ -710,8 +710,8 @@ export function ComplianceRunner() {
                 const ctDataStart = 10 + 2 + ssSize + 2
                 encapCiphertext = resp.slice(ctDataStart, ctDataStart + ctSize)
               } else {
-                markFail('V185-013', `ss=${ssSize}B (exp 32) ct=${ctSize}B (exp 1088)`)
-                addLine('recv', `    ← ss=${ssSize}B ct=${ctSize}B (sizes wrong) ✗`, false)
+                markFail('V185-013', `ss=${ssSize} B (exp 32) ct=${ctSize} B (exp 1088)`)
+                addLine('recv', `    ← ss=${ssSize} B ct=${ctSize} B (sizes wrong) ✗`, false)
               }
             }
           }
@@ -727,7 +727,7 @@ export function ComplianceRunner() {
         addLine('phase', '[+] Phase 8 — Key Decapsulation  (ML-KEM-768 EK)')
         addLine(
           'send',
-          `    → TPM2_Decapsulate(keyHandle = EK handle, ciphertext = ${MLKEM_768_CT_SIZE}B)`
+          `    → TPM2_Decapsulate(keyHandle = EK handle, ciphertext = ${MLKEM_768_CT_SIZE} B)`
         )
 
         updateCheck('V185-014', { status: 'running' })
@@ -770,7 +770,7 @@ export function ComplianceRunner() {
               addLine('recv', `    ← RC=0x${h.rc.toString(16).padStart(8, '0')} ✗`, false)
             } else {
               const ssSize = getU16(resp, 14)
-              markPass('V185-014', `Decapsulate RC=0x00000000 ss=${ssSize}B ✓`)
+              markPass('V185-014', `Decapsulate RC=0x00000000 ss=${ssSize} B ✓`)
               addLine('recv', '    ← RC: TPM_RC_SUCCESS ✓', true)
               addLine('recv', `    ← sharedSecret = ${ssSize} B ✓`, true)
               // Capture shared secret for round-trip validation (V185-017)
@@ -788,7 +788,7 @@ export function ComplianceRunner() {
         addLine('phase', '[+] Phase 9 — Digest Signing  (ML-DSA-65 AK)')
         addLine(
           'send',
-          '    → TPM2_SignDigest(keyHandle, context=∅, digest=32B SHA-256, validation=NULL ticket)  [V1.85 RC4 Table 126]'
+          '    → TPM2_SignDigest(keyHandle, context=∅, digest=32 B SHA-256, validation=NULL ticket)  [V1.85 RC4 Table 126]'
         )
 
         updateCheck('V185-015', { status: 'running' })
@@ -844,7 +844,7 @@ export function ComplianceRunner() {
               const sigAlg = getU16(resp, 14)
               const sigSize = getU16(resp, 16)
               if (sigAlg === ALG_MLDSA && sigSize === MLDSA_65_SIG_SIZE) {
-                markPass('V185-016', `sigAlg=0x${sigAlg.toString(16)} sig=${sigSize}B ✓`)
+                markPass('V185-016', `sigAlg=0x${sigAlg.toString(16)} sig=${sigSize} B ✓`)
                 addLine(
                   'recv',
                   `    ← sigAlg = 0x${sigAlg.toString(16).padStart(4, '0')} (ML-DSA) ✓`,
@@ -860,11 +860,11 @@ export function ComplianceRunner() {
               } else {
                 markFail(
                   'V185-016',
-                  `sigAlg=0x${sigAlg.toString(16)} sig=${sigSize}B (exp 0xa1 + 3309)`
+                  `sigAlg=0x${sigAlg.toString(16)} sig=${sigSize} B (exp 0xa1 + 3309)`
                 )
                 addLine(
                   'recv',
-                  `    ← sig=${sigSize}B sigAlg=0x${sigAlg.toString(16)} (wrong) ✗`,
+                  `    ← sig=${sigSize} B sigAlg=0x${sigAlg.toString(16)} (wrong) ✗`,
                   false
                 )
               }
@@ -894,16 +894,16 @@ export function ComplianceRunner() {
           if (match && !allDD) {
             markPass(
               'V185-017',
-              `ss_A === ss_B (${encapSharedSecret.length}B, non-trivial) — real crypto ✓`
+              `ss_A === ss_B (${encapSharedSecret.length} B, non-trivial) — real crypto ✓`
             )
             addLine(
               'recv',
-              `    ← ss_encap === ss_decap (${encapSharedSecret.length}B) — round-trip VALID ✓`,
+              `    ← ss_encap === ss_decap (${encapSharedSecret.length} B) — round-trip VALID ✓`,
               true
             )
             addLine(
               'recv',
-              `    ← first 4B: ${toHex(encapSharedSecret.slice(0, 4))} (non-placeholder) ✓`,
+              `    ← first 4 B: ${toHex(encapSharedSecret.slice(0, 4))} (non-placeholder) ✓`,
               true
             )
           } else if (match && allDD) {
@@ -916,7 +916,7 @@ export function ComplianceRunner() {
           } else {
             markFail(
               'V185-017',
-              `ss_A ≠ ss_B — ${encapSharedSecret.length}B vs ${decapSharedSecret.length}B`
+              `ss_A ≠ ss_B — ${encapSharedSecret.length} B vs ${decapSharedSecret.length} B`
             )
             addLine('recv', '    ← ss_encap ≠ ss_decap — round-trip MISMATCH ✗', false)
           }
@@ -1137,12 +1137,12 @@ export function ComplianceRunner() {
               const sigSize = (compResp[16] << 8) | compResp[17]
               if (sigAlg === ALG_MLDSA && sigSize === MLDSA_65_SIG_SIZE) {
                 seqSignatureBytes = compResp.slice(18, 18 + sigSize)
-                markPass('V185-021', `sig=${sigSize}B ML-DSA-65 ✓`)
+                markPass('V185-021', `sig=${sigSize} B ML-DSA-65 ✓`)
                 addLine('recv', `    ← signature = ${sigSize} B (FIPS 204 ML-DSA-65) ✓`, true)
               } else {
                 markFail(
                   'V185-021',
-                  `sigAlg=0x${sigAlg.toString(16)} sig=${sigSize}B (exp 0x00A1 + 3309)`
+                  `sigAlg=0x${sigAlg.toString(16)} sig=${sigSize} B (exp 0x00A1 + 3309)`
                 )
               }
             }
@@ -1226,7 +1226,7 @@ export function ComplianceRunner() {
             if (uh.rc !== 0) {
               markFail('V185-023', `rc=0x${uh.rc.toString(16).padStart(8, '0')}`)
             } else {
-              markPass('V185-023', `${messageBytes.length}B chunk accepted ✓`)
+              markPass('V185-023', `${messageBytes.length} B chunk accepted ✓`)
               addLine('recv', `    ← ${messageBytes.length} B accumulated ✓`, true)
             }
           } catch (e) {
@@ -1381,7 +1381,7 @@ export function ComplianceRunner() {
               if (matches) {
                 markPass(
                   'V185-025',
-                  `nvDigest=${nvDigestSize}B matches independently-computed SHA-256 (key Name algorithm) ✓`
+                  `nvDigest=${nvDigestSize} B matches independently-computed SHA-256 (key Name algorithm) ✓`
                 )
                 addLine(
                   'recv',

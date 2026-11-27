@@ -180,7 +180,7 @@ export const useKemOperations = ({
           addLog({
             keyLabel: selectedKey.name,
             operation: `Encapsulate (${selectedKey.algorithm})`,
-            result: `Shared Secret: ${finalSecret.length}B, Ephemeral PK: ${ciphertextHex.length / 2}B`,
+            result: `Shared Secret: ${finalSecret.length} B, Ephemeral PK: ${ciphertextHex.length / 2} B`,
             executionTime: end - start,
           })
         } else if (type === 'decapsulate') {
@@ -226,7 +226,7 @@ export const useKemOperations = ({
           addLog({
             keyLabel: selectedKey.name,
             operation: `Decapsulate (${selectedKey.algorithm})`,
-            result: `Recovered Secret: ${finalSecret.length}B, Match: ${matches}`,
+            result: `Recovered Secret: ${finalSecret.length} B, Match: ${matches}`,
             executionTime: end - start,
           })
         }
@@ -295,7 +295,7 @@ export const useKemOperations = ({
         addLog({
           keyLabel: `${pqcKey.name} + ${classicalKey.name}`,
           operation: 'Encapsulate (Hybrid)',
-          result: `Hybrid Secret: ${finalSecret.length}B${hybridMethod === 'concat-hkdf' ? ' (HKDF)' : ' (Raw)'}`,
+          result: `Hybrid Secret: ${finalSecret.length} B${hybridMethod === 'concat-hkdf' ? ' (HKDF)' : ' (Raw)'}`,
           executionTime: end - start,
         })
       } else if (isHybridMode && type === 'decapsulate') {
@@ -410,7 +410,7 @@ export const useKemOperations = ({
           addLog({
             keyLabel: key.name,
             operation: 'Encapsulate (WASM)',
-            result: `Shared Secret: ${finalSecret.length}B, Ciphertext: ${ciphertext.length}B`,
+            result: `Shared Secret: ${finalSecret.length} B, Ciphertext: ${ciphertext.length} B`,
             executionTime: end - start,
           })
         } else if (type === 'decapsulate') {

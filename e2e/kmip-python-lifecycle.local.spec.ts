@@ -45,7 +45,7 @@ for (const width of [1280, 390]) {
       })
       const output = await showAttemptOutput()
       await expect(output).toContainText(/expect-deny: refused/)
-      await expect(output).toContainText('signature 3309 bytes')
+      await expect(output).toContainText('signature 3309 B')
     }
     await runOriginal()
 

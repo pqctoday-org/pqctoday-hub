@@ -628,7 +628,7 @@ export const OPENSSL_LESSONS: OpenSslLesson[] = [
     steps: [
       {
         op: 'kdf -keylen 32 -kdfopt digest:SHA256 -kdfopt key:<hex-secret> -kdfopt salt:<hex-salt> HKDF',
-        label: 'Derive 32 bytes from an existing secret with HKDF',
+        label: 'Derive 32 B from an existing secret with HKDF',
         run: async (ctx) => {
           const r = await ctx.run(
             'kdf -keylen 32 -kdfopt digest:SHA256 -kdfopt key:73656372657431323334 -kdfopt salt:73616c74 HKDF'
@@ -640,7 +640,7 @@ export const OPENSSL_LESSONS: OpenSslLesson[] = [
       },
       {
         op: 'kdf -keylen 32 -kdfopt pass:hunter2 -kdfopt salt:<hex-salt> -kdfopt iter:100000 -kdfopt digest:SHA256 PBKDF2',
-        label: 'Derive 32 bytes from a human password with PBKDF2',
+        label: 'Derive 32 B from a human password with PBKDF2',
         run: async (ctx) => {
           const r = await ctx.run(
             'kdf -keylen 32 -kdfopt pass:hunter2 -kdfopt salt:73616c74 -kdfopt iter:100000 -kdfopt digest:SHA256 PBKDF2'
@@ -759,7 +759,7 @@ export const OPENSSL_LESSONS: OpenSslLesson[] = [
         run: async (ctx) => {
           const r = await ctx.run('rand -hex 32')
           return {
-            detail: `${r.stdout.trim()} — 64 hex characters = 32 bytes, printed directly, no file needed.`,
+            detail: `${r.stdout.trim()} — 64 hex characters = 32 B, printed directly, no file needed.`,
           }
         },
       },
@@ -771,7 +771,7 @@ export const OPENSSL_LESSONS: OpenSslLesson[] = [
           const size = measuredSizeOf(ctx, 'learn-l9-random.bin')
           const bytes = ctx.readFile('learn-l9-random.bin')
           return {
-            detail: `${size} B written. First 8 bytes: ${bytes ? hex(bytes) : '?'}… — every genpkey call in this curriculum drew from this same source.`,
+            detail: `${size} B written. First 8 B: ${bytes ? hex(bytes) : '?'}… — every genpkey call in this curriculum drew from this same source.`,
           }
         },
       },

@@ -230,7 +230,7 @@ export const TAG_GLOSSARY: Record<string, TagGlossaryEntry> = {
   },
   CKM_COMP_KEM: {
     hex: '0x00004041',
-    def: 'Composite ML-KEM through C_EncapsulateKey / C_DecapsulateKey, no mechanism parameter. Secret = SHA3-256(mlkemSS ‖ tradSS ‖ tradCT ‖ tradPK ‖ Label), returned as a 32-byte generic secret key.',
+    def: 'Composite ML-KEM through C_EncapsulateKey / C_DecapsulateKey, no mechanism parameter. Secret = SHA3-256(mlkemSS ‖ tradSS ‖ tradCT ‖ tradPK ‖ Label), returned as a 32 B generic secret key.',
   },
   CKM_ML_DSA_EXTERNAL_MU_GEN: {
     hex: '0x0000403b',
@@ -238,7 +238,7 @@ export const TAG_GLOSSARY: Record<string, TagGlossaryEntry> = {
   },
   CKM_ML_DSA_EXTERNAL_MU: {
     hex: '0x0000403c',
-    def: 'Signs or verifies a 64-byte ML-DSA µ instead of the message. The result is an ordinary ML-DSA signature. Approved in the v3.3 draft; earlier an engine-specific extension.',
+    def: 'Signs or verifies a 64 B ML-DSA µ instead of the message. The result is an ordinary ML-DSA signature. Approved in the v3.3 draft; earlier an engine-specific extension.',
   },
   CK_MU_GEN_PARAMS: {
     def: 'Parameter of CKM_ML_DSA_EXTERNAL_MU_GEN: hKey (a public or private ML-DSA key) or pTR (a precomputed TR) — exactly one of them — plus an optional context.',
@@ -365,7 +365,7 @@ export const TERMS: GlossaryTerm[] = [
     id: 'external-mu',
     label: 'External µ',
     cat: 'pqc',
-    def: 'ML-DSA signs µ = SHAKE256(TR ‖ 0 ‖ len(ctx) ‖ ctx ‖ M). Computing µ outside the HSM lets it sign a 64-byte value instead of the whole message; the signature is still standard ML-DSA.',
+    def: 'ML-DSA signs µ = SHAKE256(TR ‖ 0 ‖ len(ctx) ‖ ctx ‖ M). Computing µ outside the HSM lets it sign a 64 B value instead of the whole message; the signature is still standard ML-DSA.',
   },
   {
     id: 'xof-digest-limit',

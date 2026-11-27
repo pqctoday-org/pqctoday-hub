@@ -121,7 +121,7 @@ export const VpnPacketInspector: React.FC<VpnPacketInspectorProps> = ({ defaultO
                 #{p.seq} {p.header?.exchangeName ?? 'unparsed'}
               </span>
               <span className="font-mono">
-                {p.srcIp} → {p.destIp} · {p.bytes.length}B
+                {p.srcIp} → {p.destIp} · {p.bytes.length} B
               </span>
             </Button>
           ))

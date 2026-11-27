@@ -97,7 +97,7 @@ export async function runAesKwAcvpSection(ctx: ClassicalSectionCtx): Promise<voi
       const algorithm = `AES-${g.keyLen}-${g.mode} (${eName})`
       const aligned = g.payloadLen % 64 === 0
       const testCase =
-        `${wrap ? 'Wrap' : 'Unwrap'} · NIST ${g.algorithm} tg${g.tgId}/tc${t.tcId} · payload ${g.payloadLen / 8}B${aligned ? '' : ' (not 64-bit aligned)'} · ` +
+        `${wrap ? 'Wrap' : 'Unwrap'} · NIST ${g.algorithm} tg${g.tgId}/tc${t.tcId} · payload ${g.payloadLen / 8} B${aligned ? '' : ' (not 64-bit aligned)'} · ` +
         (wrap
           ? 'expect ct byte-match'
           : neg
@@ -139,7 +139,7 @@ export async function runAesKwAcvpSection(ctx: ClassicalSectionCtx): Promise<voi
             if (wrap) {
               const p = importSecretRv(M, h, CKK_GENERIC_SECRET, hexToBytes(t.pt), {})
               if (p.rv !== CKR_OK) {
-                const o = `C_CreateObject(payload ${g.payloadLen / 8}B) → ${rvName(p.rv)}`
+                const o = `C_CreateObject(payload ${g.payloadLen / 8} B) → ${rvName(p.rv)}`
                 return { ok: false, observed: o, details: o }
               }
               payload = p.handle
@@ -153,7 +153,7 @@ export async function runAesKwAcvpSection(ctx: ClassicalSectionCtx): Promise<voi
                 ok,
                 observed: ok ? 'byte-equal' : `ct ${hexUp(r.out)}`,
                 details: ok
-                  ? `wrapped[${r.out.length}B] byte-equal to NIST expected`
+                  ? `wrapped[${r.out.length} B] byte-equal to NIST expected`
                   : `wrap mismatch: got ${hexUp(r.out)}, expected ${t.ct}`,
               }
             }
@@ -182,7 +182,7 @@ export async function runAesKwAcvpSection(ctx: ClassicalSectionCtx): Promise<voi
               ok,
               observed: ok ? 'byte-equal' : `value ${hexUp(value)}`,
               details: ok
-                ? `unwrapped CKA_VALUE[${value.length}B] byte-equal to NIST expected`
+                ? `unwrapped CKA_VALUE[${value.length} B] byte-equal to NIST expected`
                 : `unwrap mismatch: got ${hexUp(value)}, expected ${t.pt}`,
             }
           } finally {

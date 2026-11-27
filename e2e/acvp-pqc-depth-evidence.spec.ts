@@ -103,7 +103,7 @@ test.describe('ACVP workbench — PQC depth rows (dual engine)', () => {
         'nist-acvp-reference-sample'
       )
 
-      const buf = row(`ML-KEM-512 (${engine})`, 'C_EncapsulateKey with a 767-byte output buffer')
+      const buf = row(`ML-KEM-512 (${engine})`, 'C_EncapsulateKey with a 767 B output buffer')
       await expect(buf).toHaveAttribute('data-status', 'pass')
       await expect(details(buf)).toHaveAttribute('title', /observed CKR_BUFFER_TOO_SMALL/)
 
@@ -142,9 +142,9 @@ test.describe('ACVP workbench — PQC depth rows (dual engine)', () => {
       )
 
       // ── ML-DSA depth (D2-6) ──
-      const ctx0 = row(`ML-DSA-44 (${engine})`, 'NIST sigGen tg1/tc5 · pure · ctx 0B')
+      const ctx0 = row(`ML-DSA-44 (${engine})`, 'NIST sigGen tg1/tc5 · pure · ctx 0 B')
       await expect(ctx0).toHaveAttribute('data-status', 'pass')
-      const ctx256 = row(`ML-DSA-44 (${engine})`, 'C_SignInit with a 256-byte context')
+      const ctx256 = row(`ML-DSA-44 (${engine})`, 'C_SignInit with a 256 B context')
       await expect(ctx256).toHaveAttribute('data-status', 'pass')
     }
 

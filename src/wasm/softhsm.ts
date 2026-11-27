@@ -2119,8 +2119,7 @@ const buildSlhDsaSignContext = (
   M: SoftHSMModule,
   opts: SLHDSASignOptions
 ): { paramPtr: number; paramLen: number; allocPtrs: number[] } => {
-  if ((opts.context?.length ?? 0) > 255)
-    throw new Error('SLH-DSA context must be at most 255 bytes')
+  if ((opts.context?.length ?? 0) > 255) throw new Error('SLH-DSA context must be at most 255 B')
   if (opts.deterministic && opts.hedgedRequired)
     throw new Error('Select either deterministic or hedged SLH-DSA signing, not both')
   const allocPtrs: number[] = []
@@ -5346,7 +5345,7 @@ export const hsm_importX25519PublicKey = (
 ): number => {
   if (rawBytes32.length !== 32) {
     throw new Error(
-      `CKR_ARGUMENTS_BAD (0x00000007): X25519 public key must be exactly 32 bytes, got ${rawBytes32.length}`
+      `CKR_ARGUMENTS_BAD (0x00000007): X25519 public key must be exactly 32 B, got ${rawBytes32.length}`
     )
   }
   const oidPtr = writeBytes(M, EC_OID_X25519)
@@ -5389,7 +5388,7 @@ export const hsm_importX448PublicKey = (
 ): number => {
   if (rawBytes56.length !== 56) {
     throw new Error(
-      `CKR_ARGUMENTS_BAD (0x00000007): X448 public key must be exactly 56 bytes, got ${rawBytes56.length}`
+      `CKR_ARGUMENTS_BAD (0x00000007): X448 public key must be exactly 56 B, got ${rawBytes56.length}`
     )
   }
   const oidPtr = writeBytes(M, EC_OID_X448)

@@ -118,13 +118,13 @@ export function AlgorithmInfoModal({ isOpen, onClose }: AlgorithmInfoModalProps)
                     </p>
                     <p>
                       <span className="font-medium text-foreground">Key Size Context:</span>{' '}
-                      ML-KEM-768 uses a 1.2KB public key vs RSA-2048&apos;s 256 bytes. Classic
-                      McEliece needs ~256KB &mdash; too large for most TLS handshakes.
+                      ML-KEM-768 uses a 1.2KB public key vs RSA-2048&apos;s 256 B. Classic McEliece
+                      needs ~256KB &mdash; too large for most TLS handshakes.
                     </p>
                     <p>
                       <span className="font-medium text-foreground">Signature Size Context:</span>{' '}
-                      ML-DSA-65 produces 3.3KB signatures vs ECDSA P-256&apos;s 64 bytes. SLH-DSA
-                      can reach 8&ndash;50KB depending on variant.
+                      ML-DSA-65 produces 3.3KB signatures vs ECDSA P-256&apos;s 64 B. SLH-DSA can
+                      reach 8&ndash;50KB depending on variant.
                     </p>
                   </div>
                 </div>

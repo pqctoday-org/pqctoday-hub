@@ -407,7 +407,7 @@ const BytesRow = ({
       </Row>
     )
   }
-  const decoded = decode ? decode(bytes, attrs) : `${bytes.length} bytes`
+  const decoded = decode ? decode(bytes, attrs) : `${bytes.length} B`
   return (
     <Row label={label}>
       <div className="flex items-center gap-2 flex-wrap">
@@ -431,16 +431,16 @@ const BytesRow = ({
 
 const decodeEcParams = (bytes: Uint8Array): string => {
   const curve = ecCurveNameFromOID(bytes)
-  return curve ? curve : `unrecognised curve OID (${bytes.length} bytes)`
+  return curve ? curve : `unrecognised curve OID (${bytes.length} B)`
 }
 
 /** DER OCTET STRING wrapping an uncompressed/compressed SEC1 point:
  *  0x04 [len | 0x81 len2] <point-form-byte> … Best-effort; degrades to a
  *  byte count if the encoding doesn't match this common shape. */
 const decodeEcPoint = (bytes: Uint8Array): string => {
-  if (bytes[0] !== 0x04) return `${bytes.length} bytes`
+  if (bytes[0] !== 0x04) return `${bytes.length} B`
   const len = bytes[1]
-  if (len === undefined) return `${bytes.length} bytes`
+  if (len === undefined) return `${bytes.length} B`
   const i = len & 0x80 ? 2 + (len & 0x7f) : 2
   const form = bytes[i]
   const formName =
@@ -449,14 +449,14 @@ const decodeEcPoint = (bytes: Uint8Array): string => {
       : form === 0x02 || form === 0x03
         ? 'compressed point'
         : 'point'
-  return `${formName}, ${bytes.length} bytes`
+  return `${formName}, ${bytes.length} B`
 }
 
 const decodeModulus = (bytes: Uint8Array): string =>
   `${bytes.length * 8}-bit modulus (${bytes.length} B)`
 
 const decodePublicExponent = (bytes: Uint8Array): string => {
-  if (bytes.length > 8) return `${bytes.length}-byte exponent`
+  if (bytes.length > 8) return `${bytes.length} B exponent`
   let v = 0n
   for (const b of bytes) v = (v << 8n) | BigInt(b)
   return `${v.toString()} (0x${v.toString(16)})`
@@ -467,7 +467,7 @@ const decodePublicKeyInfo = (bytes: Uint8Array, attrs: KeyAttributeSet): string 
     attrs.ckKeyType !== null
       ? (CKK_NAMES[attrs.ckKeyType] ?? 'unknown algorithm')
       : 'unknown algorithm'
-  return `SPKI for ${kt}, ${bytes.length} bytes`
+  return `SPKI for ${kt}, ${bytes.length} B`
 }
 
 // ── Collapsible section ────────────────────────────────────────────────────
@@ -666,9 +666,7 @@ export const KeyAttrModal = ({
                   {compositeHalves(attrs.ckKeyType, attrs.ckParameterSet)}
                 </Row>
               )}
-              {attrs.ckValueLen !== null && (
-                <Row label="CKA_VALUE_LEN">{attrs.ckValueLen} bytes</Row>
-              )}
+              {attrs.ckValueLen !== null && <Row label="CKA_VALUE_LEN">{attrs.ckValueLen} B</Row>}
               {attrs.ckCheckValue && (
                 <Row label="CKA_CHECK_VALUE (KCV)">
                   <span className="text-status-success font-bold">
@@ -727,7 +725,7 @@ export const KeyAttrModal = ({
                 decode={(b) =>
                   b.length === 8
                     ? `${String.fromCharCode(...b.slice(0, 4))}-${String.fromCharCode(...b.slice(4, 6))}-${String.fromCharCode(...b.slice(6, 8))}`
-                    : `${b.length} bytes`
+                    : `${b.length} B`
                 }
               />
               <BytesRow
@@ -737,7 +735,7 @@ export const KeyAttrModal = ({
                 decode={(b) =>
                   b.length === 8
                     ? `${String.fromCharCode(...b.slice(0, 4))}-${String.fromCharCode(...b.slice(4, 6))}-${String.fromCharCode(...b.slice(6, 8))}`
-                    : `${b.length} bytes`
+                    : `${b.length} B`
                 }
               />
             </tbody>

@@ -281,7 +281,7 @@ export async function runAesCbcMctFullSection(ctx: ClassicalSectionCtx): Promise
               for (let i = 0; i < 1000; i++) {
                 const r = op.update(x)
                 if (!r.out || r.out.length !== 16) {
-                  const o = `outer ${j} inner ${i}: ${r.out ? `${r.step} returned ${r.out.length} bytes` : `${r.step} → ${rvName(r.rv)}`}`
+                  const o = `outer ${j} inner ${i}: ${r.out ? `${r.step} returned ${r.out.length} B` : `${r.step} → ${rvName(r.rv)}`}`
                   return { ok: false, observed: o, details: o }
                 }
                 outs.push(r.out)

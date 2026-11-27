@@ -174,7 +174,7 @@ export async function runMldsaNegBoundarySection(ctx: MldsaAcvpSectionCtx): Prom
       const want = t.testPassed ? CKR_OK : CKR_SIGNATURE_INVALID
       const id = `mldsa-sigver-depth-${ps}-tg${g.tgId}-tc${t.tcId}-${eName}`
       const testCase =
-        `SigVer · NIST sigVer tg${g.tgId}/tc${t.tcId} · ${mode} · ctx ${ctxLen}B · msg ${nBytes(t.message)}B · ` +
+        `SigVer · NIST sigVer tg${g.tgId}/tc${t.tcId} · ${mode} · ctx ${ctxLen} B · msg ${nBytes(t.message)} B · ` +
         `expect ${t.testPassed ? 'valid' : `invalid (${t.reason})`}`
       const meta: AcvpCaseMeta = {
         origin: 'nist-acvp-server',
@@ -319,7 +319,7 @@ export async function runMldsaNegBoundarySection(ctx: MldsaAcvpSectionCtx): Prom
         },
         {
           key: 'ctxchange',
-          label: 'original message, 1-byte context 00 instead of the empty context',
+          label: 'original message, 1 B context 00 instead of the empty context',
           data: msg,
           context: new Uint8Array([0x00]),
         },
@@ -370,11 +370,11 @@ export async function runMldsaNegBoundarySection(ctx: MldsaAcvpSectionCtx): Prom
       const noble = await nobleFor(ps)
       const pk = hexToBytes(base.pk)
       for (const ext of [
-        { key: 'ctx0', context: new Uint8Array(), label: '0-byte context' },
+        { key: 'ctx0', context: new Uint8Array(), label: '0 B context' },
         {
           key: 'ctx255',
           context: MLDSA_PRODUCT_CTX255(),
-          label: '255-byte product context (00..FE)',
+          label: '255 B product context (00..FE)',
         },
       ]) {
         const meta: AcvpCaseMeta = {

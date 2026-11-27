@@ -891,7 +891,7 @@ export const compositeSigMessageRepresentative = (p: {
   context: Uint8Array
   preHash: Uint8Array
 }): Uint8Array => {
-  if (p.context.length > 255) throw new Error('ctx longer than 255 bytes')
+  if (p.context.length > 255) throw new Error('ctx longer than 255 B')
   return concatBytes(p.prefix, p.label, new Uint8Array([p.context.length]), p.context, p.preHash)
 }
 

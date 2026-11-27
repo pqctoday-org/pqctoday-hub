@@ -261,12 +261,12 @@ const vectorLengthDefect = (t: SigVerCase, ps: string): string | null => {
   const want = SLH_DSA_SIG_BYTES[SLH_CKP[ps]]
   if (want === undefined) return null
   const got = nBytes(t.signature)
-  const tag = `vector integrity: upstream reason "${t.reason}" but the signature is ${got}B`
+  const tag = `vector integrity: upstream reason "${t.reason}" but the signature is ${got} B`
   if (/too small/.test(t.reason))
-    return got < want ? null : `${tag}, not shorter than the ${want}B FIPS 205 length`
+    return got < want ? null : `${tag}, not shorter than the ${want} B FIPS 205 length`
   if (/too large/.test(t.reason))
-    return got > want ? null : `${tag}, not longer than the ${want}B FIPS 205 length`
-  return got === want ? null : `${tag}, not the expected full ${want}B FIPS 205 length`
+    return got > want ? null : `${tag}, not longer than the ${want} B FIPS 205 length`
+  return got === want ? null : `${tag}, not the expected full ${want} B FIPS 205 length`
 }
 
 /** Run the HashSLH-DSA reference-sample rows for ONE engine. */
@@ -395,10 +395,10 @@ export async function runSlhdsaPreHashSection(ctx: MldsaAcvpSectionCtx): Promise
             await push(
               idFor('sigver'),
               algorithm,
-              `SigVer · NIST sigGen ${tag} signature · ctx ${ctxBytes.length}B · expect valid`,
+              `SigVer · NIST sigGen ${tag} signature · ctx ${ctxBytes.length} B · expect valid`,
               ok,
               `${observed} (expected CKR_OK)${ok ? '' : ' — REJECTED a valid NIST signature'} · ` +
-                `sig ${expSig.length}B · ${srcTag(prov)}`,
+                `sig ${expSig.length} B · ${srcTag(prov)}`,
               { ...base, localOperation: 'sigVer', expectedRv: 'CKR_OK' },
               observed
             )
@@ -421,10 +421,10 @@ export async function runSlhdsaPreHashSection(ctx: MldsaAcvpSectionCtx): Promise
             await push(
               idFor('siggen-det'),
               algorithm,
-              `SigGen deterministic · NIST sigGen ${tag} · ctx ${ctxBytes.length}B · byte-match`,
+              `SigGen deterministic · NIST sigGen ${tag} · ctx ${ctxBytes.length} B · byte-match`,
               ok,
               (ok
-                ? `sig[${s.sig!.length}B] byte-equal to NIST expected ` +
+                ? `sig[${s.sig!.length} B] byte-equal to NIST expected ` +
                   `(CKH_DETERMINISTIC_REQUIRED, sk via C_CreateObject)`
                 : `signature mismatch: ${diff}`) + ` · ${srcTag(prov)}`,
               {
@@ -447,13 +447,13 @@ export async function runSlhdsaPreHashSection(ctx: MldsaAcvpSectionCtx): Promise
               const v = verifyRv(M, hSession, pub, mech!, data, s.sig, ctxBytes, gp?.hash)
               ok = v.initRv === CKR_OK && v.rv === CKR_OK
               observed = ok
-                ? `hedged sig[${s.sig.length}B] verified back`
+                ? `hedged sig[${s.sig.length} B] verified back`
                 : `C_Verify(hedged sig) → ${rvName(v.rv)}`
             }
             await push(
               idFor('siggen-hedged'),
               algorithm,
-              `SigGen hedged · NIST sigGen ${tag} key/message · ctx ${ctxBytes.length}B · verify back`,
+              `SigGen hedged · NIST sigGen ${tag} key/message · ctx ${ctxBytes.length} B · verify back`,
               ok,
               `${observed} · CKH_HEDGE_REQUIRED draws fresh randomness, so this is a round-trip, ` +
                 `not a byte-match against NIST · ${srcTag(prov)}`,
@@ -516,7 +516,7 @@ export async function runSlhdsaPreHashSection(ctx: MldsaAcvpSectionCtx): Promise
               `Message SigGen deterministic · C_MessageSignInit/C_SignMessage of NIST sigGen ${tag} · byte-match`,
               ok,
               (ok
-                ? `sig[${s.sig!.length}B] byte-equal to NIST expected via the message-based interface`
+                ? `sig[${s.sig!.length} B] byte-equal to NIST expected via the message-based interface`
                 : `signature mismatch: ${diff}`) + ` · ${srcTag(prov)}`,
               {
                 ...base,
@@ -538,7 +538,7 @@ export async function runSlhdsaPreHashSection(ctx: MldsaAcvpSectionCtx): Promise
               const v = messageVerifyRv(M, hSession, pub, mech!, msg, s.sig, ctxBytes)
               ok = v.initRv === CKR_OK && v.rv === CKR_OK
               observed = ok
-                ? `hedged sig[${s.sig.length}B] verified back via C_VerifyMessage`
+                ? `hedged sig[${s.sig.length} B] verified back via C_VerifyMessage`
                 : `C_VerifyMessage(hedged sig) → ${rvName(v.rv)}`
             }
             await push(
@@ -607,7 +607,7 @@ export async function runSlhdsaPreHashSection(ctx: MldsaAcvpSectionCtx): Promise
           source: srcOf(prov),
         }
         const label =
-          `NIST sigVer ${tag} · ${mode} · ctx ${ctxBytes.length}B · ` +
+          `NIST sigVer ${tag} · ${mode} · ctx ${ctxBytes.length} B · ` +
           `expect ${t.testPassed ? 'valid' : `invalid (${t.reason})`}`
         const ids = {
           single: `slhdsa-prehash-nist-sigver-${ps}-${idTag}-${eName}`,
@@ -681,8 +681,8 @@ export async function runSlhdsaPreHashSection(ctx: MldsaAcvpSectionCtx): Promise
               algorithm,
               `${run.prefix} · ${label}`,
               ok,
-              `${observed} (expected ${rvName(want)})${verdict} · msg ${msg.length}B · ` +
-                `sig ${sig.length}B · ${srcTag(prov)}`,
+              `${observed} (expected ${rvName(want)})${verdict} · msg ${msg.length} B · ` +
+                `sig ${sig.length} B · ${srcTag(prov)}`,
               meta,
               observed
             )
@@ -758,7 +758,7 @@ export async function runSlhdsaPreHashSection(ctx: MldsaAcvpSectionCtx): Promise
         await push(
           idFor('sigver'),
           algorithm,
-          `Message SigVer · C_MessageVerifyInit/C_VerifyMessage of NIST sigGen ${tag} · ctx ${ctxBytes.length}B · expect valid`,
+          `Message SigVer · C_MessageVerifyInit/C_VerifyMessage of NIST sigGen ${tag} · ctx ${ctxBytes.length} B · expect valid`,
           ok,
           `${observed} (expected CKR_OK) · ${srcTag(CTX_SRC)}`,
           { ...base, expectedRv: 'CKR_OK' },
@@ -783,7 +783,7 @@ export async function runSlhdsaPreHashSection(ctx: MldsaAcvpSectionCtx): Promise
           `Message SigGen deterministic · C_MessageSignInit/C_SignMessage of NIST sigGen ${tag} · byte-match`,
           ok,
           (ok
-            ? `sig[${s.sig!.length}B] byte-equal to NIST expected via the message-based interface`
+            ? `sig[${s.sig!.length} B] byte-equal to NIST expected via the message-based interface`
             : `signature mismatch: ${diff}`) + ` · ${srcTag(CTX_SRC)}`,
           {
             ...base,
@@ -803,7 +803,7 @@ export async function runSlhdsaPreHashSection(ctx: MldsaAcvpSectionCtx): Promise
           const r = messageVerifyRv(M, hSession, pub, CKM_SLH_DSA, msg, s.sig, ctxBytes)
           ok = r.initRv === CKR_OK && r.rv === CKR_OK
           observed = ok
-            ? `hedged sig[${s.sig.length}B] verified back via C_VerifyMessage`
+            ? `hedged sig[${s.sig.length} B] verified back via C_VerifyMessage`
             : `C_VerifyMessage(hedged sig) → ${rvName(r.rv)}`
         }
         await push(
