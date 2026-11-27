@@ -249,8 +249,8 @@ function ToolHeader({
 
 /** The next tools after this one in its category (up to two), in the registry's order. */
 function nextToolsInCategory(currentToolId: string, currentCategory: string, sandbox = false) {
-  const sameCat = WORKSHOP_TOOLS.filter(
-    (t) => !t.wip && (sandbox ? t.sandbox : t.category === currentCategory)
+  const sameCat = WORKSHOP_TOOLS.filter((t) =>
+    sandbox ? t.sandbox : !t.wip && t.category === currentCategory
   )
   const at = sameCat.findIndex((t) => t.id === currentToolId)
   const ordered = at === -1 ? sameCat : [...sameCat.slice(at + 1), ...sameCat.slice(0, at)]
