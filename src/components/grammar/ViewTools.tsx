@@ -59,7 +59,11 @@ export function ViewToggle({ label, pressed, onToggle, icon, iconOnlyOnPhone }: 
       aria-label={label}
       data-view-tool="toggle"
       onClick={() => onToggle(!pressed)}
-      className={cn(VIEW_TOOL_CLASS, pressed && 'bg-highlight text-foreground')}
+      className={cn(
+        VIEW_TOOL_CLASS,
+        iconOnlyOnPhone && icon && 'max-md:justify-center max-md:gap-0 max-md:px-0',
+        pressed && 'bg-highlight text-foreground'
+      )}
     >
       {icon}
       <span className={cn(iconOnlyOnPhone && icon && 'max-md:sr-only')}>{label}</span>

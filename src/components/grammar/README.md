@@ -10,6 +10,109 @@ each piece implements. Facts live in one table each: chips in `chipRegistry.ts`,
 **Rule for lanes:** a published prop keeps its name and meaning. New behaviour arrives as a new
 optional prop, listed in the change log at the end of this file.
 
+## The rules (owner decisions 113 to 118)
+
+**Who changes what (113).** One grammar lane changes the shared parts (`src/components/grammar`)
+and the tokens and type classes (`src/styles`). A page lane only chooses a shape, fills its slots
+with shared parts and passes data. A page that needs something the grammar lacks asks for a new
+part (below); it never draws a look-alike, never adds page-local sizes, colours, borders or
+spacing, and never puts a block of its own between two slots.
+
+**First screen (114).** On a laptop, the first screen is, in this order and nothing else: the page
+header (eyebrow, title, one-line summary, count chip, ONE For-you line), the notice band, ONE
+filter row (lens pills, type pills, search; the rest behind More filters), the At a glance tiles,
+then the start of the main list or tool. On a phone: the header (count chip and a one-line For-you
+toggle kept), one row with the Filters sheet button and the search, the tiles (number, label,
+action), then the first rows.
+
+**Everything else (115).** Four places only: the left facet column (desktop; the same groups in
+the Filters sheet on a phone), named closed sections after the main block (`ClosedSection`: title,
+one-line summary, count; opens in place; `#id` opens it), the one record viewer for record detail,
+and the notice band's More (or a block's ⓘ, `info`) for a short explanation. A paragraph above a
+list, a caption under the header, a second banner or a strip above the tiles is not allowed.
+
+**Rows (118).** The rich row is two lines plus details on demand. Line 1: type chip (`before`),
+title, status chips (lifecycle; New or Updated), the row's own controls (bookmark, Open source).
+Line 2: ID · publisher · date · one-line summary, clamped. Topics (`topics`, as `TagChip`s),
+Trust, review status, size and source notes (`details`) sit behind the row's expand ▸ and in the
+viewer. One chip shape per row: registry words use `Chip`, free words `TagChip`.
+
+**Filters and view tools.** Filters are `FacetPill`s with the 2 px ink outline. View tools (sort,
+Rows/Cards/Table, Advanced search) change how the list shows, not what it holds: `SortControl`,
+`ViewSwitch` and `ViewToggle` in the muted view-tool look, in the main block's heading `aside`.
+
+## The four shapes (decision 116)
+
+Every page is one shape (`shapes.tsx`), with one fixed order. A shape takes named slots only; it
+has no `children`, so nothing can be put between them. In development each shape checks its
+first-screen slots (`checkFirstScreen`) and warns, naming the page and the slot, when a slot holds
+something that is not the grammar part named for it; a page test can call
+`checkFirstScreen(root, 'list')` and expect `[]`.
+
+| Shape         | Pages                                                                                                          | Slots, in order                                                                                                                                                                                                             |
+| ------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ListPage`    | Library, Threats, Timeline, Patents, Community, Algorithms, Compliance, Changelog, Revisions, Migrate products | `header` · `notice` · `tabs` · `filters` · `activeFilters` · `tiles` · [`facets` \| `main`] · `sections` · `viewer`                                                                                                         |
+| `ToolPage`    | 61 Playground tools, 37 Business tools, OpenSSL Studio                                                         | `header` (T1) · `notice` (B) · `seeded` (S) · `brief` (T2) · `engine` (T3) · `tabs` (T4) · [`setup` T5 · `run` T6 · `output` T7 · `checks` T8 · `checkYourself` T10 · `next` T11 · `record` T12 \| `panel` T9] · `sections` |
+| `StepPage`    | Assess, quiz setup, Migrate plan                                                                               | `header` · `notice` · `tabs` · `progress` · `step` · `sections` · `viewer`                                                                                                                                                  |
+| `ReadingPage` | lessons, About, Terms, Editorial independence, FAQ                                                             | `header` · `notice` · [`contents` \| `body` · `stepBar`] · `sections` · `related` · `viewer`                                                                                                                                |
+
+**Hub pages** (Home, Explore, Learn, Report, Command Center, Simulation, Navigate) are assembled
+from the same parts in the same order of ideas: `PageHeader`, `NoticeLine`, at most one row of
+choices (`ChoiceChips`, `PageTabBar` or `FilterRow`), `StatTiles` or one `CardGrid` as the main
+block, then `ShapeSections`. Simulation and Navigate keep their full-screen frames; inside them
+only element rules apply (chips, buttons, type, tokens). A hub page with a list in it uses
+`ListPage` for that part of the page.
+
+### Which part for what
+
+| You have                                            | Use                                                                     | Slot                  |
+| --------------------------------------------------- | ----------------------------------------------------------------------- | --------------------- |
+| The page title, summary, count, For-you note        | `PageHeader` (`eyebrow`, `count.title` for a hover note, `forYou`)      | `header`              |
+| A disclaimer, a banner, a long caveat               | `NoticeLine` (`more` folds the long text)                               | `notice`              |
+| A deep-link or "changed since you saved" note       | the page's note wrapped in `<div data-notice>`                          | `notice`              |
+| Role, industry, region narrowing                    | `LensBar`, passed as `FilterRow.lens` (role narrowing stays visible)    | `filters`             |
+| Type or category pills, search                      | `FilterRow` (`maxVisible` puts the rest behind More filters)            | `filters`             |
+| Filters in force                                    | `activeFilters` (`ActiveFilters`)                                       | `activeFilters`       |
+| Counts that filter, purpose doors                   | `StatTiles` titled At a glance (`info` for its note)                    | `tiles`               |
+| Many filter groups with counts                      | `FacetColumn` (`detail` for a line under a row)                         | `facets`              |
+| Records                                             | `RecordList` of `RecordRow`s, `DataTable` (cards on phones), `CardGrid` | `main`                |
+| Sort, view switch, Advanced search                  | `SortControl`, `ViewSwitch`, `ViewToggle` in the block's `aside`        | `main`                |
+| A bar or column chart                               | `ChartPanel` (`layout` `bars` or `columns`, `selectedBar`, `note`)      | `main` or a section   |
+| Countries or lanes over years (dots, phases, today) | `LanesChart`                                                            | `main` or a section   |
+| Dated lanes, a message sequence                     | `TimelineLanes` (`pageSize` lists long lanes)                           | `main` or a section   |
+| Recently changed, picks for the role                | `RecordStrip`, `FeaturedRow` with `hideTitle`, inside a section         | `sections`            |
+| Panels, clocks, breakdowns, extra tables            | the block with `hideTitle`, inside a section                            | `sections`            |
+| Record detail, Endorse, Flag, Try, Spec             | `RecordViewer` (or `KnowledgeRecordViewer`)                             | `viewer`              |
+| A tool's description, worked example, next tools    | `ToolBriefCard`, `NextCards`                                            | `brief`, `next`       |
+| A long text's contents and section steps            | `ContentsRail` / `ProseBlock`, `SectionStepBar`                         | `contents`, `stepBar` |
+
+### How a page asks for a new part
+
+Write to the grammar lane: the page, the screenshot of the board or live 4.228.2 that shows the
+need, why no existing part or prop fits, and the smallest prop that would. The grammar lane adds
+it once (with a story, a test and a change-log line) for every page. Until then the page keeps
+the live behaviour in a closed section; it does not draw its own version.
+
+### How to build a page on a shape (for the page lanes)
+
+1. Pick the shape from the table above. Replace the page's outer `<div>` with it.
+2. `header`: one `PageHeader`. Move any caption into `count.title`; any second line into the
+   notice band's `more`.
+3. `notice`: one `NoticeLine`. Fold every banner of the page into its `more` (text unchanged).
+4. `filters`: on a desktop one `FilterRow` with `lens={<LensBar …/>}`, the type pills and the
+   search; on a phone `<div data-filter-part>` with the `FilterDrawer` button and the search
+   (the drawer holds the lens, the type pills, quick views and the facet groups).
+5. `activeFilters`: the page's active filter list and its Clear filters.
+6. `tiles`: `StatTiles` titled "At a glance"; explanations go in `info`.
+7. `facets`: `FacetColumn` (desktop only). `main`: the one main block, its tools in `aside`.
+8. `sections`: everything else live 4.228.2 shows, each as `{ id, title, summary, count,
+content }`. Keep all richness (decision 48): exposure clocks, more breakdowns, consent
+   strips, panels, exports. Put a block in with `hideTitle`; `defaultOpen` only where the owner
+   chose open (Library's Recently changed and Start here).
+9. `viewer`: the record viewer; row actions (Try, Spec, Endorse, Flag) live there.
+10. Check: `checkFirstScreen(root, shape)` returns `[]` in the page's test, and the page shows in
+    the consistency sheet (`/dev-gate/grammar` and the consistency images) like its peers.
+
 ## Element rules (section 2)
 
 | Export                                   | File                            | Props (main ones)                                                                                                                                                                                               | Section  |
@@ -253,3 +356,30 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
   - `WizardStep.panel` (one bordered card holding the bar, the pills, the question and the buttons), `.progress` (a bar and "n of m answered" in place of "Step n of m"), `.stepChips`, `.currentChipId` and `.onChipSelect` (the step names as pills that go to a step); `.columns` also takes 3 and the panel's question is a section title.
   - `GridCard.action.disabled` (an action that cannot be used yet, a locked capstone, keeps its label).
 - 4.229.0 (mockup-match round 5, application pages): new `FramePanel`, `FramePanels`, `ChoiceRows`, `MonoBox` and `OutputPane` (`panels.tsx`, one story, tests) for an application frame that keeps a list, a working area with its output, and a side panel together (OpenSSL Studio's Learn, Explore and Workbench). `NoticeLine` takes optional `expanded` (written as `aria-expanded` on More when `onMore` opens a longer note). `GlossaryRail` (learnkit) takes optional `variant` (`rail` is unchanged; `panel` draws no card of its own: the sections are closed rows with their counts, the search field appears once a section is open) and `extraSections` (more closed rows after the glossary's, for the tool's Files). Simulation: the local `Eyebrow` atom now uses the grammar's `type-eyebrow` style (a caller's own text colour still wins); the start picker is a `StickerCard` with `RoleButton`s and `roleButtonClass` links, its heading in the section title style. Navigate: `PageHeader` above the canvas; the guide starts closed on a phone (`guideStartsClosed`).
+- 4.229.0 (grammar consolidation, decisions 113 to 118): one part each, four shapes.
+  - Merged: `ColumnBars` (Compliance) and the Community `layout`/`toggleAt` into `ChartPanel`
+    (`layout` `bars` | `columns`, `selectedBar`, `note`; "Show as table" always at the top);
+    the Timeline `DatedRowChart` is `LanesChart` (`LaneRow`, `LaneMark`, `LaneBar`);
+    `TimelineLanes.listed` is implied by `pageSize`; the Library `SortControl` is the grammar's
+    (`options` required; the Library keeps its options in `Library/SortControl.tsx`);
+    `PageHeader.caption` and `captionTitle` are gone (`count.title` is the hover note);
+    `NoticeLine.tail` was not taken (use `text`); `PageHeader.forYouOnPhone` was not taken (the
+    For-you line shows on phones as a one-line toggle, and the count chip shows on phones).
+  - Taken from the page lanes: `DataTable.flowing`, `.expandWhen` and child rows as phone cards
+    (Algorithms); `FilterRow.maxVisible` (now "More filters") and `search.placeholder`
+    (Business tools); `FacetOption.tone` and `ToneDot`, `Chip.tone` for a category chip, the
+    external-link mark on a `CardGrid` action (site); `FacetColumnItem.detail` (Timeline);
+    `PageTab.note` and the `›` not doubled on card actions (planning); `ChoiceChipOption.icon`
+    (apps); `RecordRow.progress` and `SectionStepBar` (Learn); `PageHeader.titleAside`,
+    `ToolBriefCard`, `NextCards`, `ForYouLine` (Playground); the `pqcStatus` chip family
+    (Compliance); the page's own summary wins in `KnowledgeRecordViewer` (Timeline).
+  - New: `ClosedSection` and `ExpanderIcon`; `ListPage`, `ToolPage`, `StepPage`, `ReadingPage`,
+    `ShapeSections`, `ActiveFilters`, `checkFirstScreen`, `SLOT_PARTS`, `FIRST_SCREEN_SLOTS`;
+    `ViewSwitch`, `ViewToggle`, `VIEW_TOOL_CLASS` (and `SegmentedControl.look`); `TagChip`;
+    `FilterRow.lens`; `BlockFrame.info` (every block); `RecordStrip.hideTitle`,
+    `FeaturedRow.hideTitle` (a hidden-title block still shows its `aside`).
+  - Changed look: `RecordRow` is two lines with an expand for `topics` and `details`
+    (decision 118); `FilterRow.view` is a view switch (radios, not pressed buttons); `StatTiles`
+    hide the hint and shrink the number on a phone.
+  - Library is the first page on `ListPage`. The development-only route `/dev-gate/grammar`
+    renders every story.
