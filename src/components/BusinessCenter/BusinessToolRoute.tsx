@@ -245,14 +245,24 @@ export const BusinessToolRoute = () => {
     />
   )
 
-  // T11: the declared next step.
-  const next = nextStepFor(route, selectedPersona)
-  const nextCards: NextCard[] = next
-    ? [{ id: 'next', eyebrow: 'Next step', title: next.label, to: next.to }]
-    : []
-
   const related = businessToolRelations(tool.id)
   const capability = getBusinessCapabilityChecklist(tool.id)
+
+  // T11: the declared next step, the CSWP.39 section in the Library, and a tool of the same phase.
+  const next = nextStepFor(route, selectedPersona)
+  const samePhase = related.find((r) => /phase/i.test(r.reason))
+  const nextCards: NextCard[] = [
+    ...(next ? [{ id: 'next', eyebrow: 'Next step', title: next.label, to: next.to }] : []),
+    {
+      id: 'hub-source',
+      eyebrow: 'Hub source',
+      title: `CSWP.39 ${tool.cswp39SectionRef} in the Library`,
+      to: '/library?cswp39=1',
+    },
+    ...(samePhase
+      ? [{ id: 'phase', eyebrow: samePhase.reason, title: samePhase.title, to: samePhase.to }]
+      : []),
+  ]
 
   // Everything else, as named closed sections after the tool (decisions 101 and 115).
   const sections: ShapeSection[] = [

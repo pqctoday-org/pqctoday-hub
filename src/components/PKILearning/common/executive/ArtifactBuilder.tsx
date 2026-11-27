@@ -4,6 +4,8 @@ import { Eye, Edit3 } from 'lucide-react'
 import {
   AccordionGroup,
   EvidenceChip,
+  FramePanel,
+  Heading,
   PickerField,
   RecordExportBar,
   RoleButton,
@@ -668,19 +670,20 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
             </aside>
           </div>
         ) : (
-          <div className="space-y-8">
+          // One document panel: every section a heading over its fields (not a card per section).
+          <FramePanel label={title} as="section" className="gap-5">
             {sections.map((section) => (
-              <div key={section.id} className="glass-panel p-6 space-y-4">
+              <div key={section.id} className="flex flex-col gap-3">
                 <div>
-                  <h2 className="text-lg font-semibold text-foreground">{section.title}</h2>
+                  <Heading className="type-block-title text-heading">{section.title}</Heading>
                   {section.description && (
-                    <p className="text-sm text-muted-foreground mt-1">{section.description}</p>
+                    <p className="type-small text-muted-foreground">{section.description}</p>
                   )}
                 </div>
                 {renderFields(section)}
               </div>
             ))}
-          </div>
+          </FramePanel>
         )
       ) : (
         <ExportableArtifact
