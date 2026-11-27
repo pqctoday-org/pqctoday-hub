@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import '@testing-library/jest-dom'
 import { PQCProtocolMatrix } from './PQCProtocolMatrix'
+
+vi.mock('@/services/knowledge/knowledgeReader', async () =>
+  (await import('@/test/fixtures/fakeKnowledgeReader')).fakeKnowledgeReaderModule()
+)
+const viewerOf = () => screen.findByRole('complementary', { name: /^Record:/ })
 
 function Probe() {
   return <span data-testid="url-search">{useLocation().search}</span>
@@ -22,43 +27,43 @@ const rowFor = (container: HTMLElement, id: string) =>
   container.querySelector(`[data-deeplink-id="${id}"]`)
 
 describe('PQCProtocolMatrix — successor button keeps the address bar in step', () => {
-  it('opens the successor and writes ?protocol=<successor> (heatmap row)', () => {
+  it('opens the successor and writes ?protocol=<successor> (table row)', async () => {
     renderAt('/algorithms?tab=support')
     fireEvent.click(screen.getByRole('button', { name: /no PQC path → TLS 1\.3/ }))
     expect(urlSearch()).toContain('protocol=tls-1-3')
-    expect(screen.getByRole('dialog')).toHaveTextContent('TLS 1.3')
+    expect(await viewerOf()).toHaveTextContent('tls-1-3')
   })
 
-  it('replaces ?protocol=<deprecated> with the successor when the reader arrived on a deprecated row', () => {
+  it('replaces ?protocol=<deprecated> with the successor when the reader arrived on a deprecated row', async () => {
     renderAt('/algorithms?tab=support&protocol=tls-1-2')
     expect(urlSearch()).toContain('protocol=tls-1-2')
     fireEvent.click(
-      within(screen.getByRole('dialog')).getByRole('button', { name: /no PQC path → TLS 1\.3/ })
+      within(await viewerOf()).getByRole('button', { name: /no PQC path → TLS 1\.3/ })
     )
     expect(urlSearch()).toContain('protocol=tls-1-3')
     expect(urlSearch()).not.toContain('protocol=tls-1-2')
   })
 
-  it('shows the way out on a detailed-view card too', () => {
+  it('an older detailed-view link shows the same table with the way out', () => {
     renderAt('/algorithms?tab=support&matrixView=detailed')
     fireEvent.click(screen.getByRole('button', { name: /no PQC path → TLS 1\.3/ }))
     expect(urlSearch()).toContain('protocol=tls-1-3')
   })
 
-  it('lists the deprecated protocols a row replaces, and opens one from the dialog', () => {
+  it('lists the deprecated protocols a row replaces, and opens one from the viewer', async () => {
     renderAt('/algorithms?tab=support&protocol=tls-1-3')
-    const dialog = screen.getByRole('dialog')
-    expect(dialog).toHaveTextContent(/replaces/)
-    fireEvent.click(within(dialog).getByRole('button', { name: 'SSL 3.0' }))
+    const viewer = await viewerOf()
+    expect(viewer).toHaveTextContent(/replaces/)
+    fireEvent.click(within(viewer).getByRole('button', { name: 'SSL 3.0' }))
     expect(urlSearch()).toContain('protocol=ssl-3-0')
   })
 })
 
 describe('PQCProtocolMatrix — deprecated rows are reachable', () => {
-  it('a deep link to a deprecated row keeps that row in the table after the dialog closes', () => {
+  it('a deep link to a deprecated row keeps that row in the table after the viewer closes', async () => {
     const { container } = renderAt('/algorithms?tab=support&protocol=ikev1')
     expect(rowFor(container, 'ikev1')).not.toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /close/i }))
+    fireEvent.click(within(await viewerOf()).getByRole('button', { name: 'Close' }))
     expect(urlSearch()).not.toContain('protocol=')
     expect(rowFor(container, 'ikev1')).not.toBeNull()
     expect(screen.getByRole('button', { name: /Hide deprecated/ })).toHaveAttribute(
@@ -141,17 +146,19 @@ describe('PQCProtocolMatrix — the deprecated toggle says what the table is doi
 })
 
 describe('PQCProtocolMatrix — specification chips never dead-end', () => {
-  it('opens the cited page in a new tab when the Library does not hold it', () => {
-    renderAt('/algorithms?tab=support&matrixView=detailed&matrixQ=KMIP')
-    const chip = screen.getAllByRole('link', { name: /KMIP 3\.0 CSD02/ })[0]
+  it('opens the cited page in a new tab when the Library does not hold it', async () => {
+    renderAt('/algorithms?tab=support&protocol=kmip')
+    const chip = within(await viewerOf()).getAllByRole('link', { name: /KMIP 3\.0 CSD02/ })[0]
     expect(chip).toHaveAttribute('href', 'https://docs.oasis-open.org/kmip/kmip-spec/v3.0/')
     expect(chip).toHaveAttribute('target', '_blank')
     expect(chip).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
-  it('opens the Library entry for a vendor id that used to miss', () => {
-    renderAt('/algorithms?tab=support&matrixView=detailed&matrixQ=PKCS')
-    const chip = screen.getAllByRole('link', { name: /PKCS#11 v3\.2 OS|pkcs11-spec/i })[0]
+  it('opens the Library entry for a vendor id that used to miss', async () => {
+    renderAt('/algorithms?tab=support&protocol=pkcs11')
+    const chip = within(await viewerOf()).getAllByRole('link', {
+      name: /PKCS#11 v3\.2 OS|pkcs11-spec/i,
+    })[0]
     expect(chip.getAttribute('href')).toBe('/library?ref=PKCS11-V32-OS-OASIS')
     expect(chip).not.toHaveAttribute('target')
   })

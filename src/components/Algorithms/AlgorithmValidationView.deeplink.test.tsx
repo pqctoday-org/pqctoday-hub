@@ -69,12 +69,12 @@ describe('AlgorithmValidationView — deep links', () => {
     expect(onUpdateParams).toHaveBeenLastCalledWith({ section: null, kat: null })
   })
 
-  it('closing the linked section falls back to another open one', () => {
+  it('opening another section closes the linked one and clears its own parameter', () => {
     const onUpdateParams = vi.fn()
     render(<AlgorithmValidationView sectionParam="kat" onUpdateParams={onUpdateParams} />)
     fireEvent.click(sectionButton(/Implementation Attacks/))
-    fireEvent.click(sectionButton(/Known-answer checks/))
     expect(onUpdateParams).toHaveBeenLastCalledWith({ section: 'attacks', kat: null })
+    expect(sectionButton(/Known-answer checks/)).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('re-reads ?section on same-route change', async () => {
@@ -125,8 +125,12 @@ describe('AlgorithmValidationView — deep links', () => {
     const { rerender } = render(<AlgorithmValidationView />)
     expect(sectionButton(/Known-answer checks/)).toHaveAttribute('aria-expanded', 'false')
     expect(sectionButton(/Coverage Matrix/)).toHaveAttribute('aria-expanded', 'false')
-    rerender(<AlgorithmValidationView katParam="SHA2-256s" polarityParam="boundary" />)
+    rerender(<AlgorithmValidationView katParam="SHA2-256s" />)
     expect(sectionButton(/Known-answer checks/)).toHaveAttribute('aria-expanded', 'true')
+    expect(sectionButton(/Coverage Matrix/)).toHaveAttribute('aria-expanded', 'false')
+    // One section is open at a time: the next link takes over.
+    rerender(<AlgorithmValidationView polarityParam="boundary" />)
+    expect(sectionButton(/Known-answer checks/)).toHaveAttribute('aria-expanded', 'false')
     expect(sectionButton(/Coverage Matrix/)).toHaveAttribute('aria-expanded', 'true')
     expect(await screen.findByText('coverage boundary')).toBeInTheDocument()
   })
@@ -181,16 +185,19 @@ describe('AlgorithmValidationView — jump strip', () => {
     render(<AlgorithmValidationView onUpdateParams={onUpdateParams} />)
     expect(screen.queryByText(/^coverage/)).toBeNull()
     fireEvent.click(screen.getByRole('link', { name: 'Coverage & open gaps' }))
-    expect(onUpdateParams).toHaveBeenLastCalledWith({ section: 'coverage' })
+    // The section the persona opened by default closes with its own parameter.
+    expect(onUpdateParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ section: 'coverage' })
+    )
     expect(screen.getByText(/^coverage/)).toBeInTheDocument()
     expect(window.location.hash).toBe('')
   })
 
-  it('leaves an open section open when its link is used', () => {
+  it('a jump link opens its section and names it in ?section', () => {
     const onUpdateParams = vi.fn()
     render(<AlgorithmValidationView onUpdateParams={onUpdateParams} />)
     fireEvent.click(screen.getByRole('link', { name: 'Known-answer checks' }))
-    expect(onUpdateParams).toHaveBeenLastCalledWith({ section: 'kat' })
+    expect(onUpdateParams).toHaveBeenLastCalledWith(expect.objectContaining({ section: 'kat' }))
     expect(screen.getByText(/^kat/)).toBeInTheDocument()
   })
 })

@@ -17,36 +17,30 @@ import {
   type ProtocolMatrixRow,
   type DimensionStatus,
   type DimensionRef,
-  type OssLibrary,
   type PlaygroundTool,
   type PersonaStageGranularity,
 } from '../../data/pqcProtocolMatrix'
 import { usePersonaStore } from '../../store/usePersonaStore'
 import { StageCollapseToggle } from './StageCollapseToggle'
 import {
-  ExternalLink,
   FlaskConical,
   AlertTriangle,
   FileText,
-  LayoutGrid,
-  Table2,
   Calendar,
   GitBranch,
   Rocket,
-  Zap,
   Search,
   X,
   ArrowUp,
   ArrowDown,
   Globe2,
-  Star,
-  ChevronRight,
   History,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { CardGrid, Chip, DataTable, type DataColumn } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
-import { ProtocolDetailModal } from './ProtocolDetailModal'
+import { ProtocolViewer, protocolTag } from './ProtocolDetail'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { useScrollToDeepLinkTarget, deepLinkSelector } from '@/hooks/useScrollToDeepLinkTarget'
 import { resolveToolLink, toolLinkLabel, toolLinkTitle } from './matrixToolLink'
@@ -59,17 +53,11 @@ import {
   parseMatrixStatusParam,
   passesAvailabilityFilter,
   passesStatusFilter,
-  rowMaturity,
-  replacedRows,
-  rowMaturityMax,
   sortProtocolRows,
-  successorOf,
   type AvailabilityFilter,
   type SortDirection,
   type SortKey,
 } from './protocolMatrixState'
-
-type ViewMode = 'heatmap' | 'detailed'
 
 interface DimensionBadgeProps {
   status: DimensionStatus
@@ -308,22 +296,6 @@ function testabilityTone(value: TestabilityValue): string {
   }
 }
 
-function LibraryChip({ lib, tone }: { lib: OssLibrary; tone: 'oss' | 'commercial' }) {
-  const toneClass =
-    tone === 'oss'
-      ? 'bg-primary/10 text-primary border-primary/20 hover:bg-primary/20'
-      : 'bg-accent/10 text-accent border-accent/20 hover:bg-accent/20'
-  return (
-    <Link
-      to={`/migrate?product=${encodeURIComponent(lib.productId)}`}
-      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] transition-colors ${toneClass}`}
-      title={lib.versionNote ? `${lib.name} — ${lib.versionNote}` : lib.name}
-    >
-      {lib.name}
-    </Link>
-  )
-}
-
 function TestabilityChip({
   label,
   value,
@@ -449,21 +421,6 @@ function DeploymentCountBadge({
   )
 }
 
-function DeploymentChip({ deployment }: { deployment: LiveDeployment }) {
-  return (
-    <a
-      href={deployment.referenceUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 rounded-md border border-status-success/30 bg-status-success/10 px-1.5 py-0.5 text-[11px] text-status-success transition-colors hover:bg-status-success/20"
-      title={`${deployment.what}${deployment.since ? ` (since ${deployment.since})` : ''} — opens reference`}
-    >
-      <Globe2 size={10} />
-      {deployment.provider}
-    </a>
-  )
-}
-
 function AvailabilityBadge({ count, tone }: { count: number; tone: 'oss' | 'commercial' }) {
   const longLabel = tone === 'oss' ? 'open-source' : 'commercial'
   if (count === 0) {
@@ -493,239 +450,6 @@ function AvailabilityBadge({ count, tone }: { count: number; tone: 'oss' | 'comm
 function getRowBlockerNames(protocolId: string): string[] {
   return TRANSPORT_ISSUES.filter((issue) => issue.affectedProtocolIds.includes(protocolId)).map(
     (issue) => issue.name
-  )
-}
-
-const DIMENSION_CARD_LABELS: Array<{
-  key: 'pureKem' | 'hybridKem' | 'pureSig' | 'hybridSig'
-  label: string
-}> = [
-  { key: 'pureKem', label: 'Pure KEM' },
-  { key: 'hybridKem', label: 'Hybrid KEM' },
-  { key: 'pureSig', label: 'Pure Sig' },
-  { key: 'hybridSig', label: 'Hybrid Sig' },
-]
-
-/** Small labelled section wrapper used inside an expanded protocol card. */
-function CardSection({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1">
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-        {label}
-      </span>
-      <div className="flex flex-wrap gap-1">{children}</div>
-    </div>
-  )
-}
-
-/**
- * Detailed-mode protocol card (progressive disclosure). Collapsed: name +
- * recommended star + inheritance chip + OSS/commercial/live summary + a
- * maturity meter (score normalized over applicable dimensions only, so
- * signature-only/KEM-only protocols aren't penalized for `na` cells).
- * Always-visible 4-dimension status strip. On
- * expand: specifications, implementations, live deployments, playground links,
- * and any transport-layer blockers. Replaces the old 8-column-wide table row.
- */
-function ProtocolCard({
-  p,
-  expanded,
-  onToggle,
-  onOpenDetail,
-  granularity,
-  parent,
-  onOpenProtocol,
-}: {
-  p: ProtocolMatrixRow
-  expanded: boolean
-  onToggle: () => void
-  onOpenDetail: () => void
-  granularity: PersonaStageGranularity
-  parent?: ProtocolMatrixRow
-  onOpenProtocol: (row: ProtocolMatrixRow) => void
-}) {
-  const successor = successorOf(p)
-  const replaces = replacedRows(p)
-  const oss = p.ossLibraries.length
-  const com = p.commercialLibraries.length
-  const live = p.liveDeployments?.length ?? 0
-  const maturity = rowMaturity(p)
-  const maturityMax = rowMaturityMax(p)
-  const blockers = getRowBlockerNames(p.id)
-  const specs = [...p.latestRelease, ...p.latestDraft]
-
-  return (
-    <div
-      data-deeplink-id={p.id}
-      className={`glass-panel overflow-hidden transition-colors ${
-        expanded ? 'border-primary/40' : ''
-      } ${p.recommended ? 'ring-1 ring-inset ring-status-warning/20' : ''}`}
-    >
-      {/* Collapsed header */}
-      <div className="flex items-center gap-2 p-3">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={onToggle}
-          aria-expanded={expanded}
-          aria-label={expanded ? `Collapse ${p.name}` : `Expand ${p.name}`}
-          className="h-7 w-7 shrink-0 p-0"
-        >
-          <ChevronRight
-            size={16}
-            className={`text-muted-foreground transition-transform ${expanded ? 'rotate-90' : ''}`}
-          />
-        </Button>
-
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {parent && <GitBranch size={12} className="shrink-0 text-muted-foreground" />}
-            <Button
-              type="button"
-              variant="link"
-              size="sm"
-              onClick={onOpenDetail}
-              className="h-auto p-0 text-left font-semibold text-foreground no-underline hover:underline"
-              aria-label={`Open details for ${p.name}`}
-            >
-              {p.name}
-            </Button>
-            {p.recommended && (
-              <span
-                className="inline-flex items-center gap-0.5 rounded border border-status-warning/30 bg-status-warning/10 px-1 py-0 text-[9px] font-medium text-status-warning"
-                title={p.recommendedReason ?? 'Reviewed deployment evidence (PQC Today synthesis)'}
-              >
-                <Star size={8} aria-hidden="true" />
-                Deployed
-              </span>
-            )}
-            {parent && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-muted-foreground/30 bg-muted/30 px-1.5 py-0 text-[10px] text-muted-foreground">
-                inherits {parent.name}
-              </span>
-            )}
-            {successor && (
-              <SuccessorButton from={p} successor={successor} onOpen={onOpenProtocol} />
-            )}
-            {replaces.length > 0 && (
-              <span className="text-[10px] leading-tight text-muted-foreground">
-                replaces {replaces.map((r) => r.name).join(', ')}
-              </span>
-            )}
-          </div>
-          <span className="text-[10px] leading-tight text-muted-foreground line-clamp-1">
-            {p.description}
-          </span>
-        </div>
-
-        {/* Summary + maturity meter */}
-        <div className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
-          <span className="text-[10px] text-muted-foreground">
-            {oss} OSS · {com} commercial · {live} live
-            {(p.implementationAvailability?.length ?? 0) > 0 && (
-              <> · {p.implementationAvailability?.length} availability reports</>
-            )}
-          </span>
-          <div
-            className="flex items-center gap-1.5"
-            title={
-              maturityMax === 0
-                ? 'No dimension applies to this protocol'
-                : `Maturity ${maturity} / ${maturityMax} (of dimensions that apply)`
-            }
-          >
-            <div className="h-1.5 w-20 rounded-full bg-border/60">
-              <div
-                className="h-full rounded-full bg-primary"
-                style={{ width: `${maturityMax === 0 ? 0 : (maturity / maturityMax) * 100}%` }}
-              />
-            </div>
-            <span className="font-mono text-[10px] text-muted-foreground">
-              {maturityMax === 0 ? 'N/A' : `${maturity}/${maturityMax}`}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Always-visible 4-dimension strip */}
-      <div className="grid grid-cols-2 gap-2 border-t border-border/50 px-3 py-2 lg:grid-cols-4">
-        {DIMENSION_CARD_LABELS.map(({ key, label }) => (
-          <div key={key} className="flex min-w-0 flex-col gap-1">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-              {label}
-            </span>
-            <DimensionBadge status={p.dimensions[key]} granularity={granularity} />
-          </div>
-        ))}
-      </div>
-
-      {/* Expanded detail */}
-      {expanded && (
-        <div className="space-y-3 border-t border-border/50 p-3">
-          {specs.length > 0 && (
-            <CardSection label="Specifications">
-              {specs.map((d) => (
-                <SpecLink
-                  key={d.id}
-                  docId={d.id}
-                  url={d.url}
-                  className="inline-flex items-center gap-1 rounded border border-border bg-muted/30 px-1.5 py-0.5 text-[10px] text-foreground hover:border-primary/50 hover:text-primary"
-                >
-                  <FileText size={10} />
-                  {d.id}
-                </SpecLink>
-              ))}
-            </CardSection>
-          )}
-
-          {oss + com > 0 && (
-            <CardSection label="Implementations">
-              {p.ossLibraries.map((lib) => (
-                <LibraryChip key={`oss-${lib.productId}`} lib={lib} tone="oss" />
-              ))}
-              {p.commercialLibraries.map((lib) => (
-                <LibraryChip key={`com-${lib.productId}`} lib={lib} tone="commercial" />
-              ))}
-            </CardSection>
-          )}
-
-          {live > 0 && p.liveDeployments && (
-            <CardSection label="Live deployments">
-              {p.liveDeployments.map((d, idx) => (
-                <DeploymentChip key={`${d.provider}-${idx}`} deployment={d} />
-              ))}
-            </CardSection>
-          )}
-
-          <ImplementationAvailabilityEvidence entries={p.implementationAvailability ?? []} />
-
-          <CardSection label="Try it">
-            <PlaygroundCell tools={p.playgrounds} />
-          </CardSection>
-
-          {blockers.length > 0 && (
-            <div className="flex items-start gap-1.5 rounded-md border border-status-warning/30 bg-status-warning/5 px-2 py-1.5 text-[11px] text-status-warning">
-              <AlertTriangle size={12} className="mt-0.5 shrink-0" />
-              <span>Transport-layer blockers: {blockers.join(', ')}</span>
-            </div>
-          )}
-
-          <div className="flex justify-end">
-            <Button
-              type="button"
-              variant="link"
-              size="sm"
-              onClick={onOpenDetail}
-              className="h-auto gap-1 p-0 text-xs text-primary"
-            >
-              Full details
-              <ExternalLink size={11} />
-            </Button>
-          </div>
-        </div>
-      )}
-    </div>
   )
 }
 
@@ -778,9 +502,6 @@ export function PQCProtocolMatrix({ embedded = false }: PQCProtocolMatrixProps =
   // deep link or a refresh reproduces the exact same table. Values are
   // validated against the known-good sets so a malformed/hallucinated link
   // degrades to the default instead of crashing.
-  const [viewMode, setViewMode] = useState<ViewMode>(() =>
-    searchParams.get('matrixView') === 'detailed' ? 'detailed' : 'heatmap'
-  )
   const [searchText, setSearchText] = useState(() => searchParams.get('matrixQ') ?? '')
   const [statusFilter, setStatusFilter] = useState<DimensionStatusValue[]>(() =>
     parseMatrixStatusParam(searchParams.get('matrixStatus'))
@@ -800,14 +521,12 @@ export function PQCProtocolMatrix({ embedded = false }: PQCProtocolMatrixProps =
   // chat answer, Back/Forward) used to do nothing because the state above is
   // only seeded once. Keyed on the raw param strings, so the user's own
   // clicks — which write the same value they set — are a no-op here.
-  const rawMatrixView = searchParams.get('matrixView')
   const rawMatrixQ = searchParams.get('matrixQ')
   const rawMatrixStatus = searchParams.get('matrixStatus')
   const rawMatrixAvailability = searchParams.get('matrixAvailability')
   const rawMatrixSort = searchParams.get('matrixSort')
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- URL→state sync */
-    setViewMode(rawMatrixView === 'detailed' ? 'detailed' : 'heatmap')
     setSearchText(rawMatrixQ ?? '')
     const nextStatus = parseMatrixStatusParam(rawMatrixStatus)
     setStatusFilter((prev) => (prev.join(',') === nextStatus.join(',') ? prev : nextStatus))
@@ -816,7 +535,7 @@ export function PQCProtocolMatrix({ embedded = false }: PQCProtocolMatrixProps =
     setSortKey(sort.key)
     setSortDirection(sort.direction)
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [rawMatrixView, rawMatrixQ, rawMatrixStatus, rawMatrixAvailability, rawMatrixSort])
+  }, [rawMatrixQ, rawMatrixStatus, rawMatrixAvailability, rawMatrixSort])
   const [showStageHelp, setShowStageHelp] = useState(false)
   // ?protocol=<id> preselects that row's detail modal (powers the
   // "Related: Protocol Matrix" breadcrumb from sandbox scenarios). Resolved
@@ -825,7 +544,6 @@ export function PQCProtocolMatrix({ embedded = false }: PQCProtocolMatrixProps =
     const p = searchParams.get('protocol')
     return p ? (PROTOCOL_MATRIX.find((r) => r.id === p) ?? null) : null
   })
-  const firstRecommendedRef = useRef<HTMLTableRowElement | null>(null)
   // The protocol a deep link arrived on. When its modal is closed, scroll to
   // (and ring) its row so the reader keeps their place in the matrix. A
   // hidden historical row simply isn't found — the scroll hook times out.
@@ -835,8 +553,6 @@ export function PQCProtocolMatrix({ embedded = false }: PQCProtocolMatrixProps =
     scrollTarget ? `${scrollTarget.id}:${scrollTarget.seq}` : null,
     scrollTarget ? deepLinkSelector(scrollTarget.id) : null
   )
-  // Single-open accordion for the detailed-mode protocol cards.
-  const [expandedProtocolId, setExpandedProtocolId] = useState<string | null>(null)
   // WS12: deprecated migration-source rows, off by default. Not a URL param —
   // it is a view preference, not a shareable filter state.
   // A deep link to a deprecated row (?protocol=ikev1) must land on a table that
@@ -845,7 +561,6 @@ export function PQCProtocolMatrix({ embedded = false }: PQCProtocolMatrixProps =
     const arrived = searchParams.get('protocol')
     return Boolean(arrived && PROTOCOL_MATRIX.find((r) => r.id === arrived)?.historical)
   })
-  const isHeatmap = viewMode === 'heatmap'
   // A typed search lists deprecated rows that match it (filteredRows), whatever the
   // toggle says, so the toggle must say what the table is doing.
   const searching = searchText.trim() !== ''
@@ -876,14 +591,6 @@ export function PQCProtocolMatrix({ embedded = false }: PQCProtocolMatrixProps =
       )
     },
     [setSearchParams]
-  )
-
-  const handleViewModeChange = useCallback(
-    (mode: ViewMode) => {
-      setViewMode(mode)
-      updateMatrixParams({ matrixView: mode === 'heatmap' ? null : mode })
-    },
-    [updateMatrixParams]
   )
 
   const handleSearchTextChange = useCallback(
@@ -1000,7 +707,11 @@ export function PQCProtocolMatrix({ embedded = false }: PQCProtocolMatrixProps =
   useEffect(() => {
     if (!highlightRecommended) return
     const frame = requestAnimationFrame(() => {
-      firstRecommendedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      const first = RECOMMENDED_ROWS[0]
+      if (!first) return
+      document
+        .querySelector(`[data-deeplink-id="${CSS.escape(first.id)}"]`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     })
     return () => cancelAnimationFrame(frame)
   }, [highlightRecommended])
@@ -1050,6 +761,131 @@ export function PQCProtocolMatrix({ embedded = false }: PQCProtocolMatrixProps =
     })
   }
 
+  const effectiveBlockers = (id: string) => getRowBlockerNames(id)
+  const dimensionColumn = (
+    key: 'pureKem' | 'hybridKem' | 'pureSig' | 'hybridSig',
+    header: string
+  ): DataColumn<ProtocolMatrixRow> => ({
+    key,
+    header,
+    className: 'w-[180px] max-w-[180px]',
+    phone: key === 'pureKem' || key === 'hybridKem' ? 'meta' : undefined,
+    phoneText: (p) => dimensionLabel(p.dimensions[key].value),
+    render: (p) => (
+      <DimensionBadge
+        status={p.dimensions[key]}
+        compact
+        blockerNames={effectiveBlockers(p.id)}
+        granularity={effectiveGranularity}
+      />
+    ),
+  })
+  const columns: DataColumn<ProtocolMatrixRow>[] = [
+    {
+      key: 'protocol',
+      header: 'Protocol',
+      phone: 'title',
+      phoneText: (p) => p.name,
+      className: 'min-w-[12rem]',
+      render: (p) => {
+        const parent = p.inheritsFromProtocolId
+          ? PROTOCOL_MATRIX.find((r) => r.id === p.inheritsFromProtocolId)
+          : undefined
+        const successor = p.supersededByProtocolId
+          ? PROTOCOL_MATRIX.find((r) => r.id === p.supersededByProtocolId)
+          : undefined
+        return (
+          <div className="flex flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {parent && <GitBranch size={12} className="shrink-0 text-muted-foreground" />}
+              <span
+                className={parent ? 'font-semibold italic text-muted-foreground' : 'font-semibold'}
+              >
+                {p.name}
+              </span>
+              {p.recommended && (
+                <Chip
+                  family="category"
+                  word="Deployed"
+                  title={
+                    p.recommendedReason ?? 'Reviewed deployment evidence (PQC Today synthesis)'
+                  }
+                />
+              )}
+            </div>
+            {parent && (
+              <span className="text-[10px] leading-tight text-muted-foreground">
+                inherits from <span className="font-medium text-foreground">{parent.name}</span>
+              </span>
+            )}
+            {!parent && p.inheritedBy && p.inheritedBy.length > 0 && (
+              <span
+                className="inline-flex w-fit items-center gap-1 rounded-md border border-accent/30 bg-accent/10 px-1.5 py-0 text-[10px] text-accent"
+                title={`Same PQC posture also covers: ${p.inheritedBy.join(', ')}`}
+              >
+                <GitBranch size={9} />
+                inherits: {p.inheritedBy.join(', ')}
+              </span>
+            )}
+            {/* WS12: the dead end and its way out. Without this a row of four `na` cells reads as
+                "not applicable" rather than "no PQC path exists — go here instead". */}
+            {successor && <SuccessorButton from={p} successor={successor} onOpen={openProtocol} />}
+            {p.supersedes && p.supersedes.length > 0 && (
+              <span
+                className="w-fit text-[10px] leading-tight text-muted-foreground"
+                title={`This protocol is the post-quantum migration target for: ${p.supersedes
+                  .map((id) => PROTOCOL_MATRIX.find((r) => r.id === id)?.name ?? id)
+                  .join(', ')}`}
+              >
+                replaces{' '}
+                {p.supersedes
+                  .map((id) => PROTOCOL_MATRIX.find((r) => r.id === id)?.name ?? id)
+                  .join(', ')}
+              </span>
+            )}
+          </div>
+        )
+      },
+    },
+    dimensionColumn('pureKem', 'Pure KEM'),
+    dimensionColumn('hybridKem', 'Hybrid KEM'),
+    dimensionColumn('pureSig', 'Pure Sig'),
+    dimensionColumn('hybridSig', 'Hybrid Sig'),
+    {
+      key: 'libraries',
+      header: 'Libraries',
+      headerTitle: 'Libraries — open-source and commercial',
+      render: (p) => (
+        <div className="flex flex-wrap gap-1">
+          <AvailabilityBadge count={p.ossLibraries.length} tone="oss" />
+          <AvailabilityBadge count={p.commercialLibraries.length} tone="commercial" />
+        </div>
+      ),
+    },
+    {
+      key: 'deployment',
+      header: 'Deployment / Availability Evidence',
+      phone: 'status',
+      render: (p) => (
+        <>
+          <DeploymentCountBadge
+            deployments={p.liveDeployments ?? []}
+            noDeploymentReason={p.noDeploymentReason}
+          />
+          <ImplementationAvailabilityEvidence
+            entries={p.implementationAvailability ?? []}
+            compact
+          />
+        </>
+      ),
+    },
+    {
+      key: 'playground',
+      header: 'Playground',
+      render: (p) => <PlaygroundCell tools={p.playgrounds} compact />,
+    },
+  ]
+
   return (
     <div className="space-y-6">
       {unknownProtocolId && (
@@ -1059,51 +895,6 @@ export function PQCProtocolMatrix({ embedded = false }: PQCProtocolMatrixProps =
           onDismiss={dismissUnknownProtocol}
         />
       )}
-      {/* Reviewed deployment evidence — detailed view only */}
-      {!isHeatmap && RECOMMENDED_ROWS.length > 0 && (
-        <div className="glass-panel p-4 space-y-3">
-          <div className="flex items-center gap-2">
-            <Star size={15} className="text-status-warning shrink-0" />
-            <h2 className="text-sm font-semibold font-display text-heading">
-              Reviewed deployment evidence (PQC Today synthesis)
-            </h2>
-          </div>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            Protocols with published PQC support and public production deployments that PQC Today
-            has reviewed. This summarises evidence; it is not a recommendation for any organisation
-            or product.
-          </p>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {RECOMMENDED_ROWS.map((row) => (
-              <div
-                key={row.id}
-                className="rounded-md border border-status-warning/25 bg-status-warning/5 p-3"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => openProtocol(row)}
-                    className="text-sm font-semibold text-foreground hover:underline text-left p-0 h-auto"
-                  >
-                    {row.name}
-                  </Button>
-                  <span className="inline-flex items-center gap-1 rounded border border-status-warning/30 bg-status-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-status-warning shrink-0">
-                    <Star size={9} aria-hidden="true" />
-                    Deployment evidence
-                  </span>
-                </div>
-                {row.recommendedReason && (
-                  <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-                    {row.recommendedReason}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Intro panel + view toggle */}
       <div className="glass-panel space-y-3 p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -1121,32 +912,10 @@ export function PQCProtocolMatrix({ embedded = false }: PQCProtocolMatrixProps =
               </span>
             </div>
             <p className="text-sm text-muted-foreground">
-              {isHeatmap
-                ? 'Heatmap view — standardization status (4 PQC dimensions) and availability of open-source and commercial implementations across protocol families.'
-                : 'Detailed view — latest stable release, latest active draft, the 4 PQC dimensions, open-source and commercial implementations, and which dimensions our in-browser playground can exercise.'}
+              Standardization status (4 PQC dimensions) and availability of open-source and
+              commercial implementations across protocol families. Open a protocol for its latest
+              release and draft, deployments, playground tools and sources.
             </p>
-          </div>
-          <div className="inline-flex shrink-0 rounded-md border border-border bg-card p-0.5">
-            <Button
-              variant={isHeatmap ? 'gradient' : 'ghost'}
-              size="sm"
-              onClick={() => handleViewModeChange('heatmap')}
-              className="gap-1.5"
-              aria-pressed={isHeatmap}
-            >
-              <LayoutGrid size={14} />
-              Heatmap
-            </Button>
-            <Button
-              variant={!isHeatmap ? 'gradient' : 'ghost'}
-              size="sm"
-              onClick={() => handleViewModeChange('detailed')}
-              className="gap-1.5"
-              aria-pressed={!isHeatmap}
-            >
-              <Table2 size={14} />
-              Detailed
-            </Button>
           </div>
         </div>
         {personaGranularity !== 'full' && (
@@ -1415,339 +1184,59 @@ export function PQCProtocolMatrix({ embedded = false }: PQCProtocolMatrixProps =
         </span>
       </div>
 
-      {/* Heatmap mode — compact protocol × dimension grid */}
-      {isHeatmap && (
-        <div className="glass-panel overflow-x-auto">
-          <table className="w-full text-sm">
-            <caption className="sr-only">
-              PQC protocol support heatmap: standardisation stage of each protocol for pure KEM,
-              hybrid KEM, pure signature and hybrid signature, with reviewed deployment evidence and
-              playground tools
-            </caption>
-            <thead>
-              <tr className="border-b border-border bg-muted/40">
-                <th className="sticky left-0 z-10 bg-muted/60 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Protocol
-                </th>
-                <th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Pure KEM
-                </th>
-                <th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Hybrid KEM
-                </th>
-                <th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Pure Sig
-                </th>
-                <th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Hybrid Sig
-                </th>
-                <th
-                  className="px-3 py-2 text-left uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading"
-                  title="Libraries — open-source (blue) and commercial (accent)"
-                >
-                  Libraries
-                </th>
-                <th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Deployment / Availability Evidence
-                </th>
-                <th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Playground
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredRows.length === 0 && (
-                <tr>
-                  <td colSpan={8} className="px-3 py-8 text-center text-sm text-muted-foreground">
-                    No protocols match the current filters.{' '}
-                    <Button
-                      type="button"
-                      variant="link"
-                      size="sm"
-                      onClick={clearFilters}
-                      className="h-auto p-0 text-primary"
-                    >
-                      Clear filters
-                    </Button>
-                  </td>
-                </tr>
-              )}
-              {filteredRows.map((p) => {
-                const parent = p.inheritsFromProtocolId
-                  ? PROTOCOL_MATRIX.find((r) => r.id === p.inheritsFromProtocolId)
-                  : undefined
-                const isInheritance = Boolean(parent)
-                const successor = p.supersededByProtocolId
-                  ? PROTOCOL_MATRIX.find((r) => r.id === p.supersededByProtocolId)
-                  : undefined
-                const rowBlockerNames = isHeatmap ? getRowBlockerNames(p.id) : []
-                const isRecommended = Boolean(p.recommended)
-                const isFirstRecommended =
-                  isRecommended && RECOMMENDED_ROWS.findIndex((r) => r.id === p.id) === 0
-                return (
-                  <tr
-                    key={p.id}
-                    data-deeplink-id={p.id}
-                    ref={isFirstRecommended ? firstRecommendedRef : undefined}
-                    className={`border-b border-border/50 align-top transition-colors ${
-                      isRecommended && highlightRecommended
-                        ? 'bg-status-warning/5 ring-1 ring-inset ring-status-warning/20'
-                        : isInheritance
-                          ? 'bg-muted/10 hover:bg-muted/30'
-                          : 'hover:bg-muted/20'
-                    }`}
-                  >
-                    <td className="sticky left-0 z-10 bg-card px-3 py-3">
-                      <div className="flex flex-col gap-1">
-                        <div className="flex items-center gap-1.5">
-                          {isInheritance && (
-                            <GitBranch size={12} className="shrink-0 text-muted-foreground" />
-                          )}
-                          <Button
-                            type="button"
-                            variant="link"
-                            size="sm"
-                            onClick={() => openProtocol(p)}
-                            className={`h-auto p-0 font-semibold text-left no-underline hover:underline focus-visible:underline ${
-                              isInheritance ? 'italic text-muted-foreground' : 'text-foreground'
-                            }`}
-                            aria-label={`Open details for ${p.name}`}
-                          >
-                            {p.name}
-                          </Button>
-                          {isRecommended && (
-                            <span
-                              className="inline-flex items-center gap-0.5 rounded border border-status-warning/30 bg-status-warning/10 px-1 py-0 text-[9px] font-medium text-status-warning shrink-0"
-                              title={
-                                p.recommendedReason ??
-                                'Reviewed deployment evidence (PQC Today synthesis)'
-                              }
-                            >
-                              <Star size={8} aria-hidden="true" />
-                              Deployed
-                            </span>
-                          )}
-                        </div>
-                        {isInheritance && parent && (
-                          <span className="text-[10px] leading-tight text-muted-foreground">
-                            inherits from{' '}
-                            <span className="font-medium text-foreground">{parent.name}</span>
-                          </span>
-                        )}
-                        {!isInheritance && p.inheritedBy && p.inheritedBy.length > 0 && (
-                          <span
-                            className="inline-flex w-fit items-center gap-1 rounded-md border border-accent/30 bg-accent/10 px-1.5 py-0 text-[10px] text-accent"
-                            title={`Same PQC posture also covers: ${p.inheritedBy.join(', ')}`}
-                          >
-                            <GitBranch size={9} />
-                            inherits: {p.inheritedBy.join(', ')}
-                          </span>
-                        )}
-                        {/* WS12: the dead end and its way out. Without this a row
-                            of four `na` cells reads as "not applicable" rather
-                            than "no PQC path exists — go here instead". */}
-                        {successor && (
-                          <SuccessorButton from={p} successor={successor} onOpen={openProtocol} />
-                        )}
-                        {p.supersedes && p.supersedes.length > 0 && (
-                          <span
-                            className="w-fit text-[10px] leading-tight text-muted-foreground"
-                            title={`This protocol is the post-quantum migration target for: ${p.supersedes
-                              .map((id) => PROTOCOL_MATRIX.find((r) => r.id === id)?.name ?? id)
-                              .join(', ')}`}
-                          >
-                            replaces{' '}
-                            {p.supersedes
-                              .map((id) => PROTOCOL_MATRIX.find((r) => r.id === id)?.name ?? id)
-                              .join(', ')}
-                          </span>
-                        )}
-                        {!isHeatmap && (
-                          <span className="text-[10px] leading-tight text-muted-foreground line-clamp-2">
-                            {p.description}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-2 py-3 align-top w-[180px] max-w-[180px]">
-                      <DimensionBadge
-                        status={p.dimensions.pureKem}
-                        compact={isHeatmap}
-                        blockerNames={rowBlockerNames}
-                        granularity={effectiveGranularity}
-                      />
-                    </td>
-                    <td className="px-2 py-3 align-top w-[180px] max-w-[180px]">
-                      <DimensionBadge
-                        status={p.dimensions.hybridKem}
-                        compact={isHeatmap}
-                        blockerNames={rowBlockerNames}
-                        granularity={effectiveGranularity}
-                      />
-                    </td>
-                    <td className="px-2 py-3 align-top w-[180px] max-w-[180px]">
-                      <DimensionBadge
-                        status={p.dimensions.pureSig}
-                        compact={isHeatmap}
-                        blockerNames={rowBlockerNames}
-                        granularity={effectiveGranularity}
-                      />
-                    </td>
-                    <td className="px-2 py-3 align-top w-[180px] max-w-[180px]">
-                      <DimensionBadge
-                        status={p.dimensions.hybridSig}
-                        compact={isHeatmap}
-                        blockerNames={rowBlockerNames}
-                        granularity={effectiveGranularity}
-                      />
-                    </td>
-                    <td className="px-3 py-3">
-                      {isHeatmap ? (
-                        <div className="flex flex-wrap gap-1">
-                          <AvailabilityBadge count={p.ossLibraries.length} tone="oss" />
-                          <AvailabilityBadge
-                            count={p.commercialLibraries.length}
-                            tone="commercial"
-                          />
-                        </div>
-                      ) : p.ossLibraries.length === 0 && p.commercialLibraries.length === 0 ? (
-                        <span className="text-xs text-muted-foreground">—</span>
-                      ) : (
-                        <div className="flex flex-wrap gap-1">
-                          {p.ossLibraries.map((lib) => (
-                            <LibraryChip key={`oss-${lib.productId}`} lib={lib} tone="oss" />
-                          ))}
-                          {p.commercialLibraries.map((lib) => (
-                            <LibraryChip key={`com-${lib.productId}`} lib={lib} tone="commercial" />
-                          ))}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-3 py-3">
-                      {isHeatmap ? (
-                        <DeploymentCountBadge
-                          deployments={p.liveDeployments ?? []}
-                          noDeploymentReason={p.noDeploymentReason}
-                        />
-                      ) : !p.liveDeployments || p.liveDeployments.length === 0 ? (
-                        <span
-                          className="inline-flex items-center gap-1 text-xs text-muted-foreground"
-                          title="No reviewed production-deployment evidence"
-                        >
-                          <Globe2 size={11} className="opacity-50" /> No reviewed evidence
-                        </span>
-                      ) : (
-                        <div className="flex flex-wrap gap-1">
-                          {p.liveDeployments.map((d, idx) => (
-                            <DeploymentChip key={`${d.provider}-${idx}`} deployment={d} />
-                          ))}
-                        </div>
-                      )}
-                      <ImplementationAvailabilityEvidence
-                        entries={p.implementationAvailability ?? []}
-                        compact={isHeatmap}
-                      />
-                    </td>
-                    <td className="px-3 py-3">
-                      <PlaygroundCell tools={p.playgrounds} compact={isHeatmap} />
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <DataTable
+        title="PQC protocol support matrix"
+        hideTitle
+        caption="PQC protocol support heatmap: standardisation stage of each protocol for pure KEM, hybrid KEM, pure signature and hybrid signature, with reviewed deployment evidence and playground tools"
+        columns={columns}
+        rows={filteredRows}
+        getTag={protocolTag}
+        onOpen={(tag) => {
+          const row = filteredRows.find((r) => protocolTag(r) === tag)
+          if (row) openProtocol(row)
+        }}
+        openTag={selectedProtocol ? protocolTag(selectedProtocol) : null}
+        rowMarked={(p) => Boolean(p.recommended && highlightRecommended)}
+        rowAttrs={(p) => ({ 'data-deeplink-id': p.id })}
+        emptyThing="protocols"
+        onClearFilters={hasActiveFilters ? clearFilters : undefined}
+        cellControls
+      />
 
-      {/* Detailed mode — expandable card per protocol */}
-      {!isHeatmap && (
-        <div className="space-y-2">
-          {filteredRows.length === 0 ? (
-            <div className="glass-panel px-3 py-8 text-center text-sm text-muted-foreground">
-              No protocols match the current filters.{' '}
-              <Button
-                type="button"
-                variant="link"
-                size="sm"
-                onClick={clearFilters}
-                className="h-auto p-0 text-primary"
-              >
-                Clear filters
-              </Button>
-            </div>
-          ) : (
-            filteredRows.map((p) => (
-              <ProtocolCard
-                key={p.id}
-                p={p}
-                expanded={expandedProtocolId === p.id}
-                onToggle={() => setExpandedProtocolId((cur) => (cur === p.id ? null : p.id))}
-                onOpenDetail={() => openProtocol(p)}
-                onOpenProtocol={openProtocol}
-                granularity={effectiveGranularity}
-                parent={
-                  p.inheritsFromProtocolId
-                    ? PROTOCOL_MATRIX.find((r) => r.id === p.inheritsFromProtocolId)
-                    : undefined
+      {/* Transport-layer blockers: cross-cutting issues that affect PQC handshake performance */}
+      {TRANSPORT_ISSUES.length > 0 && (
+        <CardGrid
+          title={`Transport-Layer Blockers (${TRANSPORT_ISSUES.length})`}
+          cards={TRANSPORT_ISSUES.map((issue) => ({
+            id: issue.id,
+            title: issue.name,
+            body: (
+              <>
+                <span>{issue.description}</span>
+                <span className="mt-1 block type-small text-muted-foreground">
+                  <strong>Affects:</strong>{' '}
+                  {issue.affectedProtocolIds
+                    .map((pid) => PROTOCOL_MATRIX.find((p) => p.id === pid)?.name ?? pid)
+                    .join(', ')}
+                </span>
+              </>
+            ),
+            action: issue.referenceUrl
+              ? {
+                  label: 'Source',
+                  href: issue.referenceUrl,
+                  external: true,
+                  ariaLabel: `Source for ${issue.name}`,
                 }
-              />
-            ))
-          )}
-        </div>
+              : undefined,
+          }))}
+        />
       )}
 
-      {/* Transport-layer blockers panel (detailed view only) */}
-      {!isHeatmap && TRANSPORT_ISSUES.length > 0 && (
-        <div className="glass-panel space-y-3 p-4">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-lg font-semibold font-display text-heading">
-              <Zap size={18} className="text-status-warning" />
-              Transport-Layer Blockers ({TRANSPORT_ISSUES.length})
-            </h2>
-            <span className="text-xs text-muted-foreground">
-              Cross-cutting issues that affect PQC handshake performance
-            </span>
-          </div>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            {TRANSPORT_ISSUES.map((issue) => {
-              const affected = issue.affectedProtocolIds
-                .map((pid) => PROTOCOL_MATRIX.find((p) => p.id === pid)?.name ?? pid)
-                .join(', ')
-              return (
-                <div
-                  key={issue.id}
-                  className="rounded-md border border-status-warning/30 bg-status-warning/5 p-3"
-                >
-                  <div className="mb-1.5 flex items-start justify-between gap-2">
-                    <span className="text-sm font-semibold text-foreground">{issue.name}</span>
-                    {issue.referenceUrl && (
-                      <a
-                        href={issue.referenceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="shrink-0 text-primary hover:text-primary/80"
-                        title="Authoritative reference"
-                      >
-                        <ExternalLink size={11} />
-                      </a>
-                    )}
-                  </div>
-                  <p className="mb-2 text-xs text-muted-foreground">{issue.description}</p>
-                  <div className="text-[10px] text-muted-foreground">
-                    <span className="font-medium text-foreground">Affects:</span> {affected}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Protocol detail modal */}
-      <ProtocolDetailModal
-        isOpen={selectedProtocol !== null}
-        onClose={closeProtocol}
+      {/* The protocol in the one record viewer */}
+      <ProtocolViewer
         protocol={selectedProtocol}
+        onClose={closeProtocol}
         onSelectProtocol={openProtocol}
       />
     </div>

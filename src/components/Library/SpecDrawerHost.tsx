@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * SpecDrawerHost — opens the library's document drawer *in place*, on whatever
+ * SpecDrawerHost — opens the library's document in the one record viewer *in place*, on whatever
  * page you're already on, from a `?spec=<library reference_id>` param.
  *
  * Mounted once at the router level (App.tsx), so any surface can deep-link a
@@ -8,7 +8,7 @@
  * position, filters and table state. The URL carries the state, so Back closes
  * the drawer and the link stays copy-pasteable.
  *
- * Everything heavy — LibraryDetailDrawer and the ~900KB library CSV it reads —
+ * Everything heavy — the viewer's Library panels and the ~900KB library CSV they read —
  * is behind a dynamic import, deliberately: routes are code-split, and a static
  * import here would pull the whole library dataset into every page's bundle.
  * The cost is paid only once someone actually opens a spec.
@@ -17,11 +17,11 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
 import type { LibraryItem } from '@/data/libraryData'
-import type { LibraryDetailDrawer as LibraryDetailDrawerType } from './redesign/LibraryDetailDrawer'
+import type { LibraryRecordViewer as LibraryRecordViewerType } from './LibraryRecordViewer'
 
 interface LoadedSpec {
   ref: string
-  Drawer: typeof LibraryDetailDrawerType
+  Viewer: typeof LibraryRecordViewerType
   item: LibraryItem
 }
 
@@ -46,14 +46,14 @@ export function SpecDrawerHost() {
     const fallback = () => {
       if (!cancelled) navigate(`/library?ref=${encodeURIComponent(specRef)}`, { replace: true })
     }
-    Promise.all([import('./redesign/LibraryDetailDrawer'), import('@/data/libraryData')])
+    Promise.all([import('./LibraryRecordViewer'), import('@/data/libraryData')])
       .then(([drawerMod, dataMod]) => {
         if (cancelled) return
         // A retired ref opens the document that superseded it, in place; that
         // document's "Previous revisions" lists the retired id.
         const item = dataMod.findLibraryItemByRef(specRef) ?? dataMod.findLibrarySuccessor(specRef)
         if (!item) return fallback()
-        setLoaded({ ref: specRef, Drawer: drawerMod.LibraryDetailDrawer, item })
+        setLoaded({ ref: specRef, Viewer: drawerMod.LibraryRecordViewer, item })
       })
       .catch(fallback)
     return () => {
@@ -65,12 +65,14 @@ export function SpecDrawerHost() {
   // never flashes the previous document.
   if (!specRef || !loaded || loaded.ref !== specRef) return null
 
-  const { Drawer, item } = loaded
+  const { Viewer, item } = loaded
   return (
-    <Drawer
+    <Viewer
       item={item}
       bookmarked={libraryBookmarks.includes(item.referenceId)}
       onToggleBookmark={toggleLibraryBookmark}
+      // The knowledge file holds no record for this document: the full page explains it.
+      onNotFound={(ref) => navigate(`/library?ref=${encodeURIComponent(ref)}`, { replace: true })}
       onClose={() => {
         const next = new URLSearchParams(params)
         next.delete('spec')

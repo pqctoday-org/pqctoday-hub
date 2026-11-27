@@ -17,6 +17,7 @@ import { loadKnowledgeReader, type KnowledgeReader } from '@/services/knowledge/
 import type { KnowledgeRecord } from '@/services/knowledge/knowledgeTypes'
 import { buildEndorsementUrl, buildFlagUrl, type EndorsementCategory } from '@/utils/endorsement'
 import { relatedFromLinks, relationTableOf } from './relatedAdapter'
+import type { ChipProps } from './Chip'
 import { RecordViewer, type ViewerFact, type ViewerRecord } from './RecordViewer'
 import { goPath } from './url/recordUrl'
 
@@ -30,6 +31,22 @@ export interface ViewerExtra {
   detail?: React.ReactNode
   /** The "Source & trust" body (slot V7). */
   sourceAndTrust?: React.ReactNode
+  /** V1: the status chip, and more chips after it. A page whose records carry their own lifecycle sets them. */
+  status?: ChipProps
+  chips?: ChipProps[]
+  /** V4: the summary, for a record whose file entry has none. */
+  summary?: string
+  /** V3: one more line under the identity line. */
+  identityNote?: string
+  /** V9: whether the page already keeps this record (Save then shows as pressed). */
+  saved?: boolean
+  /** The Endorse and Flag addresses the page prepared (they carry the record's own details); without them the viewer builds the plain ones. */
+  endorseUrl?: string
+  flagUrl?: string
+  /** What Ask Assistant sends, when the record's title alone is not the question to ask. */
+  assistantQuestion?: string
+  /** Own fields of the record the viewer leaves out of the key facts (the page shows its own version). */
+  omitFacts?: string[]
 }
 
 export interface KnowledgeRecordViewerProps {
@@ -62,6 +79,7 @@ const IDENTITY_KEYS = new Set([
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
 const YEAR = /^\d{4}$/
+const ISO_MONTH = /^\d{4}-\d{2}$/
 
 function factValue(key: string, raw: string | string[]): string {
   const text = Array.isArray(raw) ? raw.join(', ') : raw
@@ -89,9 +107,11 @@ function identityOf(rec: KnowledgeRecord): { issuedBy?: string; date?: string } 
     ? undefined
     : YEAR.test(raw)
       ? formatDate(raw, 'year')
-      : ISO_DAY.test(raw)
-        ? formatDate(raw, 'day', { relative: false })
-        : raw
+      : ISO_MONTH.test(raw)
+        ? formatDate(raw, 'month')
+        : ISO_DAY.test(raw)
+          ? formatDate(raw, 'day', { relative: false })
+          : raw
   return { issuedBy: issuedBy || undefined, date }
 }
 
@@ -105,17 +125,25 @@ export function toViewerRecord(
   extra?: ViewerExtra
 ): ViewerRecord {
   const { issuedBy, date } = identityOf(rec)
+  const omit = new Set(extra?.omitFacts ?? [])
   const own: ViewerFact[] = Object.entries(rec.fields ?? {})
-    .filter(([k, v]) => !IDENTITY_KEYS.has(k) && (Array.isArray(v) ? v.length > 0 : v !== ''))
+    .filter(
+      ([k, v]) =>
+        !IDENTITY_KEYS.has(k) && !omit.has(k) && (Array.isArray(v) ? v.length > 0 : v !== '')
+    )
     .map(([k, v]) => ({ key: k, value: factValue(k, v) }))
   return {
     tag: rec.id,
     typeLabel: sentenceCase(rec.kind || recordTypeInfo(rec.type)?.type || rec.type),
     title: rec.label || null,
     titleFromSummary: !rec.label,
+    status: extra?.status,
+    chips: extra?.chips,
     issuedBy,
     date,
-    summary: rec.extract,
+    identityNote: extra?.identityNote,
+    saved: extra?.saved,
+    summary: rec.extract || extra?.summary,
     provenance: {
       reviewed: Boolean(rec.verified),
       verified: rec.verified ?? null,
@@ -164,9 +192,10 @@ export function KnowledgeRecordViewer({
     if (missing && tag) onNotFound?.(tag)
   }, [missing, tag, onNotFound])
 
+  const extras = React.useMemo(() => (rec && extra ? extra(rec) : undefined), [rec, extra])
   const record = React.useMemo(
-    () => (rec && loaded ? toViewerRecord(loaded.reader, rec, extra?.(rec)) : null),
-    [rec, loaded, extra]
+    () => (rec && loaded ? toViewerRecord(loaded.reader, rec, extras) : null),
+    [rec, loaded, extras]
   )
 
   if (tag && failed === tag) return null
@@ -186,6 +215,11 @@ export function KnowledgeRecordViewer({
   }
   const feedback = (kind: 'endorse' | 'flag') => (t: string) => {
     if (!feedbackCategory || !record) return
+    const prepared = kind === 'endorse' ? extras?.endorseUrl : extras?.flagUrl
+    if (prepared) {
+      window.open(prepared, '_blank', 'noopener,noreferrer')
+      return
+    }
     const params = {
       category: feedbackCategory,
       title: `${kind === 'endorse' ? 'Endorse' : 'Flag'}: ${record.title ?? t}`,
@@ -206,7 +240,7 @@ export function KnowledgeRecordViewer({
       record={missing ? null : record}
       relations={loaded ? relationTableOf(loaded.reader) : undefined}
       onClose={onClose}
-      onAskAssistant={() => ask(record?.title ?? tag ?? '')}
+      onAskAssistant={() => ask(extras?.assistantQuestion ?? record?.title ?? tag ?? '')}
       onSave={onSave}
       onCopyLink={copyLink}
       onOpenRelated={(t) => (onOpenRelated ? onOpenRelated(t) : navigate(goPath(t)))}

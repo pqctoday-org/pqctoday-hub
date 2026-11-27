@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { render, screen, within, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
 import { MobileProtocolMatrixView } from '@/components/Mobile/screens/MobileProtocolMatrixView'
 import { PQCProtocolMatrix } from './PQCProtocolMatrix'
-import { ProtocolDetailModal } from './ProtocolDetailModal'
+import { ProtocolDetail } from './ProtocolDetail'
 import { parseMatrixAvailabilityParam, passesAvailabilityFilter } from './protocolMatrixState'
+
+vi.mock('@/services/knowledge/knowledgeReader', async () =>
+  (await import('@/test/fixtures/fakeKnowledgeReader')).fakeKnowledgeReaderModule()
+)
 
 const pkcs11 = PROTOCOL_MATRIX.find((row) => row.id === 'pkcs11')!
 const renderMatrix = (query: string, mobile = false) =>
@@ -75,7 +79,7 @@ describe('vendor API availability and production deployment are distinct evidenc
 
   it('the desktop category filter shows availability without a live count or deployed star', () => {
     renderMatrix('matrixQ=PKCS%2311&matrixAvailability=has-availability')
-    expect(screen.getByText('2 vendor availability reports')).toBeInTheDocument()
+    expect(screen.getAllByText('2 vendor availability reports').length).toBeGreaterThan(0)
     expect(screen.queryByText('2 live')).not.toBeInTheDocument()
     expect(screen.queryByText('Deployed')).not.toBeInTheDocument()
     expect(screen.queryByText('Production', { exact: true })).not.toBeInTheDocument()
@@ -88,7 +92,7 @@ describe('vendor API availability and production deployment are distinct evidenc
     renderMatrix('matrixQ=PKCS%2311')
     fireEvent.click(screen.getByRole('button', { name: /^All rows/ }))
     fireEvent.click(screen.getByRole('option', { name: 'Has vendor availability evidence' }))
-    expect(screen.getByText('2 vendor availability reports')).toBeInTheDocument()
+    expect(screen.getAllByText('2 vendor availability reports').length).toBeGreaterThan(0)
     fireEvent.click(screen.getByRole('button', { name: /Has vendor availability evidence/ }))
     fireEvent.click(screen.getByRole('option', { name: 'Has live deployment' }))
     expect(screen.queryByText('2 vendor availability reports')).not.toBeInTheDocument()
@@ -97,33 +101,36 @@ describe('vendor API availability and production deployment are distinct evidenc
   it('the live filter excludes PKCS#11 rather than treating vendor availability as deployment', () => {
     renderMatrix('matrixQ=PKCS%2311&matrixAvailability=has-deployment')
     expect(screen.queryByText('2 vendor availability reports')).not.toBeInTheDocument()
-    expect(
-      screen.queryByRole('button', { name: 'Open details for PKCS#11' })
-    ).not.toBeInTheDocument()
+    // eslint-disable-next-line testing-library/no-node-access
+    expect(document.querySelector('tr[data-deeplink-id="pkcs11"]')).toBeNull()
   })
 
-  it('the detailed card retains availability evidence, separate zero live count and tools', () => {
-    renderMatrix('matrixView=detailed&matrixQ=PKCS%2311')
-    fireEvent.click(screen.getByRole('button', { name: 'Expand PKCS#11' }))
-    expect(screen.getByText(/0 live/)).toBeInTheDocument()
-    expect(screen.queryByText('Production', { exact: true })).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Vendor availability (2)' })).toBeInTheDocument()
+  it('the open protocol keeps availability evidence, separate zero live count and tools', async () => {
+    renderMatrix('matrixQ=PKCS%2311&protocol=pkcs11')
+    const viewer = await screen.findByRole('complementary', { name: /^Record:/ })
+    expect(
+      within(viewer).getByRole('heading', { name: 'Live deployments (0)' })
+    ).toBeInTheDocument()
+    expect(within(viewer).queryByText('Production', { exact: true })).not.toBeInTheDocument()
+    expect(
+      within(viewer).getByRole('heading', { name: 'Vendor availability (2)' })
+    ).toBeInTheDocument()
     expectAvailabilitySources(
-      screen.getByRole('region', { name: 'Vendor implementation availability' })
+      within(viewer).getByRole('region', { name: 'Vendor implementation availability' })
     )
   })
 
-  it('the desktop modal keeps both exact source links and mechanism/version scope outside Live deployments', () => {
+  it('the protocol panel keeps both exact source links and mechanism/version scope outside Live deployments', () => {
     render(
       <MemoryRouter>
-        <ProtocolDetailModal isOpen onClose={() => {}} protocol={pkcs11} />
+        <ProtocolDetail protocol={pkcs11} />
       </MemoryRouter>
     )
-    const dialog = within(screen.getByRole('dialog'))
-    expect(dialog.queryByText('Production', { exact: true })).not.toBeInTheDocument()
-    expect(dialog.getByRole('heading', { name: 'Live deployments (0)' })).toBeInTheDocument()
+    const panel = within(screen.getByTestId('protocol-detail'))
+    expect(panel.queryByText('Production', { exact: true })).not.toBeInTheDocument()
+    expect(panel.getByRole('heading', { name: 'Live deployments (0)' })).toBeInTheDocument()
     expectAvailabilitySources(
-      dialog.getByRole('region', { name: 'Vendor implementation availability' })
+      panel.getByRole('region', { name: 'Vendor implementation availability' })
     )
   })
 

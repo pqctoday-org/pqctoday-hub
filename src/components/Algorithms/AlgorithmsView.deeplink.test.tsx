@@ -219,14 +219,16 @@ describe('AlgorithmsView — deep links', () => {
     ).toBeInTheDocument()
   })
 
-  it('a filter change on the persona-default tab still pins ?tab (share carries it)', async () => {
+  it('a filter change on the first tab does not write a tab key; on another landing tab it still pins ?tab', async () => {
     const defaultTab = getAlgorithmDefaults('developer').tab
     renderAt('/algorithms')
     await screen.findByTestId(defaultTab === 'detailed' ? 'detailed-body' : 'transition-body')
     expect(urlSearch()).not.toContain('tab=')
     fireEvent.click(screen.getAllByRole('button', { name: /Everything/ })[0])
     await waitFor(() => expect(urlSearch()).toContain('quickview=none'))
-    expect(urlSearch()).toContain(`tab=${defaultTab}`)
+    // The first tab (the Transition Guide) is keyless; any other landing tab is pinned.
+    if (defaultTab === 'transition') expect(urlSearch()).not.toContain('tab=')
+    else expect(urlSearch()).toContain('tab=')
   })
 
   it('follows ?quickview and ?cnsa on a second link while already on the page', async () => {

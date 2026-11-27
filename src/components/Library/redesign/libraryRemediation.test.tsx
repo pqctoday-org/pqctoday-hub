@@ -33,9 +33,11 @@ import { getTrustScore } from '@/data/trustScore'
 import { xrefsByResource } from '@/data/trustedSourceXrefData'
 import { trustedSources } from '@/data/trustedSourcesData'
 import { libraryClassificationFacts, relatedLearnModules } from './libraryDetailFacts'
-import { LibraryDetailDrawer } from './LibraryDetailDrawer'
-import { documentTypeDescription } from '@/components/Library/libraryDocumentTypes'
+import { openLibraryViewer } from '@/test/helpers/openLibraryViewer'
 
+vi.mock('@/services/knowledge/knowledgeReader', async () =>
+  (await import('@/test/fixtures/fakeKnowledgeReader')).fakeKnowledgeReaderModule()
+)
 vi.mock('@/embed/platform', () => ({ isNativeApp: () => false }))
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn() } }))
 vi.mock('@/hooks/useIsMobileShell', () => ({ useIsMobileShell: () => false }))
@@ -299,45 +301,36 @@ describe('Applied Quantum crosswalk panel', () => {
   })
 })
 
-describe('detail drawer', () => {
-  const noop = () => undefined
-  const open = (item: LibraryItem, onOpenRef = vi.fn()) => {
-    render(
-      <MemoryRouter>
-        <LibraryDetailDrawer
-          item={item}
-          bookmarked={false}
-          onToggleBookmark={noop}
-          onClose={noop}
-          onOpenRef={onOpenRef}
-        />
-      </MemoryRouter>
-    )
-    return onOpenRef
+describe('record viewer', () => {
+  const open = async (item: LibraryItem, onOpenRef = vi.fn()) => {
+    const { viewer } = await openLibraryViewer(item, { onOpenRef })
+    return { viewer, onOpenRef }
   }
 
-  it('lists classification tags and the Learn modules that use the document', () => {
+  it('lists classification tags and the Learn modules that use the document', async () => {
     const item = libraryData.find(
       (i) => relatedLearnModules(i).length > 0 && libraryClassificationFacts(i).length > 0
     )
     if (!item) return
-    open(item)
-    const modules = screen.getByTestId('drawer-learn-modules')
+    const { viewer } = await open(item)
+    const modules = within(viewer).getByTestId('viewer-learn-modules')
     const first = relatedLearnModules(item)[0]
     expect(within(modules).getByRole('link', { name: first.title })).toHaveAttribute(
       'href',
       `/learn/${first.id}`
     )
     const fact = libraryClassificationFacts(item)[0]
-    expect(screen.getByText(fact.label)).toBeInTheDocument()
+    expect(within(viewer).getByText(fact.label)).toBeInTheDocument()
   })
 
-  it('a "Builds on" entry naming a retired id opens its successor', () => {
+  it('a "Builds on" entry naming a retired id opens its successor', async () => {
     const linked = libraryData.find((i) => (i.priorRevisions?.length ?? 0) > 0)
     if (!linked) return
     const retired = linked.priorRevisions![0].referenceId
-    const onOpenRef = open(base({ referenceId: 'citing-row', dependencies: retired }))
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(`${retired} → `) }))
+    const { viewer, onOpenRef } = await open(
+      base({ referenceId: 'citing-row', dependencies: retired })
+    )
+    fireEvent.click(within(viewer).getByRole('button', { name: new RegExp(`${retired} → `) }))
     expect(onOpenRef).toHaveBeenCalledWith(linked.referenceId)
   })
 })
@@ -370,28 +363,6 @@ describe('spec drawer on another page', () => {
     fireEvent.click(within(section).getByRole('button', { name: dep }))
     const search = new URLSearchParams(screen.getByTestId('loc').textContent!)
     expect(search.get('spec')).toBe(findLibraryItemByRef(dep)!.referenceId)
-  })
-})
-
-describe('detail drawer: document type, assistant and pillar note', () => {
-  const noop = () => undefined
-  it('explains the document type and offers Ask Assistant', () => {
-    const item = libraryData.find((i) => documentTypeDescription(i.documentType))
-    if (!item) return
-    render(
-      <MemoryRouter>
-        <LibraryDetailDrawer
-          item={item}
-          bookmarked={false}
-          onToggleBookmark={noop}
-          onClose={noop}
-        />
-      </MemoryRouter>
-    )
-    expect(screen.getByTestId('drawer-type-description')).toHaveTextContent(
-      documentTypeDescription(item.documentType)!
-    )
-    expect(screen.getByRole('button', { name: 'Ask Assistant' })).toBeInTheDocument()
   })
 })
 

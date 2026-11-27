@@ -4,7 +4,7 @@
  * stacked pairs that used to close together on a single press:
  *   RevisionDrilldownPanel over the framework record viewer,
  *   FrameworkConceptGraphModal over the framework record viewer,
- *   LeaderDetailPopover over LibraryDetailDrawer,
+ *   LeaderDetailPopover over the Library record viewer,
  *   and a global modal (the ⌘K CommandPalette) over the framework record viewer.
  * Each nested overlay is opened through its parent's own UI.
  */
@@ -20,12 +20,15 @@ import { libraryData } from '@/data/libraryData'
 import { libraryEnrichments } from '@/data/libraryEnrichmentData'
 import { relatedLeadersFor } from '@/components/Library/relatedLeaders'
 import { FrameworkViewerHost } from '@/components/Compliance/redesign/FrameworkViewerHost'
-import { LibraryDetailDrawer } from '@/components/Library/redesign/LibraryDetailDrawer'
+import { LibraryRecordViewer } from '@/components/Library/LibraryRecordViewer'
 import { CommandPalette } from '@/components/Search/CommandPalette'
 import type { RevisionEntry } from '@/hooks/useRevisions'
 import { overlayStackDepth } from './useOverlayEscape'
 import { bodyScrollLockCount } from './useBodyScrollLock'
 
+vi.mock('@/services/knowledge/knowledgeReader', async () =>
+  (await import('@/test/fixtures/fakeKnowledgeReader')).fakeKnowledgeReaderModule()
+)
 vi.mock('@/embed/platform', () => ({ isNativeApp: () => false }))
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn() } }))
 vi.mock('@/components/ui/AskAssistantButton', () => ({ AskAssistantButton: () => null }))
@@ -147,7 +150,7 @@ describe('Stacked overlays — one Escape closes only the top one', () => {
     expect(document.body.style.overflow).toBe('')
   })
 
-  it('LeaderDetailPopover over LibraryDetailDrawer', () => {
+  it('LeaderDetailPopover over the Library record viewer', async () => {
     const item = libraryData.find(
       (i) => libraryEnrichments[i.referenceId] && relatedLeadersFor(i).length > 0
     )
@@ -155,34 +158,25 @@ describe('Stacked overlays — one Escape closes only the top one', () => {
     const leader = relatedLeadersFor(item!)[0]!
     function Host() {
       const [open, setOpen] = useState(true)
-      return (
-        <LibraryDetailDrawer
-          item={open ? item! : null}
-          bookmarked={false}
-          onToggleBookmark={() => undefined}
-          onClose={() => setOpen(false)}
-        />
-      )
+      return <LibraryRecordViewer item={open ? item! : null} onClose={() => setOpen(false)} />
     }
     render(
       <MemoryRouter>
         <Host />
       </MemoryRouter>
     )
-    const drawer = screen.getByRole('dialog', { name: item!.documentTitle })
-    fireEvent.click(within(drawer).getByRole('button', { name: /Document Analysis/ }))
-    fireEvent.click(within(drawer).getByRole('button', { name: new RegExp(escapeRe(leader.name)) }))
+    const viewer = await screen.findByRole('complementary', { name: /^Record:/ })
+    fireEvent.click(within(viewer).getByRole('button', { name: /Document Analysis/ }))
+    fireEvent.click(within(viewer).getByRole('button', { name: new RegExp(escapeRe(leader.name)) }))
     const leaderName = new RegExp(escapeRe(leader.name))
     expect(screen.getByRole('dialog', { name: leaderName })).toBeInTheDocument()
 
     esc()
     expect(screen.queryByRole('dialog', { name: leaderName })).toBeNull()
-    expect(screen.getByRole('dialog', { name: item!.documentTitle })).toBeInTheDocument()
-    expect(document.body.style.overflow).toBe('hidden')
+    expect(screen.getByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()
 
     esc()
-    expect(screen.queryAllByRole('dialog')).toHaveLength(0)
-    expect(document.body.style.overflow).toBe('')
+    expect(screen.queryByRole('complementary', { name: /^Record:/ })).toBeNull()
   })
 
   it('CommandPalette (⌘K) over the framework record viewer', async () => {

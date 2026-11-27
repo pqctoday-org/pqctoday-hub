@@ -81,6 +81,25 @@ export interface DataColumn<T> {
   sortable?: boolean
   /** The text a `title` or `meta` column shows on a phone, when `render` returns more than text. */
   phoneText?: (row: T) => string
+  /** Classes of the header and cells (a minimum width for a column that holds chips). */
+  className?: string
+  /** A hover note on the header (a caveat that belongs to the whole column). */
+  headerTitle?: string
+}
+
+/** A pick column (rows chosen for a comparison): a check box before the first column, and beside the row on a phone. */
+export interface DataSelect<T> {
+  checked: (row: T) => boolean
+  /** Rows that cannot be picked now show a disabled box; rows with no box at all return true here. */
+  hidden?: (row: T) => boolean
+  disabled?: (row: T) => boolean
+  onToggle: (row: T) => void
+  /** The accessible name of a row's box: "Add to comparison: ML-KEM-768". */
+  label: (row: T) => string
+  /** Why a disabled box is disabled (a hover note). */
+  title?: (row: T) => string | undefined
+  /** The sr-only name of the column. */
+  header?: string
 }
 
 export interface DataTableProps<T> extends BlockBase {
@@ -99,12 +118,44 @@ export interface DataTableProps<T> extends BlockBase {
   total?: number
   /** For a table that is part of a printed page: no height cap or inner scroll when printing, so every row prints. */
   printAll?: boolean
+  /** The table's caption for a screen reader. */
+  caption?: string
+  /** Data attributes on a row (`data-deeplink-id`, so a link can scroll to it); the phone card carries them too. */
+  rowAttrs?: (row: T) => Record<`data-${string}`, string> | undefined
+  /** Rows the page has marked (a deep link, a pick): tinted with the highlight tone. */
+  rowMarked?: (row: T) => boolean
+  /** Pick rows with a check box (see DataSelect). */
+  select?: DataSelect<T>
+  /** The cells hold their own links or buttons: a click or Enter on one does not open the row. */
+  cellControls?: boolean
 }
 
 const cell = <T,>(col: DataColumn<T>, row: T): React.ReactNode => {
   if (col.render) return col.render(row)
   const v = (row as Record<string, unknown>)[col.key]
   return col.numeric ? formatNumberOrMissing(v) : v === null || v === undefined ? '' : String(v)
+}
+
+/** A click or key that began on a link, button or field inside a cell belongs to that control, not to the row. */
+const ownControl = (target: EventTarget): boolean =>
+  target instanceof Element && target.closest('a,button,input,select,textarea,label') !== null
+
+/** The check box of a pick column. */
+function PickBox<T>({ select, row }: { select: DataSelect<T>; row: T }) {
+  if (select.hidden?.(row)) return <span className="inline-block h-4 w-4" aria-hidden="true" />
+  const checked = select.checked(row)
+  const disabled = select.disabled?.(row) ?? false
+  return (
+    <input
+      type="checkbox"
+      checked={checked}
+      disabled={disabled && !checked}
+      onChange={() => select.onToggle(row)}
+      title={select.title?.(row)}
+      aria-label={select.label(row)}
+      className="h-6 w-6 shrink-0 cursor-pointer rounded border-border accent-primary disabled:cursor-not-allowed disabled:opacity-40 md:h-4 md:w-4"
+    />
+  )
 }
 
 const phoneText = <T,>(col: DataColumn<T>, row: T): string =>
@@ -122,6 +173,11 @@ export function DataTable<T>({
   pageSize,
   total,
   printAll,
+  caption,
+  rowAttrs,
+  rowMarked,
+  select,
+  cellControls,
   ...frame
 }: DataTableProps<T>) {
   const [shown, setShown] = React.useState(pageSize ?? Number.POSITIVE_INFINITY)
@@ -136,12 +192,19 @@ export function DataTable<T>({
         )}
       >
         <table className="w-full type-small">
+          {caption && <caption className="sr-only">{caption}</caption>}
           <thead className="sticky top-0 bg-card">
             <tr>
+              {select && (
+                <th scope="col" className="w-10 px-3 py-2">
+                  <span className="sr-only">{select.header ?? 'Select for comparison'}</span>
+                </th>
+              )}
               {columns.map((c) => (
                 <th
                   key={c.key}
                   scope="col"
+                  title={c.headerTitle}
                   aria-sort={
                     c.sortable && sort?.key === c.key
                       ? sort.dir === 'asc'
@@ -149,7 +212,7 @@ export function DataTable<T>({
                         : 'descending'
                       : undefined
                   }
-                  className="type-eyebrow px-3 py-2 text-left"
+                  className={cn('type-eyebrow px-3 py-2 text-left', c.className)}
                 >
                   {c.sortable && onSort ? (
                     <RoleButton emphasis="quiet" dense onClick={() => onSort(c.key)}>
@@ -171,15 +234,30 @@ export function DataTable<T>({
                   key={tag}
                   tabIndex={0}
                   data-record-tag={tag}
+                  {...rowAttrs?.(r)}
                   aria-current={openTag === tag ? 'true' : undefined}
-                  onClick={() => onOpen(tag)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') onOpen(tag)
+                  onClick={(e) => {
+                    if (!(cellControls && ownControl(e.target))) onOpen(tag)
                   }}
-                  className="cursor-pointer border-t border-border hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-ring focus-visible:outline-solid"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !(cellControls && ownControl(e.target))) onOpen(tag)
+                  }}
+                  className={cn(
+                    'cursor-pointer border-t border-border hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-ring focus-visible:outline-solid',
+                    (rowMarked?.(r) || openTag === tag) && 'bg-highlight'
+                  )}
                 >
+                  {select && (
+                    <td
+                      className="w-10 px-3 py-2 align-top"
+                      onClick={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => e.stopPropagation()}
+                    >
+                      <PickBox select={select} row={r} />
+                    </td>
+                  )}
                   {columns.map((c) => (
-                    <td key={c.key} className="px-3 py-2 align-top">
+                    <td key={c.key} className={cn('px-3 py-2 align-top', c.className)}>
                       {cell(c, r)}
                     </td>
                   ))}
@@ -208,7 +286,9 @@ export function DataTable<T>({
                 <span key={c.key}>{cell(c, r)}</span>
               ))}
               onOpen={onOpen}
-              selected={openTag === tag}
+              selected={openTag === tag || Boolean(rowMarked?.(r))}
+              dataAttrs={rowAttrs?.(r)}
+              leading={select ? <PickBox select={select} row={r} /> : undefined}
             />
           )
         })}
@@ -230,6 +310,10 @@ export interface CompareColumn {
   id: string
   title: string
   values: Record<string, React.ReactNode | number | null | undefined>
+  /** A column the reader cannot take out (a fixed baseline): no Remove button. Default: removable. */
+  fixed?: boolean
+  /** A short note after the title ("baseline", "classical"). */
+  note?: string
 }
 
 export interface CompareBlockProps extends BlockBase {
@@ -258,14 +342,17 @@ export function CompareBlock({ fields, columns, onRemove, ...frame }: CompareBlo
               {cols.map((c) => (
                 <th key={c.id} scope="col" className="px-3 py-2 text-left">
                   <span className="type-body font-semibold">{c.title}</span>{' '}
-                  <RoleButton
-                    emphasis="quiet"
-                    dense
-                    onClick={() => onRemove(c.id)}
-                    aria-label={`Remove ${c.title}`}
-                  >
-                    Remove
-                  </RoleButton>
+                  {c.note && <span className="type-eyebrow">{c.note}</span>}{' '}
+                  {!c.fixed && (
+                    <RoleButton
+                      emphasis="quiet"
+                      dense
+                      onClick={() => onRemove(c.id)}
+                      aria-label={`Remove ${c.title}`}
+                    >
+                      Remove
+                    </RoleButton>
+                  )}
                 </th>
               ))}
             </tr>
@@ -280,7 +367,13 @@ export function CompareBlock({ fields, columns, onRemove, ...frame }: CompareBlo
                   const v = c.values[f.key]
                   return (
                     <td key={c.id} className="px-3 py-2">
-                      {f.numeric || typeof v === 'number' ? formatNumberOrMissing(v) : (v ?? '')}
+                      {f.numeric ||
+                      typeof v === 'number' ||
+                      v === null ||
+                      v === undefined ||
+                      v === ''
+                        ? formatNumberOrMissing(v)
+                        : v}
                     </td>
                   )
                 })}
@@ -578,6 +671,8 @@ export interface AccordionItem {
   id: string
   title: React.ReactNode
   content: React.ReactNode
+  /** Data attributes on the item (a deep link's marker and a guided cue's target). */
+  dataAttrs?: Record<`data-${string}`, string>
 }
 
 export interface AccordionGroupProps extends BlockBase {
@@ -620,7 +715,7 @@ export function AccordionGroup({
           // The panel's id is by position: an item id may hold spaces, which an id reference cannot.
           const panelId = `${base}-${index}`
           return (
-            <div key={it.id} className="border-b border-border">
+            <div key={it.id} className="border-b border-border" {...it.dataAttrs}>
               <Heading>
                 {/* eslint-disable-next-line no-restricted-syntax -- the whole row is the control */}
                 <button

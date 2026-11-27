@@ -34,6 +34,8 @@ export interface ViewerFact {
   value: string
   /** Show the whole value, not one sentence (a "via module" note names its module and certificate number). */
   full?: boolean
+  /** The label to show, when the key is not a field name (a fact the page works out itself). Without it the key goes through the label dictionary. */
+  label?: string
 }
 
 export interface ViewerRecord {
@@ -43,12 +45,18 @@ export interface ViewerRecord {
   typeLabel: string
   /** V1: the status chip, if the type has one. */
   status?: ChipProps
+  /** V1: more chips after the status chip (a freshness chip). */
+  chips?: ChipProps[]
   /** V2: the title. Null shows the tag and, with `titleFromSummary`, the note. */
   title: string | null
   titleFromSummary?: boolean
   /** V3: identity line. Fields use dictionary labels. */
   issuedBy?: string
   date?: string
+  /** V3: one more line under the identity line (the document's own dates, kept apart from the date the record was checked). */
+  identityNote?: string
+  /** V9: the page keeps this record (Save is a toggle: `aria-pressed`). */
+  saved?: boolean
   /** V4: summary + the provenance line. A record that is not a reviewed record (a revision log entry) leaves the line out. */
   summary?: string
   provenance?: ProvenanceLineProps
@@ -163,6 +171,9 @@ export function RecordViewer({
         <div className="flex flex-wrap items-center gap-2" data-slot="V1">
           <Chip family="category" word={R.typeLabel} />
           {R.status && <Chip {...R.status} />}
+          {R.chips?.map((c) => (
+            <Chip key={`${c.family}-${c.word}`} {...c} />
+          ))}
           <code className="type-code text-muted-foreground">{R.tag}</code>
         </div>
         <Heading level={2} className="type-section-title mt-1" data-slot="V2">
@@ -184,6 +195,11 @@ export function RecordViewer({
                 {labelFor('issue_date')} {R.date}
               </>
             )}
+          </p>
+        )}
+        {R.identityNote && (
+          <p className="type-small text-muted-foreground" data-slot="V3-note">
+            {R.identityNote}
           </p>
         )}
         <div className="mt-2 flex flex-wrap items-center gap-2" data-slot="V9">
@@ -208,7 +224,7 @@ export function RecordViewer({
             {verbLabel('copyLink')}
           </RoleButton>
           {onSave && (
-            <RoleButton dense aria-pressed={saved} onClick={() => onSave(R.tag)}>
+            <RoleButton dense aria-pressed={saved ?? R.saved} onClick={() => onSave(R.tag)}>
               {icon('save')}
               {verbLabel('save')}
             </RoleButton>
@@ -279,7 +295,7 @@ export function RecordViewer({
             <dl data-slot="V5" className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 type-small">
               {R.facts.map((f) => (
                 <React.Fragment key={f.key}>
-                  <dt className="type-eyebrow">{labelFor(f.key)}</dt>
+                  <dt className="type-eyebrow">{f.label ?? labelFor(f.key)}</dt>
                   <dd>{f.full ? f.value : firstSentence(f.value)}</dd>
                 </React.Fragment>
               ))}

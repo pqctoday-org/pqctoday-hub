@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router'
 import '@testing-library/jest-dom'
 import { Button } from '@/components/ui/button'
 import { PQCProtocolMatrix } from './PQCProtocolMatrix'
 import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
+
+vi.mock('@/services/knowledge/knowledgeReader', async () =>
+  (await import('@/test/fixtures/fakeKnowledgeReader')).fakeKnowledgeReaderModule()
+)
 
 function Probe() {
   return <span data-testid="url-search">{useLocation().search}</span>
@@ -55,7 +59,7 @@ describe('PQCProtocolMatrix — ?protocol deep links', () => {
       const { container, unmount } = renderAt(`/algorithms?tab=support&${q}`)
       // eslint-disable-next-line testing-library/no-node-access, testing-library/no-container
       const row = container.querySelector(`tr[data-deeplink-id="${rec.id}"]`)
-      expect(row?.className, q).toContain('bg-status-warning/5')
+      expect(row?.className, q).toContain('bg-highlight')
       unmount()
     }
   })
@@ -98,7 +102,8 @@ describe('PQCProtocolMatrix — embedded (simulation) keeps state local', () => 
     expect(screen.queryByTestId('deeplink-notice-not-found')).not.toBeInTheDocument()
     fireEvent.change(searchBox(), { target: { value: row.name } })
     expect(searchBox().value).toBe(row.name)
-    fireEvent.click(screen.getAllByRole('button', { name: `Open details for ${row.name}` })[0])
+    // eslint-disable-next-line testing-library/no-node-access, testing-library/no-container
+    fireEvent.click(document.querySelector(`tr[data-deeplink-id="${row.id}"]`)!)
     expect(urlSearch()).toBe(`?step=3&matrixQ=zzz&protocol=${row.id}`)
   })
 })

@@ -206,8 +206,16 @@ describe('AlgorithmsView — tab written for tab-bound params', () => {
     usePersonaStore.setState({ selectedPersona: 'developer', viewAccess: 'unlocked' })
   })
 
-  it('keeps tab= in the URL for the persona-default tab when ?compare is set', async () => {
+  it('the first tab has no key in the address when it is where the reader lands, even with ?compare set', async () => {
     renderAt('/algorithms?tab=detailed&compare=ML-KEM-768')
+    fireEvent.click(await screen.findByText('Transition Guide'))
+    await waitFor(() => expect(urlSearch()).not.toContain('tab='))
+    expect(urlSearch()).toContain('compare=ML-KEM-768')
+  })
+
+  it('a reader who lands on another tab keeps the first tab key, or the link would open theirs', async () => {
+    usePersonaStore.setState({ selectedPersona: 'researcher', viewAccess: 'unlocked' })
+    renderAt('/algorithms?tab=detailed-comparison')
     fireEvent.click(await screen.findByText('Transition Guide'))
     await waitFor(() => expect(urlSearch()).toContain('tab=transition-guide'))
   })

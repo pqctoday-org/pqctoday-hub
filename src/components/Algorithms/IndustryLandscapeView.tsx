@@ -23,6 +23,8 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router'
 import { useEmbedSearchParams } from '@/hooks/useEmbedSearchParams'
+import { ChartPanel } from '@/components/grammar'
+import { formatDataSourceLine } from '@/lib/format'
 import {
   ArrowLeft,
   BookMarked,
@@ -1329,7 +1331,7 @@ export function IndustryLandscapeView() {
         </div>
         {meta.landscape && (
           <span className="ml-auto text-xs text-muted-foreground">
-            Data: {meta.landscape.filename}
+            Data source: {formatDataSourceLine(meta.landscape.filename, meta.landscape.lastUpdate)}
           </span>
         )}
       </div>
@@ -1663,6 +1665,33 @@ export function IndustryLandscapeView() {
             </>
           )}
         </>
+      )}
+
+      {mode === 'industry' && !selectedIndustry && (
+        <ChartPanel
+          title="Use cases by industry"
+          bars={industries.map((ind) => ({
+            label: ind,
+            value: useCasesByIndustry.get(ind)?.length ?? 0,
+          }))}
+          onSelectBar={pickIndustry}
+          table={{
+            columns: ['Industry', 'Use cases', 'Market size'],
+            rows: industries.map((ind) => {
+              const market = marketByIndustry.get(ind)
+              return [
+                ind,
+                useCasesByIndustry.get(ind)?.length ?? 0,
+                market ? formatMarketSize(market.marketSizeUsd) : 'No official market-size figure',
+              ]
+            }),
+          }}
+          source={
+            meta.landscape
+              ? `Data source: ${formatDataSourceLine(meta.landscape.filename, meta.landscape.lastUpdate)}`
+              : 'Data source: industry landscape'
+          }
+        />
       )}
 
       {mode === 'industry' && !selectedIndustry && (

@@ -14,32 +14,29 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe('Algorithms UX — Phase 1+2+3', () => {
-  test('Transition tab — AlgorithmCheckButton appears per row on desktop', async ({ page }) => {
+  test('Transition tab — a row opens the record viewer, which carries the live check', async ({
+    page,
+  }) => {
     await page.goto('/algorithms?tab=transition')
     await page.waitForLoadState('domcontentloaded')
 
     // Wait for transition table rows to load
-    await page.waitForSelector('tbody tr', { timeout: 30000 })
+    await page.waitForSelector('tbody tr[data-record-tag]', { timeout: 30000 })
+    await page.locator('tbody tr[data-record-tag]').first().click()
 
-    // AlgorithmCheckButton renders inside td — it has a play/run icon button
-    // Look for buttons inside table cells that are below the CTA strip
-    const tdButtons = page.locator('td button').first()
-    await expect(tdButtons).toBeVisible({ timeout: 15000 })
+    // The row's actions (Ask, Learn, Implementations, the live check) live in the viewer.
+    const viewer = page.locator('[data-record-viewer]')
+    await expect(viewer).toBeVisible({ timeout: 15000 })
+    await expect(viewer.getByRole('button', { name: /^Run |Check|Test/i }).first()).toBeVisible({
+      timeout: 15000,
+    })
   })
 
-  test('Protocol Support tab — heatmap cells render with tooltip text', async ({ page }) => {
+  test('Protocol Support tab — matrix cells render with tooltip text', async ({ page }) => {
     await page.goto('/algorithms?tab=support')
     await page.waitForLoadState('domcontentloaded')
 
-    // Protocol matrix defaults to heatmap — wait for the Heatmap button to confirm
-    const heatmapBtn = page.getByRole('button', { name: /heatmap/i })
-    await heatmapBtn.waitFor({ timeout: 20000 })
-    // Ensure we are in heatmap mode (aria-pressed="true")
-    if ((await heatmapBtn.getAttribute('aria-pressed')) !== 'true') {
-      await heatmapBtn.click()
-    }
-
-    // DimensionBadge renders as a <span title="..."> inside table cells
+    // The matrix is one table; DimensionBadge renders as a <span title="..."> inside table cells.
     const badgeSpans = page.locator('td span[title]')
     await badgeSpans.first().waitFor({ timeout: 20000 })
     const titleVal = await badgeSpans.first().getAttribute('title')
@@ -194,7 +191,7 @@ for (const width of [1280, 390]) {
     await page.goto(
       '/algorithms?mobileUx=1&tab=detailed&quickview=nist-picks&cnsa=1&gap=1&q=no-such-mechanism'
     )
-    await expect(page.getByRole('heading', { name: 'No algorithms match' })).toBeVisible()
+    await expect(page.getByText(/No algorithms match these filters/)).toBeVisible()
     const search = page.getByRole('textbox', { name: 'Search algorithms' })
     await expect(search).toHaveValue('no-such-mechanism')
     const reset = page.getByRole('button', { name: 'Clear all', exact: true })
@@ -213,7 +210,12 @@ for (const width of [1280, 390]) {
     await expect(search).toHaveValue('')
     await page.getByRole('button', { name: 'Final NIST standards' }).click()
     await search.fill('ML-KEM-768')
-    await page.getByRole('button', { name: 'ML-KEM-768', exact: true }).click()
+    // A row (a card on a phone) opens the record viewer.
+    await (
+      width <= 480
+        ? page.getByRole('button', { name: 'Open ML-KEM-768', exact: true })
+        : page.getByRole('row', { name: /ML-KEM-768/ })
+    ).click()
     const detail = page.getByRole('complementary', { name: 'Record: ML-KEM-768' })
     await expect(detail).toContainText('FIPS 203')
   })

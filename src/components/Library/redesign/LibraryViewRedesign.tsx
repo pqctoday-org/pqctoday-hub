@@ -77,16 +77,15 @@ import {
   Expander,
   FacetPill,
   FilterRow,
-  KnowledgeRecordViewer,
   PageHeader,
   RecordList,
   RoleButton,
   slugify,
-  type ChipProps,
   type DataColumn,
 } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
-import { libraryViewerExtra } from './libraryViewerExtra'
+import { LibraryRecordViewer, libraryTag } from '../LibraryRecordViewer'
+import { libraryLifecycleChip } from './libraryChips'
 
 type LibraryQuickView = 'all' | 'new' | 'cert' | 'bookmarked'
 type LibraryPurposeSelection = 'all' | LibraryPurpose
@@ -236,7 +235,7 @@ export function LibraryViewRedesign({
     [params, setParams]
   )
 
-  // An older ?ref= link is rewritten to ?open=LIB:<ref>.
+  // An older ?ref= link is rewritten to ?open=LIB:<ref> (phone and desktop share this page).
   useEffect(() => {
     const legacy = params.get('ref')
     if (legacy && !params.get('open')) setOpenRef(legacy, { replace: true })
@@ -628,30 +627,15 @@ export function LibraryViewRedesign({
     return () => clearPageActions()
   }, [simEmbed, handleExportCsv, getCitationItems, bookmarkCount, filteredCount])
 
-  const lifecycleChip = (item: LibraryItem): ChipProps | null => {
-    switch (item.lifecycleLabel) {
-      case 'Released':
-        return { family: 'lifecycle', word: 'Final' }
-      case 'Draft':
-        return { family: 'lifecycle', word: 'Draft' }
-      case 'Expired':
-        return { family: 'lifecycle', word: 'Expired' }
-      case 'Historical':
-        return { family: 'lifecycle', word: 'Superseded' }
-      default:
-        return { family: 'category', word: item.lifecycleLabel }
-    }
-  }
   const chipOf = (item: LibraryItem) => {
-    const c = lifecycleChip(item)
-    return c ? <Chip {...c} /> : null
+    return <Chip {...libraryLifecycleChip(item)} />
   }
   const issuer = (item: LibraryItem) => libraryCanonicalOrgs(item)[0] ?? item.authorsOrOrganization
   const published = (item: LibraryItem) =>
     item.initialPublicationDate
       ? formatDate(item.initialPublicationDate, 'day', { relative: false })
       : 'Published date not recorded'
-  const tagOf = (item: LibraryItem) => `LIB:${item.referenceId}`
+  const tagOf = libraryTag
   const openTag = detailItem ? tagOf(detailItem) : null
 
   const columns: DataColumn<LibraryItem>[] = [
@@ -865,17 +849,12 @@ export function LibraryViewRedesign({
         />
       )}
 
-      <KnowledgeRecordViewer
-        tag={openTag}
+      <LibraryRecordViewer
+        item={detailItem}
         onClose={closeDetail}
-        onOpenRelated={(tag) => {
-          if (tag.startsWith('LIB:')) openDetail(tag.slice(4))
-          else window.location.assign(`/go/${encodeURIComponent(tag)}`)
-        }}
-        onSave={(tag) => toggleLibraryBookmark(tag.slice(4))}
-        extra={(rec) => libraryViewerExtra(rec, openDetail)}
-        feedbackCategory="library-resource-endorsement"
-        pagePath="/library"
+        onOpenRef={openDetail}
+        onToggleBookmark={toggleLibraryBookmark}
+        bookmarked={detailItem ? libraryBookmarks.includes(detailItem.referenceId) : undefined}
       />
     </div>
   )

@@ -32,7 +32,7 @@ describe('ProductsTab table', () => {
     expect(table.querySelectorAll('[aria-expanded]')).toHaveLength(0)
   })
 
-  it('shows the lifecycle word as a chip and hides the FIPS chip while the field is empty', () => {
+  it('shows the lifecycle word as a chip and a FIPS chip only with a recorded FIPS status', () => {
     render(
       <MemoryRouter>
         <ProductsTab />
@@ -41,7 +41,12 @@ describe('ProductsTab table', () => {
     const table = screen.getByRole('table')
     expect(table.querySelectorAll('[data-chip-family="lifecycle"]').length).toBeGreaterThan(0)
     expect(table.querySelectorAll('[data-chip-family="category"]').length).toBeGreaterThan(0)
-    expect(within(table).queryByText(/^FIPS: /)).not.toBeInTheDocument()
+    // One FIPS chip per product row whose catalogue entry records a status, and its words are the field's.
+    const chips = within(table).queryAllByText(/^FIPS: /)
+    const words = new Set(chips.map((c) => c.textContent!.slice('FIPS: '.length)))
+    expect(chips.length).toBeGreaterThan(0)
+    expect(chips.length).toBeLessThanOrEqual(ROWS.length)
+    for (const w of words) expect(w.trim().length).toBeGreaterThan(0)
   })
 
   it('says "Not yet reviewed" for a product the catalogue has no verified date for, and a verified date otherwise', () => {

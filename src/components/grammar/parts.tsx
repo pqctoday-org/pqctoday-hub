@@ -418,6 +418,10 @@ export interface RecordRowProps {
   /** Marks the row whose record is open. */
   selected?: boolean
   className?: string
+  /** A control that belongs to the row but not to the whole-row button (a pick box), shown before it. */
+  leading?: React.ReactNode
+  /** Data attributes on the row (a deep link's marker). */
+  dataAttrs?: Record<`data-${string}`, string>
 }
 
 /** The whole row opens the viewer: Enter or click. Rows keep `data-record-tag` so focus can return to them. */
@@ -430,13 +434,17 @@ export function RecordRow({
   onOpen,
   selected,
   className,
+  leading,
+  dataAttrs,
 }: RecordRowProps) {
   return (
-    <li>
+    <li className={leading ? 'flex items-center gap-2' : undefined}>
+      {leading}
       <StoryRow
         as="div"
         data-page-part="F"
         data-record-tag={tag}
+        {...dataAttrs}
         role="button"
         tabIndex={0}
         aria-label={`${verbLabel('open')} ${title}`}
@@ -450,7 +458,9 @@ export function RecordRow({
         }}
         tone={selected ? 'highlight' : 'default'}
         className={cn(
-          'flex min-h-[44px] cursor-pointer items-center justify-between gap-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+          'flex min-h-[44px] cursor-pointer items-center justify-between gap-3',
+          leading && 'min-w-0 flex-1',
+          'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
           className
         )}
       >

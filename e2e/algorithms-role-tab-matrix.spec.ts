@@ -123,8 +123,9 @@ test('phone Detailed Comparison supports a bounded three-pick comparison without
     .getByRole('button', { name: /Compare side-by-side/ })
     .last()
     .click()
-  await expect(page.getByText(/Swipe across up to (3|three) picks/)).toBeVisible()
-  await expect(page.locator('article')).toHaveCount(2)
+  // The comparison is one block of at most three columns: the fixed baseline and the two picks.
+  await expect(page.getByRole('heading', { name: /Comparing 2 Algorithms/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(2)
 
   const overflow = await page.evaluate(
     () => document.body.scrollWidth - document.documentElement.clientWidth

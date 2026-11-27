@@ -50,7 +50,7 @@ describe('AlgorithmComparison — phone highlight', () => {
       `div[data-deeplink-id="${CSS.escape(transitionRowId(target!))}"]`
     )
     expect(card).not.toBeNull()
-    expect(card!.className).toContain('ring-primary/30')
+    expect(card).toHaveAttribute('aria-current', 'true')
   })
 
   it('a role-default highlight keeps the wizard', async () => {
@@ -67,14 +67,14 @@ describe('AlgorithmComparison — phone highlight', () => {
     expect(des).toBeDefined()
     renderAt(true)
     await screen.findByText('← Back to wizard')
-    expect(card(target!)!.className).toContain('ring-primary/30')
-    expect(card(des!)!.className).not.toContain('ring-primary/30')
+    expect(card(target!)).toHaveAttribute('aria-current', 'true')
+    expect(card(des!)).not.toHaveAttribute('aria-current')
   })
 
   it('a ?transition link opens the phone list and tints exactly that row', async () => {
     renderAt(true, { highlightAlgorithms: new Set(), selectedRowId: transitionRowId(des!) })
     expect(await screen.findByText('← Back to wizard')).toBeInTheDocument()
-    expect(card(des!)!.className).toContain('ring-primary/30')
-    expect(card(target!)!.className).not.toContain('ring-primary/30')
+    expect(card(des!)).toHaveAttribute('aria-current', 'true')
+    expect(card(target!)).not.toHaveAttribute('aria-current')
   })
 })

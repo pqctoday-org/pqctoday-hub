@@ -29,7 +29,9 @@ for (const width of [1280, 390]) {
 
     const item = page.getByRole('button', { name: /^RFC 10073: Composite ML-DSA/ }).first()
     await item.click()
-    const document = page.getByRole('dialog').filter({ hasText: /RFC 10073: Composite ML-DSA/ })
+    const document = page
+      .locator('[data-record-viewer]')
+      .filter({ hasText: /RFC 10073: Composite ML-DSA/ })
     const source = document.locator('a[href="https://www.rfc-editor.org/rfc/rfc10073.html"]').last()
     await expect(source).toBeVisible()
     await expect(document).toContainText(/Nov(?:ember)? 2026|2026-11/i)

@@ -11,7 +11,7 @@ import { MemoryRouter, useLocation } from 'react-router'
 import '@testing-library/jest-dom'
 import { libraryData, findLibraryItemByRef, type LibraryItem } from '@/data/libraryData'
 import { SuccessionLinks } from './SuccessionLinks'
-import { LibraryDetailDrawer } from '@/components/Library/redesign/LibraryDetailDrawer'
+import { openLibraryViewer } from '@/test/helpers/openLibraryViewer'
 import { LibraryViewRedesign } from '@/components/Library/redesign/LibraryViewRedesign'
 
 // The Library page tests below render the real page. Over the whole data set (about
@@ -152,42 +152,26 @@ describe('SuccessionLinks', () => {
 })
 
 describe('succession links where a document is shown', () => {
-  it('the drawer of the older document links to the newer one', () => {
+  it('the viewer of the older document links to the newer one', async () => {
     const onOpenRef = vi.fn()
-    render(
-      <MemoryRouter initialEntries={['/library?ref=x']}>
-        <LibraryDetailDrawer
-          item={{ ...older, supersededByRefs: [newer.referenceId] }}
-          bookmarked={false}
-          onToggleBookmark={noop}
-          onClose={noop}
-          onOpenRef={onOpenRef}
-        />
-      </MemoryRouter>
+    const { viewer } = await openLibraryViewer(
+      { ...older, supersededByRefs: [newer.referenceId] },
+      { onOpenRef }
     )
-    const group = within(screen.getByRole('dialog')).getByRole('region', {
-      name: 'Newer document',
-    })
+    const group = within(viewer).getByRole('region', { name: 'Newer document' })
     fireEvent.click(within(group).getByRole('button', { name: new RegExp(newer.referenceId) }))
     expect(onOpenRef).toHaveBeenCalledWith(newer.referenceId)
   })
 
-  it('the drawer of the newer document lists what it replaces', () => {
-    render(
-      <MemoryRouter>
-        <LibraryDetailDrawer
-          item={{ ...newer, replacesRefs: [older.referenceId] }}
-          bookmarked={false}
-          onToggleBookmark={noop}
-          onClose={noop}
-        />
-      </MemoryRouter>
+  it('the viewer of the newer document lists what it replaces', async () => {
+    const onOpenRef = vi.fn()
+    const { viewer } = await openLibraryViewer(
+      { ...newer, replacesRefs: [older.referenceId] },
+      { onOpenRef }
     )
-    const group = within(screen.getByRole('dialog')).getByRole('region', { name: 'Replaces' })
-    expect(within(group).getByRole('link')).toHaveAttribute(
-      'href',
-      `/library?ref=${encodeURIComponent(older.referenceId)}`
-    )
+    const group = within(viewer).getByRole('region', { name: 'Replaces' })
+    fireEvent.click(within(group).getByRole('button', { name: new RegExp(older.referenceId) }))
+    expect(onOpenRef).toHaveBeenCalledWith(older.referenceId)
   })
 
   it('on the Library page, the link opens the newer document and its link goes back', async () => {

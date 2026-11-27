@@ -81,10 +81,12 @@ describe('(b) one record viewer', () => {
   it("has exactly one in the grammar, and the Assistant's own is the only other", () => {
     const all = recordViewerExports(sourceFiles(path.join(SRC_ROOT, 'components')))
     // components/Assistant/RecordViewer.tsx is the 4.228.0 card's viewer; WP3 retires it.
-    // KnowledgeRecordViewer and MigrateRecordViewer are fillers, not viewers: each one draws
-    // the one RecordViewer (checked below) and brings no layout of its own.
+    // KnowledgeRecordViewer, MigrateRecordViewer and LibraryRecordViewer are fillers, not viewers:
+    // each one draws the one RecordViewer (the Library's through KnowledgeRecordViewer; checked
+    // below) and brings no layout of its own.
     expect(all).toEqual([
       'components/Assistant/RecordViewer.tsx:RecordViewer',
+      'components/Library/LibraryRecordViewer.tsx:LibraryRecordViewer',
       'components/Migrate/Workbench/MigrateRecordViewer.tsx:MigrateRecordViewer',
       'components/grammar/KnowledgeRecordViewer.tsx:KnowledgeRecordViewer',
       'components/grammar/RecordViewer.tsx:RecordViewer',
@@ -92,10 +94,10 @@ describe('(b) one record viewer', () => {
     const fillers = all.filter(
       (e) => !e.endsWith('/RecordViewer.tsx:RecordViewer') && e.endsWith('RecordViewer')
     )
-    expect(fillers).toHaveLength(2)
+    expect(fillers).toHaveLength(3)
     for (const entry of fillers) {
       const text = fs.readFileSync(path.join(SRC_ROOT, entry.split(':')[0]), 'utf8')
-      expect(text, entry).toMatch(/<RecordViewer\b/)
+      expect(text, entry).toMatch(/<(Knowledge)?RecordViewer\b/)
     }
   })
 })
