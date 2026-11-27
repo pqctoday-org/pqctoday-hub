@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { LibraryViewRedesign } from './LibraryViewRedesign'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { libraryData } from '@/data/libraryData'
 import type { LifecycleLabel } from '@/utils/libraryLifecycle'
+import { shownTotal } from './libraryTestHelpers'
 
 vi.mock('@/hooks/useIsMobileShell', () => ({ useIsMobileShell: () => false }))
 beforeEach(() => usePersonaStore.getState().setPersona(null))
@@ -35,16 +36,12 @@ describe('Library lifecycle URL aliases', { timeout: 60_000 }, () => {
           ? libraryData.length
           : libraryData.filter((item) => item.lifecycleLabel === label).length
       renderView(`/library?lifecycle=${value}`)
-      expect(screen.getByText(/^[\d,]+ documents?$/i).textContent).toBe(
-        `${expected.toLocaleString('en-GB')} ${expected === 1 ? 'document' : 'documents'}`
-      )
+      expect(shownTotal()).toBe(expected)
     })
 
     it('shows every document for a value that is not a label', () => {
       renderView('/library?lifecycle=Archived')
-      expect(screen.getByText(/^[\d,]+ documents?$/i).textContent).toBe(
-        `${libraryData.length.toLocaleString('en-GB')} documents`
-      )
+      expect(shownTotal()).toBe(libraryData.length)
     })
   })
 })

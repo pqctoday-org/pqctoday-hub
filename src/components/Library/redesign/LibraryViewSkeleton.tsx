@@ -6,49 +6,73 @@
 // cover has already downloaded. This file is imported eagerly by App.tsx and
 // used as the route's Suspense fallback, which is the window a visitor on a
 // slow connection actually spends waiting (WS18 defect class 7).
-import { Skeleton } from '@/components/ui/skeleton'
+//
+// It draws the page's Loading state from the design: the header and the lens and type rows in
+// place (their words are fixed; the counts and document types are data, so those are bars),
+// then the two blocks as loading skeletons. It imports no data, so the chunk stays small.
+import { BlockFrame, BlockSkeleton } from '@/components/grammar/BlockFrame'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
+
+const LENS_WORDS = ['NICE area', 'Role', 'Industry', 'Geography', 'Proficiency']
 
 export function LibraryViewSkeleton() {
+  const phoneGutter = usePhoneGutter(false)
   return (
     <div
-      role="status"
+      aria-busy="true"
       aria-label="Loading the PQC Library"
-      className="animate-fade-in space-y-4 pb-24"
+      className={cn('animate-fade-in flex flex-col gap-2 pb-24', phoneGutter)}
     >
-      {/* Page header */}
-      <div className="space-y-2">
-        <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-4 w-full max-w-xl" />
+      <header className="flex flex-col gap-2">
+        <p className="type-eyebrow text-heading -mb-1">Library</p>
+        <h1 className="page-title">PQC Library</h1>
+        <p className="type-body text-muted-foreground">
+          The standards, drafts and guidance that define post-quantum cryptography.
+        </p>
+      </header>
+
+      <div className="mt-1 flex items-center gap-1.5 md:hidden" aria-hidden="true">
+        <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 border-ink bg-card px-3.5 text-[12.5px] font-bold">
+          <span>⚙</span>
+          <span>Filters</span>
+        </span>
       </div>
 
-      {/* Recently changed strip */}
-      <Skeleton className="h-20 w-full" />
-
-      {/* Purpose doors */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-16 w-full" />
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5 max-md:hidden" aria-hidden="true">
+        <span className="type-eyebrow mr-1 text-muted-foreground">Lens</span>
+        {LENS_WORDS.map((w) => (
+          <span
+            key={w}
+            className="inline-flex min-h-[32px] items-center rounded-full border-2 border-ink bg-card px-3.5 text-[12.5px] font-bold"
+          >
+            {w} ▾
+          </span>
         ))}
       </div>
-
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-        {/* Facet rail */}
-        <div className="hidden w-64 shrink-0 space-y-3 lg:block">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 w-full" />
-          ))}
-        </div>
-
-        {/* Control deck + document cards */}
-        <div className="min-w-0 flex-1 space-y-3">
-          <Skeleton className="h-12 w-full" />
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {Array.from({ length: 9 }).map((_, i) => (
-              <Skeleton key={i} className="h-40 w-full" />
-            ))}
-          </div>
-        </div>
+      <div className="flex flex-wrap items-center gap-1.5 max-md:hidden" aria-hidden="true">
+        <span className="type-eyebrow mr-1 text-muted-foreground">Type</span>
+        <span className="inline-flex min-h-[32px] items-center rounded-full border-2 border-highlight-border bg-highlight px-3.5 text-[12.5px] font-bold">
+          All
+        </span>
+        {[96, 112, 72, 132, 168].map((w) => (
+          <span
+            key={w}
+            style={{ width: w }}
+            className="h-8 rounded-full bg-muted motion-safe:animate-pulse"
+          />
+        ))}
+        <span className="flex-1" />
+        <span className="h-8 w-[160px] rounded-full bg-muted motion-safe:animate-pulse" />
       </div>
+
+      <BlockFrame
+        title="At a glance"
+        status="loading"
+        className="mt-3"
+        skeleton={<BlockSkeleton rows={2} height={84} />}
+      />
+      <BlockFrame title="Documents" status="loading" className="mt-3" />
       <span className="sr-only">Loading the PQC Library…</span>
     </div>
   )

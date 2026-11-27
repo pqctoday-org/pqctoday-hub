@@ -39,12 +39,12 @@ export const CHIP_FAMILIES = {
   },
   // 2 Lifecycle
   lifecycle: {
-    Final: w('ok'),
-    Active: w('ok'),
-    Draft: w('warn'),
-    Pilot: w('warn'),
-    Superseded: w('mute'),
-    Expired: w('mute'),
+    Final: w('ok', '●'),
+    Active: w('ok', '●'),
+    Draft: w('warn', '◐'),
+    Pilot: w('warn', '◐'),
+    Superseded: w('mute', '○'),
+    Expired: w('mute', '○'),
   },
   // 3 Source (record provenance). "Confidence" takes a value: "Confidence 84".
   source: {
@@ -59,7 +59,7 @@ export const CHIP_FAMILIES = {
     Updated: w('info'),
     Verified: w('ok'),
   },
-  // 5 Category: neutral pills only, with any text. See CATEGORY_TONE.
+  // 5 Category: one tone (info, as in the page mockups), with any text. See CATEGORY_TONE.
   category: {},
   // 6a Tool type: how it runs (Playground)
   howItRuns: {
@@ -133,8 +133,8 @@ export const CHIP_FAMILY_NUMBER: Record<ChipFamily, string> = {
   support: '10',
 }
 
-/** Category chips (family 5) are neutral only. */
-export const CATEGORY_TONE: ChipWordSpec = { tone: 'neutral' }
+/** Category chips (family 5) have one tone, info. */
+export const CATEGORY_TONE: ChipWordSpec = { tone: 'info' }
 
 /** The fixed words of one family. */
 export type ChipWord<F extends ChipFamily> = F extends 'category'

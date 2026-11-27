@@ -21,7 +21,7 @@ const make = (overrides: Partial<TrackedFramework>): TrackedFramework =>
 const thisYear = new Date().getFullYear()
 
 describe('FrameworkDeadlineList passed dates', () => {
-  it('says "Date passed" as a neutral category chip when the deadline year is behind us', () => {
+  it('says "Date passed" as a category chip when the deadline year is behind us', () => {
     render(
       <FrameworkDeadlineList
         frameworks={[make({ deadline: String(thisYear - 3), daysUntilDeadline: -30 })]}
@@ -30,7 +30,7 @@ describe('FrameworkDeadlineList passed dates', () => {
     const badge = screen.getByText('Date passed')
     expect(screen.queryByText('Overdue')).not.toBeInTheDocument()
     expect(badge).toHaveAttribute('data-chip-family', 'category')
-    expect(badge).toHaveAttribute('data-chip-tone', 'neutral')
+    expect(badge).toHaveAttribute('data-chip-tone', 'info')
   })
 
   it.each([

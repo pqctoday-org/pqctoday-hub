@@ -144,7 +144,7 @@ export const StepWizard: React.FC<StepWizardProps> = ({
     total: steps.length,
     nextDisabled: !isStepComplete || isExecuting,
     onBack: () => {
-      if (!isExecuting) onBack()
+      if (!isExecuting) onBack?.()
     },
     onSkip: skipStep,
     onNext,

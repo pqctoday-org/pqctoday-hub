@@ -30,13 +30,13 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
       <Button
         variant="outline"
         onClick={() => setIsOpen(true)}
-        className={`flex items-center gap-2 shrink-0 ${
-          activeFilterCount > 0 ? 'border-primary/50 text-primary bg-primary/10' : ''
+        className={`flex h-auto min-h-[32px] max-md:min-h-[44px] items-center gap-1.5 shrink-0 rounded-full border-2 border-ink px-3.5 py-1 text-[12.5px] font-bold ${
+          activeFilterCount > 0 ? 'bg-highlight text-heading' : 'bg-card text-foreground'
         }`}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
       >
-        <Filter size={15} aria-hidden="true" />
+        <span aria-hidden="true">⚙</span>
         <span>
           {label}
           {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}

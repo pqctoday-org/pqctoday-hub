@@ -12,6 +12,8 @@ export interface SectorOption {
 interface SectorFilterProps {
   options?: SectorOption[]
   className?: string
+  /** Draws the control as a lens pill with this name ("Industry ▾"). */
+  pill?: string
   /** Optional URL-param source override (for the sim embed). Defaults to useSearchParams. */
   params?: URLSearchParams
   setParams?: ReturnType<typeof useSearchParams>[1]
@@ -59,6 +61,7 @@ export const DEFAULT_SECTOR_OPTIONS: FilterDropdownItem[] = [
 export function SectorFilter({
   options,
   className,
+  pill,
   params: paramsProp,
   setParams: setParamsProp,
 }: SectorFilterProps) {
@@ -93,6 +96,7 @@ export function SectorFilter({
       defaultLabel="All Sectors"
       defaultIcon={<Building2 size={14} className="text-primary" />}
       className={className}
+      pill={pill}
     />
   )
 }

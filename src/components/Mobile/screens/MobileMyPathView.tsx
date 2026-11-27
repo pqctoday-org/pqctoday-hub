@@ -30,6 +30,7 @@ function ModuleRow({ id, done, onOpen }: { id: string; done: boolean; onOpen: ()
     <RecordRow
       tag={id}
       title={mod?.title ?? id}
+      wrap
       meta={mod?.duration ? [mod.duration] : undefined}
       chips={done ? <StatusChip status="completed" /> : undefined}
       onOpen={onOpen}

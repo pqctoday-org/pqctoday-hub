@@ -29,6 +29,7 @@ export function RegulatoryClock({
       toRow={({ item, year }) => ({
         tag: `fw:${item.id}`,
         title: item.label,
+        wrap: true,
         meta: [String(year)],
       })}
       onOpen={(tag) => {

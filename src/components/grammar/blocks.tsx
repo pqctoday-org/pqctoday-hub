@@ -13,7 +13,7 @@ import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { formatNumberOrMissing } from '@/lib/format'
 import { StickerCard } from '@/components/storybook'
-import { BlockFrame, type BlockStateProps } from './BlockFrame'
+import { BlockFrame, BlockSkeleton, type BlockStateProps } from './BlockFrame'
 import { Chip } from './Chip'
 import type { ChipWord } from './chipRegistry'
 import { Heading } from './headingLevel'
@@ -24,6 +24,7 @@ import { verbLabel } from './verbs'
 type BlockBase = BlockStateProps & {
   title: string
   hideTitle?: boolean
+  aside?: React.ReactNode
   className?: string
   description?: React.ReactNode
   dataAttrs?: Record<`data-${string}`, string>
@@ -57,7 +58,7 @@ export function RecordList<T>({
   const visible = rows.slice(0, shown)
   return (
     <BlockFrame {...frame} status={frame.status ?? (rows.length === 0 ? 'empty' : 'ready')}>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-1.5">
         {visible.map((r) => {
           const p = toRow(r)
           return <RecordRow key={p.tag} {...p} onOpen={onOpen} selected={openTag === p.tag} />
@@ -202,10 +203,10 @@ export function DataTable<T>({
       >
         <table className="w-full type-small">
           {caption && <caption className="sr-only">{caption}</caption>}
-          <thead className="sticky top-0 bg-card">
+          <thead className="sticky top-0 bg-muted">
             <tr>
               {select && (
-                <th scope="col" className="w-10 px-3 py-2">
+                <th scope="col" className="w-10 border-b-2 border-ink px-3 py-2">
                   <span className="sr-only">{select.header ?? 'Select for comparison'}</span>
                 </th>
               )}
@@ -221,7 +222,10 @@ export function DataTable<T>({
                         : 'descending'
                       : undefined
                   }
-                  className={cn('type-eyebrow px-3 py-2 text-left', c.className)}
+                  className={cn(
+                    'type-eyebrow border-b-2 border-ink px-3 py-2 text-left',
+                    c.className
+                  )}
                 >
                   {c.sortable && onSort ? (
                     <RoleButton emphasis="quiet" dense onClick={() => onSort(c.key)}>
@@ -441,6 +445,8 @@ export interface StatTile {
   valueTestId?: string
   /** A hover note on the tile: what it counts, in full. */
   title?: string
+  /** The line that says what a click does ("See the list ›"), under the label. Only on a tile that has `onSelect`. */
+  action?: string
 }
 
 export interface StatTilesProps extends BlockBase {
@@ -450,19 +456,32 @@ export interface StatTilesProps extends BlockBase {
 /** 4 across, 2 on a phone. */
 export function StatTiles({ tiles, ...frame }: StatTilesProps) {
   return (
-    <BlockFrame {...frame} hideTitle={frame.hideTitle ?? true}>
+    <BlockFrame
+      {...frame}
+      hideTitle={frame.hideTitle ?? true}
+      skeleton={frame.skeleton ?? <BlockSkeleton rows={2} height={84} />}
+    >
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {tiles.map((t) => {
           const inner = (
             <>
-              <span className="type-eyebrow">{t.label}</span>
-              <span className="type-section-title" data-testid={t.valueTestId}>
+              <span
+                className="text-[26px] font-bold leading-[1.15] font-display text-heading"
+                data-tile-value
+                data-testid={t.valueTestId}
+              >
                 {t.value}
               </span>
+              <span className="text-[12.5px] text-muted-foreground">{t.label}</span>
               {t.hint && <span className="type-small text-muted-foreground">{t.hint}</span>}
               {t.cue && (
                 <span className="type-eyebrow text-status-warning" data-stat-cue>
                   {t.cue}
+                </span>
+              )}
+              {t.onSelect && t.action && (
+                <span className="text-[11px] font-extrabold text-primary" data-tile-action>
+                  {t.action}
                 </span>
               )}
               {t.extra}
@@ -478,14 +497,14 @@ export function StatTiles({ tiles, ...frame }: StatTilesProps) {
                   aria-pressed={t.pressed}
                   title={t.title}
                   onClick={t.onSelect}
-                  className="flex min-h-[44px] w-full flex-col items-start gap-1 rounded-2xl border border-border bg-card p-3 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight"
+                  className="flex min-h-[44px] w-full flex-col items-start gap-0 rounded-2xl border-2 border-ink bg-card px-3.5 py-2.5 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight"
                 >
                   {inner}
                 </button>
               ) : (
                 <div
                   title={t.title}
-                  className="flex w-full flex-col items-start gap-1 rounded-2xl border border-border bg-card p-3"
+                  className="flex w-full flex-col items-start gap-0 rounded-2xl border-2 border-ink bg-card px-3.5 py-2.5"
                 >
                   {inner}
                 </div>

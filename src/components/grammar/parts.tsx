@@ -8,7 +8,7 @@
  *   E FilterRow    F RecordRow                 G ListFooter
  */
 import * as React from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Search } from 'lucide-react'
 import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { formatDate, type DateInput } from '@/lib/format'
@@ -39,6 +39,9 @@ export interface PageHeaderProps {
   forYou?: { role: string; content: React.ReactNode }
   /** Extra class for the title, so the page keeps the shared Page title style. */
   titleClassName?: string
+  /** A small label above the title ("Library"), in the Eyebrow style. */
+  eyebrow?: string
+
   /** 1 (the default) is the page's H1; 2 is for a page shown inside a drawer, where the drawer holds the H1. */
   headingLevel?: 1 | 2
   /** What sits right under the title: a chip row, a provenance line, a back link (tool pages). */
@@ -53,6 +56,7 @@ export function PageHeader({
   count,
   forYou,
   titleClassName,
+  eyebrow,
   headingLevel = 1,
   meta,
   className,
@@ -110,18 +114,30 @@ export function PageHeader({
           </ol>
         </nav>
       )}
-      <Title className={titleClassName}>{title}</Title>
+      {eyebrow && <p className="type-eyebrow text-heading -mb-1">{eyebrow}</p>}
+      {count ? (
+        <div className="flex items-end justify-between gap-3">
+          <Title className={titleClassName}>{title}</Title>
+          <span
+            data-count
+            data-chip-count
+            className="type-chip mb-1 shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-2.5 py-0.5 bg-chip-info-bg text-chip-info-fg border-chip-info-border max-md:hidden"
+          >
+            {count.value.toLocaleString('en-GB')} {count.unit}
+          </span>
+        </div>
+      ) : (
+        <Title className={titleClassName}>{title}</Title>
+      )}
       {meta}
       {summary && <p className="type-body text-muted-foreground">{summary}</p>}
-      {count && (
-        <p className="type-small text-muted-foreground" data-count>
-          {count.value.toLocaleString('en-GB')} {count.unit}
-        </p>
-      )}
       {forYou && (
-        <details className="type-small">
-          <summary className="cursor-pointer font-semibold min-h-[24px]">
-            For you, {forYou.role}: what this means
+        <details className="type-small max-md:hidden">
+          <summary className="cursor-pointer min-h-[24px] list-none text-muted-foreground [&::-webkit-details-marker]:hidden">
+            For you, {forYou.role}:{' '}
+            <b className="text-primary">
+              what this means <span aria-hidden="true">▸</span>
+            </b>
           </summary>
           <div className="pt-2">{forYou.content}</div>
         </details>
@@ -259,16 +275,24 @@ export interface LensDimensionState {
   notMappedPercent?: number
   /** Whether the page's records have this dimension at all. Without it the dimension shows only as Not mapped. */
   available: boolean
+  /** A control the page already has for this dimension (a multi-select), drawn in place of the single-choice dropdown. With `pills` it should draw itself as a lens pill. */
+  control?: React.ReactNode
 }
 
 export interface LensBarProps {
   dimensions: LensDimensionState[]
   onChange: (dimension: LensDimension, value: string | null) => void
   className?: string
+  /** The word before the pills (default "Lens"). */
+  pillsLabel?: string
 }
 
-/** Only the dimensions the page's records have; the rest as a dashed "Not mapped (n%)" pill, never a badge on every card. */
-export function LensBar({ dimensions, onChange, className }: LensBarProps) {
+/**
+ * The lens row: the word "Lens", then one pill per dimension ("Role ▾") that opens its choices.
+ * Only the dimensions the page's records have; the rest as a dashed "Not mapped (n%)" pill, never
+ * a badge on every card.
+ */
+export function LensBar({ dimensions, onChange, className, pillsLabel = 'Lens' }: LensBarProps) {
   const ordered = LENS_DIMENSIONS.map((d) => dimensions.find((x) => x.dimension === d)).filter(
     (x): x is LensDimensionState => x !== undefined
   )
@@ -277,13 +301,16 @@ export function LensBar({ dimensions, onChange, className }: LensBarProps) {
       data-page-part="D"
       role="group"
       aria-label="Lens"
-      className={cn('flex flex-wrap gap-x-4 gap-y-2', className)}
+      className={cn('flex flex-wrap items-center gap-1.5', className)}
     >
+      <span className="type-eyebrow text-muted-foreground mr-1">{pillsLabel}</span>
       {ordered.map((d) =>
-        d.available ? (
-          <div key={d.dimension} className="flex items-center gap-2 type-small">
+        d.control ? (
+          <React.Fragment key={d.dimension}>{d.control}</React.Fragment>
+        ) : d.available ? (
+          <React.Fragment key={d.dimension}>
             <FilterDropdown
-              label={d.dimension}
+              pill={d.dimension}
               items={d.options}
               selectedId={d.value ?? ''}
               onSelect={(id) => onChange(d.dimension, id || null)}
@@ -294,7 +321,7 @@ export function LensBar({ dimensions, onChange, className }: LensBarProps) {
                 Not mapped ({d.notMappedPercent}%)
               </span>
             ) : null}
-          </div>
+          </React.Fragment>
         ) : (
           <span
             key={d.dimension}
@@ -336,6 +363,12 @@ export interface FilterRowProps {
   /** The cards/table switch every catalog has. */
   view?: { value: 'cards' | 'table'; onChange: (v: 'cards' | 'table') => void }
   className?: string
+  /** The word before the pills (the page mockups' "Type"). */
+  label?: string
+  /** The word on the first pill, on when no facet is chosen (default "All"). */
+  allLabel?: string
+  /** Pills that sit with the facets but filter by another key ("New & updated"); drawn after the facet pills. */
+  extra?: React.ReactNode
 }
 
 export function FilterRow({
@@ -346,6 +379,9 @@ export function FilterRow({
   search,
   view,
   className,
+  label,
+  allLabel = 'All',
+  extra,
 }: FilterRowProps) {
   const searchBox = React.useRef<HTMLInputElement>(null)
   const focusToken = search?.focusToken
@@ -356,10 +392,16 @@ export function FilterRow({
     <div
       data-page-part="E"
       data-facet-key={facetKey}
-      className={cn('flex flex-wrap items-center gap-2', className)}
+      className={cn('flex flex-wrap items-center gap-1.5', className)}
     >
+      {label && <span className="type-eyebrow text-muted-foreground mr-1">{label}</span>}
       {facets.length > 0 && (
-        <div role="group" aria-label="Filter" className="flex flex-wrap items-center gap-2">
+        <div role="group" aria-label="Filter" className="flex flex-wrap items-center gap-1.5">
+          <FacetPill
+            label={allLabel}
+            pressed={value === null}
+            onToggle={() => onFacetChange(null)}
+          />
           {facets.map((f) => (
             <FacetPill
               key={f.slug}
@@ -369,19 +411,28 @@ export function FilterRow({
               onToggle={(next) => onFacetChange(next ? f.slug : null)}
             />
           ))}
+          {extra}
         </div>
       )}
+      {search && <span className="flex-1" aria-hidden="true" />}
       {search && (
-        <input
-          ref={searchBox}
-          type="search"
-          aria-label={search.label}
-          placeholder={search.label}
-          value={search.value}
-          onChange={(e) => search.onChange(e.target.value)}
-          {...search.dataAttrs}
-          className="min-h-[44px] max-md:text-base rounded-full border-2 border-ink bg-card px-4 type-small"
-        />
+        <div className="relative">
+          <Search
+            size={13}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
+          <input
+            ref={searchBox}
+            type="search"
+            aria-label={search.label}
+            placeholder={search.label}
+            value={search.value}
+            onChange={(e) => search.onChange(e.target.value)}
+            {...search.dataAttrs}
+            className="min-h-[32px] max-md:min-h-[44px] w-[160px] max-md:text-base rounded-full border-2 border-ink bg-card pl-8 pr-3 type-small font-semibold"
+          />
+        </div>
       )}
       {view && (
         <div role="group" aria-label="View" className="ml-auto flex gap-1">
@@ -413,6 +464,10 @@ export interface RecordRowProps {
   meta?: string[]
   /** The status chip(s) at the end of the row. */
   chips?: React.ReactNode
+  /** A chip before the title (the record's type: "Standard"). */
+  before?: React.ReactNode
+  /** Show the whole title, wrapping onto more lines, instead of one line cut with an ellipsis (a title the reader must see in full). */
+  wrap?: boolean
   /** Opens the viewer. The whole row is the control. */
   onOpen: (tag: string) => void
   /** Marks the row whose record is open. */
@@ -435,6 +490,8 @@ export function RecordRow({
   titleFromSummary,
   meta,
   chips,
+  before,
+  wrap,
   onOpen,
   selected,
   className,
@@ -464,15 +521,23 @@ export function RecordRow({
           }
         }}
         tone={selected ? 'highlight' : 'default'}
+        padding="none"
         className={cn(
-          'flex min-h-[44px] cursor-pointer items-center justify-between gap-3',
+          'flex min-h-[44px] cursor-pointer items-center gap-2.5 px-3 py-2',
+          selected && 'border-2',
           (leading || trailing) && 'min-w-0 flex-1',
           'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
           className
         )}
       >
-        <div className="min-w-0">
-          <p className="type-body font-semibold break-words">
+        {before && <div className="shrink-0">{before}</div>}
+        <div className="min-w-0 flex-1">
+          <p
+            className={cn(
+              'text-[13.5px] font-extrabold leading-[1.1] text-card-foreground',
+              wrap ? 'break-words' : 'line-clamp-1'
+            )}
+          >
             {title}
             {titleFromSummary && (
               <span className="type-small font-normal text-muted-foreground">
@@ -482,12 +547,14 @@ export function RecordRow({
             )}
           </p>
           {meta && meta.length > 0 && (
-            <p className="type-small text-muted-foreground">{meta.slice(0, 2).join(' · ')}</p>
+            <p className="line-clamp-1 text-xs leading-[1.2] text-muted-foreground">
+              {meta.slice(0, 2).join(' · ')}
+            </p>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2.5">
           {chips}
-          <ChevronRight size={16} aria-hidden="true" />
+          <ChevronRight size={16} strokeWidth={3} aria-hidden="true" className="text-primary" />
         </div>
       </StoryRow>
       {trailing}
@@ -510,11 +577,8 @@ export interface ListFooterProps {
 export function ListFooter({ shown, total, onShowMore, className }: ListFooterProps) {
   const first = total === 0 ? 0 : 1
   return (
-    <div
-      data-page-part="G"
-      className={cn('flex flex-wrap items-center justify-between gap-2', className)}
-    >
-      <p className="type-small text-muted-foreground" aria-live="polite">
+    <div data-page-part="G" className={cn('flex flex-wrap items-center gap-2.5', className)}>
+      <p className="text-[12.5px] text-muted-foreground" aria-live="polite">
         Showing {first.toLocaleString('en-GB')}–{Math.min(shown, total).toLocaleString('en-GB')} of{' '}
         {total.toLocaleString('en-GB')}
       </p>

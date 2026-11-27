@@ -478,7 +478,7 @@
     --heading: 188.7 90.2% 23.9%; /* #066474 headings, eyebrow labels, wordmark */
     --edge: 202.5 31.4% 80%; /* #BCD0DC offset edge under sticker cards and primary buttons */
     --highlight: 255 92.3% 94.9%; /* #ECE6FE selected or current item */
-    --highlight-border: 255 70% 64%; /* violet; 3:1 or more on the card, ground and highlight fill so a selected item is seen */
+    --highlight-border: 255 85% 60%; /* violet #6E42F0, the board's --secondary; 3:1 or more on the card, ground and highlight fill so a selected item is seen */
     --chip: 189.6 39.7% 87.6%; /* #D3E8EC chips and icon badges */
     --chip-foreground: 189 87% 18%; /* #064A56 */
     --ribbon: 201.8 45.8% 90.6%; /* #DCEAF2 eyebrow pills on the main ground */
@@ -609,7 +609,7 @@
     --heading: 184.3 53% 74.1%; /* #9ADBE0 */
     --edge: 190.1 76.3% 18.2%; /* #0B4652 deep teal under cards */
     --highlight: 247 36.8% 22.9%; /* #2A2550 */
-    --highlight-border: 250 55% 65%; /* 3:1 or more on the card, ground and highlight fill */
+    --highlight-border: 253 87% 76%; /* violet #A58EF7, the board's dark --secondary; 3:1 or more on the card, ground and highlight fill */
     --chip: 191.1 38.8% 19.2%; /* #1E3D44 */
     --chip-foreground: 185.6 50.6% 83.3%; /* #BFE6EA */
     --ribbon: 196.7 39.1% 18%; /* #1C3640 */
@@ -762,7 +762,7 @@
       --heading: 188.7 90.2% 23.9%;
       --edge: 202.5 31.4% 80%;
       --highlight: 255 92.3% 94.9%;
-      --highlight-border: 255 70% 64%;
+      --highlight-border: 255 85% 60%;
       /* Print forces the light values of the text-legible colours too, so dark mode
          printed on white keeps its contrast. */
       --primary-legible: 189 90% 25%;
