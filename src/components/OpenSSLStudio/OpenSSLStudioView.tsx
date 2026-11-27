@@ -12,24 +12,30 @@ import {
   ChevronDown,
   ChevronUp,
   FileText,
-  Monitor,
   History,
   Lightbulb,
   BookOpen,
-  PanelLeft,
   Network,
   ArrowRight,
   Wrench,
 } from 'lucide-react'
 import clsx from 'clsx'
 import { LogsTab } from './LogsTab'
-import { PageHeader } from '../common/PageHeader'
+import {
+  Expander,
+  FramePanel,
+  NoticeLine,
+  PageHeader,
+  PageTabBar,
+  type PageTab,
+} from '@/components/grammar'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { PreviewBanner } from '../common/PreviewBanner'
 import { ExecutiveRedirectBanner } from '../common/ExecutiveRedirectBanner'
 import { Button } from '../ui/button'
 import { CopyButton } from '@/components/ui/CopyButton'
 import { usePersonaStore } from '@/store/usePersonaStore'
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { GlossaryProvider } from '../Playground/learnkit/GlossaryProvider'
 import { OPENSSL_GLOSSARY_DATA } from './learn/opensslGlossary'
 import { OpenSslLearnView } from './learn/OpenSslLearnView'
@@ -40,7 +46,6 @@ import { useToolSession } from '../Playground/toolFrame/toolSession'
 import { useOpenSSL } from './hooks/useOpenSSL'
 import { OPENSSL_READY_LOG } from './readyLog'
 import { OPENSSL_CATEGORIES, type OpenSSLCategory } from './categories'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 
 type QuickCmd = { label: string; cmd: OpenSSLCategory; hint: string }
 const DEV_CHEATSHEET: QuickCmd[] = [
@@ -127,6 +132,20 @@ interface OpenSSLStudioViewProps {
   embedded?: boolean
 }
 
+/** The FIPS caveat behind the notice's More: what the 3.5.4 submission does and does not cover. */
+const FIPS_CAVEAT =
+  'The pending FIPS 140-3 validation submission covers the OpenSSL 3.5.4 provider (2025), not the 3.6.x line.'
+
+/** Every entry of the Studio's glossary: commands and flags, concepts, post-quantum transition. */
+const GLOSSARY_ENTRY_COUNT =
+  Object.keys(OPENSSL_GLOSSARY_DATA.tagGlossary).length + OPENSSL_GLOSSARY_DATA.terms.length
+
+const STUDIO_TAB_LABELS: PageTab[] = [
+  { slug: 'learn', label: 'Learn' },
+  { slug: 'explore', label: 'Explore' },
+  { slug: 'workbench', label: 'Workbench' },
+]
+
 const STUDIO_TABS = ['learn', 'explore', 'workbench'] as const
 type StudioTab = (typeof STUDIO_TABS)[number]
 const isStudioTab = (v: string | null): v is StudioTab =>
@@ -135,7 +154,6 @@ const isStudioTab = (v: string | null): v is StudioTab =>
 export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }) => {
   const [searchParams, setSearchParams] = useSearchParams()
   const [showTerminal, setShowTerminal] = useState(true)
-  const [workbenchCollapsed, setWorkbenchCollapsed] = useState(false)
   const [historyCollapsed, setHistoryCollapsed] = useState(true)
   // A ?cmd= link names a Workbench command (it is also what the page writes
   // when a reader picks one), so it opens on the Workbench with that command
@@ -179,6 +197,9 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
     loadError,
   } = useOpenSSLStore()
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
+  const forYou = usePersonaForYou('/openssl')
+  const phoneGutter = usePhoneGutter(embedded)
+  const [caveatOpen, setCaveatOpen] = useState(false)
   // The Studio's PKCS#11 calls (the token lifecycle and HSM key generation that cross the
   // JavaScript boundary) are listed by the frame's PKCS#11 panel (T9); outside a frame this
   // does nothing.
@@ -229,38 +250,37 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
 
   return (
     <GlossaryProvider data={OPENSSL_GLOSSARY_DATA}>
-      <div className="h-full flex flex-col animate-fade-in">
-        {workbenchCollapsed && (
-          <Button
-            variant="outline"
-            onClick={() => setWorkbenchCollapsed(false)}
-            className="fixed bottom-4 left-4 z-30 flex items-center gap-1.5 rounded-full bg-card border border-border shadow-glow px-3 py-2 text-xs font-medium text-foreground lg:hidden"
-            aria-label="Expand workbench panel"
-          >
-            <PanelLeft size={14} />
-            Workbench
-          </Button>
-        )}
-
+      <div className={clsx('h-full flex flex-col animate-fade-in', phoneGutter)}>
         {!embedded && (
           <PageHeader
-            icon={Terminal}
+            eyebrow="OpenSSL Studio"
             title="OpenSSL Studio"
-            description="Interactive OpenSSL v3.6.3 environment running entirely in your browser via WebAssembly. Educational use only — not a FIPS-validated module; the pending FIPS 140-3 validation submission covers the OpenSSL 3.5.4 provider (2025), not the 3.6.x line."
+            summary="Interactive OpenSSL v3.6.3 environment running entirely in your browser via WebAssembly."
+            count={{ value: GLOSSARY_ENTRY_COUNT, unit: 'glossary entries' }}
+            forYou={forYou}
+            titleClassName="page-title"
           />
         )}
 
-        {!embedded && <PersonaPageNote route="/openssl" className="mb-4" />}
-
-        {selectedPersona === 'curious' && <PreviewBanner pageContext="Developer, Architect, Ops" />}
-
-        {/* Desktop recommended banner — visible below lg, hidden when embedded */}
         {!embedded && (
-          <div className="lg:hidden glass-panel p-3 mb-4 flex items-center gap-2 text-sm text-muted-foreground">
-            <Monitor size={16} className="shrink-0 text-primary" aria-hidden="true" />
-            <span>Best experienced on desktop — scroll down for terminal and file manager.</span>
+          <div className="mt-3 mb-3">
+            <NoticeLine
+              notA="a FIPS-validated module"
+              onMore={() => setCaveatOpen((o) => !o)}
+              expanded={caveatOpen}
+            />
+            {caveatOpen && (
+              <p
+                data-testid="openssl-fips-caveat"
+                className="mt-2 type-small text-muted-foreground"
+              >
+                {FIPS_CAVEAT}
+              </p>
+            )}
           </div>
         )}
+
+        {selectedPersona === 'curious' && <PreviewBanner pageContext="Developer, Architect, Ops" />}
 
         {/* Executive/GRC redirect banner — this is a developer/operator tool, surface higher-level pages */}
         {(selectedPersona === 'executive' || selectedPersona === 'grc') && (
@@ -359,197 +379,186 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
           </div>
         )}
 
-        <Tabs value={studioTab} onValueChange={(v) => setStudioTab(v as StudioTab)}>
-          <TabsList className="mb-4">
-            <TabsTrigger value="learn">Learn</TabsTrigger>
-            <TabsTrigger value="explore">Explore</TabsTrigger>
-            <TabsTrigger value="workbench">Workbench</TabsTrigger>
-          </TabsList>
+        <div>
+          <PageTabBar
+            tabs={STUDIO_TAB_LABELS}
+            value={studioTab}
+            onChange={(slug) => setStudioTab(slug as StudioTab)}
+            label="OpenSSL Studio views"
+            tabId={(slug) => `openssl-tab-${slug}`}
+            panelId={(slug) => `openssl-panel-${slug}`}
+          />
 
-          <TabsContent value="learn">
-            <OpenSslLearnView
-              isReady={isReady}
-              loadError={loadError}
-              retryLoad={retryLoad}
-              runCommand={runCommand}
-              onTryInWorkbench={handleCategoryChange}
-            />
-          </TabsContent>
+          {studioTab === 'learn' && (
+            <div
+              role="tabpanel"
+              id="openssl-panel-learn"
+              aria-labelledby="openssl-tab-learn"
+              className="mt-4"
+            >
+              <OpenSslLearnView
+                isReady={isReady}
+                loadError={loadError}
+                retryLoad={retryLoad}
+                runCommand={runCommand}
+                onTryInWorkbench={handleCategoryChange}
+                filesPanel={<WorkbenchFileManager executeCommand={executeCommand} />}
+              />
+            </div>
+          )}
 
-          <TabsContent value="explore">
-            <AlgorithmExplorerPanel
-              isReady={isReady}
-              loadError={loadError}
-              retryLoad={retryLoad}
-              runCommand={runCommand}
-              hsmKeygen={hsmKeygen}
-            />
-          </TabsContent>
+          {studioTab === 'explore' && (
+            <div
+              role="tabpanel"
+              id="openssl-panel-explore"
+              aria-labelledby="openssl-tab-explore"
+              className="mt-4"
+            >
+              <AlgorithmExplorerPanel
+                isReady={isReady}
+                loadError={loadError}
+                retryLoad={retryLoad}
+                runCommand={runCommand}
+                hsmKeygen={hsmKeygen}
+                filesPanel={<WorkbenchFileManager executeCommand={executeCommand} />}
+              />
+            </div>
+          )}
 
-          <TabsContent value="workbench">
-            <OpenSSLDigestPractice runCommand={runCommand} />
-            <div className="flex-1 grid grid-cols-12 gap-6 min-h-0">
-              {/* Left Pane: Workbench (Command Builder & Preview) */}
-              <div className="col-span-12 lg:col-span-4 glass-panel flex flex-col overflow-hidden">
-                <div
-                  className="p-4 border-b border-border bg-muted flex items-center justify-between cursor-pointer lg:cursor-default"
-                  onClick={() => setWorkbenchCollapsed(!workbenchCollapsed)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      setWorkbenchCollapsed(!workbenchCollapsed)
-                    }
-                  }}
+          {studioTab === 'workbench' && (
+            <div
+              role="tabpanel"
+              id="openssl-panel-workbench"
+              aria-labelledby="openssl-tab-workbench"
+              className="mt-4"
+            >
+              <OpenSSLDigestPractice runCommand={runCommand} />
+              <div className="flex-1 grid grid-cols-12 gap-6 min-h-0">
+                {/* Left Pane: Workbench (Command Builder & Preview) */}
+                <FramePanel
+                  label="Command"
+                  className="col-span-12 lg:col-span-4 gap-0 overflow-hidden"
                 >
-                  <h3 className="font-bold text-foreground flex items-center gap-2">Workbench</h3>
-                  <span className="lg:hidden text-muted-foreground">
-                    {workbenchCollapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
-                  </span>
-                </div>
-                <div
-                  className={clsx(
-                    'flex-1 overflow-y-auto custom-scrollbar',
-                    workbenchCollapsed && 'hidden lg:block'
+                  <div className="flex-1 overflow-y-auto custom-scrollbar">
+                    <Workbench
+                      category={category}
+                      setCategory={handleCategoryChange}
+                      executeCommand={executeCommand}
+                      executeSkey={executeSkey}
+                      retryLoad={retryLoad}
+                      hsmKeygen={hsmKeygen}
+                      hsmListObjects={hsmListObjects}
+                    />
+                  </div>
+
+                  {/* Command History — collapsible strip at the bottom of left pane */}
+                  {structuredLogs.length > 0 && (
+                    <div className="border-t border-border shrink-0">
+                      <Button
+                        variant="ghost"
+                        className="w-full flex items-center justify-between px-4 py-2 text-xs text-muted-foreground hover:bg-muted/40 transition-colors h-auto rounded-none"
+                        onClick={() => setHistoryCollapsed(!historyCollapsed)}
+                        aria-expanded={!historyCollapsed}
+                      >
+                        <span className="flex items-center gap-1.5 font-semibold">
+                          <History size={13} />
+                          Recent Commands ({structuredLogs.length})
+                        </span>
+                        {historyCollapsed ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
+                      </Button>
+                      {!historyCollapsed && (
+                        <ul className="max-h-48 overflow-y-auto custom-scrollbar divide-y divide-border/50 bg-muted/20">
+                          {structuredLogs
+                            .slice(-10)
+                            .reverse()
+                            .map((log) => (
+                              <li key={log.id} className="px-4 py-2 space-y-0.5">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[10px] font-semibold text-primary truncate">
+                                    {log.operationType}
+                                  </span>
+                                  <span className="text-[10px] text-muted-foreground shrink-0 tabular-nums">
+                                    {log.executionTime.toFixed(0)} ms
+                                  </span>
+                                </div>
+                                <p
+                                  className="text-[10px] font-mono text-muted-foreground truncate"
+                                  title={log.command}
+                                >
+                                  {log.command}
+                                </p>
+                              </li>
+                            ))}
+                        </ul>
+                      )}
+                    </div>
                   )}
-                >
-                  <Workbench
-                    category={category}
-                    setCategory={handleCategoryChange}
-                    executeCommand={executeCommand}
-                    executeSkey={executeSkey}
-                    retryLoad={retryLoad}
-                    hsmKeygen={hsmKeygen}
-                    hsmListObjects={hsmListObjects}
-                  />
-                </div>
+                </FramePanel>
 
-                {/* Command History — collapsible strip at the bottom of left pane */}
-                {structuredLogs.length > 0 && (
-                  <div className="border-t border-border shrink-0">
-                    <Button
-                      variant="ghost"
-                      className="w-full flex items-center justify-between px-4 py-2 text-xs text-muted-foreground hover:bg-muted/40 transition-colors h-auto rounded-none"
-                      onClick={() => setHistoryCollapsed(!historyCollapsed)}
-                      aria-expanded={!historyCollapsed}
-                    >
-                      <span className="flex items-center gap-1.5 font-semibold">
-                        <History size={13} />
-                        Recent Commands ({structuredLogs.length})
-                      </span>
-                      {historyCollapsed ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
-                    </Button>
-                    {!historyCollapsed && (
-                      <ul className="max-h-48 overflow-y-auto custom-scrollbar divide-y divide-border/50 bg-muted/20">
-                        {structuredLogs
-                          .slice(-10)
-                          .reverse()
-                          .map((log) => (
-                            <li key={log.id} className="px-4 py-2 space-y-0.5">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-[10px] font-semibold text-primary truncate">
-                                  {log.operationType}
-                                </span>
-                                <span className="text-[10px] text-muted-foreground shrink-0 tabular-nums">
-                                  {log.executionTime.toFixed(0)} ms
-                                </span>
-                              </div>
-                              <p
-                                className="text-[10px] font-mono text-muted-foreground truncate"
-                                title={log.command}
-                              >
-                                {log.command}
-                              </p>
-                            </li>
-                          ))}
-                      </ul>
-                    )}
-                  </div>
-                )}
-              </div>
+                {/* Right Pane: File Manager, File Editor, & Terminal Output */}
+                <div className="col-span-12 lg:col-span-8 flex flex-col min-h-0">
+                  {/* File Editor Section (Only visible when editing) */}
+                  <FileEditor key={editingFile?.name} />
 
-              {/* Right Pane: File Manager, File Editor, & Terminal Output */}
-              <div className="col-span-12 lg:col-span-8 flex flex-col min-h-0">
-                {/* File Manager (Always Visible) */}
-                <div className="glass-panel p-4 mb-6 shrink-0 max-h-none overflow-y-auto custom-scrollbar lg:max-h-[300px]">
-                  <WorkbenchFileManager executeCommand={executeCommand} />
-                </div>
-                {/* Cross-link to TLS Simulator — always visible */}
-                <div className="mt-3 rounded-lg border border-border bg-muted/20 px-3 py-2 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <Network size={12} className="shrink-0" />
-                    <span>Generated a cert? Test it in the TLS Simulator.</span>
-                  </div>
-                  <Link
-                    to="/playground/tls-simulator"
-                    className="text-xs text-primary underline hover:text-primary/80 shrink-0 flex items-center gap-0.5"
-                  >
-                    TLS Simulator <ArrowRight size={10} />
-                  </Link>
-                </div>
+                  {/* File Viewer Section (Only visible when viewing) */}
+                  <FileViewer />
 
-                {/* File Editor Section (Only visible when editing) */}
-                <FileEditor key={editingFile?.name} />
-
-                {/* File Viewer Section (Only visible when viewing) */}
-                <FileViewer />
-
-                <div className={showTerminal ? 'flex-1 min-h-0' : 'shrink-0'}>
-                  <div className="glass-panel h-full flex flex-col overflow-hidden">
-                    <div
-                      role="group"
-                      aria-label="Output view"
-                      className="flex items-center gap-1 border-b border-border px-3 py-1.5 bg-muted/20"
-                    >
-                      <Button
-                        variant="ghost"
-                        aria-pressed={activeTab === 'terminal'}
-                        onClick={() => setActiveTab('terminal')}
-                        className={`h-auto flex items-center gap-1.5 px-2 py-1 rounded text-xs font-medium transition-colors ${
-                          activeTab === 'terminal'
-                            ? 'bg-muted text-foreground'
-                            : 'text-muted-foreground hover:text-foreground'
-                        }`}
-                      >
-                        <Terminal size={12} />
-                        Terminal
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        aria-pressed={activeTab === 'logs'}
-                        onClick={() => setActiveTab('logs')}
-                        className={`h-auto flex items-center gap-1.5 px-2 py-1 rounded text-xs font-medium transition-colors ${
-                          activeTab === 'logs'
-                            ? 'bg-muted text-foreground'
-                            : 'text-muted-foreground hover:text-foreground'
-                        }`}
-                      >
-                        <FileText size={12} />
-                        Log
-                        {structuredLogs.length > 0 && (
-                          <span className="ml-1 text-[10px] bg-primary/20 text-primary rounded px-1">
-                            {structuredLogs.length}
-                          </span>
-                        )}
-                      </Button>
-                    </div>
-                    <div className="p-2 border-b border-border bg-muted/50 flex items-center justify-end">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6"
-                        onClick={() => setShowTerminal(!showTerminal)}
-                        aria-expanded={showTerminal}
-                        title={showTerminal ? 'Hide Panel' : 'Show Panel'}
-                        aria-label={showTerminal ? 'Hide Panel' : 'Show Panel'}
-                      >
-                        {showTerminal ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
-                      </Button>
-                    </div>
-                    {showTerminal && (
-                      <div className="flex-1 overflow-hidden">
-                        {/* `pkcs11Log` is part of this condition because an HSM
+                  <FramePanel label="Output" className="overflow-hidden">
+                    <div className={showTerminal ? 'flex-1 min-h-0' : 'shrink-0'}>
+                      <div className="h-full flex flex-col overflow-hidden">
+                        <div
+                          role="group"
+                          aria-label="Output view"
+                          className="flex items-center gap-1 border-b border-border px-3 py-1.5 bg-muted/20"
+                        >
+                          <Button
+                            variant="ghost"
+                            aria-pressed={activeTab === 'terminal'}
+                            onClick={() => setActiveTab('terminal')}
+                            className={`h-auto flex items-center gap-1.5 px-2 py-1 rounded text-xs font-medium transition-colors ${
+                              activeTab === 'terminal'
+                                ? 'bg-muted text-foreground'
+                                : 'text-muted-foreground hover:text-foreground'
+                            }`}
+                          >
+                            <Terminal size={12} />
+                            Terminal
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            aria-pressed={activeTab === 'logs'}
+                            onClick={() => setActiveTab('logs')}
+                            className={`h-auto flex items-center gap-1.5 px-2 py-1 rounded text-xs font-medium transition-colors ${
+                              activeTab === 'logs'
+                                ? 'bg-muted text-foreground'
+                                : 'text-muted-foreground hover:text-foreground'
+                            }`}
+                          >
+                            <FileText size={12} />
+                            Log
+                            {structuredLogs.length > 0 && (
+                              <span className="ml-1 text-[10px] bg-primary/20 text-primary rounded px-1">
+                                {structuredLogs.length}
+                              </span>
+                            )}
+                          </Button>
+                        </div>
+                        <div className="p-2 border-b border-border bg-muted/50 flex items-center justify-end">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6"
+                            onClick={() => setShowTerminal(!showTerminal)}
+                            aria-expanded={showTerminal}
+                            title={showTerminal ? 'Hide Panel' : 'Show Panel'}
+                            aria-label={showTerminal ? 'Hide Panel' : 'Show Panel'}
+                          >
+                            {showTerminal ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
+                          </Button>
+                        </div>
+                        {showTerminal && (
+                          <div className="flex-1 overflow-hidden">
+                            {/* `pkcs11Log` is part of this condition because an HSM
                             keygen records PKCS#11 calls without producing a
                             structuredLogs row — gating on structuredLogs alone
                             hid the PKCS#11 trace at exactly the moment it was
@@ -559,56 +568,84 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
                             that category plain logs also count, except the engine's
                             own READY line, which every tool gets and which would
                             otherwise remove the starter commands everywhere. */}
-                        {!hasLmsOutput && structuredLogs.length === 0 && pkcs11Log.length === 0 ? (
-                          <div className="flex flex-col items-start justify-center h-full p-6 gap-4">
-                            <div className="flex items-center gap-2 text-muted-foreground">
-                              <Terminal size={16} />
-                              <span className="text-sm font-medium">OpenSSL Studio — ready</span>
-                            </div>
-                            <p className="text-xs text-muted-foreground max-w-sm">
-                              Choose a category to generate a command, or edit and run the digest
-                              exercise above.
-                            </p>
-                            <div className="flex flex-col gap-2 w-full max-w-sm">
-                              {[
-                                { cmd: 'openssl version', label: 'Check OpenSSL version' },
-                                {
-                                  cmd: 'openssl genpkey -algorithm ml-dsa-65 -out ml_dsa.key',
-                                  label: 'Generate ML-DSA-65 key',
-                                },
-                                {
-                                  cmd: 'openssl genpkey -algorithm ed25519 -out ed25519.key',
-                                  label: 'Generate Ed25519 key',
-                                },
-                              ].map(({ cmd, label }) => (
-                                <div
-                                  key={cmd}
-                                  className="flex flex-col items-start rounded-lg border border-border bg-muted/20 px-3 py-2 text-left relative group"
-                                >
-                                  <span className="text-xs font-mono text-primary pr-8">{cmd}</span>
-                                  <span className="text-[11px] text-muted-foreground mt-0.5">
-                                    {label}
+                            {!hasLmsOutput &&
+                            structuredLogs.length === 0 &&
+                            pkcs11Log.length === 0 ? (
+                              <div className="flex flex-col items-start justify-center h-full p-6 gap-4">
+                                <div className="flex items-center gap-2 text-muted-foreground">
+                                  <Terminal size={16} />
+                                  <span className="text-sm font-medium">
+                                    OpenSSL Studio — ready
                                   </span>
-                                  <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <CopyButton text={cmd} />
-                                  </div>
                                 </div>
-                              ))}
-                            </div>
+                                <p className="text-xs text-muted-foreground max-w-sm">
+                                  Choose a category to generate a command, or edit and run the
+                                  digest exercise above.
+                                </p>
+                                <div className="flex flex-col gap-2 w-full max-w-sm">
+                                  {[
+                                    { cmd: 'openssl version', label: 'Check OpenSSL version' },
+                                    {
+                                      cmd: 'openssl genpkey -algorithm ml-dsa-65 -out ml_dsa.key',
+                                      label: 'Generate ML-DSA-65 key',
+                                    },
+                                    {
+                                      cmd: 'openssl genpkey -algorithm ed25519 -out ed25519.key',
+                                      label: 'Generate Ed25519 key',
+                                    },
+                                  ].map(({ cmd, label }) => (
+                                    <div
+                                      key={cmd}
+                                      className="flex flex-col items-start rounded-lg border border-border bg-muted/20 px-3 py-2 text-left relative group"
+                                    >
+                                      <span className="text-xs font-mono text-primary pr-8">
+                                        {cmd}
+                                      </span>
+                                      <span className="text-[11px] text-muted-foreground mt-0.5">
+                                        {label}
+                                      </span>
+                                      <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <CopyButton text={cmd} />
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            ) : activeTab === 'terminal' ? (
+                              <TerminalOutput />
+                            ) : (
+                              <LogsTab />
+                            )}
                           </div>
-                        ) : activeTab === 'terminal' ? (
-                          <TerminalOutput />
-                        ) : (
-                          <LogsTab />
                         )}
                       </div>
-                    )}
+                    </div>
+                  </FramePanel>
+
+                  <div className="mt-3">
+                    <Expander title="Files" defaultOpen>
+                      <WorkbenchFileManager executeCommand={executeCommand} />
+                    </Expander>
+                  </div>
+
+                  {/* Cross-link to TLS Simulator — always visible */}
+                  <div className="mt-3 rounded-lg border border-border bg-muted/20 px-3 py-2 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Network size={12} className="shrink-0" />
+                      <span>Generated a cert? Test it in the TLS Simulator.</span>
+                    </div>
+                    <Link
+                      to="/playground/tls-simulator"
+                      className="text-xs text-primary underline hover:text-primary/80 shrink-0 flex items-center gap-0.5"
+                    >
+                      TLS Simulator <ArrowRight size={10} />
+                    </Link>
                   </div>
                 </div>
               </div>
             </div>
-          </TabsContent>
-        </Tabs>
+          )}
+        </div>
       </div>
     </GlossaryProvider>
   )

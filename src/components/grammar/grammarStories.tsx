@@ -27,6 +27,11 @@ import {
   EvidenceChip,
   Expander,
   ChoiceChips,
+  ChoiceRows,
+  FramePanel,
+  FramePanels,
+  MonoBox,
+  OutputPane,
   FacetPill,
   FormulaLine,
   FilterRow,
@@ -256,6 +261,38 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
           value: v,
           label: `Option ${v.toUpperCase()}`,
         }))}
+      />
+    ),
+  },
+  {
+    id: 'framed-panels',
+    covers: ['FramePanel', 'FramePanels', 'ChoiceRows', 'MonoBox', 'OutputPane'],
+    render: () => (
+      <FramePanels
+        start={
+          <FramePanel label="Lessons">
+            <ChoiceRows
+              label="Lessons"
+              value="a"
+              onChange={noop}
+              options={[
+                { value: 'a', label: 'L1 First lesson' },
+                { value: 'b', label: 'L2 Second lesson' },
+              ]}
+            />
+          </FramePanel>
+        }
+        main={
+          <FramePanel label="Command">
+            <MonoBox>openssl version</MonoBox>
+            <OutputPane emptyLine="Run the command to see its output here." />
+          </FramePanel>
+        }
+        end={
+          <FramePanel label="Side panel">
+            <p className="type-small">Glossary</p>
+          </FramePanel>
+        }
       />
     ),
   },

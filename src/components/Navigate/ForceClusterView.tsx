@@ -59,7 +59,8 @@ import {
 import { TourCaption } from './TourCaption'
 import { Button } from '@/components/ui/button'
 import { NavigateGuide } from './NavigateGuide'
-import { isGuideVisible, REOPEN_GUIDE } from './guideState'
+import { PageHeader } from '@/components/grammar'
+import { guideStartsClosed, isGuideVisible, REOPEN_GUIDE } from './guideState'
 import { usePersonaStore } from '@/store/usePersonaStore'
 
 function resolveGraphColor(varName: string, fallback: string): THREE.Color {
@@ -378,11 +379,15 @@ const EMPTY_NODE_IDS: ReadonlySet<string> = new Set()
 /** Whether the reader already closed the "Explore how the hub connects" guide. Best-effort: storage can be blocked, and then the guide simply shows each visit. */
 function loadGuideDismissed(): boolean {
   if (typeof window === 'undefined') return false
+  let stored = false
   try {
-    return window.localStorage.getItem(GUIDE_DISMISSED_KEY) === '1'
+    stored = window.localStorage.getItem(GUIDE_DISMISSED_KEY) === '1'
   } catch {
-    return false
+    // Storage blocked: the screen-size rule still applies.
   }
+  const isPhone =
+    typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches
+  return guideStartsClosed(stored, isPhone)
 }
 
 function saveGuideDismissed() {
@@ -2202,382 +2207,400 @@ export function ForceClusterView() {
   )
 
   return (
-    <div className="relative h-full w-full bg-background">
-      {/* Wave A (2026-09-18): the graph is a full-bleed canvas with no visible
-          title, so the page had no level-one heading at all (axe
-          `page-has-heading-one`). Visually hidden; screen readers and the
-          document outline get the page name. */}
-      <h1 className="sr-only">Navigate: the PQC Today knowledge graph</h1>
-      <div ref={containerRef} className="h-full w-full" data-scene-viewport="" />
-      {loading && !error && (
-        <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
-          <div className="flex flex-col items-center gap-4">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-            <p>Building the graph from live hub data...</p>
-          </div>
-        </div>
-      )}
-      {error && !graph && (
-        <div className="absolute inset-0 flex items-center justify-center text-status-error">
-          Failed to load the graph: {error}
-        </div>
-      )}
-      {listOnly && graph ? (
-        <section
-          ref={listRegion}
-          aria-label="Graph list view"
-          className="absolute inset-0 space-y-3 overflow-y-auto bg-background p-4"
-        >
-          <p role="status" className="text-sm text-muted-foreground">
-            3D graphics are unavailable. Search the catalogue and follow the same relationships
-            here.
-          </p>
-          <NavigateSearch graph={graph} onPick={focusNode} />
-          {detailPanel}
-          <ul aria-label="Most connected visible records" className="space-y-1">
-            {visibleNodeList.slice(0, 12).map((node) => (
-              <li key={node.id}>
-                <Button
-                  variant="ghost"
-                  type="button"
-                  onClick={() => focusNode(node.id)}
-                  aria-current={node.id === selectedNodeId ? 'true' : undefined}
-                  className="h-auto min-h-11 justify-start whitespace-normal text-left"
-                >
-                  {node.label}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : (
-        detailPanel
-      )}
-      {!loading && !error && (
-        <Button
-          variant="secondary"
-          size="icon"
-          className={`glass-panel absolute right-3 top-3 z-10 h-9 w-9 rounded-full ${
-            selectedNode ? 'sm:right-[372px]' : ''
-          }`}
-          onClick={resetView}
-          aria-label="Reset view"
-          title="Reset view"
-        >
-          <Home className="h-4 w-4" aria-hidden="true" />
-        </Button>
-      )}
-      {guideVisible && (
-        <NavigateGuide
-          persona={selectedPersona}
-          onTour={() => {
-            dismissGuide()
-            setPanelOpen(true)
-            setMotionMode('tour')
-          }}
-          onList={() => {
-            dismissGuide()
-            setPanelOpen(true)
-            setListOpen(true)
-          }}
-          onDismiss={dismissGuide}
-        />
-      )}
-      {!loading && !error && !panelOpen && (
-        <div className="absolute bottom-4 left-4 z-10 flex gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            className="glass-panel h-auto gap-1.5 rounded-full px-3 py-1.5 text-xs"
-            aria-expanded={false}
-            onClick={() => {
-              setSearchRequested(false)
-              setPanelOpen(true)
-            }}
-          >
-            <Filter className="h-3.5 w-3.5" aria-hidden="true" />
-            Filters
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            className="glass-panel h-auto gap-1.5 rounded-full px-3 py-1.5 text-xs"
-            onClick={() => {
-              setSearchRequested(true)
-              setPanelOpen(true)
-            }}
-          >
-            <Search className="h-3.5 w-3.5" aria-hidden="true" />
-            Search
-          </Button>
-          {guideDismissed && motionMode !== 'tour' && (
-            <Button
-              variant="secondary"
-              size="sm"
-              className="glass-panel h-auto gap-1.5 rounded-full px-3 py-1.5 text-xs"
-              onClick={reopenGuide}
-            >
-              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-              About this graph
-            </Button>
-          )}
-        </div>
-      )}
-      {!loading && !error && panelOpen && (
-        <div
-          id="navigate-filter-panel"
-          className="glass-panel absolute bottom-4 left-3 right-3 z-10 max-h-[55vh] max-w-[440px] space-y-3 overflow-y-auto p-3 sm:left-4 sm:right-auto"
-          onPointerEnter={() => setPanelHovered(true)}
-          onPointerLeave={() => setPanelHovered(false)}
-          onFocus={() => setPanelFocused(true)}
-          onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPanelFocused(false)
-          }}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-muted-foreground">Filter</span>
-            <div className="flex items-center gap-1">
-              {guideDismissed && motionMode !== 'tour' && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-auto gap-1.5 px-2 py-1 text-xs"
-                  onClick={reopenGuide}
-                >
-                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                  About this graph
-                </Button>
+    <div className="flex h-full w-full flex-col bg-background">
+      {/* A compact header above the canvas (decision 98): the page name and the record count
+          are visible, and the graph keeps the rest of the screen. */}
+      <div className="shrink-0 px-3 pb-2 pt-3 sm:px-4">
+        <PageHeader
+          eyebrow="Navigate"
+          title="Navigate: the PQC Today knowledge graph"
+          summary={
+            <>
+              Each node is a hub record; each line is a declared relationship.
+              {graph && (
+                <span className="md:hidden">
+                  {' '}
+                  {graph.nodes.length.toLocaleString('en-GB')} records.
+                </span>
               )}
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-auto gap-1.5 px-2 py-1 text-xs"
-                aria-expanded={listOpen}
-                aria-controls="navigate-node-list"
-                onClick={() => setListOpen((v) => !v)}
-              >
-                {listOpen ? 'Hide list view' : 'List view (keyboard)'}
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7"
-                onClick={closePanel}
-                aria-label="Close filters"
-                title="Close"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </Button>
+            </>
+          }
+          count={graph ? { value: graph.nodes.length, unit: 'records' } : undefined}
+          titleClassName="page-title"
+        />
+      </div>
+      <div className="relative min-h-0 flex-1">
+        <div ref={containerRef} className="h-full w-full" data-scene-viewport="" />
+        {loading && !error && (
+          <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
+            <div className="flex flex-col items-center gap-4">
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+              <p>Building the graph from live hub data...</p>
             </div>
           </div>
-          {graph && (
-            <NavigateSearch graph={graph} onPick={focusNode} focusOnMount={searchRequested} />
-          )}
-          <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-1.5">
-            {NODE_TYPES.map((type) => {
-              const on = enabledTypes.has(type)
-              // eslint-disable-next-line security/detect-object-injection -- type is drawn from the typed ForceClusterNodeType union (NODE_TYPES), not user input
-              const token = GRAPH_TOKEN[type]
-              // eslint-disable-next-line security/detect-object-injection -- type is drawn from the typed ForceClusterNodeType union (NODE_TYPES), not user input
-              const label = TYPE_LABEL[type]
-              const subs = subsByType.get(type) ?? []
-              const subsOff = subs.filter((s) => disabledSubs.has(subKey(type, s.sub))).length
-              const expanded = expandedType === type
-              return (
-                <div key={type} className="inline-flex items-stretch">
-                  <Button
-                    variant={on ? 'secondary' : 'outline'}
-                    size="sm"
-                    onClick={() => toggleType(type)}
-                    className={`h-auto gap-1.5 rounded-full px-2.5 py-1 text-xs ${
-                      subs.length > 1 ? 'rounded-r-none border-r-0 pr-2' : ''
-                    }`}
-                    aria-pressed={on}
-                  >
-                    <span
-                      className="inline-block h-2 w-2 shrink-0 rounded-full"
-                      style={{
-                        backgroundColor: `hsl(var(${token.varName}))`,
-                        opacity: on ? 1 : 0.35,
-                      }}
-                      aria-hidden="true"
-                    />
-                    {label}
-                    {subsOff > 0 && (
-                      <span
-                        className="opacity-70"
-                        aria-label={`${subs.length - subsOff} of ${subs.length} sub-categories on`}
-                      >
-                        {subs.length - subsOff}/{subs.length}
-                      </span>
-                    )}
-                  </Button>
-                  {subs.length > 1 && (
-                    <Button
-                      variant={on ? 'secondary' : 'outline'}
-                      size="sm"
-                      onClick={() => setExpandedType(expanded ? null : type)}
-                      className="h-auto rounded-full rounded-l-none px-1.5 py-1"
-                      aria-expanded={expanded}
-                      aria-controls="navigate-sub-panel"
-                      aria-label={`${expanded ? 'Hide' : 'Show'} ${label} sub-categories`}
-                    >
-                      <ChevronDown
-                        className={`h-3 w-3 transition-transform ${expanded ? 'rotate-180' : ''}`}
-                        aria-hidden="true"
-                      />
-                    </Button>
-                  )}
-                </div>
-              )
-            })}
+        )}
+        {error && !graph && (
+          <div className="absolute inset-0 flex items-center justify-center text-status-error">
+            Failed to load the graph: {error}
           </div>
-          {expandedType && (
-            <div id="navigate-sub-panel" className="space-y-1.5 border-t border-border pt-2">
-              <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                <span>
-                  {/* eslint-disable-next-line security/detect-object-injection -- expandedType is drawn from the typed ForceClusterNodeType union, not user input */}
-                  {TYPE_LABEL[expandedType]} sub-categories
-                </span>
-                <span className="flex gap-1">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-auto px-1.5 py-0.5 text-xs"
-                    onClick={() => setAllSubs(expandedType, true)}
-                  >
-                    All
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-auto px-1.5 py-0.5 text-xs"
-                    onClick={() => setAllSubs(expandedType, false)}
-                  >
-                    None
-                  </Button>
-                </span>
-              </div>
-              <div
-                role="group"
-                aria-label={`${TYPE_LABEL[expandedType]} sub-category filters`}
-                className="flex max-h-32 flex-wrap gap-1 overflow-y-auto"
-              >
-                {(subsByType.get(expandedType) ?? []).map(({ sub, count }) => {
-                  const key = subKey(expandedType, sub)
-                  const on = !disabledSubs.has(key)
-                  return (
-                    <Button
-                      key={key}
-                      variant={on ? 'secondary' : 'outline'}
-                      size="sm"
-                      onClick={() => toggleSub(expandedType, sub)}
-                      className="h-auto gap-1 rounded-full px-2 py-0.5 text-[11px]"
-                      aria-pressed={on}
-                    >
-                      {sub || 'Unspecified'}
-                      <span className="opacity-70">{count}</span>
-                    </Button>
-                  )
-                })}
-              </div>
-            </div>
-          )}
-          <label className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="w-24 shrink-0 whitespace-nowrap">
-              Nodes {visibleNodeList.length}
-              <span className="opacity-70"> / {filteredCount}</span>
-            </span>
-            <input
-              type="range"
-              min={MIN_MAX_NODES}
-              max={nodeSliderMax}
-              step={MAX_NODES_STEP}
-              value={Math.min(maxNodes, nodeSliderMax)}
-              onChange={(e) => changeMaxNodes(Number(e.target.value))}
-              className="w-full accent-primary"
-              aria-label="Maximum number of nodes shown; each category contributes its most-connected nodes"
-            />
-          </label>
-          <label className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="w-24 shrink-0 whitespace-nowrap">Labels {labelBudget}</span>
-            <input
-              type="range"
-              min={MIN_LABEL_BUDGET}
-              max={MAX_LABEL_BUDGET}
-              step={LABEL_BUDGET_STEP}
-              value={labelBudget}
-              onChange={(e) => setLabelBudget(Number(e.target.value))}
-              className="w-full accent-primary"
-              aria-label="Maximum number of labels shown at once; labels never overlap"
-            />
-          </label>
-          {graph && (
-            <p className="text-xs text-muted-foreground">
-              Showing {visibleNodeList.length.toLocaleString()} of{' '}
-              {graph.nodes.length.toLocaleString()} records · {visibleEdgeCount.toLocaleString()} of{' '}
-              {graph.edges.length.toLocaleString()} links
+        )}
+        {listOnly && graph ? (
+          <section
+            ref={listRegion}
+            aria-label="Graph list view"
+            className="absolute inset-0 space-y-3 overflow-y-auto bg-background p-4"
+          >
+            <p role="status" className="text-sm text-muted-foreground">
+              3D graphics are unavailable. Search the catalogue and follow the same relationships
+              here.
             </p>
-          )}
-          <MotionControls
-            mode={motionMode}
-            onModeChange={setMotionMode}
-            speed={motionSpeed}
-            onSpeedChange={setMotionSpeed}
-            tourProgress={tourProgress}
-            tourPaused={tourPaused}
-            onResumeTour={() => tourControlRef.current?.resume()}
-            onPauseTour={() => tourControlRef.current?.pause()}
-            onStepTour={(delta) => tourControlRef.current?.step(delta)}
-            skippedCategoryLabels={skippedCategoryLabels}
-          />
-          {listOpen && (
-            <ul
-              id="navigate-node-list"
-              aria-label={`${visibleNodeList.length} visible nodes, ranked by connection count`}
-              className="max-h-64 space-y-0.5 overflow-y-auto border-t border-border pt-2"
-            >
-              {visibleNodeList.map((node) => (
+            <NavigateSearch graph={graph} onPick={focusNode} />
+            {detailPanel}
+            <ul aria-label="Most connected visible records" className="space-y-1">
+              {visibleNodeList.slice(0, 12).map((node) => (
                 <li key={node.id}>
                   <Button
-                    type="button"
                     variant="ghost"
-                    size="sm"
+                    type="button"
                     onClick={() => focusNode(node.id)}
                     aria-current={node.id === selectedNodeId ? 'true' : undefined}
-                    className="h-auto w-full justify-start truncate rounded px-1.5 py-1 text-left text-xs font-normal"
+                    className="h-auto min-h-11 justify-start whitespace-normal text-left"
                   >
-                    <span className="text-muted-foreground">{TYPE_LABEL[node.type]}:</span>{' '}
                     {node.label}
                   </Button>
                 </li>
               ))}
             </ul>
-          )}
-        </div>
-      )}
-      {!loading && !error && clusterSelection && (
-        <div
-          className="glass-panel absolute left-1/2 top-3 z-10 flex max-w-[calc(100%-6rem)] -translate-x-1/2 items-center gap-2 rounded-full px-3 py-1 text-xs"
-          role="status"
-        >
-          <span className="truncate text-foreground">
-            Spotlight: {TYPE_LABEL[clusterSelection.type]}
-            {clusterSelection.sub ? ` · ${clusterSelection.sub}` : ''}
-          </span>
+          </section>
+        ) : (
+          detailPanel
+        )}
+        {!loading && !error && (
           <Button
-            variant="ghost"
-            size="sm"
-            className="h-auto shrink-0 px-1.5 py-0.5 text-xs"
+            variant="secondary"
+            size="icon"
+            className={`glass-panel absolute right-3 top-3 z-10 h-9 w-9 rounded-full ${
+              selectedNode ? 'sm:right-[372px]' : ''
+            }`}
             onClick={resetView}
+            aria-label="Reset view"
+            title="Reset view"
           >
-            Show all (Esc)
+            <Home className="h-4 w-4" aria-hidden="true" />
           </Button>
-        </div>
-      )}
-      {!loading && !error && motionMode === 'tour' && tourCaptionNode && (
-        <TourCaption node={tourCaptionNode} panelOpen={!!selectedNode} />
-      )}
+        )}
+        {guideVisible && (
+          <NavigateGuide
+            persona={selectedPersona}
+            onTour={() => {
+              dismissGuide()
+              setPanelOpen(true)
+              setMotionMode('tour')
+            }}
+            onList={() => {
+              dismissGuide()
+              setPanelOpen(true)
+              setListOpen(true)
+            }}
+            onDismiss={dismissGuide}
+          />
+        )}
+        {!loading && !error && !panelOpen && (
+          <div className="absolute bottom-4 left-4 z-10 flex gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              className="glass-panel h-auto gap-1.5 rounded-full px-3 py-1.5 text-xs"
+              aria-expanded={false}
+              onClick={() => {
+                setSearchRequested(false)
+                setPanelOpen(true)
+              }}
+            >
+              <Filter className="h-3.5 w-3.5" aria-hidden="true" />
+              Filters
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="glass-panel h-auto gap-1.5 rounded-full px-3 py-1.5 text-xs"
+              onClick={() => {
+                setSearchRequested(true)
+                setPanelOpen(true)
+              }}
+            >
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              Search
+            </Button>
+            {guideDismissed && motionMode !== 'tour' && (
+              <Button
+                variant="secondary"
+                size="sm"
+                className="glass-panel h-auto gap-1.5 rounded-full px-3 py-1.5 text-xs"
+                onClick={reopenGuide}
+              >
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                About this graph
+              </Button>
+            )}
+          </div>
+        )}
+        {!loading && !error && panelOpen && (
+          <div
+            id="navigate-filter-panel"
+            className="glass-panel absolute bottom-4 left-3 right-3 z-10 max-h-[55vh] max-w-[440px] space-y-3 overflow-y-auto p-3 sm:left-4 sm:right-auto"
+            onPointerEnter={() => setPanelHovered(true)}
+            onPointerLeave={() => setPanelHovered(false)}
+            onFocus={() => setPanelFocused(true)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPanelFocused(false)
+            }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-muted-foreground">Filter</span>
+              <div className="flex items-center gap-1">
+                {guideDismissed && motionMode !== 'tour' && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-auto gap-1.5 px-2 py-1 text-xs"
+                    onClick={reopenGuide}
+                  >
+                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                    About this graph
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-auto gap-1.5 px-2 py-1 text-xs"
+                  aria-expanded={listOpen}
+                  aria-controls="navigate-node-list"
+                  onClick={() => setListOpen((v) => !v)}
+                >
+                  {listOpen ? 'Hide list view' : 'List view (keyboard)'}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={closePanel}
+                  aria-label="Close filters"
+                  title="Close"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </Button>
+              </div>
+            </div>
+            {graph && (
+              <NavigateSearch graph={graph} onPick={focusNode} focusOnMount={searchRequested} />
+            )}
+            <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-1.5">
+              {NODE_TYPES.map((type) => {
+                const on = enabledTypes.has(type)
+                // eslint-disable-next-line security/detect-object-injection -- type is drawn from the typed ForceClusterNodeType union (NODE_TYPES), not user input
+                const token = GRAPH_TOKEN[type]
+                // eslint-disable-next-line security/detect-object-injection -- type is drawn from the typed ForceClusterNodeType union (NODE_TYPES), not user input
+                const label = TYPE_LABEL[type]
+                const subs = subsByType.get(type) ?? []
+                const subsOff = subs.filter((s) => disabledSubs.has(subKey(type, s.sub))).length
+                const expanded = expandedType === type
+                return (
+                  <div key={type} className="inline-flex items-stretch">
+                    <Button
+                      variant={on ? 'secondary' : 'outline'}
+                      size="sm"
+                      onClick={() => toggleType(type)}
+                      className={`h-auto gap-1.5 rounded-full px-2.5 py-1 text-xs ${
+                        subs.length > 1 ? 'rounded-r-none border-r-0 pr-2' : ''
+                      }`}
+                      aria-pressed={on}
+                    >
+                      <span
+                        className="inline-block h-2 w-2 shrink-0 rounded-full"
+                        style={{
+                          backgroundColor: `hsl(var(${token.varName}))`,
+                          opacity: on ? 1 : 0.35,
+                        }}
+                        aria-hidden="true"
+                      />
+                      {label}
+                      {subsOff > 0 && (
+                        <span
+                          className="opacity-70"
+                          aria-label={`${subs.length - subsOff} of ${subs.length} sub-categories on`}
+                        >
+                          {subs.length - subsOff}/{subs.length}
+                        </span>
+                      )}
+                    </Button>
+                    {subs.length > 1 && (
+                      <Button
+                        variant={on ? 'secondary' : 'outline'}
+                        size="sm"
+                        onClick={() => setExpandedType(expanded ? null : type)}
+                        className="h-auto rounded-full rounded-l-none px-1.5 py-1"
+                        aria-expanded={expanded}
+                        aria-controls="navigate-sub-panel"
+                        aria-label={`${expanded ? 'Hide' : 'Show'} ${label} sub-categories`}
+                      >
+                        <ChevronDown
+                          className={`h-3 w-3 transition-transform ${expanded ? 'rotate-180' : ''}`}
+                          aria-hidden="true"
+                        />
+                      </Button>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+            {expandedType && (
+              <div id="navigate-sub-panel" className="space-y-1.5 border-t border-border pt-2">
+                <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                  <span>
+                    {/* eslint-disable-next-line security/detect-object-injection -- expandedType is drawn from the typed ForceClusterNodeType union, not user input */}
+                    {TYPE_LABEL[expandedType]} sub-categories
+                  </span>
+                  <span className="flex gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-auto px-1.5 py-0.5 text-xs"
+                      onClick={() => setAllSubs(expandedType, true)}
+                    >
+                      All
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-auto px-1.5 py-0.5 text-xs"
+                      onClick={() => setAllSubs(expandedType, false)}
+                    >
+                      None
+                    </Button>
+                  </span>
+                </div>
+                <div
+                  role="group"
+                  aria-label={`${TYPE_LABEL[expandedType]} sub-category filters`}
+                  className="flex max-h-32 flex-wrap gap-1 overflow-y-auto"
+                >
+                  {(subsByType.get(expandedType) ?? []).map(({ sub, count }) => {
+                    const key = subKey(expandedType, sub)
+                    const on = !disabledSubs.has(key)
+                    return (
+                      <Button
+                        key={key}
+                        variant={on ? 'secondary' : 'outline'}
+                        size="sm"
+                        onClick={() => toggleSub(expandedType, sub)}
+                        className="h-auto gap-1 rounded-full px-2 py-0.5 text-[11px]"
+                        aria-pressed={on}
+                      >
+                        {sub || 'Unspecified'}
+                        <span className="opacity-70">{count}</span>
+                      </Button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="w-24 shrink-0 whitespace-nowrap">
+                Nodes {visibleNodeList.length}
+                <span className="opacity-70"> / {filteredCount}</span>
+              </span>
+              <input
+                type="range"
+                min={MIN_MAX_NODES}
+                max={nodeSliderMax}
+                step={MAX_NODES_STEP}
+                value={Math.min(maxNodes, nodeSliderMax)}
+                onChange={(e) => changeMaxNodes(Number(e.target.value))}
+                className="w-full accent-primary"
+                aria-label="Maximum number of nodes shown; each category contributes its most-connected nodes"
+              />
+            </label>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="w-24 shrink-0 whitespace-nowrap">Labels {labelBudget}</span>
+              <input
+                type="range"
+                min={MIN_LABEL_BUDGET}
+                max={MAX_LABEL_BUDGET}
+                step={LABEL_BUDGET_STEP}
+                value={labelBudget}
+                onChange={(e) => setLabelBudget(Number(e.target.value))}
+                className="w-full accent-primary"
+                aria-label="Maximum number of labels shown at once; labels never overlap"
+              />
+            </label>
+            {graph && (
+              <p className="text-xs text-muted-foreground">
+                Showing {visibleNodeList.length.toLocaleString()} of{' '}
+                {graph.nodes.length.toLocaleString()} records · {visibleEdgeCount.toLocaleString()}{' '}
+                of {graph.edges.length.toLocaleString()} links
+              </p>
+            )}
+            <MotionControls
+              mode={motionMode}
+              onModeChange={setMotionMode}
+              speed={motionSpeed}
+              onSpeedChange={setMotionSpeed}
+              tourProgress={tourProgress}
+              tourPaused={tourPaused}
+              onResumeTour={() => tourControlRef.current?.resume()}
+              onPauseTour={() => tourControlRef.current?.pause()}
+              onStepTour={(delta) => tourControlRef.current?.step(delta)}
+              skippedCategoryLabels={skippedCategoryLabels}
+            />
+            {listOpen && (
+              <ul
+                id="navigate-node-list"
+                aria-label={`${visibleNodeList.length} visible nodes, ranked by connection count`}
+                className="max-h-64 space-y-0.5 overflow-y-auto border-t border-border pt-2"
+              >
+                {visibleNodeList.map((node) => (
+                  <li key={node.id}>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => focusNode(node.id)}
+                      aria-current={node.id === selectedNodeId ? 'true' : undefined}
+                      className="h-auto w-full justify-start truncate rounded px-1.5 py-1 text-left text-xs font-normal"
+                    >
+                      <span className="text-muted-foreground">{TYPE_LABEL[node.type]}:</span>{' '}
+                      {node.label}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+        {!loading && !error && clusterSelection && (
+          <div
+            className="glass-panel absolute left-1/2 top-3 z-10 flex max-w-[calc(100%-6rem)] -translate-x-1/2 items-center gap-2 rounded-full px-3 py-1 text-xs"
+            role="status"
+          >
+            <span className="truncate text-foreground">
+              Spotlight: {TYPE_LABEL[clusterSelection.type]}
+              {clusterSelection.sub ? ` · ${clusterSelection.sub}` : ''}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-auto shrink-0 px-1.5 py-0.5 text-xs"
+              onClick={resetView}
+            >
+              Show all (Esc)
+            </Button>
+          </div>
+        )}
+        {!loading && !error && motionMode === 'tour' && tourCaptionNode && (
+          <TourCaption node={tourCaptionNode} panelOpen={!!selectedNode} />
+        )}
+      </div>
     </div>
   )
 }

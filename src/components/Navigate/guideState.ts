@@ -28,3 +28,12 @@ export const REOPEN_GUIDE = {
   guideDismissed: false,
   panelOpen: false,
 } as const
+
+/**
+ * Whether the guide starts closed (decision 98): it does once the reader has closed it, and on a
+ * phone from the first visit, where the card would cover about half of the graph. "About this
+ * graph" brings it back.
+ */
+export function guideStartsClosed(storedDismissed: boolean, isPhone: boolean): boolean {
+  return storedDismissed || isPhone
+}

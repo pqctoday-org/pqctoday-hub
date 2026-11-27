@@ -64,11 +64,13 @@ export interface NoticeLineProps {
   /** Opens the longer explanation. */
   onMore?: () => void
   moreHref?: string
+  /** With `onMore`: whether what More opens is showing now (written as `aria-expanded` on More). */
+  expanded?: boolean
   className?: string
 }
 
 /** "About this content: educational — not a [what it could be mistaken for]. More ›" */
-export function NoticeLine({ notA, onMore, moreHref, className }: NoticeLineProps) {
+export function NoticeLine({ notA, onMore, moreHref, expanded, className }: NoticeLineProps) {
   const more = 'More ›'
   return (
     <p data-fixed-line="notice" className={cn('type-small text-muted-foreground', className)}>
@@ -82,6 +84,7 @@ export function NoticeLine({ notA, onMore, moreHref, className }: NoticeLineProp
           emphasis="quiet"
           dense
           onClick={onMore}
+          aria-expanded={expanded}
           className="min-h-0 px-1 py-0 align-baseline"
         >
           {more}

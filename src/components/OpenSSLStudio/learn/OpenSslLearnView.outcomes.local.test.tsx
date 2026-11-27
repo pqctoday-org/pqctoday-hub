@@ -42,7 +42,10 @@ describe('OpenSSL Learn observed outcomes and attempt lifetime', () => {
   it('recognises the observed AEAD boundary for its exact command', async () => {
     show(vi.fn().mockRejectedValue(new Error(aead)))
     lesson(6)
-    fireEvent.click(screen.getAllByRole('button', { name: 'Run' }).at(-1)!)
+    // Run acts on the step the reader picked; pick the lesson's last step (the AEAD one).
+    const last = OPENSSL_LESSONS[5].steps.length
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${last}\\. `) }))
+    fireEvent.click(screen.getByRole('button', { name: 'Run' }))
     await screen.findByText('Refused, as expected')
     expect(screen.queryByText('Notes')).not.toBeInTheDocument()
   })

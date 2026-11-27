@@ -93,7 +93,15 @@ import { TransformationStatusPanel } from './autorun/TransformationStatusPanel'
 import { RunActionsMenu, type RunActionItem } from './RunActionsMenu'
 import { SimTermsPanel } from './SimTermsPanel'
 import { EmbedLoading } from './EmbedLoading'
-import { PageTabBar, StepStrip, type PageTab, type StripStep } from '@/components/grammar'
+import {
+  PageTabBar,
+  RoleButton,
+  StepStrip,
+  roleButtonClass,
+  type PageTab,
+  type StripStep,
+} from '@/components/grammar'
+import { StickerCard } from '@/components/storybook'
 
 import { TimelineEmbed } from '@/components/shared/widgets/TimelineEmbed'
 import { LibraryEmbed } from '@/components/shared/widgets/LibraryEmbed'
@@ -2333,7 +2341,7 @@ export function SimulationView() {
               autoRunPlayer.stop()
               markSimExited()
             }}
-            className="ml-auto flex h-auto items-center rounded-md border border-background/20 px-2.5 py-1.5 font-mono text-sim-chip font-bold text-background/70 hover:bg-background/10"
+            className="ml-auto flex h-auto items-center rounded-full border border-background/20 px-2.5 py-1.5 font-mono text-sim-chip font-bold text-background/70 hover:bg-background/10"
           >
             ← HUB
           </Link>
@@ -2343,14 +2351,15 @@ export function SimulationView() {
             starts below the header and the page scrolls, instead of the card
             growing upward under the header and past the bottom edge. */}
         <main className="flex min-h-0 flex-1 overflow-y-auto p-6" data-testid="sim-start-main">
-          <div
-            className="m-auto w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-sm"
+          <StickerCard
+            padding="roomy"
+            className="m-auto w-full max-w-xl text-center"
             data-testid="sim-start-card"
           >
             <span className="font-mono text-sim-micro font-bold uppercase tracking-[0.14em] text-primary">
               Choose how to start
             </span>
-            <h1 className="page-title mt-2">
+            <h1 className="type-section-title mt-2">
               Practise on a sample organization, or run it on your own
             </h1>
             <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
@@ -2362,39 +2371,36 @@ export function SimulationView() {
               <Link
                 to="/assess"
                 onClick={() => markSimResume()}
-                className="rounded-lg bg-primary px-5 py-2.5 text-[13px] font-extrabold text-background hover:opacity-90"
+                className={roleButtonClass('primary')}
               >
                 Start the assessment
               </Link>
               <Link
                 to="/report"
                 onClick={() => markSimResume()}
-                className="rounded-lg border border-border px-5 py-2.5 text-[13px] font-bold text-foreground hover:bg-muted"
+                className={roleButtonClass('secondary')}
               >
                 View report
               </Link>
             </div>
             <div className="mt-3 space-y-2">
-              <Button
+              <RoleButton
+                emphasis="primary"
                 onClick={() => {
                   loadSampleOrg()
                   setPlayModalOpen(true)
                 }}
-                className="h-auto w-full whitespace-normal bg-primary py-2.5 text-[13px] font-extrabold text-background hover:opacity-90"
+                className="w-full"
               >
                 ▶ Watch the full migration (sample org)
-              </Button>
+              </RoleButton>
               {/* W5.3 — an imported run must be reachable BEFORE this gate.
                   A save carries its own scenario (size/sector/country), so
                   requiring a fresh assessment first made a shared or restored
                   run unopenable in a clean browser. */}
-              <Button
-                variant="outline"
-                onClick={() => importFileRef.current?.click()}
-                className="h-auto w-full whitespace-normal py-2.5 text-[13px]"
-              >
+              <RoleButton onClick={() => importFileRef.current?.click()} className="w-full">
                 Import a saved run
-              </Button>
+              </RoleButton>
               <input
                 ref={importFileRef}
                 type="file"
@@ -2404,13 +2410,9 @@ export function SimulationView() {
                 className="hidden"
                 aria-hidden="true"
               />
-              <Button
-                variant="outline"
-                onClick={loadSampleOrg}
-                className="h-auto w-full whitespace-normal py-2.5 text-[13px]"
-              >
+              <RoleButton onClick={loadSampleOrg} className="w-full">
                 Explore with a sample organization
-              </Button>
+              </RoleButton>
               <p
                 className="mt-2 text-[11px] leading-relaxed text-muted-foreground"
                 data-testid="sim-landing-length"
@@ -2427,7 +2429,7 @@ export function SimulationView() {
                 planning inputs instead.
               </p>
             </div>
-          </div>
+          </StickerCard>
         </main>
         {importConfirmation}
       </div>
