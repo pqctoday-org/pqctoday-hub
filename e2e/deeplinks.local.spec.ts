@@ -388,8 +388,8 @@ test.describe('share from inside an open item overlay', () => {
       expected: '/algorithms?algo=ml-kem-768',
     },
     {
-      name: 'protocol modal',
-      url: '/algorithms?tab=support&protocol=ssh&matrixView=detailed',
+      name: 'protocol viewer',
+      url: '/algorithms?tab=support&protocol=ssh',
       open: 'SSH',
       expected: '/algorithms?tab=support&protocol=ssh',
     },

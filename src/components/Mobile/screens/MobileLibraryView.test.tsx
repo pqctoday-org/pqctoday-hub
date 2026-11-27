@@ -25,9 +25,9 @@ vi.mock('@/data/csvUtils', async (importOriginal) =>
 // shared DocumentAnalysis panel (mobile-ux remediation), whose "Explore on
 // PQC Today" links call useNavigate() — this view previously had no
 // react-router dependency of its own.
-function renderView() {
+function renderView(entry = '/library') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[entry]}>
       <MobileLibraryView />
     </MemoryRouter>
   )
@@ -170,6 +170,18 @@ describe('MobileLibraryView', () => {
     expect(screen.getAllByText(titleText).length).toBeGreaterThan(0)
     fireEvent.click(within(sheet).getByRole('button', { name: 'Close' }))
     expect(screen.queryByTestId('library-detail-sheet')).not.toBeInTheDocument()
+  })
+
+  it('opens the sheet for a ?ref= link and for the desktop form ?open=LIB:<ref>', () => {
+    const ref = libraryData[0].referenceId
+    for (const entry of [
+      `/library?ref=${encodeURIComponent(ref)}`,
+      `/library?open=${encodeURIComponent(`LIB:${ref}`)}`,
+    ]) {
+      const { unmount } = renderView(entry)
+      expect(screen.getByTestId('library-detail-sheet')).toBeInTheDocument()
+      unmount()
+    }
   })
 
   it('the detail sheet shows the first-publication and the update date, like the desktop drawer', () => {

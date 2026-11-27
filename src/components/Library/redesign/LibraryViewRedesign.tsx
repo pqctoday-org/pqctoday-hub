@@ -232,11 +232,11 @@ export function LibraryViewRedesign({
     [params, setParams]
   )
 
-  // An older ?ref= link is rewritten to ?open=LIB:<ref>.
+  // An older ?ref= link is rewritten to ?open=LIB:<ref>. The phone screen keeps ?ref= (its own sheet reads it).
   useEffect(() => {
     const legacy = params.get('ref')
-    if (legacy && !params.get('open')) setOpenRef(legacy, { replace: true })
-  }, [params, setOpenRef])
+    if (legacy && !params.get('open') && !isMobileShell) setOpenRef(legacy, { replace: true })
+  }, [params, setOpenRef, isMobileShell])
 
   useEffect(() => {
     const moved = topicParamAsSearch(params)

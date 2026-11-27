@@ -5,7 +5,6 @@
  * comparison. On a phone the wizard comes first and the full list follows as record cards.
  */
 import React, { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
 import {
   Chip,
   DataTable,
@@ -446,9 +445,9 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
       {showFullTable && (
         <div className="flex flex-wrap items-center justify-between gap-2 md:hidden">
           <RoleButton emphasis="quiet" dense onClick={() => setShowFullTable(false)}>
-            <ArrowLeft size={14} aria-hidden="true" />
-            Back to wizard
+            ← Back to wizard
           </RoleButton>
+          <span className="type-small shrink-0 text-muted-foreground">Sort by:</span>
           <FilterDropdown
             items={[
               { id: 'none-none', label: 'Default' },

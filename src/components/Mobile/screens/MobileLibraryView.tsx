@@ -147,7 +147,9 @@ export function MobileLibraryView() {
     params.get('q') ?? '',
     (value) => updateFilter('q', value)
   )
-  const detailRef = params.get('ref')
+  // ?ref=<reference id>, or the shared form of a desktop link, ?open=LIB:<reference id>.
+  const openParam = params.get('open')
+  const detailRef = params.get('ref') ?? (openParam?.startsWith('LIB:') ? openParam.slice(4) : null)
   const sortParam = params.get('sort')
   const sortBy = SORT_OPTIONS.find((o) => o === sortParam)
   // A shared desktop link can carry ?lifecycle= (a label, or an old name such as

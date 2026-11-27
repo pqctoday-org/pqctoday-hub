@@ -155,13 +155,15 @@ for (const viewport of VIEWPORTS) {
         await showAll.click()
         await expect(documents.getByRole('link')).toHaveCount(5)
 
-        // A document row opens its own Library record: the record's title is in the opened record viewer.
+        // A document row opens its own Library record: the record's title is in the opened record viewer (a sheet on a phone).
         const first = documents.getByRole('listitem').first()
         const title = (await first.locator('span.block.font-bold').innerText()).trim()
         expect(await first.getByRole('link').getAttribute('href')).toMatch(/^\/library\?ref=/)
         await first.getByRole('link').click()
         await expect(page).toHaveURL(/\/library\?.*ref=/)
-        const opened = page.locator('aside[data-record-viewer]').first()
+        const opened = page
+          .locator('[role="dialog"]:visible, aside[data-record-viewer]:visible')
+          .first()
         await expect(opened).toBeVisible({ timeout: 30_000 })
         await expect(opened.getByText(title, { exact: false }).first()).toBeVisible({
           timeout: 30_000,
@@ -242,15 +244,25 @@ for (const viewport of VIEWPORTS) {
 
         if (filtered.startsWith('/library?q=')) {
           // The search box holds the filter and a result is about it.
-          await expect(page.getByRole('textbox', { name: /^Search/ }).first()).toHaveValue('JOSE', {
+          await expect(
+            page
+              .getByRole('searchbox', { name: /^Search/ })
+              .or(page.getByRole('textbox', { name: /^Search/ }))
+              .first()
+          ).toHaveValue('JOSE', {
             timeout: 30_000,
           })
-          await expect(page.getByRole('heading', { name: /JOSE/ }).first()).toBeVisible({
+          await expect(page.getByRole('main').getByText(/JOSE/).first()).toBeVisible({
             timeout: 30_000,
           })
         } else if (filtered.startsWith('/algorithms?')) {
-          // The protocol's own panel is open.
-          await expect(page.getByRole('dialog', { name: 'TLS 1.3' })).toBeVisible({
+          // The protocol opens in the record viewer (a sheet on a phone).
+          await expect(
+            page
+              .locator('[role="dialog"]:visible, aside[data-record-viewer]:visible')
+              .filter({ hasText: 'TLS 1.3' })
+              .first()
+          ).toBeVisible({
             timeout: 30_000,
           })
         } else {
@@ -288,7 +300,9 @@ for (const viewport of VIEWPORTS) {
         'Practical guidance on state, backup, and recovery for LMS/XMSS deployments'
       )
       await link.click()
-      const opened = page.locator('aside[data-record-viewer]').first()
+      const opened = page
+        .locator('[role="dialog"]:visible, aside[data-record-viewer]:visible')
+        .first()
       await expect(opened).toBeVisible({ timeout: 30_000 })
       await expect(opened.getByText('State and Backup Management').first()).toBeVisible({
         timeout: 30_000,
