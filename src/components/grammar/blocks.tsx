@@ -811,29 +811,42 @@ export function ChartPanel({
           )}
           {bars && (
             <ul
-              className={cn('flex flex-col gap-2', (own || columns) && 'md:hidden')}
+              className={cn('flex flex-col gap-2 max-md:gap-0.5', (own || columns) && 'md:hidden')}
               aria-label="Values"
             >
               {bars.map((b) => (
-                <li key={b.label} className="type-small">
-                  <div className="flex justify-between gap-2">
+                <li
+                  key={b.label}
+                  className="type-small max-md:grid max-md:min-h-6 max-md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_max-content] max-md:items-center max-md:gap-x-2"
+                >
+                  <div className="flex justify-between gap-2 max-md:contents">
                     {onSelectBar ? (
                       <RoleButton
                         emphasis="quiet"
                         dense
+                        className="max-md:col-start-1 max-md:row-start-1 max-md:min-w-0 max-md:justify-start"
                         aria-pressed={
                           selectedBar === undefined ? undefined : selectedBar === b.label
                         }
                         onClick={() => onSelectBar(b.label)}
                       >
-                        {b.label}
+                        <span className="max-md:truncate" title={b.label}>
+                          {b.label}
+                        </span>
                       </RoleButton>
                     ) : (
-                      <span>{b.label}</span>
+                      <span
+                        className="max-md:col-start-1 max-md:row-start-1 max-md:truncate"
+                        title={b.label}
+                      >
+                        {b.label}
+                      </span>
                     )}
-                    <span className="font-semibold">{fmt(b.value)}</span>
+                    <span className="font-semibold max-md:col-start-3 max-md:row-start-1 max-md:text-right">
+                      {fmt(b.value)}
+                    </span>
                   </div>
-                  <div className="h-2 rounded-full bg-muted">
+                  <div className="h-2 rounded-full bg-muted max-md:col-start-2 max-md:row-start-1">
                     <div
                       className={cn(
                         'h-2 rounded-full',
