@@ -10,9 +10,9 @@ import { COPY } from './copy'
 import { useAssistantLayout } from './useAssistantLayout'
 import { usePageModal } from './usePageModal'
 
+/** The modal dialog covering the page, watched only while the bar is showing (before the page is reached nothing is watched). */
 function useCoveringModal(active: boolean): HTMLElement | null {
-  const modal = usePageModal()
-  return active ? modal : null
+  return usePageModal(active)
 }
 
 /**

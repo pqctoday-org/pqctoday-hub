@@ -105,6 +105,40 @@ describe('new objective with the knowledge model', () => {
     ).toHaveAttribute('aria-live', 'polite')
   })
 
+  it('says what to do when the Hub teaches the named term in too many lessons for any one to stand for it', async () => {
+    // Taught in five lessons, a term adds 2 to each: under the match minimum, so no lesson is a match and no word is "not covered".
+    load.mockResolvedValue(
+      new KnowledgeReader({
+        schema: 'knowledge-core/1',
+        meta: {
+          counts: { records: 1, links: 5, aliases: 1, by_kind: {} },
+          inputs: [],
+          input_patterns: [],
+        },
+        records: [rec('GL:quark', 'glossary term', 'Quark')],
+        aliases: { quark: [['GL:quark', 'label']] },
+        links: ['LM-001', 'LM-002', 'LM-003', 'LM-004', 'LM-005'].map((lm) => [
+          'GL:quark',
+          'taught_in',
+          lm,
+          'declared',
+          'x',
+        ]),
+        relations: {},
+      } as unknown as KnowledgeCore)
+    )
+    renderAt(<NewObjectiveFlow onCreated={() => {}} onCancel={() => {}} />)
+    await act(async () => {
+      await load.mock.results[0].value
+    })
+    const user = userEvent.setup()
+    await user.type(screen.getByLabelText('What do you want to be able to do?'), 'quark')
+    await user.click(screen.getByRole('button', { name: 'Preview' }))
+    expect(screen.getByTestId('preview-gap')).toBeInTheDocument()
+    expect(screen.getByText(/teaches this in several lessons/)).toBeInTheDocument()
+    expect(screen.queryByText(/Mapped topics/)).toBeNull()
+  })
+
   it('uses the model for a preview asked for after it has loaded', async () => {
     load.mockResolvedValue(fixtureReader())
     renderAt(<NewObjectiveFlow onCreated={() => {}} onCancel={() => {}} />)

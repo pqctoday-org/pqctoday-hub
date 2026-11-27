@@ -100,6 +100,11 @@ describe('KnowledgeReader', () => {
     expect(r.lookup('no such thing')).toEqual({ found: false, reason: 'unknown' })
   })
 
+  it('says unknown for a name that is also a property of every object', () => {
+    for (const name of ['constructor', 'toString', 'hasOwnProperty', '__proto__', 'valueOf'])
+      expect(r.lookup(name)).toEqual({ found: false, reason: 'unknown' })
+  })
+
   it('lists parts in order and walks the parents up to the top', () => {
     expect(r.partsOf('STG:1').map((x) => x.id)).toEqual(['LM-002', 'LM-001'])
     expect(r.parentChain('LM-001/s:intro').map((x) => x.id)).toEqual(['LM-001', 'STG:1'])

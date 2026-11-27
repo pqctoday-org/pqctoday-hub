@@ -114,7 +114,9 @@ export class KnowledgeReader {
     const text = input.trim()
     const exact = this.byTag.get(text)
     if (exact) return { found: true, record: exact, how: 'tag' }
-    const entries = this.core.aliases[normName(text)] ?? []
+    // `hasOwn`: a name such as "constructor" must not read the table's prototype.
+    const key = normName(text)
+    const entries = Object.hasOwn(this.core.aliases, key) ? this.core.aliases[key] : [] // eslint-disable-line security/detect-object-injection
     const ids = [...new Set(entries.map((e) => e[0]))]
     if (ids.length === 1) {
       const how: ResolveHow = entries.some((e) => IDENTITY.has(e[1])) ? 'former-id' : 'alias'
