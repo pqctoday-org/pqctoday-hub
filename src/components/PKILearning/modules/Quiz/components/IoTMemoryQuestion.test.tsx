@@ -7,8 +7,8 @@ import { QUIZ_QUESTIONS } from '@/data/quizData'
 import { CONSTRAINED_ALGORITHMS } from '../../IoTPQC/constants'
 import { assessFit } from '../../IoTPQC/utils/sizing'
 import { useQuizState } from '../hooks/useQuizState'
-import { QuestionCard } from './QuestionCard'
-import { FeedbackPanel } from './FeedbackPanel'
+import { CheckYourself } from '@/components/grammar'
+import { toCheckQuestion } from '../../../common/quizCheckQuestion'
 
 vi.mock('@/utils/analytics', () => ({ logQuizAnswer: vi.fn() }))
 
@@ -41,26 +41,15 @@ describe('IoT operation-specific memory question', () => {
   })
 
   it('presents the source-scoped question, answer options and useful lesson feedback', () => {
-    const select = vi.fn()
     render(
       <MemoryRouter>
-        <QuestionCard
-          question={question}
-          selectedAnswer={undefined}
-          hasSubmitted={false}
-          onSelectAnswer={select}
-        />
-        <FeedbackPanel
-          isCorrect={true}
-          explanation={question.explanation}
-          learnMorePath={question.learnMorePath}
-        />
+        <CheckYourself questions={[toCheckQuestion(question)]} />
       </MemoryRouter>
     )
+    expect(screen.getByText(question.question)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('radio', { name: 'False' }))
-    expect(select).toHaveBeenCalledWith('false')
-    expect(screen.getByText(question.explanation)).toHaveTextContent('41,952 bytes')
-    expect(screen.getByText(question.explanation)).toHaveTextContent('2,976 bytes')
+    expect(screen.getByText(/41,952 bytes/)).toBeInTheDocument()
+    expect(screen.getByText(/2,976 bytes/)).toBeInTheDocument()
     const lesson = screen.getByRole('link', { name: 'Learn more (opens in a new tab)' })
     expect(lesson).toHaveAttribute('href', '/learn/iot-pqc')
     expect(lesson).toHaveAttribute('target', '_blank')

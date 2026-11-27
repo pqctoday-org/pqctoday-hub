@@ -793,7 +793,7 @@ describe('SimulationView — mobile-ux-layer Brief+check kinds (WS-2/WS-3)', () 
   }
 
   /** Answers whatever quiz dialog is open (module gate or Brief check) by
-   *  trying each real answer option until Submit reveals a pass. */
+   *  trying each real answer option until Check answer reveals a pass. */
   const passAnyQuiz = () => {
     // jsdom has no CSS engine, so a desktop-only instance of some dialogs can
     // stay in the DOM alongside the mobile one (same reason this file's other
@@ -803,26 +803,15 @@ describe('SimulationView — mobile-ux-layer Brief+check kinds (WS-2/WS-3)', () 
     if (dialogs.length === 0) return
     const dialog = dialogs[0]!
     for (let attempt = 0; attempt < 8; attempt++) {
-      // Answer options render as real <button> tags but with role="radio"
-      // (QuestionCard.tsx, single-select) — an explicit role overrides the
-      // element's implicit ARIA role, so getByRole('button') would miss
-      // them. Query the tag directly, same as this spec's e2e counterpart.
-      const candidates = Array.from(dialog.querySelectorAll('button')).filter((b) => {
-        const text = (b.textContent ?? '').trim()
-        const label = b.getAttribute('aria-label') ?? ''
-        // Exclude the action row (Submit/Try again/Mark complete) AND the
-        // icon-only close/cancel button (empty text content, aria-label
-        // only) — otherwise it's `candidates[0]` and "clicking an answer"
-        // silently closes the dialog's close button instead.
-        if (!text) return false
-        if (/^(submit|try again|mark complete|cancel)$/i.test(text)) return false
-        if (/cancel|close/i.test(label)) return false
-        return true
-      })
+      // The answer options are the shared Check yourself's radio buttons (or check
+      // boxes for a multi-select question).
+      const candidates = Array.from(
+        dialog.querySelectorAll<HTMLInputElement>('input[type="radio"], input[type="checkbox"]')
+      ).filter((i) => !i.disabled)
       if (candidates.length === 0) return
       fireEvent.click(candidates[attempt % candidates.length]!)
-      const submitBtn = within(dialog).queryByRole('button', { name: /^Submit$/i })
-      if (submitBtn) fireEvent.click(submitBtn)
+      const checkBtn = within(dialog).queryByRole('button', { name: /^Check answer$/i })
+      if (checkBtn) fireEvent.click(checkBtn)
       const passBtn = within(dialog).queryByRole('button', { name: /Mark complete/i })
       if (passBtn) {
         fireEvent.click(passBtn)
