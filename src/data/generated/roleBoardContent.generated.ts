@@ -1887,7 +1887,10 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
               label: 'ML-DSA-65 signing in fictional profile A',
               value: '150 ops/s · ~133× slower than ECDSA',
             },
-            { label: 'Per OCSP / CRL response', value: '+3.3 KB · ~5 KB with key' },
+            {
+              label: 'Per OCSP / CRL response',
+              value: '+3,309 B (3.2 KiB) · 5,261 B (5.1 KiB) with key',
+            },
           ],
           punchline: 'Your next renewal window is your migration window.',
           footnote:
