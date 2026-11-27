@@ -31,6 +31,7 @@ import type { PersonaId } from '../../data/learningPersonas'
 import { CardGrid, RoleButton, verbLabel } from '@/components/grammar'
 import { logEvent, personaLabel } from '@/utils/analytics'
 import { softwareData } from '../../data/migrateData'
+import { productMatchesIndustry } from '../../data/industryMatch'
 import { ASSESS_TO_THREATS_INDUSTRY } from './ReportThreatsAppendix'
 import { ReportCswp39Nav } from './ReportCswp39Nav'
 import { ReportLockedOverlay } from './redesign/ReportLockedOverlay'
@@ -291,14 +292,13 @@ export const ReportContent: React.FC<AssessReportProps> = ({
   /** Top migrate catalog products relevant to this assessment's industry + infrastructure. */
   const relevantSoftware = useMemo(() => {
     if (!industry || !softwareData?.length) return []
-    const industryLower = industry.toLowerCase()
     const hiddenSet = new Set(hiddenProducts)
     return softwareData
       .filter((item) => {
         // Respect migrate page selections
         const key = item.productId
         if (hiddenSet.has(key)) return false
-        const industryMatch = item.targetIndustries.toLowerCase().includes(industryLower)
+        const industryMatch = productMatchesIndustry(item, industry)
         const infraMatch = (infrastructure ?? []).some((i) =>
           item.infrastructureLayer.toLowerCase().includes(i.toLowerCase().split(' ')[0])
         )

@@ -146,6 +146,9 @@ export function useExecutiveModuleData(selectedProductKeys?: string[]): Executiv
     // the substring join dropped ~85% of the catalog (e.g. 3 of 34 HSMs for
     // 'Finance & Banking') while the UI claimed to show everything. Industry
     // personalizes threat/compliance/timeline CONTEXT, never product scope.
+    // UX grammar D9 (owner, 27 Nov 2026): the free-text `targetIndustries` is no
+    // longer read for industry anywhere; a product's industries are its
+    // `industries` column, joined with `productMatchesIndustry` (industryMatch.ts).
     const filteredSoftware =
       selectedProductKeys && selectedProductKeys.length > 0
         ? (() => {
