@@ -44,9 +44,11 @@ export function ToolRunContext({ toolId }: { toolId: string }) {
   if (!tool.sandbox && unmet.length === 0) return null
   return (
     <section aria-label="Where it runs" data-tool-run-context className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <Chip family="category" word={tool.sandbox ? 'Sandbox' : 'In-browser'} />
-      </div>
+      {!tool.sandbox && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Chip family="category" word="In-browser" />
+        </div>
+      )}
       {tool.sandbox && !runtimeOn && (
         <div className="flex flex-wrap items-center gap-3">
           <RoleButton

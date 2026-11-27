@@ -56,6 +56,7 @@ import { useSandboxStore, isSandboxAvailable } from '@/store/useSandboxStore'
 import { useOptionalHsmContext } from '../hsm/HsmContext'
 import { evidenceForTool } from '../toolEvidence'
 import { WORKSHOP_TOOLS } from '../workshopRegistry'
+import { FEATURE_PLAYGROUNDS } from '../cryptoLabMeta'
 import { PlaygroundCapabilityBanner } from '../common/PlaygroundCapabilityBanner'
 import { ToolRunContext, ToolRunsLine } from './ToolRunContext'
 import { toolCheckQuestions } from './toolChecks'
@@ -181,11 +182,7 @@ function ToolHeader({
   return (
     <PageHeader
       titleClassName="page-title"
-      breadcrumb={[
-        { label: 'Playground', href: '/playground' },
-        { label: category },
-        { label: name },
-      ]}
+      breadcrumb={[{ label: 'Playground', href: '/playground' }, { label: category }]}
       title={name}
       titleAside={<HowItRunsChip word={meta.howItRuns} />}
       actions={
@@ -251,8 +248,10 @@ function ToolHeader({
 /* ------------------------------------------------------------------ next steps (T11) */
 
 /** The next tools after this one in its category (up to two), in the registry's order. */
-function nextToolsInCategory(currentToolId: string, currentCategory: string) {
-  const sameCat = WORKSHOP_TOOLS.filter((t) => t.category === currentCategory && !t.wip)
+function nextToolsInCategory(currentToolId: string, currentCategory: string, sandbox = false) {
+  const sameCat = WORKSHOP_TOOLS.filter(
+    (t) => !t.wip && (sandbox ? t.sandbox : t.category === currentCategory)
+  )
   const at = sameCat.findIndex((t) => t.id === currentToolId)
   const ordered = at === -1 ? sameCat : [...sameCat.slice(at + 1), ...sameCat.slice(0, at)]
   return ordered.slice(0, 2)
@@ -542,12 +541,26 @@ export function PlaygroundToolFrame({
                   },
                 ]
               : []),
-            ...nextToolsInCategory(toolId, category).map((t) => ({
-              id: t.id,
-              eyebrow: `Next in ${category}`,
-              title: t.name,
-              to: `/playground/${routeKeyOfTool(t.id)}`,
-            })),
+            ...nextToolsInCategory(toolId, category, meta.archetype === 'sandboxScenario').map(
+              (t) => ({
+                id: t.id,
+                eyebrow:
+                  meta.archetype === 'sandboxScenario'
+                    ? 'Also in the sandbox'
+                    : `Next in ${category}`,
+                title: t.name,
+                to: `/playground/${routeKeyOfTool(t.id)}`,
+              })
+            ),
+            // A full playground has no registry category: its next cards are the other full playgrounds.
+            ...(category === 'Full playgrounds'
+              ? FEATURE_PLAYGROUNDS.filter((f) => f.to !== `/playground/${routeKey}`).map((f) => ({
+                  id: f.to,
+                  eyebrow: `Next in ${category}`,
+                  title: f.title,
+                  to: f.to,
+                }))
+              : []),
           ]
             .filter((c, i, all) => all.findIndex((o) => o.to === c.to) === i)
             .slice(0, 3)}

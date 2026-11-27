@@ -47,7 +47,9 @@ describe('/playground?tool=<id>', () => {
   it('stays on the catalog for an unknown tool id', () => {
     renderAt('/playground?tool=no-such-tool')
     expect(screen.queryByTestId('where')).not.toBeInTheDocument()
-    expect(screen.getByText('Crypto Lab')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: /Explore cryptographic operations and models/i })
+    ).toBeInTheDocument()
   })
 })
 

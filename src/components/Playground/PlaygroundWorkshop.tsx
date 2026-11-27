@@ -16,21 +16,9 @@ import { PythonWorkbenchLink } from '@/components/ui/PythonWorkbenchLink'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { playgroundReturnState, usePlaygroundCatalogState } from '@/hooks/usePlaygroundCatalogState'
-import {
-  Search,
-  X,
-  ChevronDown,
-  ArrowRight,
-  Container,
-  ExternalLink,
-  RefreshCw,
-  Zap,
-  Command,
-  Monitor,
-} from 'lucide-react'
+import { ChevronDown, ArrowRight, Container, ExternalLink, RefreshCw, Zap } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '../ui/button'
-import { Input } from '../ui/input'
 import {
   WORKSHOP_TOOLS,
   type WorkshopTool,
@@ -85,7 +73,6 @@ import {
   CardGrid,
   Chip,
   EmptyState,
-  Expander,
   FacetColumn,
   type FacetColumnGroup,
   FacetPill,
@@ -684,6 +671,10 @@ export const PlaygroundWorkshop = () => {
     setRunsHereOnly(false)
   }
 
+  // When most tools carry the role's tag the chip says nothing; the role's picks still sort first.
+  const mostAreRecommended =
+    !!role && visibleTools.filter(isRecommended).length > visibleTools.length / 2
+
   /** One tool as one card: the card opens the tool, Save keeps it, a locked sandbox scenario also starts the runtime. */
   const toToolCard = (tool: WorkshopTool, showCategory?: boolean): GridCard => {
     const locked = isLocked(tool)
@@ -708,13 +699,16 @@ export const PlaygroundWorkshop = () => {
             </span>
           )}
           {locked && <Chip family="category" word="Needs runtime" />}
-          {isRecommended(tool) && <Chip family="category" word="For you" />}
+          {isRecommended(tool) && !mostAreRecommended && <Chip family="category" word="For you" />}
         </div>
       ),
       body: (
         <>
           <p className="type-small text-muted-foreground">
-            {[showCategory ? tool.category : null, DIFFICULTY_LABEL[tool.difficulty]]
+            {[
+              showCategory ? indexCategoryName(indexCategoryOf(tool.category)) : null,
+              DIFFICULTY_LABEL[tool.difficulty],
+            ]
               .filter(Boolean)
               .join(' · ')}
           </p>
@@ -986,7 +980,8 @@ export const PlaygroundWorkshop = () => {
           },
         ]
       : []),
-    ...(runFilter !== 'all'
+    // The browser catalogue is the page's own default: the Runs group shows it; only a change is a filter in force.
+    ...(runFilter === 'sandbox'
       ? [
           {
             id: 'runs',
@@ -1353,7 +1348,12 @@ export const PlaygroundWorkshop = () => {
           )
         : 'The complete workbenches, then the tools that fit your role',
       count: featureCards.length,
-      content: <CardGrid title="Full playgrounds and picks" hideTitle cards={featureCards} />,
+      content: (
+        <div className="flex flex-col gap-3">
+          <CardGrid title="Full playgrounds and picks" hideTitle cards={featureCards} />
+          <PythonWorkbenchLink />
+        </div>
+      ),
     })
     // With every pick featured and nothing else tagged for the role, no section sits over an empty list.
     if ((roleOn || !role) && !(picksFeaturedAbove && roleTaggedRest.length === 0)) {
@@ -1365,6 +1365,7 @@ export const PlaygroundWorkshop = () => {
       sections.push({
         id: 'recommended',
         title: recTitle,
+        count: recommendedPool.length + roleTaggedRest.length,
         summary: role
           ? `Tools tagged for ${roleLabel(role)} beyond the picks`
           : 'Set your role for tailored picks',
