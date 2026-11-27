@@ -62,6 +62,8 @@ export interface RecordViewerProps {
   onClose: () => void
   onAskAssistant: (tag: string) => void
   onSave?: (tag: string) => void
+  /** The record is already saved: the Save action carries `aria-pressed`. */
+  saved?: boolean
   onCopyLink: (tag: string) => void
   onOpenRelated: (tag: string) => void
   /** The knowledge file's `relations` section: a related record's phrase shows only for a pair with `approved: true` (D12). */
@@ -86,6 +88,7 @@ export function RecordViewer({
   onClose,
   onAskAssistant,
   onSave,
+  saved,
   onCopyLink,
   onOpenRelated,
   relations,
@@ -177,7 +180,7 @@ export function RecordViewer({
             {verbLabel('copyLink')}
           </RoleButton>
           {onSave && (
-            <RoleButton dense onClick={() => onSave(R.tag)}>
+            <RoleButton dense aria-pressed={saved} onClick={() => onSave(R.tag)}>
               {icon('save')}
               {verbLabel('save')}
             </RoleButton>

@@ -31,6 +31,8 @@ export interface RelatedItem {
   extra?: React.ReactNode
   /** A line under the row, for what the reader needs before following the link. */
   note?: React.ReactNode
+  /** The record names nothing the Hub holds: the title shows as plain text (no button), and `note` says why. */
+  inert?: boolean
 }
 
 export interface RelatedPanelProps {
@@ -74,7 +76,9 @@ export function RelatedPanel({
             {g.items.map((it) => (
               <li key={it.tag} className="flex flex-wrap items-center gap-2">
                 <Chip family="category" word={recordTypeInfo(it.type)?.type ?? it.type} />
-                {it.href ? (
+                {it.inert ? (
+                  <span className="type-small font-semibold">{it.title}</span>
+                ) : it.href ? (
                   <a
                     href={it.href}
                     {...(it.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -102,7 +106,7 @@ export function RelatedPanel({
                   <span className="type-small text-muted-foreground">{it.phrase}</span>
                 )}
                 {it.extra}
-                <span className="sr-only">{verbLabel('open')}</span>
+                {!it.inert && <span className="sr-only">{verbLabel('open')}</span>}
                 {it.note && (
                   <p className="basis-full type-small text-muted-foreground">{it.note}</p>
                 )}

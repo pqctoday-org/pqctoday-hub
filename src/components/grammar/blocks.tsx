@@ -308,6 +308,8 @@ export interface StatTile {
   origin?: { word: ChipWord<'origin'>; from?: string }
   /** `data-testid` of the value, so a test can read the number without its label. */
   valueTestId?: string
+  /** A hover note on the tile: what it counts, in full. */
+  title?: string
 }
 
 export interface StatTilesProps extends BlockBase {
@@ -338,13 +340,17 @@ export function StatTiles({ tiles, ...frame }: StatTilesProps) {
                 <button
                   type="button"
                   aria-pressed={t.pressed}
+                  title={t.title}
                   onClick={t.onSelect}
                   className="flex min-h-[44px] w-full flex-col items-start gap-1 rounded-2xl border border-border bg-card p-3 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight"
                 >
                   {inner}
                 </button>
               ) : (
-                <div className="flex w-full flex-col items-start gap-1 rounded-2xl border border-border bg-card p-3">
+                <div
+                  title={t.title}
+                  className="flex w-full flex-col items-start gap-1 rounded-2xl border border-border bg-card p-3"
+                >
                   {inner}
                 </div>
               )}
