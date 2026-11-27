@@ -77,7 +77,7 @@ describe('changelog role tags precede untagged keyword guesses', () => {
   it('retains search and section intersections and updates when the selected role changes', () => {
     open()
     fireEvent.click(screen.getByRole('button', { name: 'For me' }))
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search changelog entries' }), {
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search changelog entries' }), {
       target: { value: 'NIST' },
     })
     expect(screen.getByText('Fixture NIST untagged')).toBeInTheDocument()
@@ -86,7 +86,7 @@ describe('changelog role tags precede untagged keyword guesses', () => {
     act(() => usePersonaStore.setState({ selectedPersona: 'architect' }))
     expect(screen.getByText('Fixture NIST architect-only')).toBeInTheDocument()
     expect(screen.queryByText('Fixture NIST untagged')).not.toBeInTheDocument()
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search changelog entries' }), {
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search changelog entries' }), {
       target: { value: '' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'New Features' }))
