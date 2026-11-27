@@ -736,6 +736,8 @@ export interface StripStep {
   id: string
   label: string
   count?: number
+  /** Extra `data-*` attributes on the step, keyed without the `data-` prefix (for example a workshop target). */
+  data?: Record<string, string>
 }
 
 export interface StepStripProps {
@@ -779,8 +781,11 @@ export function StepStrip({
           'flex min-h-[44px] items-center gap-2 rounded-full border-2 px-3',
           current ? 'border-highlight-border bg-highlight' : 'border-border bg-card'
         )
+        const dataAttrs = Object.fromEntries(
+          Object.entries(s.data ?? {}).map(([k, v]) => [`data-${k}`, v])
+        )
         return (
-          <li key={s.id} aria-current={current ? 'step' : undefined}>
+          <li key={s.id} aria-current={current ? 'step' : undefined} {...dataAttrs}>
             {onSelect ? (
               // eslint-disable-next-line no-restricted-syntax -- the whole stage is the control
               <button type="button" onClick={() => onSelect(s.id)} className={cls}>

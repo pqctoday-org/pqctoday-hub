@@ -8,12 +8,12 @@
  * Policies", "Supply Chains", etc.
  */
 import React, { useState } from 'react'
-import { ChevronDown, ChevronUp, GraduationCap } from 'lucide-react'
+import { GraduationCap } from 'lucide-react'
 import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { AccordionGroup, Chip, RoleButton } from '@/components/grammar'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { cn } from '@/lib/utils'
-import { CSWP39_ZONE_DETAILS, CSWP39_ZONE_STYLES, type ZoneId } from '@/data/cswp39ZoneData'
+import { CSWP39_ZONE_DETAILS, type ZoneId } from '@/data/cswp39ZoneData'
 import type { ExecutiveDocument, ExecutiveDocumentType } from '@/services/storage/types'
 import type { BusinessMetrics } from '../hooks/useBusinessMetrics'
 import {
@@ -48,7 +48,8 @@ export interface CSWP39ZonePanelProps {
   defaultOpen?: boolean
   /** Controlled open state. When provided, the panel is fully controlled by the parent. */
   open?: boolean
-  /** Called when the toggle button is clicked in controlled mode. */
+  /** Called when the toggle button is clicked in controlled mode. Without it the panel has no
+   *  toggle and stays as `open` says (the page shows one zone at a time). */
   onToggle?: () => void
   /** Optional ordering for featured artifact types (drives persona-aware sort). */
   featuredArtifacts?: ExecutiveDocumentType[]
@@ -129,8 +130,6 @@ export const CSWP39ZonePanel: React.FC<CSWP39ZonePanelProps> = ({
   // eslint-disable-next-line security/detect-object-injection
   const detail = CSWP39_ZONE_DETAILS[zone]
   // eslint-disable-next-line security/detect-object-injection
-  const style = CSWP39_ZONE_STYLES[zone]
-  // eslint-disable-next-line security/detect-object-injection
   const sectionTypes = ZONE_ARTIFACT_TYPES[zone]
   // eslint-disable-next-line security/detect-object-injection
   const tier = computeZoneTiers(metrics)[zone]
@@ -138,7 +137,7 @@ export const CSWP39ZonePanel: React.FC<CSWP39ZonePanelProps> = ({
   const isControlled = controlledOpen !== undefined
   const [internalOpen, setInternalOpen] = useState(defaultOpen)
   const open = isControlled ? controlledOpen : internalOpen
-  const handleToggle = isControlled ? (onToggle ?? (() => {})) : () => setInternalOpen((v) => !v)
+  const handleToggle = isControlled ? onToggle : () => setInternalOpen((v) => !v)
   const assessmentSnap = useAssessmentSnapshot()
 
   const artifacts = orderByFeatured(getArtifactsForZone(metrics, zone), featuredArtifacts)
@@ -171,18 +170,26 @@ export const CSWP39ZonePanel: React.FC<CSWP39ZonePanelProps> = ({
   const missingPreview = missingNames.slice(0, 3).join(', ')
   const missingExtra = missingNames.length > 3 ? ` +${missingNames.length - 3} more` : ''
 
+  const renderPlaceholders = (group: SubGroup) => (
+    <div key={group.label} className="space-y-1.5">
+      {group.missingTypes.map((type) => (
+        <ArtifactPlaceholder
+          key={type}
+          type={type}
+          pillar={getPillarForType(type)}
+          onCreate={onCreateArtifact}
+          suggestion={getArtifactSuggestion(type, assessmentSnap) ?? undefined}
+        />
+      ))}
+    </div>
+  )
+
   return (
-    <div id={`zone-${zone}`} className={`glass-panel p-4 border-2 ${style.border}`}>
+    <div id={`zone-${zone}`} className="glass-panel p-4 border-2 border-border">
       <div className="flex items-start gap-3">
-        <div
-          className={`flex items-center justify-center w-9 h-9 rounded-lg font-bold text-[10px] tracking-wider shrink-0 ${style.activeBg} ${style.text}`}
-          aria-hidden
-        >
-          {detail.label.split(' ')[0].slice(0, 4).toUpperCase()}
-        </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className={`text-base font-bold ${style.text}`}>{detail.title}</h3>
+            <h3 className="type-block-title">{detail.title}</h3>
             {showAdvancedZoneMetadata(density) && (
               <>
                 <a
@@ -238,29 +245,23 @@ export const CSWP39ZonePanel: React.FC<CSWP39ZonePanelProps> = ({
           <p className="text-xs text-foreground/80 mt-1.5">{detail.what}</p>
           <div className="flex flex-wrap gap-1 mt-2">
             {detail.contains.map((item) => (
-              <span
-                key={item}
-                className={`text-[10px] px-1.5 py-0.5 rounded ${style.activeBg} ${style.text}`}
-              >
-                {item}
-              </span>
+              <Chip key={item} family="category" word={item} />
             ))}
           </div>
         </div>
-        <Button
-          variant="ghost"
-          className="shrink-0 h-8 px-2 max-md:h-11 max-md:w-11"
-          onClick={handleToggle}
-          aria-expanded={open}
-          aria-label={open ? `Collapse ${detail.title}` : `Expand ${detail.title}`}
-          data-workshop-target={`section-business-zone-${zone}`}
-        >
-          {open ? (
-            <ChevronUp size={16} className="text-muted-foreground" />
-          ) : (
-            <ChevronDown size={16} className="text-muted-foreground" />
-          )}
-        </Button>
+        {handleToggle && (
+          <RoleButton
+            emphasis="quiet"
+            dense
+            className="shrink-0"
+            onClick={handleToggle}
+            aria-expanded={open}
+            aria-label={open ? `Collapse ${detail.title}` : `Expand ${detail.title}`}
+            data-workshop-target={`section-business-zone-${zone}`}
+          >
+            {open ? '▴' : '▾'}
+          </RoleButton>
+        )}
       </div>
 
       {open && (
@@ -296,26 +297,23 @@ export const CSWP39ZonePanel: React.FC<CSWP39ZonePanelProps> = ({
                     ))}
                   </div>
                 )}
-                {placeholderGroups.map((group) => (
-                  <div key={group.label}>
-                    {group.label !== UNGROUPED_LABEL && showSubElementGroups(density) && (
-                      <div className="text-[10px] font-semibold text-muted-foreground/80 uppercase tracking-wide mb-1">
-                        {group.label}
-                      </div>
-                    )}
-                    <div className="space-y-1.5">
-                      {group.missingTypes.map((type) => (
-                        <ArtifactPlaceholder
-                          key={type}
-                          type={type}
-                          pillar={getPillarForType(type)}
-                          onCreate={onCreateArtifact}
-                          suggestion={getArtifactSuggestion(type, assessmentSnap) ?? undefined}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                ))}
+                {/* The artifacts not yet created, by sub-element: one group open at a time (block 7). */}
+                {placeholderGroups
+                  .filter((g) => g.label === UNGROUPED_LABEL)
+                  .map(renderPlaceholders)}
+                {placeholderGroups.some((g) => g.label !== UNGROUPED_LABEL) && (
+                  <AccordionGroup
+                    title="Not yet created"
+                    hideTitle
+                    items={placeholderGroups
+                      .filter((g) => g.label !== UNGROUPED_LABEL)
+                      .map((g) => ({
+                        id: g.label,
+                        title: `${g.label} · ${g.missingTypes.length}`,
+                        content: renderPlaceholders(g),
+                      }))}
+                  />
+                )}
               </div>
             </div>
           ) : !wireFor[zone] ? (
