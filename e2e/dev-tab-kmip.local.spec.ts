@@ -44,7 +44,9 @@ async function gotoKmipDevTab(page: Page) {
   // 2026-09-02 redesign: Dev is a top-level tab, deep-linkable as ?tab=dev
   // (the legacy ?plane=kmip3 alias still resolves, to Learn).
   await page.goto('/playground/cacp?tab=dev')
-  await expect(page.getByRole('tab', { name: 'Developer', exact: true })).toBeVisible({ timeout: 30000 })
+  await expect(page.getByRole('tab', { name: 'Developer', exact: true })).toBeVisible({
+    timeout: 30000,
+  })
 }
 
 test('deep-links to the KMIP3.0 plane, opens Dev, and loads the default template', async ({
@@ -52,9 +54,13 @@ test('deep-links to the KMIP3.0 plane, opens Dev, and loads the default template
 }) => {
   await gotoKmipDevTab(page)
 
-  await expect(page.getByRole('tab', { name: 'Developer' })).toHaveAttribute('aria-selected', 'true', {
-    timeout: 30000,
-  })
+  await expect(page.getByRole('tab', { name: 'Developer' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+    {
+      timeout: 30000,
+    }
+  )
   await expect(page.getByRole('button', { name: 'Governed lifecycle' })).toBeVisible()
 })
 

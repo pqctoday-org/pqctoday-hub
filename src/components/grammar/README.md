@@ -30,18 +30,18 @@ optional prop, listed in the change log at the end of this file.
 
 ## Page parts A to I (section 4.1)
 
-| Part | Export         | Props (main ones)                                                                                                                      |
-| ---- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| A    | `PageHeader`   | `breadcrumb`, `title`, `summary`, `count`, `forYou`, `titleClassName`                                                                  |
-| B    | `NoticeLine`   | see above                                                                                                                              |
-| C    | `PageTabBar`   | `tabs` (`slug`, `label`, `hidden`), `value`, `onChange`, `label`; at most 6 tabs; arrows, Home, End                                    |
-| D    | `LensBar`      | `dimensions` (`dimension`, `options`, `value`, `available`, `notMappedPercent`), `onChange`                                            |
-| E    | `FilterRow`    | `facetKey`, `facets`, `value`, `onFacetChange`, `search`, `view`                                                                       |
-| F    | `RecordRow`    | `tag`, `title`, `titleFromSummary`, `meta`, `chips`, `onOpen`, `selected`; keeps `data-record-tag`                                     |
-| G    | `ListFooter`   | `shown`, `total`, `onShowMore`                                                                                                         |
-| H    | `RecordViewer` | `record` (`ViewerRecord`, null is closed), `onClose`, `onAskAssistant`, `onCopyLink`, `onSave`, `onOpenRelated`, `onEndorse`, `onFlag` |
-| H    | `KnowledgeRecordViewer` | `tag`, `onClose`, `onOpenRelated`, `extra`, `feedbackCategory`: the viewer filled from the knowledge file by tag |
-| I    | `RelatedPanel` | `items` (`tag`, `title`, `type`, `phrase`, `relation`), `relations`, `onOpen`, `title`                                                 |
+| Part | Export                  | Props (main ones)                                                                                                                      |
+| ---- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| A    | `PageHeader`            | `breadcrumb`, `title`, `summary`, `count`, `forYou`, `titleClassName`                                                                  |
+| B    | `NoticeLine`            | see above                                                                                                                              |
+| C    | `PageTabBar`            | `tabs` (`slug`, `label`, `hidden`), `value`, `onChange`, `label`; at most 6 tabs; arrows, Home, End                                    |
+| D    | `LensBar`               | `dimensions` (`dimension`, `options`, `value`, `available`, `notMappedPercent`), `onChange`                                            |
+| E    | `FilterRow`             | `facetKey`, `facets`, `value`, `onFacetChange`, `search`, `view`                                                                       |
+| F    | `RecordRow`             | `tag`, `title`, `titleFromSummary`, `meta`, `chips`, `onOpen`, `selected`; keeps `data-record-tag`                                     |
+| G    | `ListFooter`            | `shown`, `total`, `onShowMore`                                                                                                         |
+| H    | `RecordViewer`          | `record` (`ViewerRecord`, null is closed), `onClose`, `onAskAssistant`, `onCopyLink`, `onSave`, `onOpenRelated`, `onEndorse`, `onFlag` |
+| H    | `KnowledgeRecordViewer` | `tag`, `onClose`, `onOpenRelated`, `extra`, `feedbackCategory`: the viewer filled from the knowledge file by tag                       |
+| I    | `RelatedPanel`          | `items` (`tag`, `title`, `type`, `phrase`, `relation`), `relations`, `onOpen`, `title`                                                 |
 
 ## Section blocks 1 to 12 (section 4.2)
 

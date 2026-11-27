@@ -69,23 +69,29 @@ export function PageHeader({
                 {i > 0 && <ChevronRight size={12} aria-hidden="true" />}
                 {c.href ? (
                   c.onNavigate ? (
-                  <a
-                    href={c.href}
-                    className="underline underline-offset-2"
-                    onClick={
-                      c.onNavigate
-                        ? (e) => {
-                            // A plain click moves in the app; a modified click keeps the browser's own behaviour.
-                            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
-                              return
-                            e.preventDefault()
-                            c.onNavigate?.()
-                          }
-                        : undefined
-                    }
-                  >
-                    {c.label}
-                  </a>
+                    <a
+                      href={c.href}
+                      className="underline underline-offset-2"
+                      onClick={
+                        c.onNavigate
+                          ? (e) => {
+                              // A plain click moves in the app; a modified click keeps the browser's own behaviour.
+                              if (
+                                e.metaKey ||
+                                e.ctrlKey ||
+                                e.shiftKey ||
+                                e.altKey ||
+                                e.button !== 0
+                              )
+                                return
+                              e.preventDefault()
+                              c.onNavigate?.()
+                            }
+                          : undefined
+                      }
+                    >
+                      {c.label}
+                    </a>
                   ) : // A path inside the Hub moves within the app, so a tool keeps its session.
                   inRouter && c.href.startsWith('/') && !c.href.startsWith('//') ? (
                     <Link to={c.href} className="underline underline-offset-2">
