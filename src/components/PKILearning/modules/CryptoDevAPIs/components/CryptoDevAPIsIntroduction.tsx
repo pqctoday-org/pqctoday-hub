@@ -583,42 +583,42 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
             <ul className="space-y-1 text-sm text-muted-foreground">
               <li>
                 •{' '}
-                <Link to="/learn/crypto-agility" className="text-primary hover:underline">
+                <Link to="/learn/crypto-agility" className="text-primary underline">
                   Crypto Agility
                 </Link>{' '}
                 — Surface-level provider patterns → this module for deep dive
               </li>
               <li>
                 •{' '}
-                <Link to="/learn/hsm-pqc" className="text-primary hover:underline">
+                <Link to="/learn/hsm-pqc" className="text-primary underline">
                   HSM-PQC
                 </Link>{' '}
                 — PKCS#11 from admin view → this module for developer API view
               </li>
               <li>
                 •{' '}
-                <Link to="/learn/kms-pqc" className="text-primary hover:underline">
+                <Link to="/learn/kms-pqc" className="text-primary underline">
                   KMS-PQC
                 </Link>{' '}
                 — KMIP protocol → this module for API-level integration
               </li>
               <li>
                 •{' '}
-                <Link to="/learn/code-signing" className="text-primary hover:underline">
+                <Link to="/learn/code-signing" className="text-primary underline">
                   Code Signing
                 </Link>{' '}
                 — Signing operations → this module for API selection
               </li>
               <li>
                 •{' '}
-                <Link to="/learn/os-pqc" className="text-primary hover:underline">
+                <Link to="/learn/os-pqc" className="text-primary underline">
                   OS Cryptographic Stacks
                 </Link>{' '}
                 — OS-level crypto providers → this module for application API layer
               </li>
               <li>
                 •{' '}
-                <Link to="/learn/platform-eng-pqc" className="text-primary hover:underline">
+                <Link to="/learn/platform-eng-pqc" className="text-primary underline">
                   Platform Engineering
                 </Link>{' '}
                 — CI/CD pipeline crypto → this module for library selection

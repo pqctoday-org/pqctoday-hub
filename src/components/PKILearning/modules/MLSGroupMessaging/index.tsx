@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
-import { Trash2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { ModuleShell } from '@/components/PKILearning/common/ModuleShell'
+import { WorkshopStartOver } from '@/components/PKILearning/common/WorkshopStepNav'
 import manifest from './manifest'
 import { MLSIntroduction } from './components/MLSIntroduction'
 import { TreeKEMVisualizer } from './workshop/TreeKEMVisualizer'
@@ -21,16 +20,7 @@ export function MLSGroupMessagingModule() {
       learn={(api) => <MLSIntroduction onNavigateToWorkshop={() => api.goToWorkshop()} />}
       workshop={(api) => (
         <div className="max-w-7xl mx-auto space-y-6">
-          <div className="flex justify-end">
-            <Button
-              variant="ghost"
-              onClick={api.resetWorkshop}
-              className="flex items-center gap-2 px-3 py-2 bg-destructive/10 text-status-error rounded hover:bg-destructive/20 transition-colors text-sm border border-destructive/20"
-            >
-              <Trash2 size={16} />
-              Reset workshop
-            </Button>
-          </div>
+          <WorkshopStartOver onClick={api.resetWorkshop} />
           <MLSCryptoOperations />
           <MLSReinitializationCheck key={resetKey} />
           <div data-workshop-step="treekem">
