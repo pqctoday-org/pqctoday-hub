@@ -61,6 +61,8 @@ describe('Library viewer: related records', () => {
     fireEvent.click(await within(viewer).findByRole('button', { name: /A timeline event/ }))
     expect(onOpenOtherRecord).toHaveBeenCalledWith('TL:an-event')
     expect(onOpenRef).not.toHaveBeenCalled()
+    // The viewer's related panel shows one record type at a time (count pills); the document is in Library.
+    fireEvent.click(within(viewer).getByRole('button', { name: /Library/ }))
     fireEvent.click(within(viewer).getByRole('button', { name: /Other document/ }))
     expect(onOpenRef).toHaveBeenCalledWith('OTHER-DOC')
     expect(screen.getByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()

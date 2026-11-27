@@ -8,7 +8,7 @@
  *
  * Density derives from the persona store (see `BusinessCenter/lib/density`).
  */
-import { Library } from 'lucide-react'
+import { NoticeLine } from '@/components/grammar'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { deriveDensity } from '@/components/BusinessCenter/lib/density'
 
@@ -18,29 +18,34 @@ const DENSITY_LABEL: Record<ReturnType<typeof deriveDensity>, string> = {
   advanced: 'Advanced',
 }
 
+/**
+ * The page's notice band (decision 40): one slim line, with the Educational reference text and the
+ * density label folded behind its More ›.
+ */
 export function LearningFrameBanner() {
   const persona = usePersonaStore((s) => s.selectedPersona)
   const experienceLevel = usePersonaStore((s) => s.experienceLevel)
   const density = deriveDensity(persona, experienceLevel)
 
   return (
-    <div
-      data-testid="compliance-learning-frame-banner"
-      className="flex items-start gap-3 p-3 rounded-lg border border-primary/30 bg-primary/5"
-    >
-      <Library size={18} className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
-      <div className="flex-1 min-w-0">
-        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary mr-2">
-          Educational reference
-        </span>
-        <span className="text-sm text-foreground">
-          Learn how standards, certification evidence, and regulatory sources relate to PQC. This is
-          not a GRC system, legal advice, an applicability decision, or proof of compliance.
-        </span>
-      </div>
-      <span className="text-[10px] uppercase tracking-[0.06em] text-muted-foreground whitespace-nowrap shrink-0 self-center">
-        Density: <span className="text-foreground font-semibold">{DENSITY_LABEL[density]}</span>
-      </span>
+    <div data-testid="compliance-learning-frame-banner">
+      <NoticeLine
+        notA="a GRC system, legal advice, an applicability decision, or proof of compliance"
+        more={
+          <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
+            <p className="min-w-0 flex-1">
+              <span className="type-eyebrow mr-2">Educational reference</span>
+              Learn how standards, certification evidence, and regulatory sources relate to PQC.
+              This is not a GRC system, legal advice, an applicability decision, or proof of
+              compliance.
+            </p>
+            <span className="shrink-0 whitespace-nowrap text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+              Density:{' '}
+              <span className="font-semibold text-foreground">{DENSITY_LABEL[density]}</span>
+            </span>
+          </div>
+        }
+      />
     </div>
   )
 }

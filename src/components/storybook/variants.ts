@@ -102,7 +102,7 @@ export const eyebrowClass = 'text-[11px] font-extrabold uppercase tracking-[0.14
 /** Eyebrow pill: the eyebrow label on --ribbon with a 2px ink outline. */
 export const eyebrowPillClass = `inline-flex items-center rounded-full border-2 border-ink bg-ribbon px-3 py-1 ${eyebrowClass}`
 
-/** Input and text area: card fill, 2px ink outline; pill when single-line, 16px corners for text areas. */
+/** Input and text area: card fill, 2px ink outline; 16px corners (the boards: radius 16). */
 const fieldBase = `w-full border-2 border-ink bg-card text-card-foreground font-sans text-sm placeholder:text-muted-foreground aria-[invalid=true]:border-destructive disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`
-export const storyInputClass = `${fieldBase} min-h-[44px] rounded-full px-4`
+export const storyInputClass = `${fieldBase} min-h-[44px] rounded-2xl px-4`
 export const storyTextareaClass = `${fieldBase} min-h-[96px] rounded-2xl px-4 py-3`

@@ -214,7 +214,12 @@ describe('FrameworkViewerHost with edition links', () => {
     expect(rows[0]).toHaveTextContent('Replaced by a newer edition')
     // "Edition Test Newer" is not a record the register holds, so the row names nothing to open:
     // it has no button, and nothing can open a guess.
-    expect(within(panel).queryAllByRole('button')).toHaveLength(0)
+    // (The count pills that choose a record type are filters, not links to a record.)
+    expect(
+      within(panel)
+        .queryAllByRole('button')
+        .filter((b) => !b.hasAttribute('data-related-pill'))
+    ).toHaveLength(0)
     expect(rows[0]).toHaveTextContent('No record in this library to open for this entry.')
     expect(onSelectRelated).not.toHaveBeenCalled()
   })

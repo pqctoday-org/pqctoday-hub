@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { FacetPill } from '../FacetPill'
 import { ChoiceChips } from '../ChoiceChips'
-import { RoleButton } from '../RoleButton'
+import { SegmentedControl } from '../SegmentedControl'
 
 /** What a picker shows while nothing is chosen. A state word, never "Select ...". */
 export const NO_CHOICE_LABEL = 'Not chosen'
@@ -285,44 +285,16 @@ function Segmented(
   }
 ) {
   const { options, value, onChange, disabled, className, head, labelId } = props
-  const refs = React.useRef<(HTMLButtonElement | null)[]>([])
-  const move = (to: number) => {
-    const i = (to + options.length) % options.length
-    onChange(options[i].value)
-    refs.current[i]?.focus()
-  }
-  const checkedIndex = options.findIndex((o) => o.value === value)
   return (
     <div data-field="picker-segmented" className={cn('flex flex-col gap-1', className)}>
       {head}
-      <div role="radiogroup" aria-labelledby={labelId} className="flex flex-wrap gap-2">
-        {options.map((o, i) => {
-          const checked = i === checkedIndex
-          return (
-            <RoleButton
-              key={o.value}
-              ref={(el) => {
-                refs.current[i] = el
-              }}
-              role="radio"
-              aria-checked={checked}
-              tabIndex={checked || (checkedIndex === -1 && i === 0) ? 0 : -1}
-              emphasis={checked ? 'primary' : 'secondary'}
-              disabled={disabled}
-              onClick={() => onChange(o.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') move(i + 1)
-                else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') move(i - 1)
-                else return
-                e.preventDefault()
-              }}
-            >
-              {o.label}
-              {o.marker}
-            </RoleButton>
-          )
-        })}
-      </div>
+      <SegmentedControl
+        labelledBy={labelId}
+        options={options}
+        value={value}
+        onChange={onChange}
+        disabled={disabled}
+      />
     </div>
   )
 }
@@ -338,7 +310,7 @@ export interface SwitchFieldProps {
   className?: string
 }
 
-/** A yes/no choice. */
+/** A yes/no choice: a track with a knob (the Playground-Tools board), on a native `role="switch"` check box. */
 export function SwitchField({
   id,
   label,
@@ -351,7 +323,11 @@ export function SwitchField({
     <label
       htmlFor={id}
       data-field="switch"
-      className={cn('flex min-h-[44px] items-center gap-3 type-small font-semibold', className)}
+      className={cn(
+        'inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-[13px] font-semibold',
+        disabled && 'cursor-not-allowed opacity-50',
+        className
+      )}
     >
       <input
         id={id}
@@ -360,6 +336,12 @@ export function SwitchField({
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
+        className="peer sr-only"
+      />
+      <i
+        aria-hidden="true"
+        data-switch-track
+        className="relative inline-block h-5 w-[34px] shrink-0 rounded-full border-[1.5px] border-ink bg-muted-strong transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-[13px] after:rounded-full after:bg-fg2 after:transition-[left] after:content-[''] peer-checked:border-highlight-border peer-checked:bg-highlight peer-checked:after:left-4 peer-checked:after:bg-highlight-border peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-solid peer-focus-visible:outline-ring motion-reduce:transition-none motion-reduce:after:transition-none"
       />
       {label}
     </label>
