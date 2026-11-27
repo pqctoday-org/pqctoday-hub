@@ -83,4 +83,4 @@ is block 12.
 ## Change log of published props
 
 - 4.229.0: first publication.
-- 4.229.0: `StatTile.extra` (more lines under the hint) and `LaneItem.chips` (chips after a lane item's label), both optional. `FilterRow` draws no facet group when `facets` is empty (a page whose facet is a row of tiles). `RecordViewer` stacks at the panel level (`z-panel`), above the top bar, so its first row is not hidden under it.
+- 4.229.0: `StatTile.extra` (more lines under the hint) and `LaneItem.chips` (chips after a lane item's label), both optional. `RecordRow` is a list item with the button inside it (the same change the foundation branch makes). `AccordionGroup.mountClosed` (false mounts an item's content only while it is open). `GridCard.tag` (a `data-record-tag` on the card). `PageTab.workshopTarget` (a `data-workshop-target` for a guided tour). `DataColumn.phoneText` (the text a title or meta column shows on a phone when `render` returns more than text). `FilterRow` draws no facet group when `facets` is empty (a page whose facet is a row of tiles). `RecordViewer` stacks at the panel level (`z-panel`), above the top bar, so its first row is not hidden under it.

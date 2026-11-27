@@ -210,7 +210,7 @@ describe('ComplianceView page Export CSV, per tab', () => {
   it('a tab with no rows of its own offers no export', async () => {
     const { ComplianceView } = await import('./ComplianceView')
     render(
-      <MemoryRouter initialEntries={['/compliance?tab=products']}>
+      <MemoryRouter initialEntries={['/compliance?tab=sources-practices']}>
         <ComplianceView />
       </MemoryRouter>
     )

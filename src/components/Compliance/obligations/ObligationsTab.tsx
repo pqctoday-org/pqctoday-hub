@@ -17,8 +17,9 @@
  */
 import { cswp39Note } from '@/data/complianceData'
 import { frameworkDateLine } from '@/utils/frameworkDateLine'
-import { useMemo, useState } from 'react'
-import { ChevronDown, ChevronRight, ExternalLink, Info, ShieldCheck } from 'lucide-react'
+import { useMemo } from 'react'
+import { ExternalLink, Info, ShieldCheck } from 'lucide-react'
+import { AccordionGroup } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { ALL_JURISDICTIONS } from '@/data/jurisdictionsData'
@@ -118,9 +119,6 @@ export function ObligationsTab({
   const { revisions } = useRevisions()
   const changes = useMemo(() => summarizeRecentChanges(revisions, rows), [revisions, rows])
 
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({})
-  const isOpen = (tier: ApplicabilityTier) => expanded[tier] ?? !COLLAPSED_BY_DEFAULT.has(tier)
-
   const countryItems = useMemo(
     () => [COUNTRY_ANY, ...ALL_JURISDICTIONS.map((j) => j.name).sort((a, b) => a.localeCompare(b))],
     []
@@ -205,36 +203,25 @@ export function ObligationsTab({
           <InlineScopeStep {...scopeStep} />
         </div>
       ) : (
-        groups.map((group) => {
-          const open = isOpen(group.tier)
-          const meta = TIER_META[group.tier]
-          return (
-            <section
-              key={group.tier}
-              className="overflow-hidden rounded-xl border border-border bg-card"
-            >
-              <Button
-                type="button"
-                variant="ghost"
-                aria-expanded={open}
-                onClick={() => setExpanded((prev) => ({ ...prev, [group.tier]: !open }))}
-                className="h-auto w-full justify-start gap-2 rounded-none border-b border-border bg-muted/40 px-4 py-3 text-left"
-              >
-                {open ? (
-                  <ChevronDown size={15} className="shrink-0 text-muted-foreground" />
-                ) : (
-                  <ChevronRight size={15} className="shrink-0 text-muted-foreground" />
-                )}
-                <span className={`text-sm font-bold ${TIER_TONE[group.tier]}`}>{meta.label}</span>
-                <span className="rounded-full bg-background px-2 py-0.5 text-xs font-semibold text-muted-foreground">
-                  {group.rows.length}
+        <AccordionGroup
+          title="Rules & Standards"
+          hideTitle
+          mountClosed={false}
+          defaultOpenId={groups.find((g) => !COLLAPSED_BY_DEFAULT.has(g.tier))?.tier ?? null}
+          items={groups.map((group) => {
+            const meta = TIER_META[group.tier]
+            return {
+              id: group.tier,
+              title: (
+                <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                  <span className={TIER_TONE[group.tier]}>{meta.label}</span>
+                  <span className="type-small text-muted-foreground">{group.rows.length}</span>
+                  <span className="type-small font-normal text-muted-foreground">
+                    {meta.description}
+                  </span>
                 </span>
-                <span className="min-w-0 truncate text-xs font-normal text-muted-foreground">
-                  {meta.description}
-                </span>
-              </Button>
-
-              {open && (
+              ),
+              content: (
                 <ul className="divide-y divide-border">
                   {group.rows.map((row) => (
                     <ObligationListRow
@@ -245,10 +232,10 @@ export function ObligationsTab({
                     />
                   ))}
                 </ul>
-              )}
-            </section>
-          )
-        })
+              ),
+            }
+          })}
+        />
       )}
     </div>
   )

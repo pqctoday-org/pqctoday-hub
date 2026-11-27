@@ -2,10 +2,14 @@
 import { describe, it, expect } from 'vitest'
 import {
   buildProductRows,
+  certLifecycleWord,
   coverageOf,
   isPqcCertificate,
+  latestCertDate,
   pqcEvidenceKind,
   pqcEvidenceLabel,
+  productLifecycle,
+  productVendors,
   summarizeCoverage,
   summarizeProduct,
 } from './productsModel'
@@ -159,5 +163,44 @@ describe('buildProductRows against the real catalogue', () => {
     const summary = summarizeCoverage(rows)
     expect(summary.products).toBe(rows.length)
     expect(summary.byCoverage.pqc + summary.byCoverage.mixed).toBeGreaterThan(0)
+  })
+})
+
+describe('grammar mappings', () => {
+  const cert = (over: Partial<CertificationXref>): CertificationXref => ({
+    productId: 'p',
+    softwareName: 'P',
+    certType: 'FIPS 140-3',
+    certId: '1',
+    certVendor: 'Acme',
+    certProduct: 'P module',
+    pqcAlgorithms: '',
+    certificationLevel: '',
+    status: 'Active',
+    certDate: '2025-01-02',
+    certLink: '',
+    classicalOnly: false,
+    ...over,
+  })
+
+  it('maps a certificate status to a lifecycle word, and leaves an unknown word unmapped', () => {
+    expect(certLifecycleWord('Active')).toBe('Active')
+    expect(certLifecycleWord('Historical')).toBe('Expired')
+    expect(certLifecycleWord('deprecated')).toBe('Superseded')
+    expect(certLifecycleWord('pending review')).toBeNull()
+  })
+
+  it('a product is Active when any certificate is, and lists its holders and newest date once', () => {
+    const row = summarizeProduct('p', 'P', [
+      cert({ certId: '1', status: 'Historical', certDate: '2020-05-01' }),
+      cert({ certId: '2', status: 'Active', certDate: '2025-01-02' }),
+      cert({ certId: '3', certVendor: 'Other Co', certDate: '2023-03-03' }),
+    ])
+    expect(productLifecycle(row)).toBe('Active')
+    expect(productVendors(row)).toEqual(['Acme', 'Other Co'])
+    expect(latestCertDate(row)).toBe('2025-01-02')
+    const old = summarizeProduct('p', 'P', [cert({ status: 'Historical' })])
+    expect(productLifecycle(old)).toBe('Expired')
+    expect(latestCertDate(summarizeProduct('p', 'P', [cert({ certDate: '' })]))).toBeNull()
   })
 })

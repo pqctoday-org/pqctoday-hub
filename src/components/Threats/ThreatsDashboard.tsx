@@ -1106,6 +1106,7 @@ export const ThreatsDashboard: React.FC<{
         </span>
       ),
       phone: 'meta',
+      phoneText: (t) => t.industry,
     },
     {
       key: 'threat',
@@ -1118,6 +1119,7 @@ export const ThreatsDashboard: React.FC<{
         </span>
       ),
       phone: 'title',
+      phoneText: (t) => rowTitle(t),
     },
     {
       key: 'severity',
@@ -1130,6 +1132,7 @@ export const ThreatsDashboard: React.FC<{
       header: 'Horizon',
       render: (t) => <Chip {...classChipProps(t)} />,
       phone: 'meta',
+      phoneText: (t) => String(classChipProps(t).word),
     },
   ]
 
@@ -1503,6 +1506,7 @@ export const ThreatsDashboard: React.FC<{
               onClearFilters={activeFilterWords ? clearAllFilters : undefined}
               cards={filteredAndSortedData.map((t) => ({
                 id: t.threatId,
+                tag: t.threatId,
                 title: rowTitle(t),
                 chips: (
                   <ChipRow

@@ -73,6 +73,8 @@ export interface DataColumn<T> {
   numeric?: boolean
   /** On a phone the row becomes a card: `title`, then two `meta` fields, then the `status` chip. */
   phone?: 'title' | 'meta' | 'status'
+  /** The text a `title` or `meta` column shows on a phone, when `render` returns more than text. */
+  phoneText?: (row: T) => string
 }
 
 export interface DataTableProps<T> extends BlockBase {
@@ -88,6 +90,9 @@ const cell = <T,>(col: DataColumn<T>, row: T): React.ReactNode => {
   const v = (row as Record<string, unknown>)[col.key]
   return col.numeric ? formatNumberOrMissing(v) : v === null || v === undefined ? '' : String(v)
 }
+
+const phoneText = <T,>(col: DataColumn<T>, row: T): string =>
+  col.phoneText ? col.phoneText(row) : String(cell(col, row) ?? '')
 
 /** Sticky header; every row focusable and opens the viewer; below 768 px the rows are record cards. */
 export function DataTable<T>({
@@ -147,12 +152,12 @@ export function DataTable<T>({
               tag={tag}
               title={
                 phone('title')
-                  .map((c) => String(cell(c, r) ?? ''))
+                  .map((c) => phoneText(c, r))
                   .join(' ') || tag
               }
               meta={phone('meta')
                 .slice(0, 2)
-                .map((c) => `${c.header} ${String(cell(c, r) ?? '')}`)}
+                .map((c) => `${c.header} ${phoneText(c, r)}`)}
               chips={phone('status').map((c) => (
                 <span key={c.key}>{cell(c, r)}</span>
               ))}
@@ -377,6 +382,8 @@ export function ChartPanel({ children, table, source, bars, ...frame }: ChartPan
 
 export interface GridCard {
   id: string
+  /** The record's tag, when the card stands for one: kept as `data-record-tag` so focus and scrolling can find it. */
+  tag?: string
   title: string
   body?: React.ReactNode
   chips?: React.ReactNode
@@ -398,7 +405,7 @@ export function CardGrid({ cards, ...frame }: CardGridProps) {
     >
       <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {cards.map((c) => (
-          <StickerCard as="li" key={c.id} className="flex flex-col gap-2">
+          <StickerCard as="li" key={c.id} data-record-tag={c.tag} className="flex flex-col gap-2">
             <h4 className="type-block-title">{c.title}</h4>
             {c.chips}
             {c.body && <div className="type-body">{c.body}</div>}
@@ -433,10 +440,17 @@ export interface AccordionGroupProps extends BlockBase {
   items: AccordionItem[]
   /** Closed by default. */
   defaultOpenId?: string | null
+  /** Keep the content of closed items in the page (hidden). Default true; false mounts an item's content only while it is open, for long lists. */
+  mountClosed?: boolean
 }
 
 /** Header buttons with aria-expanded; one open at a time. */
-export function AccordionGroup({ items, defaultOpenId = null, ...frame }: AccordionGroupProps) {
+export function AccordionGroup({
+  items,
+  defaultOpenId = null,
+  mountClosed = true,
+  ...frame
+}: AccordionGroupProps) {
   const [openId, setOpenId] = React.useState<string | null>(defaultOpenId)
   const base = React.useId()
   return (
@@ -464,7 +478,7 @@ export function AccordionGroup({ items, defaultOpenId = null, ...frame }: Accord
                 </button>
               </h4>
               <div id={`${base}-${it.id}`} role="region" hidden={!open} className="pb-3">
-                {it.content}
+                {(open || mountClosed) && it.content}
               </div>
             </div>
           )

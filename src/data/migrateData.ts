@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { SoftwareItem } from '../types/MigrateTypes'
+import { FIPS_STATUSES, type FipsStatus, type SoftwareItem } from '../types/MigrateTypes'
 import { compareDatasets, type ItemStatus } from '../utils/dataComparison'
 import { loadLatestCSV } from './csvUtils'
 import { vendorMap } from './vendorData'
@@ -39,6 +39,7 @@ interface RawSoftwareItem {
   latest_version: string
   release_date: string
   fips_validated: string
+  fips_status?: string
   pqc_migration_priority: string
   primary_platforms: string
   target_industries: string
@@ -75,6 +76,12 @@ interface RawSoftwareItem {
   status?: string
   deprecated_at?: string
   deprecated_reason?: string
+}
+
+/** The FIPS status a catalogue row names, or undefined when the column is blank or holds another word (never guessed). */
+export function parseFipsStatus(raw: string | undefined): FipsStatus | undefined {
+  const v = (raw ?? '').trim().toLowerCase()
+  return FIPS_STATUSES.find((w) => w.toLowerCase() === v)
 }
 
 /**
@@ -185,6 +192,7 @@ function toSoftwareItem(row: RawSoftwareItem): SoftwareItem {
     latestVersion: row.latest_version,
     releaseDate: row.release_date,
     fipsValidated: row.fips_validated,
+    fipsStatus: parseFipsStatus(row.fips_status),
     pqcMigrationPriority: row.pqc_migration_priority,
     primaryPlatforms: row.primary_platforms,
     targetIndustries: row.target_industries,

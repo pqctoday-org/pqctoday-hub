@@ -96,6 +96,8 @@ export interface PageTab {
   /** Hidden when there is nothing to show; the others never reorder. */
   hidden?: boolean
   count?: number
+  /** The `data-workshop-target` a guided workshop or tour finds the tab by. */
+  workshopTarget?: string
 }
 
 export interface PageTabBarProps {
@@ -151,6 +153,7 @@ export function PageTabBar({ tabs, value, onChange, label, className }: PageTabB
             type="button"
             id={`tab-${t.slug}`}
             aria-selected={selected}
+            data-workshop-target={t.workshopTarget}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(t.slug)}
             onKeyDown={(e) => onKeyDown(e, i)}
@@ -346,46 +349,46 @@ export function RecordRow({
   className,
 }: RecordRowProps) {
   return (
-    <StoryRow
-      as="li"
-      data-page-part="F"
-      data-record-tag={tag}
-      role="button"
-      tabIndex={0}
-      aria-label={`${verbLabel('open')} ${title}`}
-      aria-current={selected ? 'true' : undefined}
-      onClick={() => onOpen(tag)}
-      onKeyDown={(e: React.KeyboardEvent) => {
-        if (e.key === 'Enter') {
-          e.preventDefault()
-          onOpen(tag)
-        }
-      }}
-      tone={selected ? 'highlight' : 'default'}
-      className={cn(
-        'flex min-h-[44px] cursor-pointer items-center justify-between gap-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
-        className
-      )}
-    >
-      <div className="min-w-0">
-        <p className="type-body font-semibold break-words">
-          {title}
-          {titleFromSummary && (
-            <span className="type-small font-normal text-muted-foreground">
-              {' '}
-              (title from the summary)
-            </span>
-          )}
-        </p>
-        {meta && meta.length > 0 && (
-          <p className="type-small text-muted-foreground">{meta.slice(0, 2).join(' · ')}</p>
+    <li data-page-part="F">
+      <StoryRow
+        data-record-tag={tag}
+        role="button"
+        tabIndex={0}
+        aria-label={`${verbLabel('open')} ${title}`}
+        aria-current={selected ? 'true' : undefined}
+        onClick={() => onOpen(tag)}
+        onKeyDown={(e: React.KeyboardEvent) => {
+          if (e.key === 'Enter') {
+            e.preventDefault()
+            onOpen(tag)
+          }
+        }}
+        tone={selected ? 'highlight' : 'default'}
+        className={cn(
+          'flex min-h-[44px] cursor-pointer items-center justify-between gap-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+          className
         )}
-      </div>
-      <div className="flex shrink-0 items-center gap-2">
-        {chips}
-        <ChevronRight size={16} aria-hidden="true" />
-      </div>
-    </StoryRow>
+      >
+        <div className="min-w-0">
+          <p className="type-body font-semibold break-words">
+            {title}
+            {titleFromSummary && (
+              <span className="type-small font-normal text-muted-foreground">
+                {' '}
+                (title from the summary)
+              </span>
+            )}
+          </p>
+          {meta && meta.length > 0 && (
+            <p className="type-small text-muted-foreground">{meta.slice(0, 2).join(' · ')}</p>
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {chips}
+          <ChevronRight size={16} aria-hidden="true" />
+        </div>
+      </StoryRow>
+    </li>
   )
 }
 

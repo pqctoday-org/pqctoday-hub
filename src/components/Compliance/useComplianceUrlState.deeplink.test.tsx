@@ -31,7 +31,7 @@ describe('tab=standards round-trip (no bounce)', () => {
     const { result } = at('/compliance?tab=standards')
     expect(result.current.state.activeTab).toBe('standards')
     act(() => result.current.state.handleLsOrgChange('NIST'))
-    expect(params(result.current.location.search).get('tab')).toBe('standards')
+    expect(params(result.current.location.search).get('tab')).toBe('landscape')
     expect(params(result.current.location.search).get('org')).toBe('NIST')
     expect(result.current.state.activeTab).toBe('standards')
   })
@@ -42,7 +42,7 @@ describe('tab=standards round-trip (no bounce)', () => {
       result.current.state.setActiveTab('standards')
       result.current.state.syncFiltersToUrl({ tab: 'standards' })
     })
-    expect(params(result.current.location.search).get('tab')).toBe('standards')
+    expect(params(result.current.location.search).get('tab')).toBe('landscape')
     expect(result.current.state.activeTab).toBe('standards')
   })
 

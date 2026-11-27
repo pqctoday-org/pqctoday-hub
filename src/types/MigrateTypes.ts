@@ -58,6 +58,16 @@ export const CISA_CATEGORIES = [
 
 export type CisaCategoryType = (typeof CISA_CATEGORIES)[number]
 
+/** The product's FIPS status, from the catalogue's `fips_status` column (handoff D8). */
+export const FIPS_STATUSES = [
+  'Validated',
+  'In process',
+  'Algorithm only (CAVP)',
+  'None',
+  'Not stated',
+] as const
+export type FipsStatus = (typeof FIPS_STATUSES)[number]
+
 export interface SoftwareItem {
   productId: string
   softwareName: string
@@ -130,6 +140,8 @@ export interface SoftwareItem {
   latestVersion: string
   releaseDate: string
   fipsValidated: string
+  /** The FIPS status from `fips_status`; absent until the column is filled for the row. */
+  fipsStatus?: FipsStatus
   pqcMigrationPriority: string
   primaryPlatforms: string
   targetIndustries: string

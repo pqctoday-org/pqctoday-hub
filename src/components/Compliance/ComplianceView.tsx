@@ -15,19 +15,8 @@ import type { ComplianceRecord } from './types'
 import { ComplianceTable } from './ComplianceTable'
 import { type FrameworkSortOption } from './ComplianceLandscape'
 import { useComplianceRefresh } from './services'
-import {
-  ShieldCheck,
-  BookOpen,
-  CalendarClock,
-  PackageSearch,
-  GlobeLock,
-  Info,
-  Workflow,
-  ArrowLeft,
-  Sparkles,
-  X,
-} from 'lucide-react'
-import { STABLE_TABS, type StableTab } from '@/data/complianceStableTabs'
+import { Info, Workflow, ArrowLeft, X } from 'lucide-react'
+import type { StableTab } from '@/data/complianceStableTabs'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { MobileComplianceView } from '@/components/Mobile/screens/MobileComplianceView'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
@@ -62,7 +51,7 @@ import type { TimelineEvent } from '@/types/timeline'
 import type { ComplianceFramework } from '@/data/complianceData'
 import { useApplicability } from '@/hooks/useApplicability'
 import { logComplianceFilter, logComplianceSearch } from '../../utils/analytics'
-import { PageHeader } from '../common/PageHeader'
+import { PageHeader, PageTabBar, type PageTab } from '@/components/grammar'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { applyRecordScope } from './recordSemantics'
@@ -98,9 +87,7 @@ import { ObligationsTab } from './obligations/ObligationsTab'
 import { ProgressTab } from './progress/ProgressTab'
 import { RequirementsTab } from './requirements/RequirementsTab'
 import { ProductsTab } from './products/ProductsTab'
-import { ScrollFadeContainer } from '../ui/ScrollFadeContainer'
 import { LearningFrameBanner } from './LearningFrameBanner'
-import { EvidenceClassLegend } from './EvidenceClassLegend'
 import { formatDataSourceLine } from '@/lib/format'
 
 // ── Stable tab model ───────────────────────────────────────────────────────
@@ -122,6 +109,53 @@ function stableTabFor(activeTab: MobileSection): StableTab {
   return 'landscape'
 }
 
+// ── The six tabs of the page (handoff 4.1, part C: at most six) ─────────────────────────────
+// The eight views group into six tabs. Product Records sit under Products and the CSWP.39
+// explorer under Landscape; each tab stacks its views in order. The tab keys are the slug of the
+// visible label; the old keys keep working as aliases (see useComplianceUrlState).
+type PageTabSlug =
+  'rules-standards' | 'sources-practices' | 'progress' | 'products' | 'landscape' | 'for-you'
+
+const PAGE_TABS: (PageTab & { slug: PageTabSlug })[] = [
+  { slug: 'rules-standards', label: 'Rules & Standards' },
+  { slug: 'sources-practices', label: 'Sources & Practices' },
+  { slug: 'progress', label: 'Progress' },
+  { slug: 'products', label: 'Products' },
+  { slug: 'landscape', label: 'Landscape' },
+  { slug: 'for-you', label: 'For You', workshopTarget: 'compliance-tab-foryou' },
+]
+
+function pageTabFor(stable: StableTab): PageTabSlug {
+  switch (stable) {
+    case 'obligations':
+      return 'rules-standards'
+    case 'requirements':
+      return 'sources-practices'
+    case 'records':
+      return 'products'
+    case 'cswp39':
+      return 'landscape'
+    case 'foryou':
+      return 'for-you'
+    default:
+      return stable
+  }
+}
+
+/** The view a tab opens on: Landscape opens on the pillar the reader was last on. */
+function stableForSlug(slug: PageTabSlug): StableTab {
+  switch (slug) {
+    case 'rules-standards':
+      return 'obligations'
+    case 'sources-practices':
+      return 'requirements'
+    case 'for-you':
+      return 'foryou'
+    default:
+      return slug
+  }
+}
+
 // pillar ↔ legacy landscape-tab mappings (keeps deep links / CSWP.39 crosswalk
 // working against the existing URL-state hook).
 function tabToPillar(tab: MobileSection): PillarId {
@@ -135,22 +169,18 @@ function pillarToTab(pillar: PillarId): MobileSection {
   return 'standards'
 }
 
-// ── Section header strip ───────────────────────────────────────────────
+// ── Section header ─────────────────────────────────────────────────────
 
 interface SectionHeaderProps {
-  icon: React.ReactNode
   title: string
   description: string
 }
 
-function SectionHeader({ icon, title, description }: SectionHeaderProps) {
+function SectionHeader({ title, description }: SectionHeaderProps) {
   return (
-    <div className="glass-panel mb-4 flex items-start gap-3 p-4">
-      <div className="flex shrink-0 items-center gap-2">{icon}</div>
-      <div className="min-w-0 flex-1">
-        <h2 className="text-base font-semibold font-display text-heading">{title}</h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
-      </div>
+    <div className="flex flex-col gap-1">
+      <h2 className="type-section-title">{title}</h2>
+      <p className="type-small text-muted-foreground">{description}</p>
     </div>
   )
 }
@@ -483,7 +513,7 @@ export const ComplianceView = ({
     }
     // The phone layout has no records table to widen; it handles `cert` itself.
     if (isMobileShell && !simEmbed) return
-    if (activeTab !== 'records' || data.length === 0) return
+    if (pageTabFor(stableTabFor(activeTab)) !== 'products' || data.length === 0) return
     if (handledCertRef.current === certParam) return
     handledCertRef.current = certParam
     const record = data.find((r) => r.id === certParam)
@@ -729,10 +759,13 @@ export const ComplianceView = ({
   }
 
   const activeStableTab = stableTabFor(activeTab)
+  const activePageTab = pageTabFor(activeStableTab)
+  // Product Records sit in the Products tab, so that tab exports them.
+  const exportStableTab: StableTab = activePageTab === 'products' ? 'records' : activeStableTab
 
-  const exportTab = exportTabFor(activeStableTab)
+  const exportTab = exportTabFor(exportStableTab)
   // The error belongs to the tab it came from: leaving that tab clears it, so it does not reappear later.
-  if (exportError && exportError.tab !== activeStableTab) setExportError(null)
+  if (exportError && exportError.tab !== exportStableTab) setExportError(null)
   const handleTabExport = useCallback(() => {
     if (!exportTab) return
     try {
@@ -829,9 +862,9 @@ export const ComplianceView = ({
     <div className="animate-fade-in space-y-6">
       {!simEmbed && (
         <PageHeader
-          icon={ShieldCheck}
           title="Standardization, Certification & Compliance"
-          description="Learn who defines algorithms, how products are validated or evaluated, and how to investigate which regulatory sources may matter in a real engagement."
+          titleClassName="page-title"
+          summary="Learn who defines algorithms, how products are validated or evaluated, and how to investigate which regulatory sources may matter in a real engagement."
         />
       )}
 
@@ -868,7 +901,7 @@ export const ComplianceView = ({
           useTrustTierFilter reads the URL; what is gone is the second on-screen
           place to change it. The other four pages that use it are untouched. */}
 
-      {exportError && exportError.tab === activeStableTab && (
+      {exportError && exportError.tab === exportStableTab && (
         <div
           role="alert"
           className="flex items-start gap-3 rounded-lg border border-status-error/40 bg-status-error/5 p-3 text-sm"
@@ -938,44 +971,13 @@ export const ComplianceView = ({
             <LearningFrameBanner />
           </div>
         )}
-        <ScrollFadeContainer
+        <PageTabBar
+          label="Compliance views"
+          tabs={PAGE_TABS}
+          value={activePageTab}
+          onChange={(slug) => handleStableTabSelect(stableForSlug(slug as PageTabSlug))}
           className="mb-4"
-          scrollClassName="flex items-center gap-1 border-b border-border"
-          scrollProps={{ role: 'tablist', 'aria-label': 'Compliance views' }}
-        >
-          {STABLE_TABS.map(({ id, label, icon: Icon, group }, index) => {
-            const active = activeStableTab === id
-            return (
-              <div key={id} className="contents">
-                {(index === 0 || STABLE_TABS[index - 1].group !== group) && (
-                  <span
-                    className="shrink-0 border-l border-border pl-3 text-[9px] font-bold uppercase tracking-wide text-muted-foreground first:border-l-0 first:pl-0"
-                    aria-hidden="true"
-                  >
-                    {group}
-                  </span>
-                )}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  role="tab"
-                  aria-selected={active}
-                  aria-label={`${group}: ${label}`}
-                  data-workshop-target={id === 'foryou' ? 'compliance-tab-foryou' : undefined}
-                  onClick={() => handleStableTabSelect(id)}
-                  className={`h-auto shrink-0 gap-1.5 rounded-none border-b-2 px-3 py-2.5 text-sm font-semibold ${
-                    active
-                      ? 'border-primary text-primary'
-                      : 'border-transparent text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  <Icon size={14} />
-                  {label}
-                </Button>
-              </div>
-            )
-          })}
-        </ScrollFadeContainer>
+        />
 
         {error && (
           <div className="mt-4">
@@ -995,10 +997,9 @@ export const ComplianceView = ({
         )}
 
         {/* ── Obligations — the register ── */}
-        {activeStableTab === 'obligations' && !error && !showComplianceSkeleton && (
+        {activePageTab === 'rules-standards' && !error && !showComplianceSkeleton && (
           <div className="mt-0 space-y-4">
             <SectionHeader
-              icon={<ShieldCheck size={20} className="text-primary" />}
               title="Rules & Standards"
               description="Explore instruments associated with the selected country and sector, why the catalogue included them, and what their sources say about post-quantum cryptography. Inclusion is not an applicability determination."
             />
@@ -1014,10 +1015,9 @@ export const ComplianceView = ({
         )}
 
         {/* ── Requirements — the reading room ── */}
-        {activeStableTab === 'requirements' && !error && !showComplianceSkeleton && (
+        {activePageTab === 'sources-practices' && !error && !showComplianceSkeleton && (
           <div className="mt-0 space-y-4">
             <SectionHeader
-              icon={<BookOpen size={20} className="text-primary" />}
               title="Sources & Practices"
               description="Study machine-extracted passages from cited documents, where they appear, and which model extracted them. Verify the primary source; this is a reading exercise, not a legal checklist."
             />
@@ -1030,10 +1030,9 @@ export const ComplianceView = ({
         )}
 
         {/* ── Progress — the scoped deadline slice ── */}
-        {activeStableTab === 'progress' && !error && !showComplianceSkeleton && (
+        {activePageTab === 'progress' && !error && !showComplianceSkeleton && (
           <div className="mt-0 space-y-4">
             <SectionHeader
-              icon={<CalendarClock size={20} className="text-primary" />}
               title="Progress"
               description="Compare dates stated by sources associated with the selected profile. A past or upcoming date does not determine your organisation's implementation status."
             />
@@ -1042,10 +1041,9 @@ export const ComplianceView = ({
         )}
 
         {/* ── Products — inventory to certificate ── */}
-        {activeStableTab === 'products' && !error && !showComplianceSkeleton && (
+        {activePageTab === 'products' && !error && !showComplianceSkeleton && (
           <div className="mt-0 space-y-4">
             <SectionHeader
-              icon={<PackageSearch size={20} className="text-primary" />}
               title="Products"
               description="Learn to distinguish algorithm validation, module validation, and evaluated-product claims using products selected in Migrate. A record does not prove that a deployment is compliant."
             />
@@ -1057,23 +1055,10 @@ export const ComplianceView = ({
           </div>
         )}
 
-        {/* ── Landscape — three-pillar pipeline ── */}
-        {activeStableTab === 'landscape' && !error && !showComplianceSkeleton && (
-          <div className="mt-0 space-y-4">
-            <PillarPipeline
-              frameworks={tierFilteredFrameworks}
-              activePillar={pillar}
-              onPillarChange={handlePillarChange}
-              {...landscapeProps}
-            />
-          </div>
-        )}
-
         {/* ── Product Records ── */}
-        {activeStableTab === 'records' && !error && !showComplianceSkeleton && (
+        {activePageTab === 'products' && !error && !showComplianceSkeleton && (
           <div className="mt-0 space-y-4">
             <SectionHeader
-              icon={<GlobeLock size={20} className="text-primary" />}
               title="Product Certification Records"
               description="Certification records snapshot from NIST CMVP (FIPS 140-3 and entropy source validations), NIST CAVP and Common Criteria sources (CC Portal, ANSSI, ENISA EUCC) — searchable FIPS 140-3 module validations, NIST CAVP algorithm validations, NIST entropy source validations, Common Criteria / EUCC certificates and ANSSI CSPN certificates."
             />
@@ -1115,7 +1100,6 @@ export const ComplianceView = ({
                 search, not on three screens of context (owner request U-5, 22 Oct 2026). */}
             <div className="space-y-4" data-testid="records-reading-aids">
               <RecordsGlossaryStrip />
-              <EvidenceClassLegend />
               <PqcCertificationTrendChart
                 data={scopedRecords}
                 asOf={lastUpdated}
@@ -1125,20 +1109,20 @@ export const ComplianceView = ({
           </div>
         )}
 
-        {/* ── For You — stable skeleton, tuned per persona via the shared lens ── */}
-        {activeStableTab === 'foryou' && !error && !showComplianceSkeleton && (
+        {/* ── Landscape — three-pillar pipeline ── */}
+        {activePageTab === 'landscape' && !error && !showComplianceSkeleton && (
           <div className="mt-0 space-y-4">
-            <SectionHeader
-              icon={<Sparkles size={20} className="text-primary" />}
-              title="For You"
-              description="Standards, threats, library docs, and timeline milestones that apply to your industry, country, and region — tuned by your role (top bar) and your assessment profile."
+            <PillarPipeline
+              frameworks={tierFilteredFrameworks}
+              activePillar={pillar}
+              onPillarChange={handlePillarChange}
+              {...landscapeProps}
             />
-            <ForYouSection onOpenFramework={openDrawer} />
           </div>
         )}
 
         {/* ── CSWP.39 Agility ── */}
-        {activeStableTab === 'cswp39' && !error && !showComplianceSkeleton && (
+        {activePageTab === 'landscape' && !error && !showComplianceSkeleton && (
           <div className="mt-0 space-y-4">
             <CSWP39AgilityExplorer
               onNavigateToFramework={handleCswp39Jump}
@@ -1150,6 +1134,16 @@ export const ComplianceView = ({
               params={cswp39Params}
               onParamsChange={setCswp39Params}
             />
+          </div>
+        )}
+        {/* ── For You — stable skeleton, tuned per persona via the shared lens ── */}
+        {activePageTab === 'for-you' && !error && !showComplianceSkeleton && (
+          <div className="mt-0 space-y-4">
+            <SectionHeader
+              title="For You"
+              description="Standards, threats, library docs, and timeline milestones that apply to your industry, country, and region — tuned by your role (top bar) and your assessment profile."
+            />
+            <ForYouSection onOpenFramework={openDrawer} />
           </div>
         )}
       </div>

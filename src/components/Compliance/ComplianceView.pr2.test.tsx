@@ -13,15 +13,19 @@ import { libraryData } from '@/data/libraryData'
 
 vi.mock('@/hooks/useIsMobileShell', () => ({ useIsMobileShell: () => false }))
 
-vi.mock('./services', () => ({
-  useComplianceRefresh: () => ({
-    data: [],
+// Stable identities: the Products tab now holds the records table, which re-reads these on change.
+const refreshStub = vi.hoisted(() => ({
+  value: {
+    data: [] as never[],
     loading: false,
     error: null,
     lastUpdated: new Date('2026-02-17'),
     meta: null,
-    refresh: vi.fn(),
-  }),
+    refresh: () => undefined,
+  },
+}))
+vi.mock('./services', () => ({
+  useComplianceRefresh: () => refreshStub.value,
 }))
 
 vi.mock('../../utils/analytics', () => ({
