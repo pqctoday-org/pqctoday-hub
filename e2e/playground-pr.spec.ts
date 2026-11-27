@@ -2,6 +2,7 @@
 import { test, expect } from './fixtures/blockAnalytics'
 import { injectAxe, checkA11y } from 'axe-playwright'
 import { TOOL_ROUTE_META } from '../src/seo/toolRouteMeta.generated'
+import { howItRunsChip } from './helpers/howItRuns'
 
 const MOBILE_HOTSPOTS = [
   '/playground',
@@ -140,7 +141,7 @@ for (const route of BROWSER_TOOL_ROUTES) {
     test.skip(isMobile, 'The mobile project samples the known layout hotspots below.')
     await page.goto(route.path)
     await expect(page.locator('h1').first()).toBeVisible({ timeout: 20_000 })
-    await expect(page.getByLabel('How this tool runs').first()).toBeVisible()
+    await expect(howItRunsChip(page)).toBeVisible()
     await expect(page.getByText('Page not found')).toHaveCount(0)
   })
 }
@@ -162,7 +163,7 @@ test('representative browser tools load with evidence labels and no page-level p
     await page.goto(path)
     await expect(page.locator('h1, h2').first()).toBeVisible({ timeout: 20_000 })
     if (path !== '/playground' && !SPECIAL_BROWSER_ROUTES.includes(path)) {
-      await expect(page.getByLabel('How this tool runs').first()).toBeVisible()
+      await expect(howItRunsChip(page)).toBeVisible()
     }
     if (isMobile) {
       const overflow = await page.evaluate(

@@ -28,10 +28,13 @@ for (const width of [1280, 390]) {
       const panel = page.getByRole('region', { name: 'Verification results' })
       const verify = page.getByRole('button', { name: 'Verify', exact: true })
       for (const construction of ['Concatenation', 'Nesting']) {
-        await page
+        // The choice is held in the address, so it takes effect a moment after the click: wait
+        // for the button to show as chosen before acting on it, as a reader would.
+        const chosen = page
+          .getByRole('group', { name: 'Hybrid signature constructions' })
           .getByRole('button', { name: construction, exact: true })
-          .and(page.locator('button:not([aria-pressed])'))
-          .click()
+        await chosen.click()
+        await expect(chosen).toHaveAttribute('aria-pressed', 'true')
         await page.getByRole('button', { name: 'Generate key pair', exact: true }).press('Enter')
         await expect(page.getByRole('button', { name: 'Sign', exact: true })).toBeEnabled()
         await page.getByRole('button', { name: 'Sign', exact: true }).press('Enter')

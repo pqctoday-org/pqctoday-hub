@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect, type Page } from './fixtures/blockAnalytics'
 import { TOOL_ROUTE_META } from '../src/seo/toolRouteMeta.generated'
+import { howItRunsChip } from './helpers/howItRuns'
 import {
   ALL_PLAYGROUND_TOOL_IDS,
   getPlaygroundCapabilityChecklist,
@@ -79,7 +80,7 @@ for (const route of BROWSER_TOOL_ROUTES) {
     test.skip(isMobile, 'Desktop full-catalog capability banner sweep')
     await page.goto(route.path)
     await expect(page.locator('h1').first()).toBeVisible({ timeout: 20_000 })
-    await expect(page.getByLabel('How this tool runs').first()).toBeVisible()
+    await expect(howItRunsChip(page)).toBeVisible()
 
     const banner = page.getByTestId('playground-capability-banner')
     await expect(banner).not.toHaveAttribute('open', '')

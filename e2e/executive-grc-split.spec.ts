@@ -229,16 +229,22 @@ for (const viewport of [DESKTOP, MOBILE]) {
       test(`primary tools — ${persona} gets its own start sequence`, async ({ page }) => {
         await seedPersona(page, persona)
         await page.goto('/business/tools')
-        // Anchor on the numbered chip's exact accessible name ("1 Charter"),
-        // not a loose substring — the same tool also appears as a full-name
-        // grid card below (e.g. "Program Charter NIST CSWP.39"), which a bare
-        // /Charter/ regex also matches, causing a strict-mode ambiguity.
+        // The start sequence is the "New here?" step strip: a list of one button per step, in
+        // order. The persona's first and last steps must be the strip's first and last items;
+        // the same tool also appears as a full-name grid card below ("Program Charter"), so the
+        // lookup stays inside the strip.
+        const strip = page.getByRole('list', { name: /^New here\?/ })
+        await expect(strip).toBeVisible({ timeout: 15000 })
+        const steps = strip.getByRole('listitem')
         await expect(
-          page.getByRole('link', { name: new RegExp(`^\\d+\\s+${firstLabel}$`) })
-        ).toBeVisible({ timeout: 15000 })
-        await expect(
-          page.getByRole('link', { name: new RegExp(`^\\d+\\s+${lastLabel}$`) })
+          steps.first().getByRole('button', { name: firstLabel, exact: true })
         ).toBeVisible()
+        await expect(
+          steps.last().getByRole('button', { name: lastLabel, exact: true })
+        ).toBeVisible()
+        // The first step opens its own tool.
+        await steps.first().getByRole('button', { name: firstLabel, exact: true }).click()
+        await expect(page).toHaveURL(new RegExp(`/business/tools/${firstId}(?:[?#]|$)`))
       })
     }
 
