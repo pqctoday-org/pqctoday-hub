@@ -28,8 +28,8 @@ export interface GeneratedDataFilenames {
 export const DATA_FILENAMES: GeneratedDataFilenames = {
   library: 'library_11272026.csv',
   timeline: 'timeline_11262026_r1.csv',
-  migrate: 'pqc_product_catalog_11272026_r1.csv',
-  threats: 'quantum_threats_hsm_industries_11272026.csv',
+  migrate: 'pqc_product_catalog_11272026_r2.csv',
+  threats: 'quantum_threats_hsm_industries_11272026_r1.csv',
   leaders: 'leaders_11262026.csv',
   compliance: 'compliance_11272026.csv',
   algorithms: 'algorithms_transitions_11252026.csv',
