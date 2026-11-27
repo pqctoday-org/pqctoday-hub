@@ -26,7 +26,21 @@ export function threatIdParam(params: URLSearchParams): string | null {
 }
 
 /** `?severity=` slug of a criticality value: "Critical" is `critical`, "Medium-High" is `medium-high`. */
-export const severitySlug = (criticality: string): string => criticality.trim().toLowerCase()
+export const severitySlug = (criticality: string): string =>
+  criticality.trim().toLowerCase().replace(/\s+/g, '-')
+
+/**
+ * The At a glance tile that counts Medium and Low together: a quick view of the less urgent records.
+ * It is a choice of the severity filter (`?severity=medium-or-low`), not a level a record has.
+ */
+export const MEDIUM_OR_LOW = 'Medium or Low'
+
+/** Whether a record of this criticality is in the severity choice (`All`, one level, or Medium or Low). */
+export function criticalityMatches(selected: string, criticality: string): boolean {
+  if (selected === 'All') return true
+  if (selected === MEDIUM_OR_LOW) return criticality === 'Medium' || criticality === 'Low'
+  return criticality === selected
+}
 
 /**
  * The criticality a `?severity=` slug names, or null when the value is not one the page has.
@@ -35,6 +49,8 @@ export const severitySlug = (criticality: string): string => criticality.trim().
 export function severityFromParam(raw: string | null, present: readonly string[]): string | null {
   if (!raw) return null
   const slug = severitySlug(raw)
+  if (slug === severitySlug(MEDIUM_OR_LOW))
+    return present.some((c) => c === 'Medium' || c === 'Low') ? MEDIUM_OR_LOW : null
   return present.find((c) => severitySlug(c) === slug) ?? null
 }
 

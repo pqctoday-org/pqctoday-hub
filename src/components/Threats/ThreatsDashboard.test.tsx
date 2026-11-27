@@ -8,6 +8,7 @@ import '@testing-library/jest-dom'
 import { Button } from '@/components/ui/button'
 import * as useSemanticSearchModule from '@/services/search/useSemanticSearch'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import { checkFirstScreen } from '@/components/grammar'
 import * as endorsement from '@/utils/endorsement'
 
 vi.mock('@/services/search/useSemanticSearch', async () => {
@@ -182,6 +183,20 @@ describe('ThreatsDashboard', () => {
     ).toBeInTheDocument()
   })
 
+  it('is one list page and keeps the first-screen order (decision 114)', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <ThreatsDashboard />
+      </MemoryRouter>
+    )
+    const root = container.querySelector('[data-page-shape="list"]')!
+    expect(root).not.toBeNull()
+    expect(checkFirstScreen(root, 'list')).toEqual([])
+    // The closed sections after the list hold what the page used to stack above it.
+    for (const id of ['exposure-clocks', 'your-exposure', 'crqc-threat-horizon'])
+      expect(root.querySelector(`[data-closed-section="${id}"]`)).not.toBeNull()
+  })
+
   it('renders the table with data', () => {
     render(
       <MemoryRouter>
@@ -257,28 +272,37 @@ describe('ThreatsDashboard', () => {
       .slice(1)
       .map((r) => r.getAttribute('data-record-tag'))
 
-  it('sorts by Industry (the default), and the reverse button flips it', () => {
+  /** One choice of the Sort control (a view tool beside the list heading). */
+  const chooseSort = (name: string) => {
+    fireEvent.click(screen.getByRole('button', { name: /^Sort:/ }))
+    fireEvent.click(screen.getByRole('option', { name }))
+  }
+
+  it('opens in severity order, most urgent first, and Industry is a sort choice (both ways)', () => {
     render(
       <MemoryRouter>
         <ThreatsDashboard />
       </MemoryRouter>
     )
+    // Critical, High, Medium, then the unrated record.
+    expect(rowTags()).toEqual(['THR-001', 'THR-002', 'THR-003', 'THR-004'])
+    chooseSort('Industry A–Z')
     // Automotive, Finance, Healthcare, Insurance
     expect(rowTags()).toEqual(['THR-003', 'THR-001', 'THR-002', 'THR-004'])
-    fireEvent.click(screen.getByRole('button', { name: /Sorted ascending/ }))
+    chooseSort('Industry Z–A')
     expect(rowTags()).toEqual(['THR-004', 'THR-002', 'THR-001', 'THR-003'])
   })
 
-  it('sorts by site priority from the Sort control, and the reverse button flips it', () => {
+  it('sorts by severity from the Sort control, least urgent first, and back', () => {
     render(
       <MemoryRouter>
         <ThreatsDashboard />
       </MemoryRouter>
     )
-    fireEvent.click(within(screen.getByTestId('filter-Sort')).getByText('Sort: Site priority'))
+    chooseSort('Severity, least urgent first')
     // Ascending runs from the lowest rank (Unrated) up to Critical.
     expect(rowTags()).toEqual(['THR-004', 'THR-003', 'THR-002', 'THR-001'])
-    fireEvent.click(screen.getByRole('button', { name: /Sorted ascending/ }))
+    chooseSort('Severity, most urgent first')
     expect(rowTags()).toEqual(['THR-001', 'THR-002', 'THR-003', 'THR-004'])
   })
 
@@ -295,9 +319,43 @@ describe('ThreatsDashboard', () => {
     // The table block's empty state names what is missing, the active filter in words, and offers
     // Clear filters.
     expect(screen.getByText('No threats match these filters.')).toBeInTheDocument()
-    expect(screen.getByText(/Search: NonExistentTermXYZ/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+    // The filter in words: in the empty note and as the removable pill of the filters in force.
+    expect(screen.getAllByText(/Search: NonExistentTermXYZ/).length).toBeGreaterThan(0)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Clear filters' })[0])
     expect(within(screen.getByRole('table')).getByText('THR-001')).toBeInTheDocument()
+  })
+
+  /** A tile of the At a glance block (the doors into the list). */
+  const glanceTile = (name: RegExp) =>
+    within(screen.getByRole('region', { name: 'At a glance' })).getByRole('button', { name })
+
+  it('the Medium or Low tile is a quick view of the less urgent records, and writes its own ?severity=', () => {
+    render(
+      <MemoryRouter initialEntries={['/threats']}>
+        <ThreatsDashboard />
+        <LocationProbe />
+      </MemoryRouter>
+    )
+    const tile = glanceTile(/Medium or Low/)
+    expect(tile).toHaveTextContent('1')
+    fireEvent.click(tile)
+    expect(rowTags()).toEqual(['THR-003'])
+    expect(screen.getByTestId('probe').textContent).toContain('severity=medium-or-low')
+    // A link carrying it narrows the same way.
+  })
+
+  it('a class or industry facet shows the rows it would leave, counted over the other filters', () => {
+    render(
+      <MemoryRouter>
+        <ThreatsDashboard />
+      </MemoryRouter>
+    )
+    const column = within(screen.getByRole('complementary', { name: 'Filter the threats' }))
+    expect(column.getByRole('button', { name: /^Finance/ })).toHaveTextContent('1')
+    fireEvent.click(column.getByRole('button', { name: /^Finance/ }))
+    expect(rowTags()).toEqual(['THR-001'])
+    // The industry facet counts leave its own filter out: the other sectors keep their numbers.
+    expect(column.getByRole('button', { name: /^Healthcare/ })).toHaveTextContent('1')
   })
 
   describe('criticality and blank fields (UX-5 / UX-6)', () => {
@@ -307,10 +365,11 @@ describe('ThreatsDashboard', () => {
           <ThreatsDashboard />
         </MemoryRouter>
       )
-      // The severity tiles (block 4) are the facet: one button per level, with its count.
-      expect(screen.queryByRole('button', { name: /Medium-High/ })).not.toBeInTheDocument()
-      expect(screen.getByRole('button', { name: /Unrated/ })).toHaveTextContent('1')
-      expect(screen.getByRole('button', { name: /Critical/ })).toHaveTextContent('1')
+      // The severity pills of the filter row are the facet: one pill per level, with its count.
+      const row = within(screen.getByRole('group', { name: 'Filter' }))
+      expect(row.queryByRole('button', { name: /Medium-High/ })).not.toBeInTheDocument()
+      expect(row.getByRole('button', { name: /Unrated/ })).toHaveTextContent('1')
+      expect(row.getByRole('button', { name: /Critical/ })).toHaveTextContent('1')
     })
 
     it('pressing a severity tile filters to it, writes ?severity=, and pressing it again clears it', () => {
@@ -319,7 +378,7 @@ describe('ThreatsDashboard', () => {
           <ThreatsDashboard />
         </MemoryRouter>
       )
-      const tile = screen.getByRole('button', { name: /High/ })
+      const tile = glanceTile(/High/)
       expect(tile).toHaveAttribute('aria-pressed', 'false')
       fireEvent.click(tile)
       expect(tile).toHaveAttribute('aria-pressed', 'true')
@@ -335,12 +394,9 @@ describe('ThreatsDashboard', () => {
         </MemoryRouter>
       )
       expect(rowTags()).toEqual(['THR-001'])
-      expect(screen.getByRole('button', { name: /Critical/ })).toHaveAttribute(
-        'aria-pressed',
-        'true'
-      )
+      expect(glanceTile(/Critical/)).toHaveAttribute('aria-pressed', 'true')
       // The other tiles still show what pressing them would leave.
-      expect(screen.getByRole('button', { name: /High/ })).toHaveTextContent('1')
+      expect(glanceTile(/High/)).toHaveTextContent('1')
     })
 
     it('?criticality=Unrated filters to the blank-criticality row', () => {
@@ -376,7 +432,12 @@ describe('ThreatsDashboard', () => {
     const table = screen.getByRole('table')
     expect(within(table).getByText('THR-002')).toBeInTheDocument()
     expect(within(table).queryByText('THR-001')).not.toBeInTheDocument()
-    expect(screen.getByTestId('filter-Record type')).toHaveTextContent('Policy / deadline signal')
+    // The record type is a group of the left column, with its count; the chosen one is pressed.
+    const column = within(screen.getByRole('complementary', { name: 'Filter the threats' }))
+    expect(column.getByRole('button', { name: /Policy \/ deadline signal/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
   })
 
   describe('deep links (UX-3)', () => {
