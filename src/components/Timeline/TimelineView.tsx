@@ -42,7 +42,7 @@ import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { useTrustTierFilter, matchesTrustTierFilter } from '../common/TrustTierFilter'
-import { useCategoryFilter } from './CategoryFilter'
+import { CATEGORY_DEFAULT, useCategoryFilter } from './CategoryFilter'
 import { generateCsv, downloadCsv, csvFilename } from '@/utils/csvExport'
 import { TIMELINE_CSV_COLUMNS } from '@/utils/csvExportConfigs'
 import { useWorkflowPhaseTracker } from '@/hooks/useWorkflowPhaseTracker'
@@ -50,6 +50,7 @@ import { useSemanticSearch } from '@/services/search/useSemanticSearch'
 import { eventsToIcs, downloadIcs } from '../../utils/timelineIcs'
 import { WhenDoesThisReachMe } from './WhenDoesThisReachMe'
 import { TimelineMilestoneComparison } from './TimelineMilestoneComparison'
+import { periodLabel } from '@/utils/timelinePeriod'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
@@ -198,6 +199,14 @@ function countryFeedbackUrls(name: string): { endorse: string; flag: string } {
 }
 
 const fmt = (n: number) => n.toLocaleString('en-GB')
+
+/** The years pill of a row: the start year, or the range a phase runs (an open end shows "2030+"). */
+const yearsWord = (e: TimelineEvent) =>
+  e.openEnded
+    ? `${e.startYear}+`
+    : e.endYear > e.startYear
+      ? `${e.startYear}–${e.endYear}`
+      : String(e.startYear)
 
 export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
   const phoneGutter = usePhoneGutter()
@@ -846,6 +855,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
   }
 
   // The facet column: quick views, region, category, country, phase and type, each with counts.
+  const categoriesNarrowed = searchParams.has('cat')
   const facetGroups: FacetColumnGroup[] = [
     {
       id: 'quick',
@@ -911,10 +921,12 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
         id: c,
         label: CATEGORY_LABELS[c] ?? c,
         count: categoryCounts[c] ?? 0,
-        pressed: categoryFilter.includes(c),
+        // The default scope (government and standards) is no choice: a pill is on only once the reader narrows.
+        pressed: categoriesNarrowed && categoryFilter.includes(c),
         onToggle: (on: boolean) => {
+          if (!categoriesNarrowed) return setCategories([c])
           const current = categoryFilter.filter((x) => x !== c)
-          setCategories(on ? [...current, c] : current)
+          setCategories(on ? [...current, c] : current.length > 0 ? current : CATEGORY_DEFAULT)
         },
       })),
     },
@@ -951,18 +963,6 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
         count: facetCounts.phases[p] ?? 0,
         pressed: viewParams.phase === p,
         onToggle: (on: boolean) => setPhase(on ? p : null),
-      })),
-    },
-    {
-      id: 'type',
-      title: 'Type',
-      active: kind !== 'All',
-      items: KIND_FACETS.map((f) => ({
-        id: f.slug,
-        label: f.label,
-        count: facetCounts[f.label as 'Milestone' | 'Phase'],
-        pressed: kind === f.label,
-        onToggle: (on: boolean) => setKind(on ? f.slug : null),
       })),
     },
   ]
@@ -1087,8 +1087,13 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
       <PageHeader
         eyebrow="Timeline"
         title="Global Migration Timeline"
-        summary="Compare published post-quantum migration milestones across jurisdictions and international bodies. Open each record to inspect its source, scope, and evidence status."
-        count={{ value: ALL_EVENTS.length, unit: 'records' }}
+        summary="Published post-quantum migration milestones across jurisdictions and international bodies."
+        count={{
+          value: ALL_EVENTS.length,
+          unit: 'records',
+          title:
+            'Open each record to inspect its source, scope, and evidence status. Compare published post-quantum migration milestones across jurisdictions and international bodies.',
+        }}
         forYou={persona}
         titleClassName="page-title"
       />
@@ -1185,13 +1190,14 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
           summary: e.description || undefined,
           topics: [e.phase],
           details: (
-            <span className="type-small text-muted-foreground md:hidden">
-              {relativeYear(e.startYear, nowYear)}
+            <span className="type-small text-muted-foreground">
+              {periodLabel(e.startYear, e.endYear, e.openEnded)}
+              <span className="md:hidden"> · {relativeYear(e.startYear, nowYear)}</span>
             </span>
           ),
           chips: (
             <span className="flex items-center gap-1.5">
-              <Chip family="category" word={String(e.startYear)} />
+              <Chip family="category" word={yearsWord(e)} />
               <span className="type-small text-muted-foreground max-md:hidden">
                 {relativeYear(e.startYear, nowYear)}
               </span>

@@ -1027,7 +1027,7 @@ export const LeadersGrid = ({
           ? `country as recorded: "${aliasSplit[0]}" and "${aliasSplit[1]}" are separate values today`
           : undefined
       }
-      bars={countryCounts.slice(0, 12).map(([label, value]) => ({ label, value }))}
+      bars={countryCounts.slice(0, 8).map(([label, value]) => ({ label, value }))}
       layout="columns"
       table={{ columns: ['Country', 'People'], rows: countryCounts }}
       source="From the Country field"
