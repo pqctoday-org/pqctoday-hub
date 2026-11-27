@@ -40,10 +40,9 @@ describe('the tool page top', () => {
     renderTool('sbx-tls')
     const where = screen.getByRole('region', { name: 'Where it runs' })
     expect(within(where).getByText('Sandbox')).toBeInTheDocument()
+    // The sentence is the page's notice band (slot B), above the brief.
     expect(
-      within(where).getByText(
-        /Runs in an access-gated Docker container\. Connect the sandbox runtime/
-      )
+      screen.getByText(/Runs in an access-gated Docker container\. Connect the sandbox runtime/)
     ).toBeInTheDocument()
     fireEvent.click(within(where).getByRole('button', { name: 'Start sandbox runtime' }))
     expect(probe).toHaveBeenCalled()

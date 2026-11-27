@@ -383,8 +383,8 @@ export const PlaygroundWorkshop = () => {
   // The Sandbox/All chips are one click away and `hiddenSandboxInCategory`
   // below keeps the hidden count visible, so breadth is never concealed.
   const runFilter =
-    RUN_CHIPS.find(({ value }) => value === searchParams.get('runtime'))?.value ?? 'all'
-  const setRunFilter = (value: RunValue) => setFilter('runtime', value === 'all' ? null : value)
+    RUN_CHIPS.find(({ value }) => value === searchParams.get('runtime'))?.value ?? 'browser'
+  const setRunFilter = (value: RunValue) => setFilter('runtime', value === 'browser' ? null : value)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [listShown, setListShown] = useState(25)
 
@@ -1343,11 +1343,20 @@ export const PlaygroundWorkshop = () => {
       title: role
         ? `${FULL_PLAYGROUND_COUNT} full playgrounds and picks for ${roleLabel(role)}`
         : `${FULL_PLAYGROUND_COUNT} full playgrounds and picks`,
-      summary: 'The complete workbenches, then the tools that fit your role',
+      summary: role
+        ? playgroundCountsLine(
+            GRID_TOOL_COUNT,
+            playgroundToolsForRole(role).length,
+            role,
+            rolePicks.length,
+            picksFeaturedAbove
+          )
+        : 'The complete workbenches, then the tools that fit your role',
       count: featureCards.length,
       content: <CardGrid title="Full playgrounds and picks" hideTitle cards={featureCards} />,
     })
-    if (roleOn || !role) {
+    // With every pick featured and nothing else tagged for the role, no section sits over an empty list.
+    if ((roleOn || !role) && !(picksFeaturedAbove && roleTaggedRest.length === 0)) {
       const recTitle = role
         ? picksFeaturedAbove
           ? `More tools tagged for ${roleLabel(role)}`
@@ -1357,13 +1366,7 @@ export const PlaygroundWorkshop = () => {
         id: 'recommended',
         title: recTitle,
         summary: role
-          ? playgroundCountsLine(
-              GRID_TOOL_COUNT,
-              playgroundToolsForRole(role).length,
-              role,
-              rolePicks.length,
-              picksFeaturedAbove
-            )
+          ? `Tools tagged for ${roleLabel(role)} beyond the picks`
           : 'Set your role for tailored picks',
         content: (
           <div className="flex flex-col gap-3">
