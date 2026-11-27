@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { ClaimLine, ReadingNote } from './ClaimLine'
 import { TAKEAWAYS_MATRIX } from '../data/lifecycleOpsData'
 
@@ -29,23 +30,25 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
   return (
     <div className="space-y-8 w-full">
       {/* Educational Scope Banner */}
-      <ReadingNote title="Educational scope & Rule G1 authority assumptions">
-        <p>
-          This module teaches how custody keys are created, guarded, watched, recovered, and retired
-          in daily operation using fictional scenarios and sample workflows. Completing workshops or
-          checklists here does not verify or certify a production custody deployment — apply these
-          checks inside your own production HSM, MPC, IAM, and monitoring tools.
-        </p>
-        <p>
-          <strong>Rule G1 (authority assumptions):</strong> every lifecycle control below states
-          which signer, guardian, recovery, backup, and upgrade authorities an attacker must{' '}
-          <em>not</em> hold for the control to hold. Prerequisite:{' '}
-          <Link to="/learn/custody-threats-controls" className="text-primary hover:underline">
-            Module A1 (Custody Key Threats &amp; Controls)
-          </Link>
-          .
-        </p>
-      </ReadingNote>
+      <ReaderSection sectionId="educational-scope" kind="prerequisites" bare>
+        <ReadingNote title="Educational scope & Rule G1 authority assumptions">
+          <p>
+            This module teaches how custody keys are created, guarded, watched, recovered, and
+            retired in daily operation using fictional scenarios and sample workflows. Completing
+            workshops or checklists here does not verify or certify a production custody deployment
+            — apply these checks inside your own production HSM, MPC, IAM, and monitoring tools.
+          </p>
+          <p>
+            <strong>Rule G1 (authority assumptions):</strong> every lifecycle control below states
+            which signer, guardian, recovery, backup, and upgrade authorities an attacker must{' '}
+            <em>not</em> hold for the control to hold. Prerequisite:{' '}
+            <Link to="/learn/custody-threats-controls" className="text-primary hover:underline">
+              Module A1 (Custody Key Threats &amp; Controls)
+            </Link>
+            .
+          </p>
+        </ReadingNote>
+      </ReaderSection>
 
       {/* §5a. Threshold Key Lifecycle */}
       <section id="key-lifecycle" className="glass-panel p-6 space-y-4">

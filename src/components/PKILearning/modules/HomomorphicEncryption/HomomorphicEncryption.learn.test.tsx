@@ -28,7 +28,7 @@ import manifest from './manifest'
 const noop = () => {}
 
 describe('HomomorphicEncryption Learn tab', () => {
-  it('renders the nine manifest sections in order, then the References list', () => {
+  it('renders the nine lesson sections in order, then the References section and the end-of-module card', () => {
     render(
       <MemoryRouter>
         <Introduction onNavigateToWorkshop={noop} />
@@ -38,8 +38,9 @@ describe('HomomorphicEncryption Learn tab', () => {
     const ids = [...document.querySelectorAll('[data-section-id]')].map(
       (el) => (el as HTMLElement).dataset.sectionId
     )
-    expect(ids).toEqual(manifest.learnSections?.map((s) => s.id))
-    expect(ids).toHaveLength(9)
+    // The References list is the tenth manifest section (optional reading); the end-of-module card keeps its own id.
+    expect(ids).toEqual([...(manifest.learnSections ?? []).map((s) => s.id), 'end-of-module'])
+    expect(ids).toHaveLength(11)
     expect(screen.getByRole('heading', { name: 'References' })).toBeInTheDocument()
     for (const group of FHE_REFERENCE_GROUPS) {
       expect(screen.getByRole('heading', { name: group.topic })).toBeInTheDocument()

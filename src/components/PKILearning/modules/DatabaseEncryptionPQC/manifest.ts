@@ -11,6 +11,7 @@ const manifest: ModuleManifest = {
     { id: 'online-migration', label: 'Online vs Offline' },
     { id: 'queryable-pqc', label: 'Queryable Encryption PQC' },
     { id: 'compliance', label: 'GDPR, HIPAA & Regulatory' },
+    { id: 'data-at-rest-strategy-chooser', label: 'Lab: Data-at-Rest Strategy Chooser' },
   ],
   workshopSteps: [
     { id: 'encryption-layer-mapper', label: 'Encryption Layer Mapper' },

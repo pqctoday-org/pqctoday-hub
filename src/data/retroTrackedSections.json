@@ -39,6 +39,27 @@
     "crypto-agility": ["what-is-crypto-agility", "industry-case-studies"],
     "pqc-risk-management": ["weight-by-quantum-vulnerability", "risk-management-process"],
     "vendor-risk": ["fips-validation-tiers"],
-    "ops-quantum-impact": ["worked-operations-checks"]
+    "ops-quantum-impact": ["worked-operations-checks"],
+    "ai-security-pqc": ["ai-assisted-migration"],
+    "api-security-jwt": [
+      "current-jwt-algorithms",
+      "jose-header-changes",
+      "token-size-implications",
+      "jwt-validation-basics"
+    ],
+    "automotive-pqc": ["standards-further-reading"],
+    "database-encryption-pqc": ["data-at-rest-strategy-chooser"],
+    "homomorphic-encryption": ["fhe-references"],
+    "mls-group-messaging": [
+      "group-messaging-at-scale",
+      "what-is-mls",
+      "key-schedule",
+      "provider-architecture",
+      "pq-roadmap",
+      "ciphersuites-at-a-glance"
+    ],
+    "pqc-testing-validation": ["enterprise-reality"],
+    "qkd": ["what-is-qkd", "state-of-the-art", "satellite-qkd", "limitations-nist-position"],
+    "secure-boot-pqc": ["supply-chain-firmware-integrity"]
   }
 }

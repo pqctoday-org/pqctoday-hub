@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { Link } from 'react-router'
 import {
   Cpu,
@@ -763,7 +764,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       </div>
 
       {/* ── Alternative to trusting the hardware: FHE (its own module) ───── */}
-      <section className="glass-panel p-6 border-secondary/20">
+      <ReaderSection sectionId="fhe-alternative" kind="end" className="border-secondary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="p-2 rounded-lg bg-primary/10 shrink-0">
@@ -788,10 +789,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             Homomorphic Encryption <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
-      </section>
+      </ReaderSection>
 
       {/* ── Workshop CTA ────────────────────────────────────────────────── */}
-      <div className="glass-panel p-6 border-primary/20">
+      <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <h3 className="font-bold text-foreground">Ready to explore TEE architectures?</h3>
@@ -804,7 +805,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             Open Workshop <ArrowRight size={14} className="ml-1" />
           </Button>
         </div>
-      </div>
+      </ReaderSection>
 
       {/* ── Reading Complete ─────────────────────────────────────────────── */}
       <ReadingCompleteButton />

@@ -7,9 +7,13 @@ const manifest: ModuleManifest = {
     'Public-key-signed JWTs such as RS256 and ES256 face a future forgery risk: a cryptographically relevant quantum computer could reveal signing keys and enable new tokens while verifiers still trust those keys. That is not a harvest-now-decrypt-later threat or a claim that every existing token is forged retroactively. HMAC-based HS256 has a different quantum risk.',
   learnSections: [
     { id: 'jwt', label: 'JWT/JWS/JWE Structure' },
+    { id: 'current-jwt-algorithms', label: 'Current JWT Algorithms & Quantum Vulnerability' },
     { id: 'pqc-sign', label: 'ML-DSA JWT Signing' },
     { id: 'jwe', label: 'ML-KEM JWE Key Agreement' },
+    { id: 'jose-header-changes', label: 'JOSE Header Changes' },
+    { id: 'token-size-implications', label: 'Token Size Implications' },
     { id: 'oauth', label: 'OAuth 2.0 PQC Migration' },
+    { id: 'jwt-validation-basics', label: 'JWT Validation Basics That PQC Does Not Change' },
   ],
   workshopSteps: [
     { id: 'jwt-inspector', label: 'JWT Inspector' },

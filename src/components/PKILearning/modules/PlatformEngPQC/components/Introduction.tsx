@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { Link } from 'react-router'
 import {
   ShieldX,
@@ -613,7 +614,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       </div>
 
       {/* ── Workshop CTA ────────────────────────────────────────────────── */}
-      <div className="glass-panel p-6 border-primary/20">
+      <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <h3 className="font-bold text-foreground">Ready to audit your platform crypto?</h3>
@@ -626,7 +627,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             Open Workshop <ArrowRight size={14} className="ml-1" />
           </Button>
         </div>
-      </div>
+      </ReaderSection>
 
       <ReadingCompleteButton />
     </div>

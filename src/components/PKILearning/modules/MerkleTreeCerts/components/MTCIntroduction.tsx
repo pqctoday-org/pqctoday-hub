@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import {
   TreePine,
   ArrowRight,
@@ -513,7 +514,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
       </section>
 
       {/* CTA */}
-      <section className="glass-panel p-6 border-primary/20">
+      <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="text-center">
           <h3 className="text-lg font-bold text-foreground mb-2">Ready to Build?</h3>
           <p className="text-sm text-muted-foreground mb-4">
@@ -528,7 +529,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             <TreePine size={16} /> Start the Workshop <ArrowRight size={16} />
           </Button>
         </div>
-      </section>
+      </ReaderSection>
       <ReadingCompleteButton />
     </div>
   )

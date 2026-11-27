@@ -16,6 +16,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection, useActiveLearnPath } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import {
   BINANCE_INCIDENT_ATTRIBUTION,
   BINANCE_INCIDENT_CONTAINMENT,
@@ -45,17 +46,19 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
   return (
     <div className="w-full space-y-6">
       {/* Educational Scope & Business-Service Framing */}
-      <ReadingNote title="Educational scope & service-vs-asset boundary">
-        <p>
-          This module uses fictional wallet scenarios and browser-simulated cryptographic runs to
-          teach custody decision-making; completing these lessons or workshops does not verify or
-          certify any deployed custody platform. In institutional custody, distinguish{' '}
-          <strong className="text-foreground">business services</strong> (such as a custody signing
-          service or a long-lived records archiving and retrieval service) from{' '}
-          <strong className="text-foreground">protected assets</strong> (private keys, threshold
-          shares, digital assets, and retained audit records themselves).
-        </p>
-      </ReadingNote>
+      <ReaderSection sectionId="educational-scope" kind="prerequisites" bare>
+        <ReadingNote title="Educational scope & service-vs-asset boundary">
+          <p>
+            This module uses fictional wallet scenarios and browser-simulated cryptographic runs to
+            teach custody decision-making; completing these lessons or workshops does not verify or
+            certify any deployed custody platform. In institutional custody, distinguish{' '}
+            <strong className="text-foreground">business services</strong> (such as a custody
+            signing service or a long-lived records archiving and retrieval service) from{' '}
+            <strong className="text-foreground">protected assets</strong> (private keys, threshold
+            shares, digital assets, and retained audit records themselves).
+          </p>
+        </ReadingNote>
+      </ReaderSection>
 
       {/* §1 signing-authority */}
       <LearnSection

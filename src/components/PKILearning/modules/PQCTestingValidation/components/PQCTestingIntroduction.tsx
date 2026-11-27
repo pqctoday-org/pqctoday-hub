@@ -2,6 +2,7 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { useActiveLearnPathId } from '@/components/PKILearning/common/useLearnPath'
 import {
   Radio,
@@ -312,6 +313,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
 
       {/* Section 3b: Enterprise Reality — Hidden Costs */}
       <CollapsibleSection
+        sectionId="enterprise-reality"
         icon={<Building2 size={24} className="text-primary" />}
         title="Enterprise Reality: Hidden Performance Costs"
       >
@@ -789,7 +791,11 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
       </CollapsibleSection>
 
       {/* CTA */}
-      <div className="glass-panel p-6 flex flex-col sm:flex-row items-center gap-4">
+      <ReaderSection
+        sectionId="end-of-module"
+        kind="end"
+        className="flex flex-col sm:flex-row items-center gap-4"
+      >
         <div className="flex-1">
           <h3 className="font-bold text-foreground">Ready to test your knowledge?</h3>
           <p className="text-sm text-muted-foreground mt-1">
@@ -805,7 +811,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
         >
           Start Workshop <ArrowRight size={18} />
         </Button>
-      </div>
+      </ReaderSection>
     </div>
   )
 }

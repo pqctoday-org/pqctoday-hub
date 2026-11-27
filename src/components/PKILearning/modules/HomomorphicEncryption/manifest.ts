@@ -15,6 +15,7 @@ const manifest: ModuleManifest = {
     { id: 'fhe-standards', label: 'Standards & Compliance' },
     { id: 'fhe-implementations', label: 'Open-Source Implementations' },
     { id: 'fhe-hsm-custody', label: 'Advanced: HSM Custody & Assurance' },
+    { id: 'fhe-references', label: 'References', optional: true },
   ],
   learnPaths: [
     {

@@ -3,6 +3,7 @@ import React from 'react'
 import { GitBranch, MessageSquare, Shield, Network } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { LEARN_CHAPTERS } from '../content'
 import { MLS_CIPHERSUITES } from '../data/mlsData'
 
@@ -10,7 +11,7 @@ interface MLSIntroductionProps {
   onNavigateToWorkshop: () => void
 }
 
-/** Chapters that carry a manifest learn section (`learnSections[].id`). */
+/** Chapters whose manifest learn section (`learnSections[].id`) is not the chapter's own id. */
 const SECTION_FOR_CHAPTER = new Map<string, string>([
   ['treekem', 'mls-overview'],
   ['ciphersuites', 'pq-mls'],
@@ -32,67 +33,65 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
   useSectionAnchors()
   return (
     <div className="space-y-8">
-      <div className="glass-panel p-6 md:p-8">
-        <div className="flex items-start gap-4">
-          <div className="rounded-lg bg-primary/10 p-3 text-primary">
-            <Network size={28} />
+      <ReaderSection sectionId="group-messaging-at-scale" bare>
+        <div className="glass-panel p-6 md:p-8">
+          <div className="flex items-start gap-4">
+            <div className="rounded-lg bg-primary/10 p-3 text-primary">
+              <Network size={28} />
+            </div>
+            <div className="flex-1">
+              <h2 className="text-2xl font-semibold text-gradient">
+                Group messaging at scale, with PQC custody
+              </h2>
+              <p className="mt-2 text-muted-foreground">
+                The Messaging Layer Security protocol (RFC 9420) provides asynchronous group key
+                establishment with forward secrecy and, conditionally, post-compromise security
+                (once a committed fresh leaf key replaces the compromised one) for groups from two
+                to thousands. Our
+                <span className="text-primary"> openmls_pqctoday_crypto</span> Rust provider wires
+                the OpenMLS reference implementation to PKCS#11 v3.2 so signature keys are held as
+                token objects of a PKCS#11 module (a software token in this sample).
+              </p>
+            </div>
           </div>
-          <div className="flex-1">
-            <h2 className="text-2xl font-semibold text-gradient">
-              Group messaging at scale, with PQC custody
-            </h2>
-            <p className="mt-2 text-muted-foreground">
-              The Messaging Layer Security protocol (RFC 9420) provides asynchronous group key
-              establishment with forward secrecy and, conditionally, post-compromise security (once
-              a committed fresh leaf key replaces the compromised one) for groups from two to
-              thousands. Our
-              <span className="text-primary"> openmls_pqctoday_crypto</span> Rust provider wires the
-              OpenMLS reference implementation to PKCS#11 v3.2 so signature keys are held as token
-              objects of a PKCS#11 module (a software token in this sample).
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="glass-panel p-4">
+            <MessageSquare size={20} className="text-primary mb-2" />
+            <h3 className="font-semibold">RFC 9420 baseline</h3>
+            <p className="text-sm text-muted-foreground mt-1">
+              Asynchronous group key agreement via TreeKEM. Forward secrecy + conditional
+              post-compromise security (once a committed fresh leaf key replaces the compromised
+              one) with O(log N) Commit cost.
+            </p>
+          </div>
+          <div className="glass-panel p-4">
+            <GitBranch size={20} className="text-primary mb-2" />
+            <h3 className="font-semibold">PQ ciphersuites</h3>
+            <p className="text-sm text-muted-foreground mt-1">
+              <span className="text-foreground">draft-ietf-mls-pq-ciphersuites-07</span> (1 November
+              2026) proposes eleven hybrid and pure ML-KEM cipher suites. The first eight retain
+              traditional signatures. Their post-quantum confidentiality claim covers passive
+              attackers.
+            </p>
+          </div>
+          <div className="glass-panel p-4">
+            <Shield size={20} className="text-primary mb-2" />
+            <h3 className="font-semibold">HSM custody</h3>
+            <p className="text-sm text-muted-foreground mt-1">
+              Our PKCS#11 provider holds signature keys as token objects with{' '}
+              <span className="text-foreground">CKA_SENSITIVE=TRUE</span>. OpenMLS sees opaque
+              handles; raw private-key bytes are not returned through this interface (the sample
+              token is software in the same process).
             </p>
           </div>
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="glass-panel p-4">
-          <MessageSquare size={20} className="text-primary mb-2" />
-          <h3 className="font-semibold">RFC 9420 baseline</h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            Asynchronous group key agreement via TreeKEM. Forward secrecy + conditional
-            post-compromise security (once a committed fresh leaf key replaces the compromised one)
-            with O(log N) Commit cost.
-          </p>
-        </div>
-        <div className="glass-panel p-4">
-          <GitBranch size={20} className="text-primary mb-2" />
-          <h3 className="font-semibold">PQ ciphersuites</h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            <span className="text-foreground">draft-ietf-mls-pq-ciphersuites-07</span> (1 November
-            2026) proposes eleven hybrid and pure ML-KEM cipher suites. The first eight retain
-            traditional signatures. Their post-quantum confidentiality claim covers passive
-            attackers.
-          </p>
-        </div>
-        <div className="glass-panel p-4">
-          <Shield size={20} className="text-primary mb-2" />
-          <h3 className="font-semibold">HSM custody</h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            Our PKCS#11 provider holds signature keys as token objects with{' '}
-            <span className="text-foreground">CKA_SENSITIVE=TRUE</span>. OpenMLS sees opaque
-            handles; raw private-key bytes are not returned through this interface (the sample token
-            is software in the same process).
-          </p>
-        </div>
-      </div>
+      </ReaderSection>
 
       <div className="space-y-6">
         {LEARN_CHAPTERS.map((ch) => (
-          <section
-            key={ch.id}
-            className="glass-panel p-6"
-            data-section-id={SECTION_FOR_CHAPTER.get(ch.id)}
-          >
+          <ReaderSection key={ch.id} sectionId={SECTION_FOR_CHAPTER.get(ch.id) ?? ch.id}>
             <h3 className="text-xl font-semibold text-foreground">{ch.title}</h3>
             <div className="mt-3 space-y-3 text-muted-foreground">
               {ch.body.map((para, i) => (
@@ -101,11 +100,11 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
                 </p>
               ))}
             </div>
-          </section>
+          </ReaderSection>
         ))}
       </div>
 
-      <section className="glass-panel p-6">
+      <ReaderSection sectionId="ciphersuites-at-a-glance">
         <h3 className="text-xl font-semibold text-foreground">Ciphersuites at a glance</h3>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-sm">
@@ -138,7 +137,7 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
             </tbody>
           </table>
         </div>
-      </section>
+      </ReaderSection>
 
       <div className="flex justify-end">
         <Button variant="gradient" onClick={onNavigateToWorkshop}>

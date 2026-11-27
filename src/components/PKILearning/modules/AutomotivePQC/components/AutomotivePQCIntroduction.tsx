@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
+import React from 'react'
 import {
   Car,
   Eye,
@@ -10,8 +10,6 @@ import {
   CreditCard,
   Key,
   Package,
-  ChevronDown,
-  ChevronUp,
   ArrowRight,
   AlertTriangle,
   CheckCircle,
@@ -24,48 +22,10 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import { EstimateNote } from '@/components/ui/EstimateNote'
 import { SourcedLearnSection } from '@/components/PKILearning/common/SourcedSection'
 import { SYSTEM_LIFE_CYCLES_SECTION } from '../data/systemLifeCyclesSection'
-
-// -- Local CollapsibleSection ------------------------------------------------
-
-interface CollapsibleSectionProps {
-  title: string
-  icon: React.ReactNode
-  defaultOpen?: boolean
-  children: React.ReactNode
-}
-
-const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  title,
-  icon,
-  defaultOpen = false,
-  children,
-}) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-
-  return (
-    <section className="glass-panel overflow-hidden">
-      <Button
-        variant="ghost"
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between p-6 text-left"
-      >
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-primary/10">{icon}</div>
-          <h2 className="text-xl font-bold text-gradient">{title}</h2>
-        </div>
-        {isOpen ? (
-          <ChevronUp size={20} className="text-muted-foreground shrink-0" />
-        ) : (
-          <ChevronDown size={20} className="text-muted-foreground shrink-0" />
-        )}
-      </Button>
-      {isOpen && <div className="px-6 pb-6 space-y-4">{children}</div>}
-    </section>
-  )
-}
 
 // -- Introduction Component --------------------------------------------------
 
@@ -186,42 +146,42 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             the protocol&rsquo;s framing.
           </p>
         </div>
+        <ReaderSubsection subsectionId="sae-j3016-autonomy-levels">
+          <div className="glass-panel p-4 border-l-4 border-primary/50">
+            <h3 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
+              <AlertTriangle size={14} className="text-primary" />
+              SAE J3016 Autonomy Levels (2021)
+            </h3>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
+              <div className="bg-muted/30 rounded p-2">
+                <span className="font-mono font-bold text-primary">L0&ndash;L2</span>
+                <span className="text-muted-foreground ml-1">
+                  Driver performs or supervises all driving. L2 controls steering + speed but driver
+                  must monitor at all times.
+                </span>
+              </div>
+              <div className="bg-muted/30 rounded p-2">
+                <span className="font-mono font-bold text-primary">L3</span>
+                <span className="text-muted-foreground ml-1">
+                  Conditional: system drives in specific conditions (e.g., highway). Driver must
+                  respond to takeover requests (~10 s).
+                </span>
+              </div>
+              <div className="bg-muted/30 rounded p-2">
+                <span className="font-mono font-bold text-primary">L4</span>
+                <span className="text-muted-foreground ml-1">
+                  High: system drives within a geofenced ODD. No human fallback required. L5 (all
+                  conditions) does not yet exist in production.
+                </span>
+              </div>
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-2">
+              Higher autonomy levels increase quantum attack surface: more ECDSA-authenticated
+              sensor paths, mandatory V2X, and no human fallback if signatures are forged by a CRQC.
+            </p>
+          </div>
+        </ReaderSubsection>
       </LearnSection>
-
-      {/* -- SAE J3016 Reference ------------------------------------------------ */}
-      <div className="glass-panel p-4 border-l-4 border-primary/50">
-        <h3 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
-          <AlertTriangle size={14} className="text-primary" />
-          SAE J3016 Autonomy Levels (2021)
-        </h3>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
-          <div className="bg-muted/30 rounded p-2">
-            <span className="font-mono font-bold text-primary">L0&ndash;L2</span>
-            <span className="text-muted-foreground ml-1">
-              Driver performs or supervises all driving. L2 controls steering + speed but driver
-              must monitor at all times.
-            </span>
-          </div>
-          <div className="bg-muted/30 rounded p-2">
-            <span className="font-mono font-bold text-primary">L3</span>
-            <span className="text-muted-foreground ml-1">
-              Conditional: system drives in specific conditions (e.g., highway). Driver must respond
-              to takeover requests (~10 s).
-            </span>
-          </div>
-          <div className="bg-muted/30 rounded p-2">
-            <span className="font-mono font-bold text-primary">L4</span>
-            <span className="text-muted-foreground ml-1">
-              High: system drives within a geofenced ODD. No human fallback required. L5 (all
-              conditions) does not yet exist in production.
-            </span>
-          </div>
-        </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
-          Higher autonomy levels increase quantum attack surface: more ECDSA-authenticated sensor
-          paths, mandatory V2X, and no human fallback if signatures are forged by a CRQC.
-        </p>
-      </div>
 
       {/* -- Section 2: Autonomous Driving Data Integrity ---------------------- */}
       <LearnSection
@@ -1309,7 +1269,8 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
       />
 
       {/* -- Standards & Further Reading ---------------------------------------- */}
-      <CollapsibleSection
+      <LearnSection
+        sectionId="standards-further-reading"
         title="Standards & Further Reading"
         icon={<ShieldCheck size={24} className="text-primary" />}
       >
@@ -1383,7 +1344,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             </div>
           </div>
         </div>
-      </CollapsibleSection>
+      </LearnSection>
 
       {/* -- Reading Complete + Workshop CTA ----------------------------------- */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 glass-panel p-6">

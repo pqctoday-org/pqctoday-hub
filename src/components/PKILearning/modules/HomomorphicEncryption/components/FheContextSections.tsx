@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { Link } from 'react-router'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { findStandard } from '@/data/standardsRegistry'
 import { Gauge, Lightbulb, ListChecks, Scale, Sparkles } from 'lucide-react'
 import { EvidenceCite } from './FheEvidenceCite'
@@ -694,10 +695,8 @@ const LibraryLink: React.FC<{ id: string }> = ({ id }) => {
 
 /** One References list for the whole Learn tab, grouped by topic. */
 export const FheReferencesList: React.FC = () => (
-  <section className="glass-panel p-6 space-y-4" aria-labelledby="fhe-references-heading">
-    <h3 id="fhe-references-heading" className="text-lg font-bold text-gradient">
-      References
-    </h3>
+  <ReaderSection sectionId="fhe-references" steps="auto" bodyClassName="space-y-4">
+    <h3 className="text-lg font-bold text-gradient">References</h3>
     {FHE_REFERENCE_GROUPS.map((group) => (
       <div key={group.topic} className="space-y-1">
         <h4 className="text-sm font-bold text-foreground">{group.topic}</h4>
@@ -724,5 +723,5 @@ export const FheReferencesList: React.FC = () => (
         </ul>
       </div>
     ))}
-  </section>
+  </ReaderSection>
 )

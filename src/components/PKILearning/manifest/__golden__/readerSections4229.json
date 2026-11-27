@@ -880,5 +880,309 @@
       "id": "closure-handover",
       "label": "Close into business-as-usual"
     }
+  ],
+  "ai-security-pqc": [
+    {
+      "id": "pipeline-threats",
+      "label": "AI Pipeline Threats"
+    },
+    {
+      "id": "synthetic-data",
+      "label": "Synthetic Data Crisis"
+    },
+    {
+      "id": "model-weights",
+      "label": "Model Weight Protection"
+    },
+    {
+      "id": "agentic-ai",
+      "label": "Agentic AI Identity"
+    },
+    {
+      "id": "scale",
+      "label": "Petabyte-Era Cryptography"
+    },
+    {
+      "id": "ai-assisted-migration",
+      "label": "AI-Assisted Migration: the Human-Review Gate"
+    }
+  ],
+  "api-security-jwt": [
+    {
+      "id": "jwt",
+      "label": "JWT/JWS/JWE Structure"
+    },
+    {
+      "id": "current-jwt-algorithms",
+      "label": "Current JWT Algorithms & Quantum Vulnerability"
+    },
+    {
+      "id": "pqc-sign",
+      "label": "ML-DSA JWT Signing"
+    },
+    {
+      "id": "jwe",
+      "label": "ML-KEM JWE Key Agreement"
+    },
+    {
+      "id": "jose-header-changes",
+      "label": "JOSE Header Changes"
+    },
+    {
+      "id": "token-size-implications",
+      "label": "Token Size Implications"
+    },
+    {
+      "id": "oauth",
+      "label": "OAuth 2.0 PQC Migration"
+    },
+    {
+      "id": "jwt-validation-basics",
+      "label": "JWT Validation Basics That PQC Does Not Change"
+    }
+  ],
+  "automotive-pqc": [
+    {
+      "id": "vehicle-crypto-landscape",
+      "label": "Automotive Crypto"
+    },
+    {
+      "id": "autonomous-data",
+      "label": "Autonomous Data Integrity"
+    },
+    {
+      "id": "safety-critical",
+      "label": "ISO 26262 ASIL Safety"
+    },
+    {
+      "id": "hsm-lifecycle",
+      "label": "HSM Lifecycle"
+    },
+    {
+      "id": "lifecycle-agility",
+      "label": "Vehicle Lifecycle Agility"
+    },
+    {
+      "id": "privacy-connected",
+      "label": "Connected Car Privacy"
+    },
+    {
+      "id": "vehicle-payments",
+      "label": "In-Vehicle Payments"
+    },
+    {
+      "id": "digital-car-key",
+      "label": "Digital Car Key"
+    },
+    {
+      "id": "supply-chain",
+      "label": "TISAX, VDA & AUTOSAR"
+    },
+    {
+      "id": "system-life-cycles",
+      "label": "System Life Cycles"
+    },
+    {
+      "id": "standards-further-reading",
+      "label": "Standards & Further Reading",
+      "optional": true
+    }
+  ],
+  "database-encryption-pqc": [
+    {
+      "id": "encryption-layers",
+      "label": "TDE, CLE & Queryable"
+    },
+    {
+      "id": "byok-hyok",
+      "label": "BYOK, HYOK & PQC Keys"
+    },
+    {
+      "id": "online-migration",
+      "label": "Online vs Offline"
+    },
+    {
+      "id": "queryable-pqc",
+      "label": "Queryable Encryption PQC"
+    },
+    {
+      "id": "compliance",
+      "label": "GDPR, HIPAA & Regulatory"
+    },
+    {
+      "id": "data-at-rest-strategy-chooser",
+      "label": "Lab: Data-at-Rest Strategy Chooser"
+    }
+  ],
+  "homomorphic-encryption": [
+    {
+      "id": "fhe-fundamentals",
+      "label": "What FHE Is & What It Promises"
+    },
+    {
+      "id": "fhe-schemes",
+      "label": "Schemes, Data Types & Noisy Results"
+    },
+    {
+      "id": "fhe-use-cases",
+      "label": "Where FHE Is Used"
+    },
+    {
+      "id": "fhe-cost",
+      "label": "The Cost & How It Is Being Reduced"
+    },
+    {
+      "id": "fhe-keys-operations",
+      "label": "Keys, Operations & AES Data"
+    },
+    {
+      "id": "fhe-quantum",
+      "label": "FHE Against the Quantum Threat"
+    },
+    {
+      "id": "fhe-standards",
+      "label": "Standards & Compliance"
+    },
+    {
+      "id": "fhe-implementations",
+      "label": "Open-Source Implementations"
+    },
+    {
+      "id": "fhe-hsm-custody",
+      "label": "Advanced: HSM Custody & Assurance"
+    },
+    {
+      "id": "fhe-references",
+      "label": "References",
+      "optional": true
+    }
+  ],
+  "mls-group-messaging": [
+    {
+      "id": "group-messaging-at-scale",
+      "label": "Group messaging at scale, with PQC custody"
+    },
+    {
+      "id": "what-is-mls",
+      "label": "What MLS solves"
+    },
+    {
+      "id": "mls-overview",
+      "label": "TreeKEM & HPKE (RFC 9420)"
+    },
+    {
+      "id": "key-schedule",
+      "label": "Key schedule — from group secret to keys"
+    },
+    {
+      "id": "pq-mls",
+      "label": "PQ Ciphersuites & Crypto"
+    },
+    {
+      "id": "provider-architecture",
+      "label": "How our HSM provider plugs into OpenMLS"
+    },
+    {
+      "id": "pq-roadmap",
+      "label": "The road to PQ MLS"
+    },
+    {
+      "id": "ciphersuites-at-a-glance",
+      "label": "Ciphersuites at a glance"
+    }
+  ],
+  "pqc-testing-validation": [
+    {
+      "id": "why-pqc-testing",
+      "label": "PQC Testing Differences"
+    },
+    {
+      "id": "passive-vs-active",
+      "label": "Passive vs Active Scan"
+    },
+    {
+      "id": "performance-testing-method",
+      "label": "Performance Benchmarking"
+    },
+    {
+      "id": "enterprise-reality",
+      "label": "Enterprise Reality: Hidden Performance Costs"
+    },
+    {
+      "id": "interop-testing",
+      "label": "Interoperability & RFC"
+    },
+    {
+      "id": "side-channel-tvla",
+      "label": "TVLA Side-Channel Testing"
+    },
+    {
+      "id": "fips-acvp",
+      "label": "FIPS 140-3 & ACVP Testing"
+    },
+    {
+      "id": "system-integration",
+      "label": "System Integration"
+    },
+    {
+      "id": "static-analysis-discovery",
+      "label": "Static Analysis in Discovery"
+    }
+  ],
+  "qkd": [
+    {
+      "id": "what-is-qkd",
+      "label": "What is Quantum Key Distribution?"
+    },
+    {
+      "id": "bb84",
+      "label": "BB84 Protocol"
+    },
+    {
+      "id": "state-of-the-art",
+      "label": "State of the Art"
+    },
+    {
+      "id": "satellite-qkd",
+      "label": "Satellite QKD"
+    },
+    {
+      "id": "limitations-nist-position",
+      "label": "Limitations & NIST Position"
+    },
+    {
+      "id": "integration",
+      "label": "QKD Protocol Integration"
+    },
+    {
+      "id": "hsm-derivation",
+      "label": "HSM QKD Key Derivation"
+    },
+    {
+      "id": "deployment",
+      "label": "QKD Global Deployments"
+    }
+  ],
+  "secure-boot-pqc": [
+    {
+      "id": "secure-boot-fundamentals",
+      "label": "UEFI Key Hierarchy"
+    },
+    {
+      "id": "firmware-signing",
+      "label": "Firmware PQC Migration"
+    },
+    {
+      "id": "tpm-attestation",
+      "label": "TPM 2.0 Attestation"
+    },
+    {
+      "id": "vendor-roadmaps",
+      "label": "Firmware Vendor Roadmaps"
+    },
+    {
+      "id": "supply-chain-firmware-integrity",
+      "label": "Hardware Supply Chain and Firmware Integrity at Scale"
+    }
   ]
 }

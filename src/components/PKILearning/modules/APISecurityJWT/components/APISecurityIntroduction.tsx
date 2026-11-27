@@ -15,6 +15,7 @@ import { VULNERABILITY_TABLE, JOSE_HEADER_COMPARISONS, OAUTH_MIGRATION_ITEMS } f
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { Button } from '@/components/ui/button'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 
 interface APISecurityIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -103,7 +104,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
       </section>
 
       {/* Section 2: Current JWT Algorithms & Quantum Vulnerability */}
-      <section className="glass-panel p-6">
+      <ReaderSection sectionId="current-jwt-algorithms">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-destructive/10">
             <AlertTriangle size={24} className="text-destructive" />
@@ -194,7 +195,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             </div>
           </div>
         </div>
-      </section>
+      </ReaderSection>
 
       {/* Section 3: PQC JWT Signing with ML-DSA */}
       <section className="glass-panel p-6" data-section-id="pqc-sign">
@@ -348,7 +349,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
       </section>
 
       {/* Section 5: JOSE Header Changes */}
-      <section className="glass-panel p-6">
+      <ReaderSection sectionId="jose-header-changes">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-secondary/10">
             <FileCode2 size={24} className="text-secondary" />
@@ -444,10 +445,10 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             </table>
           </div>
         </div>
-      </section>
+      </ReaderSection>
 
       {/* Section 6: Token Size Implications */}
-      <section className="glass-panel p-6">
+      <ReaderSection sectionId="token-size-implications">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-warning/10">
             <AlertTriangle size={24} className="text-warning" />
@@ -526,7 +527,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             ))}
           </div>
         </div>
-      </section>
+      </ReaderSection>
 
       {/* Section 7: OAuth 2.0 / OIDC with PQC */}
       <section className="glass-panel p-6" data-section-id="oauth">
@@ -592,7 +593,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
       </section>
 
       {/* Section 8: JWT validation basics PQC does not change */}
-      <section className="glass-panel p-6">
+      <ReaderSection sectionId="jwt-validation-basics">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <Shield size={24} className="text-primary" />
@@ -689,7 +690,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             trusts the header.
           </p>
         </div>
-      </section>
+      </ReaderSection>
 
       {/* CTA */}
       <div className="text-center">

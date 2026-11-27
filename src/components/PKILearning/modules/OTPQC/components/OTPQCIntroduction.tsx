@@ -18,6 +18,7 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { OT_PROTOCOLS, summarizeProtocol } from '../data/otProtocolData'
 import { OT_ZONES } from '../data/zoneConduitData'
 import { EQUIPMENT_LIFECYCLES } from '../data/substationData'
@@ -924,7 +925,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
       </LearnSection>
 
       {/* Workshop CTA */}
-      <div className="glass-panel p-6 border-primary/20">
+      <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <h3 className="font-bold text-foreground">Try it on your own plant</h3>
@@ -937,7 +938,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             Open Workshop <ArrowRight size={14} className="ml-1" />
           </Button>
         </div>
-      </div>
+      </ReaderSection>
 
       <ReadingCompleteButton />
     </div>
