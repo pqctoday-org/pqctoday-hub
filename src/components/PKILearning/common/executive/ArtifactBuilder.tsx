@@ -115,7 +115,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   renderCsv,
   exportFormats = ['markdown'],
   wideTable = false,
-  layout = 'panels',
+  layout: requestedLayout = 'panels',
   demoFill,
   initialData,
   saveRevision,
@@ -125,6 +125,8 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   // Inside the Business tool frame the lens, the open group and the step live in the address
   // (?mode=, ?group=, ?step=); elsewhere (a Learn module that embeds the tool) the part keeps them itself.
   const routed = useToolStartFrame()
+  // Groups and steps are the Business tool layouts; a Learn module that embeds the tool keeps every section in its own panel.
+  const layout = routed ? requestedLayout : 'panels'
   const [urlMode, setUrlMode] = useToolUrlParamOrLocal('mode', MODES, routed)
   const mode = urlMode ?? 'edit'
   const [urlGroup, setUrlGroup] = useToolUrlParamOrLocal('group', undefined, routed)

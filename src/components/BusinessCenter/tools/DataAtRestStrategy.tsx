@@ -20,6 +20,7 @@
  */
 import React, { useMemo, useState } from 'react'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { StatTiles } from '@/components/grammar'
 import { Database } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { StandardRef } from '@/components/common/StandardRef'
@@ -221,6 +222,11 @@ export const DataAtRestStrategy: React.FC = () => {
     return { stores: SEED_STORES.map((row) => ({ ...row })) }
   })
 
+  // The rows are the Hub's starter stores until the reader adds, removes or renames one.
+  const isStarterSample =
+    state.stores.length === SEED_STORES.length &&
+    state.stores.every((row, i) => row.name === SEED_STORES[i]?.name)
+
   const loadSample = () => setState({ stores: SEED_STORES.map((row) => ({ ...row })) })
 
   const setStore = (id: string, patch: Partial<StoreRow>) =>
@@ -251,6 +257,35 @@ export const DataAtRestStrategy: React.FC = () => {
   return (
     <div className="space-y-4">
       <ToolStartBar loadSample={loadSample} />
+      <StatTiles
+        title="Data stores"
+        tiles={[
+          {
+            id: 'stores',
+            label: 'Data stores',
+            value: String(state.stores.length),
+            origin: { word: isStarterSample ? 'Sample' : 'Yours' },
+          },
+          {
+            id: 'strategies',
+            label: 'With a strategy chosen',
+            value: String(state.stores.filter((r) => r.strategy).length),
+            origin: { word: 'Yours' },
+          },
+          {
+            id: 'exposure',
+            label: 'With key exposure recorded',
+            value: String(state.stores.filter((r) => r.keyExposure).length),
+            origin: { word: 'Yours' },
+          },
+          {
+            id: 'notes',
+            label: 'With a note',
+            value: String(state.stores.filter((r) => r.note.trim()).length),
+            origin: { word: 'Yours' },
+          },
+        ]}
+      />
       <header className="flex items-start gap-3">
         <Database size={24} className="text-primary shrink-0 mt-0.5" />
         <div>

@@ -2,6 +2,7 @@
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
 import { chooseDownload } from './helpers/artifactDownload'
+import { closeSetup, openSetup } from './helpers/setupSheet'
 
 for (const route of [
   '/business/tools/cost-of-inaction',
@@ -35,12 +36,14 @@ for (const route of [
         ])
         return text(await file.createReadStream())
       }
+      await openSetup(page)
       const delay = page.getByRole('slider', { name: /Migration delay/ })
       await delay.press('Home')
       await delay.press('ArrowRight')
       await expect(delay).toHaveValue('2')
       await page.getByRole('slider', { name: /Migration takes/ }).press('Home')
       await page.getByRole('slider', { name: /Discount rate/ }).press('Home')
+      await closeSetup(page)
 
       await open()
       const include = panel.getByRole('button', { name: 'Include consequence in this scenario' })
@@ -66,16 +69,20 @@ for (const route of [
       await expect(panel.getByRole('status')).toContainText('Included for Finance & Banking')
       // The industry picker is the shared select: its name is the field label, its text the value.
       const industry = page.getByRole('button', { name: 'Industry', exact: true })
+      await openSetup(page)
       await expect(industry).toContainText('Finance & Banking')
       await industry.click()
       await page.getByRole('option', { name: 'Healthcare', exact: true }).click()
+      await closeSetup(page)
       await expect(panel.getByRole('status')).toContainText('Excluded for Healthcare')
       const otherIndustry = await download()
       expect(otherIndustry).toContain('| Learner-verified annual consequence | $0 |')
       expect(otherIndustry).not.toContain('SAMPLE-LEGAL-042')
+      await openSetup(page)
       await expect(industry).toContainText('Healthcare')
       await industry.click()
       await page.getByRole('option', { name: 'Finance & Banking', exact: true }).click()
+      await closeSetup(page)
       await expect(panel.getByRole('status')).toContainText('Included for Finance & Banking')
 
       await reference.fill('SAMPLE-LEGAL-NEW')

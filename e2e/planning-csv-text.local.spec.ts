@@ -8,7 +8,7 @@ const samples = [
   ['migration-verification', 'Evidence in dossier', 'label', null],
   ['compliance-checklist', 'Compliance owner', 'label', 'Load sample frameworks'],
   ['audit-checklist', 'Product / asset', 'placeholder', '+ Add evidence row'],
-  ['compliance-timeline', 'Milestone', 'label', 'Load sample US + EU timeline'],
+  ['compliance-timeline', 'Milestone', 'label', 'Load sample'],
 ] as const
 
 for (const [tool, field, fieldKind, setup] of samples) {

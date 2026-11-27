@@ -14,6 +14,7 @@
  */
 import React, { useMemo, useState } from 'react'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { StatTiles } from '@/components/grammar'
 import { CalendarClock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -266,6 +267,37 @@ export const RefreshCycleAlignment: React.FC = () => {
   return (
     <div className="space-y-4">
       <ToolStartBar loadSample={loadSample} />
+      <StatTiles
+        title="Refresh programs"
+        tiles={[
+          {
+            id: 'programs',
+            label: 'Programs',
+            value: String(state.rows.length),
+            origin: { word: 'Yours' },
+          },
+          {
+            id: 'dated',
+            label: 'With a next refresh year',
+            value: String(state.rows.filter((r) => r.nextRefreshYear.trim()).length),
+            origin: { word: 'Yours' },
+          },
+          {
+            id: 'tasks',
+            label: 'With a PQC task',
+            value: String(state.rows.filter((r) => r.pqcTaskToEmbed.trim()).length),
+            origin: { word: 'Yours' },
+          },
+          {
+            id: 'horizon',
+            label: 'Planning horizon',
+            value: state.planningHorizonYears.trim()
+              ? `${state.planningHorizonYears.trim()} yr`
+              : 'Not recorded',
+            origin: { word: 'Yours' },
+          },
+        ]}
+      />
       <header className="flex items-start gap-3">
         <CalendarClock size={24} className="text-primary shrink-0 mt-0.5" />
         <div>

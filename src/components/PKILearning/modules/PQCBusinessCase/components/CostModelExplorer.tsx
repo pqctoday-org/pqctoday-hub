@@ -22,7 +22,7 @@ import {
   formatMoney,
   formatMoney as formatCurrency,
 } from '@/lib/format'
-import { ChartPanel, FormulaLine, PairedSlider, StatTiles } from '@/components/grammar'
+import { ChartPanel, FormulaLine, PairedSlider, SetupSheet, StatTiles } from '@/components/grammar'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 
 const DRAWS = 1000
@@ -236,50 +236,55 @@ export const CostModelExplorer: React.FC = () => {
           <Sliders size={16} className="text-primary" />
           Your scenario
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <PairedSlider
-            id="cme-systems"
-            label="Systems in scope"
-            min={10}
-            max={5000}
-            step={10}
-            value={inputs.systems}
-            onChange={(n) => update('systems', n)}
-          />
-          <PairedSlider
-            id="cme-budget"
-            label="Annual IT budget"
-            min={5_000_000}
-            max={500_000_000}
-            step={5_000_000}
-            value={inputs.itBudgetAnnual}
-            onChange={(n) => update('itBudgetAnnual', n)}
-            prefix="$"
-            formatEnd={(v) => formatMoney(v)}
-          />
-          <PairedSlider
-            id="cme-complexity"
-            label="Complexity / legacy factor"
-            min={0.5}
-            max={2.0}
-            step={0.1}
-            value={inputs.complexity}
-            onChange={(n) => update('complexity', n)}
-            suffix="×"
-            formatEnd={(v) => `${v.toFixed(1)}×`}
-          />
-          <PairedSlider
-            id="cme-horizon"
-            label="Planning horizon (years)"
-            min={1}
-            max={10}
-            step={1}
-            value={inputs.horizonYears}
-            onChange={(n) => update('horizonYears', n)}
-            suffix="yr"
-            formatEnd={(v) => formatDuration(v, 'yr')}
-          />
-        </div>
+        <SetupSheet
+          settings={4}
+          summary={`${inputs.systems} systems · ${formatMoney(inputs.itBudgetAnnual)}`}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <PairedSlider
+              id="cme-systems"
+              label="Systems in scope"
+              min={10}
+              max={5000}
+              step={10}
+              value={inputs.systems}
+              onChange={(n) => update('systems', n)}
+            />
+            <PairedSlider
+              id="cme-budget"
+              label="Annual IT budget"
+              min={5_000_000}
+              max={500_000_000}
+              step={5_000_000}
+              value={inputs.itBudgetAnnual}
+              onChange={(n) => update('itBudgetAnnual', n)}
+              prefix="$"
+              formatEnd={(v) => formatMoney(v)}
+            />
+            <PairedSlider
+              id="cme-complexity"
+              label="Complexity / legacy factor"
+              min={0.5}
+              max={2.0}
+              step={0.1}
+              value={inputs.complexity}
+              onChange={(n) => update('complexity', n)}
+              suffix="×"
+              formatEnd={(v) => `${v.toFixed(1)}×`}
+            />
+            <PairedSlider
+              id="cme-horizon"
+              label="Planning horizon (years)"
+              min={1}
+              max={10}
+              step={1}
+              value={inputs.horizonYears}
+              onChange={(n) => update('horizonYears', n)}
+              suffix="yr"
+              formatEnd={(v) => formatDuration(v, 'yr')}
+            />
+          </div>
+        </SetupSheet>
       </div>
 
       <StatTiles

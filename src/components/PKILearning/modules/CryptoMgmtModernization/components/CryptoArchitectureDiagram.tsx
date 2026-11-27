@@ -39,6 +39,7 @@ import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { useHasUserInteracted } from '@/components/PKILearning/common/executive/ExportableArtifact'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { MermaidDiagram } from '@/components/Simulation/MermaidDiagram'
 import { renderMermaidToPngDataUrl } from '@/components/Simulation/mermaidRender'
 import { useEffectiveTheme } from '@/hooks/useTheme'
@@ -471,6 +472,20 @@ export const CryptoArchitectureDiagram: React.FC = () => {
           </p>
         </div>
       </div>
+
+      <ToolStartBar
+        loadSample={() => {
+          setComponents(seedComponents())
+          setSeededFromAssessment(false)
+          setShowingSample(true)
+        }}
+        seedFromAssessment={() => {
+          if (assessmentSeed.length === 0) return
+          setComponents(assessmentSeed)
+          setSeededFromAssessment(true)
+          setShowingSample(false)
+        }}
+      />
 
       {hasSavedComponents && (
         <PreFilledBanner

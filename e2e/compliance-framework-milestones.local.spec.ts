@@ -29,7 +29,7 @@ for (const surface of ['learn', 'business']) {
         await page.getByRole('checkbox', { name: /^United States \d+ frameworks/ }).check()
         await page.getByRole('button', { name: /Step 3: Compliance Timeline/ }).click()
       } else {
-        await page.getByRole('button', { name: 'Load sample US + EU timeline' }).click()
+        await page.getByRole('button', { name: 'Load sample', exact: true }).click()
       }
 
       const deprecateName = /NIST IR 8547 \(deprecate\) — reference year 2030/

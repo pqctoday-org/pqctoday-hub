@@ -16,6 +16,9 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { ExportableArtifact } from '../../../common/executive'
 import type { ExternalDeadline } from '../../../common/executive'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { slugify, useToolUrlParamOrLocal } from '@/components/grammar'
+import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import type { SimRoadmapInput } from '@/simulation/simRoadmap'
 import {
   FRAMEWORK_PHASES,
@@ -480,11 +483,16 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
   // Deadline browser: search text + country filter, grouped by source so 80+ entries
   // stay scannable instead of one giant unsorted wrap of chips.
   const [deadlineSearch, setDeadlineSearch] = useState('')
-  const [deadlineCountryFilter, setDeadlineCountryFilter] = useState('')
+  // The country filter of the external deadlines is ?lens=<source> inside the Business tool frame.
+  const routed = useToolStartFrame()
+  const [lensParam, setLensParam] = useToolUrlParamOrLocal('lens', undefined, routed)
   const deadlineCountries = useMemo(
     () => [...new Set(externalDeadlines.map((d) => d.source))].sort(),
     [externalDeadlines]
   )
+  const deadlineCountryFilter = deadlineCountries.find((c) => slugify(c) === lensParam) ?? ''
+  const setDeadlineCountryFilter = (source: string) =>
+    setLensParam(source === '' ? null : slugify(source))
   const deadlineGroups = useMemo(() => {
     const query = deadlineSearch.trim().toLowerCase()
     const filtered = externalDeadlines.filter((d) => {
@@ -568,6 +576,17 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
 
   return (
     <div className="space-y-6">
+      <ToolStartBar
+        loadSample={() => {
+          setCurrentMilestones(DEFAULT_MILESTONES)
+          setSeededFrom(null)
+        }}
+        seedFromAssessment={() => {
+          if (assessmentMilestones.length === 0) return
+          setCurrentMilestones(assessmentMilestones)
+          setSeededFrom('assessment')
+        }}
+      />
       {seededFrom === 'saved' && (
         <PreFilledBanner
           sources={['your last saved roadmap']}

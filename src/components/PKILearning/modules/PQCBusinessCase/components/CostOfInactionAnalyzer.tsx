@@ -44,7 +44,7 @@ import {
   type BreachProbabilityOrigin,
 } from '@/utils/breachProbabilityOrigin'
 import { formatDateStamp, formatDuration, formatMoney as fmt } from '@/lib/format'
-import { PairedSlider, PickerField, StatTiles } from '@/components/grammar'
+import { PairedSlider, PickerField, SetupSheet, StatTiles } from '@/components/grammar'
 import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
 
 interface CostOfInactionAnalyzerProps {
@@ -481,112 +481,120 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
           summary="Restored your last saved cost-of-inaction scenario — adjust the controls below to update it."
         />
       )}
-      {/* Controls */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="space-y-2">
-          <div className="text-sm font-medium text-foreground">Industry</div>
-          <FilterDropdown
-            items={DELAY_COST_PROFILES.map((p) => ({ id: p.industry, label: p.industry }))}
-            selectedId={selectedIndustry}
-            ariaLabel="Industry"
-            onSelect={(industry) => {
-              setSelectedIndustry(industry)
-              setMigrationCostOverrideUSD(null)
-            }}
-          />
-        </div>
-        <PairedSlider
-          id="inaction-delay"
-          label="Migration delay"
-          min={1}
-          max={8}
-          value={delayYears}
-          onChange={(n) => setDelayYears(n)}
-          suffix="yr"
-          formatEnd={(v) => formatDuration(v, 'yr')}
-        />
-        <div className="space-y-2">
-          <PickerField
-            id="inaction-org-size"
-            label="Organization size"
-            options={ORG_SIZE_TIER_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
-            value={
-              ORG_SIZE_TIER_OPTIONS.find(
-                (o) => annualBreachProbPct === ANNUAL_BREACH_PROBABILITY_PCT[o.value]
-              )?.value ?? ''
-            }
-            onChange={(v) => {
-              const tier = v as OrgSizeTier
-              setAnnualBreachProbPct(ANNUAL_BREACH_PROBABILITY_PCT[tier])
-              setProbabilityAnchorTier(tier)
-              setAnnualBreachProbabilityOrigin(anchorOrigin(tier))
-            }}
-          />
-          {/* The IRIS tier anchors are fractional (8.7 / 9.3 / 12.8), so an implicit step of 1
-              would snap the selected tier to a whole number as soon as the slider was touched. */}
+      {/* Controls: on a phone they collapse to one setup row that opens as a sheet. */}
+      <SetupSheet
+        settings={6}
+        summary={`${selectedIndustry} · ${formatDuration(delayYears, 'yr')} delay`}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="space-y-2">
+            <div className="text-sm font-medium text-foreground">Industry</div>
+            <FilterDropdown
+              items={DELAY_COST_PROFILES.map((p) => ({ id: p.industry, label: p.industry }))}
+              selectedId={selectedIndustry}
+              ariaLabel="Industry"
+              onSelect={(industry) => {
+                setSelectedIndustry(industry)
+                setMigrationCostOverrideUSD(null)
+              }}
+            />
+          </div>
           <PairedSlider
-            id="inaction-prob"
-            label="Annual breach probability"
+            id="inaction-delay"
+            label="Migration delay"
+            min={1}
+            max={8}
+            value={delayYears}
+            onChange={(n) => setDelayYears(n)}
+            suffix="yr"
+            formatEnd={(v) => formatDuration(v, 'yr')}
+          />
+          <div className="space-y-2">
+            <PickerField
+              id="inaction-org-size"
+              label="Organization size"
+              options={ORG_SIZE_TIER_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+              value={
+                ORG_SIZE_TIER_OPTIONS.find(
+                  (o) => annualBreachProbPct === ANNUAL_BREACH_PROBABILITY_PCT[o.value]
+                )?.value ?? ''
+              }
+              onChange={(v) => {
+                const tier = v as OrgSizeTier
+                setAnnualBreachProbPct(ANNUAL_BREACH_PROBABILITY_PCT[tier])
+                setProbabilityAnchorTier(tier)
+                setAnnualBreachProbabilityOrigin(anchorOrigin(tier))
+              }}
+            />
+            {/* The IRIS tier anchors are fractional (8.7 / 9.3 / 12.8), so an implicit step of 1
+              would snap the selected tier to a whole number as soon as the slider was touched. */}
+            <PairedSlider
+              id="inaction-prob"
+              label="Annual breach probability"
+              min={0}
+              max={25}
+              step={0.1}
+              value={annualBreachProbPct}
+              onChange={(n) => {
+                setAnnualBreachProbPct(n)
+                setAnnualBreachProbabilityOrigin('learner-assumption')
+              }}
+              suffix="%"
+              formatEnd={(v) => `${v}%`}
+            />
+          </div>
+          {annualBreachProbPct === 0 && (
+            <p className="text-sm text-muted-foreground">
+              At 0% assumed annual breach probability, expected breach loss is $0 in both scenarios.
+              The comparison still includes migration spending and any verified consequences you
+              entered.
+            </p>
+          )}
+          <PairedSlider
+            id="inaction-migration-duration"
+            label="Migration takes"
+            min={1}
+            max={6}
+            value={migrationDurationYears}
+            onChange={(n) => setMigrationDurationYears(n)}
+            suffix="yr"
+            formatEnd={(v) => formatDuration(v, 'yr')}
+          />
+          <div className="space-y-2">
+            <label
+              htmlFor="inaction-migration-cost"
+              className="text-sm font-medium text-foreground"
+            >
+              Migration cost (USD)
+            </label>
+            <input
+              id="inaction-migration-cost"
+              type="number"
+              min={0}
+              step={10000}
+              value={migrationCostUSD}
+              onChange={(e) => setMigrationCostOverrideUSD(Math.max(0, Number(e.target.value)))}
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+            />
+            <p className="text-xs text-muted-foreground">
+              {migrationCostOverrideUSD === null
+                ? 'Suggested scenario value; replace it with a reviewed finance estimate.'
+                : 'Learner-entered value.'}
+            </p>
+          </div>
+          <PairedSlider
+            id="inaction-discount-rate"
+            label="Discount rate"
             min={0}
-            max={25}
-            step={0.1}
-            value={annualBreachProbPct}
-            onChange={(n) => {
-              setAnnualBreachProbPct(n)
-              setAnnualBreachProbabilityOrigin('learner-assumption')
-            }}
+            max={20}
+            step={0.5}
+            value={discountRatePct}
+            onChange={(n) => setDiscountRatePct(n)}
             suffix="%"
             formatEnd={(v) => `${v}%`}
           />
         </div>
-        {annualBreachProbPct === 0 && (
-          <p className="text-sm text-muted-foreground">
-            At 0% assumed annual breach probability, expected breach loss is $0 in both scenarios.
-            The comparison still includes migration spending and any verified consequences you
-            entered.
-          </p>
-        )}
-        <PairedSlider
-          id="inaction-migration-duration"
-          label="Migration takes"
-          min={1}
-          max={6}
-          value={migrationDurationYears}
-          onChange={(n) => setMigrationDurationYears(n)}
-          suffix="yr"
-          formatEnd={(v) => formatDuration(v, 'yr')}
-        />
-        <div className="space-y-2">
-          <label htmlFor="inaction-migration-cost" className="text-sm font-medium text-foreground">
-            Migration cost (USD)
-          </label>
-          <input
-            id="inaction-migration-cost"
-            type="number"
-            min={0}
-            step={10000}
-            value={migrationCostUSD}
-            onChange={(e) => setMigrationCostOverrideUSD(Math.max(0, Number(e.target.value)))}
-            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
-          />
-          <p className="text-xs text-muted-foreground">
-            {migrationCostOverrideUSD === null
-              ? 'Suggested scenario value; replace it with a reviewed finance estimate.'
-              : 'Learner-entered value.'}
-          </p>
-        </div>
-        <PairedSlider
-          id="inaction-discount-rate"
-          label="Discount rate"
-          min={0}
-          max={20}
-          step={0.5}
-          value={discountRatePct}
-          onChange={(n) => setDiscountRatePct(n)}
-          suffix="%"
-          formatEnd={(v) => `${v}%`}
-        />
-      </div>
+      </SetupSheet>
 
       <details className="rounded-lg border border-border bg-muted/20 p-4">
         <summary className="cursor-pointer text-sm font-semibold text-foreground">
@@ -874,7 +882,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
           },
           {
             id: 'scenario-range',
-            label: 'CRQC scenario range',
+            label: 'Range, slow to fast',
             value: `${fmt(scenarioLow)} to ${fmt(scenarioHigh)}`,
             hint: 'Slow and fast GRI survey bands',
             origin: { word: 'Model' },

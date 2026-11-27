@@ -22,6 +22,7 @@ import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { StatTiles } from '@/components/grammar'
 import { INSTANCES_PER_PRODUCT_ESTIMATE } from '@/data/roleCrosswalk'
 import { formatDateStamp } from '@/lib/format'
 
@@ -454,6 +455,35 @@ export const InitialScopingAssessment: React.FC = () => {
             seeded: seedSystems.length > 0 || seedVendors.length > 0,
           })
         }
+      />
+      <StatTiles
+        title="Scope summary"
+        tiles={[
+          {
+            id: 'systems',
+            label: 'Systems named',
+            value: String(state.systems.filter((x) => x.name.trim()).length),
+            origin: state.seeded ? { word: 'Seeded', from: 'your selection' } : { word: 'Yours' },
+          },
+          {
+            id: 'prioritised',
+            label: 'Systems with a priority',
+            value: String(state.systems.filter((x) => x.priority !== '—').length),
+            origin: { word: 'Yours' },
+          },
+          {
+            id: 'vendors',
+            label: 'Vendors named',
+            value: String(state.vendors.filter((v) => v.trim()).length),
+            origin: state.seeded ? { word: 'Seeded', from: 'your selection' } : { word: 'Yours' },
+          },
+          {
+            id: 'instances',
+            label: 'Instances in scope',
+            value: state.estateInstances.trim() || 'Not recorded',
+            origin: state.seeded ? { word: 'Seeded', from: 'your selection' } : { word: 'Yours' },
+          },
+        ]}
       />
       {state.seeded && sources.length > 0 && (
         <PreFilledBanner
