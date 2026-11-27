@@ -87,10 +87,12 @@ describe('ProseBlock options', () => {
       />
     )
     expect(screen.getAllByRole('heading', { name: 'Software Bill of Materials' })).toHaveLength(1)
-    expect(screen.getByRole('link', { name: 'Software Bill of Materials' })).toHaveAttribute(
-      'href',
-      '#about-sbom'
-    )
+    // the contents rail is in the page twice (a sheet on phones, a rail on desktop)
+    for (const link of screen.getAllByRole('link', {
+      name: 'Software Bill of Materials',
+      hidden: true,
+    }))
+      expect(link).toHaveAttribute('href', '#about-sbom')
     const section = document.getElementById('about-sbom')!
     expect(section).toHaveAttribute('data-workshop-target', 'section-sbom')
     expect(section).toHaveAttribute('aria-label', 'Software Bill of Materials')
