@@ -36,7 +36,6 @@ const TEXT_KINDS: [keyof KnowledgeTextEntry, string | null][] = [
   ['topic', 'module-topic-summaries'],
   ['curious', 'module-curious'],
   ['analysis', 'document-enrichment'],
-  ['release_notes', 'changelog'],
   ['manual', 'user-manual'],
 ]
 
@@ -151,8 +150,28 @@ export interface BuiltEngineInput {
   statements: Record<string, unknown>
 }
 
+/** Record families the Assistant never offers as an answer. Release notes stay on the Changelog page, which a question about what is new still reaches. */
+export const NOT_ANSWERED_FAMILIES: ReadonlySet<string> = new Set(['changelog'])
+
+/** The core file without the records the Assistant does not answer with, nor the names and links that point at them. */
+function answerableCore(core: KnowledgeCore): KnowledgeCore {
+  const records = core.records.filter((r) => !NOT_ANSWERED_FAMILIES.has(r.family))
+  const kept = new Set(records.map((r) => r.id))
+  const aliases: KnowledgeCore['aliases'] = {}
+  for (const [name, list] of Object.entries(core.aliases)) {
+    const left = list.filter(([id]) => kept.has(id))
+    if (left.length) aliases[name] = left
+  }
+  const links = core.links.filter(([from, , to]) => kept.has(from) && kept.has(to))
+  return { ...core, records, aliases, links }
+}
+
 /** Everything the engine reads, from the core file and the text file. */
-export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): BuiltEngineInput {
+export function buildEngineInput(
+  fullCore: KnowledgeCore,
+  text: KnowledgeTextFile
+): BuiltEngineInput {
+  const core = answerableCore(fullCore)
   const entries = text.entries ?? {}
   const byId = new Map<string, KnowledgeRecord>()
   for (const r of core.records) byId.set(r.id, r)
