@@ -247,7 +247,7 @@ describe('MobileLearnScreen: Browse all and Guided are on the phone', () => {
 
   it('?mode=browse&track=Protocols preselects the Protocols chip and lists only that track', () => {
     renderScreen('/learn?mode=browse&track=Protocols')
-    expect(screen.getByRole('button', { name: /^Protocols · \d+$/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /^Protocols\s*\d+$/ })).toHaveAttribute(
       'aria-pressed',
       'true'
     )
@@ -259,10 +259,8 @@ describe('MobileLearnScreen: Browse all and Guided are on the phone', () => {
 
   it('ignores a track that is not in the catalogue (the assistant used to name an "Executive" track)', () => {
     renderScreen('/learn?mode=browse&track=Executive')
-    expect(screen.getByRole('button', { name: /^All tracks/ })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    )
+    for (const pill of within(screen.getByRole('group', { name: 'Filter' })).getAllByRole('button'))
+      expect(pill).toHaveAttribute('aria-pressed', 'false')
     expect(within(screen.getByTestId('mobile-browse-list')).getAllByRole('link')).toHaveLength(
       TOTAL_MODULE_COUNT
     )
