@@ -7,7 +7,13 @@ import {
   useJourneyStore,
 } from './useJourneyStore'
 import { buildPreview } from '../services/journey/objectiveBuilder'
-import { CURRICULUM_REVISION, buildBuiltOn } from '../services/journey/curriculum'
+import {
+  CURRICULUM_REVISION,
+  buildBuiltOn,
+  snapshotLesson,
+  takeFirstTags,
+} from '../services/journey/curriculum'
+import { computeObjectiveChanges } from '../services/journey/changes'
 import {
   barSteps,
   nowStep,
@@ -293,5 +299,64 @@ describe('swapping a retired step (the learner’s own action)', () => {
     })
     expect(useJourneyStore.getState().swapRetiredStep('old', 'old-s1', 'LM-074')).toBe(false)
     expect(get('old').steps.map((s) => s.resourceTag)).toEqual(['LM-032', 'LM-074'])
+  })
+})
+
+describe('answering one new required lesson does not answer the others', () => {
+  it('adding one of several new take-first lessons leaves the notices for the rest', () => {
+    // LM-074 lists three lessons to take first; the objective was built with none of them.
+    const need = takeFirstTags('LM-074')
+    expect(need.length).toBeGreaterThanOrEqual(2)
+    const steps = [step('LM-074', 1)]
+    useJourneyStore.setState({
+      objectives: {
+        old: oldObjective({
+          steps,
+          builtOn: {
+            origin: 'created',
+            revision: 'x',
+            at: 1,
+            prerequisites: { 'LM-074': [] },
+            lessons: { 'LM-074': snapshotLesson('LM-074')! },
+          },
+        }),
+      },
+      order: ['old'],
+      focus: {},
+    })
+    const ids = () => computeObjectiveChanges(get('old')).map((c) => c.id)
+    expect(ids()).toEqual(need.map((p) => `new-required-step:LM-074:${p}`))
+    expect(useJourneyStore.getState().addRequiredStep('old', need[0], 'LM-074')).toBe(true)
+    expect(ids()).toEqual(need.slice(1).map((p) => `new-required-step:LM-074:${p}`))
+    // The learner can still add each of the others, one by one.
+    expect(useJourneyStore.getState().addRequiredStep('old', need[1], 'LM-074')).toBe(true)
+    expect(ids()).toEqual(need.slice(2).map((p) => `new-required-step:LM-074:${p}`))
+  })
+})
+
+describe('taking back a mark on a swapped step', () => {
+  it('removes the mark that made the step done, even when it was made under the retired tag', () => {
+    useJourneyStore.setState({
+      objectives: { old: oldObjective() },
+      order: ['old'],
+      focus: {},
+      completions: { 'LM-032': { tag: 'LM-032', kind: 'completed', source: 'self', at: 5 } },
+    })
+    expect(useJourneyStore.getState().swapRetiredStep('old', 'old-s1', 'LM-074')).toBe(true)
+    useJourneyStore.getState().unmarkStep('old', 'old-s1')
+    expect('LM-032' in useJourneyStore.getState().completions).toBe(false)
+    const isDone = (t: string) => t in useJourneyStore.getState().completions
+    expect(stepDone(get('old').steps[0], isDone)).toBe(false)
+  })
+
+  it('does not take back a completion the learner did not mark by hand', () => {
+    useJourneyStore.setState({
+      objectives: { old: oldObjective() },
+      order: ['old'],
+      focus: {},
+      completions: { 'LM-032': { tag: 'LM-032', kind: 'completed', source: 'objective', at: 5 } },
+    })
+    useJourneyStore.getState().unmarkStep('old', 'old-s1')
+    expect('LM-032' in useJourneyStore.getState().completions).toBe(true)
   })
 })
