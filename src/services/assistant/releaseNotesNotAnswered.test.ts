@@ -4,14 +4,14 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { KnowledgeCore } from '@/services/knowledge/knowledgeTypes'
 import type { KnowledgeTextFile } from '@/services/knowledge/knowledgeText'
-import { buildEngineInput, NOT_ANSWERED_FAMILIES } from './buildEngine'
+import { buildEngineInput } from './buildEngine'
 import patternFile from './data/answer.generated.json'
 import dataFile from './data/data.generated.json'
 import { Answerer } from './engine/answerer'
 
 /**
  * Release notes are not answers. The Changelog page keeps every release; the Assistant never offers a release
- * (a CHG: record, its notes or a passage from them) as a resource, and a question about what is new still reaches the page.
+ * (a CHG: record, its notes or a passage from them) as a resource, or a link to the Changelog page.
  */
 
 const ROOT = process.cwd()
@@ -43,26 +43,30 @@ describe('release notes are not offered by the Assistant', () => {
   })
 
   it('no release record, name or passage reaches the engine', () => {
-    expect(NOT_ANSWERED_FAMILIES.has('changelog')).toBe(true)
-    expect(built.model.records.some((r) => r.family === 'changelog')).toBe(false)
     expect(
-      Object.values(built.model.aliases).some((list) => list.some((e) => e.id.startsWith('CHG:')))
+      built.model.records.some((r) => r.family === 'changelog' || r.id === 'PAGE:changelog')
     ).toBe(false)
-    expect(built.catalogue.resources.some((r) => r.link.startsWith('/changelog#'))).toBe(false)
+    expect(
+      Object.values(built.model.aliases).some((list) =>
+        list.some((e) => e.id.startsWith('CHG:') || e.id === 'PAGE:changelog')
+      )
+    ).toBe(false)
+    expect(built.catalogue.resources.some((r) => /^\/changelog(?:$|[/?#])/.test(r.link))).toBe(
+      false
+    )
     expect(built.catalogue.passages.some((p) => p.source === 'changelog')).toBe(false)
   })
 
   it.each([
+    "What's new?",
+    'What changed recently?',
     'Flag issue button',
     'What changed in version 2.45.0?',
     'stateful endorse and flag with discussion links',
     'ML-KEM',
   ])('never offers a release for %s', (q) => {
-    expect(offered(answerer.ask(q)).filter((l) => l.startsWith('/changelog#'))).toEqual([])
-  })
-
-  const changelogPage = core.records.some((r) => r.type === 'page' && r.link === '/changelog')
-  it.skipIf(!changelogPage)('a question about what is new leads to the Changelog page', () => {
-    expect(offered(answerer.ask("What's new?"))).toContain('/changelog')
+    expect(offered(answerer.ask(q)).filter((link) => /^\/changelog(?:$|[/?#])/.test(link))).toEqual(
+      []
+    )
   })
 })

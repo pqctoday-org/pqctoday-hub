@@ -34,7 +34,6 @@ import { RAIL_ICON_MAP } from '@/components/Layout/railNav'
 
 /** The tabs of the Assistant card (handoff 2.10). `resourceTabs.ts` re-exports this type and `TAB_ORDER`. */
 export type ResourceTabKey =
-  | 'top'
   | 'learn'
   | 'timeline'
   | 'threats'
@@ -51,9 +50,8 @@ export type ResourceTabKey =
   | 'glossary'
   | 'more'
 
-/** The Hub's left menu order, then what the menu does not hold. "Top 5" always comes first. */
+/** The Hub's left menu order, then what the menu does not hold. */
 export const TAB_ORDER: readonly ResourceTabKey[] = [
-  'top',
   'learn',
   'timeline',
   'threats',

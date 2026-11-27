@@ -7,9 +7,9 @@ import type { AssistantRow } from '@/services/assistant/contract'
 import type { PreparedAnswer } from '../answerRules'
 import { tabOf, type ResourceTabKey } from '../resourceTabs'
 
-/** The rows of an answer in the engine's order: every group's shown rows, then its hidden ones. */
+/** The displayed rows of the strong groups, in the engine's order. */
 export function rowsOf(p: PreparedAnswer): AssistantRow[] {
-  return p.groups.flatMap((g) => [...g.rows, ...g.more])
+  return p.groups.flatMap((group) => group.rows)
 }
 
 /** The row the answer was drawn from, else the first row. */

@@ -84,7 +84,7 @@ export const tlsSimulatorRow = makeRow({
   kind: 'Playground tool',
   tag: 'PT-033',
   title: 'TLS simulator',
-  source: 'Hub curriculum',
+  source: 'Hub tools',
   extract: 'Runs a handshake and shows the trace, so you can see which key exchange group is used.',
   action: 'Try it here',
   link: '/playground',
