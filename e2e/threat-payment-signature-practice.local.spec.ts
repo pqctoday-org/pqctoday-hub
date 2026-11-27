@@ -21,11 +21,14 @@ for (const width of [1280, 390]) {
   }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/threats?industry=finance-banking&mode=cards&q=FIN-001')
-    const record = page.locator('[data-deeplink-id="FIN-001"]')
+    // The phone layout keeps its own card; the desktop card is the grammar's (data-record-tag).
+    const record = page.locator(
+      width === 390 ? '[data-deeplink-id="FIN-001"]' : '[data-record-tag="FIN-001"]'
+    )
     await expect(record).toBeVisible()
     await record
       .getByRole('button', {
-        name: width === 390 ? /Project Leap Phase 2 tested/ : 'Open dossier',
+        name: width === 390 ? /Project Leap Phase 2 tested/ : 'Open',
       })
       .press('Enter')
     const exercise = page.getByRole('region', {

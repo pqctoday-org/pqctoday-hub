@@ -118,15 +118,20 @@ test('tablet-width Threats shell stays within the viewport', async ({ page }) =>
   expect(overflow.scrollWidth, '768px tablet page').toBeLessThanOrEqual(overflow.clientWidth)
 })
 
-test('desktop Threats cards and dossier do not spill at supported widths', async ({ page }) => {
+test('desktop Threats cards and the record viewer do not spill at supported widths', async ({
+  page,
+}) => {
   for (const width of [1024, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/threats')
     await expect(page.getByRole('heading', { name: /Quantum Threats/i })).toBeVisible({
       timeout: 15000,
     })
-    await page.getByRole('radio', { name: 'Cards' }).click()
-    await expect(page.getByRole('radio', { name: 'Cards' })).toBeChecked()
+    await page.getByRole('button', { name: 'Cards', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Cards', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
 
     const cardOverflow = await page.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,
@@ -136,8 +141,13 @@ test('desktop Threats cards and dossier do not spill at supported widths', async
       cardOverflow.clientWidth
     )
 
-    await page.getByRole('button', { name: 'Open dossier' }).first().click()
-    await expect(page.getByRole('button', { name: 'Close details' })).toBeVisible()
+    await page
+      .locator('#threat-catalog')
+      .getByRole('button', { name: 'Open', exact: true })
+      .first()
+      .click()
+    const viewer = page.locator('aside[data-record-viewer]')
+    await expect(viewer.getByRole('button', { name: 'Close' })).toBeVisible()
     const dossierOverflow = await page.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,
       scrollWidth: document.documentElement.scrollWidth,
@@ -145,7 +155,7 @@ test('desktop Threats cards and dossier do not spill at supported widths', async
     expect(dossierOverflow.scrollWidth, `${width}px dossier`).toBeLessThanOrEqual(
       dossierOverflow.clientWidth
     )
-    await page.getByRole('button', { name: 'Close details' }).click()
+    await viewer.getByRole('button', { name: 'Close' }).click()
   }
 })
 
@@ -156,32 +166,41 @@ test('desktop Threats controls complete the core journey from the keyboard', asy
     timeout: 15000,
   })
 
-  const cards = page.getByRole('radio', { name: 'Cards' })
+  // The cards / table switch is a pair of facet pills.
+  const cards = page.getByRole('button', { name: 'Cards', exact: true })
   await cards.focus()
-  await page.keyboard.press('Space')
-  await expect(cards).toBeChecked()
+  await page.keyboard.press('Enter')
+  await expect(cards).toHaveAttribute('aria-pressed', 'true')
 
-  const opener = page.getByRole('button', { name: 'Open dossier' }).first()
+  // A card's one action opens the record viewer.
+  const opener = page
+    .locator('#threat-catalog')
+    .getByRole('button', { name: 'Open', exact: true })
+    .first()
   await opener.focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('dialog')).toBeVisible()
+  const viewer = page.locator('aside[data-record-viewer]')
+  await expect(viewer).toBeVisible()
 
-  const responseTab = page.getByRole('tab', { name: /Incident Response/i })
+  const responseTab = viewer.getByRole('tab', { name: /Incident Response/i })
   await responseTab.focus()
   await page.keyboard.press('Enter')
   await expect(responseTab).toHaveAttribute('aria-selected', 'true')
 
-  const close = page.getByRole('button', { name: 'Close details' })
-  await close.focus()
-  await page.keyboard.press('Enter')
-  await expect(page.getByRole('dialog')).toHaveCount(0)
+  // Esc closes the viewer.
+  await viewer.focus()
+  await page.keyboard.press('Escape')
+  await expect(viewer).toHaveCount(0)
 
-  const table = page.getByRole('radio', { name: 'Table' })
+  const table = page.getByRole('button', { name: 'Table', exact: true })
   await table.focus()
-  await page.keyboard.press('Space')
-  await expect(table).toBeChecked()
-  const prioritySort = page.getByRole('button', { name: 'Site priority' })
-  await prioritySort.focus()
   await page.keyboard.press('Enter')
-  await expect(prioritySort.locator('xpath=ancestor::th')).toHaveAttribute('aria-sort', /.+/)
+  await expect(table).toHaveAttribute('aria-pressed', 'true')
+
+  // A severity tile filters the table and says it is pressed.
+  const critical = page.getByRole('button', { name: /Critical/ }).first()
+  await critical.focus()
+  await page.keyboard.press('Enter')
+  await expect(critical).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(() => new URL(page.url()).searchParams.get('severity')).toBe('critical')
 })
