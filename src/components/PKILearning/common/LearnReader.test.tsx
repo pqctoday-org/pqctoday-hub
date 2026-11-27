@@ -289,17 +289,34 @@ describe('takeaway and check slots', () => {
     Element.prototype.scrollIntoView = vi.fn()
   })
 
-  it('ships empty: no section has a takeaway or a check yet', () => {
-    expect(Object.keys(SECTION_SLOTS)).toEqual([])
-    expect(sectionSlotsFor(MODULE_ID, 'crqc')).toBeUndefined()
+  it('ships the approved takeaways and no check: a section with no takeaway shows nothing', () => {
+    expect(Object.keys(SECTION_SLOTS).length).toBeGreaterThan(0)
+    const written = Object.values(SECTION_SLOTS).flatMap((l) => Object.values(l))
+    expect(written.every((s) => !s.check)).toBe(true)
+    // A section of this lesson with no approved takeaway has no slots.
+    expect(sectionSlotsFor(MODULE_ID, 'a-section-with-none')).toBeUndefined()
     renderReader(
-      <LearnReader moduleId={MODULE_ID}>
+      <LearnReader moduleId={MODULE_ID} slots={{}}>
         <Lesson />
       </LearnReader>
     )
     expect(document.querySelector('[data-section-slots]')).toBeNull()
     expect(screen.queryByText('The key takeaway')).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Check yourself' })).not.toBeInTheDocument()
+  })
+
+  it('shows each approved takeaway verbatim with "✓ Reviewed by PQC Today" under it', () => {
+    const slots = { [MODULE_ID]: { hndl: { takeaway: 'a takeaway, word for word' } } }
+    renderReader(
+      <LearnReader moduleId={MODULE_ID} slots={slots}>
+        <Lesson />
+      </LearnReader>
+    )
+    const slot = document.querySelector('[data-slot="takeaway"]') as HTMLElement
+    expect(within(slot).getByText('a takeaway, word for word')).toBeInTheDocument()
+    expect(slot.querySelector('[data-fixed-line="provenance"]')?.textContent).toBe(
+      '✓ Reviewed by PQC Today'
+    )
   })
 
   it('shows a takeaway and a check at the end of the section that has them, and nowhere else', () => {

@@ -17,7 +17,13 @@ import * as React from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
 import { useModuleStore } from '@/store/useModuleStore'
-import { CheckYourself, RoleButton, StepStrip, verbLabel } from '@/components/grammar'
+import {
+  CheckYourself,
+  ProvenanceLine,
+  RoleButton,
+  StepStrip,
+  verbLabel,
+} from '@/components/grammar'
 import { FOLD_VIEW_ENABLED, READER_ATTR, READER_MAP_TOP_CLASS } from './readerConfig'
 import { idOf, readSections, sectionElement, type MapSection } from './readerDom'
 import { useDeepLinkTarget } from './useDeepLinkTarget'
@@ -35,7 +41,7 @@ export interface LearnReaderProps {
   showMap?: boolean
   /** D4: offer "One section at a time". Defaults to the shipped switch, which is off. */
   foldView?: boolean
-  /** The written takeaways and checks. Defaults to `src/data/learnSectionSlots.json`, which can be empty. */
+  /** The takeaways and checks. Defaults to the approved takeaways (`src/data/learnTakeaways.ts`) and the written slots (`src/data/learnSectionSlots.json`, which can be empty). */
   slots?: SectionSlotTable
 }
 
@@ -326,7 +332,7 @@ export function LearnReader({
   )
 }
 
-/** The takeaway and the check of one section. Each shows only when its text exists. */
+/** The takeaway (with its provenance line) and the check of one section. Each shows only when its text exists. */
 function SectionSlots({
   moduleId,
   sectionId,
@@ -347,6 +353,8 @@ function SectionSlots({
         >
           <p className="type-eyebrow">The key takeaway</p>
           <p className="type-body mt-1">{written.takeaway}</p>
+          {/* Every takeaway was reviewed before it was published; the line says so in the grammar's words. */}
+          <ProvenanceLine reviewed draftedByAi dateless className="mt-2" />
         </div>
       )}
       {written.check && <CheckYourself questions={written.check} />}

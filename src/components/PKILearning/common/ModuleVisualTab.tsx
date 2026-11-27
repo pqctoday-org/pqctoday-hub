@@ -12,7 +12,7 @@ import FocusLock from 'react-focus-lock'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { X } from 'lucide-react'
-import { CardGrid, EmptyState, RoleButton, verbLabel } from '@/components/grammar'
+import { CardGrid, EmptyState, ProvenanceLine, RoleButton, verbLabel } from '@/components/grammar'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 import { applyGlossaryToChildren } from '@/utils/parseGlossary'
 import { usePersonaStore } from '../../../store/usePersonaStore'
@@ -141,7 +141,7 @@ export const ModuleVisualTab = ({ moduleId }: ModuleVisualTabProps) => {
           )}
         </figure>
       )}
-      <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-4" data-testid="visual-explainer">
         <section aria-labelledby={`${moduleId}-visual-simple`}>
           <h5 id={`${moduleId}-visual-simple`} className="type-eyebrow">
             {IN_SIMPLE_TERMS}
@@ -160,6 +160,8 @@ export const ModuleVisualTab = ({ moduleId }: ModuleVisualTabProps) => {
             <Markdown>{extra.body}</Markdown>
           </section>
         ))}
+        {/* The summary is reviewed text; the line says so in the grammar's words (owner decision 5). */}
+        <ProvenanceLine reviewed draftedByAi dateless />
       </div>
     </div>
   )

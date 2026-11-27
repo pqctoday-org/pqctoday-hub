@@ -41,6 +41,17 @@ describe('fixed lines', () => {
       '✓ Reviewed by PQC Today · verified 11 Aug 2026'
     )
     expect(provenanceText({ reviewed: true, verified: null })).toBe('Not yet reviewed')
+    // A text reviewed as a whole, with no date kept for it.
+    expect(provenanceText({ reviewed: true, draftedByAi: true, dateless: true })).toBe(
+      '✓ Reviewed by PQC Today'
+    )
+    expect(provenanceText({ reviewed: true, dateless: true })).toBe('✓ Reviewed')
+    expect(provenanceText({ reviewed: false, draftedByAi: true, dateless: true })).toBe(
+      'Not yet reviewed'
+    )
+    expect(
+      provenanceText({ reviewed: true, draftedByAi: true, dateless: true, verified: '2026-08-11' })
+    ).toBe('✓ Reviewed by PQC Today · verified 11 Aug 2026')
     render(<ProvenanceLine reviewed verified="2026-08-11" sourceHref="https://example.org" />)
     expect(screen.getByRole('link', { name: 'Source ›' })).toBeInTheDocument()
   })
