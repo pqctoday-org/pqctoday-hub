@@ -214,3 +214,34 @@ test.describe('Assess: step strip and ?step=', () => {
     })
   }
 })
+
+test.describe('Report: do this first, the CSWP.39 strip and the backlog table', () => {
+  test('shows action cards, a step strip, and a backlog table whose rows open the viewer', async ({
+    page,
+  }) => {
+    await prepare(page, 'light', true)
+    await page.goto('/report')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+    await expect(page.getByRole('heading', { name: 'Do this first' })).toBeVisible()
+    const strip = page.getByRole('list', { name: 'CSWP.39 steps' })
+    await expect(strip.getByRole('button')).toHaveCount(5)
+    // One backlog table, rows focusable; Enter opens the viewer and Esc closes it.
+    const row = page.locator('tbody [data-record-tag^="ACT-"]').first()
+    await row.scrollIntoViewIfNeeded()
+    await row.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('aside[data-record-viewer]')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('aside[data-record-viewer]')).toHaveCount(0)
+  })
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`has no serious accessibility violations (${theme})`, async ({ page }) => {
+      await prepare(page, theme, true)
+      await page.goto('/report')
+      await setTheme(page, theme)
+      await expect(page.getByRole('heading', { name: 'Do this first' })).toBeVisible()
+      await scan(page)
+    })
+  }
+})

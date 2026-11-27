@@ -28,7 +28,7 @@ import {
 } from '@/hooks/useResolvedSharedReport'
 import { buildReportToc } from './reportTocModel'
 import { usePhaseFilter } from '@/hooks/usePhaseFilter'
-import { PageHeader } from '../common/PageHeader'
+import { NoticeLine, PageHeader } from '@/components/grammar'
 import { logReportViewed, logReportCta } from '@/utils/analytics'
 import { EXAMPLE_REPORT_URL } from '@/data/exampleReport'
 import { PersonaSuggestionCard } from '@/components/Assess/PersonaSuggestionCard'
@@ -215,6 +215,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // The input key whose result was last persisted (`undefined` = nothing yet),
   // so a recompute after an answer edit or persona change is written again.
   const persistedKeyRef = useRef<string | null | undefined>(undefined)
+  const [showHowToRead, setShowHowToRead] = useState(false)
   const [expandToken, setExpandToken] = useState(0)
   const [collapseToken, setCollapseToken] = useState(0)
   const handleExpandAll = useCallback(() => setExpandToken((t) => t + 1), [])
@@ -461,21 +462,31 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
       {!sharedView && <OwnReportProgressTracker />}
       {!simEmbed && (
         <PageHeader
-          icon={FileBarChart}
           title="PQC Assessment Report"
-          description="An educational PQC prioritization report derived from your self-reported answers and model assumptions."
+          summary="An educational PQC prioritization report derived from your self-reported answers and model assumptions."
+          titleClassName="page-title"
+          className="mb-3"
         />
       )}
 
       {!simEmbed && <PersonaPageNote route="/report" className="mb-4" />}
 
       {!simEmbed && (
-        <div className="mb-4 rounded-xl border border-primary/25 bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
-          <strong className="text-foreground">How to read this report:</strong> use it to learn,
-          compare priorities and decide what evidence to collect next. It is not a system scan,
-          measured risk probability, legal or compliance determination, certification result, or
-          substitute for an organization-specific engineering review.
-        </div>
+        <>
+          <NoticeLine
+            notA="a system scan or a legal or compliance determination"
+            onMore={() => setShowHowToRead((v) => !v)}
+            className="mb-3"
+          />
+          {showHowToRead && (
+            <div className="mb-4 rounded-xl border border-primary/25 bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
+              <strong className="text-foreground">How to read this report:</strong> use it to learn,
+              compare priorities and decide what evidence to collect next. It is not a system scan,
+              measured risk probability, legal or compliance determination, certification result, or
+              substitute for an organization-specific engineering review.
+            </div>
+          )}
+        </>
       )}
 
       {!sharedView && <MaturityTierChip />}

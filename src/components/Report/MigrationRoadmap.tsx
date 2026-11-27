@@ -62,7 +62,7 @@ const LANE_CONFIG: Record<string, { accent: string; headerBg: string; badge: str
   'short-term': {
     accent: 'border-warning/40',
     headerBg: 'bg-warning/10',
-    badge: 'bg-warning/20 text-warning',
+    badge: 'bg-warning/20 text-foreground',
   },
   'long-term': {
     accent: 'border-border',

@@ -85,6 +85,8 @@ export interface DataTableProps<T> extends BlockBase {
   pageSize?: number
   /** The true total of records when `rows` is only the loaded part. Defaults to rows.length. */
   total?: number
+  /** For a table that is part of a printed page: no height cap or inner scroll when printing, so every row prints. */
+  printAll?: boolean
 }
 
 const cell = <T,>(col: DataColumn<T>, row: T): React.ReactNode => {
@@ -102,6 +104,7 @@ export function DataTable<T>({
   openTag,
   pageSize,
   total,
+  printAll,
   ...frame
 }: DataTableProps<T>) {
   const [shown, setShown] = React.useState(pageSize ?? Number.POSITIVE_INFINITY)
@@ -109,7 +112,12 @@ export function DataTable<T>({
   const phone = (role: 'title' | 'meta' | 'status') => columns.filter((c) => c.phone === role)
   return (
     <BlockFrame {...frame} status={frame.status ?? (allRows.length === 0 ? 'empty' : 'ready')}>
-      <div className="hidden md:block max-h-[70vh] overflow-auto rounded-2xl border border-border">
+      <div
+        className={cn(
+          'hidden md:block max-h-[70vh] overflow-auto rounded-2xl border border-border',
+          printAll && 'print:block print:max-h-none print:overflow-visible'
+        )}
+      >
         <table className="w-full type-small">
           <thead className="sticky top-0 bg-card">
             <tr>
