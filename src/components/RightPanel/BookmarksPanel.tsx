@@ -391,7 +391,7 @@ export const BookmarksPanel = () => {
         {/* Business tool bookmarks */}
         {myBusinessTools.length > 0 && (
           <section>
-            <h3 className="flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+            <h3 className="type-eyebrow flex items-center gap-2 mb-2">
               <Wrench size={14} />
               Business tools ({myBusinessTools.length})
             </h3>

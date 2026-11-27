@@ -501,7 +501,8 @@ export const BusinessToolsGrid = () => {
     <StatTiles
       title="At a glance"
       hideTitle={false}
-      aside={startHere.heading}
+      description={startHere.heading}
+      info={startHere.guidance}
       tiles={startHere.steps.map((st) => ({
         id: st.id,
         label: st.label,
@@ -517,7 +518,12 @@ export const BusinessToolsGrid = () => {
   const listAside = (
     <>
       <span>{countText}</span>
-      {!isMobileShell && groupByControl}
+      {!isMobileShell && (
+        <>
+          <span className="type-chip">Group by</span>
+          {groupByControl}
+        </>
+      )}
     </>
   )
 
