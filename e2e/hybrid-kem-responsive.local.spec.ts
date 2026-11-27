@@ -34,7 +34,9 @@ for (const width of [1280, 390]) {
     await expect(
       page.getByRole('heading', { name: 'Hybrid Key Establishment (X25519 + ML-KEM-768)' })
     ).toBeVisible({ timeout: 30_000 })
-    await expect(page.getByText('Live HSM Mode Active')).toBeVisible({ timeout: 60_000 })
+    await expect(page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible({
+      timeout: 60_000,
+    })
     await expectNoSeriousAxeViolations(page)
 
     const actions = [

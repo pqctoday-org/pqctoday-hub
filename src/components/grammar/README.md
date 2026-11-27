@@ -83,3 +83,6 @@ is block 12.
 ## Change log of published props
 
 - 4.229.0: first publication.
+- 4.229.0 (playground lane): `EngineBar` takes an optional `extra` node, drawn beside the status.
+- 4.229.0 (playground lane): `PageHeader` takes an optional `meta` node under the title, and a breadcrumb `href` that starts with `/` is a client-side link inside a router.
+- 4.229.0 (playground lane): `KnownAnswerRow.status` also takes `Warning` (a check that could not run, shown with "not tested"); new optional row fields `sourceHref`, `evidence` and `rawStatus`.

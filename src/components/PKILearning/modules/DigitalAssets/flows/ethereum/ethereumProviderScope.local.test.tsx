@@ -138,7 +138,7 @@ describe('Ethereum software steps and optional HSM session have separate attribu
     expect(fixtures.init).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('radio', { name: 'C++' }))
     fireEvent.click(screen.getByRole('button', { name: 'Enable' }))
-    await screen.findByText('Live HSM Mode Active')
+    await screen.findByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)
     expect(fixtures.init).toHaveBeenCalledExactlyOnceWith('cpp')
     expect(screen.getByLabelText('Separate HSM session keys')).toHaveTextContent(
       'not the Ethereum software key files'
@@ -167,7 +167,7 @@ describe('Ethereum software steps and optional HSM session have separate attribu
   it('keeps enabled-default session initialization separate from any software activity', async () => {
     useHSMMode.setState({ liveHsmEnabled: true })
     render(<EthereumFlow onBack={vi.fn()} />)
-    await screen.findByText('Live HSM Mode Active')
+    await screen.findByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)
     expect(fixtures.init).toHaveBeenCalledExactlyOnceWith('rust')
     for (const execute of [fixtures.keygen, fixtures.tx, fixtures.sign, fixtures.verify]) {
       expect(execute).not.toHaveBeenCalled()

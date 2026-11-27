@@ -65,10 +65,18 @@ export interface EngineBarProps {
   /** The switch "Use the browser HSM". */
   usingBrowserHsm: boolean
   onUseBrowserHsm: (on: boolean) => void
+  /** Anything that belongs on the bar beside the status: the engine choice, "Try again". */
+  extra?: React.ReactNode
   className?: string
 }
 
-export function EngineBar({ status, usingBrowserHsm, onUseBrowserHsm, className }: EngineBarProps) {
+export function EngineBar({
+  status,
+  usingBrowserHsm,
+  onUseBrowserHsm,
+  extra,
+  className,
+}: EngineBarProps) {
   return (
     <div
       data-slot-part="engine-bar"
@@ -80,6 +88,7 @@ export function EngineBar({ status, usingBrowserHsm, onUseBrowserHsm, className 
       <p className="type-small" role="status">
         {status}
       </p>
+      {extra}
       <label className="flex min-h-[44px] items-center gap-2 type-small font-semibold">
         <input
           type="checkbox"
@@ -241,11 +250,18 @@ export function WizardFooter({
 
 export interface KnownAnswerRow {
   id: string
-  status: 'Pass' | 'Fail'
+  /** Pass and Fail are the two outcomes; Warning is a check that could not run ("not tested"). */
+  status: 'Pass' | 'Fail' | 'Warning'
   check: string
   algorithm: string
   source: string
   detail?: string
+  /** Makes the source a link. */
+  sourceHref?: string
+  /** What the expected value rests on, drawn after the detail. */
+  evidence?: React.ReactNode
+  /** The caller's own word for the outcome, kept on the status cell as `data-status`. */
+  rawStatus?: string
 }
 
 /** Status · Check · Algorithm · Source · Detail, and "n of n passed". */
@@ -257,10 +273,20 @@ export function KnownAnswerTable({
   className?: string
 }) {
   const passed = rows.filter((r) => r.status === 'Pass').length
+  const notTested = rows.filter((r) => r.status === 'Warning').length
+  const ran = rows.length - notTested
   return (
     <section aria-label="Known-answer checks" className={cn('flex flex-col gap-2', className)}>
       <p className="type-small font-semibold" aria-live="polite">
-        {passed} of {rows.length} passed
+        <span data-testid="kat-pass-count">
+          {passed} of {ran} passed
+        </span>
+        {notTested > 0 && (
+          <>
+            {' · '}
+            <span data-testid="kat-skip-count">{notTested} not tested</span>
+          </>
+        )}
       </p>
       <div className="overflow-x-auto">
         <table className="w-full type-small">
@@ -276,13 +302,36 @@ export function KnownAnswerTable({
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="border-t border-border">
-                <td className="px-2 py-1">
-                  <Verdict word={r.status} />
+                <td
+                  className="px-2 py-1"
+                  data-testid="kat-status"
+                  data-status={r.rawStatus ?? r.status.toLowerCase()}
+                >
+                  <Verdict
+                    word={r.status}
+                    detail={r.status === 'Warning' ? 'not tested' : undefined}
+                  />
                 </td>
                 <td className="px-2 py-1">{r.check}</td>
                 <td className="px-2 py-1">{r.algorithm}</td>
-                <td className="px-2 py-1">{r.source}</td>
-                <td className="px-2 py-1">{r.detail ?? ''}</td>
+                <td className="px-2 py-1">
+                  {r.sourceHref ? (
+                    <a
+                      href={r.sourceHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline underline-offset-2 text-primary-legible"
+                    >
+                      {r.source}
+                    </a>
+                  ) : (
+                    r.source
+                  )}
+                </td>
+                <td className="px-2 py-1">
+                  {r.detail ?? ''}
+                  {r.evidence}
+                </td>
               </tr>
             ))}
           </tbody>

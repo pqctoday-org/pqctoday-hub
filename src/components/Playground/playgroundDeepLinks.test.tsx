@@ -64,12 +64,13 @@ describe('/playground/<id>?step=N', () => {
     })) as unknown as typeof original
     try {
       const { unmount } = render(
-        <MemoryRouter initialEntries={['/playground/merkle-proof?step=2']}>
+        <MemoryRouter initialEntries={['/playground/merkle-proof?step=3']}>
           <Routes>
             <Route path="/playground/:toolId" element={<PlaygroundToolRoute />} />
           </Routes>
         </MemoryRouter>
       )
+      // ?step=3 is the third step: the tool counts from 0, so it receives 2.
       expect(await screen.findByText('probe step 2')).toBeInTheDocument()
       unmount()
       render(

@@ -18,7 +18,7 @@ for (const width of [1280, 390]) {
     await expect(
       composite.getByRole('link', { name: 'RFC 10073 §6', exact: true })
     ).toHaveAttribute('href', 'https://www.rfc-editor.org/rfc/rfc10073.html#section-6')
-    const active = page.getByText('Live HSM Mode Active')
+    const active = page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)
     const enable = page.getByRole('button', { name: 'Enable', exact: true })
     await expect(active.or(enable).first()).toBeVisible({ timeout: 20_000 })
     if (await enable.isVisible()) await enable.click()

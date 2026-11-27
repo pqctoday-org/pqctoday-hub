@@ -15,7 +15,7 @@
  *
  * All PKCS#11 calls use the logging proxy so every call appears in `log`.
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import {
   getSoftHSMCppModule,
   getSoftHSMRustModule,
@@ -30,6 +30,7 @@ import {
 import type { SoftHSMModule, Pkcs11LogEntry } from '../wasm/softhsm'
 import type { HsmFamily, HsmKey, HsmKeyRole } from '../components/Playground/hsm/HsmContext'
 import { formatSessionTime } from '@/lib/format'
+import { useToolSession } from '../components/Playground/toolFrame/toolSession'
 
 export type { HsmFamily, HsmKey, HsmKeyRole }
 
@@ -139,6 +140,15 @@ export function useHSM(moduleEngine: 'cpp' | 'rust' = 'rust'): UseHSMResult {
   const [error, setError] = useState<string | null>(null)
   const [log, setLog] = useState<Pkcs11LogEntry[]>([])
   const [keys, setKeys] = useState<HsmKey[]>([])
+
+  // Inside a Playground tool frame the frame draws the PKCS#11 panel (T9) and the engine bar (T3),
+  // so this session hands it the call log, the keys and its state. Outside a frame this does nothing.
+  const toolSession = useToolSession()
+  const sessionId = useId()
+  useEffect(() => {
+    toolSession?.publishHsm(sessionId, { log, keys, phase, engine, error })
+  }, [toolSession, sessionId, log, keys, phase, engine, error])
+  useEffect(() => () => toolSession?.removeHsm(sessionId), [toolSession, sessionId])
 
   const addLog = useCallback((e: Pkcs11LogEntry) => {
     setLog((prev) => {

@@ -9,6 +9,7 @@
  */
 import * as React from 'react'
 import { ChevronRight } from 'lucide-react'
+import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { formatDate, type DateInput } from '@/lib/format'
 import { StoryRow } from '@/components/storybook'
@@ -36,6 +37,8 @@ export interface PageHeaderProps {
   forYou?: { role: string; content: React.ReactNode }
   /** Extra class for the title, so the page keeps the shared Page title style. */
   titleClassName?: string
+  /** What sits right under the title: a chip row, a provenance line, a back link (tool pages). */
+  meta?: React.ReactNode
   className?: string
 }
 
@@ -46,8 +49,10 @@ export function PageHeader({
   count,
   forYou,
   titleClassName,
+  meta,
   className,
 }: PageHeaderProps) {
+  const inRouter = useInRouterContext()
   return (
     <header data-page-part="A" className={cn('flex flex-col gap-2', className)}>
       {breadcrumb && breadcrumb.length > 0 && (
@@ -57,9 +62,16 @@ export function PageHeader({
               <li key={`${c.label}:${i}`} className="flex items-center gap-1">
                 {i > 0 && <ChevronRight size={12} aria-hidden="true" />}
                 {c.href ? (
-                  <a href={c.href} className="underline underline-offset-2">
-                    {c.label}
-                  </a>
+                  // A path inside the Hub moves within the app, so a tool keeps its session.
+                  inRouter && c.href.startsWith('/') && !c.href.startsWith('//') ? (
+                    <Link to={c.href} className="underline underline-offset-2">
+                      {c.label}
+                    </Link>
+                  ) : (
+                    <a href={c.href} className="underline underline-offset-2">
+                      {c.label}
+                    </a>
+                  )
                 ) : (
                   <span aria-current="page">{c.label}</span>
                 )}
@@ -69,6 +81,7 @@ export function PageHeader({
         </nav>
       )}
       <h1 className={titleClassName}>{title}</h1>
+      {meta}
       {summary && <p className="type-body text-muted-foreground">{summary}</p>}
       {count && (
         <p className="type-small text-muted-foreground" data-count>

@@ -30,7 +30,7 @@ for (const { route, width } of [
       )
     })
     await page.goto(route)
-    await expect(page.getByText('Live HSM Mode Active', { exact: true })).toBeVisible({
+    await expect(page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible({
       timeout: 20_000,
     })
     await expectNoSeriousAxeViolations(page)

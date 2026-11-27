@@ -48,12 +48,20 @@ export function ToolEvidenceBadges({
 export function ToolEvidenceNotice({
   toolId,
   resultBoundary = false,
+  boundaryOnly = false,
 }: {
   toolId: string
   resultBoundary?: boolean
+  /**
+   * Only the boundary sentence, for a tool page whose frame already shows how the tool runs (the
+   * "How it runs" chip) and its summary: nothing at all unless the results can resemble
+   * certification evidence.
+   */
+  boundaryOnly?: boolean
 }) {
   const profile = evidenceForTool(toolId)
   if (!profile) return null
+  if (boundaryOnly && !(resultBoundary && profile.certificationBoundary)) return null
   return (
     <aside
       aria-label={resultBoundary ? 'What these results prove' : 'How this tool runs'}
@@ -71,8 +79,10 @@ export function ToolEvidenceNotice({
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
         )}
         <div className="min-w-0 space-y-1.5">
-          <ToolEvidenceBadges toolId={toolId} />
-          <p className="leading-relaxed text-muted-foreground">{profile.summary}</p>
+          {!boundaryOnly && <ToolEvidenceBadges toolId={toolId} />}
+          {!boundaryOnly && (
+            <p className="leading-relaxed text-muted-foreground">{profile.summary}</p>
+          )}
           {resultBoundary && profile.certificationBoundary && (
             <p
               className="font-medium leading-relaxed text-foreground"

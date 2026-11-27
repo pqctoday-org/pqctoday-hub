@@ -22,7 +22,7 @@ for (const { route, width, useHsm } of [
     await page.goto(route)
     const card = page.getByRole('region', { name: /Application message encryption/ })
     await expect(card).toBeVisible()
-    const hsmMode = page.getByText('Live HSM Mode Active', { exact: true }).first()
+    const hsmMode = page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/).first()
     await expect(hsmMode).toBeVisible({ timeout: 20_000 })
     if (!useHsm) await page.getByRole('button', { name: 'Disable', exact: true }).first().click()
 
