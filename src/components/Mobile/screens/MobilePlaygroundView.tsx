@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { PythonWorkbenchLink } from '@/components/ui/PythonWorkbenchLink'
-import { cn } from '@/lib/utils'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { playgroundReturnState, usePlaygroundCatalogState } from '@/hooks/usePlaygroundCatalogState'
 import {
@@ -11,7 +10,6 @@ import {
   FilterRow,
   HowItRunsChip,
   PageHeader,
-  RoleButton,
   roleButtonClass,
   verbLabel,
 } from '@/components/grammar'
@@ -19,11 +17,15 @@ import { playgroundToolMeta } from '@/components/Playground/toolFrame/toolMeta'
 import {
   WORKSHOP_TOOLS,
   SANDBOX_TOOL_COUNT,
-  CATEGORIES,
   type WorkshopTool,
   type ToolDifficulty,
 } from '@/components/Playground/workshopRegistry'
-import { PERSONA_CHIP_LABEL, roleLabel } from '@/components/Playground/cryptoLabMeta'
+import {
+  INDEX_CATEGORIES,
+  indexCategoryFromParam,
+  indexCategoryOf,
+  roleLabel,
+} from '@/components/Playground/cryptoLabMeta'
 import { expandSearchQuery } from '@/components/Playground/cryptoLabTaxonomy'
 import {
   useDeviceCapabilities,
@@ -31,13 +33,9 @@ import {
   unmetRequirements,
   REQUIREMENT_LABELS,
 } from '@/hooks/useDeviceCapabilities'
-import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
-import { moduleIdFromToolLink } from '@/data/moduleToolLinks'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { playgroundJourneyFor } from '@/data/playgroundRoleJourneys'
-import { evidenceForTool } from '@/components/Playground/toolEvidence'
-import { MobileSheet } from '../primitives/Sheet'
 
 // Tools whose own real UI does not distill to a phone screen — dropped from
 // the mobile catalogue entirely rather than linked to a broken experience
@@ -85,8 +83,9 @@ const DIFFICULTY_LABEL: Record<ToolDifficulty, string> = {
  *
  * The phone shows the 34 hand-authored tools only (sandbox scenarios need a desktop Docker
  * runtime), minus the 3 whose own screen does not fit a phone (DROPPED_TOOL_IDS above). A tool
- * card opens a detail sheet; "Try it" opens the real, unmodified `/playground/:id` route
- * (PlaygroundToolRoute.tsx), so this screen is the catalogue layer, not a second copy of a tool.
+ * card opens the real, unmodified `/playground/:id` route (PlaygroundToolRoute.tsx), whose page
+ * starts with the description, where it runs, device warnings and the lesson link; Save is a
+ * bookmark on the card. This screen is the catalogue layer, not a second copy of a tool.
  *
  * The page composes the grammar's parts: the page header (A), the filter row (E), facet pills
  * and a card grid (block 6) whose cards carry the Difficulty and How it runs chips.
@@ -96,14 +95,14 @@ export function MobilePlaygroundView() {
   const search = searchParams.get('q') ?? ''
   // A shared /playground?cat=<category> link opens on that category here too,
   // matching the desktop catalog (which keeps ?cat= in the URL).
-  const category = CATEGORIES.find((value) => value === searchParams.get('cat')) ?? null
+  const category = indexCategoryFromParam(searchParams.get('cat'))
   const difficulty =
     DIFFICULTY_CHIPS.find(({ value }) => value === searchParams.get('difficulty'))?.value ?? 'All'
   const runsHereOnly = searchParams.get('runs') !== '0'
-  const [selected, setSelected] = useState<WorkshopTool | null>(null)
 
   const caps = useDeviceCapabilities()
   const myPlaygroundTools = useBookmarkStore((s) => s.myPlaygroundTools)
+  const toggleBookmark = useBookmarkStore((s) => s.toggleMyPlaygroundTool)
   const role = usePersonaStore((s) => s.selectedPersona)
   const roleJourney = role ? playgroundJourneyFor(role) : null
 
@@ -126,13 +125,16 @@ export function MobilePlaygroundView() {
 
   const categoryCounts = useMemo(() => {
     const counts = new Map<string, number>()
-    for (const t of MOBILE_TOOLS) counts.set(t.category, (counts.get(t.category) ?? 0) + 1)
+    for (const t of MOBILE_TOOLS) {
+      const group = indexCategoryOf(t.category)
+      counts.set(group, (counts.get(group) ?? 0) + 1)
+    }
     return counts
   }, [])
 
   const filtered = useMemo(() => {
     let tools = MOBILE_TOOLS
-    if (category) tools = tools.filter((t) => t.category === category)
+    if (category) tools = tools.filter((t) => indexCategoryOf(t.category) === category)
     if (difficulty !== 'All') tools = tools.filter((t) => t.difficulty === difficulty)
     if (runsHereOnly) tools = tools.filter((t) => toolFitness(t.requires, caps) === 'runs')
     const q = search.trim().toLowerCase()
@@ -156,6 +158,7 @@ export function MobilePlaygroundView() {
   const toCard = (tool: WorkshopTool) => {
     const unmet = tool.requires.length > 0 ? unmetRequirements(tool.requires, caps) : []
     const howItRuns = playgroundToolMeta(tool.id)?.howItRuns
+    const bookmarked = myPlaygroundTools.includes(tool.id)
     return {
       id: tool.id,
       title: tool.name,
@@ -169,15 +172,20 @@ export function MobilePlaygroundView() {
               <Chip family="category" word="Needs a desktop" />
             </span>
           )}
-          {myPlaygroundTools.includes(tool.id) && <Chip family="category" word="Saved" />}
         </div>
       ),
       body: tool.description,
       action: {
         label: verbLabel('open'),
         ariaLabel: `${verbLabel('open')} ${tool.name}`,
-        onClick: () => setSelected(tool),
+        href: `/playground/${tool.id}`,
+        state: playgroundReturnState(searchParams, tool.id),
         dataAttrs: { 'data-playground-open': '' } as const,
+      },
+      bookmark: {
+        label: bookmarked ? 'Remove from My tools' : 'Add to My tools',
+        pressed: bookmarked,
+        onToggle: () => toggleBookmark(tool.id),
       },
     }
   }
@@ -221,7 +229,7 @@ export function MobilePlaygroundView() {
 
       <FilterRow
         facetKey="cat"
-        facets={CATEGORIES.map((cat) => ({
+        facets={INDEX_CATEGORIES.map((cat) => ({
           slug: cat,
           label: cat,
           count: categoryCounts.get(cat) ?? 0,
@@ -282,105 +290,6 @@ export function MobilePlaygroundView() {
         key-tree visual, and OpenSSL Studio&apos;s full terminal + file-manager workspace need a
         wider screen — open those on a laptop too.
       </p>
-
-      <MobileSheet
-        open={!!selected}
-        onClose={() => setSelected(null)}
-        title={selected?.name}
-        large
-        shareUrl={selected ? `/playground/${encodeURIComponent(selected.id)}` : undefined}
-        testId="playground-tool-detail-sheet"
-      >
-        {selected && (
-          <ToolDetailSheetBody tool={selected} caps={caps} catalogueParams={searchParams} />
-        )}
-      </MobileSheet>
-    </div>
-  )
-}
-
-function ToolDetailSheetBody({
-  tool,
-  caps,
-  catalogueParams,
-}: {
-  tool: WorkshopTool
-  caps: ReturnType<typeof useDeviceCapabilities>
-  catalogueParams: URLSearchParams
-}) {
-  const myPlaygroundTools = useBookmarkStore((s) => s.myPlaygroundTools)
-  const toggleBookmark = useBookmarkStore((s) => s.toggleMyPlaygroundTool)
-  const bookmarked = myPlaygroundTools.includes(tool.id)
-  const unmet = tool.requires.length > 0 ? unmetRequirements(tool.requires, caps) : []
-  const howItRuns = playgroundToolMeta(tool.id)?.howItRuns
-  const summary = evidenceForTool(tool.id)?.summary
-  const relatedModuleId = moduleIdFromToolLink(tool.moduleLink)
-  // eslint-disable-next-line security/detect-object-injection -- relatedModuleId is derived from the tool's own registry-declared moduleLink, not user input
-  const relatedModuleTitle = relatedModuleId ? MODULE_CATALOG[relatedModuleId]?.title : undefined
-
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <Chip family="category" word={DIFFICULTY_LABEL[tool.difficulty]} />
-        {howItRuns && <HowItRunsChip word={howItRuns} />}
-        <Chip family="category" word={tool.category} />
-      </div>
-      <p className="type-body">{tool.description}</p>
-      {summary && <p className="type-small text-muted-foreground">{summary}</p>}
-
-      <p className="type-eyebrow">Algorithms</p>
-      <div className="flex flex-wrap gap-1.5">
-        {tool.algorithms.map((a) => (
-          <Chip key={a} family="category" word={a} />
-        ))}
-      </div>
-
-      {relatedModuleId && relatedModuleTitle && (
-        <Link to={tool.moduleLink} className={roleButtonClass('secondary')}>
-          Related module: {relatedModuleTitle}
-        </Link>
-      )}
-
-      {tool.recommendedPersonas.length > 0 && (
-        <div className="flex flex-col gap-1.5">
-          <p className="type-eyebrow">Recommended for</p>
-          <div className="flex flex-wrap gap-1.5">
-            {tool.recommendedPersonas.map((p) => (
-              // eslint-disable-next-line security/detect-object-injection -- p is a PersonaId union key
-              <Chip key={p} family="category" word={PERSONA_CHIP_LABEL[p]} />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {unmet.length > 0 && (
-        <p className="type-small text-muted-foreground">
-          <span className="font-semibold text-foreground">
-            This tool will not run on this device.
-          </span>{' '}
-          It needs {unmet.map((r) => REQUIREMENT_LABELS[r]).join(' and ')}.
-        </p>
-      )}
-
-      <div className="flex gap-2.5">
-        {/* Demoted when this device can't run it: a full-weight primary directly under a "will not
-            run on this device" line would invite a click that cannot work. */}
-        <Link
-          to={`/playground/${tool.id}`}
-          state={playgroundReturnState(catalogueParams, tool.id)}
-          aria-label={`${verbLabel('tryIt')}: ${tool.name}`}
-          className={cn('flex-1', roleButtonClass(unmet.length > 0 ? 'secondary' : 'primary'))}
-        >
-          {verbLabel('tryIt')}
-        </Link>
-        <RoleButton
-          onClick={() => toggleBookmark(tool.id)}
-          aria-pressed={bookmarked}
-          emphasis="secondary"
-        >
-          {bookmarked ? 'Saved' : verbLabel('save')}
-        </RoleButton>
-      </div>
     </div>
   )
 }

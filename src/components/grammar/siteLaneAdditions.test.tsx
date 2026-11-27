@@ -235,3 +235,72 @@ describe('Workbench with no instrument yet', () => {
     expect(screen.getByText('Outcome')).toBeInTheDocument()
   })
 })
+
+describe('CardGrid: a small Save toggle and a start action', () => {
+  const card = {
+    id: 'a',
+    title: 'Tool A',
+    action: { label: 'Open', ariaLabel: 'Open Tool A', href: '/tools/a' },
+  }
+
+  it('draws Save as a bookmark toggle with aria-pressed, beside the title, and reports each press', () => {
+    const onToggle = vi.fn()
+    const { rerender } = render(
+      <MemoryRouter>
+        <CardGrid
+          title="Tools"
+          cards={[{ ...card, bookmark: { label: 'Add to My tools', pressed: false, onToggle } }]}
+        />
+      </MemoryRouter>
+    )
+    const save = screen.getByRole('button', { name: 'Add to My tools' })
+    expect(save).toHaveAttribute('aria-pressed', 'false')
+    expect(save.className).toContain('max-md:min-h-[44px]')
+    fireEvent.click(save)
+    expect(onToggle).toHaveBeenCalledTimes(1)
+    rerender(
+      <MemoryRouter>
+        <CardGrid
+          title="Tools"
+          cards={[
+            { ...card, bookmark: { label: 'Remove from My tools', pressed: true, onToggle } },
+          ]}
+        />
+      </MemoryRouter>
+    )
+    expect(screen.getByRole('button', { name: 'Remove from My tools' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    // Save never replaces the card's one action.
+    expect(screen.getByRole('link', { name: 'Open Tool A' })).toHaveAttribute('href', '/tools/a')
+  })
+
+  it('keeps a card without them as it was: one link, no buttons', () => {
+    render(
+      <MemoryRouter>
+        <CardGrid title="Tools" cards={[card]} />
+      </MemoryRouter>
+    )
+    expect(screen.getByRole('link', { name: 'Open Tool A' })).toBeInTheDocument()
+    expect(screen.queryAllByRole('button')).toHaveLength(0)
+  })
+
+  it('draws the start action after the open action, and it can be disabled', () => {
+    const onClick = vi.fn()
+    render(
+      <MemoryRouter>
+        <CardGrid
+          title="Tools"
+          cards={[{ ...card, startAction: { label: 'Start runtime', onClick, disabled: true } }]}
+        />
+      </MemoryRouter>
+    )
+    const start = screen.getByRole('button', { name: 'Start runtime' })
+    expect(start).toBeDisabled()
+    expect(
+      screen.getByRole('link', { name: 'Open Tool A' }).compareDocumentPosition(start) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+  })
+})

@@ -4,8 +4,8 @@
 // or intent, plus verb shortcuts that jump to an intent view. Keyboard: ↑/↓ move
 // a single highlighted index across the flat verb+tool list, ↵ activates, Esc
 // closes. It searches the universe passed in — sandbox tools stay searchable
-// even while the runtime is off (dim, not hide); picking one opens the same
-// detail modal that gates "Open tool" behind a locked state.
+// even while the runtime is off (dim, not hide); picking one opens the tool's
+// own page, which says where it runs and offers the sandbox Start action.
 import React, { useMemo, useRef, useState } from 'react'
 import FocusLock from 'react-focus-lock'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'

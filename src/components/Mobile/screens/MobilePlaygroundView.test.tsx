@@ -3,7 +3,8 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { render, screen, fireEvent, within, act } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { MobilePlaygroundView } from './MobilePlaygroundView'
-import { WORKSHOP_TOOLS, CATEGORIES } from '@/components/Playground/workshopRegistry'
+import { WORKSHOP_TOOLS } from '@/components/Playground/workshopRegistry'
+import { INDEX_CATEGORIES, indexCategoryOf } from '@/components/Playground/cryptoLabMeta'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { playgroundToolMeta } from '@/components/Playground/toolFrame/toolMeta'
@@ -92,8 +93,10 @@ describe('MobilePlaygroundView', () => {
 
   it('renders every real category as a filter chip with a live, non-invented count', () => {
     renderView()
-    for (const cat of CATEGORIES) {
-      const count = MOBILE_TOOLS.filter((t) => t.category === cat).length
+    // Six categories: the Digital Identity tool counts under Blockchain & Digital Assets.
+    expect(INDEX_CATEGORIES).toHaveLength(6)
+    for (const cat of INDEX_CATEGORIES) {
+      const count = MOBILE_TOOLS.filter((t) => indexCategoryOf(t.category) === cat).length
       if (count === 0) continue // a category could be fully dropped in principle
       expect(
         screen.getByRole('button', {
@@ -140,14 +143,16 @@ describe('MobilePlaygroundView', () => {
     if (nonMatch) expect(screen.queryByText(nonMatch.name)).not.toBeInTheDocument()
   })
 
-  it('saves a tool to "My tools" from its detail sheet (real useBookmarkStore) and marks the card Saved', () => {
+  it('saves a tool to "My tools" from a small bookmark toggle on its card (real useBookmarkStore)', () => {
     renderView()
     const first = MOBILE_TOOLS[0]
-    fireEvent.click(screen.getByRole('button', { name: `Open ${first.name}` }))
-    const sheet = screen.getByTestId('playground-tool-detail-sheet')
-    fireEvent.click(within(sheet).getByRole('button', { name: 'Save' }))
+    const grid = screen.getByTestId('playground-tools-grid')
+    const card = within(grid).getByRole('heading', { name: first.name }).closest('li')!
+    const save = within(card).getByRole('button', { name: 'Add to My tools' })
+    expect(save).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(save)
     expect(useBookmarkStore.getState().myPlaygroundTools).toContain(first.id)
-    expect(within(sheet).getByRole('button', { name: 'Saved' })).toHaveAttribute(
+    expect(within(card).getByRole('button', { name: 'Remove from My tools' })).toHaveAttribute(
       'aria-pressed',
       'true'
     )
@@ -171,55 +176,34 @@ describe('MobilePlaygroundView', () => {
     expect(screen.getByText(/Docker-backed sandbox scenarios are on a laptop/i)).toBeInTheDocument()
   })
 
-  it('tapping a tool card opens the real detail sheet with its algorithms, and Close dismisses it', () => {
+  it('a tool card is one real link to the real, unmodified /playground/:id route: no detail sheet', () => {
     renderView()
     const first = MOBILE_TOOLS[0]
-    fireEvent.click(screen.getByRole('button', { name: `Open ${first.name}` }))
-    const sheet = screen.getByTestId('playground-tool-detail-sheet')
-    expect(sheet).toBeInTheDocument()
-    for (const algo of first.algorithms) {
-      expect(within(sheet).getByText(algo)).toBeInTheDocument()
-    }
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    const open = within(screen.getByTestId('playground-tools-grid')).getByRole('link', {
+      name: `Open ${first.name}`,
+    })
+    expect(open).toHaveAttribute('href', `/playground/${first.id}`)
+    expect(screen.queryByRole('button', { name: `Open ${first.name}` })).toBeNull()
     expect(screen.queryByTestId('playground-tool-detail-sheet')).not.toBeInTheDocument()
   })
 
-  it('the detail sheet\'s "Try it" is a real link to the real, unmodified /playground/:id route', () => {
-    renderView()
-    const first = MOBILE_TOOLS[0]
-    fireEvent.click(screen.getByRole('button', { name: `Open ${first.name}` }))
-    const sheet = screen.getByTestId('playground-tool-detail-sheet')
-    expect(within(sheet).getByRole('link', { name: `Try it: ${first.name}` })).toHaveAttribute(
-      'href',
-      `/playground/${first.id}`
+  it('a link that names Digital Identity (?cat=) lands on the merged category', () => {
+    render(
+      <MemoryRouter initialEntries={['/playground?cat=Digital%20Identity']}>
+        <MobilePlaygroundView />
+      </MemoryRouter>
     )
+    const merged = MOBILE_TOOLS.filter(
+      (t) => indexCategoryOf(t.category) === 'Blockchain & Digital Assets'
+    )
+    expect(merged.some((t) => t.category === 'Digital Identity')).toBe(true)
+    for (const t of merged) expect(screen.getByText(t.name)).toBeInTheDocument()
   })
 
-  it('the detail sheet shows a real related-module link only when moduleLink is a real /learn/ route', () => {
-    renderView()
-    // slh-dsa's real moduleLink is '/learn/slh-dsa' (workshopRegistry.tsx)
-    const withModule = MOBILE_TOOLS.find((t) => t.id === 'slh-dsa')
-    expect(withModule).toBeDefined()
-    fireEvent.click(screen.getByRole('button', { name: `Open ${withModule!.name}` }))
-    const sheet = screen.getByTestId('playground-tool-detail-sheet')
-    expect(within(sheet).getByText(/Related module/i)).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
-
-    // Every tool on the phone now opens a lesson: the one that did not (the KMIP control plane)
-    // was linked to Crypto Agility on 25 Nov 2026, and the only tool still without a lesson,
-    // OpenSSL Studio, is not offered on the phone. The "no /learn/ route, no link" rule itself
-    // is covered in moduleToolLinks.test.ts (moduleIdFromToolLink).
+  it('every phone tool has a lesson to link to from its own page', () => {
+    // The tool page's header carries the lesson link; the catalogue no longer repeats it.
     expect(
       MOBILE_TOOLS.filter((t) => !t.moduleLink.startsWith('/learn/')).map((t) => t.id)
     ).toEqual([])
-
-    // The KMIP control plane tool is linked to the Crypto Agility lesson (owner, 25 Nov 2026):
-    // its card shows the related module, and its own page stays /playground/cacp.
-    const kmip = MOBILE_TOOLS.find((t) => t.id === 'cacp-kmip')
-    expect(kmip?.moduleLink).toBe('/learn/crypto-agility')
-    fireEvent.click(screen.getByRole('button', { name: `Open ${kmip!.name}` }))
-    const sheet3 = screen.getByTestId('playground-tool-detail-sheet')
-    expect(within(sheet3).getByText(/Related module/i)).toBeInTheDocument()
   })
 })

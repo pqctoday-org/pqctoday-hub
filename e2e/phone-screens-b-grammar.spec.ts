@@ -78,19 +78,23 @@ test('Business tools on a phone: the tool that needs a desktop has no way to ope
   await expect(card.getByRole('link')).toHaveCount(0)
 })
 
-test('Playground on a phone: a card opens the detail sheet with Try it', async ({ page }) => {
+test('Playground on a phone: a card opens the tool page, and Save is a small toggle', async ({
+  page,
+}) => {
   await seed(page, 'light')
   await page.goto('/playground')
-  await page
-    .getByRole('button', { name: /^Open / })
-    .first()
-    .click()
-  const sheet = page.getByTestId('playground-tool-detail-sheet')
-  await expect(sheet).toBeVisible()
-  await expect(sheet.getByRole('link', { name: /^Try it:/ })).toHaveAttribute(
-    'href',
-    /^\/playground\//
+  const card = page.locator('[data-playground-result]').first()
+  const save = card.getByRole('button', { name: /My tools$/ })
+  await expect(save).toHaveAttribute('aria-pressed', 'false')
+  await save.click()
+  await expect(card.getByRole('button', { name: 'Remove from My tools' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
   )
+  await expect(page.getByTestId('playground-tool-detail-sheet')).toHaveCount(0)
+  await card.getByRole('link', { name: /^Open / }).click()
+  await expect(page).toHaveURL(/\/playground\/[a-z0-9-]+$/)
+  await expect(page.locator('[data-tool-run-context]')).toBeVisible()
 })
 
 test('Learn on a phone: the four views are one tab bar and keep the view in the address', async ({

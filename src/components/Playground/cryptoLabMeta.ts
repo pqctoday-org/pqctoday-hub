@@ -61,8 +61,46 @@ export const CATEGORY_META: Record<WorkshopCategory, CategoryMeta> = {
   },
 }
 
-/** Sidebar order — domain categories only (no "Sandbox" facet). */
-export const SIDEBAR_CATEGORIES: readonly WorkshopCategory[] = CATEGORIES
+/**
+ * The index shows six categories, not the registry's seven (owner decision 18): the one Digital
+ * Identity tool joins Blockchain & Digital Assets, which then holds four. Each tool keeps its own
+ * category (its page, its address and its chip say so); only the index groups them.
+ */
+const INDEX_MERGES: Readonly<Record<string, WorkshopCategory>> = {
+  'Digital Identity': 'Blockchain & Digital Assets',
+}
+
+/** The index category a registry category sits in (a tool's `category` is a plain string). */
+export function indexCategoryOf(category: string): string {
+  // eslint-disable-next-line security/detect-object-injection -- a registry category name, not user input
+  return INDEX_MERGES[category] ?? category
+}
+
+/** A value from an address (`?cat=`) as an index category: an older `Digital Identity` link lands on the merged one. */
+export function indexCategoryFromParam(value: string | null): WorkshopCategory | null {
+  const found = CATEGORIES.find((c) => c === value)
+  return found ? (indexCategoryOf(found) as WorkshopCategory) : null
+}
+
+/** The registry categories one index category holds, its own first. */
+export function indexCategoryMembers(category: WorkshopCategory): WorkshopCategory[] {
+  return [category, ...CATEGORIES.filter((c) => c !== category && indexCategoryOf(c) === category)]
+}
+
+/** What an index category says about itself: each member's own line, joined. */
+export function indexCategoryDescription(category: WorkshopCategory): string {
+  return indexCategoryMembers(category)
+    .map((c) => CATEGORY_META[c].description)
+    .join(' ')
+}
+
+/** The categories of the index, its sidebar and its cards (six). */
+export const INDEX_CATEGORIES: readonly WorkshopCategory[] = CATEGORIES.filter(
+  (c) => indexCategoryOf(c) === c
+)
+
+/** Sidebar order, the same six as the cards; no "Sandbox" facet. */
+export const SIDEBAR_CATEGORIES: readonly WorkshopCategory[] = INDEX_CATEGORIES
 
 /** "Viewing as" role options — `null` = Everyone (no role). */
 export interface RoleOption {

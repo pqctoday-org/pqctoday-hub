@@ -298,7 +298,7 @@ function whatThisMeans(r: OpResult): string | null {
 type PresetLoadOutcome = 'applied' | 'failed' | 'superseded'
 
 export function KmipPlaygroundView() {
-  const { pathname } = useLocation()
+  const { pathname, state: locationState } = useLocation()
   const role = usePersonaStore((s) => s.selectedPersona)
   const viewAccess = usePersonaStore((s) => s.viewAccess)
   const workbenchHidden = hidesWorkbench(role, viewAccess)
@@ -356,6 +356,9 @@ export function KmipPlaygroundView() {
   // the op to expand on Operate › Single Request. `?op=` deep-links it.
   const [pendingOp, setPendingOp] = useState<string | null>(() => searchParams.get('op'))
   const urlSyncReady = useRef(false)
+  // Read through a ref: a new location object must not re-run the address write.
+  const locationStateRef = useRef(locationState)
+  locationStateRef.current = locationState
   useEffect(() => {
     if (!urlSyncReady.current) {
       urlSyncReady.current = true
@@ -386,7 +389,8 @@ export function KmipPlaygroundView() {
         else next.delete('view')
         return next
       },
-      { replace: true }
+      // Keep the catalogue's return state, so "Back to tool results" survives the address write.
+      { replace: true, state: locationStateRef.current }
     )
   }, [plane, policyView, operateMode, inspectView, setSearchParams])
   // A persona switch (or a stale ?tab=dev link) can land a gated persona on
