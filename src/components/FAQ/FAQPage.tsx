@@ -274,6 +274,7 @@ export function FAQPage({ inDrawer = false }: { inDrawer?: boolean } = {}) {
         <section data-faq-lead>
           <AccordionGroup
             title={`Start here as ${PERSONAS[selectedPersona].label}`}
+            mountClosed={false}
             items={leadItems.map((item) => ({
               id: faqSlug(item),
               title: questionTitle(item, true),
@@ -298,6 +299,7 @@ export function FAQPage({ inDrawer = false }: { inDrawer?: boolean } = {}) {
             <section key={cat.id} id={cat.id} data-faq-category>
               <AccordionGroup
                 title={cat.title}
+                mountClosed={false}
                 openId={inThisCategory ? openSlug : null}
                 onOpenChange={(id) => {
                   setQuestion(id)
