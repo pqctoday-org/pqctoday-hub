@@ -83,3 +83,20 @@ is block 12.
 ## Change log of published props
 
 - 4.229.0: first publication.
+- 4.229.0, Learn tabs and quiz (all optional; without them a part renders as before):
+  - `PageTab.dot`: a small in-progress mark, with the tab's title saying "In progress". `PageTabBar`
+    `tabId` and `panelId`: the ids of the tabs and the panel the selected tab controls
+    (`aria-controls`). Every tab carries `data-workshop-target="tab-<slug>"` for guided cues.
+  - `GridCard.action.ariaLabel`, `.pressed` (a toggle card: `aria-pressed`, primary look when on)
+    and `.targetId` (`data-workshop-target`). `CardGrid.columns={1}`: one full-width column.
+  - `WizardStep`: `options`, `value` and `onChange` may be left out when the step has a `body`;
+    `body`, `canContinue`, `finishLabel` (the word of the last step, "Start") and `continueTarget`.
+    `WizardOption.describedBy` and `.inputRef`.
+  - `WizardFooter.nextDisabled` and `.targets` (`data-workshop-target` of Back, Skip step, Run
+    step and Next).
+  - `RelatedItem.href` and `.external` (a row that is a link), `.extra` (chips and facts after the
+    title) and `.note` (a line under the row).
+  - `CheckYourself.controller` (the caller keeps the position, the picks and which answers are
+    checked: choose, then Check answer, then the options lock) and `.finish` (the button that
+    ends a run). `CheckQuestion.correctIds` (several right answers: check boxes), `.eyebrow` (a
+    line above the question) and `.after(correct)` (a link or a follow-up under the feedback).
