@@ -19,6 +19,8 @@ interface HeatmapGridProps {
   cells: HeatmapCell[][]
   colorScale?: 'risk' | 'priority' | 'readiness'
   onCellClick?: (row: number, col: number) => void
+  /** The cell the reader picked (the address's `?cell=`): drawn as chosen, with `aria-pressed`. */
+  selectedCell?: { row: number; col: number } | null
 }
 
 function getCellColor(value: number, scale: 'risk' | 'priority' | 'readiness'): string {
@@ -53,6 +55,7 @@ export const HeatmapGrid: React.FC<HeatmapGridProps> = ({
   cells,
   colorScale = 'risk',
   onCellClick,
+  selectedCell,
 }) => {
   return (
     <div className="space-y-4">
@@ -80,26 +83,45 @@ export const HeatmapGrid: React.FC<HeatmapGridProps> = ({
                 </td>
                 {columns.map((col, colIdx) => {
                   const cell = cells[rowIdx]?.[colIdx] ?? { value: 0 }
+                  const picked = selectedCell?.row === rowIdx && selectedCell?.col === colIdx
+                  const content =
+                    cell.labels && cell.labels.length > 0 ? (
+                      <div className="flex flex-col gap-1 items-stretch">
+                        {cell.labels.map((l) => (
+                          <div
+                            key={l}
+                            className="bg-background/80 rounded px-1 py-0.5 text-[11px] font-medium text-foreground truncate leading-tight"
+                          >
+                            {l}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      (cell.label ?? cell.value)
+                    )
                   return (
                     <td
                       key={col}
-                      className={`p-2 text-center text-sm font-medium border-b border-border transition-colors align-top ${getCellColor(cell.value, colorScale)} ${onCellClick ? 'cursor-pointer hover:opacity-80' : ''}`}
-                      onClick={() => onCellClick?.(rowIdx, colIdx)}
+                      className={`p-1 text-center text-sm font-medium border-b border-border transition-colors align-top ${getCellColor(cell.value, colorScale)} ${picked ? 'outline-3 -outline-offset-3 outline-solid outline-ring' : ''}`}
                       title={cell.tooltip ?? `${row} / ${col}: ${cell.value}`}
                     >
-                      {cell.labels && cell.labels.length > 0 ? (
-                        <div className="flex flex-col gap-1 items-stretch">
-                          {cell.labels.map((l) => (
-                            <div
-                              key={l}
-                              className="bg-background/80 rounded px-1 py-0.5 text-[11px] font-medium text-foreground truncate leading-tight"
-                            >
-                              {l}
-                            </div>
-                          ))}
-                        </div>
+                      {onCellClick ? (
+                        // eslint-disable-next-line no-restricted-syntax -- the whole cell is the control
+                        <button
+                          type="button"
+                          aria-pressed={picked}
+                          aria-label={`${row} / ${col}: ${
+                            cell.labels && cell.labels.length > 0
+                              ? cell.labels.join(', ')
+                              : (cell.label ?? cell.value)
+                          }`}
+                          onClick={() => onCellClick(rowIdx, colIdx)}
+                          className="min-h-[44px] w-full cursor-pointer rounded p-1 hover:opacity-80 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                        >
+                          {content}
+                        </button>
                       ) : (
-                        (cell.label ?? cell.value)
+                        <div className="p-1">{content}</div>
                       )}
                     </td>
                   )

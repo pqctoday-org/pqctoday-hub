@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { OriginChip, PairedSlider } from '@/components/grammar'
+import { OriginChip, PairedSlider, StatTiles } from '@/components/grammar'
 import { inventoryCoverageText, SYSTEMS_INVENTORIED } from './inventoryCoverage'
 import React, { useState, useCallback, useMemo, useEffect, useId } from 'react'
 import { ChevronDown, ChevronUp, Lock, Target } from 'lucide-react'
@@ -29,7 +29,7 @@ import {
   reportingOnlyStatus,
   withoutNeverEnteredReportingScores,
 } from './reportingOnlyMeasure'
-import { formatDateStamp } from '@/lib/format'
+import { formatDateStamp, formatScore } from '@/lib/format'
 
 export interface ScorecardDimension {
   id: string
@@ -105,6 +105,8 @@ interface DataDrivenScorecardProps {
   onValueOriginsChange?: (origins: Record<string, KpiValueOrigin>) => void
   /** Hide the composite until this share of the weight of the KPIs that can be scored has evidence. */
   minimumCoverageForOverall?: number
+  /** The lens the headline score reads under ("Executive lens"). Default: the scorecard's title. */
+  lens?: string
   /** Structured evidence fields shared by screen, saved artifacts and exports. */
   observations?: Record<string, ScorecardObservation>
   onObservationChange?: (dimensionId: string, observation: ScorecardObservation) => void
@@ -150,6 +152,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
   initialValueOrigins,
   onValueOriginsChange,
   minimumCoverageForOverall = 0,
+  lens,
   observations = {},
   onObservationChange,
 }) => {
@@ -524,37 +527,32 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Overall score */}
-      <div className="glass-panel p-6 text-center">
-        {/* Semantic heading, not just styled text — kpi-tracker and
-            kpi-dashboard were the only on-page structure their pages had at
-            all before this (no h1/h2/h3), a real screen-reader nav gap. */}
-        <h2 className="text-sm font-normal text-muted-foreground mb-2">{title} — Overall Score</h2>
-        {overallAvailable ? (
-          <>
-            <p
-              className={`text-3xl md:text-5xl font-bold ${getScoreColor(weightedTotal, colorScale)}`}
-            >
-              {weightedTotal}
-            </p>
-            <p className="text-sm text-muted-foreground mt-1">/100</p>
-            <OriginChip word="Model" className="mt-2" />
-          </>
-        ) : (
-          <>
-            <p className="text-xl md:text-2xl font-bold text-muted-foreground">Not yet available</p>
-            <OriginChip word="Needs data ›" className="mt-2" />
-          </>
-        )}
-        <p className="text-sm text-muted-foreground mt-2">
+      {/* Overall score: one headline tile, with the lens and the coverage it rests on. */}
+      <div className="flex flex-col gap-3" data-testid="kpi-overall">
+        <StatTiles
+          title={`${title} — Overall Score`}
+          className="[&_ul]:grid-cols-1"
+          tiles={[
+            {
+              id: 'overall',
+              label: 'Overall score',
+              value: overallAvailable
+                ? formatScore(weightedTotal, lens ?? title, Math.round(scoredValueCoverage * 100))
+                : 'Not yet available',
+              valueTestId: 'kpi-overall-score',
+              origin: { word: overallAvailable ? 'Model' : 'Needs data ›' },
+            },
+          ]}
+        />
+        <p className="text-sm text-muted-foreground">
           Scored-value coverage: {Math.round(scoredValueCoverage * 100)}% of the weight of the KPIs
           that can be scored. This is value availability, not evidence verification or production
           readiness.
           {!overallAvailable && ` — enter sample values before interpreting a combined score.`}
         </p>
-        {description && <p className="text-sm text-muted-foreground mt-3">{description}</p>}
+        {description && <p className="text-sm text-muted-foreground">{description}</p>}
         {allowWeightEditing && Math.abs(intendedWeight - 1) > 0.01 && (
-          <p className="text-xs text-status-warning mt-2">
+          <p className="text-xs text-status-warning">
             Configured weights sum to {(intendedWeight * 100).toFixed(0)}% — overall score
             auto-normalises.
           </p>

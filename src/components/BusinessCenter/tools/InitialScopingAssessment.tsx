@@ -22,7 +22,8 @@ import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
-import { StatTiles } from '@/components/grammar'
+import { DataTable, RoleButton, StatTiles, verbLabel } from '@/components/grammar'
+import { useRegisterOpen } from '@/components/BusinessCenter/lib/useRegisterOpen'
 import { INSTANCES_PER_PRODUCT_ESTIMATE } from '@/data/roleCrosswalk'
 import { formatDateStamp } from '@/lib/format'
 
@@ -429,12 +430,17 @@ export const InitialScopingAssessment: React.FC = () => {
     }))
   const removeSystem = (i: number) =>
     setState((prev) => ({ ...prev, systems: prev.systems.filter((_, idx) => idx !== i) }))
-  const addSystem = () =>
+  // The open row is ?open=<position>: the table lists the systems, and opening one moves to its editor.
+  const { open, setOpen } = useRegisterOpen(state.systems.map((_, i) => String(i + 1)))
+  const addSystem = () => {
+    if (state.systems.length >= MAX_SYSTEMS) return
     setState((prev) =>
       prev.systems.length < MAX_SYSTEMS
         ? { ...prev, systems: [...prev.systems, emptySystem()] }
         : prev
     )
+    setOpen(String(state.systems.length + 1))
+  }
   const setEstate = (patch: Partial<EstateBreakdown>) =>
     setState((prev) => ({ ...prev, estate: { ...prev.estate, ...patch } }))
 
@@ -528,9 +534,45 @@ export const InitialScopingAssessment: React.FC = () => {
             {state.systems.length} / {MAX_SYSTEMS}
           </span>
         </div>
+        {state.systems.length > 0 && (
+          <DataTable
+            title="System list"
+            hideTitle
+            caption="System list"
+            rows={state.systems.map((sys, i) => ({ sys, n: String(i + 1) }))}
+            getTag={({ n }) => n}
+            onOpen={(n) => setOpen(n)}
+            openTag={open}
+            columns={[
+              {
+                key: 'name',
+                header: 'System',
+                phone: 'title',
+                render: ({ sys, n }) => sys.name || `System ${n}`,
+              },
+              {
+                key: 'priority',
+                header: 'Priority',
+                phone: 'meta',
+                render: ({ sys }) => sys.priority,
+              },
+              {
+                key: 'ownership',
+                header: 'Owner',
+                phone: 'meta',
+                render: ({ sys }) => sys.ownership,
+              },
+            ]}
+          />
+        )}
         <div className="space-y-2">
           {state.systems.map((sys, i) => (
-            <div key={i} className="rounded border border-border p-2 space-y-1.5">
+            <div
+              key={i}
+              data-register-row={String(i + 1)}
+              aria-current={open === String(i + 1) ? 'true' : undefined}
+              className={`rounded border border-border p-2 space-y-1.5 ${open === String(i + 1) ? 'ring-2 ring-highlight-border' : ''}`}
+            >
               <div className="flex items-center gap-2">
                 <span className="text-[10px] tabular-nums text-muted-foreground w-5 shrink-0">
                   {i + 1}.
@@ -619,16 +661,9 @@ export const InitialScopingAssessment: React.FC = () => {
             </div>
           ))}
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={addSystem}
-          disabled={state.systems.length >= MAX_SYSTEMS}
-          className="h-7"
-        >
-          + Add
-        </Button>
+        <RoleButton onClick={addSystem} disabled={state.systems.length >= MAX_SYSTEMS}>
+          {verbLabel('add', 'system')}
+        </RoleButton>
         <p className="text-[11px] text-muted-foreground">
           Triage the top 20 by <strong>priority tier</strong> (A = internet-exposed + long-lived
           secrecy/trust; B = internal Tier-1; C = everything else) and <strong>owner</strong>. The

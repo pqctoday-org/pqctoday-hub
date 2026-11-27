@@ -19,4 +19,4 @@ export type { Milestone, ExternalDeadline } from './TimelinePlanner'
 
 export { BreachCostModel, type BreachScenarioInputs } from './BreachCostModel'
 
-export { KpiPersonaSelector } from './KpiPersonaSelector'
+export { KpiPersonaSelector, KPI_PERSONA_LABELS } from './KpiPersonaSelector'

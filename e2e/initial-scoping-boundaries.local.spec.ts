@@ -26,7 +26,7 @@ for (const width of [1280, 390]) {
       .getByRole('textbox', { name: 'System 1 protected assets' })
       .fill('Customer records')
 
-    await systems.getByRole('button', { name: '+ Add', exact: true }).click()
+    await systems.getByRole('button', { name: 'Add system', exact: true }).click()
     await systems.getByRole('textbox', { name: 'System 2 name', exact: true }).fill('Metrics')
     await systems
       .getByRole('textbox', { name: 'System 2 dependencies' })

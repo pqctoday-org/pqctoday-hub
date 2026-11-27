@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
-import { PairedSlider, StatTiles, slugify, useToolUrlParamOrLocal } from '@/components/grammar'
+import {
+  PairedSlider,
+  RoleButton,
+  StatTiles,
+  slugify,
+  useToolUrlParamOrLocal,
+} from '@/components/grammar'
 import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import React, { useState, useCallback, useMemo, useEffect } from 'react'
 import { ExportableArtifact } from '../../../common/executive'
@@ -365,6 +371,13 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
   const setExpandedDim = (id: string | null) => {
     setDimTouched(true)
     setOpenDim(id === null ? null : slugify(id))
+  }
+  // The chosen vendor cell is ?cell=<vendor>.<dimension> (slugs); picking one also opens that dimension's card below.
+  const [cellParam, setCellParam] = useToolUrlParamOrLocal('cell', undefined, routed)
+  const pickCell = (vendor: string, dimId: string) => {
+    const key = `${slugify(vendor)}.${slugify(dimId)}`
+    setCellParam(cellParam === key ? null : key)
+    if (cellParam !== key) setExpandedDim(dimId)
   }
 
   // Auto-initialize checked products when selectedItems change
@@ -738,14 +751,24 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
                     </td>
                     {DIMENSIONS.map((d) => {
                       const dimScore = v.dimScores[d.id] ?? null
+                      const picked = cellParam === `${slugify(v.vendor)}.${slugify(d.id)}`
                       return (
                         <td
                           key={d.id}
-                          className={`py-1.5 px-2 text-center ${
+                          className={`p-0.5 text-center ${
                             dimScore === null ? 'text-muted-foreground' : getScoreColor(dimScore)
                           }`}
                         >
-                          {dimScore ?? 'Not assessed'}
+                          <RoleButton
+                            emphasis={picked ? 'primary' : 'quiet'}
+                            dense
+                            aria-pressed={picked}
+                            aria-label={`${v.vendor} — ${d.label}: ${dimScore ?? 'Not assessed'}`}
+                            onClick={() => pickCell(v.vendor, d.id)}
+                            className="w-full justify-center"
+                          >
+                            {dimScore ?? 'Not assessed'}
+                          </RoleButton>
                         </td>
                       )
                     })}
@@ -754,6 +777,28 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
               </tbody>
             </table>
           </div>
+          {(() => {
+            const picked = vendorScorecards
+              .flatMap((v) => DIMENSIONS.map((d) => ({ v, d })))
+              .find(({ v, d }) => cellParam === `${slugify(v.vendor)}.${slugify(d.id)}`)
+            if (!picked) return null
+            const { v, d } = picked
+            return (
+              <div
+                data-cell-detail
+                aria-live="polite"
+                className="mt-3 rounded-2xl border border-border bg-card p-3"
+              >
+                <p className="type-small font-semibold">
+                  {v.vendor} × {d.label}
+                </p>
+                <p className="type-small">
+                  {v.dimScores[d.id] == null ? 'Not assessed' : `${v.dimScores[d.id]} / 100`} ·{' '}
+                  {v.productCount} {v.productCount === 1 ? 'product' : 'products'}
+                </p>
+              </div>
+            )
+          })()}
         </div>
       )}
 

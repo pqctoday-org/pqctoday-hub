@@ -18,6 +18,7 @@ import { usePersonaStore } from '@/store/usePersonaStore'
 import {
   DataDrivenScorecard,
   KpiPersonaSelector,
+  KPI_PERSONA_LABELS,
   type ScorecardObservation,
 } from '@/components/PKILearning/common/executive'
 import { CompleteStepAction } from '@/components/PKILearning/common/CompleteStepAction'
@@ -502,6 +503,7 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
         key={scorecardSeed.key}
         title="PQC Governance KPIs"
         description={`Weighted scorecard — ${activePersona} lens.`}
+        lens={`${KPI_PERSONA_LABELS[activePersona]} lens`}
         dimensions={dimensions}
         colorScale="readiness"
         onScoreChange={handleScoreChange}

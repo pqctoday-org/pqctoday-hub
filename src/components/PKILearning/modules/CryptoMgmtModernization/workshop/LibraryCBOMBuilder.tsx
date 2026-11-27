@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { DOWNLOAD_FORMAT_LABELS } from '@/components/grammar'
+import { DOWNLOAD_FORMAT_LABELS, StatTiles } from '@/components/grammar'
 import { HsmCapabilityEvidence } from '@/components/PKILearning/common/HsmCapabilityEvidence'
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { FlaskConical } from 'lucide-react'
@@ -636,6 +636,42 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                 Unmatched posture/status values are teaching fallbacks, not confirmed certification
                 or availability findings.
               </p>
+            )}
+            {parsedSbom.valid && cbomSlice.length > 0 && (
+              <StatTiles
+                title="CBOM slice summary"
+                className="mb-3"
+                tiles={[
+                  {
+                    id: 'components',
+                    label: 'Components mapped',
+                    value: String(cbomSlice.length),
+                    origin: { word: userSbom.trim() ? 'Yours' : 'Sample' },
+                  },
+                  {
+                    id: 'unmatched',
+                    label: 'Without a catalogue match',
+                    value: String(cbomSlice.filter((row) => !row.matched).length),
+                    origin: { word: 'Catalogue' },
+                  },
+                  {
+                    id: 'past-eol',
+                    label: 'Past end of life',
+                    value: String(cbomSlice.filter((row) => isPastEol(row)).length),
+                    origin: { word: 'Catalogue' },
+                  },
+                  {
+                    id: 'fips-active',
+                    label: 'FIPS active',
+                    value: String(
+                      cbomSlice.filter(
+                        (row) => row.fipsStatus === 'active' || row.fipsStatus === 'active-pqc'
+                      ).length
+                    ),
+                    origin: { word: 'Catalogue' },
+                  },
+                ]}
+              />
             )}
             {!parsedSbom.valid ? (
               <p role="alert" className="text-xs text-status-error">

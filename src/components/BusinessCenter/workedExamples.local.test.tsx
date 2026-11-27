@@ -96,9 +96,7 @@ describe('worked-example numbers come from the live calculation (B8)', () => {
     render(<KPIDashboardBuilder />)
     fireEvent.click(screen.getByRole('button', { name: 'Load sample baseline' }))
     const shown = () =>
-      screen
-        .getByRole('heading', { name: /Overall Score/ })
-        .parentElement!.textContent!.match(/Overall Score(\d+)\/100/)?.[1]
+      screen.getByTestId('kpi-overall-score').textContent!.match(/^(\d+) \/ 100/)?.[1]
     expect(shown()).toBe(quoted[0])
     fireEvent.click(screen.getByTestId('persona-tab-architect'))
     expect(shown()).toBe(quoted[1])
