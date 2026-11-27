@@ -6,13 +6,13 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     "You can't migrate crypto you can't see; a Cryptography Bill of Materials is the inventory every later phase depends on.",
   learnSections: [
-    { id: 'cbom-why', label: 'Why a CBOM' },
-    { id: 'cbom-formats', label: 'CycloneDX vs SPDX' },
-    { id: 'cbom-discovery', label: 'Layered Crypto Discovery' },
-    { id: 'cbom-estate', label: 'Estate Fields' },
-    { id: 'cbom-context', label: 'Key Identity & Provenance' },
-    { id: 'cbom-codify', label: 'Codifying Crypto' },
-    { id: 'cbom-verify', label: 'Machine-Verifiable CBOM' },
+    { id: 'cbom-why', label: 'Why a CBOM, and where Phase 2 sits' },
+    { id: 'cbom-formats', label: 'Formats & governance: CycloneDX vs SPDX' },
+    { id: 'cbom-discovery', label: 'Find all the crypto: layered discovery' },
+    { id: 'cbom-estate', label: 'Estate mapping — what to record per instance' },
+    { id: 'cbom-context', label: "Key identity, provenance & where it's managed" },
+    { id: 'cbom-codify', label: 'Codifying & normalizing crypto' },
+    { id: 'cbom-verify', label: 'Make it machine-verifiable & protect it' },
   ],
   workshopSteps: [
     { id: 'source-coverage-mapper', label: 'Source Coverage Mapper' },

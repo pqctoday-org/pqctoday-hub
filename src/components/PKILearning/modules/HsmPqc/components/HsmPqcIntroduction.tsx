@@ -1,16 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { KeyEncodingSizingExercise } from '@/components/ui/KeyEncodingSizingExercise'
 import { HsmCapabilityEvidence } from '@/components/PKILearning/common/HsmCapabilityEvidence'
-import React, { useState } from 'react'
-import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection, ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
+import React from 'react'
+import { LearnSection, useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
 import {
   Server,
   Lock,
   Cloud,
   ArrowRight,
-  ChevronDown,
-  ChevronUp,
   Shield,
   Cpu,
   AlertTriangle,
@@ -33,7 +32,6 @@ import { Button } from '@/components/ui/button'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { HARDWARE_MAINTENANCE_SECTION } from '../data/hardwareMaintenanceSection'
 
@@ -50,43 +48,6 @@ const VendorStatusBadge: React.FC<{ vendorId: string }> = ({ vendorId }) => {
     <span className={`text-[10px] px-2 py-0.5 rounded border font-bold ${status.className}`}>
       {status.label}
     </span>
-  )
-}
-
-interface CollapsibleSectionProps {
-  title: string
-  icon: React.ReactNode
-  defaultOpen?: boolean
-  children: React.ReactNode
-}
-
-const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  title,
-  icon,
-  defaultOpen = false,
-  children,
-}) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-
-  return (
-    <section className="glass-panel overflow-hidden">
-      <Button
-        variant="ghost"
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between p-6 text-left"
-      >
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-primary/10">{icon}</div>
-          <h2 className="text-xl font-bold text-gradient">{title}</h2>
-        </div>
-        {isOpen ? (
-          <ChevronUp size={20} className="text-muted-foreground shrink-0" />
-        ) : (
-          <ChevronDown size={20} className="text-muted-foreground shrink-0" />
-        )}
-      </Button>
-      {isOpen && <div className="px-6 pb-6 space-y-4">{children}</div>}
-    </section>
   )
 }
 
@@ -131,7 +92,8 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
   return (
     <div className="space-y-8 w-full">
       {/* Section 1: HSM Architecture for PQC */}
-      <CollapsibleSection
+      <LearnSection
+        sectionId="hsm-architecture"
         title="HSM Architecture for PQC"
         icon={<Server size={24} className="text-primary" />}
         defaultOpen={true}
@@ -244,425 +206,422 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             </div>
           </div>
         </div>
-      </CollapsibleSection>
+      </LearnSection>
 
       {/* Section 2: PKCS#11 v3.2 PQC Mechanisms */}
-      <div data-section-id="pkcs11" className="scroll-mt-20">
-        <CollapsibleSection
-          title="PKCS#11 v3.2 PQC Mechanisms"
-          icon={<Lock size={24} className="text-primary" />}
-        >
-          <div className="space-y-4 text-sm text-foreground/80">
-            <p>
-              <strong>PKCS#11 v3.2</strong> (OASIS Standard, 3 June 2026) introduces new mechanism
-              types for post-quantum cryptography. These define how applications interact with PQC
-              keys inside HSMs via the standard Cryptoki API.
-            </p>
+      <LearnSection
+        sectionId="pkcs11"
 
-            <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">New PQC Key Types</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div>
-                  <span className="font-mono text-primary">CKK_ML_KEM</span>
-                  <p className="text-muted-foreground mt-1">
-                    Key type for ML-KEM (FIPS 203) key encapsulation mechanism. Public keys are
-                    1,184 B (ML-KEM-768), requiring applications to accommodate larger buffer sizes.
-                  </p>
-                </div>
-                <div>
-                  <span className="font-mono text-primary">CKK_ML_DSA</span>
-                  <p className="text-muted-foreground mt-1">
-                    Key type for ML-DSA (FIPS 204) digital signatures. Signatures are 3,309 B
-                    (ML-DSA-65), so a 64 B buffer is insufficient. For functions using
-                    PKCS#11&apos;s variable-output convention, first query the required length with
-                    a null output buffer, then allocate accordingly. Handle CKR_BUFFER_TOO_SMALL
-                    using the returned required length; insufficient capacity does not itself
-                    establish a memory overflow.
-                  </p>
-                </div>
+        title="PKCS#11 v3.2 PQC Mechanisms"
+        icon={<Lock size={24} className="text-primary" />}
+      >
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            <strong>PKCS#11 v3.2</strong> (OASIS Standard, 3 June 2026) introduces new mechanism
+            types for post-quantum cryptography. These define how applications interact with PQC
+            keys inside HSMs via the standard Cryptoki API.
+          </p>
+
+          <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
+            <h3 className="text-sm font-bold text-foreground mb-2">New PQC Key Types</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <span className="font-mono text-primary">CKK_ML_KEM</span>
+                <p className="text-muted-foreground mt-1">
+                  Key type for ML-KEM (FIPS 203) key encapsulation mechanism. Public keys are 1,184
+                  B (ML-KEM-768), requiring applications to accommodate larger buffer sizes.
+                </p>
+              </div>
+              <div>
+                <span className="font-mono text-primary">CKK_ML_DSA</span>
+                <p className="text-muted-foreground mt-1">
+                  Key type for ML-DSA (FIPS 204) digital signatures. Signatures are 3,309 B
+                  (ML-DSA-65), so a 64 B buffer is insufficient. For functions using PKCS#11&apos;s
+                  variable-output convention, first query the required length with a null output
+                  buffer, then allocate accordingly. Handle CKR_BUFFER_TOO_SMALL using the returned
+                  required length; insufficient capacity does not itself establish a memory
+                  overflow.
+                </p>
               </div>
             </div>
-
-            {/* Classical Mechanisms Table */}
-            <h3 className="text-sm font-bold text-foreground">Classical Mechanisms (v2.40+)</h3>
-            <ResponsiveTable
-              caption="Classical PKCS#11 mechanisms from v2.40"
-              testId="hsm-classical-mechanisms"
-              head={['Mechanism', 'Code', 'Description', 'Key Size']}
-              rows={classicalMechanisms.map((m) => [
-                <span key="n" className="font-mono">
-                  {m.name}
-                </span>,
-                <span key="c" className="font-mono text-muted-foreground">
-                  {m.mechanismCode}
-                </span>,
-                <span key="d" className="text-muted-foreground">
-                  {m.description}
-                </span>,
-                <span key="k" className="text-muted-foreground">
-                  {m.keySize}
-                </span>,
-              ])}
-            />
-
-            {/* PQC Mechanisms Table */}
-            <h3 className="text-sm font-bold text-foreground">PQC Mechanisms (v3.2)</h3>
-            <ResponsiveTable
-              caption="Post-quantum PKCS#11 mechanisms in v3.2"
-              testId="hsm-pqc-mechanisms"
-              head={['Mechanism', 'Code', 'Description', 'Parameters']}
-              rows={pqcMechanisms.map((m) => [
-                <span key="n" className="font-mono text-primary">
-                  {m.name}
-                </span>,
-                <span key="c" className="font-mono text-muted-foreground">
-                  {m.mechanismCode}
-                </span>,
-                <span key="d" className="text-foreground">
-                  {m.description}
-                </span>,
-                <span key="k" className="text-muted-foreground">
-                  {m.keySize}
-                </span>,
-              ])}
-            />
-
-            {/* Key Size Comparison */}
-            <KeyEncodingSizingExercise />
-            <p className="text-xs text-muted-foreground">
-              For HSM buffer estimates, distinguish key components from exported objects. The RSA
-              public-key value is the modulus width. The RSA private-key value is an example in
-              PKCS#1 DER and varies by key. The ECDSA row uses an uncompressed public point and a
-              raw signature. Measure the actual API output before sizing a buffer for a certificate
-              or exported key.
-            </p>
-            <h3 className="text-sm font-bold text-foreground">Buffer Size Impact</h3>
-            <ResponsiveTable
-              caption="Key, signature and ciphertext sizes by algorithm"
-              testId="hsm-buffer-sizes"
-              head={['Algorithm', 'Public Key', 'Private Key', 'Sig/Ciphertext', 'Quantum Safe']}
-              rows={KEY_SIZE_COMPARISONS.map((k) => [
-                <span key="a" className="font-mono">
-                  {k.algorithm}
-                </span>,
-                <span key="p" className="font-mono text-foreground">
-                  {k.publicKeyBytes.toLocaleString()} B
-                </span>,
-                <span key="s" className="font-mono text-foreground">
-                  {k.privateKeyBytes.toLocaleString()} B
-                </span>,
-                <span key="c" className="font-mono text-foreground">
-                  {k.signatureOrCiphertextBytes.toLocaleString()} B
-                </span>,
-                k.quantumSafe ? (
-                  <span key="q" className="text-success font-bold">
-                    Yes
-                  </span>
-                ) : (
-                  <span key="q" className="text-destructive font-bold">
-                    No
-                  </span>
-                ),
-              ])}
-            />
           </div>
-        </CollapsibleSection>
-      </div>
+
+          {/* Classical Mechanisms Table */}
+          <h3 className="text-sm font-bold text-foreground">Classical Mechanisms (v2.40+)</h3>
+          <ResponsiveTable
+            caption="Classical PKCS#11 mechanisms from v2.40"
+            testId="hsm-classical-mechanisms"
+            head={['Mechanism', 'Code', 'Description', 'Key Size']}
+            rows={classicalMechanisms.map((m) => [
+              <span key="n" className="font-mono">
+                {m.name}
+              </span>,
+              <span key="c" className="font-mono text-muted-foreground">
+                {m.mechanismCode}
+              </span>,
+              <span key="d" className="text-muted-foreground">
+                {m.description}
+              </span>,
+              <span key="k" className="text-muted-foreground">
+                {m.keySize}
+              </span>,
+            ])}
+          />
+
+          {/* PQC Mechanisms Table */}
+          <h3 className="text-sm font-bold text-foreground">PQC Mechanisms (v3.2)</h3>
+          <ResponsiveTable
+            caption="Post-quantum PKCS#11 mechanisms in v3.2"
+            testId="hsm-pqc-mechanisms"
+            head={['Mechanism', 'Code', 'Description', 'Parameters']}
+            rows={pqcMechanisms.map((m) => [
+              <span key="n" className="font-mono text-primary">
+                {m.name}
+              </span>,
+              <span key="c" className="font-mono text-muted-foreground">
+                {m.mechanismCode}
+              </span>,
+              <span key="d" className="text-foreground">
+                {m.description}
+              </span>,
+              <span key="k" className="text-muted-foreground">
+                {m.keySize}
+              </span>,
+            ])}
+          />
+
+          {/* Key Size Comparison */}
+          <KeyEncodingSizingExercise />
+          <p className="text-xs text-muted-foreground">
+            For HSM buffer estimates, distinguish key components from exported objects. The RSA
+            public-key value is the modulus width. The RSA private-key value is an example in PKCS#1
+            DER and varies by key. The ECDSA row uses an uncompressed public point and a raw
+            signature. Measure the actual API output before sizing a buffer for a certificate or
+            exported key.
+          </p>
+          <h3 className="text-sm font-bold text-foreground">Buffer Size Impact</h3>
+          <ResponsiveTable
+            caption="Key, signature and ciphertext sizes by algorithm"
+            testId="hsm-buffer-sizes"
+            head={['Algorithm', 'Public Key', 'Private Key', 'Sig/Ciphertext', 'Quantum Safe']}
+            rows={KEY_SIZE_COMPARISONS.map((k) => [
+              <span key="a" className="font-mono">
+                {k.algorithm}
+              </span>,
+              <span key="p" className="font-mono text-foreground">
+                {k.publicKeyBytes.toLocaleString()} B
+              </span>,
+              <span key="s" className="font-mono text-foreground">
+                {k.privateKeyBytes.toLocaleString()} B
+              </span>,
+              <span key="c" className="font-mono text-foreground">
+                {k.signatureOrCiphertextBytes.toLocaleString()} B
+              </span>,
+              k.quantumSafe ? (
+                <span key="q" className="text-success font-bold">
+                  Yes
+                </span>
+              ) : (
+                <span key="q" className="text-destructive font-bold">
+                  No
+                </span>
+              ),
+            ])}
+          />
+        </div>
+      </LearnSection>
 
       {/* Section 3: On-Prem HSM PQC Deep Dive */}
-      <div data-section-id="vendors" className="scroll-mt-20">
-        <CollapsibleSection
-          title="On-Prem HSM PQC Deep Dive"
-          icon={<Cpu size={24} className="text-primary" />}
-        >
-          <div className="space-y-4 text-sm text-foreground/80">
-            <p>
-              Algorithm availability, API support and certificate scope are separate questions. The
-              records below show the source and checked date for each product; the documentation
-              examples that follow describe the versions named in those examples.
-            </p>
+      <LearnSection
+        sectionId="vendors"
 
-            {['Thales Luna HSM', 'Entrust nShield', 'Utimaco uTrust HSM'].map((name) => (
-              <div key={name} className="rounded border border-border p-3">
-                <h3 className="font-bold">{name}</h3>
-                <HsmCapabilityEvidence softwareName={name} />
-              </div>
-            ))}
-            <h3 className="font-bold">Version-specific documentation examples</h3>
-            <p>
-              These examples do not establish the current certification scope of another version.
-            </p>
-            <div className="grid grid-cols-1 gap-4">
-              {/* Thales Luna */}
-              <div className="bg-muted/50 rounded-lg p-4 border border-border">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-bold text-foreground">Thales Luna Network HSM 7</h3>
-                  <VendorStatusBadge vendorId="thales-luna" />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <span className="text-muted-foreground">Firmware:</span>{' '}
-                    <span className="font-mono text-foreground">7.9.0 or newer</span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">FIPS Status:</span>{' '}
-                    <span className="text-success font-medium">FIPS 140-3 Level 3</span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">PQC Algorithms:</span>{' '}
-                    <span className="text-foreground">
-                      ML-KEM-512/768/1024, ML-DSA-44/65/87, LMS/HSS
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">PKCS#11:</span>{' '}
-                    <span className="text-foreground">v3.0 (PQC extensions)</span>
-                  </div>
-                </div>
-                <div className="mt-3 space-y-1 text-xs text-muted-foreground">
-                  <p>
-                    <strong>Upgrade Path:</strong> In-place firmware upgrade from v7.8.x. Existing
-                    keys preserved. Luna Client must be upgraded to 10.9.2+.
-                  </p>
-                  <p>
-                    <strong>Unique Features:</strong> PQC integrated into core firmware (no external
-                    modules). CBOM (Cryptographic Bill of Materials) REST API. USB G7 extension
-                    supports PQC.
-                  </p>
-                </div>
-              </div>
+        title="On-Prem HSM PQC Deep Dive"
+        icon={<Cpu size={24} className="text-primary" />}
+      >
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            Algorithm availability, API support and certificate scope are separate questions. The
+            records below show the source and checked date for each product; the documentation
+            examples that follow describe the versions named in those examples.
+          </p>
 
-              {/* Entrust nShield */}
-              <div className="bg-muted/50 rounded-lg p-4 border border-border">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-bold text-foreground">Entrust nShield 5</h3>
-                  <VendorStatusBadge vendorId="entrust-nshield" />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <span className="text-muted-foreground">Firmware:</span>{' '}
-                    <span className="font-mono text-foreground">v13.8+ (ML-KEM: v13.8.3+)</span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">FIPS Status:</span>{' '}
-                    <span className="text-warning font-medium">
-                      FIPS 140-3 Level 3 (nShield 5s certs #5329 and #4745: no PQC algorithm in
-                      their approved lists)
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">PQC Algorithms:</span>{' '}
-                    <span className="text-foreground">
-                      ML-KEM-512/768/1024, ML-DSA-44/65/87, SLH-DSA (12 parameter sets); LMS (CAVP
-                      A7990, PQSDK)
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">PKCS#11 PQC:</span>{' '}
-                    <span className="text-foreground">
-                      ML-DSA from Security World v13.9.0, ML-KEM from v13.9.3, SLH-DSA from v13.9.5
-                      (release notes)
-                    </span>
-                  </div>
-                </div>
-                <div className="mt-3 space-y-1 text-xs text-muted-foreground">
-                  <p>
-                    <strong>Upgrade Path:</strong> Through PKCS#11 the PostQuantum feature must be
-                    enabled and the firmware must be v13.8 or later (v13.8.3 or later for ML-KEM).
-                    The 1&ndash;2 hours per HSM figure is this module&apos;s own planning estimate;
-                    Entrust&apos;s release notes and product pages give no duration. An nShield 5s
-                    module is on the CMVP Modules in Process list &mdash; a queue position, not
-                    evidence of the outcome.
-                  </p>
-                  <p>
-                    <strong>Interfaces:</strong> The PKCS#11 interface gained the PQC algorithms one
-                    release at a time. In Security World v13.9.0 (release notes, sections 3.4 and
-                    3.5) ML-KEM and SLH-DSA were &ldquo;currently only available via nCore&rdquo;,
-                    while ML-DSA was already in PKCS#11 (section 3.9); v13.9.3 added ML-KEM and
-                    v13.9.5 added SLH-DSA to PKCS#11. Check the release notes for the version you
-                    run. The Entrust pages we read do not describe HSS or XMSS.
-                  </p>
-                  <p>
-                    <strong>Other features:</strong> The HY acceleration profile (mid- and
-                    high-speed nShield 5 models) accelerates ML-DSA (v13.9.3) and ML-KEM (v13.9.6).
-                    CodeSafe secure execution environment.
-                  </p>
-                </div>
+          {['Thales Luna HSM', 'Entrust nShield', 'Utimaco uTrust HSM'].map((name) => (
+            <div key={name} className="rounded border border-border p-3">
+              <h3 className="font-bold">{name}</h3>
+              <HsmCapabilityEvidence softwareName={name} />
+            </div>
+          ))}
+          <h3 className="font-bold">Version-specific documentation examples</h3>
+          <p>These examples do not establish the current certification scope of another version.</p>
+          <div className="grid grid-cols-1 gap-4">
+            {/* Thales Luna */}
+            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-bold text-foreground">Thales Luna Network HSM 7</h3>
+                <VendorStatusBadge vendorId="thales-luna" />
               </div>
-
-              {/* Utimaco */}
-              <div className="bg-muted/50 rounded-lg p-4 border border-border">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-bold text-foreground">
-                    Utimaco u.trust GP HSM Se-Series (Quantum Protect)
-                  </h3>
-                  <VendorStatusBadge vendorId="utimaco" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <span className="text-muted-foreground">Firmware:</span>{' '}
+                  <span className="font-mono text-foreground">7.9.0 or newer</span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <span className="text-muted-foreground">Firmware:</span>{' '}
-                    <span className="font-mono text-foreground">
-                      Quantum Protect firmware module
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">FIPS Status:</span>{' '}
-                    <span className="text-status-warning font-medium">
-                      Unconfirmed for this product (see Certification below)
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">PQC Algorithms:</span>{' '}
-                    <span className="text-foreground">
-                      ML-KEM-512/768/1024, ML-DSA-44/65/87, LMS, XMSS
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">PKCS#11:</span>{' '}
-                    <span className="text-foreground">v3.0</span>
-                  </div>
+                <div>
+                  <span className="text-muted-foreground">FIPS Status:</span>{' '}
+                  <span className="text-success font-medium">FIPS 140-3 Level 3</span>
                 </div>
-                <div className="mt-3 space-y-1 text-xs text-muted-foreground">
-                  <p>
-                    <strong>Upgrade Path:</strong> Quantum Protect is delivered as a firmware
-                    module. The 1&ndash;3 hours per HSM figure is this module&apos;s own planning
-                    estimate; Utimaco&apos;s product pages give no duration.
-                  </p>
-                  <p>
-                    <strong>Unique Features:</strong> PQC simulator available for API testing.
-                    SLH-DSA on roadmap. PCIe form factor for data center deployment.
-                  </p>
-                  <p>
-                    <strong>Certification:</strong> The CMVP lists certificate #3925, a FIPS 140-2
-                    Level 3 certificate moved to the Historical list at sunset (checked 24 Sep
-                    2026), under the product name CryptoServer Se-Series Gen2. Utimaco&apos;s pages
-                    list the u.trust GP HSM Se-Series and the CryptoServer GP HSM as separate
-                    product lines, and this module has not established that the certificate covers
-                    the u.trust GP HSM Se-Series. Utimaco&apos;s site also headlines a FIPS 140-3
-                    Level 3 certification for the u.trust GP HSM Se-Series; its CMVP entry was not
-                    checked here.
-                  </p>
-                </div>
-              </div>
-
-              {/* Securosys (on-prem appliance) */}
-              <div className="bg-muted/50 rounded-lg p-4 border border-border">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-bold text-foreground">
-                    Securosys Primus HSM CyberVault
-                  </h3>
-                  <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/20">
-                    PQC LISTED
+                <div>
+                  <span className="text-muted-foreground">PQC Algorithms:</span>{' '}
+                  <span className="text-foreground">
+                    ML-KEM-512/768/1024, ML-DSA-44/65/87, LMS/HSS
                   </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <span className="text-muted-foreground">PQC Support:</span>{' '}
-                    <span className="text-foreground">
-                      ML-DSA, SLH-DSA, ML-KEM, HSS-LMS and XMSS (Securosys X2 fact sheet, version
-                      FS-E03)
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">FIPS:</span>{' '}
-                    <span className="text-foreground">
-                      FIPS 140-3 Level 3 listed as in certification; Common Criteria EAL4+ (same
-                      fact sheet)
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Form:</span>{' '}
-                    <span className="text-foreground">
-                      Sold as a 1U rack appliance (X2 models) that supports clustering, load
-                      balancing and failover
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Interfaces:</span>{' '}
-                    <span className="text-foreground">
-                      JCE/JCA, PKCS#11, OpenSSL v3, Microsoft CNG/KSP, a RESTful API and a KMIP API
-                    </span>
-                  </div>
+                <div>
+                  <span className="text-muted-foreground">PKCS#11:</span>{' '}
+                  <span className="text-foreground">v3.0 (PQC extensions)</span>
                 </div>
-                <div className="mt-3 text-xs text-muted-foreground space-y-1">
-                  <p>
-                    Securosys&apos; firmware v3.x algorithm list gives each algorithm a separate
-                    status for the Common Criteria evaluated configuration and for FIPS mode: for
-                    example, HSS-LMS is listed as approved in FIPS mode and not allowed in the
-                    Common Criteria configuration. Read the status for the mode you will run in, and
-                    check the module certificate and Security Policy as for any other vendor (pages
-                    read 8 Nov 2026).
-                  </p>
-                  <p>
-                    <strong>Algorithm validations (CAVP, not a module certificate):</strong>{' '}
-                    NIST&apos;s CAVP pages name Securosys SA and the Primus HSM firmware
-                    implementation, version 3.1.0 (first validated 7 Nov 2024), for{' '}
-                    <Link
-                      to="/library?ref=Cryptographic-Algorithm-Validation-Program-CAVP-Primus-HSM-M"
-                      className="text-primary hover:underline"
-                    >
-                      A6129 (ML-KEM)
-                    </Link>{' '}
-                    (ML-KEM key generation and encapsulation/decapsulation),{' '}
-                    <Link
-                      to="/library?ref=Cryptographic-Algorithm-Validation-Program-CAVP-Primus-HSM-M-2"
-                      className="text-primary hover:underline"
-                    >
-                      A6130 (ML-DSA)
-                    </Link>{' '}
-                    (ML-DSA key generation, signature generation and verification) and{' '}
-                    <Link
-                      to="/library?ref=Cryptographic-Algorithm-Validation-Program-Primus-HSM-SLH-DS"
-                      className="text-primary hover:underline"
-                    >
-                      A6131 (SLH-DSA)
-                    </Link>{' '}
-                    (SLH-DSA key generation, signature generation and verification). In general, an
-                    algorithm must be CAVP tested, or vendor affirmed where an Implementation
-                    Guidance permits it, before a module may use it in an approved mode; a passed
-                    algorithm test does not by itself validate the module.
-                  </p>
-                  <LibLinks
-                    refs={[
-                      {
-                        id: 'Primus-HSM-CyberVault-X2-models-fact-sheet-Securosys',
-                        label: 'X2 fact sheet',
-                      },
-                      {
-                        id: 'List-of-Algorithms-and-Functions-for-Firmware-v3-x-Securosys',
-                        label: 'Firmware v3.x algorithms',
-                      },
-                      {
-                        id: 'Securosys-Primus-HSM-CyberVault-PQC-ready',
-                        label: 'Securosys announcement',
-                      },
-                      {
-                        id: 'Cryptographic-Algorithm-Validation-Program-CAVP-Primus-HSM-M',
-                        label: 'CAVP A6129 (ML-KEM)',
-                      },
-                      {
-                        id: 'Cryptographic-Algorithm-Validation-Program-CAVP-Primus-HSM-M-2',
-                        label: 'CAVP A6130 (ML-DSA)',
-                      },
-                      {
-                        id: 'Cryptographic-Algorithm-Validation-Program-Primus-HSM-SLH-DS',
-                        label: 'CAVP A6131 (SLH-DSA)',
-                      },
-                      {
-                        id: 'NIST-FIPS140-3-IG-PQC',
-                        label: 'FIPS 140-3 IG (PQC)',
-                      },
-                    ]}
-                  />
+              </div>
+              <div className="mt-3 space-y-1 text-xs text-muted-foreground">
+                <p>
+                  <strong>Upgrade Path:</strong> In-place firmware upgrade from v7.8.x. Existing
+                  keys preserved. Luna Client must be upgraded to 10.9.2+.
+                </p>
+                <p>
+                  <strong>Unique Features:</strong> PQC integrated into core firmware (no external
+                  modules). CBOM (Cryptographic Bill of Materials) REST API. USB G7 extension
+                  supports PQC.
+                </p>
+              </div>
+            </div>
+
+            {/* Entrust nShield */}
+            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-bold text-foreground">Entrust nShield 5</h3>
+                <VendorStatusBadge vendorId="entrust-nshield" />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <span className="text-muted-foreground">Firmware:</span>{' '}
+                  <span className="font-mono text-foreground">v13.8+ (ML-KEM: v13.8.3+)</span>
                 </div>
+                <div>
+                  <span className="text-muted-foreground">FIPS Status:</span>{' '}
+                  <span className="text-warning font-medium">
+                    FIPS 140-3 Level 3 (nShield 5s certs #5329 and #4745: no PQC algorithm in their
+                    approved lists)
+                  </span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">PQC Algorithms:</span>{' '}
+                  <span className="text-foreground">
+                    ML-KEM-512/768/1024, ML-DSA-44/65/87, SLH-DSA (12 parameter sets); LMS (CAVP
+                    A7990, PQSDK)
+                  </span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">PKCS#11 PQC:</span>{' '}
+                  <span className="text-foreground">
+                    ML-DSA from Security World v13.9.0, ML-KEM from v13.9.3, SLH-DSA from v13.9.5
+                    (release notes)
+                  </span>
+                </div>
+              </div>
+              <div className="mt-3 space-y-1 text-xs text-muted-foreground">
+                <p>
+                  <strong>Upgrade Path:</strong> Through PKCS#11 the PostQuantum feature must be
+                  enabled and the firmware must be v13.8 or later (v13.8.3 or later for ML-KEM). The
+                  1&ndash;2 hours per HSM figure is this module&apos;s own planning estimate;
+                  Entrust&apos;s release notes and product pages give no duration. An nShield 5s
+                  module is on the CMVP Modules in Process list &mdash; a queue position, not
+                  evidence of the outcome.
+                </p>
+                <p>
+                  <strong>Interfaces:</strong> The PKCS#11 interface gained the PQC algorithms one
+                  release at a time. In Security World v13.9.0 (release notes, sections 3.4 and 3.5)
+                  ML-KEM and SLH-DSA were &ldquo;currently only available via nCore&rdquo;, while
+                  ML-DSA was already in PKCS#11 (section 3.9); v13.9.3 added ML-KEM and v13.9.5
+                  added SLH-DSA to PKCS#11. Check the release notes for the version you run. The
+                  Entrust pages we read do not describe HSS or XMSS.
+                </p>
+                <p>
+                  <strong>Other features:</strong> The HY acceleration profile (mid- and high-speed
+                  nShield 5 models) accelerates ML-DSA (v13.9.3) and ML-KEM (v13.9.6). CodeSafe
+                  secure execution environment.
+                </p>
+              </div>
+            </div>
+
+            {/* Utimaco */}
+            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-bold text-foreground">
+                  Utimaco u.trust GP HSM Se-Series (Quantum Protect)
+                </h3>
+                <VendorStatusBadge vendorId="utimaco" />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <span className="text-muted-foreground">Firmware:</span>{' '}
+                  <span className="font-mono text-foreground">Quantum Protect firmware module</span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">FIPS Status:</span>{' '}
+                  <span className="text-status-warning font-medium">
+                    Unconfirmed for this product (see Certification below)
+                  </span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">PQC Algorithms:</span>{' '}
+                  <span className="text-foreground">
+                    ML-KEM-512/768/1024, ML-DSA-44/65/87, LMS, XMSS
+                  </span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">PKCS#11:</span>{' '}
+                  <span className="text-foreground">v3.0</span>
+                </div>
+              </div>
+              <div className="mt-3 space-y-1 text-xs text-muted-foreground">
+                <p>
+                  <strong>Upgrade Path:</strong> Quantum Protect is delivered as a firmware module.
+                  The 1&ndash;3 hours per HSM figure is this module&apos;s own planning estimate;
+                  Utimaco&apos;s product pages give no duration.
+                </p>
+                <p>
+                  <strong>Unique Features:</strong> PQC simulator available for API testing. SLH-DSA
+                  on roadmap. PCIe form factor for data center deployment.
+                </p>
+                <p>
+                  <strong>Certification:</strong> The CMVP lists certificate #3925, a FIPS 140-2
+                  Level 3 certificate moved to the Historical list at sunset (checked 24 Sep 2026),
+                  under the product name CryptoServer Se-Series Gen2. Utimaco&apos;s pages list the
+                  u.trust GP HSM Se-Series and the CryptoServer GP HSM as separate product lines,
+                  and this module has not established that the certificate covers the u.trust GP HSM
+                  Se-Series. Utimaco&apos;s site also headlines a FIPS 140-3 Level 3 certification
+                  for the u.trust GP HSM Se-Series; its CMVP entry was not checked here.
+                </p>
+              </div>
+            </div>
+
+            {/* Securosys (on-prem appliance) */}
+            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-bold text-foreground">
+                  Securosys Primus HSM CyberVault
+                </h3>
+                <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/20">
+                  PQC LISTED
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <span className="text-muted-foreground">PQC Support:</span>{' '}
+                  <span className="text-foreground">
+                    ML-DSA, SLH-DSA, ML-KEM, HSS-LMS and XMSS (Securosys X2 fact sheet, version
+                    FS-E03)
+                  </span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">FIPS:</span>{' '}
+                  <span className="text-foreground">
+                    FIPS 140-3 Level 3 listed as in certification; Common Criteria EAL4+ (same fact
+                    sheet)
+                  </span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Form:</span>{' '}
+                  <span className="text-foreground">
+                    Sold as a 1U rack appliance (X2 models) that supports clustering, load balancing
+                    and failover
+                  </span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Interfaces:</span>{' '}
+                  <span className="text-foreground">
+                    JCE/JCA, PKCS#11, OpenSSL v3, Microsoft CNG/KSP, a RESTful API and a KMIP API
+                  </span>
+                </div>
+              </div>
+              <div className="mt-3 text-xs text-muted-foreground space-y-1">
+                <p>
+                  Securosys&apos; firmware v3.x algorithm list gives each algorithm a separate
+                  status for the Common Criteria evaluated configuration and for FIPS mode: for
+                  example, HSS-LMS is listed as approved in FIPS mode and not allowed in the Common
+                  Criteria configuration. Read the status for the mode you will run in, and check
+                  the module certificate and Security Policy as for any other vendor (pages read 8
+                  Nov 2026).
+                </p>
+                <p>
+                  <strong>Algorithm validations (CAVP, not a module certificate):</strong>{' '}
+                  NIST&apos;s CAVP pages name Securosys SA and the Primus HSM firmware
+                  implementation, version 3.1.0 (first validated 7 Nov 2024), for{' '}
+                  <Link
+                    to="/library?ref=Cryptographic-Algorithm-Validation-Program-CAVP-Primus-HSM-M"
+                    className="text-primary hover:underline"
+                  >
+                    A6129 (ML-KEM)
+                  </Link>{' '}
+                  (ML-KEM key generation and encapsulation/decapsulation),{' '}
+                  <Link
+                    to="/library?ref=Cryptographic-Algorithm-Validation-Program-CAVP-Primus-HSM-M-2"
+                    className="text-primary hover:underline"
+                  >
+                    A6130 (ML-DSA)
+                  </Link>{' '}
+                  (ML-DSA key generation, signature generation and verification) and{' '}
+                  <Link
+                    to="/library?ref=Cryptographic-Algorithm-Validation-Program-Primus-HSM-SLH-DS"
+                    className="text-primary hover:underline"
+                  >
+                    A6131 (SLH-DSA)
+                  </Link>{' '}
+                  (SLH-DSA key generation, signature generation and verification). In general, an
+                  algorithm must be CAVP tested, or vendor affirmed where an Implementation Guidance
+                  permits it, before a module may use it in an approved mode; a passed algorithm
+                  test does not by itself validate the module.
+                </p>
+                <LibLinks
+                  refs={[
+                    {
+                      id: 'Primus-HSM-CyberVault-X2-models-fact-sheet-Securosys',
+                      label: 'X2 fact sheet',
+                    },
+                    {
+                      id: 'List-of-Algorithms-and-Functions-for-Firmware-v3-x-Securosys',
+                      label: 'Firmware v3.x algorithms',
+                    },
+                    {
+                      id: 'Securosys-Primus-HSM-CyberVault-PQC-ready',
+                      label: 'Securosys announcement',
+                    },
+                    {
+                      id: 'Cryptographic-Algorithm-Validation-Program-CAVP-Primus-HSM-M',
+                      label: 'CAVP A6129 (ML-KEM)',
+                    },
+                    {
+                      id: 'Cryptographic-Algorithm-Validation-Program-CAVP-Primus-HSM-M-2',
+                      label: 'CAVP A6130 (ML-DSA)',
+                    },
+                    {
+                      id: 'Cryptographic-Algorithm-Validation-Program-Primus-HSM-SLH-DS',
+                      label: 'CAVP A6131 (SLH-DSA)',
+                    },
+                    {
+                      id: 'NIST-FIPS140-3-IG-PQC',
+                      label: 'FIPS 140-3 IG (PQC)',
+                    },
+                  ]}
+                />
               </div>
             </div>
           </div>
-        </CollapsibleSection>
-      </div>
+        </div>
+      </LearnSection>
 
       {/* Section 4: Cloud HSM PQC Deep Dive */}
-      <CollapsibleSection
+      <LearnSection
+        sectionId="cloud-hsm-deep-dive"
+
         title="Cloud HSM PQC Deep Dive"
         icon={<Cloud size={24} className="text-primary" />}
       >
@@ -1071,10 +1030,11 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             </div>
           </div>
         </div>
-      </CollapsibleSection>
+      </LearnSection>
 
       {/* Section 5: Side-Channel Attack Surfaces */}
-      <CollapsibleSection
+      <LearnSection
+        sectionId="side-channel-attack-surfaces"
         title="Side-Channel Attack Surfaces"
         icon={<Eye size={24} className="text-primary" />}
       >
@@ -1115,53 +1075,59 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
 
           <div className="grid grid-cols-1 gap-3">
             {SIDE_CHANNEL_VECTORS.map((vector) => (
-              <div key={vector.id} className="bg-muted/50 rounded-lg p-4 border border-border">
-                <div className="flex items-start justify-between gap-3 mb-2">
-                  <div className="flex items-center gap-2">
-                    <Zap
-                      size={16}
-                      className={
-                        vector.hsmRelevance === 'high'
-                          ? 'text-destructive'
-                          : vector.hsmRelevance === 'medium'
-                            ? 'text-warning'
-                            : 'text-muted-foreground'
-                      }
-                    />
-                    <h3 className="text-sm font-bold text-foreground">{vector.name}</h3>
-                  </div>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold shrink-0 ${
-                      vector.hsmRelevance === 'high'
-                        ? 'bg-destructive/10 text-status-error border-destructive/20'
-                        : vector.hsmRelevance === 'medium'
-                          ? 'bg-warning/10 text-warning border-warning/20'
-                          : 'bg-muted/50 text-muted-foreground border-border'
-                    }`}
-                  >
-                    {vector.hsmRelevance.toUpperCase()} RELEVANCE
-                  </span>
-                </div>
-                <p className="text-xs text-muted-foreground mb-2">{vector.description}</p>
-                <div className="flex flex-wrap gap-1 mb-2">
-                  {vector.affectedAlgorithms.map((alg) => (
+              <ReaderSubsection
+                key={vector.id}
+                subsectionId={`vector-${vector.id}`}
+                title={vector.name}
+              >
+                <div className="bg-muted/50 rounded-lg p-4 border border-border">
+                  <div className="flex items-start justify-between gap-3 mb-2">
+                    <div className="flex items-center gap-2">
+                      <Zap
+                        size={16}
+                        className={
+                          vector.hsmRelevance === 'high'
+                            ? 'text-destructive'
+                            : vector.hsmRelevance === 'medium'
+                              ? 'text-warning'
+                              : 'text-muted-foreground'
+                        }
+                      />
+                      <h3 className="text-sm font-bold text-foreground">{vector.name}</h3>
+                    </div>
                     <span
-                      key={alg}
-                      className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
+                      className={`text-[10px] px-2 py-0.5 rounded border font-bold shrink-0 ${
+                        vector.hsmRelevance === 'high'
+                          ? 'bg-destructive/10 text-status-error border-destructive/20'
+                          : vector.hsmRelevance === 'medium'
+                            ? 'bg-warning/10 text-warning border-warning/20'
+                            : 'bg-muted/50 text-muted-foreground border-border'
+                      }`}
                     >
-                      {alg}
+                      {vector.hsmRelevance.toUpperCase()} RELEVANCE
                     </span>
-                  ))}
+                  </div>
+                  <p className="text-xs text-muted-foreground mb-2">{vector.description}</p>
+                  <div className="flex flex-wrap gap-1 mb-2">
+                    {vector.affectedAlgorithms.map((alg) => (
+                      <span
+                        key={alg}
+                        className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
+                      >
+                        {alg}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="text-xs">
+                    <span className="text-muted-foreground font-medium">Attack type: </span>
+                    <span className="text-foreground">{vector.attackType}</span>
+                  </div>
+                  <div className="mt-2 bg-success/5 rounded p-2 border border-success/10">
+                    <span className="text-xs text-success font-medium">Countermeasure: </span>
+                    <span className="text-xs text-foreground/80">{vector.countermeasure}</span>
+                  </div>
                 </div>
-                <div className="text-xs">
-                  <span className="text-muted-foreground font-medium">Attack type: </span>
-                  <span className="text-foreground">{vector.attackType}</span>
-                </div>
-                <div className="mt-2 bg-success/5 rounded p-2 border border-success/10">
-                  <span className="text-xs text-success font-medium">Countermeasure: </span>
-                  <span className="text-xs text-foreground/80">{vector.countermeasure}</span>
-                </div>
-              </div>
+              </ReaderSubsection>
             ))}
           </div>
 
@@ -1190,344 +1156,341 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             </div>
           </div>
         </div>
-      </CollapsibleSection>
+      </LearnSection>
 
       {/* Section 6: HSM Firmware Migration */}
-      <div data-section-id="migration" className="scroll-mt-20">
-        <CollapsibleSection
-          title="HSM Firmware Migration"
-          icon={<RefreshCw size={24} className="text-primary" />}
-        >
-          <div className="space-y-4 text-sm text-foreground/80">
-            <p>
-              Upgrading HSM firmware to support PQC algorithms requires careful planning. Each
-              vendor has a different upgrade path, complexity, and recertification timeline.
+      <LearnSection
+        sectionId="migration"
+
+        title="HSM Firmware Migration"
+        icon={<RefreshCw size={24} className="text-primary" />}
+      >
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            Upgrading HSM firmware to support PQC algorithms requires careful planning. Each vendor
+            has a different upgrade path, complexity, and recertification timeline.
+          </p>
+
+          <ResponsiveTable
+            caption="HSM firmware migration paths by vendor"
+            testId="hsm-firmware-migration"
+            head={[
+              'Vendor',
+              <>Current &rarr; Target</>,
+              'Algorithms Added',
+              'Complexity',
+              'Downtime (est.)',
+              'FIPS certificate',
+            ]}
+            rows={FIRMWARE_UPGRADE_PATHS.map((path) => [
+              path.vendorName,
+              <span key="t" className="font-mono text-muted-foreground">
+                {path.currentFirmware} &rarr; {path.targetFirmware}
+              </span>,
+              <span key="a" className="text-foreground">
+                {path.pqcAlgorithmsAdded.slice(0, 2).join(', ')}
+                {path.pqcAlgorithmsAdded.length > 2 &&
+                  ` +${path.pqcAlgorithmsAdded.length - 2} more`}
+              </span>,
+              <span
+                key="c"
+                className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                  path.upgradeComplexity === 'low'
+                    ? 'bg-success/10 text-success border-success/20'
+                    : path.upgradeComplexity === 'medium'
+                      ? 'bg-warning/10 text-warning border-warning/20'
+                      : 'bg-destructive/10 text-status-error border-destructive/20'
+                }`}
+              >
+                {path.upgradeComplexity.toUpperCase()}
+              </span>,
+              <span key="d" className="text-muted-foreground">
+                {path.estimatedDowntime}
+              </span>,
+              <span key="r" className="text-foreground">
+                {path.certificateNote}
+              </span>,
+            ])}
+          />
+
+          <div className="bg-muted/50 rounded-lg p-3 border border-border text-xs text-muted-foreground">
+            <strong>Note:</strong> Recertification time varies by module and queue; the CMVP Modules
+            in Process list shows where each submission is. Until a certificate listing the PQC
+            algorithms is issued, the firmware may run PQC algorithms, but the module certificate
+            does not cover them.
+          </div>
+
+          {/* What the lab tests: validation of a PQC-capable HSM. Every quotation is verbatim from the named document. */}
+          <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
+            <h3 className="text-sm font-bold text-foreground">What the lab tests</h3>
+            <p className="text-xs text-muted-foreground">
+              A PQC-capable HSM is checked in four separate places, and the entry in the FIPS
+              certificate column above speaks only to the module certificate. <strong>CAVP</strong>{' '}
+              is NIST&apos;s algorithm validation program (its tests are specified in ACVP
+              documents). <strong>CMVP</strong> is NIST&apos;s cryptographic module validation
+              program; a module&apos;s certificate lists its approved algorithms, and the Security
+              Policy published with it lists its services. A <strong>CAST</strong> is a
+              cryptographic algorithm self-test that a validated module runs on its own algorithms,
+              and a <strong>PCT</strong> is a pairwise consistency test on a generated key pair. A{' '}
+              <strong>CSTL</strong> is an accredited testing laboratory. In the quotations, IUT
+              means implementation under test, OTS means one-time signature, and FS means full
+              submission. Every quotation below is verbatim from the document named after it, with
+              footnote and reference-number markers left out.
             </p>
 
-            <ResponsiveTable
-              caption="HSM firmware migration paths by vendor"
-              testId="hsm-firmware-migration"
-              head={[
-                'Vendor',
-                <>Current &rarr; Target</>,
-                'Algorithms Added',
-                'Complexity',
-                'Downtime (est.)',
-                'FIPS certificate',
-              ]}
-              rows={FIRMWARE_UPGRADE_PATHS.map((path) => [
-                path.vendorName,
-                <span key="t" className="font-mono text-muted-foreground">
-                  {path.currentFirmware} &rarr; {path.targetFirmware}
-                </span>,
-                <span key="a" className="text-foreground">
-                  {path.pqcAlgorithmsAdded.slice(0, 2).join(', ')}
-                  {path.pqcAlgorithmsAdded.length > 2 &&
-                    ` +${path.pqcAlgorithmsAdded.length - 2} more`}
-                </span>,
-                <span
-                  key="c"
-                  className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
-                    path.upgradeComplexity === 'low'
-                      ? 'bg-success/10 text-success border-success/20'
-                      : path.upgradeComplexity === 'medium'
-                        ? 'bg-warning/10 text-warning border-warning/20'
-                        : 'bg-destructive/10 text-status-error border-destructive/20'
-                  }`}
-                >
-                  {path.upgradeComplexity.toUpperCase()}
-                </span>,
-                <span key="d" className="text-muted-foreground">
-                  {path.estimatedDowntime}
-                </span>,
-                <span key="r" className="text-foreground">
-                  {path.certificateNote}
-                </span>,
-              ])}
-            />
-
-            <div className="bg-muted/50 rounded-lg p-3 border border-border text-xs text-muted-foreground">
-              <strong>Note:</strong> Recertification time varies by module and queue; the CMVP
-              Modules in Process list shows where each submission is. Until a certificate listing
-              the PQC algorithms is issued, the firmware may run PQC algorithms, but the module
-              certificate does not cover them.
+            <div className="bg-background rounded-lg p-3 border border-border space-y-2">
+              <h4 className="text-xs font-bold text-foreground">
+                1. Algorithm certificates (CAVP, run through ACVP)
+              </h4>
+              <p className="text-xs text-muted-foreground">
+                NIST&apos;s ACVP specification drafts (all dated 2 October 2026) cover ML-KEM
+                (keyGen and encapDecap), ML-DSA (keyGen, sigGen, sigVer), SLH-DSA (keyGen, sigGen,
+                sigVer) and LMS (keyGen, sigGen, sigVer). The CAVP overview page says what such a
+                certificate is for, and how it is tested:
+              </p>
+              <LabQuote source="CAVP overview page, read 23 Oct 2026">
+                Cryptographic algorithm validation is a prerequisite of cryptographic module
+                validation.
+              </LabQuote>
+              <LabQuote source="CAVP overview page, read 23 Oct 2026">
+                Due to this structure, ACVTS testing is entirely black-box. The implementation is
+                never provided to NIST or the CAVP in order to receive a validation certificate.
+              </LabQuote>
+              <p className="text-xs text-muted-foreground">
+                For ML-KEM the ACVP draft includes checks that an HSM rejects bad keys:
+              </p>
+              <LabQuote source="ACVP draft-celi-acvp-ml-kem-01, section 6.1">
+                For the encapsulation key check, the server will generate a potentially valid or
+                invalid encapsulation key ek. The IUT SHALL determine if the provided ek is valid
+                based on [FIPS203] Section 7.2.
+              </LabQuote>
+              <p className="text-xs text-muted-foreground">
+                What the algorithm tests leave out, in the specifications&apos; own words:
+              </p>
+              <LabQuote source="ACVP draft-celi-acvp-ml-dsa-01, section 6.2.2">
+                An ACVP server will not test the zeroization of intermediate values, security
+                strength of the deterministic random bit generators (DRBGs), or incorrect length
+                signatures or public keys.
+              </LabQuote>
+              <LabQuote source="ACVP draft-celi-acvp-lms-01, section 6.2.2">
+                ACVP does not test the inability of an implementation to export a private key. ACVP
+                does not provide any guarantees on the inability to reuse private OTS pairs of an
+                implementation.
+              </LabQuote>
+              <p className="text-xs text-muted-foreground">
+                Of the SP 800-208 schemes only LMS has an ACVP specification; none is published for
+                XMSS, XMSS^MT or HSS (NIST&apos;s ACVP specification list, October 2026). The FIPS
+                140-3 Implementation Guidance (IG) C.N, last modified September 2024, says the same:
+              </p>
+              <LabQuote source="IG C.N, Background, p. 169">
+                CAVP tests are undergoing development with testing available for LMS but not yet for
+                XMSS, HSS, or XMSSMT.
+              </LabQuote>
             </div>
 
-            {/* What the lab tests: validation of a PQC-capable HSM. Every quotation is verbatim from the named document. */}
-            <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
-              <h3 className="text-sm font-bold text-foreground">What the lab tests</h3>
+            <div className="bg-background rounded-lg p-3 border border-border space-y-2">
+              <h4 className="text-xs font-bold text-foreground">
+                2. The module certificate (CMVP) and its Security Policy
+              </h4>
               <p className="text-xs text-muted-foreground">
-                A PQC-capable HSM is checked in four separate places, and the entry in the FIPS
-                certificate column above speaks only to the module certificate.{' '}
-                <strong>CAVP</strong> is NIST&apos;s algorithm validation program (its tests are
-                specified in ACVP documents). <strong>CMVP</strong> is NIST&apos;s cryptographic
-                module validation program; a module&apos;s certificate lists its approved
-                algorithms, and the Security Policy published with it lists its services. A{' '}
-                <strong>CAST</strong> is a cryptographic algorithm self-test that a validated module
-                runs on its own algorithms, and a <strong>PCT</strong> is a pairwise consistency
-                test on a generated key pair. A <strong>CSTL</strong> is an accredited testing
-                laboratory. In the quotations, IUT means implementation under test, OTS means
-                one-time signature, and FS means full submission. Every quotation below is verbatim
-                from the document named after it, with footnote and reference-number markers left
-                out.
+                An algorithm certificate does not make a product validated. The CAVP overview page
+                states the relationship:
               </p>
-
-              <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-                <h4 className="text-xs font-bold text-foreground">
-                  1. Algorithm certificates (CAVP, run through ACVP)
-                </h4>
-                <p className="text-xs text-muted-foreground">
-                  NIST&apos;s ACVP specification drafts (all dated 2 October 2026) cover ML-KEM
-                  (keyGen and encapDecap), ML-DSA (keyGen, sigGen, sigVer), SLH-DSA (keyGen, sigGen,
-                  sigVer) and LMS (keyGen, sigGen, sigVer). The CAVP overview page says what such a
-                  certificate is for, and how it is tested:
-                </p>
-                <LabQuote source="CAVP overview page, read 23 Oct 2026">
-                  Cryptographic algorithm validation is a prerequisite of cryptographic module
-                  validation.
-                </LabQuote>
-                <LabQuote source="CAVP overview page, read 23 Oct 2026">
-                  Due to this structure, ACVTS testing is entirely black-box. The implementation is
-                  never provided to NIST or the CAVP in order to receive a validation certificate.
-                </LabQuote>
-                <p className="text-xs text-muted-foreground">
-                  For ML-KEM the ACVP draft includes checks that an HSM rejects bad keys:
-                </p>
-                <LabQuote source="ACVP draft-celi-acvp-ml-kem-01, section 6.1">
-                  For the encapsulation key check, the server will generate a potentially valid or
-                  invalid encapsulation key ek. The IUT SHALL determine if the provided ek is valid
-                  based on [FIPS203] Section 7.2.
-                </LabQuote>
-                <p className="text-xs text-muted-foreground">
-                  What the algorithm tests leave out, in the specifications&apos; own words:
-                </p>
-                <LabQuote source="ACVP draft-celi-acvp-ml-dsa-01, section 6.2.2">
-                  An ACVP server will not test the zeroization of intermediate values, security
-                  strength of the deterministic random bit generators (DRBGs), or incorrect length
-                  signatures or public keys.
-                </LabQuote>
-                <LabQuote source="ACVP draft-celi-acvp-lms-01, section 6.2.2">
-                  ACVP does not test the inability of an implementation to export a private key.
-                  ACVP does not provide any guarantees on the inability to reuse private OTS pairs
-                  of an implementation.
-                </LabQuote>
-                <p className="text-xs text-muted-foreground">
-                  Of the SP 800-208 schemes only LMS has an ACVP specification; none is published
-                  for XMSS, XMSS^MT or HSS (NIST&apos;s ACVP specification list, October 2026). The
-                  FIPS 140-3 Implementation Guidance (IG) C.N, last modified September 2024, says
-                  the same:
-                </p>
-                <LabQuote source="IG C.N, Background, p. 169">
-                  CAVP tests are undergoing development with testing available for LMS but not yet
-                  for XMSS, HSS, or XMSSMT.
-                </LabQuote>
-              </div>
-
-              <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-                <h4 className="text-xs font-bold text-foreground">
-                  2. The module certificate (CMVP) and its Security Policy
-                </h4>
-                <p className="text-xs text-muted-foreground">
-                  An algorithm certificate does not make a product validated. The CAVP overview page
-                  states the relationship:
-                </p>
-                <LabQuote source="CAVP overview page, read 23 Oct 2026">
-                  For an algorithm implementation to be listed on a cryptographic module validation
-                  certificate as an Approved security function, the algorithm implementation must
-                  meet all the requirements of FIPS 140 and must successfully complete the
-                  cryptographic algorithm validation process. However, a product or implementation
-                  does not meet the FIPS 140 module validation requirements by simply implementing
-                  an Approved security function and acquiring validations for each of the
-                  implemented algorithms.
-                </LabQuote>
-                <p className="text-xs text-muted-foreground">
-                  A Security Policy keeps approved and non-approved items apart. The Security Policy
-                  of CMVP certificate #4703 (an HSM), for example, has &ldquo;Table 10 Approved
-                  Services&rdquo; and &ldquo;Table 11 Non-Approved Services&rdquo;, and lists the
-                  non-approved algorithms the module also offers in its Tables 4, 5 and 6. For
-                  algorithms that are allowed with no security claimed, the IG says:
-                </p>
-                <LabQuote source="IG 2.4.A, p. 38">
-                  the algorithm shall be included in the Security Policy&apos;s list of non-approved
-                  algorithms allowed in the approved mode of operation with no security claimed (see
-                  SP 800-140B). However, the module&apos;s certificate shall not include these
-                  algorithms as they do not claim any security and are not used to meet any
-                  requirement of FIPS 140-3.
-                </LabQuote>
-                <p className="text-xs text-muted-foreground">
-                  So the question to put to a certificate is not &ldquo;does the vendor sell
-                  ML-DSA?&rdquo; but &ldquo;is ML-DSA among the approved algorithms of this
-                  certificate, and which approved services use it?&rdquo;
-                </p>
-              </div>
-
-              <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-                <h4 className="text-xs font-bold text-foreground">
-                  3. Self-tests inside the module (FIPS 140-3 IG 10.3.A)
-                </h4>
-                <p className="text-xs text-muted-foreground">
-                  IG 10.3.A (last modified 19 August 2026) sets when the self-tests run and what
-                  they must cover. Timing, and what happens outside the approved mode:
-                </p>
-                <LabQuote source="IG 10.3.A, p. 103">
-                  The requirements of this IG apply prior to the first operational use of the
-                  cryptographic algorithm.
-                </LabQuote>
-                <LabQuote source="IG 10.3.A, General Notes, p. 115">
-                  GeneralNote8: For all algorithms that require a CAST (e.g., approved algorithms,
-                  allowed algorithms with a claim of security as permitted by an IG, and legacy
-                  algorithms per IG C.M), a CAST shall be performed prior to first time algorithm
-                  execution in the approved mode; but CASTs are NOT required (but are certainly
-                  permissible) prior to first time algorithm execution in the non-approved mode.
-                </LabQuote>
-                <p className="text-xs text-muted-foreground">
-                  So firmware that runs ML-KEM or ML-DSA in a non-approved mode need not carry the
-                  CASTs that a validated approved mode needs. For ML-KEM:
-                </p>
-                <LabQuote source="IG 10.3.A, item 14, p. 110">
-                  if the module implements ML-KEM encapsulation, the module shall have a CAST for
-                  the ML-KEM encapsulation mechanism.
-                </LabQuote>
-                <LabQuote source="IG 10.3.A, item 14, Note21, p. 111">
-                  The ML-KEM decapsulation CASTs shall cover both the implicit rejection and
-                  (unnamed) non-rejection paths.
-                </LabQuote>
-                <p className="text-xs text-muted-foreground">
-                  For ML-DSA signing, the CAST may use either variant from the hedged-signing
-                  section above:
-                </p>
-                <LabQuote source="IG 10.3.A, item 15, p. 111">
-                  if the module implements digital signature generation, the module shall have an
-                  ML-DSA digital signature generation CAST for either the &lsquo;hedged&rsquo; or
-                  &lsquo;deterministic&rsquo; algorithm (per FIPS 204 Section 5.2).
-                </LabQuote>
-                <p className="text-xs text-muted-foreground">For LMS:</p>
-                <LabQuote source="IG 10.3.A, item 5, p. 106">
-                  If the module implements LMS signature generation then it shall also implement key
-                  generation and shall have CASTs for both LMS signature generation and key
-                  generation.
-                </LabQuote>
-                <p className="text-xs text-muted-foreground">
-                  A key pair the HSM generates is also tested once, by a PCT, which is not a CAST:
-                </p>
-                <LabQuote source="IG 10.3.A, Additional Comments 1, p. 115">
-                  Though not a CAST, a pairwise consistency test (PCT) shall be conducted for every
-                  generated public and private key pair for the applicable approved algorithm (per
-                  ISO/IEC 19790:2012 Section 7.10.3.3).
-                </LabQuote>
-                <LabQuote source="IG 10.3.A, Additional Comments 1, p. 116">
-                  For key pairs generated for use with approved KEMs in FIPS 203, the PCT (described
-                  by the tester in TE10.35.01) shall consist of applying the encapsulation key ek to
-                  encapsulate a shared secret K leading to ciphertext c, and then applying
-                  decapsulation key dk to retrieve the same shared secret K. The PCT passes if the
-                  two shared secret K values are equal.
-                </LabQuote>
-                <p className="text-xs text-muted-foreground">
-                  An HSM that stores a seed and rebuilds the key pair from it later is covered by a
-                  separate sentence:
-                </p>
-                <LabQuote source="IG 10.3.A, Additional Comments 1, p. 116">
-                  For key pairs generated from stored seeds per FIPS 203 (section 3.3) or FIPS 204
-                  (section 3.6.3), a PCT is only required to be performed on the key pair prior to
-                  the first exportation of the seed or key pair or prior to the first operational
-                  use of the key pair after the seed has been generated within the module.
-                </LabQuote>
-                <p className="text-xs text-muted-foreground">
-                  For an approved ML-KEM, IG D.S (last modified 9 April 2026) ties the algorithm
-                  certificate to the module checks:
-                </p>
-                <LabQuote source="IG D.S, CAVP testing, Scenario 1, p. 225">
-                  ML-KEM shall be CAVP tested via &lsquo;ML-KEM EncapDecap&rsquo; for all
-                  implemented parameter sets (ML-KEM-1024, ML-KEM-512, ML-KEM-768) and functions
-                  (Decapsulation, Encapsulation). The module shall implement the encapsulation and
-                  decapsulation key checks specified in FIPS 203 Sections 7.2 and 7.3
-                </LabQuote>
-              </div>
-
-              <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-                <h4 className="text-xs font-bold text-foreground">
-                  4. Adding PQC to a validated HSM: which submission?
-                </h4>
-                <p className="text-xs text-muted-foreground">
-                  The FIPS 140-3 CMVP Management Manual (version 2.7, 9 April 2026) decides how a
-                  changed module is submitted. It lists twelve submission scenarios (section 7.1),
-                  among them the full submission (FS) and several revalidation routes. The starting
-                  point:
-                </p>
-                <LabQuote source="CMVP Management Manual 2.7, section 7.1, p. 50">
-                  An updated version of a previously validated cryptographic module can be
-                  considered for a revalidation rather than a full validation depending on the
-                  extent of the modifications from the previously validated version of the module.
-                </LabQuote>
-                <p className="text-xs text-muted-foreground">
-                  If no revalidation scenario fits, the module is treated as new:
-                </p>
-                <LabQuote source="CMVP Management Manual 2.7, section 7.1.2, p. 52">
-                  If modifications are made to hardware, software, or firmware components that do
-                  not meet any of the below revalidation criteria, then the cryptographic module
-                  shall be considered a new module and shall undergo a full validation testing by a
-                  CSTL and submitted as a FS.
-                </LabQuote>
-                <p className="text-xs text-muted-foreground">
-                  Some revalidation scenarios cannot carry new cryptography. Algorithm Update (ALG)
-                  is for algorithms that became CAVP-testable after validation, and Common
-                  Vulnerabilities and Exposures (CVE) is for security fixes:
-                </p>
-                <LabQuote source="CMVP Management Manual 2.7, section 7.1.6, p. 55">
-                  Code or configuration changes are not permitted under this revalidation scenario.
-                </LabQuote>
-                <LabQuote source="CMVP Management Manual 2.7, section 7.1.11, p. 60">
-                  Changes shall not introduce new features or cryptography
-                </LabQuote>
-                <p className="text-xs text-muted-foreground">
-                  The scenario that allows security-relevant changes is Update (UPDT), up to a
-                  limit:
-                </p>
-                <LabQuote source="CMVP Management Manual 2.7, section 7.1.10, pp. 58-59">
-                  An updated cryptographic module can be considered in this scenario if less than a
-                  30% of security changes were made to the module. Security changes include impacts
-                  to: approved / allowed security functions/algorithms, SSPs, approved security
-                  services, self-tests, and security states within the FSM. None of these, assessed
-                  individually, can exceed 30% of changes.
-                </LabQuote>
-                <LabQuote source="CMVP Management Manual 2.7, section 7.1.10, p. 59">
-                  The CMVP upon review, may determine that the changes are &gt;30% and shall be
-                  submitted as an FS.
-                </LabQuote>
-                <p className="text-xs text-muted-foreground">
-                  The Manual&apos;s summary table (section 7.1.14, p. 65) gives UPDT a new
-                  certificate and a new sunset date, requires the latest guidance, and requires CAVP
-                  testing and, where IG 9.3.A applies, entropy source validation (ESV) testing (not
-                  sourced in the Library). Adding ML-KEM, ML-DSA or SLH-DSA changes the approved
-                  algorithms, the approved services and the self-tests, which are categories the
-                  Manual counts toward the 30% limit; whether a particular firmware release is an
-                  UPDT or an FS is decided by the CMVP on the lab&apos;s submission, not something
-                  this page can state in advance.
-                </p>
-              </div>
-
+              <LabQuote source="CAVP overview page, read 23 Oct 2026">
+                For an algorithm implementation to be listed on a cryptographic module validation
+                certificate as an Approved security function, the algorithm implementation must meet
+                all the requirements of FIPS 140 and must successfully complete the cryptographic
+                algorithm validation process. However, a product or implementation does not meet the
+                FIPS 140 module validation requirements by simply implementing an Approved security
+                function and acquiring validations for each of the implemented algorithms.
+              </LabQuote>
               <p className="text-xs text-muted-foreground">
-                Related: how the ACVP tests are run in{' '}
-                <Link to="/learn/acvp-lab-workflow" className="text-primary hover:underline">
-                  ACVP Lab Workflow
-                </Link>
-                , how the signing state is managed in{' '}
-                <Link to="/learn/stateful-signatures" className="text-primary hover:underline">
-                  Stateful Hash-Based Signatures
-                </Link>
-                , and how a module is validated in{' '}
-                <Link to="/learn/fips-140-3-certification" className="text-primary hover:underline">
-                  FIPS 140-3 Certification
-                </Link>
-                .
+                A Security Policy keeps approved and non-approved items apart. The Security Policy
+                of CMVP certificate #4703 (an HSM), for example, has &ldquo;Table 10 Approved
+                Services&rdquo; and &ldquo;Table 11 Non-Approved Services&rdquo;, and lists the
+                non-approved algorithms the module also offers in its Tables 4, 5 and 6. For
+                algorithms that are allowed with no security claimed, the IG says:
+              </p>
+              <LabQuote source="IG 2.4.A, p. 38">
+                the algorithm shall be included in the Security Policy&apos;s list of non-approved
+                algorithms allowed in the approved mode of operation with no security claimed (see
+                SP 800-140B). However, the module&apos;s certificate shall not include these
+                algorithms as they do not claim any security and are not used to meet any
+                requirement of FIPS 140-3.
+              </LabQuote>
+              <p className="text-xs text-muted-foreground">
+                So the question to put to a certificate is not &ldquo;does the vendor sell
+                ML-DSA?&rdquo; but &ldquo;is ML-DSA among the approved algorithms of this
+                certificate, and which approved services use it?&rdquo;
               </p>
             </div>
+
+            <div className="bg-background rounded-lg p-3 border border-border space-y-2">
+              <h4 className="text-xs font-bold text-foreground">
+                3. Self-tests inside the module (FIPS 140-3 IG 10.3.A)
+              </h4>
+              <p className="text-xs text-muted-foreground">
+                IG 10.3.A (last modified 19 August 2026) sets when the self-tests run and what they
+                must cover. Timing, and what happens outside the approved mode:
+              </p>
+              <LabQuote source="IG 10.3.A, p. 103">
+                The requirements of this IG apply prior to the first operational use of the
+                cryptographic algorithm.
+              </LabQuote>
+              <LabQuote source="IG 10.3.A, General Notes, p. 115">
+                GeneralNote8: For all algorithms that require a CAST (e.g., approved algorithms,
+                allowed algorithms with a claim of security as permitted by an IG, and legacy
+                algorithms per IG C.M), a CAST shall be performed prior to first time algorithm
+                execution in the approved mode; but CASTs are NOT required (but are certainly
+                permissible) prior to first time algorithm execution in the non-approved mode.
+              </LabQuote>
+              <p className="text-xs text-muted-foreground">
+                So firmware that runs ML-KEM or ML-DSA in a non-approved mode need not carry the
+                CASTs that a validated approved mode needs. For ML-KEM:
+              </p>
+              <LabQuote source="IG 10.3.A, item 14, p. 110">
+                if the module implements ML-KEM encapsulation, the module shall have a CAST for the
+                ML-KEM encapsulation mechanism.
+              </LabQuote>
+              <LabQuote source="IG 10.3.A, item 14, Note21, p. 111">
+                The ML-KEM decapsulation CASTs shall cover both the implicit rejection and (unnamed)
+                non-rejection paths.
+              </LabQuote>
+              <p className="text-xs text-muted-foreground">
+                For ML-DSA signing, the CAST may use either variant from the hedged-signing section
+                above:
+              </p>
+              <LabQuote source="IG 10.3.A, item 15, p. 111">
+                if the module implements digital signature generation, the module shall have an
+                ML-DSA digital signature generation CAST for either the &lsquo;hedged&rsquo; or
+                &lsquo;deterministic&rsquo; algorithm (per FIPS 204 Section 5.2).
+              </LabQuote>
+              <p className="text-xs text-muted-foreground">For LMS:</p>
+              <LabQuote source="IG 10.3.A, item 5, p. 106">
+                If the module implements LMS signature generation then it shall also implement key
+                generation and shall have CASTs for both LMS signature generation and key
+                generation.
+              </LabQuote>
+              <p className="text-xs text-muted-foreground">
+                A key pair the HSM generates is also tested once, by a PCT, which is not a CAST:
+              </p>
+              <LabQuote source="IG 10.3.A, Additional Comments 1, p. 115">
+                Though not a CAST, a pairwise consistency test (PCT) shall be conducted for every
+                generated public and private key pair for the applicable approved algorithm (per
+                ISO/IEC 19790:2012 Section 7.10.3.3).
+              </LabQuote>
+              <LabQuote source="IG 10.3.A, Additional Comments 1, p. 116">
+                For key pairs generated for use with approved KEMs in FIPS 203, the PCT (described
+                by the tester in TE10.35.01) shall consist of applying the encapsulation key ek to
+                encapsulate a shared secret K leading to ciphertext c, and then applying
+                decapsulation key dk to retrieve the same shared secret K. The PCT passes if the two
+                shared secret K values are equal.
+              </LabQuote>
+              <p className="text-xs text-muted-foreground">
+                An HSM that stores a seed and rebuilds the key pair from it later is covered by a
+                separate sentence:
+              </p>
+              <LabQuote source="IG 10.3.A, Additional Comments 1, p. 116">
+                For key pairs generated from stored seeds per FIPS 203 (section 3.3) or FIPS 204
+                (section 3.6.3), a PCT is only required to be performed on the key pair prior to the
+                first exportation of the seed or key pair or prior to the first operational use of
+                the key pair after the seed has been generated within the module.
+              </LabQuote>
+              <p className="text-xs text-muted-foreground">
+                For an approved ML-KEM, IG D.S (last modified 9 April 2026) ties the algorithm
+                certificate to the module checks:
+              </p>
+              <LabQuote source="IG D.S, CAVP testing, Scenario 1, p. 225">
+                ML-KEM shall be CAVP tested via &lsquo;ML-KEM EncapDecap&rsquo; for all implemented
+                parameter sets (ML-KEM-1024, ML-KEM-512, ML-KEM-768) and functions (Decapsulation,
+                Encapsulation). The module shall implement the encapsulation and decapsulation key
+                checks specified in FIPS 203 Sections 7.2 and 7.3
+              </LabQuote>
+            </div>
+
+            <div className="bg-background rounded-lg p-3 border border-border space-y-2">
+              <h4 className="text-xs font-bold text-foreground">
+                4. Adding PQC to a validated HSM: which submission?
+              </h4>
+              <p className="text-xs text-muted-foreground">
+                The FIPS 140-3 CMVP Management Manual (version 2.7, 9 April 2026) decides how a
+                changed module is submitted. It lists twelve submission scenarios (section 7.1),
+                among them the full submission (FS) and several revalidation routes. The starting
+                point:
+              </p>
+              <LabQuote source="CMVP Management Manual 2.7, section 7.1, p. 50">
+                An updated version of a previously validated cryptographic module can be considered
+                for a revalidation rather than a full validation depending on the extent of the
+                modifications from the previously validated version of the module.
+              </LabQuote>
+              <p className="text-xs text-muted-foreground">
+                If no revalidation scenario fits, the module is treated as new:
+              </p>
+              <LabQuote source="CMVP Management Manual 2.7, section 7.1.2, p. 52">
+                If modifications are made to hardware, software, or firmware components that do not
+                meet any of the below revalidation criteria, then the cryptographic module shall be
+                considered a new module and shall undergo a full validation testing by a CSTL and
+                submitted as a FS.
+              </LabQuote>
+              <p className="text-xs text-muted-foreground">
+                Some revalidation scenarios cannot carry new cryptography. Algorithm Update (ALG) is
+                for algorithms that became CAVP-testable after validation, and Common
+                Vulnerabilities and Exposures (CVE) is for security fixes:
+              </p>
+              <LabQuote source="CMVP Management Manual 2.7, section 7.1.6, p. 55">
+                Code or configuration changes are not permitted under this revalidation scenario.
+              </LabQuote>
+              <LabQuote source="CMVP Management Manual 2.7, section 7.1.11, p. 60">
+                Changes shall not introduce new features or cryptography
+              </LabQuote>
+              <p className="text-xs text-muted-foreground">
+                The scenario that allows security-relevant changes is Update (UPDT), up to a limit:
+              </p>
+              <LabQuote source="CMVP Management Manual 2.7, section 7.1.10, pp. 58-59">
+                An updated cryptographic module can be considered in this scenario if less than a
+                30% of security changes were made to the module. Security changes include impacts
+                to: approved / allowed security functions/algorithms, SSPs, approved security
+                services, self-tests, and security states within the FSM. None of these, assessed
+                individually, can exceed 30% of changes.
+              </LabQuote>
+              <LabQuote source="CMVP Management Manual 2.7, section 7.1.10, p. 59">
+                The CMVP upon review, may determine that the changes are &gt;30% and shall be
+                submitted as an FS.
+              </LabQuote>
+              <p className="text-xs text-muted-foreground">
+                The Manual&apos;s summary table (section 7.1.14, p. 65) gives UPDT a new certificate
+                and a new sunset date, requires the latest guidance, and requires CAVP testing and,
+                where IG 9.3.A applies, entropy source validation (ESV) testing (not sourced in the
+                Library). Adding ML-KEM, ML-DSA or SLH-DSA changes the approved algorithms, the
+                approved services and the self-tests, which are categories the Manual counts toward
+                the 30% limit; whether a particular firmware release is an UPDT or an FS is decided
+                by the CMVP on the lab&apos;s submission, not something this page can state in
+                advance.
+              </p>
+            </div>
+
+            <p className="text-xs text-muted-foreground">
+              Related: how the ACVP tests are run in{' '}
+              <Link to="/learn/acvp-lab-workflow" className="text-primary hover:underline">
+                ACVP Lab Workflow
+              </Link>
+              , how the signing state is managed in{' '}
+              <Link to="/learn/stateful-signatures" className="text-primary hover:underline">
+                Stateful Hash-Based Signatures
+              </Link>
+              , and how a module is validated in{' '}
+              <Link to="/learn/fips-140-3-certification" className="text-primary hover:underline">
+                FIPS 140-3 Certification
+              </Link>
+              .
+            </p>
           </div>
-        </CollapsibleSection>
-      </div>
+        </div>
+      </LearnSection>
 
       {/* Section 7: Stateful Signature State in HSMs */}
-      <CollapsibleSection
+      <LearnSection
+        sectionId="stateful-signature-state"
         title="Stateful Signature State in HSMs"
         icon={<HardDrive size={24} className="text-primary" />}
       >
@@ -1626,19 +1589,18 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             </p>
           </div>
         </div>
-      </CollapsibleSection>
+      </LearnSection>
 
-      <div data-section-id="hardware-maintenance" className="scroll-mt-20">
-        <CollapsibleSection
-          icon={<Wrench size={24} className="text-primary" />}
-          title={HARDWARE_MAINTENANCE_SECTION.title}
-        >
-          <SourcedSectionBody section={HARDWARE_MAINTENANCE_SECTION} />
-        </CollapsibleSection>
-      </div>
+      <LearnSection
+        sectionId="hardware-maintenance"
+        icon={<Wrench size={24} className="text-primary" />}
+        title={HARDWARE_MAINTENANCE_SECTION.title}
+      >
+        <SourcedSectionBody section={HARDWARE_MAINTENANCE_SECTION} />
+      </LearnSection>
 
       {/* Try Workshop CTA */}
-      <div className="glass-panel p-6 border-primary/20">
+      <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <h3 className="font-bold text-foreground">Ready to explore HSM operations?</h3>
@@ -1651,9 +1613,8 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             Open Workshop <ArrowRight size={14} className="ml-1" />
           </Button>
         </div>
-      </div>
+      </ReaderSection>
 
-      <VendorCoverageNotice migrateLayer="Hardware" migrateDomain="hsm" />
       <RecordDecisionLink topic="hsm-choice" />
       <ReadingCompleteButton />
     </div>

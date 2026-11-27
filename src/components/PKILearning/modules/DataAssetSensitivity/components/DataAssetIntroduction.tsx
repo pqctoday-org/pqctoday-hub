@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
-import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import React from 'react'
+import { LearnSection, useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import {
@@ -10,7 +10,6 @@ import {
   Globe,
   BarChart3,
   FlaskConical,
-  ChevronRight,
   ArrowRight,
   ShieldCheck,
 } from 'lucide-react'
@@ -31,44 +30,6 @@ interface DataAssetIntroductionProps {
   onNavigateToWorkshop: () => void
 }
 
-interface CollapsibleSectionProps {
-  icon: React.ReactNode
-  title: string
-  defaultOpen?: boolean
-  children: React.ReactNode
-}
-
-const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  icon,
-  title,
-  defaultOpen = false,
-  children,
-}) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-  return (
-    <section className="glass-panel p-6">
-      <Button
-        variant="ghost"
-        onClick={() => setIsOpen(!isOpen)}
-        // `Button` sets `whitespace-nowrap`; without `whitespace-normal` + `min-w-0`
-        // the flex-1 heading takes its full intrinsic width (up to ~500px) and pushes
-        // the whole section past a 390px viewport.
-        className="flex h-auto w-full items-center gap-3 whitespace-normal py-2 text-left"
-      >
-        <div className="p-2 rounded-lg bg-primary/10 shrink-0">{icon}</div>
-        <h2 className="min-w-0 flex-1 break-words text-lg font-bold text-gradient sm:text-xl">
-          {title}
-        </h2>
-        <ChevronRight
-          size={18}
-          className={`text-muted-foreground transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-90' : ''}`}
-        />
-      </Button>
-      {isOpen && <div className="mt-4 space-y-4 text-sm text-foreground/80">{children}</div>}
-    </section>
-  )
-}
-
 export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
   onNavigateToWorkshop,
 }) => {
@@ -77,10 +38,12 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
   return (
     <div className="space-y-8 w-full">
       {/* Section 1: Why Data Classification Matters for PQC */}
-      <CollapsibleSection
+      <LearnSection
+        sectionId="why-data-classification"
         icon={<Database size={24} className="text-primary" />}
         title="Why Data Classification Matters for PQC"
         defaultOpen
+        bodyClassName="text-sm text-foreground/80"
       >
         <p>
           The{' '}
@@ -142,85 +105,87 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
             </div>
           ))}
         </div>
-      </CollapsibleSection>
+      </LearnSection>
 
       {/* Section 2: The Four-Tier Classification Model */}
-      <div data-section-id="classification" className="scroll-mt-20">
-        <CollapsibleSection
-          icon={<Layers size={24} className="text-primary" />}
-          title="The Four-Tier Data Classification Model"
-        >
-          <p>
-            The Hub uses four sensitivity tiers as an educational example. They are not the security
-            categories defined by{' '}
-            <a
-              href="https://csrc.nist.gov/files/pubs/fips/199/final/docs/fips-pub-199-final.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary underline"
-            >
-              NIST FIPS 199
-            </a>
-            , which assesses low, moderate or high potential impact for confidentiality, integrity
-            and availability. A sensitivity label alone does not establish HNDL exposure, migration
-            priority or which compliance requirements apply. Investigate the service, data and trust
-            lifetimes, cryptographic dependencies, exposure and applicable obligations. The
-            questions below are examples to consider across all tiers.
-          </p>
+      <LearnSection
+        sectionId="classification"
+        icon={<Layers size={24} className="text-primary" />}
+        title="The Four-Tier Data Classification Model"
+        bodyClassName="text-sm text-foreground/80"
+      >
+        <p>
+          The Hub uses four sensitivity tiers as an educational example. They are not the security
+          categories defined by{' '}
+          <a
+            href="https://csrc.nist.gov/files/pubs/fips/199/final/docs/fips-pub-199-final.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary underline"
+          >
+            NIST FIPS 199
+          </a>
+          , which assesses low, moderate or high potential impact for confidentiality, integrity and
+          availability. A sensitivity label alone does not establish HNDL exposure, migration
+          priority or which compliance requirements apply. Investigate the service, data and trust
+          lifetimes, cryptographic dependencies, exposure and applicable obligations. The questions
+          below are examples to consider across all tiers.
+        </p>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs border-collapse">
-              <thead>
-                <tr className="border-b border-border text-muted-foreground">
-                  <th className="text-left py-2 pr-4 font-medium">Tier</th>
-                  <th className="text-left py-2 pr-4 font-medium">Examples</th>
-                  <th className="text-left py-2 font-medium">Questions to investigate</th>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-border text-muted-foreground">
+                <th className="text-left py-2 pr-4 font-medium">Tier</th>
+                <th className="text-left py-2 pr-4 font-medium">Examples</th>
+                <th className="text-left py-2 font-medium">Questions to investigate</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SENSITIVITY_TIERS.map((tier) => (
+                <tr key={tier.id} className="border-b border-border/50">
+                  <td className="py-2 pr-4">
+                    <span className={`font-bold ${tier.colorClass}`}>{tier.label}</span>
+                  </td>
+                  <td className="py-2 pr-4 text-muted-foreground">
+                    {tier.examples.slice(0, 2).join(', ')}
+                  </td>
+                  <td className="py-2 text-muted-foreground">
+                    {tier.id === 'critical'
+                      ? 'Who depends on it, and what would loss of confidentiality, integrity or availability affect?'
+                      : tier.id === 'high'
+                        ? 'How long must confidentiality or authenticity last, and which keys and suppliers support it?'
+                        : tier.id === 'medium'
+                          ? 'Which service, owner and cryptographic dependencies need discovery?'
+                          : 'Could public data still require trusted signatures or availability?'}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {SENSITIVITY_TIERS.map((tier) => (
-                  <tr key={tier.id} className="border-b border-border/50">
-                    <td className="py-2 pr-4">
-                      <span className={`font-bold ${tier.colorClass}`}>{tier.label}</span>
-                    </td>
-                    <td className="py-2 pr-4 text-muted-foreground">
-                      {tier.examples.slice(0, 2).join(', ')}
-                    </td>
-                    <td className="py-2 text-muted-foreground">
-                      {tier.id === 'critical'
-                        ? 'Who depends on it, and what would loss of confidentiality, integrity or availability affect?'
-                        : tier.id === 'high'
-                          ? 'How long must confidentiality or authenticity last, and which keys and suppliers support it?'
-                          : tier.id === 'medium'
-                            ? 'Which service, owner and cryptographic dependencies need discovery?'
-                            : 'Could public data still require trusted signatures or availability?'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
-          <div className="bg-muted/30 rounded-lg p-4 border border-border">
-            <p className="text-xs text-muted-foreground">
-              <strong className="text-foreground">
-                Distinguish business services from protected assets:
-              </strong>{' '}
-              A business service (for example, a records archiving and retrieval service) protects
-              long-lived records; the records themselves are protected data assets, not a service.
-              Assess key material and signing credentials as assets in their own right as well:
-              consider what a compromise would expose or allow an attacker to impersonate, which
-              services rely on that trust, and how keys can be replaced. Classification requires
-              this context rather than an automatic tier based only on asset type.
-            </p>
-          </div>
-        </CollapsibleSection>
-      </div>
+        <div className="bg-muted/30 rounded-lg p-4 border border-border">
+          <p className="text-xs text-muted-foreground">
+            <strong className="text-foreground">
+              Distinguish business services from protected assets:
+            </strong>{' '}
+            A business service (for example, a records archiving and retrieval service) protects
+            long-lived records; the records themselves are protected data assets, not a service.
+            Assess key material and signing credentials as assets in their own right as well:
+            consider what a compromise would expose or allow an attacker to impersonate, which
+            services rely on that trust, and how keys can be replaced. Classification requires this
+            context rather than an automatic tier based only on asset type.
+          </p>
+        </div>
+      </LearnSection>
 
       {/* Section 3: HNDL Implications for Data Governance */}
-      <CollapsibleSection
+      <LearnSection
+        sectionId="hndl-implications"
         icon={<Clock size={24} className="text-primary" />}
         title="HNDL Implications for Data Governance"
+        bodyClassName="text-sm text-foreground/80"
       >
         <p>
           The{' '}
@@ -308,258 +273,261 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
           module has a CRQC Scenario Planner where you can adjust the CRQC arrival year and model
           your organizational risk profile in detail.
         </div>
-      </CollapsibleSection>
+      </LearnSection>
 
       {/* Section 4: Global Data Protection Laws */}
-      <div data-section-id="compliance" className="scroll-mt-20">
-        <CollapsibleSection
-          icon={<Globe size={24} className="text-primary" />}
-          title="Global Data Protection Laws"
-        >
-          <p>
-            Ten major data protection laws govern how organizations must protect data — and all of
-            them require cryptographic measures that will be affected by the transition to{' '}
-            <InlineTooltip term="Post-Quantum Cryptography">PQC</InlineTooltip>. The table below
-            summarizes each law&apos;s PQC relevance and current mandate status.
-          </p>
+      <LearnSection
+        sectionId="compliance"
+        icon={<Globe size={24} className="text-primary" />}
+        title="Global Data Protection Laws"
+        bodyClassName="text-sm text-foreground/80"
+      >
+        <p>
+          Ten major data protection laws govern how organizations must protect data — and all of
+          them require cryptographic measures that will be affected by the transition to{' '}
+          <InlineTooltip term="Post-Quantum Cryptography">PQC</InlineTooltip>. The table below
+          summarizes each law&apos;s PQC relevance and current mandate status.
+        </p>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs border-collapse">
-              <thead>
-                <tr className="border-b border-border text-muted-foreground">
-                  <th className="text-left py-2 pr-3 font-medium">Law</th>
-                  <th className="text-left py-2 pr-3 font-medium">Region</th>
-                  <th className="text-left py-2 pr-3 font-medium">Data Scope</th>
-                  <th className="text-left py-2 pr-3 font-medium">PQC Requirement</th>
-                  <th className="text-left py-2 font-medium">Deadline</th>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-border text-muted-foreground">
+                <th className="text-left py-2 pr-3 font-medium">Law</th>
+                <th className="text-left py-2 pr-3 font-medium">Region</th>
+                <th className="text-left py-2 pr-3 font-medium">Data Scope</th>
+                <th className="text-left py-2 pr-3 font-medium">PQC Requirement</th>
+                <th className="text-left py-2 font-medium">Deadline</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                {
+                  name: 'GDPR',
+                  region: 'EU',
+                  scope:
+                    'Personal data where GDPR Art. 3 applies (for example offering goods or services to, or monitoring the behaviour of, people in the EU)',
+                  req: 'Art. 32 — appropriate technical measures; PQC implied as best practice evolves',
+                  deadline: null,
+                },
+                {
+                  name: 'HIPAA',
+                  region: 'US',
+                  scope: 'Protected Health Information (ePHI)',
+                  req: '45 CFR §164.312 — encryption where feasible; HHS guidance will update',
+                  deadline: null,
+                },
+                {
+                  name: 'PCI DSS v4.0',
+                  region: 'Global',
+                  scope: 'Cardholder data',
+                  req: 'Public PCI SSC pages state no PQC algorithm, parameter set or deadline',
+                  deadline: '2025',
+                },
+                {
+                  name: 'CCPA/CPRA',
+                  region: 'California',
+                  scope: 'CA resident personal info',
+                  req: 'Reasonable security — crypto practices must evolve with FTC guidance',
+                  deadline: null,
+                },
+                {
+                  name: 'PIPL',
+                  region: 'China',
+                  scope: 'Chinese resident personal info',
+                  req: 'GM algorithm compliance (SM2, SM3, SM4) — cross-border tension with NIST',
+                  deadline: null,
+                },
+                {
+                  name: 'LGPD',
+                  region: 'Brazil',
+                  scope: 'Brazilian resident personal data',
+                  req: 'Technical and organizational measures — PQC implied as practice matures',
+                  deadline: null,
+                },
+                {
+                  name: 'PDPA',
+                  region: 'Singapore/ASEAN',
+                  scope: 'Personal data',
+                  req: 'MAS TRM guidelines align; financial entities expected to plan PQC',
+                  deadline: null,
+                },
+                {
+                  name: 'NIS2',
+                  region: 'EU',
+                  scope: 'Essential and important entities',
+                  req: 'Cyber risk-management duty: Art. 21(2)(h) requires cryptography policies; EU PQC Roadmap v1.1 coordinates Member State timelines',
+                  deadline: '2024',
+                },
+                {
+                  name: 'DORA',
+                  region: 'EU',
+                  scope: 'EU financial entities',
+                  req: 'Cyber risk-management duty: Art. 9 requires ICT cryptographic controls (enforced Jan 2025); no fixed PQC algorithm mandate',
+                  deadline: '2025',
+                },
+                {
+                  name: 'CNSA 2.0',
+                  region: 'US NSS',
+                  scope: 'National Security Systems only',
+                  req: 'FAQ v2.2: new NSS acquisitions Jan 2027, phase-out Dec 2030, mandated Dec 2031; NSM-10 targets 2035. Federal civilian HVAs/high-impact systems follow EO 14412 & OMB M-26-15 (2030/2031) + directed FAR contractor rule; NIST IR 8547 (final Oct 2026) deprecates classical PKC after 2030 and disallows after 2035',
+                  deadline: '2035',
+                },
+              ].map(({ name, region, scope, req, deadline }) => (
+                <tr key={name} className="border-b border-border/50">
+                  <td className="py-2 pr-3 font-bold text-foreground">{name}</td>
+                  <td className="py-2 pr-3 text-muted-foreground">{region}</td>
+                  <td className="py-2 pr-3 text-muted-foreground">{scope}</td>
+                  <td className="py-2 pr-3 text-muted-foreground text-[10px]">{req}</td>
+                  <td className="py-2">
+                    {deadline ? (
+                      <span
+                        className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                          Number(deadline) <= 2025
+                            ? 'text-status-error bg-status-error/10 border-status-error/30'
+                            : 'text-status-warning bg-status-warning/10 border-status-warning/30'
+                        }`}
+                      >
+                        {deadline}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-muted-foreground italic">Ongoing</span>
+                    )}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {[
-                  {
-                    name: 'GDPR',
-                    region: 'EU',
-                    scope:
-                      'Personal data where GDPR Art. 3 applies (for example offering goods or services to, or monitoring the behaviour of, people in the EU)',
-                    req: 'Art. 32 — appropriate technical measures; PQC implied as best practice evolves',
-                    deadline: null,
-                  },
-                  {
-                    name: 'HIPAA',
-                    region: 'US',
-                    scope: 'Protected Health Information (ePHI)',
-                    req: '45 CFR §164.312 — encryption where feasible; HHS guidance will update',
-                    deadline: null,
-                  },
-                  {
-                    name: 'PCI DSS v4.0',
-                    region: 'Global',
-                    scope: 'Cardholder data',
-                    req: 'Public PCI SSC pages state no PQC algorithm, parameter set or deadline',
-                    deadline: '2025',
-                  },
-                  {
-                    name: 'CCPA/CPRA',
-                    region: 'California',
-                    scope: 'CA resident personal info',
-                    req: 'Reasonable security — crypto practices must evolve with FTC guidance',
-                    deadline: null,
-                  },
-                  {
-                    name: 'PIPL',
-                    region: 'China',
-                    scope: 'Chinese resident personal info',
-                    req: 'GM algorithm compliance (SM2, SM3, SM4) — cross-border tension with NIST',
-                    deadline: null,
-                  },
-                  {
-                    name: 'LGPD',
-                    region: 'Brazil',
-                    scope: 'Brazilian resident personal data',
-                    req: 'Technical and organizational measures — PQC implied as practice matures',
-                    deadline: null,
-                  },
-                  {
-                    name: 'PDPA',
-                    region: 'Singapore/ASEAN',
-                    scope: 'Personal data',
-                    req: 'MAS TRM guidelines align; financial entities expected to plan PQC',
-                    deadline: null,
-                  },
-                  {
-                    name: 'NIS2',
-                    region: 'EU',
-                    scope: 'Essential and important entities',
-                    req: 'Cyber risk-management duty: Art. 21(2)(h) requires cryptography policies; EU PQC Roadmap v1.1 coordinates Member State timelines',
-                    deadline: '2024',
-                  },
-                  {
-                    name: 'DORA',
-                    region: 'EU',
-                    scope: 'EU financial entities',
-                    req: 'Cyber risk-management duty: Art. 9 requires ICT cryptographic controls (enforced Jan 2025); no fixed PQC algorithm mandate',
-                    deadline: '2025',
-                  },
-                  {
-                    name: 'CNSA 2.0',
-                    region: 'US NSS',
-                    scope: 'National Security Systems only',
-                    req: 'FAQ v2.2: new NSS acquisitions Jan 2027, phase-out Dec 2030, mandated Dec 2031; NSM-10 targets 2035. Federal civilian HVAs/high-impact systems follow EO 14412 & OMB M-26-15 (2030/2031) + directed FAR contractor rule; NIST IR 8547 (final Oct 2026) deprecates classical PKC after 2030 and disallows after 2035',
-                    deadline: '2035',
-                  },
-                ].map(({ name, region, scope, req, deadline }) => (
-                  <tr key={name} className="border-b border-border/50">
-                    <td className="py-2 pr-3 font-bold text-foreground">{name}</td>
-                    <td className="py-2 pr-3 text-muted-foreground">{region}</td>
-                    <td className="py-2 pr-3 text-muted-foreground">{scope}</td>
-                    <td className="py-2 pr-3 text-muted-foreground text-[10px]">{req}</td>
-                    <td className="py-2">
-                      {deadline ? (
-                        <span
-                          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
-                            Number(deadline) <= 2025
-                              ? 'text-status-error bg-status-error/10 border-status-error/30'
-                              : 'text-status-warning bg-status-warning/10 border-status-warning/30'
-                          }`}
-                        >
-                          {deadline}
-                        </span>
-                      ) : (
-                        <span className="text-xs text-muted-foreground italic">Ongoing</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
-          <p className="text-xs text-muted-foreground">
-            <strong className="text-foreground">Conflicting requirements:</strong>{' '}
-            <InlineTooltip term="PIPL">PIPL</InlineTooltip>&apos;s GM algorithm mandate (SM2, SM3,
-            SM4) conflicts with NIST-aligned PQC standards for cross-border data controllers.
-            Organizations operating in both China and the EU or US should seek legal guidance on the
-            applicable encryption standard per data flow direction.
-          </p>
-        </CollapsibleSection>
-      </div>
+        <p className="text-xs text-muted-foreground">
+          <strong className="text-foreground">Conflicting requirements:</strong>{' '}
+          <InlineTooltip term="PIPL">PIPL</InlineTooltip>&apos;s GM algorithm mandate (SM2, SM3,
+          SM4) conflicts with NIST-aligned PQC standards for cross-border data controllers.
+          Organizations operating in both China and the EU or US should seek legal guidance on the
+          applicable encryption standard per data flow direction.
+        </p>
+      </LearnSection>
 
       {/* Section 5: Risk Management Methodology Overview */}
-      <div data-section-id="methodology" className="scroll-mt-20">
-        <CollapsibleSection
-          icon={<BarChart3 size={24} className="text-primary" />}
-          title="Risk Management Methodology Overview"
-        >
-          <p>
-            Four methodologies are available to assess the risk of your data assets from a PQC
-            perspective. This section gives you the conceptual foundation; the{' '}
-            <strong>PQC Risk Management</strong> module applies all four hands-on.
-          </p>
+      <LearnSection
+        sectionId="methodology"
+        icon={<BarChart3 size={24} className="text-primary" />}
+        title="Risk Management Methodology Overview"
+        bodyClassName="text-sm text-foreground/80"
+      >
+        <p>
+          Four methodologies are available to assess the risk of your data assets from a PQC
+          perspective. This section gives you the conceptual foundation; the{' '}
+          <strong>PQC Risk Management</strong> module applies all four hands-on.
+        </p>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs border-collapse">
-              <thead>
-                <tr className="border-b border-border text-muted-foreground">
-                  <th className="text-left py-2 pr-4 font-medium">Methodology</th>
-                  <th className="text-left py-2 pr-4 font-medium">Origin</th>
-                  <th className="text-left py-2 pr-4 font-medium">Output Type</th>
-                  <th className="text-left py-2 pr-4 font-medium">Primary Audience</th>
-                  <th className="text-left py-2 font-medium">PQC Applicability</th>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-border text-muted-foreground">
+                <th className="text-left py-2 pr-4 font-medium">Methodology</th>
+                <th className="text-left py-2 pr-4 font-medium">Origin</th>
+                <th className="text-left py-2 pr-4 font-medium">Output Type</th>
+                <th className="text-left py-2 pr-4 font-medium">Primary Audience</th>
+                <th className="text-left py-2 font-medium">PQC Applicability</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                {
+                  name: 'NIST RMF',
+                  detail: 'SP 800-37',
+                  origin: 'NIST / US Federal',
+                  output: 'FIPS 199 impact level + SP 800-53 control gaps + risk score (1–25)',
+                  audience: 'US federal agencies, government contractors, DoD',
+                  pqc: 'Maps FIPS 199 impact and SP 800-53 SC-12/SC-13 controls to NIST IR 8547 and EO 14412 / OMB M-26-15 migration targets',
+                },
+                {
+                  name: 'ISO 27005',
+                  detail: 'ISO/IEC 27005',
+                  origin: 'ISO/IEC',
+                  output:
+                    'Risk level (Low–Critical) + risk treatment (Accept/Mitigate/Transfer/Avoid)',
+                  audience: 'ISO 27001 certified orgs, international enterprises',
+                  pqc: 'Evaluates HNDL threat scenarios against ISO 27001 Annex A.8.24 cryptographic controls and documents risk treatment',
+                },
+                {
+                  name: 'FAIR',
+                  detail: 'Factor Analysis of Information Risk',
+                  origin: 'The Open Group (Open FAIR) / FAIR Institute',
+                  output: 'Annualized Loss Expectancy ($) — quantitative financial model',
+                  audience: 'Finance, insurance, board-level reporting',
+                  pqc: 'Quantifies breach cost of delayed PQC migration for ROI analysis',
+                },
+                {
+                  name: 'DORA/NIS2',
+                  detail: 'EU Operational Resilience',
+                  origin: 'European Commission',
+                  output: 'ICT resilience gap score (0–10) + compliance articles affected',
+                  audience: 'EU financial entities, essential service operators',
+                  pqc: 'Cyber risk-management duties (DORA Art. 9, NIS2 Art. 21(2)(h)) require documented crypto policies; EU PQC Roadmap v1.1 guides timelines',
+                },
+              ].map(({ name, detail, origin, output, audience, pqc }) => (
+                <tr key={name} className="border-b border-border/50">
+                  <td className="py-2 pr-4">
+                    <p className="font-bold text-foreground">{name}</p>
+                    <p className="text-muted-foreground">{detail}</p>
+                  </td>
+                  <td className="py-2 pr-4 text-muted-foreground">{origin}</td>
+                  <td className="py-2 pr-4 text-muted-foreground">{output}</td>
+                  <td className="py-2 pr-4 text-muted-foreground">{audience}</td>
+                  <td className="py-2 text-muted-foreground">{pqc}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {[
-                  {
-                    name: 'NIST RMF',
-                    detail: 'SP 800-37',
-                    origin: 'NIST / US Federal',
-                    output: 'FIPS 199 impact level + SP 800-53 control gaps + risk score (1–25)',
-                    audience: 'US federal agencies, government contractors, DoD',
-                    pqc: 'Maps FIPS 199 impact and SP 800-53 SC-12/SC-13 controls to NIST IR 8547 and EO 14412 / OMB M-26-15 migration targets',
-                  },
-                  {
-                    name: 'ISO 27005',
-                    detail: 'ISO/IEC 27005',
-                    origin: 'ISO/IEC',
-                    output:
-                      'Risk level (Low–Critical) + risk treatment (Accept/Mitigate/Transfer/Avoid)',
-                    audience: 'ISO 27001 certified orgs, international enterprises',
-                    pqc: 'Evaluates HNDL threat scenarios against ISO 27001 Annex A.8.24 cryptographic controls and documents risk treatment',
-                  },
-                  {
-                    name: 'FAIR',
-                    detail: 'Factor Analysis of Information Risk',
-                    origin: 'The Open Group (Open FAIR) / FAIR Institute',
-                    output: 'Annualized Loss Expectancy ($) — quantitative financial model',
-                    audience: 'Finance, insurance, board-level reporting',
-                    pqc: 'Quantifies breach cost of delayed PQC migration for ROI analysis',
-                  },
-                  {
-                    name: 'DORA/NIS2',
-                    detail: 'EU Operational Resilience',
-                    origin: 'European Commission',
-                    output: 'ICT resilience gap score (0–10) + compliance articles affected',
-                    audience: 'EU financial entities, essential service operators',
-                    pqc: 'Cyber risk-management duties (DORA Art. 9, NIS2 Art. 21(2)(h)) require documented crypto policies; EU PQC Roadmap v1.1 guides timelines',
-                  },
-                ].map(({ name, detail, origin, output, audience, pqc }) => (
-                  <tr key={name} className="border-b border-border/50">
-                    <td className="py-2 pr-4">
-                      <p className="font-bold text-foreground">{name}</p>
-                      <p className="text-muted-foreground">{detail}</p>
-                    </td>
-                    <td className="py-2 pr-4 text-muted-foreground">{origin}</td>
-                    <td className="py-2 pr-4 text-muted-foreground">{output}</td>
-                    <td className="py-2 pr-4 text-muted-foreground">{audience}</td>
-                    <td className="py-2 text-muted-foreground">{pqc}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
-          <p className="text-xs text-muted-foreground">
-            <strong className="text-foreground">Which to use?</strong> Most organizations use NIST
-            RMF if they are US federal contractors, ISO 27005 if they hold ISO 27001 certification,
-            FAIR if they need board-level financial justification, and DORA/NIS2 if they are in
-            scope for EU regulation. For a hands-on deep dive applying all four frameworks to your
-            assets, see the <strong>PQC Risk Management</strong> module.
-          </p>
-        </CollapsibleSection>
-      </div>
+        <p className="text-xs text-muted-foreground">
+          <strong className="text-foreground">Which to use?</strong> Most organizations use NIST RMF
+          if they are US federal contractors, ISO 27005 if they hold ISO 27001 certification, FAIR
+          if they need board-level financial justification, and DORA/NIS2 if they are in scope for
+          EU regulation. For a hands-on deep dive applying all four frameworks to your assets, see
+          the <strong>PQC Risk Management</strong> module.
+        </p>
+      </LearnSection>
 
       {/* Section 6: Stored data, backups and key recovery */}
-      <div data-section-id="stored-data-key-recovery" className="scroll-mt-20">
-        <CollapsibleSection
-          icon={<Database size={24} className="text-primary" />}
-          title={STORED_DATA_SECTION.title}
-        >
-          <SourcedSectionBody section={STORED_DATA_SECTION} />
-        </CollapsibleSection>
-      </div>
+      <LearnSection
+        sectionId="stored-data-key-recovery"
+        icon={<Database size={24} className="text-primary" />}
+        title={STORED_DATA_SECTION.title}
+        bodyClassName="text-sm text-foreground/80"
+      >
+        <SourcedSectionBody section={STORED_DATA_SECTION} />
+      </LearnSection>
 
-      <div data-section-id="cia-quantum-threat" className="scroll-mt-20">
-        <CollapsibleSection
-          icon={<Database size={24} className="text-primary" />}
-          title={CIA_PRINCIPLES_SECTION.title}
-        >
-          <SourcedSectionBody section={CIA_PRINCIPLES_SECTION} />
-        </CollapsibleSection>
-      </div>
+      <LearnSection
+        sectionId="cia-quantum-threat"
+        icon={<Database size={24} className="text-primary" />}
+        title={CIA_PRINCIPLES_SECTION.title}
+        bodyClassName="text-sm text-foreground/80"
+      >
+        <SourcedSectionBody section={CIA_PRINCIPLES_SECTION} />
+      </LearnSection>
 
-      <div data-section-id="cyber-resiliency-goals" className="scroll-mt-20">
-        <CollapsibleSection
-          icon={<ShieldCheck size={24} className="text-primary" />}
-          title={CYBER_RESILIENCY_SECTION.title}
-        >
-          <SourcedSectionBody section={CYBER_RESILIENCY_SECTION} />
-        </CollapsibleSection>
-      </div>
+      <LearnSection
+        sectionId="cyber-resiliency-goals"
+        icon={<ShieldCheck size={24} className="text-primary" />}
+        title={CYBER_RESILIENCY_SECTION.title}
+        bodyClassName="text-sm text-foreground/80"
+      >
+        <SourcedSectionBody section={CYBER_RESILIENCY_SECTION} />
+      </LearnSection>
 
       {/* Section 7: Workshop Overview */}
-      <CollapsibleSection
+      <LearnSection
+        sectionId="workshop-overview"
         icon={<FlaskConical size={24} className="text-primary" />}
         title="Workshop Overview — What You Will Build"
+        bodyClassName="text-sm text-foreground/80"
+        kind="end"
       >
         <p>
           The 5-step workshop takes you through a complete data governance workflow — from
@@ -630,7 +598,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
             </Link>
           </div>
         </div>
-      </CollapsibleSection>
+      </LearnSection>
       <ReadingCompleteButton />
     </div>
   )

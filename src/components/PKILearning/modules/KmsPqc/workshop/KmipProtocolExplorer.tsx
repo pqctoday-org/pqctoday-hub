@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useEffect, useMemo, useState } from 'react'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import {
   Globe,
   ArrowRight,
@@ -159,7 +158,6 @@ const OperationSimulator: React.FC = () => {
         <Globe size={18} className="text-primary" />
         <h3 className="text-lg font-bold text-foreground">KMIP Operation Lab</h3>
       </div>
-      <VendorCoverageNotice migrateLayer="Security Stack" migrateDomain="kms" className="mb-2" />
       <p className="text-sm text-muted-foreground">
         Compare illustrative KMIP v3.0 (draft) XML with provider-specific API examples, then execute
         the lifecycle concept in the browser-local KMIP/PKCS#11 engine. No cloud account or provider

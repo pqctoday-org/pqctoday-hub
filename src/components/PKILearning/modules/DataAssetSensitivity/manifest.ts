@@ -6,12 +6,21 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     "Not every dataset needs to move to PQC on the same timeline — data with a 20-year confidentiality requirement is already vulnerable to harvest-now-decrypt-later, data that expires next year isn't. Classifying by sensitivity turns 'migrate everything' into an actual prioritized plan.",
   learnSections: [
-    { id: 'classification', label: 'Data Asset Classification' },
-    { id: 'compliance', label: 'Compliance Mapping' },
-    { id: 'methodology', label: 'Risk Methodology' },
-    { id: 'stored-data-key-recovery', label: 'Stored Data & Key Recovery' },
-    { id: 'cia-quantum-threat', label: 'CIA & the Quantum Threat' },
-    { id: 'cyber-resiliency-goals', label: 'Cyber Resiliency Goals' },
+    { id: 'why-data-classification', label: 'Why Data Classification Matters for PQC' },
+    { id: 'classification', label: 'The Four-Tier Data Classification Model' },
+    { id: 'hndl-implications', label: 'HNDL Implications for Data Governance' },
+    { id: 'compliance', label: 'Global Data Protection Laws' },
+    { id: 'methodology', label: 'Risk Management Methodology Overview' },
+    {
+      id: 'stored-data-key-recovery',
+      label: 'Stored data, backups and key recovery under harvest now, decrypt later',
+    },
+    {
+      id: 'cia-quantum-threat',
+      label: 'Confidentiality, integrity and availability and the quantum threat',
+    },
+    { id: 'cyber-resiliency-goals', label: 'Cyber Resiliency Goals and Objectives' },
+    { id: 'workshop-overview', label: 'Workshop Overview — What You Will Build', optional: true },
   ],
   workshopSteps: [
     { id: 'asset-inventory', label: 'Asset Inventory' },

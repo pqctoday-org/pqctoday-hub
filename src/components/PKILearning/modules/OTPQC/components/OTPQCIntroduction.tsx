@@ -18,7 +18,6 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { OT_PROTOCOLS, summarizeProtocol } from '../data/otProtocolData'
 import { OT_ZONES } from '../data/zoneConduitData'
 import { EQUIPMENT_LIFECYCLES } from '../data/substationData'
@@ -939,8 +938,6 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
           </Button>
         </div>
       </div>
-
-      <VendorCoverageNotice migrateLayer="AppServers" />
 
       <ReadingCompleteButton />
     </div>

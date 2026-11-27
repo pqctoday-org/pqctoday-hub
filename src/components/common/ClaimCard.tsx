@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import React, { useId } from 'react'
 import { CheckCircle2, ExternalLink, HelpCircle, History, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -297,20 +298,49 @@ export const ClaimCard: React.FC<ClaimCardProps> = ({
   )
 }
 
-/** A list of claim cards, each at the same heading level. */
+/** The organisation a claim is attributed to: the first part of "Made by …", cut at a comma, bracket or dot. */
+export const claimOrganisation = (claim: OpenClaim): string =>
+  claim.madeBy.split(/[,(·]/)[0].trim() || claim.madeBy
+
+/**
+ * A list of claim cards, each at the same heading level. With `subsectionPrefix` the cards are cut into
+ * subsections of the Learn reader, `groupSize` to a part, each named by the organisation of its first claim,
+ * so a section too tall for one screen can show them as steps. `lead` goes at the top of the first part.
+ */
 export const ClaimList: React.FC<{
   claims: readonly OpenClaim[]
   headingLevel?: HeadingLevel
   className?: string
-}> = ({ claims, headingLevel = 3, className }) => {
+  subsectionPrefix?: string
+  groupSize?: number
+  lead?: React.ReactNode
+}> = ({ claims, headingLevel = 3, className, subsectionPrefix, groupSize = 3, lead }) => {
   if (claims.length === 0) return null
-  return (
+  const list = (items: readonly OpenClaim[]) => (
     <ul className={cn('space-y-3', className)} data-testid="claim-list">
-      {claims.map((c) => (
+      {items.map((c) => (
         <li key={c.id}>
           <ClaimCard claim={c} headingLevel={headingLevel} />
         </li>
       ))}
     </ul>
+  )
+  if (!subsectionPrefix) return list(claims)
+  const parts: OpenClaim[][] = []
+  for (let i = 0; i < claims.length; i += groupSize) parts.push(claims.slice(i, i + groupSize))
+  return (
+    <>
+      {parts.map((part, i) => (
+        <ReaderSubsection
+          key={part[0].id}
+          subsectionId={`${subsectionPrefix}-${part[0].id}`}
+          title={claimOrganisation(part[0])}
+          className="space-y-3"
+        >
+          {i === 0 && lead}
+          {list(part)}
+        </ReaderSubsection>
+      ))}
+    </>
   )
 }

@@ -47,7 +47,6 @@
   "src/components/Migrate/MobileFilterDrawer.tsx",
   "src/components/PKILearning/common/CuriousModuleView.tsx",
   "src/components/PKILearning/common/CuriousStackCarousel.tsx",
-  "src/components/PKILearning/common/VendorCoverageNotice.tsx",
   "src/components/PKILearning/modules/DigitalAssets/ArchitectureOverview.tsx",
   "src/components/PKILearning/modules/PKIWorkshop/cryptoErrorHints.ts",
   "src/components/PKILearning/modules/StatefulSignatures/workshop/LMSKeyGenDemo.tsx",

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
@@ -96,7 +97,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
       <HybridPositions />
 
       {/* Hybrid KEMs */}
-      <section data-section-id="kem" className="glass-panel p-6 scroll-mt-20">
+      <ReaderSection sectionId="kem" steps="auto">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <Lock size={24} className="text-primary" />
@@ -336,7 +337,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             X-Wing and concatenation-only combiners on the same two secrets.
           </p>
         </div>
-      </section>
+      </ReaderSection>
 
       {/* Hybrid KEMs in TLS 1.3 */}
       <section data-section-id="kem-tls" className="glass-panel p-6 scroll-mt-20">

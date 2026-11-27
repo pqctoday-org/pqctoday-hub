@@ -19,6 +19,7 @@ import {
   buildTaxonomy,
 } from './derive'
 import golden from './__golden__/legacyMaps.golden.json'
+import readerSections4229 from './__golden__/readerSections4229.json'
 
 /** Strip editable prose descriptions when comparing structural legacy contracts against the frozen golden. */
 function omitDescription<T extends { description?: string }>(entry: T): Omit<T, 'description'> {
@@ -347,8 +348,8 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
     expect(pkiEnrollment.find((s) => s.id === 'pqc-enrollment')?.label).toBe(
       'PQC Enrollment Drafts'
     )
-    expect(buildLearnSections(MANIFESTS)).toEqual(
-      withSectionAdditions({
+    expect(buildLearnSections(MANIFESTS)).toEqual({
+      ...withSectionAdditions({
         ...golden.LEARN_SECTIONS,
         cbom: [
           ...cbom.slice(0, cbomDiscoveryIdx + 1),
@@ -445,8 +446,11 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
             label: 'Implementation considerations',
           },
         ],
-      })
-    )
+      }),
+      // Release 4.229.0 (the Learn reader): every heading sits inside a section, new sections carry their
+      // own id, and a section is named by its first heading. These are the whole lists for those lessons.
+      ...readerSections4229,
+    })
   })
   it('WORKSHOP_STEPS', () => {
     // Keep the historical cut-over snapshot intact. These two reviewed labels

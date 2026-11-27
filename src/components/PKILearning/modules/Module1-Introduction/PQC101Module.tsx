@@ -709,12 +709,14 @@ export const PQC101Module: React.FC = () => {
 
   return (
     <div className="w-full">
-      <h2 className="text-3xl font-bold text-gradient mb-2">
-        PQC 101 — The Quantum Threat & What To Do About It
-      </h2>
-      <p className="text-muted-foreground mb-8">
-        A beginner-friendly introduction to Post-Quantum Cryptography in 5 steps.
-      </p>
+      <section id="introduction" data-reader-kind="prerequisites">
+        <h2 className="text-3xl font-bold text-gradient mb-2">
+          PQC 101 — The Quantum Threat & What To Do About It
+        </h2>
+        <p className="text-muted-foreground mb-8">
+          A beginner-friendly introduction to Post-Quantum Cryptography in 5 steps.
+        </p>
+      </section>
 
       {/* Progress Steps */}
       <div className="mb-8">

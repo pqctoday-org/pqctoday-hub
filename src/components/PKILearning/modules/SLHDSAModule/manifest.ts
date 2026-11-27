@@ -6,10 +6,10 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     "SLH-DSA trades signature size for security that rests only on hash-function properties (BSI TR-02102-1 section 5.3.4; FIPS 205 section 1.1), with no number-theoretic assumption to second-guess — which matters when the whole point of PQC is not trusting today's assumptions.",
   learnSections: [
-    { id: 'overview', label: 'SLH-DSA Overview' },
-    { id: 'internals', label: 'WOTS+, FORS & Hypertree' },
-    { id: 'parameters', label: 'Parameters & Tradeoffs' },
-    { id: 'advanced', label: 'Context & Deterministic' },
+    { id: 'overview', label: 'What is SLH-DSA?' },
+    { id: 'internals', label: 'FIPS 205 §§5–8: The Three Building Blocks' },
+    { id: 'parameters', label: 'FIPS 205 §11 — Parameter Sets' },
+    { id: 'advanced', label: 'Pure SLH-DSA vs HashSLH-DSA (§10.2.1 vs §10.2.2)' },
   ],
   workshopSteps: [
     { id: 'keygen', label: 'Key Generation & Parameter Explorer' },

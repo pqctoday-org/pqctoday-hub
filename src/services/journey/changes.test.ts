@@ -8,6 +8,7 @@ import {
 } from './changes'
 import { buildBuiltOn, sectionsOfLesson, takeFirstTags } from './curriculum'
 import { lessonByTag } from './lessons'
+import retroTracked from '@/data/retroTrackedSections.json'
 import type { BuiltOn, Objective, Step } from './types'
 
 // TLS Basics (LM-008): takes pqc-101 and pqc-algorithms first, has sections, a Playground tool with a
@@ -16,6 +17,9 @@ const TLS = 'LM-008'
 const BUSINESS = 'LM-036'
 const tls = lessonByTag(TLS)!
 const sections = sectionsOfLesson(tls.id)
+// Section ids that release 4.229.0 gave to headings the lesson already had: not new text.
+const retro = new Set((retroTracked.lessons as Record<string, string[]>)[tls.id] ?? [])
+const added = sections.filter((s) => !retro.has(s.id))
 
 const step = (tag: string, n: number, extra: Partial<Step> = {}): Step => ({
   id: `o-s${n}`,
@@ -62,15 +66,23 @@ describe('an objective that is up to date', () => {
 describe('a new section', () => {
   it('is reported for a section the lesson now has and the objective was built without', () => {
     const o = objective(withPrereqs, (b) => {
-      b.lessons[TLS].sections = b.lessons[TLS].sections.slice(1)
+      b.lessons[TLS].sections = b.lessons[TLS].sections.filter((id) => id !== added[0].id)
     })
     const [c, ...rest] = computeObjectiveChanges(o)
     expect(rest).toEqual([])
     expect(c.kind).toBe('new-section')
     expect(CHANGE_LABEL[c.kind]).toBe('New section')
-    expect(c.subject).toBe(sections[0].label)
-    expect(c.href).toBe(`/learn/${tls.id}?section=${sections[0].id}`)
+    expect(c.subject).toBe(added[0].label)
+    expect(c.href).toBe(`/learn/${tls.id}?section=${added[0].id}`)
     expect(c.stepId).toBe(o.steps.find((s) => s.resourceTag === TLS)!.id)
+  })
+
+  it('is not reported for a section id that gave an existing heading its own address (4.229.0)', () => {
+    expect(retro.size).toBeGreaterThan(0)
+    const o = objective(withPrereqs, (b) => {
+      b.lessons[TLS].sections = b.lessons[TLS].sections.filter((id) => !retro.has(id))
+    })
+    expect(computeObjectiveChanges(o)).toEqual([])
   })
 })
 
@@ -227,7 +239,9 @@ describe('a retired step', () => {
 describe('answering a change', () => {
   it('hides it once acknowledged, and only that one', () => {
     const o = objective(withPrereqs, (b) => {
-      b.lessons[TLS].sections = b.lessons[TLS].sections.slice(2)
+      b.lessons[TLS].sections = b.lessons[TLS].sections.filter(
+        (id) => id !== added[0].id && id !== added[1].id
+      )
       b.lessons[TLS].tools['tls-simulator'] = '0.9.0'
     })
     const all = computeObjectiveChanges(o)
@@ -248,12 +262,13 @@ describe('an objective with no record of what it was built on', () => {
 describe('the same change in several objectives', () => {
   const two = () => {
     const a = objective(withPrereqs, (b) => {
-      b.lessons[TLS].sections = b.lessons[TLS].sections.slice(1)
+      b.lessons[TLS].sections = b.lessons[TLS].sections.filter((id) => id !== added[0].id)
     })
     const b = {
       ...objective(
         withPrereqs,
-        (x) => (x.lessons[TLS].sections = x.lessons[TLS].sections.slice(1))
+        (x) =>
+          (x.lessons[TLS].sections = x.lessons[TLS].sections.filter((id) => id !== added[0].id))
       ),
       id: 'o2',
     }

@@ -4,7 +4,6 @@ import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Shield, ArrowRight, Ruler, Globe, ListChecks, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -285,7 +284,6 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
           Compare signature sizes, walk the validation chain, and track the deployment roadmap.
         </p>
       </div>
-      <VendorCoverageNotice migrateLayer="Network" />
       <ReadingCompleteButton />
     </div>
   )

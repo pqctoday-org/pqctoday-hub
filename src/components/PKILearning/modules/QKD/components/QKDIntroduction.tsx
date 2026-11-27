@@ -5,7 +5,6 @@ import { Link } from 'react-router'
 import { Shield, Radio, Zap, AlertTriangle, Key, Server, Globe, Satellite } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 
 interface QKDIntroductionProps {
@@ -587,7 +586,6 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           <Radio size={18} /> Try the BB84 Simulator
         </Button>
       </div>
-      <VendorCoverageNotice migrateLayer="Hardware" migrateDomain="foundations" />
       <ReadingCompleteButton />
     </div>
   )

@@ -20,7 +20,6 @@ import {
   formatUsdBillions,
 } from '../data/networkVolumeComparison'
 import { RADAR_RUBRIC, RADAR_SCORES_NOTICE } from '../data/networkRadarRubric'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import {
   PQC_POSTURE_COLORS,
   PQC_POSTURE_LABELS,
@@ -564,7 +563,6 @@ export const NetworkComparator: React.FC = () => {
               <X size={14} className="mr-1" /> Clear
             </Button>
           </div>
-          <VendorCoverageNotice migrateLayer="AppServers" className="mb-2" />
 
           {/* Comparison table */}
           <div className="glass-panel overflow-x-auto">

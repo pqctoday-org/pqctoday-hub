@@ -24,6 +24,7 @@ import {
 import { retiredEntry, retiredName } from './retiredSteps'
 import type { Objective } from './types'
 import { formatDate } from '@/lib/format'
+import retroTracked from '@/data/retroTrackedSections.json'
 
 export type ChangeKind =
   | 'retired-step'
@@ -157,10 +158,11 @@ export function computeObjectiveChanges(
       })
     }
 
-    // New section.
+    // New section. A section id that 4.229.0 gave to a heading the lesson already had is not new text.
     const knownSections = new Set(was.sections)
+    const retro = new Set((retroTracked.lessons as Record<string, string[]>)[lesson.id] ?? []) // eslint-disable-line security/detect-object-injection
     for (const s of sectionsOfLesson(lesson.id)) {
-      if (knownSections.has(s.id)) continue
+      if (knownSections.has(s.id) || retro.has(s.id)) continue
       push({
         id: `new-section:${tag}:${s.id}`,
         kind: 'new-section',

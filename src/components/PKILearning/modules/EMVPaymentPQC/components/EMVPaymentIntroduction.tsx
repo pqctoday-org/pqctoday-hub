@@ -20,7 +20,6 @@ import {
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { LearnSection, useActiveLearnPath } from '@/components/PKILearning/common/LearnSection'
 import {
   SETTLEMENT_RAILS,
@@ -918,7 +917,6 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </div>
       </LearnSection>
 
-      <VendorCoverageNotice migrateLayer="AppServers" />
       <div className="flex items-center justify-start">
         <Button variant="gradient" onClick={onNavigateToWorkshop}>
           <ShieldCheck size={16} className="mr-2" />

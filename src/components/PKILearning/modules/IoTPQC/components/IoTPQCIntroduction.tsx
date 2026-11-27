@@ -25,7 +25,6 @@ import {
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 import { BENCH_SOURCES, DEVICE_CLASSES, IOT_PROTOCOLS, algorithmById } from '../constants'
 import { LEARN_FACTS as F } from '../learnFacts'
@@ -703,7 +702,6 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           a fleet rotation and model LPWAN airtime.
         </p>
       </div>
-      <VendorCoverageNotice migrateLayer="Hardware" migrateDomain="hardware" />
       <ReadingCompleteButton />
     </div>
   )

@@ -13,7 +13,6 @@ import {
 import { IAM_VENDORS, PQC_STATUS_LABELS, getVendorPqcStatus } from '../data/iamProviderData'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 
 interface IAMPQCIntroductionProps {
@@ -457,8 +456,6 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
           </div>
         </div>
       </LearnSection>
-
-      <VendorCoverageNotice migrateLayer="Security Stack" migrateDomain="identity" />
 
       {/* CTA */}
       <div className="text-center">

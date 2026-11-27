@@ -5,6 +5,7 @@
  * which libraries and APIs now offer hybrid as one algorithm or mechanism.
  * Every statement comes from the library document it links to.
  */
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import React from 'react'
 import { Link } from 'react-router'
 import { Code2, ShieldAlert, Boxes, Table2 } from 'lucide-react'
@@ -243,7 +244,7 @@ const MATRIX: MatrixRow[] = [
 ]
 
 export const HybridInCryptoApis: React.FC = () => (
-  <section data-section-id="crypto-apis" className="glass-panel p-6 scroll-mt-20">
+  <ReaderSection sectionId="crypto-apis" steps="auto">
     <div className="flex items-center gap-3 mb-4">
       <div className="p-2 rounded-lg bg-primary/10">
         <Code2 size={24} className="text-primary" />
@@ -415,5 +416,5 @@ export const HybridInCryptoApis: React.FC = () => (
         </p>
       </div>
     </div>
-  </section>
+  </ReaderSection>
 )

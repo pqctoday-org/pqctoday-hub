@@ -6,11 +6,17 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     "PKI is the trust infrastructure everything else in this curriculum assumes exists — certificate chains, revocation, and CA hierarchies are what make 'this key belongs to this identity' a claim anyone can verify.",
   learnSections: [
-    { id: 'fundamentals', label: 'PKI Fundamentals' },
-    { id: 'cert-structure', label: 'Certificate Structure' },
+    { id: 'fundamentals', label: 'What is PKI?' },
     { id: 'ca-hierarchy', label: 'CA Hierarchies' },
-    { id: 'lifecycle', label: 'Certificate Lifecycle' },
-    { id: 'pqc-pki', label: 'PQC PKI Migration Path' },
+    { id: 'lifecycle', label: 'The Certificate Lifecycle' },
+    { id: 'cert-structure', label: 'X.509 Certificate Structure' },
+    { id: 'digital-signatures-in-pki', label: 'Digital Signatures in PKI' },
+    { id: 'classical-vs-pqc-algorithms', label: 'Classical vs PQC Algorithms in PKI' },
+    { id: 'pqc-pki', label: 'PQC Migration for PKI' },
+    {
+      id: 'merkle-tree-certificates',
+      label: 'Merkle Tree Certificates: Solving PQC Certificate Bloat',
+    },
   ],
   workshopSteps: [
     { id: 'csr', label: 'Certificate Signing Request' },

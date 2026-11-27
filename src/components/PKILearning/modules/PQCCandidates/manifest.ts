@@ -6,11 +6,11 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     "ML-KEM, ML-DSA, and SLH-DSA are the algorithms you'll actually deploy; choosing the wrong one means migrating twice.",
   learnSections: [
-    { id: 'rolling-process', label: 'Rolling Standardisation' },
-    { id: 'validation', label: 'Candidate Validation' },
-    { id: 'families', label: 'Four Math Families' },
-    { id: 'worldwide', label: 'Worldwide Processes' },
-    { id: 'whats-next', label: "What's Coming Next" },
+    { id: 'rolling-process', label: 'Standardisation is a rolling process' },
+    { id: 'validation', label: 'How candidates are validated' },
+    { id: 'families', label: 'Four math families on the table' },
+    { id: 'worldwide', label: 'Worldwide parallel processes' },
+    { id: 'whats-next', label: "What's coming next" },
   ],
   workshopSteps: [
     { id: 'lifecycle', label: 'Standardisation Lifecycle' },

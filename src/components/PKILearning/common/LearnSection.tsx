@@ -22,7 +22,7 @@
  */
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
-import { useEmbedInit } from '../embeddedLearnContext'
+import { useDeepLinkTarget } from './useDeepLinkTarget'
 import { isAutoRunFillActive } from '@/components/Simulation/autorun/autoRunFill'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -38,6 +38,8 @@ import { OffPathBadge, OptionalReferenceBadge } from './LearnPathPicker'
 import { SectionReadControl, SECTION_READ_ATTR } from './SectionReadControl'
 import { planSectionControls } from './sectionControlPlan'
 import { createRoot, type Root } from 'react-dom/client'
+import { SubsectionSteps } from './ReaderSection'
+import { READER_SCROLL_MARGIN_CLASS } from './readerConfig'
 import { requiredLearnSectionIdsFor } from '../manifest/learnPathScope'
 
 export interface LearnSectionProps {
@@ -45,7 +47,16 @@ export interface LearnSectionProps {
   sectionId: string
   title: string
   icon: React.ReactNode
+  /** Open when the page loads. The reader opens every section by default (handoff 6.1, point 5):
+   *  text stays findable and reading progress honest. Pass `false` for a reference panel that
+   *  should start closed. */
   defaultOpen?: boolean
+  /** D2: show the section's parts as steps. `'auto'` (the default) does so when the body is close to the 1,800 px budget; `false` never. */
+  steps?: boolean | 'headings' | 'auto'
+  /** Classes for the body, for a lesson whose text is set smaller than the page default. */
+  bodyClassName?: string
+  /** The lesson's prerequisites or its end-of-module card: the section keeps its id and tick, and is not counted as a reading section. */
+  kind?: 'prerequisites' | 'end'
   children: React.ReactNode
 }
 
@@ -78,15 +89,7 @@ function isHalfRead(entry: IntersectionObserverEntry): boolean {
   return boundingClientRect.height > 2 * screen && intersectionRect.height >= 0.5 * screen
 }
 
-/** Reads the deep-link target from either `#section-id` or `?section=`. */
-export const useDeepLinkTarget = (): string => {
-  const location = useLocation()
-  const { initialSection } = useEmbedInit()
-  if (initialSection) return initialSection
-  const fromHash = location.hash.replace(/^#/, '')
-  if (fromHash) return decodeURIComponent(fromHash)
-  return new URLSearchParams(location.search).get('section') ?? ''
-}
+export { useDeepLinkTarget }
 
 /**
  * Makes already-present `data-section-id` anchors live, for modules that
@@ -241,7 +244,10 @@ export const LearnSection: React.FC<LearnSectionProps> = ({
   sectionId,
   title,
   icon,
-  defaultOpen = false,
+  defaultOpen = true,
+  steps = 'auto',
+  bodyClassName,
+  kind,
   children,
 }) => {
   // ModuleShell's context when present (also correct inside the simulation
@@ -322,8 +328,9 @@ export const LearnSection: React.FC<LearnSectionProps> = ({
       data-section-id={sectionId}
       data-section-read="own"
       data-optional={optional || undefined}
+      data-reader-kind={kind}
       aria-labelledby={headingId}
-      className="glass-panel overflow-hidden scroll-mt-24"
+      className={`glass-panel overflow-hidden ${READER_SCROLL_MARGIN_CLASS}`}
     >
       <Button
         variant="ghost"
@@ -362,8 +369,10 @@ export const LearnSection: React.FC<LearnSectionProps> = ({
         )}
       </Button>
       {isOpen && (
-        <div className="px-6 pb-6 space-y-4">
-          {children}
+        <div className={`px-6 pb-6 space-y-4${bodyClassName ? ` ${bodyClassName}` : ''}`}>
+          <SubsectionSteps steps={steps} className="space-y-4">
+            {children}
+          </SubsectionSteps>
           {moduleId ? <SectionReadControl moduleId={moduleId} sectionId={sectionId} /> : null}
         </div>
       )}

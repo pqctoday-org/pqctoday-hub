@@ -19,7 +19,6 @@ import {
   type SupportStatusKey,
 } from '../data/networkProviderData'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 
 function StatusIcon({ status }: { status: PQCStatusKey | 'not-supported' | 'not-stated' }) {
@@ -86,8 +85,6 @@ export const VendorMigrationMatrix: React.FC = () => {
           which platforms support your requirements today.
         </p>
       </div>
-
-      <VendorCoverageNotice migrateLayer="Network" className="mb-2" />
 
       {/* Readiness Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

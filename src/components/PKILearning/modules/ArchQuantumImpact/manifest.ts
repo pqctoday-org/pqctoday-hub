@@ -6,10 +6,10 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     'Architecture decisions made today — KMS, HSM, PKI topology — outlive any single algorithm; get crypto-agility wrong now and every future PQC transition costs far more to retrofit.',
   learnSections: [
-    { id: 'why-it-matters', label: 'Why It Matters' },
-    { id: 'what-to-learn', label: 'Knowledge & Skills' },
-    { id: 'how-to-act', label: 'How to Act' },
-    { id: 'system-design-standards', label: 'System Design Standards' },
+    { id: 'why-it-matters', label: 'For the Security Architect' },
+    { id: 'what-to-learn', label: 'Knowledge Domains' },
+    { id: 'how-to-act', label: 'Workshop: 6 Steps' },
+    { id: 'system-design-standards', label: 'System Design Standards and Best Practices' },
   ],
   workshopSteps: [
     { id: 'why-it-matters', label: 'Why It Matters' },

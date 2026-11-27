@@ -6,10 +6,15 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     'The one certainty is that algorithms will change again; agility is what lets you swap them without re-architecting every system.',
   learnSections: [
-    { id: 'abstraction', label: 'Crypto Abstraction Layers' },
-    { id: 'cbom', label: 'CBOM' },
-    { id: 'migration', label: '7-Phase Migration' },
-    { id: 'systems-security-engineering', label: 'Systems Security Engineering' },
+    { id: 'what-is-crypto-agility', label: 'What is Crypto Agility?' },
+    { id: 'abstraction', label: 'Architecture Patterns' },
+    { id: 'cbom', label: 'CBOM: Cryptographic Bill of Materials' },
+    { id: 'migration', label: '7-Phase Migration Framework' },
+    { id: 'industry-case-studies', label: 'Industry Case Studies' },
+    {
+      id: 'systems-security-engineering',
+      label: 'Systems security engineering and cryptographic agility',
+    },
   ],
   workshopSteps: [
     { id: 'abstraction-layer', label: 'Abstraction Layer' },

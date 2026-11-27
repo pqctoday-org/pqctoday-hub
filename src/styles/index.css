@@ -1310,3 +1310,14 @@ code:not(pre code) {
     color: hsl(var(--success-legible));
   }
 }
+
+/* A part of a lesson section that is not shown stays in the page for Find in page (`hidden="until-found"`,
+   which skips its contents but keeps its box). The box is emptied too, so no border or gap is left behind. */
+[hidden='until-found'] {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-width: 0 !important;
+  min-height: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+}

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Briefcase, Clock, Scale, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -214,19 +215,21 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
       </section>
 
       {/* Workshop CTA */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 glass-panel p-6">
-        <div>
-          <h3 className="text-lg font-semibold text-foreground">
-            Ready to assess your quantum exposure?
-          </h3>
-          <p className="text-sm text-muted-foreground">
-            The interactive workshop takes about 30 minutes to complete.
-          </p>
+      <ReaderSection sectionId="end-of-module" kind="end">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <h3 className="text-lg font-semibold text-foreground">
+              Ready to assess your quantum exposure?
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              The interactive workshop takes about 30 minutes to complete.
+            </p>
+          </div>
+          <Button variant="gradient" size="lg" onClick={onNavigateToWorkshop}>
+            Go to Workshop &rarr;
+          </Button>
         </div>
-        <Button variant="gradient" size="lg" onClick={onNavigateToWorkshop}>
-          Go to Workshop &rarr;
-        </Button>
-      </div>
+      </ReaderSection>
 
       <ReadingCompleteButton />
     </div>

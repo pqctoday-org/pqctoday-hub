@@ -6,8 +6,8 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     'Quantum risk is a governance question before it becomes an implementation programme: executives need to identify long-lived exposure, determine which scoped milestones apply, assign ownership and ask for measurable evidence.',
   learnSections: [
-    { id: 'why-it-matters', label: 'Why It Matters' },
-    { id: 'what-to-learn', label: 'Why Now' },
+    { id: 'why-it-matters', label: 'The Executive Quantum Challenge' },
+    { id: 'what-to-learn', label: 'Why Now?' },
     { id: 'how-to-act', label: 'What This Module Covers' },
   ],
   workshopSteps: [

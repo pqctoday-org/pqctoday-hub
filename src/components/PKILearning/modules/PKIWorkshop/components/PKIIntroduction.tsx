@@ -156,7 +156,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
       </section>
 
       {/* Section 4: Digital Signatures in PKI */}
-      <section className="glass-panel p-6">
+      <section data-section-id="digital-signatures-in-pki" className="glass-panel p-6 scroll-mt-20">
         <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
           <PenTool size={20} /> Digital Signatures in PKI
         </h2>
@@ -190,7 +190,10 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
       </section>
 
       {/* Section 5: Classical vs PQC Algorithms */}
-      <section className="glass-panel p-6">
+      <section
+        data-section-id="classical-vs-pqc-algorithms"
+        className="glass-panel p-6 scroll-mt-20"
+      >
         <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
           <Key size={20} /> Classical vs PQC Algorithms in PKI
         </h2>
@@ -274,7 +277,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
       </section>
 
       {/* Section 7: Merkle Tree Certificates */}
-      <section className="glass-panel p-6">
+      <section data-section-id="merkle-tree-certificates" className="glass-panel p-6 scroll-mt-20">
         <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
           <TreePine size={20} /> Merkle Tree Certificates: Solving PQC Certificate Bloat
         </h2>

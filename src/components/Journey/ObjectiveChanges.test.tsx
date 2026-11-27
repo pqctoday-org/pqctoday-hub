@@ -10,6 +10,7 @@ import { useMyWorkStore } from '@/store/useMyWorkStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { usePanelObjectives, useRoleObjectives } from '@/hooks/useJourney'
 import { buildBuiltOn, sectionsOfLesson, takeFirstTags } from '@/services/journey/curriculum'
+import retroTracked from '@/data/retroTrackedSections.json'
 import { lessonByTag } from '@/services/journey/lessons'
 import { barSteps } from '@/services/journey/stepRules'
 import type { Objective, Step } from '@/services/journey/types'
@@ -17,6 +18,10 @@ import type { Objective, Step } from '@/services/journey/types'
 const TLS = 'LM-008'
 const tls = lessonByTag(TLS)!
 const sections = sectionsOfLesson(tls.id)
+// Section ids that release 4.229.0 gave to headings the lesson already had are not reported as new.
+const retro = new Set((retroTracked.lessons as Record<string, string[]>)[tls.id] ?? [])
+const added = sections.filter((s) => !retro.has(s.id))
+const withoutNewest = (ids: string[]) => ids.filter((id) => id !== added[0].id)
 const prereqs = takeFirstTags(TLS)
 
 const step = (tag: string, n: number, extra: Partial<Step> = {}): Step => ({
@@ -70,7 +75,7 @@ describe('the four kinds of change to a lesson, in words', () => {
   it('names "New section" and "New tool", links to them and can be marked seen', async () => {
     const user = userEvent.setup()
     seed([...prereqs, TLS], (o) => {
-      o.builtOn!.lessons[TLS].sections = o.builtOn!.lessons[TLS].sections.slice(1)
+      o.builtOn!.lessons[TLS].sections = withoutNewest(o.builtOn!.lessons[TLS].sections)
       delete o.builtOn!.lessons[TLS].tools['tls-simulator']
     })
     show()
@@ -81,9 +86,10 @@ describe('the four kinds of change to a lesson, in words', () => {
     ])
     const section = cards.find((c) => c.dataset.kind === 'new-section')!
     expect(within(section).getByText('New section')).toBeInTheDocument()
-    expect(
-      within(section).getByRole('link', { name: `Open ${sections[0].label}` })
-    ).toHaveAttribute('href', `/learn/${tls.id}?section=${sections[0].id}`)
+    expect(within(section).getByRole('link', { name: `Open ${added[0].label}` })).toHaveAttribute(
+      'href',
+      `/learn/${tls.id}?section=${added[0].id}`
+    )
     const tool = cards.find((c) => c.dataset.kind === 'new-tool')!
     expect(within(tool).getByText('New tool')).toBeInTheDocument()
     expect(within(tool).getByRole('link', { name: /^Open KMIP|^Open TLS/ })).toHaveAttribute(
@@ -123,7 +129,7 @@ describe('the four kinds of change to a lesson, in words', () => {
 
   it('shows only the changes about one step when given a step', () => {
     seed([...prereqs, TLS], (o) => {
-      o.builtOn!.lessons[TLS].sections = o.builtOn!.lessons[TLS].sections.slice(1)
+      o.builtOn!.lessons[TLS].sections = withoutNewest(o.builtOn!.lessons[TLS].sections)
     })
     show(current().steps[0].id)
     expect(screen.queryByTestId('objective-change')).toBeNull()
@@ -308,7 +314,7 @@ describe('focus after a card is answered', () => {
   it('goes to the message on an objective page', async () => {
     const user = userEvent.setup()
     seed([...prereqs, TLS], (o) => {
-      o.builtOn!.lessons[TLS].sections = o.builtOn!.lessons[TLS].sections.slice(1)
+      o.builtOn!.lessons[TLS].sections = withoutNewest(o.builtOn!.lessons[TLS].sections)
     })
     show()
     await user.click(screen.getByRole('button', { name: 'Mark seen' }))
@@ -319,7 +325,7 @@ describe('focus after a card is answered', () => {
   it('goes to the message in Updates too, instead of dropping to the top of the page', async () => {
     const user = userEvent.setup()
     seed([...prereqs, TLS], (o) => {
-      o.builtOn!.lessons[TLS].sections = o.builtOn!.lessons[TLS].sections.slice(1)
+      o.builtOn!.lessons[TLS].sections = withoutNewest(o.builtOn!.lessons[TLS].sections)
     })
     renderAt(<ObjectiveChangesList />)
     await user.click(screen.getByRole('button', { name: 'Mark seen' }))
@@ -333,7 +339,7 @@ describe('the same change in two objectives', () => {
   it('is one card and one count in Updates, and Mark seen answers it for both', async () => {
     const user = userEvent.setup()
     seed([...prereqs, TLS], (o) => {
-      o.builtOn!.lessons[TLS].sections = o.builtOn!.lessons[TLS].sections.slice(1)
+      o.builtOn!.lessons[TLS].sections = withoutNewest(o.builtOn!.lessons[TLS].sections)
     })
     const first = current()
     const second: Objective = { ...structuredClone(first), id: 'o2' }
@@ -389,7 +395,7 @@ describe('an objective made before the Hub recorded what it was built on', () =>
 describe('in Updates', () => {
   it('lists the same cards across objectives and counts them on the tab', () => {
     seed([...prereqs, TLS], (o) => {
-      o.builtOn!.lessons[TLS].sections = o.builtOn!.lessons[TLS].sections.slice(1)
+      o.builtOn!.lessons[TLS].sections = withoutNewest(o.builtOn!.lessons[TLS].sections)
     })
     function Count() {
       return <p data-testid="count">{useUpdatesCount()}</p>

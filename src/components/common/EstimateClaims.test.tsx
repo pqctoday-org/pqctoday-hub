@@ -93,3 +93,30 @@ describe('EstimateClaims', () => {
     expect(heading).toHaveClass('sr-only')
   })
 })
+
+describe('EstimateClaims as subsections of the Learn reader (decision D2)', () => {
+  it('cuts the cards into parts named by an organisation, and keeps the other open questions as one part', () => {
+    render(<EstimateClaims estimates={CRQC_ESTIMATES} includeOtherOpenQuestions subsections />)
+    const parts = [...document.querySelectorAll('[data-subsection-id]')]
+    const ids = parts.map((p) => p.getAttribute('data-subsection-id'))
+    expect(ids).toEqual([
+      'estimate-claims-source-crqc-gri-2025-timeline',
+      'estimate-claims-source-crqc-anssi-faq-2025-buy-after-2030',
+      'estimate-claims-open-questions',
+    ])
+    expect(parts[0].getAttribute('data-subsection-title')).toBe(
+      'Global Risk Institute and evolutionQ'
+    )
+    // every claim is still on the page, once
+    expect(screen.getAllByTestId('claim-card').length).toBeGreaterThanOrEqual(7)
+    // the heading and the sentence lead the first part
+    expect(
+      within(parts[0] as HTMLElement).getByText('What the sources say, in their own words')
+    ).toBeInTheDocument()
+  })
+
+  it('draws no subsections unless asked', () => {
+    render(<EstimateClaims estimates={CRQC_ESTIMATES} includeOtherOpenQuestions />)
+    expect(document.querySelector('[data-subsection-id]')).toBeNull()
+  })
+})

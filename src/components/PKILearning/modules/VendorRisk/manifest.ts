@@ -6,9 +6,10 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     "A vendor's PQC roadmap claim is only as good as the product data behind it — scoring readiness from real data, not marketing pages, is what actually protects a supply chain.",
   learnSections: [
-    { id: 'readiness', label: 'Vendor PQC Readiness' },
+    { id: 'readiness', label: 'Why Vendor PQC Risk Matters' },
     { id: 'supply-chain', label: 'Vendor PQC Scorecards' },
     { id: 'cbom', label: 'CBOM: Crypto Bill of Materials' },
+    { id: 'fips-validation-tiers', label: 'FIPS Validation Tiers' },
     { id: 'contracts', label: 'PQC Contract Requirements' },
     { id: 'risk-matrix', label: 'Vendor Assessment Framework' },
   ],

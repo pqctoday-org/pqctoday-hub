@@ -3,7 +3,6 @@
 import React, { useState, useMemo } from 'react'
 import { CheckCircle2, Clock, XCircle, Copy, Check } from 'lucide-react'
 import { GATEWAY_VENDORS, type GatewayVendor } from '../data/gatewayData'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 
 const STATUS_STYLES: Record<
@@ -158,7 +157,6 @@ export const VendorReadinessMatrix: React.FC = () => {
             </Button>
           </div>
         </div>
-        <VendorCoverageNotice migrateLayer="Network" migrateDomain="tls" className="mb-2" />
 
         {Object.entries(grouped).map(([category, vendors]) => (
           <div key={category}>

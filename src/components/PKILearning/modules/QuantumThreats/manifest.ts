@@ -6,9 +6,12 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     'Understanding which cryptographic operations depend on quantum-vulnerable math—and the limits of current resource estimates—supports better migration planning.',
   learnSections: [
-    { id: 'crqc', label: 'CRQC Timeline & HNDL' },
-    { id: 'hndl', label: 'HNDL Risk Prioritization' },
-    { id: 'security-levels', label: 'Harvest Now, Forge Later' },
+    { id: 'qubits-superposition', label: 'Qubits & Superposition' },
+    { id: 'shors-algorithm', label: "Shor's Algorithm — Threat to RSA & ECC" },
+    { id: 'grovers-algorithm', label: "Grover's Algorithm — Search and Symmetric-Key Effects" },
+    { id: 'crqc', label: 'CRQC Timeline Projections' },
+    { id: 'hndl', label: 'Harvest Now, Decrypt Later (HNDL)' },
+    { id: 'security-levels', label: 'Harvest Now, Forge Later (HNFL)' },
   ],
   workshopSteps: [
     { id: 'security-levels', label: 'Security Level Degradation' },

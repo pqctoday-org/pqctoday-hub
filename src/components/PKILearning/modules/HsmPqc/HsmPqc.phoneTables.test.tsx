@@ -7,7 +7,7 @@
  * layout, not the pixels.
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
@@ -26,8 +26,9 @@ const openSections = () => {
       </MemoryRouter>
     </EmbedProvider>
   )
+  // The reader opens every section by default, so both are on the page without a click.
   for (const title of ['PKCS#11 v3.2 PQC Mechanisms', 'HSM Firmware Migration']) {
-    fireEvent.click(screen.getByRole('heading', { name: title }))
+    expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
   }
 }
 

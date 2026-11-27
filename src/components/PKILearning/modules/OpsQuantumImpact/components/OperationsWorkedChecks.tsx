@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import {
   REWRAP_INVENTORY,
   applyRewrapObservation,
@@ -29,7 +30,7 @@ export function OperationsWorkedChecks() {
     setGeneration(evaluateModeledKeyGeneration(response))
 
   return (
-    <section className="space-y-6 mt-6" aria-label="Worked operations checks">
+    <ReaderSection sectionId="worked-operations-checks" bare className="space-y-6 mt-6">
       <p className="text-sm text-muted-foreground">
         These fictional observations exercise local accounting and decision rules. No Vault server
         or HSM operation runs here, and these controls do not award progress or update an evidence
@@ -165,6 +166,6 @@ export function OperationsWorkedChecks() {
       >
         Reset worked checks
       </Button>
-    </section>
+    </ReaderSection>
   )
 }

@@ -6,13 +6,14 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     "The KMS is where every other system's keys live — get PQC key management wrong at this layer and you've broken envelope encryption for everything downstream, not just one application.",
   learnSections: [
-    { id: 'key-hierarchy', label: 'PQC Key Hierarchy Design' },
-    { id: 'envelope', label: 'ML-KEM Envelope Encrypt' },
+    { id: 'key-hierarchy', label: 'PQC Key Management Fundamentals' },
+    { id: 'envelope', label: 'Envelope Encryption with ML-KEM' },
     { id: 'hybrid-wrap', label: 'Hybrid Key Wrapping' },
-    { id: 'rotation', label: 'Key Rotation Planning' },
+    { id: 'kms-provider-landscape', label: 'KMS Provider PQC Landscape' },
+    { id: 'rotation', label: 'PQC Key Rotation Strategies' },
     { id: 'kmip', label: 'Enterprise Architecture Patterns' },
-    { id: 'cloud-responsibility', label: 'Cloud Shared Responsibility' },
-    { id: 'key-escrow-recovery', label: 'Key Escrow & Recovery' },
+    { id: 'cloud-responsibility', label: 'Cloud Shared Responsibility & Key Ownership' },
+    { id: 'key-escrow-recovery', label: 'Enterprise key escrow and key recovery' },
   ],
   workshopSteps: [
     { id: 'key-hierarchy', label: 'Key Hierarchy' },

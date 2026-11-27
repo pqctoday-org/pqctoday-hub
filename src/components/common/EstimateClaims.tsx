@@ -5,6 +5,7 @@ import {
   UnresolvedEstimatesNotice,
   UNRESOLVED_ESTIMATES_DETAIL,
 } from '@/components/common/UnresolvedEstimatesNotice'
+import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import { claimsWithTopic, type OpenClaim } from '@/data/openClaimsData'
 import { headStatements } from '@/data/openClaimsView'
 import type { CRQCEstimate } from '@/components/PKILearning/modules/QuantumThreats/data/quantumConstants'
@@ -24,6 +25,11 @@ interface EstimateClaimsProps {
    * in a note of its own right above, so the lead is not said twice.
    */
   intro?: 'notice' | 'sentence'
+  /**
+   * Draw the sources and the other open questions as two subsections of the Learn reader, so a section
+   * too tall for one screen can show them as steps. Off elsewhere.
+   */
+  subsections?: boolean
 }
 
 /** The claim shown for each estimate, then any other open question; nothing when no claims file exists. */
@@ -57,6 +63,7 @@ export const EstimateClaims: React.FC<EstimateClaimsProps> = ({
   includeOtherOpenQuestions = false,
   collapsible = false,
   intro = 'notice',
+  subsections = false,
 }) => {
   const { forEstimates, otherOpen } = claimsForEstimates(estimates, includeOtherOpenQuestions)
   if (forEstimates.length === 0 && otherOpen.length === 0) return null
@@ -98,6 +105,30 @@ export const EstimateClaims: React.FC<EstimateClaimsProps> = ({
           </summary>
           <div className="p-3">{body}</div>
         </details>
+      ) : subsections ? (
+        <>
+          <ClaimList
+            claims={forEstimates}
+            headingLevel={headingLevel}
+            subsectionPrefix="estimate-claims-source"
+            lead={
+              <>
+                {intro === 'sentence' && sentence}
+                <SubHeading className="text-sm font-semibold text-foreground">
+                  What the sources say, in their own words
+                </SubHeading>
+              </>
+            }
+          />
+          {otherOpen.length > 0 && (
+            <ReaderSubsection subsectionId="estimate-claims-open-questions" className="space-y-2">
+              <SubHeading className="text-sm font-semibold text-foreground">
+                Other questions that are still open
+              </SubHeading>
+              <ClaimList claims={otherOpen} headingLevel={headingLevel} />
+            </ReaderSubsection>
+          )}
+        </>
       ) : (
         <>
           {intro === 'sentence' && sentence}

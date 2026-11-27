@@ -20,7 +20,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
   return (
     <div className="space-y-8 w-full">
       {/* Section 1: What is Crypto Agility? */}
-      <section className="glass-panel p-6">
+      <section data-section-id="what-is-crypto-agility" className="glass-panel p-6 scroll-mt-20">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <Repeat size={24} className="text-primary" />
@@ -251,7 +251,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
       </section>
 
       {/* Section 5: Industry Examples */}
-      <section className="glass-panel p-6">
+      <section data-section-id="industry-case-studies" className="glass-panel p-6 scroll-mt-20">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <Building2 size={24} className="text-primary" />

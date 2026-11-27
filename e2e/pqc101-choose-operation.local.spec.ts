@@ -13,9 +13,8 @@ for (const width of [1280, 390]) {
       )
     })
     await page.goto('/learn/pqc-101?tab=learn')
-    const reading = page
-      .getByRole('heading', { name: /PQC 101 — The Quantum Threat/ })
-      .locator('..')
+    // The heading now sits in its own section (the module's introduction), so the reading is the reader.
+    const reading = page.locator('[data-learn-reader]')
     await reading.getByRole('button', { name: /What's Changing$/ }).click()
     const lesson = page.getByRole('region', { name: 'Choose the cryptographic operation' })
     await expect(lesson).toBeVisible()
@@ -56,9 +55,8 @@ for (const width of [1280, 390]) {
       )
     })
     await page.goto('/learn/pqc-101?tab=learn')
-    const reading = page
-      .getByRole('heading', { name: /PQC 101 — The Quantum Threat/ })
-      .locator('..')
+    // The heading now sits in its own section (the module's introduction), so the reading is the reader.
+    const reading = page.locator('[data-learn-reader]')
     await reading.getByRole('button', { name: /Your Next Steps$/ }).click()
     await expect(reading.getByRole('button', { name: 'Why PQC?', exact: true })).toBeVisible()
     await page.getByRole('checkbox', { name: 'Mark section as read: Your Next Steps' }).check()
