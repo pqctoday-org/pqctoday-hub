@@ -98,3 +98,81 @@ for (const [name, viewport, budget] of [
     }
   })
 }
+
+/**
+ * The Workbench budget (handoff 8.2, owner decision D1): on a Workbench route with the Assistant open, the drawer is 400 px wide
+ * below 1,440 px and 520 px from there, the tool's content ends where the drawer begins, the page does not scroll sideways, and
+ * the tool's controls (its Run-type button and the first controls of its setup) sit inside the part of the screen the drawer leaves.
+ */
+const WORKBENCH_ROUTES = [
+  '/playground/hsm',
+  '/playground/interactive',
+  '/playground/cacp',
+  '/playground/tpm-playground',
+  '/openssl',
+]
+
+for (const [width, height, drawer] of [
+  [1280, 800, 400],
+  [1440, 900, 520],
+] as const) {
+  test.describe(`Workbench with the Assistant open, ${width} x ${height}`, () => {
+    test.use({ viewport: { width, height }, serviceWorkers: 'block' })
+
+    for (const route of WORKBENCH_ROUTES) {
+      test(`${route}: drawer ${drawer} px, controls in view`, async ({ page }) => {
+        await seedHub(page)
+        await page.goto(route)
+        await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible({
+          timeout: 30_000,
+        })
+        const panel = await openDrawer(page)
+        await expect(panel).toBeVisible()
+        const d = (await panel.boundingBox())!
+        expect(Math.round(d.width), `drawer width on ${route}`).toBe(drawer)
+
+        const main = (await page.locator('#main-content').boundingBox())!
+        expect(main.x + main.width, 'the tool ends where the drawer begins').toBeLessThanOrEqual(
+          d.x + 1
+        )
+        const sideways = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+        )
+        expect(sideways, 'no sideways scroll').toBeLessThanOrEqual(1)
+
+        // The first controls of the tool, and its Run-type button when it has one, are inside what the drawer leaves.
+        const controls = page
+          .locator('#main-content')
+          .locator('button:visible, [role="tab"]:visible, input:visible, select:visible')
+        await expect(controls.first()).toBeVisible({ timeout: 30_000 })
+        const n = Math.min(await controls.count(), 12)
+        expect(n, 'the tool has controls').toBeGreaterThan(0)
+        // A control inside a strip that scrolls sideways (the tab row) is reached by scrolling it, so the strip must fit instead.
+        for (let i = 0; i < n; i++) {
+          const spot = await controls.nth(i).evaluate((el) => {
+            let host: Element | null = el
+            for (let p = el.parentElement; p; p = p.parentElement) {
+              const cs = getComputedStyle(p)
+              if (/(auto|scroll)/.test(cs.overflowX) && p.scrollWidth > p.clientWidth) host = p
+            }
+            const r = (host ?? el).getBoundingClientRect()
+            return { left: r.left, right: r.right, width: r.width }
+          })
+          if (spot.width === 0) continue
+          expect(spot.right, `control ${i} ends left of the drawer`).toBeLessThanOrEqual(d.x + 1)
+          expect(spot.left, `control ${i} starts inside the screen`).toBeGreaterThanOrEqual(-1)
+        }
+        const run = page
+          .locator('#main-content')
+          .getByRole('button', {
+            name: /^(run|execute|start|generate|send|connect|initiali[sz]e)\b/i,
+          })
+          .first()
+        if (await run.count()) {
+          const box = (await run.boundingBox())!
+          expect(box.x + box.width, 'Run ends left of the drawer').toBeLessThanOrEqual(d.x + 1)
+        }
+      })
+    }
+  })
+}
