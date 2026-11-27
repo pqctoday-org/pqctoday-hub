@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState, useCallback } from 'react'
-import { Atom, Cpu, Play, CheckCircle, XCircle } from 'lucide-react'
+import React, { useState, useCallback, useMemo } from 'react'
+import { Atom, Cpu } from 'lucide-react'
+import { OperationBar, SetupSheet, ValueCard, Verdict } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
+import { PlaygroundToolOutput } from '@/components/Playground/toolFrame/PlaygroundToolOutput'
+import { useToolParam } from '@/components/Playground/toolFrame/toolAddress'
+import { useToolOperation } from '@/components/Playground/toolFrame/toolSession'
 import { WhyThisMatters } from '@/components/ui/WhyThisMatters'
 import { getRandomBytes } from '@/utils/webCrypto'
 import {
@@ -10,7 +14,7 @@ import {
   TEST_GROUP_STATUS,
   type TestResult,
 } from '../utils/entropyTests'
-import { formatHex, binnedFrequency } from '../utils/outputFormatters'
+import { binnedFrequency } from '../utils/outputFormatters'
 import { BitMatrixGrid } from '../components/BitMatrixGrid'
 import { LagPlot } from '../components/LagPlot'
 
@@ -71,11 +75,7 @@ const PassFailIcon: React.FC<{ result: TestResult }> = ({ result }) => {
     : TEST_GROUP_STATUS[result.group].bad
   return (
     <span title={label} className="inline-flex">
-      {result.passed ? (
-        <CheckCircle size={16} className="text-status-success" />
-      ) : (
-        <XCircle size={16} className="text-status-error" />
-      )}
+      <Verdict word={result.passed ? 'Pass' : 'Fail'} />
       <span className="sr-only">{label}</span>
     </span>
   )
@@ -171,39 +171,51 @@ const generateWeakPrng = (bytes: number): Uint8Array => {
 }
 
 export const QRNGDemo: React.FC = () => {
-  const [sampleSize, setSampleSize] = useState<SampleSize>(64)
-  const [qrngSample, setQrngSample] = useState<Uint8Array>(() => generateSimulatedQrng(64))
-  const [trngData, setTrngData] = useState<Uint8Array | null>(null)
-  const [weakSample, setWeakSample] = useState<Uint8Array>(() => generateWeakPrng(64))
-  const [qrngResults, setQrngResults] = useState<TestResult[] | null>(null)
-  const [trngResults, setTrngResults] = useState<TestResult[] | null>(null)
-  const [weakResults, setWeakResults] = useState<TestResult[] | null>(null)
+  // ?alg= is the sample size (64 or 128 B); a new size makes new samples and clears the results.
+  const [sizeParam, setSizeParam] = useToolParam('alg', { allowed: ['64', '128'], initial: '64' })
+  const sampleSize: SampleSize = sizeParam === '128' ? 128 : 64
+  const runOperation = useToolOperation()
+  const [round, setRound] = useState(0)
+  const take = `${sampleSize}:${round}`
+  const qrngSample = useMemo(
+    () => generateSimulatedQrng(sampleSize),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new round makes a new sample
+    [sampleSize, round]
+  )
+  const weakSample = useMemo(
+    () => generateWeakPrng(sampleSize),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new round makes a new sample
+    [sampleSize, round]
+  )
+  // What was generated or checked belongs to one take; a different size or round hides it.
+  const [trngRun, setTrngRun] = useState<{ take: string; data: Uint8Array } | null>(null)
+  const [checked, setChecked] = useState<{
+    take: string
+    qrng: TestResult[]
+    trng: TestResult[]
+    weak: TestResult[]
+  } | null>(null)
+  const trngData = trngRun?.take === take ? trngRun.data : null
+  const current = checked?.take === take && trngData ? checked : null
+  const qrngResults = current?.qrng ?? null
+  const trngResults = current?.trng ?? null
+  const weakResults = current?.weak ?? null
 
-  const handleGenerateTRNG = useCallback(() => {
-    const bytes = getRandomBytes(sampleSize)
-    setTrngData(bytes)
-    // Clear previous comparison results when new TRNG data is generated
-    setTrngResults(null)
-    setQrngResults(null)
-    setWeakResults(null)
-  }, [sampleSize])
+  const handleGenerateTRNG = useCallback(async () => {
+    const bytes = await runOperation('Generate CSPRNG', () => getRandomBytes(sampleSize))
+    setTrngRun({ take, data: bytes })
+    setChecked(null)
+  }, [sampleSize, take, runOperation])
 
-  const handleCompare = useCallback(() => {
+  const handleCompare = useCallback(async () => {
     if (!trngData) return
-    setQrngResults(runAllTests(qrngSample))
-    setTrngResults(runAllTests(trngData))
-    setWeakResults(runAllTests(weakSample))
-  }, [qrngSample, trngData, weakSample])
-
-  const handleSizeChange = useCallback((size: SampleSize) => {
-    setSampleSize(size)
-    setQrngSample(generateSimulatedQrng(size))
-    setWeakSample(generateWeakPrng(size))
-    setTrngData(null)
-    setQrngResults(null)
-    setTrngResults(null)
-    setWeakResults(null)
-  }, [])
+    const all = await runOperation('Run the checks on all three samples', () => ({
+      qrng: runAllTests(qrngSample),
+      trng: runAllTests(trngData),
+      weak: runAllTests(weakSample),
+    }))
+    setChecked({ take, ...all })
+  }, [qrngSample, trngData, weakSample, take, runOperation])
 
   const hasComparison = qrngResults !== null && trngResults !== null && weakResults !== null
 
@@ -288,28 +300,30 @@ export const QRNGDemo: React.FC = () => {
         </p>
       </WhyThisMatters>
 
-      {/* Sample Size Selector */}
-      <div className="flex items-center gap-3">
-        <span className="text-sm font-medium text-foreground">Sample Size:</span>
-        <div className="flex gap-2" role="group" aria-label="Sample size">
-          <Button
-            variant={sampleSize === 64 ? 'secondary' : 'outline'}
-            size="sm"
-            aria-pressed={sampleSize === 64}
-            onClick={() => handleSizeChange(64)}
-          >
-            64 B
-          </Button>
-          <Button
-            variant={sampleSize === 128 ? 'secondary' : 'outline'}
-            size="sm"
-            aria-pressed={sampleSize === 128}
-            onClick={() => handleSizeChange(128)}
-          >
-            128 B
-          </Button>
+      <SetupSheet count={1} current={`${sampleSize} B`}>
+        {/* Sample Size Selector */}
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-medium text-foreground">Sample Size:</span>
+          <div className="flex gap-2" role="group" aria-label="Sample size">
+            <Button
+              variant={sampleSize === 64 ? 'secondary' : 'outline'}
+              size="sm"
+              aria-pressed={sampleSize === 64}
+              onClick={() => setSizeParam('64')}
+            >
+              64 B
+            </Button>
+            <Button
+              variant={sampleSize === 128 ? 'secondary' : 'outline'}
+              size="sm"
+              aria-pressed={sampleSize === 128}
+              onClick={() => setSizeParam('128')}
+            >
+              128 B
+            </Button>
+          </div>
         </div>
-      </div>
+      </SetupSheet>
 
       {/* Side-by-side Comparison */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -327,9 +341,7 @@ export const QRNGDemo: React.FC = () => {
           <span className="inline-flex items-center text-xs text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
             crypto.getRandomValues() stand-in
           </span>
-          <pre className="font-mono text-xs text-foreground bg-muted/30 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-all leading-relaxed">
-            {formatHex(qrngSample)}
-          </pre>
+          <ValueCard label="Sample bytes" value={qrngSample} />
           <FrequencyHistogram data={qrngSample} />
         </div>
 
@@ -342,15 +354,9 @@ export const QRNGDemo: React.FC = () => {
           <span className="inline-flex items-center text-xs text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
             Browser Web Crypto API
           </span>
-          <Button variant="outline" size="sm" onClick={handleGenerateTRNG}>
-            <Play size={14} className="mr-1.5" />
-            Generate CSPRNG
-          </Button>
           {trngData ? (
             <>
-              <pre className="font-mono text-xs text-foreground bg-muted/30 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-all leading-relaxed">
-                {formatHex(trngData)}
-              </pre>
+              <ValueCard label="Sample bytes" value={trngData} />
               <FrequencyHistogram data={trngData} />
             </>
           ) : (
@@ -374,9 +380,7 @@ export const QRNGDemo: React.FC = () => {
           <span className="inline-flex items-center text-xs text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
             Math.random() &amp; 0x0F · high nibble forced to 0
           </span>
-          <pre className="font-mono text-xs text-foreground bg-muted/30 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-all leading-relaxed">
-            {formatHex(weakSample)}
-          </pre>
+          <ValueCard label="Sample bytes" value={weakSample} />
           <FrequencyHistogram data={weakSample} />
         </div>
       </div>
@@ -419,146 +423,159 @@ export const QRNGDemo: React.FC = () => {
         </div>
       )}
 
-      {/* Compare Button */}
-      <div className="flex justify-center">
-        <Button variant="gradient" onClick={handleCompare} disabled={!trngData}>
-          <Play size={16} className="mr-2" />
-          Run the Checks on All Three Samples
-        </Button>
-      </div>
+      <OperationBar
+        runningId={null}
+        operations={[
+          {
+            id: 'generate',
+            label: 'Generate CSPRNG',
+            onRun: () => void handleGenerateTRNG(),
+            done: trngData !== null,
+          },
+          {
+            id: 'check',
+            label: 'Run the checks on all three samples',
+            onRun: () => void handleCompare(),
+            done: hasComparison,
+            disabled: !trngData,
+          },
+        ]}
+        onStartOver={
+          trngData || hasComparison
+            ? () => {
+                setRound((r) => r + 1)
+                setTrngRun(null)
+                setChecked(null)
+              }
+            : undefined
+        }
+      />
 
-      {/* Comparison Results Table */}
-      {hasComparison && (
-        <div className="glass-panel p-4 space-y-3">
-          <h2 className="text-sm font-semibold text-foreground">Comparison Results</h2>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            Read each group on its own. Visual checks describe these bytes and give no security
-            verdict. The health tests are defined on raw noise-source samples before conditioning
-            (SP 800-90B §4.3 item 6); on these generator outputs they are a demonstration only.
-          </p>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border">
-                  <th className="text-left py-2 pr-4 text-muted-foreground font-medium">Check</th>
-                  <th className="text-right py-2 px-3 text-muted-foreground font-medium">
-                    Sim. QRNG Value
-                  </th>
-                  <th className="text-center py-2 px-2 text-muted-foreground font-medium">
-                    Sim. QRNG
-                  </th>
-                  <th className="text-right py-2 px-3 text-muted-foreground font-medium">
-                    CSPRNG Value
-                  </th>
-                  <th className="text-center py-2 px-2 text-muted-foreground font-medium">
-                    CSPRNG
-                  </th>
-                  <th className="text-right py-2 px-3 text-status-error font-medium">Weak Value</th>
-                  <th className="text-center py-2 pl-2 text-status-error font-medium">Weak</th>
-                </tr>
-              </thead>
-              {/* One block of rows per group — never totalled across groups (P0.4) */}
-              {groupResults(qrngResults).map((g) => (
-                <tbody key={g.group}>
-                  <tr className="border-b border-border bg-muted/30">
-                    <th
-                      colSpan={7}
-                      scope="colgroup"
-                      className="text-left py-2 px-2 text-xs font-bold text-muted-foreground uppercase tracking-wider"
-                    >
-                      {g.label}
-                    </th>
-                  </tr>
-                  {g.results.map((qr) => {
-                    const tr = trngResults.find((r) => r.name === qr.name)
-                    const wk = weakResults.find((r) => r.name === qr.name)
-                    if (!tr || !wk) return null
-                    return (
-                      <tr key={qr.name} className="border-b border-border/50">
-                        <td className="py-2 pr-4">
-                          <div className="font-medium text-foreground">{qr.name}</div>
-                          <div className="text-xs text-muted-foreground">{qr.description}</div>
-                          <div className="text-[10px] text-muted-foreground/80 font-mono">
-                            {qr.detail}
-                          </div>
-                        </td>
-                        <td className="text-right py-2 px-3 font-mono text-xs text-foreground">
-                          {formatTestValue(qr)}
-                        </td>
-                        <td className="text-center py-2 px-2">
-                          <div className="flex justify-center">
-                            <PassFailIcon result={qr} />
-                          </div>
-                        </td>
-                        <td className="text-right py-2 px-3 font-mono text-xs text-foreground">
-                          {formatTestValue(tr)}
-                        </td>
-                        <td className="text-center py-2 px-2">
-                          <div className="flex justify-center">
-                            <PassFailIcon result={tr} />
-                          </div>
-                        </td>
-                        <td className="text-right py-2 px-3 font-mono text-xs text-foreground">
-                          {formatTestValue(wk)}
-                        </td>
-                        <td className="text-center py-2 pl-2">
-                          <div className="flex justify-center">
-                            <PassFailIcon result={wk} />
-                          </div>
-                        </td>
+      <PlaygroundToolOutput
+        state={hasComparison ? 'done' : 'ready'}
+        label="Comparison output"
+        firstVerb={trngData ? 'Run the checks on all three samples' : 'Generate CSPRNG'}
+        grid={
+          hasComparison && (
+            <div className="glass-panel p-4 space-y-3">
+              <h2 className="text-sm font-semibold text-foreground">Comparison Results</h2>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Read each group on its own. Visual checks describe these bytes and give no security
+                verdict. The health tests are defined on raw noise-source samples before
+                conditioning (SP 800-90B §4.3 item 6); on these generator outputs they are a
+                demonstration only.
+              </p>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-border">
+                      <th className="text-left py-2 pr-4 text-muted-foreground font-medium">
+                        Check
+                      </th>
+                      <th className="text-right py-2 px-3 text-muted-foreground font-medium">
+                        Sim. QRNG Value
+                      </th>
+                      <th className="text-center py-2 px-2 text-muted-foreground font-medium">
+                        Sim. QRNG
+                      </th>
+                      <th className="text-right py-2 px-3 text-muted-foreground font-medium">
+                        CSPRNG Value
+                      </th>
+                      <th className="text-center py-2 px-2 text-muted-foreground font-medium">
+                        CSPRNG
+                      </th>
+                      <th className="text-right py-2 px-3 text-status-error font-medium">
+                        Weak Value
+                      </th>
+                      <th className="text-center py-2 pl-2 text-status-error font-medium">Weak</th>
+                    </tr>
+                  </thead>
+                  {/* One block of rows per group — never totalled across groups (P0.4) */}
+                  {groupResults(qrngResults).map((g) => (
+                    <tbody key={g.group}>
+                      <tr className="border-b border-border bg-muted/30">
+                        <th
+                          colSpan={7}
+                          scope="colgroup"
+                          className="text-left py-2 px-2 text-xs font-bold text-muted-foreground uppercase tracking-wider"
+                        >
+                          {g.label}
+                        </th>
                       </tr>
-                    )
-                  })}
-                </tbody>
-              ))}
-            </table>
+                      {g.results.map((qr) => {
+                        const tr = trngResults.find((r) => r.name === qr.name)
+                        const wk = weakResults.find((r) => r.name === qr.name)
+                        if (!tr || !wk) return null
+                        return (
+                          <tr key={qr.name} className="border-b border-border/50">
+                            <td className="py-2 pr-4">
+                              <div className="font-medium text-foreground">{qr.name}</div>
+                              <div className="text-xs text-muted-foreground">{qr.description}</div>
+                              <div className="text-[10px] text-muted-foreground/80 font-mono">
+                                {qr.detail}
+                              </div>
+                            </td>
+                            <td className="text-right py-2 px-3 font-mono text-xs text-foreground">
+                              {formatTestValue(qr)}
+                            </td>
+                            <td className="text-center py-2 px-2">
+                              <div className="flex justify-center">
+                                <PassFailIcon result={qr} />
+                              </div>
+                            </td>
+                            <td className="text-right py-2 px-3 font-mono text-xs text-foreground">
+                              {formatTestValue(tr)}
+                            </td>
+                            <td className="text-center py-2 px-2">
+                              <div className="flex justify-center">
+                                <PassFailIcon result={tr} />
+                              </div>
+                            </td>
+                            <td className="text-right py-2 px-3 font-mono text-xs text-foreground">
+                              {formatTestValue(wk)}
+                            </td>
+                            <td className="text-center py-2 pl-2">
+                              <div className="flex justify-center">
+                                <PassFailIcon result={wk} />
+                              </div>
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  ))}
+                </table>
+              </div>
+            </div>
+          )
+        }
+      >
+        {hasComparison && (
+          <div className="mt-4 rounded-lg border border-border bg-muted/40 p-4">
+            <p className="text-sm font-semibold text-foreground">What the three sources tell you</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              <strong className="text-status-error">Weak PRNG</strong> only ever emits values
+              0&ndash;15 (the high nibble is forced to zero), so its histogram is lopsided and the
+              visual checks land outside range. The health tests, whose cutoffs assume H = 8
+              bits/sample, may signal a failure too. Gross structure like this is what output checks
+              can catch.
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              <strong>Simulated QRNG</strong> and <strong>CSPRNG</strong> usually get the same
+              results because they are the same kind of output &mdash; the simulated QRNG sample is
+              CSPRNG output. At 64 or 128 B a single check can land outside range for either by
+              chance; that is a small-sample effect, not a finding about the source.
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Statistical tests measure <em>output patterns</em>, not <em>source security</em>. A
+              CSPRNG seeded with a compromised value can produce output that passes every test while
+              being predictable to whoever knows the seed. Choosing a QRNG is a decision about the
+              noise source; it still needs SP 800-90B validation and an SP 800-90C construction like
+              any other source.
+            </p>
           </div>
-        </div>
-      )}
-
-      {hasComparison && (
-        <div className="mt-4 rounded-lg border border-border bg-muted/40 p-4">
-          <p className="text-sm font-semibold text-foreground">What the three sources tell you</p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            <strong className="text-status-error">Weak PRNG</strong> only ever emits values
-            0&ndash;15 (the high nibble is forced to zero), so its histogram is lopsided and the
-            visual checks land outside range. The health tests, whose cutoffs assume H = 8
-            bits/sample, may signal a failure too. Gross structure like this is what output checks
-            can catch.
-          </p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            <strong>Simulated QRNG</strong> and <strong>CSPRNG</strong> usually get the same results
-            because they are the same kind of output &mdash; the simulated QRNG sample is CSPRNG
-            output. At 64 or 128 B a single check can land outside range for either by chance; that
-            is a small-sample effect, not a finding about the source.
-          </p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Statistical tests measure <em>output patterns</em>, not <em>source security</em>. A
-            CSPRNG seeded with a compromised value can produce output that passes every test while
-            being predictable to whoever knows the seed. Choosing a QRNG is a decision about the
-            noise source; it still needs SP 800-90B validation and an SP 800-90C construction like
-            any other source.
-          </p>
-        </div>
-      )}
-
-      {hasComparison && (
-        <div className="mt-4 flex justify-center">
-          <Button
-            variant="outline"
-            onClick={() => {
-              setQrngSample(generateSimulatedQrng(sampleSize))
-              setWeakSample(generateWeakPrng(sampleSize))
-              setTrngData(null)
-              setQrngResults(null)
-              setTrngResults(null)
-              setWeakResults(null)
-            }}
-          >
-            Try Another Sample
-          </Button>
-        </div>
-      )}
+        )}
+      </PlaygroundToolOutput>
 
       {/* Educational Callout */}
       {hasComparison && (

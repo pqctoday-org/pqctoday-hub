@@ -377,7 +377,7 @@ export function SetupSheet({ count, current, children, className }: SetupSheetPr
       {open && (
         <div
           aria-hidden="true"
-          className="fixed inset-0 z-panel bg-foreground/40 md:hidden"
+          className="fixed inset-0 z-overlay bg-scrim/60 md:hidden"
           onClick={close}
         />
       )}
@@ -392,7 +392,7 @@ export function SetupSheet({ count, current, children, className }: SetupSheetPr
           'flex flex-col gap-3',
           !open && 'max-md:hidden',
           open &&
-            'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-panel max-md:max-h-[85dvh] max-md:overflow-y-auto max-md:rounded-t-2xl max-md:border max-md:border-border max-md:bg-background max-md:p-4'
+            'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-dialog max-md:max-h-[85dvh] max-md:overflow-y-auto max-md:rounded-t-2xl max-md:border max-md:border-border max-md:bg-background max-md:p-4'
         )}
       >
         {open && (

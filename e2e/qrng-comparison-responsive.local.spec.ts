@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
 import { getViolations, injectAxe } from 'axe-playwright'
+import { closeSetup, openSetup } from './helpers/toolSetup'
 
 async function expectNoSeriousAxeViolations(page: import('@playwright/test').Page) {
   await page.waitForTimeout(300)
@@ -30,10 +31,12 @@ for (const width of [1280, 390]) {
 
     // A sample-size change invalidates old samples/results, then a fresh run
     // must produce all three independent views and the bounded conclusion.
+    await openSetup(page)
     await page.getByRole('button', { name: '128 B', exact: true }).click()
+    await closeSetup(page)
     await page.getByRole('button', { name: 'Generate CSPRNG', exact: true }).click()
     const run = page.getByRole('button', {
-      name: 'Run the Checks on All Three Samples',
+      name: 'Run the checks on all three samples',
       exact: true,
     })
     await run.focus()
@@ -54,7 +57,7 @@ for (const width of [1280, 390]) {
       'https://csrc.nist.gov/projects/cryptographic-module-validation-program/entropy-validations/certificate/63'
     )
     await expect(page.getByText(/#E214 does not certify a quantum noise source/)).toBeVisible()
-    await page.getByRole('button', { name: 'Try Another Sample', exact: true }).click()
+    await page.getByRole('button', { name: 'Start over', exact: true }).click()
     await expect(
       page.getByRole('heading', { name: 'Comparison Results', exact: true })
     ).toHaveCount(0)
