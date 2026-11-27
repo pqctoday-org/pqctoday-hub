@@ -543,14 +543,14 @@ export class Answerer {
       if (best !== null) out[best][0].leads = true
     }
     if (cfg0.journey && reading.names.length) this.journey(reading, out, perGroup)
-    if ((reading.confidence ?? 1.0) < STRONG && !reading.forced) this.withFallback(reading, out, perGroup + more, cfg0.only)
+    if ((reading.confidence ?? 1.0) < STRONG && !reading.forced) this.withFallback(reading, out, perGroup + more, cfg0.only, cfg0.pin)
     // quizzes follow the lessons and sections; nothing is added or removed
     const after = this.data.finders.learn_after as string[]
     const quiz = (x: Item) => after.some((p) => String(x.link).startsWith(p))
     out.Learn = [...out.Learn.filter((x) => !quiz(x)), ...out.Learn.filter(quiz)]
     return out
   }
-  withFallback(reading: Reading & { question: string }, out: Record<string, Item[]>, size: number, only?: Record<string, string[]>): void {
+  withFallback(reading: Reading & { question: string }, out: Record<string, Item[]>, size: number, only: Record<string, string[]> = {}, pin: Record<string, string[]> = {}): void {
     const plain: Record<string, Item[]> = Object.fromEntries(GROUPS.map((g) => [g, []]))
     // a word of a name the question was read to hold ("sphincs" in "who created sphincs+") is enough on its own
     const nameWords = [...new Set(reading.names.flatMap((n) => tokens(n.text)))]
@@ -558,12 +558,15 @@ export class Answerer {
     for (const h of this.search.resources(reading.clean, 80, PLAIN_MIN_WORDS, nameWords)) {
       const r = this.resByLink.get(h.link)
       if (!r || !this.statusOk(r) || r.link.startsWith('http')) continue
-      if (only && !this.allowed({ type: r.type, link: r.link }, only[r.group])) continue
+      if (!this.allowed({ type: r.type, link: r.link }, only[r.group])) continue
       plain[r.group].push({ link: r.link, title: r.title, type: r.type, group: r.group, extract: r.extract, record_ids: r.record_ids, score: round(h.score * this.about(r, h.passage, sw, named.has(r.link)), 4), text: 1.0, res: 0.0, title_overlap: 0.0, named: false, follow: 0.0, reader: 0.0, passage: h.passage })
     }
     for (const g of GROUPS) {
       plain[g].sort((x, y) => y.score - x.score)          // a scaled lesson takes its new place; equal scores keep their order
-      const certain = reading.intents.includes('compare') ? out[g].filter((x) => x.named).slice(0, size) : []
+      // Keep intent pins and both named subjects of a comparison ahead of plain matches.
+      const pinned = new Set(pin[g] ?? [])
+      const comparison = reading.intents.includes('compare')
+      const certain = out[g].filter((x) => pinned.has(x.link) || (comparison && x.named)).slice(0, size)
       const mine = out[g].filter((x) => !certain.includes(x)); const theirs = plain[g]
       const seen = new Set(certain.map((x) => x.link)); const merged: Item[] = [...certain]
       let i = 0, j = 0

@@ -269,18 +269,14 @@ const EMPTY: ResourceTabs = { tabs: [], total: 0, rankOf: {} }
  * question asks for), then the best row of every other strong group in the engine's group order, then
  * those groups' other rows by turns. Weak groups marked `late` and overflow `more` rows are omitted.
  */
-function rankedRows(answer: RenderableAnswer, p: PreparedAnswer): AssistantRow[] {
-  const groups = answer.groups ?? []
+function rankedRows(p: PreparedAnswer): AssistantRow[] {
   const byTurns = (lists: AssistantRow[][]): AssistantRow[] => {
     const out: AssistantRow[] = []
     const longest = Math.max(0, ...lists.map((l) => l.length))
     for (let i = 0; i < longest; i++) for (const l of lists) if (i < l.length) out.push(l[i])
     return out
   }
-  const shown = groups.filter((g) => (g.rows ?? []).length > 0)
-  let onTime = shown.filter((g) => !g.late).map((g) => g.rows)
-  if (onTime.length === 0) onTime = shown.slice(0, 1).map((g) => g.rows)
-  const [first = [], ...others] = onTime
+  const [first = [], ...others] = p.groups.map((group) => group.rows)
   const ranked = [...first, ...others.map((l) => l[0]), ...byTurns(others.map((l) => l.slice(1)))]
   return p.nameCard ? [nameCardAsRow(p.nameCard), ...ranked] : ranked
 }
@@ -292,7 +288,7 @@ export function buildResourceTabs(answer: RenderableAnswer): ResourceTabs {
   const seen = new Set<string>()
   const rank: AssistantRow[] = []
   let dropped = 0
-  for (const raw of rankedRows(answer, p)) {
+  for (const raw of rankedRows(p)) {
     if (seen.has(raw.tag)) continue
     seen.add(raw.tag)
     const row = cleanRow(raw)
