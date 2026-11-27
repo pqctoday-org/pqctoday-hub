@@ -452,15 +452,17 @@ export const ALGORITHM_PERSONA_DEFAULTS: Record<PersonaId, AlgorithmDefaults> = 
     openSections: [],
   },
   researcher: {
-    // "All sections open" — both Validation-tab sections, not just KAT.
-    tab: 'detailed',
+    // "All sections open" — both Validation-tab sections, not just KAT. A plain /algorithms opens
+    // the Transition Guide for every role (owner decision 21); the researcher's own tab is
+    // reached through a link that carries ?tab= (ALGORITHM_ROLE_TAB below).
+    tab: 'transition',
     filters: { status: 'All' },
     openSections: ['attacks', 'kat'],
   },
-  // Plan §4.2: open straight onto the Validation tab — known-answer tests and
-  // implementation-attack notes are this role's first question.
+  // Plan §4.2: known-answer tests and implementation-attack notes are this role's first
+  // question; links for this role carry ?tab=validation (ALGORITHM_ROLE_TAB below).
   'cert-engineer': {
-    tab: 'validation',
+    tab: 'transition',
     filters: { status: 'All' },
     openSections: ['attacks', 'kat'],
   },
@@ -472,6 +474,27 @@ export const ALGORITHM_PERSONA_DEFAULTS: Record<PersonaId, AlgorithmDefaults> = 
     openSections: [],
     highlight: ['ML-KEM-768', 'ML-DSA-65', 'SLH-DSA-SHA2-128s'],
   },
+}
+
+/**
+ * The tab a role's own links open on /algorithms (the old persona landing map). A plain
+ * /algorithms opens the Transition Guide for everyone, so a link that should land a role on its
+ * tab says so with `?tab=` (the slug of the tab's label, as `ALGORITHM_TAB_SLUGS` writes it).
+ */
+export const ALGORITHM_ROLE_TAB: Partial<Record<PersonaId, string>> = {
+  researcher: 'detailed-comparison',
+  'cert-engineer': 'validation',
+}
+
+/**
+ * A menu or board link for this role. A bare `/algorithms` becomes the role's own tab; every
+ * other path, and a link that already names its tab or a record, is left as written.
+ */
+export function roleLinkTo(path: string, persona: PersonaId | null): string {
+  if (path !== '/algorithms' || !persona) return path
+  // eslint-disable-next-line security/detect-object-injection -- persona is the typed PersonaId union
+  const tab = ALGORITHM_ROLE_TAB[persona]
+  return tab ? `/algorithms?tab=${tab}` : path
 }
 
 const ALGORITHM_FALLBACK_DEFAULTS: AlgorithmDefaults = {
@@ -1091,7 +1114,11 @@ export const PERSONA_REPORT_CTAS: Record<PersonaId, ReportCTA[]> = {
     { label: 'Start learning path', path: '/learn', icon: 'BookOpen' },
   ],
   researcher: [
-    { label: 'Compare algorithms', path: '/algorithms', icon: 'BarChart3' },
+    {
+      label: 'Compare algorithms',
+      path: '/algorithms?tab=detailed-comparison',
+      icon: 'BarChart3',
+    },
     { label: 'Explore in OpenSSL', path: '/playground/openssl-studio', icon: 'Terminal' },
     { label: 'Start learning path', path: '/learn', icon: 'BookOpen' },
   ],

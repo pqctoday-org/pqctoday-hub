@@ -4,10 +4,11 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { ExploreView } from './ExploreView'
 import { TILES } from '@/data/exploreTiles'
+import { usePersonaStore } from '@/store/usePersonaStore'
 
 function Where() {
   const l = useLocation()
-  return <output data-testid="where">{l.pathname}</output>
+  return <output data-testid="where">{l.pathname + l.search}</output>
 }
 
 const open = () =>
@@ -48,5 +49,20 @@ describe('Explore as topic cards', () => {
     open()
     fireEvent.click(screen.getByRole('button', { name: `Open ${TILES[1].title}` }))
     expect(screen.getByTestId('where')).toHaveTextContent(TILES[1].path)
+  })
+})
+
+describe('Explore: the Algorithms topic follows the role', () => {
+  it.each([
+    ['researcher', '/algorithms?tab=detailed-comparison'],
+    ['cert-engineer', '/algorithms?tab=validation'],
+    ['developer', '/algorithms'],
+  ] as const)('%s: opens %s', (persona, to) => {
+    usePersonaStore.setState({ selectedPersona: persona })
+    open()
+    const tile = TILES.find((t) => t.path === '/algorithms')!
+    fireEvent.click(screen.getByRole('button', { name: `Open ${tile.title}` }))
+    expect(screen.getByTestId('where')).toHaveTextContent(to)
+    usePersonaStore.setState({ selectedPersona: null })
   })
 })

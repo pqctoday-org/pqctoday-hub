@@ -132,6 +132,7 @@ import {
   ALWAYS_VISIBLE_PATHS,
   isPersonaVisiblePath,
   NAV_PATH_LABELS,
+  roleLinkTo,
   PERSONA_TIMELINE_REGION,
   PERSONA_THREATS_DEFAULT_INDUSTRIES,
 } from '../../data/personaConfig'
@@ -283,6 +284,7 @@ const RailRow: React.FC<RailRowProps> = ({
   onNavigate,
 }) => {
   const Icon = icon ?? iconFor(path)
+  const persona = usePersonaStore((s) => s.selectedPersona)
   const isMore = variant === 'more'
   const treatmentClass = isMore
     ? active
@@ -303,7 +305,7 @@ const RailRow: React.FC<RailRowProps> = ({
   // manual handling: NavLink sets it automatically when active.
   return (
     <NavLink
-      to={path}
+      to={roleLinkTo(path, persona)}
       end={path === '/'}
       onClick={onNavigate}
       title={title ?? label}
@@ -1160,7 +1162,7 @@ export const MainLayout = () => {
                     return (
                       <NavLink
                         key={path}
-                        to={path}
+                        to={roleLinkTo(path, selectedPersona)}
                         end={path === '/'}
                         aria-label={`${label} view`}
                         className={({ isActive }) =>
@@ -1288,7 +1290,7 @@ export const MainLayout = () => {
                       // button-in-link fix as RailRow/mobile nav row above.
                       <NavLink
                         key={path}
-                        to={path}
+                        to={roleLinkTo(path, selectedPersona)}
                         end={path === '/'}
                         onClick={() => setMoreMenuOpen(false)}
                         aria-label={`${labelFor(path)} view`}
@@ -1324,7 +1326,7 @@ export const MainLayout = () => {
                       // button-in-link fix as the other rail/mobile spots.
                       <NavLink
                         key={path}
-                        to={path}
+                        to={roleLinkTo(path, selectedPersona)}
                         end={path === '/'}
                         onClick={() => setMoreMenuOpen(false)}
                         aria-label={`${labelFor(path)} view`}

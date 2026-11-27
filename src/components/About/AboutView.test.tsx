@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { AboutView } from './AboutView'
+import { MODULE_COUNT, TOOL_COUNT, CATALOG_COUNT, PATENT_COUNT } from './aboutCounts'
 import '@testing-library/jest-dom'
 
 // Mock dependencies
@@ -226,5 +227,39 @@ describe('AboutView as a page of prose', () => {
     )
     expect(screen.getByText('learning modules')).toBeInTheDocument()
     expect(screen.getByText('business planning tools')).toBeInTheDocument()
+  })
+
+  it('is block 11 prose plus four tiles, the numbers read from the data files, every section anchored', () => {
+    render(
+      <MemoryRouter>
+        <AboutView />
+      </MemoryRouter>
+    )
+    const tiles = Array.from(document.querySelectorAll('[data-stat-tile]'))
+    expect(tiles).toHaveLength(4)
+    const counts = [MODULE_COUNT, TOOL_COUNT, CATALOG_COUNT, PATENT_COUNT].map((n) =>
+      n.toLocaleString('en-GB')
+    )
+    for (const count of counts) {
+      expect(
+        tiles.some((t) => t.textContent?.includes(count)),
+        count
+      ).toBe(true)
+    }
+    for (const slug of [
+      'vision',
+      'personalization',
+      'release-notes',
+      'transparency',
+      'trust-engine',
+      'data-foundation',
+      'sbom',
+      'security-audit',
+      'data-privacy',
+      'license',
+      'rag-ai',
+    ]) {
+      expect(document.getElementById(`about-${slug}`), slug).not.toBeNull()
+    }
   })
 })
