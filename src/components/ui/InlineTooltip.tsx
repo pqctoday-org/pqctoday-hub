@@ -183,7 +183,7 @@ export const InlineTooltip: React.FC<InlineTooltipProps> & { displayName?: strin
           // glossary trigger must wrap with the prose around it. Without it a long term
           // ("Cryptographically Relevant Quantum Computer (CRQC)") took its full
           // intrinsic width and pushed the page past a 390px viewport.
-          'inline cursor-help whitespace-normal border-b border-dotted border-primary/40 text-inherit font-inherit transition-colors hover:border-primary hover:text-primary',
+          'inline h-auto min-h-0 max-md:min-h-0 rounded-none px-0 py-0 align-baseline font-[inherit] shadow-none cursor-help whitespace-normal border-0 border-b border-dotted border-primary/40 text-inherit font-inherit transition-colors hover:border-primary hover:text-primary',
           'print:border-0 print:cursor-default'
         )}
         aria-haspopup="dialog"

@@ -15,9 +15,11 @@ import { LinkedText } from '@/components/ui/LinkedText'
 interface PersonaBlockProps {
   route: string
   className?: string
+  /** Only the text, with no box and no "For your role" label: for a page header's "For you" line, which names the role itself. */
+  bare?: boolean
 }
 
-export function PersonaBlock({ route, className }: PersonaBlockProps) {
+export function PersonaBlock({ route, className, bare }: PersonaBlockProps) {
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const blocks = personaBlocksFor(route)
   if (!blocks) return null
@@ -29,6 +31,12 @@ export function PersonaBlock({ route, className }: PersonaBlockProps) {
     // eslint-disable-next-line security/detect-object-injection -- PersonaId from the typed union
     const text = blocks[selectedPersona]
     if (!text) return null
+    if (bare)
+      return (
+        <p data-testid="persona-block" className={className}>
+          <LinkedText>{text}</LinkedText>
+        </p>
+      )
     return (
       <section aria-label="For your role" data-testid="persona-block" className={box}>
         <p className="text-sm leading-relaxed text-muted-foreground">
@@ -38,6 +46,24 @@ export function PersonaBlock({ route, className }: PersonaBlockProps) {
       </section>
     )
   }
+  if (bare)
+    return (
+      <dl
+        data-testid="persona-block"
+        className={cn('grid gap-1 sm:grid-cols-[max-content_1fr] sm:gap-x-3', className)}
+      >
+        {listed.map((id) => (
+          <div key={id} className="contents">
+            {/* eslint-disable-next-line security/detect-object-injection -- id from PERSONA_IDS */}
+            <dt className="font-bold text-heading">{PERSONAS[id].label}</dt>
+            <dd className="m-0">
+              {/* eslint-disable-next-line security/detect-object-injection -- id from PERSONA_IDS */}
+              <LinkedText>{blocks[id] ?? ''}</LinkedText>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    )
   return (
     <section aria-label="For your role" data-testid="persona-block" className={box}>
       <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-heading">

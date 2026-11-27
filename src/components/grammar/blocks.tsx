@@ -8,13 +8,14 @@
  *  7 AccordionGroup  8 TimelineLanes  9 WizardStep  10 Workbench   11 ProseBlock  12 StepStrip
  */
 import * as React from 'react'
-import { Bookmark, Check, SkipForward } from 'lucide-react'
+import { ArrowRight, Bookmark, Check, SkipForward } from 'lucide-react'
 import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { formatNumberOrMissing } from '@/lib/format'
 import { StickerCard } from '@/components/storybook'
 import { BlockFrame, BlockSkeleton, type BlockStateProps } from './BlockFrame'
 import { Chip } from './Chip'
+import { FacetPill } from './FacetPill'
 import type { ChipWord } from './chipRegistry'
 import { Heading } from './headingLevel'
 import { RecordRow, ListFooter, type RecordRowProps } from './parts'
@@ -649,6 +650,8 @@ export interface GridCard {
     pressed?: boolean
     /** `data-workshop-target` of the action, for the guided cues that point at it. */
     targetId?: string
+    /** The action cannot be used yet (a locked capstone): the button is disabled and keeps its label. */
+    disabled?: boolean
   }
   /**
    * A small bookmark toggle in the card's top corner (Save): `aria-pressed`, filled when on. The
@@ -708,6 +711,7 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
         onClick={action.onClick}
         aria-label={action.ariaLabel}
         aria-pressed={action.pressed}
+        disabled={action.disabled}
         data-workshop-target={action.targetId}
         {...action.dataAttrs}
       >
@@ -1073,7 +1077,7 @@ export interface WizardStepProps extends BlockBase {
   /** What Continue says when the step is not the last one. Default Continue. */
   continueLabel?: string
   /** 2 sets the options in two columns from 768 px; default one column. */
-  columns?: 1 | 2
+  columns?: 1 | 2 | 3
   /**
    * A step whose `body` is long (a list of topic cards): the body scrolls inside its own region, so
    * the question, the body and the buttons fit one screen (`100dvh`). The region is named by the
@@ -1089,6 +1093,14 @@ export interface WizardStepProps extends BlockBase {
   stickyActions?: boolean
   /** Quiet controls after the button row, outside the part that sticks (Copy link, Start over). */
   footerActions?: React.ReactNode
+  /** The step names as pills above the question, the current one marked; with `onChipSelect` a pill goes to its step. */
+  stepChips?: { id: string; label: string }[]
+  currentChipId?: string
+  onChipSelect?: (id: string) => void
+  /** A progress bar and "n of m answered" above the chips, in place of "Step n of m". */
+  progress?: { answered: number; total: number }
+  /** The panel look of the page mockups: one bordered card holding the bar, the chips, the question and the buttons. */
+  panel?: boolean
 }
 
 /** The options of a single-choice step: a radiogroup of cards, one chosen. Used by the step and by a step that brings its own body. */
@@ -1107,7 +1119,7 @@ export function WizardOptions({
   options: WizardOption[]
   value: string | null
   onChange: (value: string) => void
-  columns?: 1 | 2
+  columns?: 1 | 2 | 3
   /**
    * A step that takes several answers ("select all that apply"): the cards are check boxes in a
    * group named by `label`; `values` holds the chosen ones and `onToggle` flips one. `value` and
@@ -1122,7 +1134,11 @@ export function WizardOptions({
     <div
       role={multiple ? 'group' : 'radiogroup'}
       aria-label={label}
-      className={cn('grid grid-cols-1 gap-2', columns === 2 && 'md:grid-cols-2')}
+      className={cn(
+        'grid grid-cols-1 gap-2',
+        columns === 2 && 'md:grid-cols-2',
+        columns === 3 && 'md:grid-cols-3'
+      )}
     >
       {options.map((o) => (
         <label
@@ -1178,60 +1194,111 @@ export function WizardStep({
   statusLine,
   stickyActions,
   footerActions,
+  stepChips,
+  currentChipId,
+  onChipSelect,
+  progress,
+  panel,
   ...frame
 }: WizardStepProps) {
   const sticky = fitViewport || stickyActions
+  const Shell = panel ? StickerCard : React.Fragment
   return (
     <BlockFrame {...frame}>
-      <p className="type-eyebrow">
-        Step {step} of {total}
-      </p>
-      <fieldset className="flex min-w-0 flex-col gap-2">
-        <legend className="type-body font-semibold mb-2">{question}</legend>
-        {intro}
-        {options.length > 0 && (
-          <WizardOptions
-            label={question}
-            options={options}
-            value={value}
-            onChange={(v) => onChange?.(v)}
-            columns={columns}
-          />
-        )}
-        {fitViewport && body ? (
-          <div
-            role="region"
-            aria-label={question}
-            data-wizard-scroll=""
-            className="max-h-[calc(100dvh-11rem)] min-h-32 overflow-y-auto overscroll-contain rounded-2xl p-1 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-          >
-            {body}
+      <Shell {...(panel ? { className: 'flex flex-col gap-3', 'data-wizard-panel': '' } : {})}>
+        {progress ? (
+          <div className="flex items-center gap-3" data-wizard-progress>
+            <div
+              role="progressbar"
+              aria-label="Answered"
+              aria-valuemin={0}
+              aria-valuemax={progress.total}
+              aria-valuenow={progress.answered}
+              className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted"
+            >
+              <div
+                className="h-full rounded-full bg-primary"
+                style={{ width: `${(progress.answered / Math.max(1, progress.total)) * 100}%` }}
+              />
+            </div>
+            <span className="type-small shrink-0 text-muted-foreground">
+              <b className="text-card-foreground">
+                {progress.answered} of {progress.total}
+              </b>{' '}
+              answered
+            </span>
           </div>
         ) : (
-          body
+          <p className="type-eyebrow">
+            Step {step} of {total}
+          </p>
         )}
-        {statusLine}
-      </fieldset>
-      <div
-        className={cn(
-          'flex flex-wrap items-center gap-2',
-          sticky && 'sticky bottom-0 z-10 bg-background py-2'
+        {stepChips && stepChips.length > 0 && (
+          <div role="group" aria-label="Steps" className="flex flex-wrap items-center gap-1.5">
+            {stepChips.map((c) => (
+              <FacetPill
+                key={c.id}
+                label={c.label}
+                pressed={c.id === currentChipId}
+                onToggle={() => onChipSelect?.(c.id)}
+              />
+            ))}
+          </div>
         )}
-      >
-        {onBack && (step > 1 || backOnFirst) && (
-          <RoleButton onClick={onBack}>{backLabel ?? verbLabel('back')}</RoleButton>
-        )}
-        <RoleButton
-          emphasis="primary"
-          disabled={!(canContinue ?? value !== null)}
-          onClick={onContinue}
-          data-workshop-target={continueTarget}
+        <fieldset className="flex min-w-0 flex-col gap-2">
+          <legend
+            className={cn(
+              'mb-2',
+              panel ? 'type-section-title text-heading' : 'type-body font-semibold'
+            )}
+          >
+            {question}
+          </legend>
+          {intro}
+          {options.length > 0 && (
+            <WizardOptions
+              label={question}
+              options={options}
+              value={value}
+              onChange={(v) => onChange?.(v)}
+              columns={columns}
+            />
+          )}
+          {fitViewport && body ? (
+            <div
+              role="region"
+              aria-label={question}
+              data-wizard-scroll=""
+              className="max-h-[calc(100dvh-11rem)] min-h-32 overflow-y-auto overscroll-contain rounded-2xl p-1 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+            >
+              {body}
+            </div>
+          ) : (
+            body
+          )}
+          {statusLine}
+        </fieldset>
+        <div
+          className={cn(
+            'flex flex-wrap items-center gap-2',
+            sticky && 'sticky bottom-0 z-10 bg-background py-2'
+          )}
         >
-          {last ? (finishLabel ?? verbLabel('finish')) : (continueLabel ?? verbLabel('continue'))}
-        </RoleButton>
-        {actions}
-      </div>
-      {footerActions && <div className="flex flex-wrap items-center gap-2">{footerActions}</div>}
+          {onBack && (step > 1 || backOnFirst) && (
+            <RoleButton onClick={onBack}>{backLabel ?? verbLabel('back')}</RoleButton>
+          )}
+          <RoleButton
+            emphasis="primary"
+            disabled={!(canContinue ?? value !== null)}
+            onClick={onContinue}
+            data-workshop-target={continueTarget}
+          >
+            {last ? (finishLabel ?? verbLabel('finish')) : (continueLabel ?? verbLabel('continue'))}
+          </RoleButton>
+          {actions}
+        </div>
+        {footerActions && <div className="flex flex-wrap items-center gap-2">{footerActions}</div>}
+      </Shell>
     </BlockFrame>
   )
 }
@@ -1353,6 +1420,8 @@ export interface StripStep {
   id: string
   label: string
   count?: number
+  /** The word after the count ("modules": "Basics 5 modules"). */
+  unit?: string
   /** The glyph in the step's circle. Default: its position number. A phase numbered from 0 or a closing stage can name its own. */
   mark?: string
   /** A second line under the label (for example a status and a maturity level). */
@@ -1384,6 +1453,12 @@ export interface StepStripProps {
   /** `vertical` stacks the stages in a column (a rail beside a panel); the default is a row. */
   orientation?: 'horizontal' | 'vertical'
   className?: string
+  /** An arrow after each stage (the page mockups' "five stages" path). The arrows are decoration: the list is the same. */
+  arrows?: boolean
+  /** Stages without a number circle: a bold label then its count, as in the path stepper of the Learn page. */
+  bare?: boolean
+  /** The stages wrap onto more lines instead of scrolling sideways; `'md'` wraps from 768 px and scrolls below it. */
+  wrap?: boolean | 'md'
 }
 
 /** Numbered stages with counts; the current one highlighted; ticks on completed ones. */
@@ -1397,6 +1472,9 @@ export function StepStrip({
   label,
   orientation = 'horizontal',
   className,
+  arrows = false,
+  bare = false,
+  wrap = false,
 }: StepStripProps) {
   const vertical = orientation === 'vertical'
   const inRouter = useInRouterContext()
@@ -1407,11 +1485,28 @@ export function StepStrip({
   return (
     // `relative`: the hidden "(done)" word of a finished step is absolutely placed, and without a
     // positioned wrapper it sits outside the scroller and widens the whole page on a phone.
-    <div className={cn('relative', !vertical && 'overflow-x-auto', className)}>
+    <div
+      className={cn(
+        'relative',
+        !vertical && !wrap && 'overflow-x-auto',
+        !vertical && wrap === 'md' && 'overflow-x-auto md:overflow-visible',
+        className
+      )}
+    >
       <ol
         aria-label={label}
         data-block="12"
-        className={cn('flex gap-2', vertical ? 'flex-col' : 'w-max min-w-full')}
+        className={cn(
+          'flex gap-2',
+          vertical
+            ? 'flex-col'
+            : wrap === 'md'
+              ? 'w-max min-w-full md:w-auto md:flex-wrap'
+              : wrap
+                ? 'flex-wrap items-center'
+                : 'w-max min-w-full',
+          arrows && 'items-center'
+        )}
       >
         {steps.map((s, i) => {
           const current = s.id === currentId
@@ -1419,15 +1514,17 @@ export function StepStrip({
           const done = doneIds.includes(s.id) && !skipped
           const body = (
             <>
-              <span aria-hidden="true" className="type-chip">
-                {done ? (
-                  <Check size={12} />
-                ) : skipped ? (
-                  <SkipForward size={12} />
-                ) : (
-                  (s.mark ?? i + 1)
-                )}
-              </span>
+              {(!bare || done || skipped) && (
+                <span aria-hidden="true" className="type-chip">
+                  {done ? (
+                    <Check size={12} />
+                  ) : skipped ? (
+                    <SkipForward size={12} />
+                  ) : (
+                    (s.mark ?? i + 1)
+                  )}
+                </span>
+              )}
               {s.detail ? (
                 <span className="flex min-w-0 flex-1 flex-col text-left">
                   <span className="type-small font-semibold">{s.label}</span>
@@ -1438,7 +1535,10 @@ export function StepStrip({
               )}
               {s.extra}
               {s.count !== undefined && (
-                <span className="type-chip text-muted-foreground">{s.count}</span>
+                <span className="type-chip text-muted-foreground">
+                  {s.count}
+                  {s.unit ? ` ${s.unit}` : ''}
+                </span>
               )}
               {s.trailing}
               {done && <span className="sr-only">(done)</span>}
@@ -1450,7 +1550,11 @@ export function StepStrip({
           const cls = cn(
             'flex min-h-[44px] items-center gap-2 border-2 px-3',
             vertical ? 'w-full rounded-2xl py-1.5' : 'rounded-full',
-            current ? 'border-highlight-border bg-highlight' : 'border-border bg-card',
+            current
+              ? 'border-highlight-border bg-highlight'
+              : bare
+                ? 'border-ink bg-card'
+                : 'border-border bg-card',
             skipped && !current && 'border-dashed'
           )
           const dataAttrs = Object.fromEntries(
@@ -1460,7 +1564,7 @@ export function StepStrip({
             <li
               key={s.id}
               aria-current={current ? 'step' : undefined}
-              className={vertical ? 'w-full' : undefined}
+              className={cn(vertical && 'w-full', arrows && !vertical && 'flex items-center gap-2')}
             >
               {s.href && !disabledIds.includes(s.id) ? (
                 inRouter && /^\//.test(s.href) ? (
@@ -1493,6 +1597,9 @@ export function StepStrip({
                 <div className={cls} {...dataAttrs}>
                   {body}
                 </div>
+              )}
+              {arrows && !vertical && (
+                <ArrowRight size={16} strokeWidth={2.5} aria-hidden="true" className="shrink-0" />
               )}
             </li>
           )

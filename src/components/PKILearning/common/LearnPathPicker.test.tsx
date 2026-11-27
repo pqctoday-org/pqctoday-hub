@@ -283,16 +283,17 @@ describe('exercise / content scoping inside ModuleShell', () => {
       />
     )
     fireEvent.click(screen.getByRole('tab', { name: 'Exercises' }))
-    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      'Shared exercise',
-      'A exercise',
-      'B exercise',
-    ])
+    expect(
+      within(screen.getByRole('tabpanel'))
+        .getAllByRole('listitem')
+        .map((li) => li.textContent)
+    ).toEqual(['Shared exercise', 'A exercise', 'B exercise'])
     fireEvent.click(picker().getByRole('button', { name: /Path A/ }))
-    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      'Shared exercise',
-      'A exercise',
-    ])
+    expect(
+      within(screen.getByRole('tabpanel'))
+        .getAllByRole('listitem')
+        .map((li) => li.textContent)
+    ).toEqual(['Shared exercise', 'A exercise'])
     fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
     expect(screen.queryByText('B-only aside')).not.toBeInTheDocument()
     fireEvent.click(picker().getByRole('button', { name: /Path B/ }))

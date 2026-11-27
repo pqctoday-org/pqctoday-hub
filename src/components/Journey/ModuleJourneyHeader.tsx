@@ -11,8 +11,7 @@
  */
 import { useEffect, useState } from 'react'
 import { useInRouterContext, useLocation, useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
-import { Eyebrow, StoryButton, StickerCard } from '@/components/storybook'
+import { NoticeLine, RoleButton } from '@/components/grammar'
 import { JourneyStepBar } from './JourneyStepBar'
 import { CompletePanel } from './CompletePanel'
 import { ObjectiveChanges } from './ObjectiveChanges'
@@ -50,32 +49,46 @@ function ResumeLine({ moduleId }: { moduleId: string }) {
   const point = resumePoint(moduleId, progress)
   if (dismissed || fromLink || !point) return null
   return (
-    <div
-      className="rounded-2xl border border-border bg-card px-4 py-3 text-sm"
-      data-testid="resume-line"
-    >
-      <p>
-        Opened where you left off:{' '}
-        <Button
-          type="button"
-          variant="link"
-          className="h-auto min-h-[44px] px-1 py-0 align-baseline font-bold"
-          onClick={() => navigate({ search: `?section=${point.sectionId}` }, { replace: true })}
-        >
-          “{point.label}”
-        </Button>
-        .
-      </p>
-      <div className="mt-1 flex flex-wrap gap-1">
-        <StoryButton variant="quiet" onClick={() => setDismissed(true)}>
-          Start from the top
-        </StoryButton>
-        <StoryButton variant="quiet" aria-expanded={why} onClick={() => setWhy((v) => !v)}>
-          Why this?
-        </StoryButton>
-      </div>
-      {why ? <p className="mt-1 text-muted-foreground">{whyThisLine(point)}</p> : null}
-    </div>
+    <section aria-label="Resume" data-testid="resume-line">
+      <NoticeLine
+        text={
+          <>
+            Opened where you left off:{' '}
+            <RoleButton
+              emphasis="quiet"
+              dense
+              className="min-h-0 px-1 py-0 align-baseline font-bold"
+              onClick={() => navigate({ search: `?section=${point.sectionId}` }, { replace: true })}
+            >
+              “{point.label}”
+            </RoleButton>
+            .
+          </>
+        }
+        actions={
+          <>
+            <RoleButton
+              emphasis="quiet"
+              dense
+              onClick={() => setDismissed(true)}
+              className="min-h-0 px-1 py-0 align-baseline"
+            >
+              Start from the top
+            </RoleButton>
+            <RoleButton
+              emphasis="quiet"
+              dense
+              aria-expanded={why}
+              onClick={() => setWhy((v) => !v)}
+              className="min-h-0 px-1 py-0 align-baseline"
+            >
+              Why this?
+            </RoleButton>
+          </>
+        }
+      />
+      {why ? <p className="type-small mt-1 text-muted-foreground">{whyThisLine(point)}</p> : null}
+    </section>
   )
 }
 
@@ -91,37 +104,48 @@ function OtherRoleLens({
   const [summary, setSummary] = useState(false)
   const [switchOpen, setSwitchOpen] = useState(false)
   return (
-    <StickerCard
-      as="section"
-      aria-label="Outside your role path"
-      data-testid="other-role-lens"
-      className="space-y-2"
-    >
-      <Eyebrow>Outside the {roleLabel(persona)} path</Eyebrow>
-      <p className="text-sm">
-        You opened it from All modules. It is not part of your objective. Nothing is hidden.
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <StoryButton
-          variant="secondary"
-          aria-expanded={summary}
-          onClick={() => setSummary((v) => !v)}
-        >
-          Read a 3-line summary
-        </StoryButton>
-        {viewAs ? (
-          <StoryButton variant="secondary" onClick={() => setSwitchOpen(true)}>
-            View as {roleLabel(viewAs)}
-          </StoryButton>
-        ) : null}
-      </div>
+    <section aria-label="Outside your role path" data-testid="other-role-lens">
+      <NoticeLine
+        text={
+          <>
+            <b>Outside the {roleLabel(persona)} path.</b> You opened it from All modules. It is not
+            part of your objective. Nothing is hidden.
+          </>
+        }
+        actions={
+          <>
+            <RoleButton
+              emphasis="quiet"
+              dense
+              aria-expanded={summary}
+              onClick={() => setSummary((v) => !v)}
+              className="min-h-0 px-1 py-0 align-baseline"
+            >
+              Read a 3-line summary
+            </RoleButton>
+            {viewAs ? (
+              <RoleButton
+                emphasis="quiet"
+                dense
+                onClick={() => setSwitchOpen(true)}
+                className="min-h-0 px-1 py-0 align-baseline"
+              >
+                View as {roleLabel(viewAs)}
+              </RoleButton>
+            ) : null}
+          </>
+        }
+      />
       {summary && lesson ? (
-        <p className="line-clamp-3 text-sm text-muted-foreground" data-testid="lens-summary">
+        <p
+          className="type-small mt-1 line-clamp-3 text-muted-foreground"
+          data-testid="lens-summary"
+        >
           {lesson.description}
         </p>
       ) : null}
       <RoleSwitchDialog open={switchOpen} onClose={() => setSwitchOpen(false)} />
-    </StickerCard>
+    </section>
   )
 }
 

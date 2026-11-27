@@ -51,59 +51,49 @@ describe('learnModeParam', () => {
 })
 
 describe('Learn page: ?tab= is an alias of ?mode=', () => {
+  // Five tabs; the older view names open the tab that holds them.
   it.each([
     ['?mode=browse', 'All modules'],
     ['?tab=browse', 'All modules'],
-    ['?mode=guided', 'Guided routing'],
-    ['?tab=guided', 'Guided routing'],
-    ['?mode=mypath', 'Recommended order'],
-    ['?tab=mypath', 'Recommended order'],
-    ['?mode=journey', 'Your journey'],
-    ['?tab=journey', 'Your journey'],
-  ])('%s opens %s on the laptop page', (search, name) => {
-    renderLearn(`/learn${search}`)
-    expect(screen.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true')
+    ['?mode=mypath', 'Your path'],
+    ['?tab=mypath', 'Your path'],
+    ['?mode=journey', 'Your path'],
+    ['?tab=journey', 'Your path'],
+    ['?mode=guided', 'Your path'],
+    ['?tab=guided', 'Your path'],
+    ['?mode=journey&jview=role-map', 'Role map'],
+    ['?mode=journey&jview=my-work', 'My work'],
+    ['?mode=journey&jview=updates', 'Updates'],
+  ])('%s opens %s on the laptop page and on the phone screen', (search, name) => {
+    for (const phone of [false, true]) {
+      mockUseIsMobileShell.mockReturnValue(phone)
+      const { unmount } = renderLearn(`/learn${search}`)
+      expect(screen.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true')
+      unmount()
+    }
   })
 
-  it('choosing a view writes ?mode= and drops an old ?tab=', () => {
+  it('?mode=guided opens the "Where do I start?" card', () => {
+    renderLearn('/learn?mode=guided')
+    expect(screen.getByRole('button', { name: /Where do I start/ })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    )
+  })
+
+  it('choosing a tab writes ?mode= and drops an old ?tab=', () => {
     renderLearn('/learn?tab=journey')
-    fireEvent.click(screen.getByRole('button', { name: 'All modules' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'All modules' }))
     const search = new URLSearchParams(screen.getByTestId('where').textContent ?? '')
     expect(search.get('mode')).toBe('browse')
     expect(search.has('tab')).toBe(false)
   })
 
-  it('a link followed while the page is open switches the view, in either form', () => {
-    const { unmount } = renderLearn('/learn?mode=journey')
-    expect(screen.getByRole('button', { name: 'Your journey' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    )
-    unmount()
-    renderLearn('/learn?tab=browse&track=Protocols')
-    expect(screen.getByRole('button', { name: 'All modules' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    )
-  })
-
-  it.each([
-    ['?mode=guided', 'Guided'],
-    ['?tab=guided', 'Guided'],
-    ['?mode=browse', 'All modules'],
-    ['?tab=browse', 'All modules'],
-  ])('%s opens %s on the phone screen', (search, name) => {
-    mockUseIsMobileShell.mockReturnValue(true)
-    renderLearn(`/learn${search}`)
-    expect(screen.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true')
-  })
-
-  it('on the phone screen, choosing a view writes ?mode= and drops an old ?tab=', () => {
-    mockUseIsMobileShell.mockReturnValue(true)
-    renderLearn('/learn?tab=journey')
-    fireEvent.click(screen.getByRole('tab', { name: 'Guided' }))
+  it('choosing Role map writes the journey view the older links use', () => {
+    renderLearn('/learn?mode=browse')
+    fireEvent.click(screen.getByRole('tab', { name: 'Role map' }))
     const search = new URLSearchParams(screen.getByTestId('where').textContent ?? '')
-    expect(search.get('mode')).toBe('guided')
-    expect(search.has('tab')).toBe(false)
+    expect(search.get('mode')).toBe('journey')
+    expect(search.get('jview')).toBe('role-map')
   })
 })

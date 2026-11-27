@@ -46,7 +46,8 @@ export interface LearnSectionProps {
   /** must match the manifest's `learnSections[].id` */
   sectionId: string
   title: string
-  icon: React.ReactNode
+  /** Kept so a lesson can still pass it; the page mockup draws sections without an icon. */
+  icon?: React.ReactNode
   /** Open when the page loads. The reader opens every section by default (handoff 6.1, point 5):
    *  text stays findable and reading progress honest. Pass `false` for a reference panel that
    *  should start closed. */
@@ -243,7 +244,6 @@ export const useActiveLearnPath = (): void => {
 export const LearnSection: React.FC<LearnSectionProps> = ({
   sectionId,
   title,
-  icon,
   defaultOpen = true,
   steps = 'auto',
   bodyClassName,
@@ -330,37 +330,29 @@ export const LearnSection: React.FC<LearnSectionProps> = ({
       data-optional={optional || undefined}
       data-reader-kind={kind}
       aria-labelledby={headingId}
-      className={`glass-panel overflow-hidden ${READER_SCROLL_MARGIN_CLASS}`}
+      className={`border-b border-border pb-5 ${READER_SCROLL_MARGIN_CLASS}`}
     >
       <Button
         variant="ghost"
         onClick={() => setUserToggled(!isOpen)}
-        className="w-full flex items-center justify-between p-6 text-left max-sm:h-auto max-sm:min-h-12 max-sm:px-4 max-sm:py-3"
+        className="flex h-auto min-h-[44px] w-full items-center justify-between gap-3 px-0 py-2 text-left"
         aria-expanded={isOpen}
       >
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="shrink-0 p-2 rounded-lg bg-primary/10">{icon}</div>
-          {/* On a phone the title gets the whole row and the labels sit under it (they
-              used to share the row, so a badge squeezed the title to "Regional sche…").
-              From `sm` up the layout is the original single row. The title wraps instead
-              of overflowing: the gradient text fill stops at the box, so overflow was
-              invisible rather than ellipsised. */}
-          <div className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3">
-            <h2
-              id={headingId}
-              className="min-w-0 whitespace-normal text-xl font-bold text-gradient max-sm:text-lg"
-            >
-              {title}
-            </h2>
-            {optional || offPath ? (
-              <span className="flex flex-wrap gap-1.5">
-                {optional ? <OptionalReferenceBadge /> : null}
-                {offPath ? (
-                  <OffPathBadge pathLabel={resolveLearnPath(manifest, activePathId)?.label ?? ''} />
-                ) : null}
-              </span>
-            ) : null}
-          </div>
+        {/* The section's title is the page's section heading (teal, Fredoka). The labels sit after it
+            and wrap under it on a phone; the title wraps instead of overflowing. The lesson's own icon
+            is not drawn: the page mockup's sections are headings with text. */}
+        <div className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3">
+          <h2 id={headingId} className="type-section-title min-w-0 whitespace-normal text-heading">
+            {title}
+          </h2>
+          {optional || offPath ? (
+            <span className="flex flex-wrap gap-1.5">
+              {optional ? <OptionalReferenceBadge /> : null}
+              {offPath ? (
+                <OffPathBadge pathLabel={resolveLearnPath(manifest, activePathId)?.label ?? ''} />
+              ) : null}
+            </span>
+          ) : null}
         </div>
         {isOpen ? (
           <ChevronUp size={20} className="text-muted-foreground shrink-0" />
@@ -369,7 +361,7 @@ export const LearnSection: React.FC<LearnSectionProps> = ({
         )}
       </Button>
       {isOpen && (
-        <div className={`px-6 pb-6 space-y-4${bodyClassName ? ` ${bodyClassName}` : ''}`}>
+        <div className={`space-y-4 pt-1${bodyClassName ? ` ${bodyClassName}` : ''}`}>
           <SubsectionSteps steps={steps} className="space-y-4">
             {children}
           </SubsectionSteps>

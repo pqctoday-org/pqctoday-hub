@@ -4,8 +4,9 @@
  *
  * One continuous page: every section stays in the DOM (Find in page, `#section` links, workshop
  * cues and screen readers depend on it). This wrapper adds, around any lesson's Learn tab:
- *  - a sticky module map that says "Section n of N" from the scroll position, with Back and Next
- *    jumping between sections and a step strip of the section names (block 12);
+ *  - a contents rail (the page mockup's "Contents") that lists the sections, marks the one the reader
+ *    is in from the scroll position and jumps to one on a click; it sits beside the lesson from 1,024 px
+ *    and above it on a phone;
  *  - the takeaway and check slots at the end of a section, hidden until text is written for it;
  *  - the "One section at a time" fold view, built and tested behind `FOLD_VIEW_ENABLED` (off).
  *
@@ -17,13 +18,7 @@ import * as React from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
 import { useModuleStore } from '@/store/useModuleStore'
-import {
-  CheckYourself,
-  ProvenanceLine,
-  RoleButton,
-  StepStrip,
-  verbLabel,
-} from '@/components/grammar'
+import { CheckYourself, ContentsRail, ProvenanceLine, RoleButton } from '@/components/grammar'
 import { FOLD_VIEW_ENABLED, READER_ATTR, READER_MAP_TOP_CLASS } from './readerConfig'
 import { idOf, readSections, sectionElement, type MapSection } from './readerDom'
 import { useDeepLinkTarget } from './useDeepLinkTarget'
@@ -53,13 +48,9 @@ export function LearnReader({
   slots = SECTION_SLOTS,
 }: LearnReaderProps) {
   const rootRef = React.useRef<HTMLDivElement | null>(null)
-  const mapRef = React.useRef<HTMLElement | null>(null)
-  const listId = React.useId()
   const [sections, setSections] = React.useState<MapSection[]>([])
   const [activeIndex, setActiveIndex] = React.useState(0)
-  const [above, setAbove] = React.useState(false)
   const [fold, setFold] = React.useState(false)
-  const [listOpen, setListOpen] = React.useState(false)
   const [hosts, setHosts] = React.useState<{ id: string; host: HTMLElement }[]>([])
   const checks = useModuleStore((s) => s.modules[moduleId]?.learnSectionChecks) // eslint-disable-line security/detect-object-injection
 
@@ -96,13 +87,13 @@ export function LearnReader({
     let raf = 0
     const measure = () => {
       raf = 0
-      const line = (mapRef.current?.getBoundingClientRect().bottom ?? 160) + 48
+      // the line a section's top crosses to become the current one: a little under the top of the page
+      const line = 160
       let current = -1
       sections.forEach((s, i) => {
         const el = sectionElement(root, s.id)
         if (el && el.getBoundingClientRect().top <= line) current = i
       })
-      setAbove(current < 0)
       setActiveIndex(Math.max(current, 0))
     }
     const schedule = () => {
@@ -129,7 +120,6 @@ export function LearnReader({
     const s = sections[index]
     if (!s) return
     setActiveIndex(index)
-    setAbove(false)
     jump(s.id)
   }
 
@@ -147,16 +137,6 @@ export function LearnReader({
       sections.forEach((s) => sectionElement(root, s.id)?.removeAttribute('data-folded'))
     }
   }, [fold, foldView, sections, activeIndex])
-
-  // Escape closes the list of sections.
-  React.useEffect(() => {
-    if (!listOpen) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setListOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [listOpen])
 
   // A link to a section (`?section=` or `#id`, from the Assistant, a shared address or `/go/`) must land on it.
   // The page can still grow above the section while it loads (images, lazy parts, glossary markup), so the
@@ -229,7 +209,7 @@ export function LearnReader({
   const total = sections.length
   const doneIds = sections.filter((s) => checks?.[s.id]).map((s) => s.id)
   const current = sections[activeIndex]
-  const nextIndex = above ? 0 : activeIndex + 1
+  const rail = showMap && total > 1 && current
 
   return (
     <div
@@ -239,92 +219,42 @@ export function LearnReader({
       data-fold={foldView && fold ? 'on' : undefined}
       className={cn(
         'w-full',
-        // every tracked section lands below the map, whatever margin the lesson gave it
+        // every tracked section lands below the top of the page, whatever margin the lesson gave it
         '[&_[data-section-id]]:scroll-mt-24 [&_section[id]]:scroll-mt-24',
+        rail && 'grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]',
         foldView &&
           fold &&
           "[&_[data-folded='true']]:max-h-24 [&_[data-folded='true']]:cursor-pointer [&_[data-folded='true']]:overflow-hidden"
       )}
     >
-      {showMap && total > 1 && current && (
-        <nav
-          ref={mapRef}
-          aria-label="Module map"
+      {rail ? (
+        <aside
           data-testid="module-map"
-          className={cn(
-            'sticky z-30 mb-4 rounded-2xl border border-border bg-card p-2',
-            READER_MAP_TOP_CLASS
-          )}
+          className={cn('flex flex-col gap-2 lg:sticky', READER_MAP_TOP_CLASS)}
         >
-          <div className="flex flex-wrap items-center gap-2">
-            <p
-              className="type-small min-w-0 flex-1 font-semibold"
-              data-testid="module-map-position"
-            >
-              <span aria-live="polite">
-                Section {activeIndex + 1} of {total}
-              </span>
-              <span className="text-muted-foreground max-sm:hidden"> · {current.title}</span>
-            </p>
+          <ContentsRail
+            items={sections.map((s) => ({ id: s.id, label: s.title }))}
+            currentId={current.id}
+            doneIds={doneIds}
+            onSelect={(id) => {
+              const i = sections.findIndex((s) => s.id === id)
+              if (i >= 0) goTo(i)
+            }}
+            className="max-lg:max-h-[60vh] max-lg:overflow-y-auto lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto"
+          />
+          {foldView && (
             <RoleButton
               emphasis="secondary"
               dense
-              aria-expanded={listOpen}
-              aria-controls={listOpen ? listId : undefined}
-              onClick={() => setListOpen((o) => !o)}
+              aria-pressed={fold}
+              onClick={() => setFold((f) => !f)}
             >
-              Sections
+              {fold ? 'Show all sections on one page' : 'One section at a time'}
             </RoleButton>
-            <RoleButton
-              emphasis="quiet"
-              dense
-              disabled={activeIndex <= 0}
-              onClick={() => goTo(activeIndex - 1)}
-            >
-              {verbLabel('back')}
-            </RoleButton>
-            <RoleButton
-              emphasis="quiet"
-              dense
-              disabled={nextIndex >= total}
-              onClick={() => goTo(nextIndex)}
-            >
-              {verbLabel('next')}
-            </RoleButton>
-            {foldView && (
-              <RoleButton
-                emphasis="secondary"
-                dense
-                aria-pressed={fold}
-                onClick={() => setFold((f) => !f)}
-              >
-                {fold ? 'Show all sections on one page' : 'One section at a time'}
-              </RoleButton>
-            )}
-          </div>
-          {listOpen && (
-            <div
-              id={listId}
-              data-testid="module-map-list"
-              className="mt-2 max-h-[60vh] overflow-y-auto"
-            >
-              <StepStrip
-                label="Sections"
-                className="flex-col overflow-visible [&>li]:w-full [&_button]:w-full [&_button]:justify-start [&_button]:text-left"
-                steps={sections.map((s) => ({ id: s.id, label: s.title }))}
-                currentId={current.id}
-                doneIds={doneIds}
-                onSelect={(id) => {
-                  const i = sections.findIndex((s) => s.id === id)
-                  setListOpen(false)
-                  if (i >= 0) goTo(i)
-                }}
-              />
-            </div>
           )}
-        </nav>
-      )}
-      {children}
+        </aside>
+      ) : null}
+      <div className="min-w-0">{children}</div>
       {hosts.map(({ id, host }) =>
         createPortal(<SectionSlots moduleId={moduleId} sectionId={id} slots={slots} />, host, id)
       )}

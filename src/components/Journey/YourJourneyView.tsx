@@ -21,14 +21,21 @@ export function journeyViewOf(raw: string | null): JourneyView {
   return (VIEWS as readonly string[]).includes(raw ?? '') ? (raw as JourneyView) : 'objectives'
 }
 
-export function YourJourneyView() {
+export interface YourJourneyViewProps {
+  /** Show this one view and no sub-tabs (the Learn page lists the views as its own tabs). */
+  only?: JourneyView
+}
+
+export function YourJourneyView({ only }: YourJourneyViewProps = {}) {
   const [params, setParams] = useSearchParams()
   // A link naming a role (?role=architect or a work-role id) opens Role map on that role's path.
-  const view = params.get('jview')
-    ? journeyViewOf(params.get('jview'))
-    : resolvePreviewRole(params.get('role'))
-      ? 'role-map'
-      : 'objectives'
+  const view: JourneyView = only
+    ? only
+    : params.get('jview')
+      ? journeyViewOf(params.get('jview'))
+      : resolvePreviewRole(params.get('role'))
+        ? 'role-map'
+        : 'objectives'
   const updates = useUpdatesCount()
   const focused = useFocusedObjective()
   const refs = useRef(new Map<JourneyView, HTMLButtonElement>())
@@ -76,35 +83,37 @@ export function YourJourneyView() {
 
   return (
     <div className="space-y-4" data-testid="your-journey">
-      <div
-        role="tablist"
-        aria-label="Your journey views"
-        className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
-      >
-        {VIEWS.map((v) => {
-          const active = v === view
-          return (
-            <StoryButton
-              key={v}
-              ref={(el) => {
-                if (el) refs.current.set(v, el)
-                else refs.current.delete(v)
-              }}
-              role="tab"
-              id={`journey-tab-${v}`}
-              aria-selected={active}
-              aria-controls={`journey-panel-${v}`}
-              tabIndex={active ? 0 : -1}
-              variant={active ? 'primary' : 'secondary'}
-              className={cn('shrink-0')}
-              onClick={() => select(v)}
-              onKeyDown={(e) => onKey(e, v)}
-            >
-              {labels[v]}
-            </StoryButton>
-          )
-        })}
-      </div>
+      {only ? null : (
+        <div
+          role="tablist"
+          aria-label="Your journey views"
+          className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+        >
+          {VIEWS.map((v) => {
+            const active = v === view
+            return (
+              <StoryButton
+                key={v}
+                ref={(el) => {
+                  if (el) refs.current.set(v, el)
+                  else refs.current.delete(v)
+                }}
+                role="tab"
+                id={`journey-tab-${v}`}
+                aria-selected={active}
+                aria-controls={`journey-panel-${v}`}
+                tabIndex={active ? 0 : -1}
+                variant={active ? 'primary' : 'secondary'}
+                className={cn('shrink-0')}
+                onClick={() => select(v)}
+                onKeyDown={(e) => onKey(e, v)}
+              >
+                {labels[v]}
+              </StoryButton>
+            )
+          })}
+        </div>
+      )}
       <div role="tabpanel" id={`journey-panel-${view}`} aria-labelledby={`journey-tab-${view}`}>
         {view === 'objectives' ? <ObjectivesView /> : null}
         {view === 'role-map' ? <RoleMapView /> : null}

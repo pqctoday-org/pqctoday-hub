@@ -144,7 +144,8 @@ export const WorkshopStepHeader: React.FC<WorkshopStepHeaderProps> = ({
                   )
               : undefined
           }
-          className="mt-3 md:flex-wrap md:overflow-visible"
+          wrap="md"
+          className="mt-3"
         />
       )}
       {openWorksheet && (

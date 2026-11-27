@@ -59,20 +59,34 @@ export function ProvenanceLine({ className, sourceHref, ...p }: ProvenanceLinePr
 /* ---------------------------------------------------------------- Notice line (part B) */
 
 export interface NoticeLineProps {
-  /** What the content could be mistaken for: "legal advice", "a certification". */
-  notA: string
+  /** What the content could be mistaken for: "legal advice", "a certification". Left out when `text` is given. */
+  notA?: string
+  /** A page's own one-line notice, in place of the fixed "About this content" sentence (a page that is not educational content: an outside-your-path note). */
+  text?: React.ReactNode
+  /** The word of the control after the line (default "More ›"). */
+  moreLabel?: string
   /** Opens the longer explanation. */
   onMore?: () => void
   moreHref?: string
   className?: string
+  /** More controls after the line (for example two quiet buttons). */
+  actions?: React.ReactNode
 }
 
 /** "About this content: educational — not a [what it could be mistaken for]. More ›" */
-export function NoticeLine({ notA, onMore, moreHref, className }: NoticeLineProps) {
-  const more = 'More ›'
+export function NoticeLine({
+  notA,
+  text,
+  moreLabel,
+  onMore,
+  moreHref,
+  className,
+  actions,
+}: NoticeLineProps) {
+  const more = moreLabel ?? 'More ›'
   return (
     <p data-fixed-line="notice" className={cn('type-small text-muted-foreground', className)}>
-      About this content: educational — not {notA}.{' '}
+      {text ?? <>About this content: educational — not {notA}.</>}{' '}
       {moreHref ? (
         <a href={moreHref} className="underline underline-offset-2 text-primary-legible">
           {more}
@@ -87,6 +101,7 @@ export function NoticeLine({ notA, onMore, moreHref, className }: NoticeLineProp
           {more}
         </RoleButton>
       ) : null}
+      {actions}
     </p>
   )
 }

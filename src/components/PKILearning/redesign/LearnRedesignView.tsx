@@ -1,69 +1,103 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { GraduationCap, Compass, ListChecks } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { PageHeader } from '@/components/common/PageHeader'
+import { cn } from '@/lib/utils'
+import {
+  AccordionGroup,
+  FacetPill,
+  LensBar,
+  PageHeader,
+  PageTabBar,
+  RoleButton,
+} from '@/components/grammar'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
+import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { useIsEmbedded } from '@/embed/EmbedProvider'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { PERSONAS, PRACTICE_QUIZ_LABEL, type PersonaId } from '@/data/learningPersonas'
+import { NICE_COMPETENCY_AREAS, type NiceProficiencyTier } from '@/data/niceFramework'
+import { getNiceMapping } from '@/data/niceModuleMapping'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { usePersonaPathItems } from '../usePersonaPathItems'
-import { WhereToStartTree } from '../WhereToStartTree'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { MyPathView } from './MyPathView'
 import { BrowseAllView } from './BrowseAllView'
-import { parseFacets } from '@/data/learnFacets'
-import { PERSONA_ORDER, TOTAL_MODULE_COUNT, TRACK_COUNT } from './learnRedesign.helpers'
-import { MobileLearnScreen } from '@/components/Mobile/screens/MobileLearnScreen'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
-import { YourJourneyView } from '@/components/Journey/YourJourneyView'
+import { lessonHasFacets, parseFacets } from '@/data/learnFacets'
+import { PERSONA_ORDER, TOTAL_MODULE_COUNT } from './learnRedesign.helpers'
+import {
+  YourJourneyView,
+  journeyViewOf,
+  type JourneyView,
+} from '@/components/Journey/YourJourneyView'
+import { useUpdatesCount } from '@/components/Journey/mountPoints'
+import { WhereToStartTree } from '../WhereToStartTree'
 import { FirstVisitPrompt } from '@/components/Journey/FirstVisitPrompt'
 import { isFirstVisit } from '@/hooks/useJourney'
+import { resolvePreviewRole } from '@/services/journey/previewRole'
 import { learnModeParam, setLearnModeParam } from '@/lib/learnModeParam'
 
-/** 2026-08-02: 'guided' promoted from a separate `showRouter` toggle button
- *  into a real third mode, so the page offers one row of peers instead of a
- *  mode pair plus a floating toggle that rendered the same tree above them.
- *  Release 5 adds 'journey' (Your journey, objectives and steps kept on the
- *  device). 'path' is the persona's recommended order, now labelled
- *  "Recommended order" so it cannot be confused with Your journey; 'browse' is
- *  labelled "All modules". The stored ids and the ?mode= values are unchanged. */
-type Mode = 'journey' | 'path' | 'browse' | 'guided'
-
 /**
- * Redesigned /learn surface. Two modes anchored by a persistent persona lens:
- *  - My Path   → "what should I do next?" (persona journey, reused spine)
- *  - Browse all → "where's that one module?" (full catalog + Advanced tray)
+ * The Learn page's five tabs (decision 85). Your path holds the stages, the Essentials / Full track
+ * switch, the "Where do I start?" card and the objectives; Role map, My work and Updates are the
+ * views that used to be sub-tabs of Your journey; All modules is the whole catalogue.
  *
- * Everything is computed from the persona path + the module manifest. Replaces
- * the old five-mode Dashboard, retired at /learn/legacy (now redirects here).
+ * The address keeps the keys older links use: `?mode=journey` (Your path, and with `jview=` the
+ * journey's views), `?mode=browse` (All modules), `?mode=mypath` (Your path on a given track) and
+ * `?mode=guided` (Your path with the "Where do I start?" card open).
  */
-const MODE_BUTTONS: { id: Mode; label: string }[] = [
-  { id: 'journey', label: 'Your journey' },
-  { id: 'browse', label: 'All modules' },
-  { id: 'path', label: 'Recommended order' },
-  { id: 'guided', label: 'Guided routing' },
+type Tab = 'path' | 'role-map' | 'browse' | 'my-work' | 'updates'
+
+const TIER_LEVELS: Record<NiceProficiencyTier, number> = {
+  awareness: 0,
+  practitioner: 1,
+  expert: 2,
+}
+const PROFICIENCY: { id: NiceProficiencyTier; label: string }[] = [
+  { id: 'awareness', label: 'Awareness' },
+  { id: 'practitioner', label: 'Practitioner' },
+  { id: 'expert', label: 'Expert' },
 ]
+
+const JOURNEY_TAB: Record<JourneyView, Tab> = {
+  objectives: 'path',
+  'role-map': 'role-map',
+  'my-work': 'my-work',
+  updates: 'updates',
+}
+
+/** The tab an address names, or the opening tab when it names none. */
+function tabFromParams(params: URLSearchParams, opening: Tab): Tab {
+  const mode = learnModeParam(params)
+  const view = params.get('view')
+  const hasFacets = parseFacets(params).stage !== null || parseFacets(params).area !== null
+  if (mode === 'browse') return 'browse'
+  if (mode === 'journey' || view === 'journey') {
+    if (params.get('jview')) return JOURNEY_TAB[journeyViewOf(params.get('jview'))]
+    return resolvePreviewRole(params.get('role')) ? 'role-map' : 'path'
+  }
+  if (mode === 'mypath' || mode === 'guided') return 'path'
+  if (view === 'nice' || hasFacets) return 'browse'
+  return opening
+}
 
 export const LearnRedesignView = () => {
   const navigate = useNavigate()
-  const isMobileShell = useIsMobileShell()
+  const isPhone = useIsMobileShell()
+  const phoneGutter = usePhoneGutter(useIsEmbedded())
   const [searchParams, setSearchParams] = useSearchParams()
   const deepLinkNice = searchParams.get('view') === 'nice'
-  // ?track= presets the Browse catalog filter (restored from the legacy dashboard).
+  // ?track= presets the catalogue's track filter (restored from the legacy dashboard).
   const deepLinkTrack = searchParams.get('track') ?? undefined
-  // ?stage= and ?area= name a stage or a NICE area (the targets of /go/STG:<n> and /go/NICE:<area>); either one opens Browse
-  const deepLinkFacets = parseFacets(searchParams)
-  const hasFacets = deepLinkFacets.stage !== null || deepLinkFacets.area !== null
-
   const isEmbed = useIsEmbedded()
 
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const setPersona = usePersonaStore((s) => s.setPersona)
+  const forYou = usePersonaForYou('/learn')
+  const updatesCount = useUpdatesCount()
 
-  // ?persona= presets the persona lens (restored from the legacy dashboard so
-  // chatbot/corpus "learn as <role>" deep-links work again). Applied once.
+  // ?persona= presets the role (restored from the legacy dashboard so chatbot and corpus
+  // "learn as <role>" deep links work). Applied once.
   const personaHydratedRef = useRef(false)
   useEffect(() => {
     if (personaHydratedRef.current) return
@@ -74,57 +108,37 @@ export const LearnRedesignView = () => {
     }
   }, [searchParams, setPersona])
 
-  // First open defaults to "My Path" — the page's headline ("one guided path …
-  // tuned to your role"). With no role yet, My Path shows the cold-start prompt to
-  // pick a role; landing on the dense Browse catalog instead read as "off". The
-  // ?mode= deep-link (mypath|browse|guided) opens that view; the legacy ?view=nice opens Browse.
-  const [mode, setMode] = useState<Mode>(() => {
-    const m = learnModeParam(searchParams)
-    if (m === 'journey' || searchParams.get('view') === 'journey') return 'journey'
-    if (m === 'browse') return 'browse'
-    if (m === 'guided') return 'guided'
-    if (m === 'mypath') return 'path'
-    if (deepLinkNice || hasFacets) return 'browse'
-    // Learn opens on Your journey; on a first visit (no role, objective or history) it opens on All modules.
-    return isFirstVisit() ? 'browse' : 'journey'
-  })
-  // A link followed while this page is open (?mode=journey, ?view=journey, ?mode=browse ...) switches
-  // the view. Adjusted during render, when the address changes, rather than in an effect.
-  const modeParam = learnModeParam(searchParams)
-  const viewParam = searchParams.get('view')
-  const [seenLink, setSeenLink] = useState({ modeParam, viewParam })
-  if (seenLink.modeParam !== modeParam || seenLink.viewParam !== viewParam) {
-    setSeenLink({ modeParam, viewParam })
-    const linked: Mode | null =
-      modeParam === 'journey' || viewParam === 'journey'
-        ? 'journey'
-        : modeParam === 'browse'
-          ? 'browse'
-          : modeParam === 'guided'
-            ? 'guided'
-            : modeParam === 'mypath'
-              ? 'path'
-              : null
-    if (linked && linked !== mode) setMode(linked)
-  }
+  // Learn opens on Your path; on a first visit (no role, objective or history) it opens on All modules.
+  // Decided once, so choosing a role on the first screen does not move the learner.
+  const [opening] = useState<Tab>(() => (isFirstVisit() ? 'browse' : 'path'))
+  // Embedded in the Simulation the address belongs to the simulation: the tab is kept here.
+  const [embedTab, setEmbedTab] = useState<Tab>(() => tabFromParams(searchParams, opening))
+  const tab: Tab = isEmbed ? embedTab : tabFromParams(searchParams, opening)
 
-  // Toggle mode and reflect it in ?mode= so the active mode is shareable/
-  // restorable. Skip the URL write when embedded (don't touch /simulation).
-  const selectMode = useCallback(
-    (next: Mode) => {
-      setMode(next)
-      if (isEmbed) return
+  const selectTab = useCallback(
+    (next: Tab) => {
+      if (isEmbed) {
+        setEmbedTab(next)
+        return
+      }
       setSearchParams(
         (sp) => {
           const params = new URLSearchParams(sp)
-          setLearnModeParam(params, next === 'path' ? 'mypath' : next)
-          // The sub-view, objective and step belong to Your journey alone.
-          if (next !== 'journey') {
-            params.delete('jview')
+          setLearnModeParam(params, next === 'browse' ? 'browse' : 'journey')
+          if (next === 'path' || next === 'browse') params.delete('jview')
+          else params.set('jview', next)
+          // The track and the search words belong to All modules alone; the journey's own keys to the journey.
+          if (next !== 'browse') {
+            params.delete('track')
+            params.delete('q')
+          }
+          if (next !== 'path') {
             params.delete('objective')
             params.delete('step')
             params.delete('new')
+            params.delete('tier')
           }
+          if (next !== 'role-map') params.delete('role')
           if (params.get('view') === 'journey') params.delete('view')
           return params
         },
@@ -134,140 +148,209 @@ export const LearnRedesignView = () => {
     [isEmbed, setSearchParams]
   )
 
-  const pathSummary = usePersonaPathItems(selectedPersona)
-
-  const metaLine = useMemo(() => {
-    if (mode === 'journey') return 'Your objectives, steps and role map · kept on this device'
-    if (mode === 'path' && selectedPersona && pathSummary) {
-      const hours = Math.max(1, Math.round(pathSummary.estimatedMinutes / 60))
-      return `${PERSONAS[selectedPersona].label} · ${pathSummary.moduleCount} modules · ~${hours}h`
+  // ── The lens ──────────────────────────────────────────────────────────────────
+  const facets = parseFacets(searchParams)
+  const profParam = searchParams.get('prof')
+  const prof = PROFICIENCY.find((p) => p.id === profParam) ?? null
+  const area = facets.area
+  const roleNarrowing = Boolean(selectedPersona) && searchParams.get('prefs') !== 'off'
+  const setParam = (key: string, value: string | null) =>
+    setSearchParams(
+      (sp) => {
+        const next = new URLSearchParams(sp)
+        if (value) next.set(key, value)
+        else next.delete(key)
+        return next
+      },
+      { replace: true }
+    )
+  const isVisible = useMemo(() => {
+    const maxTier = prof ? TIER_LEVELS[prof.id] : null
+    return (moduleId: string) => {
+      if (maxTier !== null) {
+        const m = getNiceMapping(moduleId)
+        if (m && TIER_LEVELS[m.tier] > maxTier) return false
+      }
+      return lessonHasFacets(moduleId, { stage: null, area })
     }
-    return `${TOTAL_MODULE_COUNT} modules · ${TRACK_COUNT} tracks`
-  }, [mode, selectedPersona, pathSummary])
+  }, [prof, area])
 
-  // Register this page's actions with the global top bar (page-action-strip
-  // rollout, 2026-08-01) — the info/dataSource indicator renders there now,
-  // not as a row on the page itself. Mirrors TimelineView.tsx's pattern.
-  // Gated on `!isEmbed`, same as the PageHeader render below. The `actions`
-  // Quiz button stays on PageHeader itself — it's out of scope for this
-  // rollout (only dataSource/onExport/endorse/flag move to the store).
+  const roleDimension = {
+    dimension: 'Role' as const,
+    available: true,
+    options: [],
+    value: null,
+    // The reader's chosen role narrows the path; the pill shows it, and "All roles" clears it (?prefs=off).
+    control: (
+      <FilterDropdown
+        pill="Role"
+        disabled={!selectedPersona}
+        items={[
+          { id: 'All', label: 'All roles' },
+          ...(selectedPersona
+            ? [{ id: selectedPersona, label: PERSONAS[selectedPersona].label }]
+            : []),
+        ]}
+        selectedId={roleNarrowing && selectedPersona ? selectedPersona : 'All'}
+        onSelect={(id) => setParam('prefs', id === 'All' ? 'off' : null)}
+        defaultLabel="All roles"
+        ariaLabel="Role"
+      />
+    ),
+  }
+  const lensBar = (
+    <LensBar
+      order={['Role', 'Proficiency', 'NICE area']}
+      groupNotMapped
+      dimensions={[
+        ...(tab === 'path' ? [roleDimension] : []),
+        {
+          dimension: 'Proficiency',
+          available: true,
+          options: PROFICIENCY.map((p) => p.label),
+          value: prof?.label ?? null,
+        },
+        {
+          dimension: 'NICE area',
+          available: true,
+          options: Object.values(NICE_COMPETENCY_AREAS).map((a) => a.title),
+          value: area ? NICE_COMPETENCY_AREAS[area].title : null,
+        },
+        { dimension: 'Industry', available: false, options: [], value: null },
+        { dimension: 'Geography', available: false, options: [], value: null },
+      ]}
+      onChange={(dimension, label) => {
+        if (dimension === 'Proficiency')
+          setParam('prof', PROFICIENCY.find((p) => p.label === label)?.id ?? null)
+        else if (dimension === 'NICE area')
+          setParam(
+            'area',
+            Object.values(NICE_COMPETENCY_AREAS).find((a) => a.title === label)?.id ?? null
+          )
+      }}
+    />
+  )
+  const activeLens = (prof ? 1 : 0) + (area ? 1 : 0)
+  const clearLens = () =>
+    setSearchParams(
+      (sp) => {
+        const next = new URLSearchParams(sp)
+        next.delete('prof')
+        next.delete('area')
+        return next
+      },
+      { replace: true }
+    )
+
+  // Register this page's actions with the global top bar. Gated on `!isEmbed`, like the header.
   useEffect(() => {
     if (isEmbed) return
     const { setPageActions, clearPageActions } = usePageActionsStore.getState()
-    setPageActions({
-      title: 'Learn',
-      dataSource: `${TOTAL_MODULE_COUNT} modules · ${TRACK_COUNT} tracks`,
-    })
+    setPageActions({ title: 'Learn', dataSource: `${TOTAL_MODULE_COUNT} modules` })
     return () => clearPageActions()
   }, [isEmbed])
 
-  if (isMobileShell) return <MobileLearnScreen />
+  const tabs = [
+    { slug: 'path', label: 'Your path' },
+    { slug: 'role-map', label: 'Role map' },
+    { slug: 'browse', label: 'All modules' },
+    { slug: 'my-work', label: 'My work' },
+    { slug: 'updates', label: 'Updates', count: updatesCount > 0 ? updatesCount : undefined },
+  ]
+  const showLens = tab === 'path' || tab === 'browse'
+  // A link to an objective, a step or the new-objective form opens the objectives card.
+  const objectiveOpen =
+    searchParams.has('objective') || searchParams.has('step') || searchParams.has('new')
 
   return (
-    <div className="space-y-4">
-      {/* Header — shared PageHeader, identical to /compliance and every other
-          data page (centered icon + title + description + one action cluster).
-          The always-available Quiz entry rides in that cluster via `actions`
-          rather than floating in a bespoke row. Suppressed when embedded. */}
+    <div className={cn('flex flex-col gap-3', phoneGutter)} data-testid="learn-page">
       {!isEmbed && (
         <PageHeader
-          icon={GraduationCap}
+          eyebrow="Learn"
           title="Learn"
-          description="One guided path through post-quantum cryptography — tuned to your role."
-          testId="learn-page-header"
-          // Quiz sits beside the description rather than in its own row — it is
-          // this page's only action, so the row cost a full band of vertical
-          // space for one button (2026-08-02).
-          actionsInline
+          titleClassName="page-title"
+          summary="One guided path through post-quantum cryptography — tuned to your role."
+          count={{ value: TOTAL_MODULE_COUNT, unit: 'modules' }}
+          forYou={forYou}
           actions={
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => navigate('/learn/quiz')}
-              className="gap-1.5"
-            >
-              <ListChecks size={14} aria-hidden="true" />
+            <RoleButton emphasis="secondary" dense onClick={() => navigate('/learn/quiz')}>
               {PRACTICE_QUIZ_LABEL}
-            </Button>
+            </RoleButton>
           }
         />
       )}
 
-      {!isEmbed && <PersonaPageNote route="/learn" />}
+      <PageTabBar
+        label="Learn views"
+        tabs={tabs}
+        value={tab}
+        onChange={(slug) => selectTab(slug as Tab)}
+        tabId={(slug) => `learn-tab-${slug}`}
+        panelId={(slug) => `learn-panel-${slug}`}
+      />
 
-      {/* Mode toggle — My Path / Browse all / Guided routing.
-          The "Viewing as" persona row that used to sit above this was removed
-          on 2026-08-02: persona selection already lives in the top bar, so this
-          was a second control for the same state on the page most likely to be
-          entered with a persona already chosen. Guided routing was NOT part of
-          that duplication (it asks where to start, not who you are), so rather
-          than being removed with the row it became the third mode here. */}
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="inline-flex items-center bg-muted/30 border border-border rounded-xl p-1">
-          {MODE_BUTTONS.map(({ id, label }) => (
-            <Button
-              key={id}
-              variant="ghost"
-              size="sm"
-              aria-pressed={mode === id}
-              onClick={() => selectMode(id)}
-              className={`text-xs rounded-lg min-h-[44px] md:min-h-0 inline-flex items-center gap-1.5 ${
-                mode === id
-                  ? 'bg-gradient-to-br from-primary to-accent text-background font-bold'
-                  : 'text-muted-foreground'
-              }`}
-            >
-              {id === 'guided' ? <Compass size={13} aria-hidden="true" /> : null}
-              {label}
-            </Button>
-          ))}
-        </div>
-        <span className="text-xs text-muted-foreground">{metaLine}</span>
-      </div>
-
-      {/* Body */}
-      {mode === 'journey' ? (
-        <YourJourneyView />
-      ) : mode === 'guided' ? (
-        <WhereToStartTree defaultOpen />
-      ) : mode === 'path' ? (
-        selectedPersona ? (
-          <MyPathView
-            personaId={selectedPersona as PersonaId}
-            onOpenCatalog={() => selectMode('browse')}
-          />
-        ) : (
-          <div className="space-y-3">
-            <div className="glass-panel flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 rounded-xl px-4 py-3 text-center">
-              {/* "Pick a role above" until 2026-08-02, when the page-local
-                  persona row was removed as a duplicate of the top bar's. The
-                  role picker is still one click away, just no longer on this
-                  page — so name where it actually is. */}
-              <span className="text-sm text-muted-foreground">
-                Pick a role in the top bar for a guided path — or
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => selectMode('browse')}
-                className="min-h-[44px] md:min-h-0"
-              >
-                Browse all {TOTAL_MODULE_COUNT} modules
-              </Button>
-            </div>
-            <WhereToStartTree defaultOpen />
+      {showLens &&
+        (isPhone ? (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <FilterDrawer
+              filterContent={lensBar}
+              activeFilterCount={activeLens}
+              onClearAll={clearLens}
+            />
+            {tab === 'path' && selectedPersona && roleNarrowing && (
+              <FacetPill
+                label={`Role: ${PERSONAS[selectedPersona].label}`}
+                pressed
+                onToggle={() => setParam('prefs', 'off')}
+                title="Clear the role"
+              />
+            )}
           </div>
-        )
-      ) : (
-        <>
-          <FirstVisitPrompt />
-          <BrowseAllView
-            personaId={selectedPersona}
-            initialNiceMode={deepLinkNice}
-            initialTrack={deepLinkTrack}
-          />
-        </>
-      )}
+        ) : (
+          lensBar
+        ))}
+
+      <div role="tabpanel" id={`learn-panel-${tab}`} aria-labelledby={`learn-tab-${tab}`}>
+        {tab === 'path' && (
+          <div className="flex flex-col gap-5">
+            <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2">
+              <AccordionGroup
+                title="Your objectives"
+                hideTitle
+                defaultOpenId={objectiveOpen ? 'objectives' : null}
+                items={[
+                  {
+                    id: 'objectives',
+                    title: 'Your objectives',
+                    content: <YourJourneyView only="objectives" />,
+                    dataAttrs: { 'data-testid': 'objectives-card' },
+                  },
+                ]}
+              />
+              <WhereToStartTree defaultOpen={learnModeParam(searchParams) === 'guided'} />
+            </div>
+            <MyPathView
+              personaId={roleNarrowing && selectedPersona ? (selectedPersona as PersonaId) : null}
+              onOpenCatalog={() => selectTab('browse')}
+              isVisible={isVisible}
+            />
+          </div>
+        )}
+        {tab === 'role-map' && <YourJourneyView only="role-map" />}
+        {tab === 'my-work' && <YourJourneyView only="my-work" />}
+        {tab === 'updates' && <YourJourneyView only="updates" />}
+        {tab === 'browse' && (
+          <>
+            <FirstVisitPrompt />
+            <BrowseAllView
+              personaId={selectedPersona}
+              initialNiceMode={deepLinkNice}
+              initialTrack={deepLinkTrack}
+              isVisible={isVisible}
+            />
+          </>
+        )}
+      </div>
     </div>
   )
 }

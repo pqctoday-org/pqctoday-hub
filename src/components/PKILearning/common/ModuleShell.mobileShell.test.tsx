@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, afterEach, vi } from 'vitest'
+import { FlaskConical } from 'lucide-react'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { EmbedProvider } from '@/embed/EmbedProvider'
@@ -60,7 +61,7 @@ describe('ModuleShell — mobile UX layer wiring', () => {
     expect(screen.getByRole('tab', { name: 'Learn' })).toBeInTheDocument()
   })
 
-  it('flag on: renders MobileModuleShell instead — real header chips (no internal module code), no tab bar, same real Learn content', () => {
+  it('flag on: the same page on a phone — real chips (no internal module code), all tabs, same real Learn content', () => {
     mockUseIsMobileShell.mockReturnValue(true)
     renderShell(<ModuleShell manifest={base} learn={<div>LEARN BODY</div>} />)
     expect(screen.getByRole('heading', { name: 'Test Module' })).toBeInTheDocument()
@@ -68,7 +69,7 @@ describe('ModuleShell — mobile UX layer wiring', () => {
     expect(screen.getByText('Intermediate')).toBeInTheDocument()
     expect(screen.getByText('Because it matters a lot.')).toBeInTheDocument()
     expect(screen.getByText('LEARN BODY')).toBeInTheDocument()
-    expect(screen.queryByRole('tab', { name: 'Learn' })).not.toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Learn' })).toBeInTheDocument()
   })
 
   it('flag on: no progress box on the phone lesson page', () => {
@@ -114,36 +115,35 @@ describe('ModuleShell — mobile UX layer wiring', () => {
       expect(mockNavigate).toHaveBeenCalledWith('/playground/tls-simulator')
     })
 
-    it('scrolls to the honest banner instead of a no-op when the module has no twin', () => {
+    it('says the workshop runs on a computer, and opens the Workshop tab, when the module has no twin', () => {
       mockUseIsMobileShell.mockReturnValue(true)
-      const scrollIntoView = vi.fn()
-      Element.prototype.scrollIntoView = scrollIntoView
       let slotApi: ModuleSlotApi | undefined
       renderShell(
         <ModuleShell
-          // Round 9 wave 3 (2026-09-19): hsm-pqc and slh-dsa joined
-          // MOBILE_WORKSHOP_READY, so the "no twin, not ready" case now uses
-          // mls-group-messaging (MOBILE_PRACTICE_EXCLUDED, off the ready list)
-          // and the "twin" case above uses tls-basics → tls-simulator.
+          // Most lessons are on MOBILE_WORKSHOP_READY now, so the "no twin, not ready" case uses
+          // a fixture id that is on no phone list; the "twin" case above uses tls-basics.
           manifest={{
             ...base,
-            id: 'mls-group-messaging',
+            id: 'zz-fixture-no-phone-workshop',
             workshopSteps: [{ id: 'a', label: 'A' }],
           }}
+          workshopParts={[{ id: 'a', title: 'A', description: 'd', icon: FlaskConical }]}
+          renderWorkshopStep={() => <div>STEP BODY</div>}
           learn={(api) => {
             slotApi = api
             return <Button onClick={() => api.goToWorkshop()}>Start Workshop</Button>
           }}
         />
       )
-      // 2026-10-23 (owner decision D6): the button itself is now relabelled "on a computer"
-      // (see MobileModuleShell.test.tsx), so the scroll fallback is reached through the
-      // slot API, which other callers (exercise links) still use.
+      // 2026-10-23 (owner decision D6): the button itself is relabelled "on a computer".
       expect(screen.queryByRole('button', { name: 'Start Workshop' })).not.toBeInTheDocument()
       expect(screen.getAllByText('Workshop: on a computer').length).toBeGreaterThanOrEqual(1)
       act(() => slotApi?.goToWorkshop())
       expect(mockNavigate).not.toHaveBeenCalled()
-      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' })
+      expect(screen.getByTestId('workshop-on-computer')).toHaveTextContent(
+        'Workshop: on a computer'
+      )
+      expect(screen.queryByText('STEP BODY')).not.toBeInTheDocument()
     })
   })
 })
@@ -163,7 +163,7 @@ describe('ModuleShell — phone header follows the active learning path', () => 
     expect(pathMinutes(entropyManifest, 'certification-engineer')).toBe('95 min')
     expect(screen.getByText('95 min')).toBeInTheDocument()
     expect(screen.queryByText(entropyManifest.duration as string)).not.toBeInTheDocument()
-    expect(screen.queryByText('Start here')).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Start here:/)).not.toBeInTheDocument()
     expect(screen.queryByText(entropyManifest.startHere?.text as string)).not.toBeInTheDocument()
   })
 
@@ -172,7 +172,7 @@ describe('ModuleShell — phone header follows the active learning path', () => 
     chosePath('entropy-randomness', 'general-practitioner')
     renderShell(<ModuleShell manifest={entropyManifest} learn={<div>L</div>} />)
     expect(screen.getByText('45 min')).toBeInTheDocument()
-    expect(screen.getByText('Start here')).toBeInTheDocument()
+    expect(screen.getByText(/^Start here:/)).toBeInTheDocument()
     expect(screen.getByText(entropyManifest.startHere?.text as string)).toBeInTheDocument()
   })
 
@@ -180,7 +180,7 @@ describe('ModuleShell — phone header follows the active learning path', () => 
     mockUseIsMobileShell.mockReturnValue(true)
     renderShell(<ModuleShell manifest={entropyManifest} learn={<div>L</div>} />)
     expect(screen.getByText(entropyManifest.duration as string)).toBeInTheDocument()
-    expect(screen.getByText('Start here')).toBeInTheDocument()
+    expect(screen.getByText(/^Start here:/)).toBeInTheDocument()
   })
 
   it('Testing & Validation on the certification route shows 40 min, not the 120 min total', () => {
@@ -191,7 +191,7 @@ describe('ModuleShell — phone header follows the active learning path', () => 
     expect(screen.getByText('40 min')).toBeInTheDocument()
     expect(screen.queryByText('120 min')).not.toBeInTheDocument()
     // The Start here step belongs to the network practitioner route only.
-    expect(screen.queryByText('Start here')).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Start here:/)).not.toBeInTheDocument()
   })
 
   it('Common Criteria shows the range with no path, and the path minutes with one', () => {
@@ -210,7 +210,7 @@ describe('ModuleShell — phone header follows the active learning path', () => 
     mockUseIsMobileShell.mockReturnValue(true)
     chosePath('cc-eucc-certification', 'eucc-eidas')
     renderShell(<ModuleShell manifest={ccManifest} learn={<div>L</div>} />)
-    expect(screen.queryByText('Start here')).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Start here:/)).not.toBeInTheDocument()
   })
 
   it('the phone and the desktop header show the same minutes for the same path', () => {

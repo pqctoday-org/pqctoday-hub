@@ -27,6 +27,7 @@ export {
   type RoleButtonProps,
 } from './RoleButton'
 export { FacetPill, type FacetPillProps } from './FacetPill'
+export { ContentsRail, type ContentsItem, type ContentsRailProps } from './ContentsRail'
 export { ChoiceChips, type ChoiceChipOption, type ChoiceChipsProps } from './ChoiceChips'
 export { VERBS, VERB_ICONS, verbIcon, verbLabel, type VerbKey, type VerbIconName } from './verbs'
 export {

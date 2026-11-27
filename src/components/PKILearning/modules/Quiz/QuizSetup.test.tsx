@@ -37,32 +37,53 @@ const smallest = QUIZ_CATEGORIES.map((c) => ({
   .sort((a, b) => a.n - b.n)[0]
 
 describe('Quiz setup: one panel, one question at a time (block 9)', () => {
-  it('has one H1 and the data source line in the shared form', () => {
+  it('has one H1 and the notice line naming the question source and its date', () => {
     renderQuiz()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    const line = document.querySelector('[data-fixed-line="data-source"]')
+    const line = document.querySelector('[data-fixed-line="notice"]')
     expect(line).not.toBeNull()
-    expect(line?.textContent).toMatch(/^Data source: .+ · updated \d{1,2} [A-Z][a-z]{2} \d{4}$/)
-    expect(line?.textContent).not.toMatch(/\d{1,2}\/\d{1,2}\/\d{4}/)
+    expect(line?.textContent).toMatch(
+      /^About this content: questions from \w+ · updated \d{1,2} [A-Z][a-z]{2} \d{4}\.\s*$/
+    )
+    expect(line?.textContent).not.toMatch(/\d{1,2}\/\d{1,2}\/\d{4}|\.csv/)
   })
 
-  it('asks Time, Difficulty and Topics in turn, with "Step n of N"', () => {
+  it('draws the panel with a progress bar, the four step pills and the topic cards under it', () => {
     renderQuiz()
-    expect(screen.getByText('Step 1 of 3')).toBeInTheDocument()
-    const time = screen.getByRole('radiogroup', { name: 'Time' })
+    expect(screen.getByRole('progressbar', { name: 'Answered' })).toHaveAttribute(
+      'aria-valuenow',
+      '0'
+    )
+    expect(screen.getByText(/0 of 3/)).toBeInTheDocument()
+    const steps = screen.getByRole('group', { name: 'Steps' })
+    expect(
+      within(steps)
+        .getAllByRole('button')
+        .map((b) => b.textContent)
+    ).toEqual(['Time', 'Difficulty', 'Topics'])
+    fireEvent.click(within(steps).getByRole('button', { name: 'Difficulty' }))
+    expect(screen.getAllByRole('group', { name: /Difficulty/ }).at(-1)).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /^Add topic: / }).length).toBe(
+      QUIZ_CATEGORIES.length
+    )
+  })
+
+  it('asks Time, Difficulty and Topics in turn, 15 minutes first', () => {
+    renderQuiz()
+    const time = screen.getByRole('radiogroup', { name: 'How much time do you have?' })
+    expect(within(time).getByRole('radio', { name: /^15 min/ })).toBeChecked()
     expect(
       within(time)
         .getAllByRole('radio')
         .map((r) => r.parentElement?.textContent)
     ).toEqual(['5 min · 7 questions', '15 min · 20 questions', '45 min · 60 questions'])
     goOn()
-    expect(screen.getByText('Step 2 of 3')).toBeInTheDocument()
     const difficulty = screen.getByRole('group', { name: 'Difficulty' })
     for (const pill of within(difficulty).getAllByRole('button')) {
       expect(pill).toHaveAttribute('aria-pressed')
     }
     goOn()
-    expect(screen.getByText('Step 3 of 3')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument()
   })
 
   it('has one primary action, "Start", and no "Start Quiz" on any step', () => {
@@ -76,30 +97,19 @@ describe('Quiz setup: one panel, one question at a time (block 9)', () => {
     }
   })
 
-  it('shows the topics as cards with their question counts', () => {
+  it('shows the topics as cards with their question counts, always under the panel', () => {
     renderQuiz()
-    goOn()
-    goOn()
     const first = QUIZ_CATEGORIES[0]
     const card = screen.getByRole('button', { name: new RegExp(`^Add topic: ${first.label}`) })
+    expect(card).toHaveTextContent('Include ›')
     expect(card).toHaveAttribute('aria-pressed', 'false')
     fireEvent.click(card)
     expect(card).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText('1 topic selected')).toBeInTheDocument()
-  })
-
-  it('scrolls the topic cards in their own named region, with the count outside it', () => {
-    renderQuiz()
-    goOn()
-    goOn()
-    const region = screen
-      .getAllByRole('region', { name: 'Topics' })
-      .find((r) => r.hasAttribute('data-wizard-scroll')) as HTMLElement
-    expect(within(region).getAllByRole('button', { name: /^Add topic: / }).length).toBe(
-      QUIZ_CATEGORIES.length
+    // the Topics step of the panel says how many are chosen
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Steps' })).getByRole('button', { name: 'Topics' })
     )
-    fireEvent.click(within(region).getAllByRole('button', { name: /^Add topic: / })[0])
-    expect(region).not.toContainElement(screen.getByText('1 topic selected'))
+    expect(screen.getByText('1 topic selected')).toBeInTheDocument()
   })
 
   it('runs the quiz one question at a time in Check yourself, then shows the results', () => {

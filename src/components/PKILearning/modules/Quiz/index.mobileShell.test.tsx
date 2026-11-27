@@ -46,7 +46,7 @@ describe('QuizModule — mobile UX layer wiring', () => {
   it('flag off: renders the desktop QuizIntro screen (topic/mode picker)', () => {
     mockUseIsMobileShell.mockReturnValue(false)
     renderQuiz('/learn/quiz')
-    expect(screen.getByText('PQC Knowledge Quiz')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('PQC Knowledge Quiz')
     expect(screen.queryByText('Nothing to quiz here yet')).not.toBeInTheDocument()
   })
 
@@ -68,10 +68,12 @@ describe('QuizModule — mobile UX layer wiring', () => {
     expect(realQuestionTexts.has(shownQuestion())).toBe(true)
   })
 
-  it('flag on with no resolvable category and no persona: shows the stated placeholder, not a broken screen', () => {
+  it('flag on with no category in the link and no checkpoint: the same setup panel and topic cards as a laptop', () => {
     mockUseIsMobileShell.mockReturnValue(true)
     renderQuiz('/learn/quiz')
-    expect(screen.getByText('Nothing to quiz here yet')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Set up your quiz' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /^Add topic: / }).length).toBeGreaterThan(0)
+    expect(screen.queryByText('Nothing to quiz here yet')).not.toBeInTheDocument()
   })
 
   it('flag on: answering every real question correctly shows 100% and Pass on MobileQuizResults', () => {
@@ -140,13 +142,10 @@ describe('QuizModule on a phone: the page names itself in every view', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Checkpoint')
   })
 
-  it('has exactly one h1 on the placeholder shown when there is nothing to quiz', () => {
+  it('has exactly one h1 on the setup page of a phone', () => {
     mockUseIsMobileShell.mockReturnValue(true)
     renderQuiz('/learn/quiz')
-    expect(screen.getByText('Nothing to quiz here yet')).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    // The dashed box has the same 16 px side gutter, so it does not touch the screen edges.
-    expect(screen.getByText('Nothing to quiz here yet').parentElement).toHaveClass('mx-4')
   })
 })
 
@@ -236,7 +235,9 @@ describe('QuizModule on a desktop: lengths are 5, 15 and 45 minutes, and "Quick"
     renderQuiz('/learn/quiz')
     expect(screen.queryByRole('button', { name: /Quick/i })).not.toBeInTheDocument()
     // No role is set, so the setup opens on Time.
-    expect(screen.getByRole('radiogroup', { name: 'Time' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('radiogroup', { name: 'How much time do you have?' })
+    ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('radio', { name: '5 min · 7 questions' }))
     expect(screen.getByRole('radio', { name: '5 min · 7 questions' })).toBeChecked()
     expect(screen.getByText('7 questions from', { exact: false })).toBeInTheDocument()

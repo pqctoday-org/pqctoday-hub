@@ -46,6 +46,8 @@ export interface PageHeaderProps {
   headingLevel?: 1 | 2
   /** What sits right under the title: a chip row, a provenance line, a back link (tool pages). */
   meta?: React.ReactNode
+  /** Page actions (a button or two) at the right end of the summary line, for a page whose one action is not a tab. */
+  actions?: React.ReactNode
   className?: string
 }
 
@@ -59,6 +61,7 @@ export function PageHeader({
   eyebrow,
   headingLevel = 1,
   meta,
+  actions,
   className,
 }: PageHeaderProps) {
   const Title = headingLevel === 2 ? 'h2' : 'h1'
@@ -130,7 +133,14 @@ export function PageHeader({
         <Title className={titleClassName}>{title}</Title>
       )}
       {meta}
-      {summary && <p className="type-body text-muted-foreground">{summary}</p>}
+      {summary && actions ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <p className="type-body text-muted-foreground">{summary}</p>
+          <div className="flex flex-wrap items-center gap-1.5">{actions}</div>
+        </div>
+      ) : summary ? (
+        <p className="type-body text-muted-foreground">{summary}</p>
+      ) : null}
       {forYou && (
         <details className="type-small max-md:hidden">
           <summary className="cursor-pointer min-h-[24px] list-none text-muted-foreground [&::-webkit-details-marker]:hidden">
@@ -285,6 +295,10 @@ export interface LensBarProps {
   className?: string
   /** The word before the pills (default "Lens"). */
   pillsLabel?: string
+  /** The order of the pills, when a page draws them in another order than the five-dimension default. Dimensions left out follow in the default order. */
+  order?: readonly LensDimension[]
+  /** One dashed pill, "Not mapped: Industry, Geography", for every dimension the page has no values for, instead of one pill each. */
+  groupNotMapped?: boolean
 }
 
 /**
@@ -292,10 +306,22 @@ export interface LensBarProps {
  * Only the dimensions the page's records have; the rest as a dashed "Not mapped (n%)" pill, never
  * a badge on every card.
  */
-export function LensBar({ dimensions, onChange, className, pillsLabel = 'Lens' }: LensBarProps) {
-  const ordered = LENS_DIMENSIONS.map((d) => dimensions.find((x) => x.dimension === d)).filter(
-    (x): x is LensDimensionState => x !== undefined
-  )
+export function LensBar({
+  dimensions,
+  onChange,
+  className,
+  pillsLabel = 'Lens',
+  order,
+  groupNotMapped,
+}: LensBarProps) {
+  const sequence = [...(order ?? []), ...LENS_DIMENSIONS.filter((d) => !order?.includes(d))]
+  const all = sequence
+    .map((d) => dimensions.find((x) => x.dimension === d))
+    .filter((x): x is LensDimensionState => x !== undefined)
+  const missing = (d: LensDimensionState) => !d.available && !d.control
+  // Grouped, the dimensions with nothing to choose from leave the row and share one dashed pill at its end.
+  const ordered = groupNotMapped ? all.filter((d) => !missing(d)) : all
+  const grouped = groupNotMapped ? all.filter(missing) : []
   return (
     <div
       data-page-part="D"
@@ -331,6 +357,14 @@ export function LensBar({ dimensions, onChange, className, pillsLabel = 'Lens' }
             {d.notMappedPercent !== undefined ? ` (${d.notMappedPercent}%)` : ''}
           </span>
         )
+      )}
+      {grouped.length > 0 && (
+        <span
+          data-lens-not-mapped
+          className="inline-flex items-center gap-2 rounded-full border-2 border-dashed border-ink px-3 py-1 type-small font-bold"
+        >
+          Not mapped: {grouped.map((d) => d.dimension).join(', ')}
+        </span>
       )}
     </div>
   )
