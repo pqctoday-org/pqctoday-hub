@@ -65,9 +65,7 @@ export function PersonalizationSection() {
     >
       <div className="mb-4 flex items-center gap-3">
         <SlidersHorizontal className="shrink-0 text-primary" size={24} aria-hidden="true" />
-        <h2 className="flex-1 text-xl font-semibold font-display text-heading">
-          How this hub adapts to you
-        </h2>
+        <h2 className="type-section-title flex-1 text-heading">How this hub adapts to you</h2>
       </div>
 
       <p className="text-sm leading-relaxed text-muted-foreground">
@@ -169,9 +167,7 @@ export function PersonalizationSection() {
           too; this is the second door the review asked for, from the page that
           raises the question. */}
       <div className="mt-5 border-t border-border pt-4">
-        <h3 className="text-sm font-semibold font-display text-heading">
-          How a claim earns its place here
-        </h3>
+        <h3 className="type-block-title text-heading">How a claim earns its place here</h3>
         <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
           Where recorded, source links and provenance metadata help you inspect a claim. Coverage
           varies by dataset, and missing source or review metadata does not establish that a claim

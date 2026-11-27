@@ -39,7 +39,7 @@ describe('page-title style', () => {
     // The Business tools grid is also the phone list.
     ['src/components/BusinessCenter/BusinessToolsGrid.tsx', /titleClassName="page-title"/],
     ['src/components/Editorial/EditorialIndependenceView.tsx', /titleClassName="page-title"/],
-    ['src/components/Playground/PlaygroundWorkshop.tsx', /<h1 className="page-title">/],
+    ['src/components/Playground/PlaygroundWorkshop.tsx', /titleClassName="page-title"/],
     // Every Playground page: the tool frame's header names the tool in the shared style.
     ['src/components/Playground/toolFrame/PlaygroundToolFrame.tsx', /titleClassName="page-title"/],
     ['src/components/Simulation/SimulationView.tsx', /<h1 className="page-title /],

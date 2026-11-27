@@ -1300,7 +1300,8 @@ const SANDBOX_TOOLS: WorkshopTool[] = SANDBOX_SCENARIOS.map((s) => {
     // Generated, not literal: a sandbox tool is versioned with its scenario sync.
     version: '1.0.0',
     name: record.name,
-    description: s.useCase.length > 120 ? `${s.useCase.slice(0, 117)}...` : s.useCase,
+    // The whole scenario description: a sandbox card shows what the scenario does, not a 120-character cut.
+    description: s.useCase,
     category: record.category,
     sandbox: true,
     algorithms: s.algorithms,

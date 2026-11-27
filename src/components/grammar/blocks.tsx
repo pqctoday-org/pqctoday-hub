@@ -1117,23 +1117,35 @@ export interface WorkbenchProps extends BlockBase {
   controls: React.ReactNode
   /** The Run bar (T6): the next operation, primary. On a phone it sits next to the command. */
   run: React.ReactNode
-  /** The instrument: output, log, panels. */
+  /** The instrument: output, log, panels. `null` when there is nothing to show yet: the controls then take the whole width. */
   instrument: React.ReactNode
 }
 
-/** Controls, Run and instrument together; one column below 900 px of content width. */
+/**
+ * Controls, Run and instrument together; one column below 900 px of content width. When the
+ * instrument is `null` (nothing to show yet) the controls take the whole width instead of leaving
+ * an empty column beside them.
+ */
 export function Workbench({ controls, run, instrument, ...frame }: WorkbenchProps) {
+  const noInstrument = instrument === null || instrument === undefined || instrument === false
   return (
     <BlockFrame {...frame}>
       <div className="@container">
-        <div className="grid grid-cols-1 gap-4 @[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div
+          className={cn(
+            'grid grid-cols-1 gap-4',
+            !noInstrument && '@[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
+          )}
+        >
           <div className="flex flex-col gap-3" data-workbench="controls">
             {controls}
             <div data-workbench="run">{run}</div>
           </div>
-          <div className="flex min-w-0 flex-col gap-3" data-workbench="instrument">
-            {instrument}
-          </div>
+          {!noInstrument && (
+            <div className="flex min-w-0 flex-col gap-3" data-workbench="instrument">
+              {instrument}
+            </div>
+          )}
         </div>
       </div>
     </BlockFrame>
@@ -1215,6 +1227,14 @@ export interface StripStep {
   id: string
   label: string
   count?: number
+  /** The glyph in the step's circle. Default: its position number. A phase numbered from 0 or a closing stage can name its own. */
+  mark?: string
+  /** A second line under the label (for example a status and a maturity level). */
+  detail?: string
+  /** A mark after the label (for example a marker that two stages run together). */
+  extra?: React.ReactNode
+  /** A node at the end of the step (for example a progress ring). */
+  trailing?: React.ReactNode
   /** Extra `data-*` attributes on the step's control, keyed without the `data-` prefix (for example a workshop target the cue clicks). */
   data?: Record<string, string>
 }
@@ -1229,6 +1249,8 @@ export interface StepStripProps {
   disabledIds?: string[]
   onSelect?: (id: string) => void
   label: string
+  /** `vertical` stacks the stages in a column (a rail beside a panel); the default is a row. */
+  orientation?: 'horizontal' | 'vertical'
   className?: string
 }
 
@@ -1240,37 +1262,57 @@ export function StepStrip({
   disabledIds = [],
   onSelect,
   label,
+  orientation = 'horizontal',
   className,
 }: StepStripProps) {
+  const vertical = orientation === 'vertical'
   // The list itself never scrolls: the app gives a scrollable element a region role, and a list
   // that is a region has list items outside a list. The wrapper scrolls instead.
   return (
-    <div className={cn('overflow-x-auto', className)}>
-      <ol aria-label={label} data-block="12" className="flex w-max min-w-full gap-2">
+    <div className={cn(!vertical && 'overflow-x-auto', className)}>
+      <ol
+        aria-label={label}
+        data-block="12"
+        className={cn('flex gap-2', vertical ? 'flex-col' : 'w-max min-w-full')}
+      >
         {steps.map((s, i) => {
           const current = s.id === currentId
           const done = doneIds.includes(s.id)
           const body = (
             <>
               <span aria-hidden="true" className="type-chip">
-                {done ? <Check size={12} /> : i + 1}
+                {done ? <Check size={12} /> : (s.mark ?? i + 1)}
               </span>
-              <span className="type-small font-semibold">{s.label}</span>
+              {s.detail ? (
+                <span className="flex min-w-0 flex-1 flex-col text-left">
+                  <span className="type-small font-semibold">{s.label}</span>
+                  <span className="type-chip text-muted-foreground">{s.detail}</span>
+                </span>
+              ) : (
+                <span className="type-small font-semibold">{s.label}</span>
+              )}
+              {s.extra}
               {s.count !== undefined && (
                 <span className="type-chip text-muted-foreground">{s.count}</span>
               )}
+              {s.trailing}
               {done && <span className="sr-only">(done)</span>}
             </>
           )
           const cls = cn(
-            'flex min-h-[44px] items-center gap-2 rounded-full border-2 px-3',
+            'flex min-h-[44px] items-center gap-2 border-2 px-3',
+            vertical ? 'w-full rounded-2xl py-1.5' : 'rounded-full',
             current ? 'border-highlight-border bg-highlight' : 'border-border bg-card'
           )
           const dataAttrs = Object.fromEntries(
             Object.entries(s.data ?? {}).map(([k, v]) => [`data-${k}`, v])
           )
           return (
-            <li key={s.id} aria-current={current ? 'step' : undefined}>
+            <li
+              key={s.id}
+              aria-current={current ? 'step' : undefined}
+              className={vertical ? 'w-full' : undefined}
+            >
               {onSelect ? (
                 // eslint-disable-next-line no-restricted-syntax -- the whole stage is the control
                 <button

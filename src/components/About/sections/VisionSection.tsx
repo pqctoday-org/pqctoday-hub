@@ -38,7 +38,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
         <div className="flex items-center gap-3">
           <Info className="text-primary" size={24} />
           <div>
-            <h2 className="text-2xl font-semibold font-display text-heading">About PQC Today</h2>
+            <h2 className="type-section-title text-heading">About PQC Today</h2>
             <p className="text-xs text-muted-foreground font-mono">v{version}</p>
           </div>
         </div>
@@ -94,9 +94,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
 
             {/* What we are building */}
             <div>
-              <h3 className="text-sm font-semibold mb-2 font-display text-heading">
-                What we are building
-              </h3>
+              <h3 className="type-block-title mb-2 text-heading">What we are building</h3>
               <p className="text-sm text-muted-foreground leading-relaxed mb-2">
                 PQCToday is a neutral, community-governed platform providing independent education,
                 hands-on simulation, and migration guidance for the global post-quantum cryptography
@@ -136,9 +134,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
 
             {/* Founding principles */}
             <div>
-              <h3 className="text-sm font-semibold mb-3 font-display text-heading">
-                Our founding principles
-              </h3>
+              <h3 className="type-block-title mb-3 text-heading">Our founding principles</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-border border border-border rounded-xl overflow-hidden">
                 {PRINCIPLES.map(({ label, text }) => (
                   <div key={label} className="bg-card p-3">
@@ -155,9 +151,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
 
             {/* What we are not */}
             <div>
-              <h3 className="text-sm font-semibold mb-3 font-display text-heading">
-                What we are not
-              </h3>
+              <h3 className="type-block-title mb-3 text-heading">What we are not</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {NOT_ITEMS.map(({ label, text }) => (
                   <div key={label} className="bg-muted/30 rounded-lg p-3">
@@ -186,9 +180,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
 
             {/* Who this is for */}
             <div>
-              <h3 className="text-sm font-semibold mb-2 font-display text-heading">
-                Who this is for
-              </h3>
+              <h3 className="type-block-title mb-2 text-heading">Who this is for</h3>
               <p className="text-sm text-muted-foreground leading-relaxed mb-2">
                 Every organisation that processes sensitive data has a quantum exposure problem
                 &mdash; whether they know it yet or not. Governments. Banks. Hospitals. Telecoms.
@@ -208,9 +200,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
 
             {/* Open source foundation */}
             <div>
-              <h3 className="text-sm font-semibold mb-2 font-display text-heading">
-                The open source foundation
-              </h3>
+              <h3 className="type-block-title mb-2 text-heading">The open source foundation</h3>
               <p className="text-sm text-muted-foreground leading-relaxed mb-2">
                 PQCToday is built on open source. Our platform code, our cryptographic simulators,
                 and our community corpus are all publicly available. SoftHSMv3 &mdash; an
@@ -229,9 +219,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
 
             {/* The timeline is not optional */}
             <div>
-              <h3 className="text-sm font-semibold mb-2 font-display text-heading">
-                The timeline is not optional
-              </h3>
+              <h3 className="type-block-title mb-2 text-heading">The timeline is not optional</h3>
               <p className="text-sm text-muted-foreground leading-relaxed mb-2">
                 NIST published its first post-quantum cryptographic standards in 2024. US federal
                 agencies are under NSM-10 migration mandates. European financial institutions face

@@ -108,7 +108,7 @@ export function DataFoundationSection() {
       <div className="flex items-center gap-3 mb-2">
         <Database className="text-primary shrink-0" size={24} />
         <div>
-          <h2 className="text-xl font-semibold font-display text-heading">Platform Data</h2>
+          <h2 className="type-section-title text-heading">Platform Data</h2>
           <p className="text-xs text-muted-foreground">Curated datasets powering every page</p>
         </div>
       </div>

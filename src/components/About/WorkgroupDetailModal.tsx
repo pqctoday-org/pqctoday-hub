@@ -67,9 +67,7 @@ export function WorkgroupDetailModal({ workgroup, onClose }: WorkgroupDetailModa
                 {/* Scrollable body */}
                 <div className="overflow-y-auto flex-1 px-4 md:px-5 py-5 space-y-5">
                   {/* Full name */}
-                  <h3 className="text-sm font-semibold leading-snug font-display text-heading">
-                    {workgroup.name}
-                  </h3>
+                  <h3 className="type-block-title text-heading">{workgroup.name}</h3>
 
                   {/* Region + Founded */}
                   <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
