@@ -22,13 +22,14 @@ test.beforeEach(async ({ page }) => {
 // when a specific country is selected in the Gantt. Deep-link via ?country= to
 // pin the country up-front; "United States" is reliably present in the dataset.
 
-test('timeline events show their publication date, not a freshness state', async ({ page }) => {
+test('timeline events show their year on a phase lane, not a freshness state', async ({ page }) => {
   await page.goto('/timeline?country=United%20States')
   await page.waitForLoadState('networkidle')
 
-  const chips = page.locator('[data-testid="timeline-published-date"]')
-  await expect(chips.first()).toBeVisible({ timeout: 10_000 })
-  await expect(chips.first()).toHaveText(/^Published \d{4}(-\d{2}){0,2}$/)
+  // Each event sits on its phase lane after its year, as a date, never as a freshness state.
+  const dated = page.locator('[data-lane] ol li')
+  await expect(dated.first()).toBeVisible({ timeout: 10_000 })
+  await expect(dated.first()).toHaveText(/^\d{4}\s/)
   // The retired publication-age pill must not come back.
   await expect(page.locator('[data-testid="timeline-freshness-badge"]')).toHaveCount(0)
 })

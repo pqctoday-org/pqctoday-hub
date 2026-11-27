@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, useMemo, useEffect } from 'react'
 import { Link } from 'react-router'
-import { motion } from 'framer-motion'
 import { AlgorithmComparison } from './AlgorithmComparison'
 import { AlgorithmDetailedComparison } from './AlgorithmDetailedComparison'
 import { PQCProtocolMatrix } from './PQCProtocolMatrix'
@@ -10,23 +9,26 @@ import { AlgorithmValidationView } from './AlgorithmValidationView'
 import { AlgorithmFilters } from './AlgorithmFilters'
 import { AlgorithmCompareBar } from './AlgorithmCompareBar'
 import { AlgorithmComparisonPanel } from './AlgorithmComparisonPanel'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
-import { ArrowRight, BarChart3, Shield, Network, Info, FlaskConical, Factory } from 'lucide-react'
+import { ArrowRight, Shield, Info } from 'lucide-react'
 import { Skeleton } from '../ui/skeleton'
-import { PageHeader } from '../common/PageHeader'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { AlgorithmInfoModal } from './AlgorithmInfoModal'
-import { AlgorithmDetailDrawer } from './AlgorithmDetailDrawer'
 import { matchAttackProfile } from './attackDeepLink'
 import { AlgorithmEntryStrip } from './AlgorithmEntryStrip'
 import { Cnsa20Panel } from './Cnsa20Panel'
+import { StandardSizeBudget } from './StandardSizeBudget'
 import { usePersonaStore } from '../../store/usePersonaStore'
 import { Button } from '../ui/button'
 import { buttonVariants } from '../ui/button-variants'
 import { getAlgorithmDefaults } from '../../data/personaConfig'
 import type { PersonaId } from '../../data/learningPersonas'
-import { useAlgorithmExplorer, MAX_COMPARE } from './useAlgorithmExplorer'
+import {
+  ALGORITHM_TAB_SLUGS,
+  MAX_COMPARE,
+  tabIdOfParam,
+  useAlgorithmExplorer,
+} from './useAlgorithmExplorer'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { logAlgorithmView } from '@/utils/analytics'
 import { MobileAlgorithmsView } from '@/components/Mobile/screens/MobileAlgorithmsView'
@@ -44,6 +46,13 @@ import {
   transitionRowId,
 } from './highlightMatch'
 import { formatDataSourceLine } from '@/lib/format'
+import {
+  KnowledgeRecordViewer,
+  PageHeader,
+  PageTabBar,
+  StatTiles,
+  type PageTab,
+} from '@/components/grammar'
 
 const ALGO_PERSONA_HINTS: Record<PersonaId, string> = {
   executive:
@@ -207,7 +216,8 @@ export function AlgorithmsView({
   // "Explore industry use cases" (params tab=landscape), MobileAlgorithmsView
   // renders every INTENTS entry, and `isMobileLandscape` below gives it its
   // own phone screen instead of the desktop chrome.
-  const tabParam = searchParams.get('tab')
+  const tabParam = tabIdOfParam(searchParams.get('tab'))
+  const tabParamRaw = searchParams.get('tab')
   // ?protocol without ?tab means Protocol Support (useAlgorithmExplorer pins
   // tab=support into the URL right after first paint).
   const protocolParam = searchParams.get('protocol')
@@ -219,7 +229,7 @@ export function AlgorithmsView({
   // landing shell opens it in its own detail sheet.
   const isMobileShell =
     isMobile &&
-    !tabParam &&
+    !tabParamRaw &&
     !searchParams.get('highlight') &&
     !transitionParam &&
     !protocolParam &&
@@ -228,7 +238,7 @@ export function AlgorithmsView({
     !searchParams.get('kat') &&
     !searchParams.get('polarity')
   const isMobileProtocolMatrix =
-    isMobile && (tabParam === 'support' || (!tabParam && !!protocolParam))
+    isMobile && (tabParam === 'support' || (!tabParamRaw && !!protocolParam))
   const sectionParam = searchParams.get('section')
   const attackParam = searchParams.get('attack')
   // The coverage matrix has no distilled phone screen: ?section=coverage on a
@@ -241,7 +251,7 @@ export function AlgorithmsView({
     (sectionParam === 'coverage' || (!sectionParam && !!searchParams.get('polarity')))
   const isMobileValidation = isMobile && tabParam === 'validation' && !isMobileCoverage
   const isMobileTransition =
-    isMobile && (tabParam === 'transition' || (!tabParam && !!transitionParam))
+    isMobile && (tabParam === 'transition' || (!tabParamRaw && !!transitionParam))
   const isMobileDetailed = isMobile && tabParam === 'detailed'
   const isMobileLandscape = isMobile && tabParam === 'landscape'
 
@@ -408,7 +418,20 @@ export function AlgorithmsView({
     />
   ) : null
 
-  const algoDrawerEl = <AlgorithmDetailDrawer algo={selectedAlgo} onClose={closeAlgorithm} />
+  const algoDrawerEl = (
+    <KnowledgeRecordViewer
+      tag={selectedAlgo ? `ALG:${selectedAlgo.id}` : null}
+      onClose={closeAlgorithm}
+      onOpenRelated={(tag) => window.location.assign(`/go/${encodeURIComponent(tag)}`)}
+      extra={(rec) =>
+        selectedAlgo && rec.id === `ALG:${selectedAlgo.id}`
+          ? { detail: <StandardSizeBudget algorithm={selectedAlgo} /> }
+          : undefined
+      }
+      feedbackCategory="algorithm-endorsement"
+      pagePath="/algorithms"
+    />
+  )
 
   // Validation tab URL state: accordions write ?section, profiles ?attack,
   // the coverage matrix ?engine / ?case / ?polarity, the SLH-DSA KAT tile
@@ -676,13 +699,66 @@ export function AlgorithmsView({
     )
   }
 
+  const algorithmTabs: PageTab[] = [
+    {
+      slug: ALGORITHM_TAB_SLUGS.transition,
+      label: 'Transition Guide',
+      workshopTarget: 'tab-transition',
+    },
+    {
+      slug: ALGORITHM_TAB_SLUGS.detailed,
+      label: 'Detailed Comparison',
+      workshopTarget: 'tab-detailed',
+    },
+    {
+      slug: ALGORITHM_TAB_SLUGS.support,
+      label: 'Protocol Support',
+      workshopTarget: 'tab-support',
+    },
+    {
+      slug: ALGORITHM_TAB_SLUGS.landscape,
+      label: 'Industry Landscape',
+      workshopTarget: 'tab-landscape',
+    },
+    {
+      slug: ALGORITHM_TAB_SLUGS.validation,
+      label: 'Validation',
+      workshopTarget: 'tab-validation',
+    },
+  ]
+  const distinct = (xs: string[]) => new Set(xs.filter(Boolean)).size
+  const transitionTiles = [
+    {
+      id: 'algorithms',
+      label: 'Algorithms',
+      value: algorithmData.length.toLocaleString('en-GB'),
+    },
+    {
+      id: 'families',
+      label: 'Cryptographic families',
+      value: distinct(algorithmData.map((a) => a.cryptoFamily)).toLocaleString('en-GB'),
+    },
+    {
+      id: 'transitions',
+      label: 'Transition paths',
+      value: filteredTransitions.length.toLocaleString('en-GB'),
+      hint: filteredTransitions.length !== totalAlgoCount ? `of ${totalAlgoCount}` : undefined,
+    },
+    {
+      id: 'regions',
+      label: 'Regions in transitions',
+      value: distinct(filteredTransitions.map((t) => t.region)).toLocaleString('en-GB'),
+    },
+  ]
+
   return (
     <div>
       {!simEmbed && (
         <PageHeader
-          icon={Shield}
           title="Post-Quantum Algorithms & Protocols"
-          description="Compare post-quantum algorithms and track their support across IETF protocols"
+          summary="Compare post-quantum algorithms and track their support across IETF protocols"
+          count={{ value: algorithmData.length, unit: 'algorithms' }}
+          titleClassName="page-title"
         />
       )}
 
@@ -849,136 +925,94 @@ export function AlgorithmsView({
           )}
 
           {/* View Tabs */}
-          <Tabs value={activeTab} onValueChange={handleTabChange} className="mt-6">
-            <TabsList className="mb-6 bg-muted/50 border border-border">
-              <TabsTrigger
-                value="transition"
-                className="flex items-center gap-2"
-                data-workshop-target="tab-transition"
-              >
-                <ArrowRight size={18} />
-                <span className="hidden sm:inline">Transition Guide</span>
-                <span className="sm:hidden">Transition</span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="detailed"
-                className="flex items-center gap-2"
-                data-workshop-target="tab-detailed"
-              >
-                <BarChart3 size={18} />
-                <span className="hidden sm:inline">Detailed Comparison</span>
-                <span className="sm:hidden">Comparison</span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="support"
-                className="flex items-center gap-2"
-                data-workshop-target="tab-support"
-                title="Tracks protocols across IETF, TCG, OASIS, 3GPP, IEEE, UEFI, and vendor specs — pure-KEM, hybrid-KEM, pure-Sig, hybrid-Sig dimensions. IETF stages refresh weekly from datatracker; other standards bodies are refreshed manually."
-              >
-                <Network size={18} />
-                <span className="hidden sm:inline">Protocol Support</span>
-                <span className="sm:hidden">Protocol</span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="landscape"
-                className="flex items-center gap-2"
-                data-workshop-target="tab-landscape"
-                title="Cross-references 22 industries and their use cases with the classical crypto mechanisms in use, PQC replacements, applicable technical standards (linked to the Library), and official-statistics market sizes."
-              >
-                <Factory size={18} />
-                <span className="hidden sm:inline">Industry Landscape</span>
-                <span className="sm:hidden">Industries</span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="validation"
-                className="flex items-center gap-2"
-                data-workshop-target="tab-validation"
-              >
-                <FlaskConical size={18} />
-                Validation
-              </TabsTrigger>
-            </TabsList>
+          <PageTabBar
+            tabs={algorithmTabs}
+            value={ALGORITHM_TAB_SLUGS[activeTab]}
+            onChange={(slug) => handleTabChange(tabIdOfParam(slug) ?? 'transition')}
+            label="Algorithms views"
+            className="mt-6"
+          />
 
-            <TabsContent value="transition">
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-                data-workshop-target="section-algorithm-transition"
-              >
-                <AlgorithmComparison
-                  highlightAlgorithms={highlightAlgorithms}
-                  highlightFromLink={rowLinkArrived}
-                  selectedRowId={selectedTransitionId}
-                  filteredData={filteredTransitions}
-                  compareSet={compareSet}
-                  compareType={compareType}
-                  maxCompareReached={compareKeys.length >= MAX_COMPARE - 1}
-                  onToggleTransitionRow={handleToggleTransitionRow}
-                />
-              </motion.div>
-            </TabsContent>
+          {activeTab === 'transition' && (
+            <div
+              role="tabpanel"
+              id="panel-transition"
+              className="mt-6"
+              data-workshop-target="section-algorithm-transition"
+            >
+              <StatTiles title="Transition guide at a glance" tiles={transitionTiles} />
+              <AlgorithmComparison
+                highlightAlgorithms={highlightAlgorithms}
+                highlightFromLink={rowLinkArrived}
+                selectedRowId={selectedTransitionId}
+                filteredData={filteredTransitions}
+                compareSet={compareSet}
+                compareType={compareType}
+                maxCompareReached={compareKeys.length >= MAX_COMPARE - 1}
+                onToggleTransitionRow={handleToggleTransitionRow}
+              />
+            </div>
+          )}
 
-            <TabsContent value="detailed">
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-                data-workshop-target="section-algorithm-detailed"
-              >
-                {/* Tab-level heading so the table sits under an H2, not straight under the page H1. */}
-                <h2 className="sr-only">Detailed comparison</h2>
-                <AlgorithmDetailedComparison
-                  highlightAlgorithms={highlightAlgorithms}
-                  onInfoOpen={() => setInfoOpen(true)}
-                  filteredAlgorithms={filteredAlgorithms}
-                  compareSet={compareSet}
-                  compareType={compareType}
-                  maxCompareReached={compareKeys.length >= MAX_COMPARE}
-                  onToggleCompare={handleToggleCompare}
-                  detailMode={detailMode}
-                  onDetailModeChange={handleDetailModeChange}
-                  comparisonAlgos={comparisonAlgos}
-                  baselineAlgo={baselineAlgo}
-                  selectedAlgoId={selectedAlgo?.id ?? null}
-                  onOpenAlgorithm={openAlgorithm}
-                />
-              </motion.div>
-            </TabsContent>
+          {activeTab === 'detailed' && (
+            <div
+              role="tabpanel"
+              id="panel-detailed"
+              className="mt-6"
+              data-workshop-target="section-algorithm-detailed"
+            >
+              {/* Tab-level heading so the table sits under an H2, not straight under the page H1. */}
+              <h2 className="sr-only">Detailed comparison</h2>
+              <AlgorithmDetailedComparison
+                highlightAlgorithms={highlightAlgorithms}
+                onInfoOpen={() => setInfoOpen(true)}
+                filteredAlgorithms={filteredAlgorithms}
+                compareSet={compareSet}
+                compareType={compareType}
+                maxCompareReached={compareKeys.length >= MAX_COMPARE}
+                onToggleCompare={handleToggleCompare}
+                detailMode={detailMode}
+                onDetailModeChange={handleDetailModeChange}
+                comparisonAlgos={comparisonAlgos}
+                baselineAlgo={baselineAlgo}
+                selectedAlgoId={selectedAlgo?.id ?? null}
+                onOpenAlgorithm={openAlgorithm}
+              />
+            </div>
+          )}
 
-            <TabsContent value="support">
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-                data-workshop-target="section-algorithm-protocol-support"
-              >
-                <PQCProtocolMatrix embedded={simEmbed} />
-              </motion.div>
-            </TabsContent>
+          {activeTab === 'support' && (
+            <div
+              role="tabpanel"
+              id="panel-support"
+              className="mt-6"
+              data-workshop-target="section-algorithm-protocol-support"
+            >
+              <PQCProtocolMatrix embedded={simEmbed} />
+            </div>
+          )}
 
-            <TabsContent value="landscape">
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-                data-workshop-target="section-algorithm-industry-landscape"
-              >
-                <IndustryLandscapeView />
-              </motion.div>
-            </TabsContent>
+          {activeTab === 'landscape' && (
+            <div
+              role="tabpanel"
+              id="panel-landscape"
+              className="mt-6"
+              data-workshop-target="section-algorithm-industry-landscape"
+            >
+              <IndustryLandscapeView />
+            </div>
+          )}
 
-            <TabsContent value="validation">
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-                data-workshop-target="section-algorithm-validation"
-              >
-                {validationEl}
-              </motion.div>
-            </TabsContent>
-          </Tabs>
+          {activeTab === 'validation' && (
+            <div
+              role="tabpanel"
+              id="panel-validation"
+              className="mt-6"
+              data-workshop-target="section-algorithm-validation"
+            >
+              {validationEl}
+            </div>
+          )}
 
           {/* Comparison panel + sticky tray — Transition tab only. The Detailed
               tab now hosts comparison inline via its own Browse ↔ Compare mode. */}

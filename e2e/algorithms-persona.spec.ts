@@ -55,10 +55,10 @@ test.describe('Algorithms — persona-aware defaults (plan §P0.2 / P1.2)', () =
     await page.waitForLoadState('domcontentloaded')
 
     // Custom tabs.tsx renders <button data-workshop-target="tab-<value>"> with
-    // data-state="active|inactive". Match the stable workshop-target attr.
+    // aria-selected="true|false". Match the stable workshop-target attr.
     await expect(page.locator('[data-workshop-target="tab-transition"]')).toHaveAttribute(
-      'data-state',
-      'active',
+      'aria-selected',
+      'true',
       { timeout: 15000 }
     )
 
@@ -73,8 +73,8 @@ test.describe('Algorithms — persona-aware defaults (plan §P0.2 / P1.2)', () =
 
     // Transition Guide tab is active.
     await expect(page.locator('[data-workshop-target="tab-transition"]')).toHaveAttribute(
-      'data-state',
-      'active',
+      'aria-selected',
+      'true',
       { timeout: 15000 }
     )
 
@@ -188,8 +188,8 @@ test.describe('Algorithms — persona-aware defaults (plan §P0.2 / P1.2)', () =
     await page.waitForLoadState('domcontentloaded')
 
     await expect(page.locator('[data-workshop-target="tab-detailed"]')).toHaveAttribute(
-      'data-state',
-      'active',
+      'aria-selected',
+      'true',
       { timeout: 15000 }
     )
   })

@@ -100,6 +100,8 @@ export interface PageTab {
   /** Hidden when there is nothing to show; the others never reorder. */
   hidden?: boolean
   count?: number
+  /** Written as `data-workshop-target` on the tab, so a workshop cue can point at it. */
+  workshopTarget?: string
 }
 
 export interface PageTabBarProps {
@@ -155,6 +157,7 @@ export function PageTabBar({ tabs, value, onChange, label, className }: PageTabB
             type="button"
             id={`tab-${t.slug}`}
             aria-selected={selected}
+            data-workshop-target={t.workshopTarget}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(t.slug)}
             onKeyDown={(e) => onKeyDown(e, i)}
@@ -263,6 +266,8 @@ export interface FilterRowProps {
     label: string
     /** Data attributes on the input (a catalogue's search marker, where focus returns when no result is open). */
     dataAttrs?: Record<`data-${string}`, string>
+    /** Raise this number to move focus to the search box (after Clear filters). */
+    focusToken?: number
   }
   /** The cards/table switch every catalog has. */
   view?: { value: 'cards' | 'table'; onChange: (v: 'cards' | 'table') => void }
@@ -278,6 +283,11 @@ export function FilterRow({
   view,
   className,
 }: FilterRowProps) {
+  const searchBox = React.useRef<HTMLInputElement>(null)
+  const focusToken = search?.focusToken
+  React.useEffect(() => {
+    if (focusToken) searchBox.current?.focus()
+  }, [focusToken])
   return (
     <div
       data-page-part="E"
@@ -297,6 +307,7 @@ export function FilterRow({
       </div>
       {search && (
         <input
+          ref={searchBox}
           type="search"
           aria-label={search.label}
           placeholder={search.label}
@@ -355,8 +366,10 @@ export function RecordRow({
   className,
 }: RecordRowProps) {
   return (
-    <li data-page-part="F">
+    <li>
       <StoryRow
+        as="div"
+        data-page-part="F"
         data-record-tag={tag}
         role="button"
         tabIndex={0}

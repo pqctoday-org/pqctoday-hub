@@ -23,15 +23,15 @@ export interface GrammarUrl extends GrammarState {
  * The URL contract for one page. Reads the state from the address, writes changes back with the
  * right history mode, and rewrites an old record key (`?id=`, `?ref=` ...) to `?open=` on arrival.
  */
-export function useGrammarUrl(facetKey?: string): GrammarUrl {
+export function useGrammarUrl(facetKey?: string, keepKeys?: readonly string[]): GrammarUrl {
   const { pathname, search, hash } = useLocation()
   const navigate = useNavigate()
   const facet = facetKey ?? (FACET_KEY_BY_PAGE as Record<string, string>)[pathname as FacetPage]
 
   useEffect(() => {
-    const rewritten = rewriteRecordAliases(pathname, search)
+    const rewritten = rewriteRecordAliases(pathname, search, keepKeys)
     if (rewritten.changed) navigate({ pathname, search: rewritten.search, hash }, { replace: true })
-  }, [pathname, search, hash, navigate])
+  }, [pathname, search, hash, navigate, keepKeys])
 
   const state = useMemo(() => parseGrammarSearch(search, facet), [search, facet])
 

@@ -74,6 +74,8 @@ export interface DataColumn<T> {
   numeric?: boolean
   /** On a phone the row becomes a card: `title`, then two `meta` fields, then the `status` chip. */
   phone?: 'title' | 'meta' | 'status'
+  /** The header becomes a button that sorts by this column (needs `sort` and `onSort` on the table). */
+  sortable?: boolean
 }
 
 export interface DataTableProps<T> extends BlockBase {
@@ -82,6 +84,12 @@ export interface DataTableProps<T> extends BlockBase {
   getTag: (row: T) => string
   onOpen: (tag: string) => void
   openTag?: string | null
+  /** The sorted column and its direction; the page sorts the rows. */
+  sort?: { key: string; dir: 'asc' | 'desc' }
+  /** A sortable header was chosen. */
+  onSort?: (key: string) => void
+  /** Shows this many rows at a time with the list footer ("Showing 1–25 of 1,670"); without it every row shows. */
+  pageSize?: number
 }
 
 const cell = <T,>(col: DataColumn<T>, row: T): React.ReactNode => {
@@ -97,8 +105,14 @@ export function DataTable<T>({
   getTag,
   onOpen,
   openTag,
+  sort,
+  onSort,
+  pageSize,
   ...frame
 }: DataTableProps<T>) {
+  const [shown, setShown] = React.useState(pageSize ?? Infinity)
+  const total = rows.length
+  const visible = rows.slice(0, shown)
   const phone = (role: 'title' | 'meta' | 'status') => columns.filter((c) => c.phone === role)
   return (
     <BlockFrame {...frame} status={frame.status ?? (rows.length === 0 ? 'empty' : 'ready')}>
@@ -107,14 +121,32 @@ export function DataTable<T>({
           <thead className="sticky top-0 bg-card">
             <tr>
               {columns.map((c) => (
-                <th key={c.key} scope="col" className="type-eyebrow px-3 py-2 text-left">
-                  {c.header}
+                <th
+                  key={c.key}
+                  scope="col"
+                  aria-sort={
+                    c.sortable && sort?.key === c.key
+                      ? sort.dir === 'asc'
+                        ? 'ascending'
+                        : 'descending'
+                      : undefined
+                  }
+                  className="type-eyebrow px-3 py-2 text-left"
+                >
+                  {c.sortable && onSort ? (
+                    <RoleButton emphasis="quiet" dense onClick={() => onSort(c.key)}>
+                      {c.header}
+                      {sort?.key === c.key ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ''}
+                    </RoleButton>
+                  ) : (
+                    c.header
+                  )}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => {
+            {visible.map((r) => {
               const tag = getTag(r)
               return (
                 <tr
@@ -140,7 +172,7 @@ export function DataTable<T>({
         </table>
       </div>
       <ul className="flex flex-col gap-2 md:hidden">
-        {rows.map((r) => {
+        {visible.map((r) => {
           const tag = getTag(r)
           return (
             <RecordRow
@@ -163,6 +195,13 @@ export function DataTable<T>({
           )
         })}
       </ul>
+      {pageSize !== undefined && (
+        <ListFooter
+          shown={visible.length}
+          total={total}
+          onShowMore={() => setShown((n) => n + pageSize)}
+        />
+      )}
     </BlockFrame>
   )
 }
@@ -293,17 +332,26 @@ export function StatTiles({ tiles, ...frame }: StatTilesProps) {
 /* ------------------------------------------------------------------ 5 Chart panel */
 
 export interface ChartPanelProps extends BlockBase {
-  /** The drawn chart. */
-  children: React.ReactNode
+  /** The drawn chart. Left out, `bars` show at every width instead of phones only. */
+  children?: React.ReactNode
   /** The same data as a real table; "Show as table" swaps it in. */
   table: { columns: string[]; rows: (string | number)[][] }
   /** The source line under the chart. */
   source: string
   /** On a phone the chart becomes horizontal bars with their values. */
   bars?: { label: string; value: number }[]
+  /** A bar chosen: each bar becomes a button (the page then filters its list by that label). */
+  onSelectBar?: (label: string) => void
 }
 
-export function ChartPanel({ children, table, source, bars, ...frame }: ChartPanelProps) {
+export function ChartPanel({
+  children,
+  table,
+  source,
+  bars,
+  onSelectBar,
+  ...frame
+}: ChartPanelProps) {
   const [asTable, setAsTable] = React.useState(false)
   const max = Math.max(1, ...(bars ?? []).map((b) => b.value))
   return (
@@ -345,13 +393,22 @@ export function ChartPanel({ children, table, source, bars, ...frame }: ChartPan
         </div>
       ) : (
         <>
-          <div className={cn(bars && 'max-md:hidden')}>{children}</div>
+          {children != null && <div className={cn(bars && 'max-md:hidden')}>{children}</div>}
           {bars && (
-            <ul className="flex flex-col gap-2 md:hidden" aria-label="Values">
+            <ul
+              className={cn('flex flex-col gap-2', children != null && 'md:hidden')}
+              aria-label="Values"
+            >
               {bars.map((b) => (
                 <li key={b.label} className="type-small">
-                  <div className="flex justify-between">
-                    <span>{b.label}</span>
+                  <div className="flex justify-between gap-2">
+                    {onSelectBar ? (
+                      <RoleButton emphasis="quiet" dense onClick={() => onSelectBar(b.label)}>
+                        {b.label}
+                      </RoleButton>
+                    ) : (
+                      <span>{b.label}</span>
+                    )}
                     <span className="font-semibold">{b.value}</span>
                   </div>
                   <div className="h-2 rounded-full bg-muted">

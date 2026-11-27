@@ -20,7 +20,9 @@ for (const width of [1280, 390]) {
     })
     for (const [id, name, field, byteCount, fips] of cases) {
       await page.goto(`/algorithms?algo=${id}`)
-      const detail = page.getByRole('dialog', { name, exact: true })
+      const detail = page
+        .getByRole('complementary', { name: `Record: ${name}`, exact: true })
+        .or(page.getByRole('dialog', { name, exact: true }))
       const input = detail.getByRole('textbox', { name: 'Receiving buffer (bytes)' })
       const status = detail.getByRole('status')
       await expect(

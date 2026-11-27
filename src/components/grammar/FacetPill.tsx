@@ -25,7 +25,7 @@ export function FacetPill({ label, pressed, onToggle, count, className }: FacetP
     >
       {label}
       {count !== undefined && (
-        <span className="font-semibold opacity-80" data-facet-count>
+        <span className="font-semibold" data-facet-count>
           {count}
         </span>
       )}

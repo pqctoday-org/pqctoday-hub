@@ -35,15 +35,15 @@ describe('Library lifecycle URL aliases', { timeout: 60_000 }, () => {
           ? libraryData.length
           : libraryData.filter((item) => item.lifecycleLabel === label).length
       renderView(`/library?lifecycle=${value}`)
-      expect(screen.getByText(/^\d+ documents?$/i).textContent).toBe(
-        `${expected} ${expected === 1 ? 'document' : 'documents'}`
+      expect(screen.getByText(/^[\d,]+ documents?$/i).textContent).toBe(
+        `${expected.toLocaleString('en-GB')} ${expected === 1 ? 'document' : 'documents'}`
       )
     })
 
     it('shows every document for a value that is not a label', () => {
       renderView('/library?lifecycle=Archived')
-      expect(screen.getByText(/^\d+ documents?$/i).textContent).toBe(
-        `${libraryData.length} documents`
+      expect(screen.getByText(/^[\d,]+ documents?$/i).textContent).toBe(
+        `${libraryData.length.toLocaleString('en-GB')} documents`
       )
     })
   })

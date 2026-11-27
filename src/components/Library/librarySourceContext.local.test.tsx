@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, vi } from 'vitest'
-import { act, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { libraryData, type LibraryItem } from '@/data/libraryData'
 import { citedRfcNumber, cmsSourceRole, sourceReviewContext } from './librarySourceContext'
 import { CmsSourceGuide, LibraryReviewProcess } from '@/components/common/LibrarySourceLabels'
-import { LibraryDocumentCard } from './redesign/LibraryDocumentCard'
 import { LibraryDetailDrawer } from './redesign/LibraryDetailDrawer'
 import { LibraryDetailPopover } from './LibraryDetailPopover'
 vi.mock('@/embed/platform', () => ({ isNativeApp: () => false }))
@@ -99,22 +98,6 @@ describe('Source review process without transferring authority between source ty
   })
 })
 describe('Actual Library source-label surfaces', () => {
-  it('renders independent publication scope on the real card', async () => {
-    await act(async () => {
-      wrapped(
-        <LibraryDocumentCard
-          item={real('RFC-9563-SM2-Digital-Signature-Algorithm-for-DNSSEC')}
-          bookmarked={false}
-          onToggleBookmark={noop}
-          onOpen={noop}
-        />
-      )
-    })
-    expect(screen.getByTestId('library-review-process')).toHaveTextContent(
-      'Independent Submission · Informational RFC'
-    )
-    expect(screen.queryByText('Academic peer review recorded')).not.toBeInTheDocument()
-  })
   it.each(['drawer', 'popover'] as const)(
     'renders the same useful CMS decision guide on the %s',
     (surface) => {

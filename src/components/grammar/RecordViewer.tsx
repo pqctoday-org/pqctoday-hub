@@ -10,6 +10,7 @@
 import * as React from 'react'
 import { MoreHorizontal } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 import { StickerCard } from '@/components/storybook'
 import { labelFor } from '@/data/recordTypes'
 import { Chip, type ChipProps } from './Chip'
@@ -109,18 +110,9 @@ export function RecordViewer({
     return () => rowToRestore?.focus?.()
   }, [tag])
 
-  // Esc closes the viewer and focus returns to the row (a listener, so the aside stays a plain landmark).
-  React.useEffect(() => {
-    const el = panel.current
-    if (!el || !tag) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.stopPropagation()
-      onClose()
-    }
-    el.addEventListener('keydown', onKey)
-    return () => el.removeEventListener('keydown', onKey)
-  }, [tag, onClose])
+  // Esc closes the viewer, and focus returns to the row. The viewer joins the app's Escape stack, so
+  // one press closes only the topmost overlay.
+  useOverlayEscape(Boolean(tag), onClose, { rootRef: panel })
 
   if (!record) return null
   const R = record
@@ -140,9 +132,9 @@ export function RecordViewer({
       className={cn(
         'flex flex-col bg-card text-card-foreground',
         // Desktop: the right-hand drawer, one width.
-        'md:fixed md:inset-y-0 md:right-0 md:z-40 md:w-[min(520px,100vw)] md:border-l-2 md:border-ink',
+        'md:fixed md:inset-y-0 md:right-0 md:z-panel md:w-[min(520px,100vw)] md:border-l-2 md:border-ink',
         // Phone: a bottom sheet, capped, or the whole screen once expanded.
-        'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:rounded-t-3xl max-md:border-t-2 max-md:border-ink',
+        'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-panel max-md:rounded-t-3xl max-md:border-t-2 max-md:border-ink',
         expanded ? 'max-md:top-0 max-md:rounded-none' : 'max-md:max-h-[var(--viewer-cap)]',
         className
       )}

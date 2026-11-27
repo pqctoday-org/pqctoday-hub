@@ -40,6 +40,7 @@ optional prop, listed in the change log at the end of this file.
 | F    | `RecordRow`    | `tag`, `title`, `titleFromSummary`, `meta`, `chips`, `onOpen`, `selected`; keeps `data-record-tag`                                     |
 | G    | `ListFooter`   | `shown`, `total`, `onShowMore`                                                                                                         |
 | H    | `RecordViewer` | `record` (`ViewerRecord`, null is closed), `onClose`, `onAskAssistant`, `onCopyLink`, `onSave`, `onOpenRelated`, `onEndorse`, `onFlag` |
+| H    | `KnowledgeRecordViewer` | `tag`, `onClose`, `onOpenRelated`, `extra`, `feedbackCategory`: the viewer filled from the knowledge file by tag |
 | I    | `RelatedPanel` | `items` (`tag`, `title`, `type`, `phrase`, `relation`), `relations`, `onOpen`, `title`                                                 |
 
 ## Section blocks 1 to 12 (section 4.2)
@@ -104,3 +105,20 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
 - 4.229.0 (site pages, Business tools): `GridCard.dataAttrs`, `GridCard.action.dataAttrs` and `GridCard.action.state` (a catalogue's result and opener markers, and router state sent with a Hub link); `FilterRow.search.dataAttrs` (the search marker where focus returns).
 - 4.229.0 (site pages, Business tools): `src/components/BusinessCenter/lib/outputKind.ts` names each Business tool's Output kind (the five words, the four corrections of handoff 7.3 and the Design worksheet of O12). The business-tools lane's `outputKind` field on the registry replaces it when both are merged.
 - 4.229.0 (site pages, Playground index): `src/components/Playground/toolFrame/toolMeta.ts` is the Playground lane's route table (archetype and How it runs word), copied unchanged so the index cards read the same word as the tool pages.
+- 4.229.0 (catalog pages): new optional `keepKeys` second argument of `useGrammarUrl` and third
+  argument of `rewriteRecordAliases`: old keys a page still uses as a filter are not rewritten to
+  `?open=` (Timeline keeps `?country=`). New component `KnowledgeRecordViewer` (part H filled from
+  the knowledge file by tag), with `relatedOf` and `toViewerRecord`.
+- 4.229.0 (catalog pages): `ChartPanel` `children` is optional; without it the `bars` show at every
+  width (a bar chart with values), not only on a phone.
+- 4.229.0 (catalog pages, fixes): `RecordRow` is an `li` that holds the `role="button"` row (a list
+  may only hold list items); the facet count no longer uses `opacity-80` (contrast on the
+  selected fill).
+- 4.229.0 (catalog pages): `DataTable` takes `sort`, `onSort` and `DataColumn.sortable` (a sortable
+  header is a button with `aria-sort`); `ChartPanel` takes `onSelectBar` (each bar is a button).
+- 4.229.0 (catalog pages, fixes): the record viewer sits at the panel layer (`z-panel`), above the top bar.
+- 4.229.0 (catalog pages): `DataTable` takes `pageSize` (rows 25 at a time with the list footer);
+  `KnowledgeRecordViewer` takes `onSave`.
+- 4.229.0 (catalog pages): `PageTab.workshopTarget` (written as `data-workshop-target`).
+- 4.229.0 (catalog pages, fixes): `RecordViewer` closes through the app's Escape stack (`useOverlayEscape`), so one Esc closes only the topmost overlay.
+- 4.229.0 (catalog pages): `FilterRow` `search.focusToken` (raise the number to move focus to the search box).

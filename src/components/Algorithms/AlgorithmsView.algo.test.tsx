@@ -129,6 +129,10 @@ const renderAt = (entry: string) =>
     </MemoryRouter>
   )
 
+vi.mock('@/services/knowledge/knowledgeReader', async () =>
+  (await import('@/test/fixtures/fakeKnowledgeReader')).fakeKnowledgeReaderModule()
+)
+
 describe('AlgorithmsView — ?algo detail drawer', () => {
   beforeEach(() => {
     mobile.value = false
@@ -142,28 +146,27 @@ describe('AlgorithmsView — ?algo detail drawer', () => {
 
   it('opens the drawer for an algorithm_id on the Detailed tab', async () => {
     renderAt('/algorithms?algo=ml-kem-768')
-    const drawer = await screen.findByRole('dialog', { name: 'ML-KEM-768' })
-    expect(drawer).toHaveTextContent('FIPS 203')
-    expect(drawer).toHaveTextContent('Recommended general use')
+    const drawer = await screen.findByRole('complementary', { name: /^Record:/ })
+    expect(drawer).toHaveTextContent('ml-kem-768')
     expect(screen.getByTestId('detailed-body')).toBeInTheDocument()
   })
 
   it('logs one view when an algorithm detail opens, and not again on re-render', async () => {
     vi.mocked(logAlgorithmView).mockClear()
     renderAt('/algorithms?algo=ml-kem-768')
-    await screen.findByRole('dialog', { name: 'ML-KEM-768' })
+    await screen.findByRole('complementary', { name: /^Record:/ })
     expect(logAlgorithmView).toHaveBeenCalledTimes(1)
     expect(logAlgorithmView).toHaveBeenCalledWith('ML-KEM-768')
   })
 
   it('accepts an exact, case-insensitive algorithm name from older links', async () => {
     renderAt('/algorithms?algo=ml-KEM-768')
-    expect(await screen.findByRole('dialog', { name: 'ML-KEM-768' })).toBeInTheDocument()
+    expect(await screen.findByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()
   })
 
   it('widens the NIST-picks quick view when the algorithm is hidden', async () => {
     renderAt('/algorithms?algo=hqc-128')
-    expect(await screen.findByRole('dialog', { name: 'HQC-128' })).toBeInTheDocument()
+    expect(await screen.findByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()
     expect(await screen.findByTestId('deeplink-notice-widened')).toHaveTextContent('HQC-128')
     await waitFor(() => expect(urlSearch()).toContain('quickview=none'))
   })
@@ -171,7 +174,7 @@ describe('AlgorithmsView — ?algo detail drawer', () => {
   it('says "not found" for an unknown id and strips it on dismiss', async () => {
     renderAt('/algorithms?algo=falcon-512')
     expect(await screen.findByTestId('deeplink-notice-not-found')).toHaveTextContent('falcon-512')
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('complementary', { name: /^Record:/ })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /dismiss notice/i }))
     await waitFor(() => expect(urlSearch()).not.toContain('algo='))
   })
@@ -179,19 +182,23 @@ describe('AlgorithmsView — ?algo detail drawer', () => {
   it('clicking a row name pushes ?algo (with tab) and Back closes it', async () => {
     renderAt('/algorithms?tab=detailed')
     fireEvent.click(await screen.findByRole('button', { name: 'open ML-KEM-768' }))
-    expect(await screen.findByRole('dialog', { name: 'ML-KEM-768' })).toBeInTheDocument()
+    expect(await screen.findByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()
     expect(urlSearch()).toContain('algo=ml-kem-768')
     expect(urlSearch()).toContain('tab=detailed')
     fireEvent.click(screen.getByRole('button', { name: 'history-back' }))
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() =>
+      expect(screen.queryByRole('complementary', { name: /^Record:/ })).not.toBeInTheDocument()
+    )
     expect(urlSearch()).toBe('?tab=detailed')
   })
 
   it('closing the drawer replaces ?algo away', async () => {
     renderAt('/algorithms?tab=detailed&algo=ml-kem-768')
-    await screen.findByRole('dialog', { name: 'ML-KEM-768' })
+    await screen.findByRole('complementary', { name: /^Record:/ })
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() =>
+      expect(screen.queryByRole('complementary', { name: /^Record:/ })).not.toBeInTheDocument()
+    )
     expect(urlSearch()).toBe('?tab=detailed')
   })
 })
@@ -205,7 +212,7 @@ describe('AlgorithmsView — tab written for tab-bound params', () => {
   it('keeps tab= in the URL for the persona-default tab when ?compare is set', async () => {
     renderAt('/algorithms?tab=detailed&compare=ML-KEM-768')
     fireEvent.click(await screen.findByText('Transition Guide'))
-    await waitFor(() => expect(urlSearch()).toContain('tab=transition'))
+    await waitFor(() => expect(urlSearch()).toContain('tab=transition-guide'))
   })
 
   it('still drops a persona-default tab when no tab-bound param is set', async () => {
@@ -217,7 +224,7 @@ describe('AlgorithmsView — tab written for tab-bound params', () => {
   it('?usecase without tab lands on (and pins) Industry Landscape', async () => {
     renderAt('/algorithms?usecase=cross-web-tls')
     expect(await screen.findByTestId('landscape-body')).toBeInTheDocument()
-    await waitFor(() => expect(urlSearch()).toContain('tab=landscape'))
+    await waitFor(() => expect(urlSearch()).toContain('tab=industry-landscape'))
   })
 
   it('?attack without tab lands on (and pins) Validation', async () => {

@@ -79,6 +79,13 @@ export {
   type RelationWording,
 } from './relationPhrase'
 export {
+  KnowledgeRecordViewer,
+  relatedOf,
+  toViewerRecord,
+  type KnowledgeRecordViewerProps,
+  type ViewerExtra,
+} from './KnowledgeRecordViewer'
+export {
   RelatedPanel,
   groupRelated,
   type RelatedItem,

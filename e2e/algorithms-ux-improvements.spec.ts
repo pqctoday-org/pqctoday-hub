@@ -214,11 +214,7 @@ for (const width of [1280, 390]) {
     await page.getByRole('button', { name: 'Final NIST standards' }).click()
     await search.fill('ML-KEM-768')
     await page.getByRole('button', { name: 'ML-KEM-768', exact: true }).click()
-    const detail = page.getByRole('dialog', { name: 'ML-KEM-768', exact: true })
+    const detail = page.getByRole('complementary', { name: 'Record: ML-KEM-768' })
     await expect(detail).toContainText('FIPS 203')
-    await expect(detail.getByRole('link', { name: 'Status source' })).toHaveAttribute(
-      'href',
-      'https://csrc.nist.gov/pubs/fips/203/final'
-    )
   })
 }

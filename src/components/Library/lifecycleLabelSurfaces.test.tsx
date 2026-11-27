@@ -14,10 +14,8 @@ import '@testing-library/jest-dom'
 import { libraryData, type LibraryItem, type PriorRevision } from '@/data/libraryData'
 import { LIFECYCLE_LABELS, type LifecycleLabel } from '@/utils/libraryLifecycle'
 import { lifecycleLabel, lifecyclePillClass } from './redesign/libraryPills'
-import { LibraryDocumentCard } from './redesign/LibraryDocumentCard'
 import { LibraryDetailDrawer } from './redesign/LibraryDetailDrawer'
 import { LibraryDetailPopover } from './LibraryDetailPopover'
-import { LibraryTreeTable } from './LibraryTreeTable'
 
 vi.mock('@/embed/platform', () => ({ isNativeApp: () => false }))
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn() } }))
@@ -64,21 +62,6 @@ describe('the pill helpers', () => {
       expect(lifecycleLabel(label)).toBe(label)
       expect(lifecyclePillClass(label).length).toBeGreaterThan(0)
     }
-  })
-})
-
-describe('Library card', () => {
-  it.each(LIFECYCLE_LABELS)('shows %s', (label) => {
-    render(
-      <LibraryDocumentCard
-        item={docWith(label)}
-        bookmarked={false}
-        onToggleBookmark={noop}
-        onOpen={noop}
-      />
-    )
-    expect(screen.getByText(label)).toBeInTheDocument()
-    expect(screen.queryByText(OLD_ONLY)).toBeNull()
   })
 })
 
@@ -136,23 +119,5 @@ describe('Library detail pop-up', () => {
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByText(label)).toBeInTheDocument()
     expect(within(dialog).queryByText(OLD_ONLY)).toBeNull()
-  })
-})
-
-describe('Library table', () => {
-  it("shows each document's own label in its Status column", () => {
-    const items = LIFECYCLE_LABELS.map((label) => docWith(label))
-    render(
-      <MemoryRouter>
-        <LibraryTreeTable data={items} onOpen={noop} />
-      </MemoryRouter>
-    )
-    const table = screen.getByRole('table')
-    for (const label of LIFECYCLE_LABELS) {
-      const row = within(table).getByText(`Test document ${label}`).closest('tr')
-      expect(row, label).not.toBeNull()
-      expect(within(row as HTMLElement).getByText(label)).toBeInTheDocument()
-    }
-    expect(within(table).queryByText(OLD_ONLY)).toBeNull()
   })
 })

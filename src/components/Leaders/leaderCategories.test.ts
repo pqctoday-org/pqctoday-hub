@@ -6,7 +6,6 @@
  */
 import { describe, it, expect } from 'vitest'
 import { LEADER_CATEGORIES, leaderMatchesCategory } from './leadersConstants'
-import { LEADER_CATEGORIES as SIDEBAR_CATEGORIES } from './LeaderCategorySidebar'
 import { leadersData } from '@/data/leadersData'
 
 describe('LEADER_CATEGORIES', () => {
@@ -26,9 +25,5 @@ describe('LEADER_CATEGORIES', () => {
         `category ${category}`
       ).toBeGreaterThan(0)
     }
-  })
-
-  it('is the same list the category sidebar re-exports', () => {
-    expect(SIDEBAR_CATEGORIES).toBe(LEADER_CATEGORIES)
   })
 })

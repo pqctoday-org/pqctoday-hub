@@ -127,7 +127,7 @@ describe('AlgorithmsView', () => {
       )
       // eslint-disable-next-line testing-library/no-node-access
       const transitionTab = (await screen.findByText('Transition Guide')).closest('button')
-      expect(transitionTab).toHaveAttribute('data-state', 'active')
+      expect(transitionTab).toHaveAttribute('aria-selected', 'true')
     })
   })
 
