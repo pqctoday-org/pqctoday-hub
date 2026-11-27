@@ -14,6 +14,8 @@
  * source. Every fact shown here traces to the same proof-gated catalog data
  * the rest of the app uses.
  */
+import { roleButtonClass } from '@/components/grammar'
+import { cn } from '@/lib/utils'
 import clsx from 'clsx'
 import { Building2, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
@@ -142,7 +144,7 @@ export function VendorRiskSection({
                         <td className="py-2.5 pr-3 font-medium text-foreground">
                           <Link
                             to={migrateProductHref(item.productId)}
-                            className="hover:text-primary hover:underline"
+                            className={cn(roleButtonClass('quiet', true))}
                           >
                             {item.softwareName}
                           </Link>
@@ -164,10 +166,7 @@ export function VendorRiskSection({
                 </tbody>
               </table>
             </div>
-            <Link
-              to="/migrate"
-              className="flex items-center gap-1.5 text-xs text-primary hover:underline mt-3 print:hidden"
-            >
+            <Link to="/migrate" className={cn(roleButtonClass('quiet', true), 'mt-3 print:hidden')}>
               <ArrowRight size={12} />
               Explore the full Migrate catalog
             </Link>

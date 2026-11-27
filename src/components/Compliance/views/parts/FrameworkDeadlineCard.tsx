@@ -1,172 +1,153 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
-import { ChevronDown, ChevronRight, Network, ShieldCheck } from 'lucide-react'
+import { Network } from 'lucide-react'
+import {
+  CardGrid,
+  Chip,
+  Expander,
+  RoleButton,
+  verbLabel,
+  type CardGridProps,
+  type GridCard,
+} from '@/components/grammar'
 import type { ComplianceFramework } from '../../../../data/complianceData'
 import { conceptIdForFramework } from '../../../../data/complianceData'
 import { hasGraphEdges } from '../../../../utils/conceptXwalkGraph'
 import type { TimelineEvent } from '../../../../types/timeline'
 import type { ApplicabilityResult } from '../../../../utils/applicabilityEngine'
-import { TIER_STYLES } from '../../../applicability/parts/tierStyles'
 import { TierBadge } from '../../../applicability/parts/items'
-import { Button } from '../../../ui/button'
 import { FrameworkConceptGraphModal } from '../../FrameworkConceptGraphModal'
 
-interface FrameworkDeadlineCardProps {
-  result: ApplicabilityResult<ComplianceFramework>
-  /** Embedded milestone events for this framework, sorted ascending by year. */
-  events: ApplicabilityResult<TimelineEvent>[]
-  /** When provided, embedded events open an inline timeline detail pane. */
+interface FrameworkCardsProps extends Pick<CardGridProps, 'title' | 'description' | 'dataAttrs'> {
+  results: ApplicabilityResult<ComplianceFramework>[]
+  /** Embedded milestone events for each framework (by framework id), as the engine links them. */
+  linkedEvents: Map<string, ApplicabilityResult<TimelineEvent>[]>
+  /** When provided, a milestone opens an inline timeline detail pane. */
   onSelectTimeline?: (item: TimelineEvent) => void
-  /** When provided, clicking the card header opens an inline framework detail pane. */
+  /** When provided, a card's action opens an inline framework detail pane. */
   onSelectFramework?: (item: ComplianceFramework) => void
 }
 
-/**
- * Executive-view framework card — wider than the panel's FrameworkItem and
- * carries the embedded chronology of milestones tied to this framework.
- *
- * The card itself is non-clickable; all framework info is shown inline. Each
- * embedded event is a button that opens the timeline detail pane in place
- * (when `onSelectTimeline` is provided), keeping the user on the For You tab.
- */
-export function FrameworkDeadlineCard({
+/** What a card says under its title: the description and why it applies, then its milestones and graph. */
+function FrameworkCardBody({
   result,
   events,
   onSelectTimeline,
-  onSelectFramework,
-}: FrameworkDeadlineCardProps) {
+}: {
+  result: ApplicabilityResult<ComplianceFramework>
+  events: ApplicabilityResult<TimelineEvent>[]
+  onSelectTimeline?: (item: TimelineEvent) => void
+}) {
   const fw = result.item
   const [graphOpen, setGraphOpen] = useState(false)
-  const [eventsExpanded, setEventsExpanded] = useState(false)
   const graphConceptId = conceptIdForFramework(fw)
-  const showGraphIcon = graphConceptId !== undefined && hasGraphEdges(graphConceptId)
-
-  const styles = TIER_STYLES[result.tier]
-  const sortedEvents = [...events].sort((a, b) => a.item.startYear - b.item.startYear)
-  const earliestYear = sortedEvents[0]?.item.startYear
-  const latestYear = sortedEvents[sortedEvents.length - 1]?.item.startYear
+  const showGraph = graphConceptId !== undefined && hasGraphEdges(graphConceptId)
+  const sorted = [...events].sort((a, b) => a.item.startYear - b.item.startYear)
+  const first = sorted[0]?.item.startYear
+  const last = sorted[sorted.length - 1]?.item.startYear
   const yearRange =
-    earliestYear !== undefined && latestYear !== undefined
-      ? earliestYear === latestYear
-        ? `${earliestYear}`
-        : `${earliestYear}–${latestYear}`
-      : undefined
-
-  const headerContent = (
-    <div className="flex items-start gap-2 w-full">
-      <span className={`w-2 h-2 rounded-full mt-2 shrink-0 ${styles.dot}`} aria-hidden="true" />
-      <div className="flex-1 min-w-0 text-left">
-        <div className="flex flex-wrap items-baseline gap-2">
-          <ShieldCheck size={14} className="text-primary inline" aria-hidden="true" />
-          <span className="text-sm font-semibold text-foreground">{fw.label}</span>
-          <TierBadge tier={result.tier} />
-          {fw.deadlineYear && (
-            <span className="text-xs font-medium text-status-error tabular-nums ml-auto">
-              {fw.deadlineYear}
-            </span>
-          )}
-        </div>
-        <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{fw.description}</p>
-        <p className="text-[10px] text-muted-foreground/80 mt-0.5 italic">{result.reason}</p>
-      </div>
-    </div>
-  )
-
+    first !== undefined && last !== undefined
+      ? first === last
+        ? `${first}`
+        : `${first}–${last}`
+      : ''
   return (
-    <div
-      className="relative rounded-2xl border border-border bg-card p-3 space-y-2 overflow-hidden"
-      title={result.reason}
-    >
-      {showGraphIcon && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          aria-label={`Open concept graph for ${fw.label}`}
-          title="Concept graph (IR 8477 xwalk)"
-          onClick={(e) => {
-            e.stopPropagation()
-            setGraphOpen(true)
-          }}
-          className="absolute top-1 right-1 p-1 h-auto z-10 text-muted-foreground hover:text-primary"
+    <div className="flex flex-col gap-2">
+      <p className="type-small text-muted-foreground">{fw.description}</p>
+      <p className="type-small text-muted-foreground italic">{result.reason}</p>
+      {sorted.length > 0 && (
+        <Expander
+          title={`${sorted.length} milestone${sorted.length === 1 ? '' : 's'}${yearRange ? ` · ${yearRange}` : ''}`}
         >
-          <Network size={14} />
-        </Button>
+          <ul className="flex flex-col gap-1">
+            {sorted.map((evRes, i) => {
+              const ev = evRes.item
+              return (
+                <li key={i} className="type-small">
+                  {onSelectTimeline ? (
+                    <RoleButton
+                      emphasis="quiet"
+                      dense
+                      onClick={() => onSelectTimeline(ev)}
+                      title={ev.title}
+                    >
+                      <span className="tabular-nums">{ev.startYear}</span> {ev.title}
+                    </RoleButton>
+                  ) : (
+                    <span>
+                      <span className="tabular-nums">{ev.startYear}</span> {ev.title}
+                    </span>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </Expander>
       )}
-      {showGraphIcon && (
-        <FrameworkConceptGraphModal
-          isOpen={graphOpen}
-          onClose={() => setGraphOpen(false)}
-          centerConceptId={graphConceptId}
-          title={fw.label}
-          frameworkId={fw.id}
-        />
-      )}
-      {onSelectFramework ? (
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => onSelectFramework(fw)}
-          className="w-full h-auto -m-1 p-1 rounded hover:bg-muted/40 transition-colors block text-left"
-        >
-          {headerContent}
-        </Button>
-      ) : (
-        headerContent
-      )}
-
-      {sortedEvents.length > 0 && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => setEventsExpanded((v) => !v)}
-          aria-expanded={eventsExpanded}
-          aria-controls={`fw-events-${fw.id}`}
-          className="flex items-center gap-1 h-auto py-1 px-1 -mx-1 text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted/40 rounded"
-        >
-          {eventsExpanded ? (
-            <ChevronDown size={12} aria-hidden="true" />
-          ) : (
-            <ChevronRight size={12} aria-hidden="true" />
-          )}
-          <span>
-            {sortedEvents.length} milestone{sortedEvents.length === 1 ? '' : 's'}
-            {yearRange ? ` · ${yearRange}` : ''}
-          </span>
-        </Button>
-      )}
-
-      {sortedEvents.length > 0 && eventsExpanded && (
-        <ul id={`fw-events-${fw.id}`} className="pl-6 space-y-0.5 border-l-2 border-border ml-1">
-          {sortedEvents.map((evRes, i) => {
-            const ev = evRes.item
-            const content = (
-              <>
-                <span className="tabular-nums text-foreground/80">{ev.startYear}</span>
-                <span className="line-clamp-1">{ev.title}</span>
-              </>
-            )
-            return (
-              <li key={i} className="text-xs text-muted-foreground">
-                {onSelectTimeline ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => onSelectTimeline(ev)}
-                    className="flex items-baseline gap-2 text-left w-full h-auto hover:text-foreground hover:bg-muted/40 rounded px-1 -mx-1 transition-colors"
-                    title={ev.title}
-                  >
-                    {content}
-                  </Button>
-                ) : (
-                  <div className="flex items-baseline gap-2 px-1">{content}</div>
-                )}
-              </li>
-            )
-          })}
-        </ul>
+      {showGraph && (
+        <div>
+          <RoleButton
+            emphasis="quiet"
+            dense
+            aria-label={`Open concept graph for ${fw.label}`}
+            title="Concept graph (IR 8477 xwalk)"
+            onClick={() => setGraphOpen(true)}
+          >
+            <Network size={14} aria-hidden="true" />
+            Concept graph
+          </RoleButton>
+          <FrameworkConceptGraphModal
+            isOpen={graphOpen}
+            onClose={() => setGraphOpen(false)}
+            centerConceptId={graphConceptId}
+            title={fw.label}
+            frameworkId={fw.id}
+          />
+        </div>
       )}
     </div>
   )
+}
+
+/**
+ * The Executive view's framework cards (block 6): one card per framework with its tier and
+ * deadline year as chips, why it applies, the milestones tied to it and, where the cross-walk has
+ * edges, its concept graph. The card's one action opens the framework in the record viewer.
+ */
+export function FrameworkCards({
+  results,
+  linkedEvents,
+  onSelectTimeline,
+  onSelectFramework,
+  ...frame
+}: FrameworkCardsProps) {
+  const cards: GridCard[] = results.map((r) => {
+    const fw = r.item
+    return {
+      id: fw.id,
+      tag: `fw:${fw.id}`,
+      title: fw.label,
+      chips: (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <TierBadge tier={r.tier} />
+          {fw.deadlineYear && <Chip family="category" word={String(fw.deadlineYear)} />}
+        </div>
+      ),
+      body: (
+        <FrameworkCardBody
+          result={r}
+          events={linkedEvents.get(fw.id) ?? []}
+          onSelectTimeline={onSelectTimeline}
+        />
+      ),
+      action: onSelectFramework
+        ? {
+            label: verbLabel('open'),
+            ariaLabel: `${verbLabel('open')} ${fw.label}`,
+            onClick: () => onSelectFramework(fw),
+          }
+        : undefined,
+    }
+  })
+  return <CardGrid {...frame} columns={1} cards={cards} emptyThing="frameworks" />
 }

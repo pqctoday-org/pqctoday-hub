@@ -1,101 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useMemo } from 'react'
 import { Link } from 'react-router'
-import { ExternalLink, EyeOff } from 'lucide-react'
+import { EyeOff } from 'lucide-react'
+import {
+  Chip,
+  DataTable,
+  RoleButton,
+  roleButtonClass,
+  verbLabel,
+  type DataColumn,
+} from '@/components/grammar'
 import type { ThreatData } from '../../data/threatsData'
 import { useThreatsData } from '../../hooks/useThreatsData'
-import { Button } from '../ui/button'
-import clsx from 'clsx'
 import { INDUSTRY_TO_THREATS_MAP } from '@/data/personaConfig'
 
 /** Maps assess-module industry names to threats CSV industry column values —
  *  the same map the Threats page uses, so a sector shows the same threats on
  *  both pages. */
 export const ASSESS_TO_THREATS_INDUSTRY: Record<string, string[]> = INDUSTRY_TO_THREATS_MAP
-
-const criticalityConfig: Record<ThreatData['criticality'], { label: string; className: string }> = {
-  Critical: { label: 'Critical', className: 'bg-destructive/10 text-destructive' },
-  High: { label: 'High', className: 'bg-warning/10 text-warning' },
-  'Medium-High': { label: 'Med-High', className: 'bg-warning/5 text-warning' },
-  Medium: { label: 'Medium', className: 'bg-muted text-muted-foreground' },
-  Low: { label: 'Low', className: 'bg-success/10 text-success' },
-  Unrated: { label: 'Unrated', className: 'bg-muted/40 text-muted-foreground' },
-}
-
-const ThreatRow: React.FC<{
-  threat: ThreatData
-  isRelevant?: boolean
-  onHide?: (threatId: string) => void
-}> = ({ threat, isRelevant, onHide }) => {
-  const crit = criticalityConfig[threat.criticality] ?? criticalityConfig['Medium']
-
-  return (
-    <tr
-      className={clsx(
-        'border-b border-border/50 align-top',
-        isRelevant && 'bg-primary/5 border-l-2 border-l-primary'
-      )}
-    >
-      <td className="p-2 w-8 print:hidden">
-        {onHide && (
-          <Button
-            variant="ghost"
-            type="button"
-            aria-label="Hide this threat"
-            onClick={(e) => {
-              e.stopPropagation()
-              onHide(threat.threatId)
-            }}
-            className="p-1 h-auto w-auto rounded text-muted-foreground/40 hover:text-destructive hover:bg-destructive/10"
-          >
-            <EyeOff size={14} />
-          </Button>
-        )}
-      </td>
-      <td className="py-2.5 pr-3 font-mono text-xs text-muted-foreground whitespace-nowrap">
-        <span className="flex items-center gap-1.5">
-          {/* The id opens the threat on /threats (its detail dialog); the
-              icon beside it keeps the external source link. */}
-          <Link
-            to={`/threats?id=${encodeURIComponent(threat.threatId)}`}
-            className="text-primary hover:underline"
-            aria-label={`Open ${threat.threatId} on the Threats page`}
-          >
-            {threat.threatId}
-          </Link>
-          {threat.sourceUrl && (
-            <a
-              href={threat.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center text-muted-foreground hover:text-primary"
-              aria-label={`Source for ${threat.threatId}`}
-            >
-              <ExternalLink size={10} />
-            </a>
-          )}
-        </span>
-      </td>
-      <td className="py-2.5 pr-3">
-        <span
-          className={clsx(
-            'text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap',
-            crit.className
-          )}
-        >
-          {crit.label}
-        </span>
-      </td>
-      <td className="py-2.5 pr-3 text-xs text-foreground leading-relaxed max-w-xs">
-        {threat.description}
-      </td>
-      <td className="py-2.5 pr-3 text-xs text-muted-foreground max-w-[160px] hidden md:table-cell">
-        {threat.cryptoAtRisk}
-      </td>
-      <td className="py-2.5 text-xs text-primary max-w-[160px]">{threat.pqcReplacement}</td>
-    </tr>
-  )
-}
 
 interface ReportThreatsAppendixProps {
   industry: string
@@ -132,44 +54,86 @@ export const ReportThreatsAppendix: React.FC<ReportThreatsAppendixProps> = ({
     )
   }, [industry, hiddenSet, threatsData])
 
-  return (
-    <div className="space-y-4 overflow-x-auto print:overflow-visible">
-      <div className="min-w-[400px] print:min-w-0">
-        {industryThreats.length > 0 ? (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border text-left">
-                <th className="w-8 print:hidden" />
-                <th className="py-2 pr-3 text-muted-foreground font-medium text-xs">Threat ID</th>
-                <th className="py-2 pr-3 text-muted-foreground font-medium text-xs">Criticality</th>
-                <th className="py-2 pr-3 text-muted-foreground font-medium text-xs">Description</th>
-                <th className="py-2 pr-3 text-muted-foreground font-medium text-xs hidden md:table-cell">
-                  Crypto at Risk
-                </th>
-                <th className="py-2 text-muted-foreground font-medium text-xs">PQC Replacement</th>
-              </tr>
-            </thead>
-            <tbody>
-              {industryThreats.map((t) => (
-                <ThreatRow
-                  key={t.threatId}
-                  threat={t}
-                  isRelevant={
-                    userAlgorithms?.length
-                      ? threatMatchesAlgorithms(t.cryptoAtRisk, userAlgorithms)
-                      : false
-                  }
-                  onHide={onHideThreat}
-                />
-              ))}
-            </tbody>
-          </table>
+  const columns: DataColumn<ThreatData>[] = [
+    {
+      key: 'threatId',
+      header: 'Threat ID',
+      className: 'whitespace-nowrap',
+      render: (t) => (
+        <span className="flex flex-wrap items-center gap-1">
+          {/* The id opens the threat on /threats (its detail dialog); Source keeps the external link. */}
+          <Link
+            to={`/threats?id=${encodeURIComponent(t.threatId)}`}
+            className={roleButtonClass('quiet', true)}
+            aria-label={`Open ${t.threatId} on the Threats page`}
+          >
+            {t.threatId}
+          </Link>
+          {t.sourceUrl && (
+            <a
+              href={t.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${roleButtonClass('quiet', true)} print:hidden`}
+              aria-label={`Source for ${t.threatId}`}
+            >
+              {verbLabel('source')}
+            </a>
+          )}
+        </span>
+      ),
+    },
+    {
+      key: 'criticality',
+      header: 'Criticality',
+      render: (t) =>
+        t.criticality === 'Critical' ||
+        t.criticality === 'High' ||
+        t.criticality === 'Medium' ||
+        t.criticality === 'Low' ? (
+          <Chip family="severity" word={t.criticality} />
         ) : (
-          <p className="text-muted-foreground text-sm py-4 text-center">
-            No threat data available for this industry.
-          </p>
-        )}
-      </div>
-    </div>
+          <Chip family="category" word={t.criticality} />
+        ),
+    },
+    { key: 'description', header: 'Description', className: 'min-w-[16rem]' },
+    { key: 'cryptoAtRisk', header: 'Crypto at Risk' },
+    { key: 'pqcReplacement', header: 'PQC Replacement' },
+    ...(onHideThreat
+      ? [
+          {
+            key: 'hide',
+            header: 'Hide',
+            className: 'print:hidden',
+            render: (t: ThreatData) => (
+              <RoleButton
+                emphasis="quiet"
+                dense
+                aria-label="Hide this threat"
+                className="print:hidden"
+                onClick={() => onHideThreat(t.threatId)}
+              >
+                <EyeOff size={14} aria-hidden="true" />
+              </RoleButton>
+            ),
+          },
+        ]
+      : []),
+  ]
+
+  return (
+    <DataTable
+      title="Industry threats"
+      hideTitle
+      columns={columns}
+      rows={industryThreats}
+      getTag={(t) => t.threatId}
+      rowMarked={(t) =>
+        userAlgorithms?.length ? threatMatchesAlgorithms(t.cryptoAtRisk, userAlgorithms) : false
+      }
+      printAll
+      emptyThing="threats for this industry"
+      emptyReason="not-recorded"
+    />
   )
 }

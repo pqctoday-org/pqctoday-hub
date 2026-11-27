@@ -8,8 +8,8 @@ import { useAssessmentStore } from '../../../store/useAssessmentStore'
 import { timelineData, transformToGanttData } from '../../../data/timelineData'
 import { COUNTRY_PLANNING_MANDATE } from '../../../hooks/assessmentData'
 
-import { Button } from '../../ui/button'
-import clsx from 'clsx'
+import { Chip, WizardOptions, type WizardOption } from '@/components/grammar'
+import { NotSureToggle } from './NotSureToggle'
 
 import { PersonaHint } from './PersonaHint'
 import { WhyWeAskHint } from './WhyWeAskHint'
@@ -70,38 +70,37 @@ const Step13TimelinePressure = ({
   const hasCountryDeadlines = countryDeadlines.length > 0
 
   const unknownButton = (
-    <>
-      <Button
-        variant="ghost"
-        aria-pressed={timelineUnknown}
-        onClick={() => setTimelineUnknown(!timelineUnknown)}
-        className={clsx(
-          'w-full h-auto p-3 justify-start gap-2 whitespace-normal border',
-          timelineUnknown
-            ? 'border-muted-foreground bg-muted/20 text-foreground hover:bg-muted/20'
-            : 'border-dashed border-muted-foreground/40 text-muted-foreground hover:border-muted-foreground/60 hover:text-foreground hover:bg-transparent'
-        )}
-        data-workshop-target="assess-not-sure"
-      >
-        <Info size={14} className="shrink-0" />
-        I&apos;m not sure — help me choose
-      </Button>
-      {timelineUnknown && (
-        <p className="text-xs text-muted-foreground italic">
-          Recommended for {country || 'your region'}. You can adjust any selection.
-        </p>
-      )}
-    </>
+    <NotSureToggle
+      pressed={timelineUnknown}
+      onToggle={setTimelineUnknown}
+      hint={`Recommended for ${country || 'your region'}. You can adjust any selection.`}
+    />
+  )
+
+  const staticChoice = (opt: (typeof staticOptions)[number]): WizardOption => ({
+    value: opt.value,
+    label: opt.label,
+    description: opt.description,
+  })
+
+  // A published milestone is its own option, so a saved choice that names its milestone marks only
+  // that one; an answer saved before milestones were kept has none and matches by summary.
+  const milestoneValue = (title: string) => `milestone:${title}`
+  const chosenMilestone = countryDeadlines.find(
+    (phase) =>
+      timelinePressure === deriveTimelinePressure(phase.endYear) &&
+      (timelineMilestone
+        ? timelineMilestone.id === phase.title
+        : // With no milestone saved, "internal-deadline" is the own-target answer, not a milestone.
+          timelinePressure !== 'internal-deadline')
   )
 
   return (
     <div className="space-y-4">
       {!hideHeading && (
         <>
-          <h3 className="text-xl font-bold font-display text-heading">
-            Do you have a migration deadline?
-          </h3>
-          <p className="text-sm text-muted-foreground">
+          <h3 className="type-block-title">Do you have a migration deadline?</h3>
+          <p className="type-body text-muted-foreground">
             Timeline pressure affects how aggressively migration must be prioritized.
           </p>
         </>
@@ -120,7 +119,7 @@ const Step13TimelinePressure = ({
           <div className="glass-panel p-4 border-l-4 border-l-primary mb-2">
             <div className="flex items-start gap-2">
               <Info size={16} className="text-primary shrink-0 mt-0.5" />
-              <p className="text-xs text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 {mandate === 'SOFT' ? (
                   <>
                     Deadlines below come from {country}&apos;s official PQC{' '}
@@ -140,114 +139,64 @@ const Step13TimelinePressure = ({
             </div>
           </div>
 
-          <div
-            className="space-y-3 transition-opacity"
-            role="radiogroup"
-            aria-label="Migration deadline"
-          >
-            {countryDeadlines.map((phase) => {
-              const derived = deriveTimelinePressure(phase.endYear)
-              // A saved choice names its milestone, so only that card reads as chosen;
-              // an answer saved before milestones were kept has none and matches by summary.
-              const isSelected =
-                timelinePressure === derived &&
-                (!timelineMilestone || timelineMilestone.id === phase.title)
-              return (
-                <Button
-                  key={phase.title}
-                  variant="ghost"
-                  role="radio"
-                  aria-checked={isSelected}
-                  onClick={() =>
-                    setTimelinePressure(derived, {
-                      id: phase.title,
-                      authority: phase.events[0]?.orgName ?? '',
-                      year: phase.endYear,
-                    })
+          <WizardOptions
+            label="Migration deadline"
+            value={chosenMilestone ? milestoneValue(chosenMilestone.title) : null}
+            onChange={(v) => {
+              const phase = countryDeadlines.find((p) => milestoneValue(p.title) === v)
+              if (!phase) return
+              setTimelinePressure(deriveTimelinePressure(phase.endYear), {
+                id: phase.title,
+                authority: phase.events[0]?.orgName ?? '',
+                year: phase.endYear,
+              })
+            }}
+            options={countryDeadlines.map((phase) => ({
+              value: milestoneValue(phase.title),
+              label: phase.title,
+              badge: (
+                <Chip
+                  family="category"
+                  word={
+                    phase.startYear === phase.endYear
+                      ? String(phase.endYear)
+                      : `${phase.startYear}–${phase.endYear}`
                   }
-                  className={clsx(
-                    'w-full h-auto p-4 flex-col items-start whitespace-normal border',
-                    isSelected
-                      ? 'border-primary bg-primary/10 text-primary hover:bg-primary/10'
-                      : 'border-border text-muted-foreground hover:border-primary/30 hover:bg-transparent'
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-2 w-full">
-                    <span className="font-bold text-sm">{phase.title}</span>
-                    <span className="text-xs font-mono bg-muted/40 px-2 py-0.5 rounded shrink-0">
-                      {phase.startYear === phase.endYear
-                        ? phase.endYear
-                        : `${phase.startYear}–${phase.endYear}`}
-                    </span>
-                  </div>
-                  {phase.description && (
-                    <p className="text-xs mt-1 opacity-80 line-clamp-2">{phase.description}</p>
-                  )}
-                </Button>
-              )
-            })}
+                />
+              ),
+              description: phase.description || undefined,
+            }))}
+          />
 
-            {/* Always show the options that do not depend on a published milestone:
-                an organisation can set its own target date whatever its country publishes. */}
-            <div className="border-t border-border pt-3 mt-2 space-y-2">
-              <p className="text-xs text-muted-foreground font-medium">Other options</p>
-              {staticOptions
+          {/* Always show the options that do not depend on a published milestone:
+              an organisation can set its own target date whatever its country publishes. */}
+          <div className="border-t border-border pt-3 space-y-2">
+            <p className="type-small font-semibold text-muted-foreground">Other options</p>
+            <WizardOptions
+              label="Other deadline options"
+              // "Own target" shares its stored value with a distant published milestone;
+              // while a milestone is the saved choice, that option is not the chosen one.
+              value={
+                chosenMilestone || (timelinePressure === 'internal-deadline' && timelineMilestone)
+                  ? null
+                  : timelinePressure || null
+              }
+              onChange={(v) => setTimelinePressure(v as Parameters<typeof setTimelinePressure>[0])}
+              options={staticOptions
                 .filter((o) => o.value === 'internal-deadline' || o.value === 'no-deadline')
-                .map((opt) => {
-                  // "Own target" shares its stored value with a distant published milestone;
-                  // while a milestone is the saved choice, that card is the chosen one.
-                  const chosen =
-                    timelinePressure === opt.value &&
-                    !(opt.value === 'internal-deadline' && timelineMilestone)
-                  return (
-                    <Button
-                      key={opt.value}
-                      variant="ghost"
-                      role="radio"
-                      aria-checked={chosen}
-                      onClick={() => setTimelinePressure(opt.value)}
-                      className={clsx(
-                        'w-full h-auto p-4 flex-col items-start whitespace-normal border',
-                        chosen
-                          ? 'border-primary bg-primary/10 text-primary hover:bg-primary/10'
-                          : 'border-border text-muted-foreground hover:border-primary/30 hover:bg-transparent'
-                      )}
-                    >
-                      <span className="font-bold text-sm">{opt.label}</span>
-                      <p className="text-xs mt-1 opacity-80">{opt.description}</p>
-                    </Button>
-                  )
-                })}
-            </div>
+                .map(staticChoice)}
+            />
           </div>
         </>
       ) : (
         <>
           {unknownButton}
-          <div
-            className="space-y-3 transition-opacity"
-            role="radiogroup"
-            aria-label="Migration timeline pressure"
-          >
-            {staticOptions.map((opt) => (
-              <Button
-                key={opt.value}
-                variant="ghost"
-                role="radio"
-                aria-checked={timelinePressure === opt.value}
-                onClick={() => setTimelinePressure(opt.value)}
-                className={clsx(
-                  'w-full h-auto p-4 flex-col items-start whitespace-normal border',
-                  timelinePressure === opt.value
-                    ? 'border-primary bg-primary/10 text-primary hover:bg-primary/10'
-                    : 'border-border text-muted-foreground hover:border-primary/30 hover:bg-transparent'
-                )}
-              >
-                <span className="font-bold text-sm">{opt.label}</span>
-                <p className="text-xs mt-1 opacity-80">{opt.description}</p>
-              </Button>
-            ))}
-          </div>
+          <WizardOptions
+            label="Migration timeline pressure"
+            value={timelinePressure || null}
+            onChange={(v) => setTimelinePressure(v as Parameters<typeof setTimelinePressure>[0])}
+            options={staticOptions.map(staticChoice)}
+          />
         </>
       )}
     </div>

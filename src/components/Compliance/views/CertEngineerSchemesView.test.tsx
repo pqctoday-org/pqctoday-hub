@@ -41,7 +41,7 @@ describe('CertEngineerSchemesView', () => {
   it('lists in-scope certification schemes with PQC posture from the live framework set', () => {
     renderView()
     expect(expecting.length).toBeGreaterThan(0)
-    expect(screen.getByRole('button', { name: 'FIPS 140-3' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Open FIPS 140-3' })).toBeInTheDocument()
     expect(
       screen.getAllByText(/Requires PQC|PQC expected|Partly PQC|PQC guidance/).length
     ).toBeGreaterThan(0)
@@ -64,7 +64,7 @@ describe('CertEngineerSchemesView', () => {
   it('opens a scheme through the shared framework callback', () => {
     const onSelect = vi.fn()
     renderView(onSelect)
-    fireEvent.click(screen.getByRole('button', { name: expecting[0].label }))
+    fireEvent.click(screen.getByRole('button', { name: `Open ${expecting[0].label}` }))
     expect(onSelect).toHaveBeenCalledWith(expecting[0])
   })
 

@@ -422,6 +422,10 @@ export interface RecordRowProps {
   leading?: React.ReactNode
   /** Data attributes on the row (a deep link's marker). */
   dataAttrs?: Record<`data-${string}`, string>
+  /** A control that belongs to the row but not to the whole-row button (a trust-path pop-up), shown after it. */
+  trailing?: React.ReactNode
+  /** A hover note on the row: why the record is listed. */
+  hint?: string
 }
 
 /** The whole row opens the viewer: Enter or click. Rows keep `data-record-tag` so focus can return to them. */
@@ -436,9 +440,11 @@ export function RecordRow({
   className,
   leading,
   dataAttrs,
+  trailing,
+  hint,
 }: RecordRowProps) {
   return (
-    <li className={leading ? 'flex items-center gap-2' : undefined}>
+    <li className={leading || trailing ? 'flex items-center gap-2' : undefined}>
       {leading}
       <StoryRow
         as="div"
@@ -449,6 +455,7 @@ export function RecordRow({
         tabIndex={0}
         aria-label={`${verbLabel('open')} ${title}`}
         aria-current={selected ? 'true' : undefined}
+        title={hint}
         onClick={() => onOpen(tag)}
         onKeyDown={(e: React.KeyboardEvent) => {
           if (e.key === 'Enter') {
@@ -459,7 +466,7 @@ export function RecordRow({
         tone={selected ? 'highlight' : 'default'}
         className={cn(
           'flex min-h-[44px] cursor-pointer items-center justify-between gap-3',
-          leading && 'min-w-0 flex-1',
+          (leading || trailing) && 'min-w-0 flex-1',
           'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
           className
         )}
@@ -483,6 +490,7 @@ export function RecordRow({
           <ChevronRight size={16} aria-hidden="true" />
         </div>
       </StoryRow>
+      {trailing}
     </li>
   )
 }

@@ -39,14 +39,14 @@ describe('executive reference milestones', () => {
   it('lets a long source label wrap instead of overflowing a narrow row', () => {
     const label = 'A very long framework name '.repeat(5).trim()
     render(<RegulatoryClock mandatoryFrameworks={[row(2099, label)]} onSelectFramework={vi.fn()} />)
-    const button = screen.getByRole('button', { name: `Inspect source for ${label}` })
-    expect(button.className).toMatch(/whitespace-normal/)
-    expect(button.className).not.toMatch(/whitespace-nowrap/)
+    const rowButton = screen.getByRole('button', { name: `Open ${label}` })
+    expect(screen.getByText(label).className).toMatch(/break-words/)
+    expect(rowButton.className).not.toMatch(/whitespace-nowrap/)
   })
   it('opens the selected source record without inventing a calendar day', () => {
     const onSelect = vi.fn()
     render(<RegulatoryClock mandatoryFrameworks={[row(2099)]} onSelectFramework={onSelect} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Inspect source for Record 2099' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Open Record 2099' }))
     expect(onSelect).toHaveBeenCalledWith(row(2099).item)
     expect(screen.queryByText(/30 Dec|days|Transition plan due/)).not.toBeInTheDocument()
   })

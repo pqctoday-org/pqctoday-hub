@@ -98,7 +98,7 @@ export function TrustPathPopover({ path, standardLabel }: TrustPathPopoverProps)
         aria-label="Why shown?"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="h-5 w-5"
+        className="h-9 w-9"
       >
         <Info className="h-3.5 w-3.5 text-muted-foreground" />
       </Button>
@@ -125,7 +125,7 @@ export function TrustPathPopover({ path, standardLabel }: TrustPathPopoverProps)
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-4 w-4"
+                className="h-6 w-6"
                 aria-label="Close"
                 onClick={() => setOpen(false)}
               >

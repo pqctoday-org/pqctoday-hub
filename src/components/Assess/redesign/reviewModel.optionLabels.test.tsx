@@ -121,7 +121,7 @@ describe('the review shows each answer with its own question label', () => {
     )
     const radios = screen
       .getByRole('group', { name: 'Credential lifetime selection' })
-      .querySelectorAll<HTMLElement>('[role="radio"]')
+      .querySelectorAll<HTMLElement>('input[type="checkbox"]')
     const labels = Array.from(radios).map(optionLabel)
     view.unmount()
     expect(labels.length).toBeGreaterThan(0)
@@ -134,7 +134,7 @@ describe('the review shows each answer with its own question label', () => {
       )
       const radio = screen
         .getByRole('group', { name: 'Credential lifetime selection' })
-        .querySelectorAll<HTMLElement>('[role="radio"]')[i]
+        .querySelectorAll<HTMLElement>('input[type="checkbox"]')[i]
       fireEvent.click(radio)
       expect(summarizeAnswer('credential-lifetime', state()).text, label).toBe(label)
       view.unmount()

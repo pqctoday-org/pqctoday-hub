@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { Bot } from 'lucide-react'
-import { Button } from './button'
+import { RoleButton } from '@/components/grammar'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 
 interface AskAssistantButtonProps {
@@ -26,30 +26,30 @@ export const AskAssistantButton: React.FC<AskAssistantButtonProps> = ({
 
   if (variant === 'text') {
     return (
-      <Button
-        variant="ghost"
-        size="sm"
+      <RoleButton
+        emphasis="quiet"
+        dense
         onClick={handleClick}
-        className={`inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors ${className ?? ''}`}
+        className={className}
         aria-label={label}
         title={label}
       >
-        <Bot size={12} />
+        <Bot size={12} aria-hidden="true" />
         {label}
-      </Button>
+      </RoleButton>
     )
   }
 
   return (
-    <Button
-      variant="ghost"
-      size="sm"
+    <RoleButton
+      emphasis="quiet"
+      dense
       onClick={handleClick}
-      className={`p-1 h-auto min-h-0 [@media(pointer:coarse)]:min-h-[32px] [@media(pointer:coarse)]:min-w-[32px] text-muted-foreground hover:text-primary transition-colors ${className ?? ''}`}
+      className={className}
       aria-label={label}
       title={label}
     >
-      <Bot size={14} />
-    </Button>
+      <Bot size={14} aria-hidden="true" />
+    </RoleButton>
   )
 }

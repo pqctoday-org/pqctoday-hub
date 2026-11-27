@@ -19,27 +19,27 @@
  */
 import { DEVELOPER_ROWS, applicableFrameworks } from './forYouSelection'
 import { useMemo } from 'react'
-import { Link } from 'react-router'
-import {
-  Code2,
-  Beaker,
-  ArrowRight,
-  ExternalLink,
-  FlaskConical,
-  Terminal,
-  Check,
-  Copy,
-} from 'lucide-react'
+import { useNavigate } from 'react-router'
+import { Check, Copy } from 'lucide-react'
 import { useState } from 'react'
+import {
+  AccordionGroup,
+  BlockFrame,
+  CardGrid,
+  CodeSection,
+  RoleButton,
+  StatTiles,
+  verbLabel,
+} from '@/components/grammar'
 import { logEvent, personaLabel } from '@/utils/analytics'
 import { useComplianceRefresh } from '../services'
 import { ModuleCertificationStatus } from './parts/ModuleCertificationStatus'
 import { useApplicabilityWithPaths } from '../../../hooks/useApplicabilityWithPaths'
-import type { UserProfile } from '../../../utils/applicabilityEngine'
+import type { ApplicabilityResult, UserProfile } from '../../../utils/applicabilityEngine'
 import { ProfileEditor } from '../../applicability/parts/ProfileEditor'
 import { ProfileSummary } from '../../applicability/parts/ProfileSummary'
-import { Button } from '@/components/ui/button'
-import { buttonVariants } from '@/components/ui/button-variants'
+import { AssessPromptCard } from '../../applicability/parts/AssessPromptCard'
+import { LibraryList } from '../../applicability/parts/ApplicabilityList'
 import { libraryData } from '../../../data/libraryData'
 import type { ComplianceFramework } from '../../../data/complianceData'
 import type { LibraryItem } from '../../../data/libraryData'
@@ -204,30 +204,20 @@ function CIGateSnippet() {
   }
 
   return (
-    <section data-section-id="developer-ci-gate" className="glass-panel p-4 space-y-3 scroll-mt-20">
-      <header className="flex items-center gap-2 flex-wrap">
-        <Terminal size={16} className="text-primary" />
-        <h3 className="text-base font-semibold font-display text-heading">
-          Inspect inventory evidence in CI
-        </h3>
-        <span className="text-xs text-muted-foreground">
-          Schema validation and scoped family review; supply a CycloneDX 1.7 input
-        </span>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleCopy}
-          className="ml-auto h-7 text-xs gap-1.5"
-          aria-label="Copy CI gate YAML"
-        >
-          {copied ? <Check size={12} /> : <Copy size={12} />}
+    <BlockFrame
+      title="Inspect inventory evidence in CI"
+      description="Schema validation and scoped family review; supply a CycloneDX 1.7 input"
+      dataAttrs={{ 'data-section-id': 'developer-ci-gate' }}
+      className="scroll-mt-20"
+    >
+      <div>
+        <RoleButton dense onClick={handleCopy} aria-label="Copy CI gate YAML">
+          {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
           {copied ? 'Copied' : 'Copy YAML'}
-        </Button>
-      </header>
-      <pre className="text-xs font-mono bg-muted/30 border border-border rounded-2xl p-3 overflow-x-auto leading-relaxed text-foreground/90">
-        <code>{CI_GATE_YAML}</code>
-      </pre>
-      <p className="text-xs text-muted-foreground">
+        </RoleButton>
+      </div>
+      <CodeSection code={CI_GATE_YAML} language="yaml" />
+      <p className="type-small text-muted-foreground">
         Run this workflow in this Hub repository with cbom.json at the repository root. It uses Node
         22.23.1, the existing lockfile’s Ajv 8.20.0 / ajv-formats 3.0.1 and all four vendored
         schemas in src/services/cbom/schema/. All vendored Draft-07 structural schema constraints
@@ -242,7 +232,7 @@ function CIGateSnippet() {
         each item’s component, protocol context and migration plan. No targeted finding is not an
         approval.
       </p>
-    </section>
+    </BlockFrame>
   )
 }
 
@@ -265,19 +255,16 @@ const IMPLEMENTATION_LINKS = [
     label: 'OpenSSL Studio',
     desc: 'Live OpenSSL 3.6 CLI with PQC providers loaded',
     to: '/openssl',
-    icon: Code2,
   },
   {
     label: 'PKI Workshop',
     desc: 'Build a CA hierarchy with ML-DSA / hybrid certs',
     to: '/playground/pki-workshop',
-    icon: Beaker,
   },
   {
     label: 'JOSE / JWT Workshop',
     desc: 'RFC 9964 ML-DSA signatures (JOSE/COSE); PQ KEM encryption still an IETF draft',
     to: '/learn/api-security-jwt',
-    icon: FlaskConical,
   },
 ]
 
@@ -302,6 +289,7 @@ export function DeveloperImplementationView({
   onSelectLibrary,
   onSelectFramework,
 }: DeveloperImplementationViewProps) {
+  const navigate = useNavigate()
   const { profile, isEmpty, frameworks } = useApplicabilityWithPaths(profileOverride)
   const applicable: ComplianceFramework[] = useMemo(
     () => applicableFrameworks(frameworks),
@@ -339,26 +327,50 @@ export function DeveloperImplementationView({
           profile={profile}
           message="Set your stack first — pick an industry and country so we can match required algorithms to library implementations and test vectors."
         />
-        <div className="glass-panel p-4 flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-foreground">
-              Want algorithm-level recommendations? Take the full assessment.
-            </p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Capturing your crypto stack and toolchain choices sharpens the library and KAT
-              suggestions on this view.
-            </p>
-          </div>
-          <Link
-            to="/assess"
-            className={`${buttonVariants({ variant: 'gradient', size: 'sm' })} flex items-center gap-1.5`}
-          >
-            Start assessment <ArrowRight size={14} />
-          </Link>
-        </div>
+        <AssessPromptCard
+          title="Want algorithm-level recommendations? Take the full assessment."
+          body="Capturing your crypto stack and toolchain choices sharpens the library and KAT suggestions on this view."
+        />
       </div>
     )
   }
+
+  // One accordion item per framework: its library documents open in the record viewer.
+  const asResult = (item: LibraryItem): ApplicabilityResult<LibraryItem> => ({
+    item,
+    tier: 'informational',
+    reason: '',
+  })
+  const standardsItems = applicable.slice(0, DEVELOPER_ROWS).map((fw) => {
+    const docs = libraryData.filter((it) => (fw.libraryRefs ?? []).includes(it.referenceId))
+    return {
+      id: fw.id,
+      title: `${fw.label} — ${fw.deadline || 'no deadline'}`,
+      content: (
+        <div className="flex flex-col gap-2">
+          {onSelectFramework && (
+            <div>
+              <RoleButton
+                dense
+                onClick={() => onSelectFramework(fw)}
+                aria-label={`${verbLabel('open')} ${fw.label}`}
+              >
+                {verbLabel('open')}
+              </RoleButton>
+            </div>
+          )}
+          <LibraryList
+            title={`Library documents for ${fw.label}`}
+            hideTitle
+            results={docs.slice(0, 6).map(asResult)}
+            emptyThing="library cross-references"
+            description={docs.length > 6 ? `+${docs.length - 6} more` : undefined}
+            onSelect={onSelectLibrary}
+          />
+        </div>
+      ),
+    }
+  })
 
   return (
     <div className="space-y-4">
@@ -367,81 +379,54 @@ export function DeveloperImplementationView({
       </div>
 
       {/* ── Algorithm coverage strip ─────────────────────────────── */}
-      <section
-        data-section-id="developer-algorithm-coverage"
-        className="glass-panel p-4 space-y-3 scroll-mt-20"
-      >
-        <header className="flex items-center gap-2">
-          <FlaskConical size={16} className="text-secondary" />
-          <h3 className="text-base font-semibold font-display text-heading">Algorithm coverage</h3>
-          <span className="text-xs text-muted-foreground">
-            Post-quantum families that show up across your applicable standards
-          </span>
-        </header>
-        {familyEntries.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No algorithm-tagged library docs matched your applicable frameworks yet. Add an industry
-            and country to your profile and we will rebuild this list.
-          </p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {familyEntries.slice(0, 12).map(({ family, items }) => {
-              const target = ALG_LINK[family] // eslint-disable-line security/detect-object-injection
-              const href = !target
-                ? '/algorithms'
-                : 'algo' in target
-                  ? `/algorithms?algo=${encodeURIComponent(target.algo)}`
-                  : `/algorithms?tab=detailed&highlight=${encodeURIComponent(target.highlight)}`
-              return (
-                <Link
-                  key={family}
-                  to={href}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-primary/30 bg-primary/5 text-xs text-foreground hover:border-primary/60 hover:bg-primary/10 transition-colors group"
-                  title={`${items.length} document${items.length === 1 ? '' : 's'} reference ${family}`}
-                >
-                  <span className="font-mono text-primary">{family}</span>
-                  <span className="text-[10px] text-muted-foreground">{items.length}</span>
-                  <ArrowRight
-                    size={11}
-                    className="text-primary/60 group-hover:text-primary transition-colors"
-                  />
-                </Link>
-              )
-            })}
-          </div>
-        )}
-      </section>
+      <StatTiles
+        title="Algorithm coverage"
+        hideTitle={false}
+        description={
+          familyEntries.length === 0
+            ? 'No algorithm-tagged library docs matched your applicable frameworks yet. Add an industry and country to your profile and we will rebuild this list.'
+            : 'Post-quantum families that show up across your applicable standards'
+        }
+        dataAttrs={{ 'data-section-id': 'developer-algorithm-coverage' }}
+        className="scroll-mt-20"
+        status={familyEntries.length === 0 ? 'empty' : 'ready'}
+        emptyThing="algorithm families"
+        emptyReason="does-not-apply"
+        tiles={familyEntries.slice(0, 12).map(({ family, items }) => {
+          const target = ALG_LINK[family] // eslint-disable-line security/detect-object-injection
+          const href = !target
+            ? '/algorithms'
+            : 'algo' in target
+              ? `/algorithms?algo=${encodeURIComponent(target.algo)}`
+              : `/algorithms?tab=detailed&highlight=${encodeURIComponent(target.highlight)}`
+          return {
+            id: family,
+            label: family,
+            value: String(items.length),
+            hint: `document${items.length === 1 ? '' : 's'}`,
+            title: `${items.length} document${items.length === 1 ? '' : 's'} reference ${family}`,
+            onSelect: () => navigate(href),
+          }
+        })}
+      />
 
       {/* ── Implementation jump bar ─────────────────────────────── */}
-      <section
-        data-section-id="developer-implementation-jump"
-        className="glass-panel p-4 space-y-3 scroll-mt-20"
-      >
-        <header className="flex items-center gap-2">
-          <Code2 size={16} className="text-primary" />
-          <h3 className="text-base font-semibold font-display text-heading">
-            Implementation jump bar
-          </h3>
-          <span className="text-xs text-muted-foreground">Open the tools you actually use</span>
-        </header>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          {IMPLEMENTATION_LINKS.map(({ label, desc, to, icon: Icon }) => (
-            <Link
-              key={to}
-              to={to}
-              className="rounded-lg border border-border bg-card/30 p-3 hover:border-primary/40 hover:bg-primary/5 transition-colors group min-w-0"
-            >
-              <div className="flex items-center gap-2 mb-1">
-                <Icon size={14} className="text-primary shrink-0" />
-                <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">
-                  {label}
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground leading-snug">{desc}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <CardGrid
+        title="Implementation jump bar"
+        description="Open the tools you actually use"
+        dataAttrs={{ 'data-section-id': 'developer-implementation-jump' }}
+        className="scroll-mt-20"
+        cards={IMPLEMENTATION_LINKS.map(({ label, desc, to }) => ({
+          id: to,
+          title: label,
+          body: <p className="type-small text-muted-foreground">{desc}</p>,
+          action: {
+            label: verbLabel('open'),
+            ariaLabel: `${verbLabel('open')} ${label}`,
+            href: to,
+          },
+        }))}
+      />
 
       {/* ── Module-level certification status (P11-P1-05) ────────── */}
       <DevModuleCertSummary />
@@ -450,74 +435,15 @@ export function DeveloperImplementationView({
       <CIGateSnippet />
 
       {/* ── Standards → library cross-links ─────────────────────── */}
-      <section
-        data-section-id="developer-standards-impl"
-        className="glass-panel p-4 space-y-3 scroll-mt-20"
-      >
-        <header className="flex items-center gap-2">
-          <ExternalLink size={16} className="text-secondary" />
-          <h3 className="text-base font-semibold font-display text-heading">
-            Standards → implementation docs
-          </h3>
-          <span className="text-xs text-muted-foreground">
-            Each row's library entries link to the canonical RFC / spec
-          </span>
-        </header>
-        {applicable.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No applicable frameworks for this profile.
-          </p>
-        ) : (
-          <ul className="space-y-2">
-            {applicable.slice(0, DEVELOPER_ROWS).map((fw) => {
-              const docs = libraryData.filter((it) =>
-                (fw.libraryRefs ?? []).includes(it.referenceId)
-              )
-              return (
-                <li key={fw.id} className="rounded-2xl border border-border bg-card/30 p-3 min-w-0">
-                  <div className="flex items-baseline justify-between gap-2 mb-1.5">
-                    <Button
-                      variant="ghost"
-                      type="button"
-                      onClick={() => onSelectFramework?.(fw)}
-                      className="h-auto px-0 py-0 text-sm font-semibold text-foreground hover:text-primary truncate"
-                      title={fw.label}
-                    >
-                      {fw.label}
-                    </Button>
-                    <span className="text-[10px] text-muted-foreground shrink-0">
-                      {fw.deadline || 'no deadline'}
-                    </span>
-                  </div>
-                  {docs.length === 0 ? (
-                    <p className="text-xs text-muted-foreground">No library cross-references.</p>
-                  ) : (
-                    <div className="flex flex-wrap gap-1.5">
-                      {docs.slice(0, 6).map((doc) => (
-                        <Button
-                          key={doc.referenceId}
-                          variant="ghost"
-                          type="button"
-                          onClick={() => onSelectLibrary?.(doc)}
-                          className="h-auto text-[11px] px-2 py-0.5 rounded border border-border/60 text-muted-foreground hover:border-primary/40 hover:text-primary truncate"
-                          title={doc.documentTitle}
-                        >
-                          {doc.referenceId}
-                        </Button>
-                      ))}
-                      {docs.length > 6 && (
-                        <span className="text-[10px] text-muted-foreground self-center">
-                          +{docs.length - 6} more
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </section>
+      <AccordionGroup
+        title="Standards → implementation docs"
+        description="Each row's library entries link to the canonical RFC / spec"
+        dataAttrs={{ 'data-section-id': 'developer-standards-impl' }}
+        className="scroll-mt-20"
+        emptyThing="applicable frameworks"
+        emptyReason="does-not-apply"
+        items={standardsItems}
+      />
     </div>
   )
 }

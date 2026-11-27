@@ -57,11 +57,9 @@ describe('timeline step keeps the milestone that was picked', () => {
         name: (accessibleName) => accessibleName.includes(distant.title),
       })
     )
-    const chosen = screen
-      .getAllByRole('radio')
-      .filter((el) => el.getAttribute('aria-checked') === 'true')
+    const chosen = screen.getAllByRole('radio').filter((el) => (el as HTMLInputElement).checked)
     expect(chosen).toHaveLength(1)
-    expect(chosen[0]).toHaveTextContent(distant.title)
+    expect(chosen[0].closest('label')).toHaveTextContent(distant.title)
     expect(sameSummary.length).toBeGreaterThan(0)
   })
 
@@ -79,19 +77,14 @@ describe('timeline step keeps the milestone that was picked', () => {
     expect(form().timelineMilestone).toBeNull()
   })
 
-  it('still marks every card with the same summary value for an answer saved before milestones were kept', () => {
-    const { country, deadlines } = found!
+  it('marks only the own-target answer for an answer saved before milestones were kept', () => {
+    const { country } = found!
     form().setCountry(country)
     form().setTimelinePressure('internal-deadline')
     render(<Step13TimelinePressure />)
-    const distantCount = deadlines.filter((p) => p.endYear > CURRENT_YEAR + 3).length
-    const chosen = screen
-      .getAllByRole('radio')
-      .filter((el) => el.getAttribute('aria-checked') === 'true')
-    // Every distant published card, plus the own-target card whose label covers both.
-    expect(chosen).toHaveLength(distantCount + 1)
-    expect(chosen.some((el) => /Own target or distant deadline/i.test(el.textContent ?? ''))).toBe(
-      true
-    )
+    const chosen = screen.getAllByRole('radio').filter((el) => (el as HTMLInputElement).checked)
+    // A radio group holds one answer: with no milestone saved, "internal-deadline" is the own-target answer.
+    expect(chosen).toHaveLength(1)
+    expect(chosen[0].closest('label')).toHaveTextContent(/Own target or distant deadline/i)
   })
 })
