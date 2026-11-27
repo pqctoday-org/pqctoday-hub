@@ -78,7 +78,7 @@ import {
   type ShapeSection,
 } from '@/components/grammar'
 import { PATENT_FACETS, facetValues } from '../patentFacets'
-import { numberOfTag, patentRichRow, patentTag, tagOfNumber } from '../patentRowParts'
+import { mapsToFips, numberOfTag, patentRichRow, patentTag, tagOfNumber } from '../patentRowParts'
 
 const SORT_LS_KEY = 'pqc-patents-sort'
 const VALID_SORT_KEYS: SortKey[] = ['issueDate', 'impactScore', 'title', 'priorityDate']
@@ -200,9 +200,10 @@ const TABLE_COLUMNS: Record<ColumnId, DataColumn<PatentItem>> = {
     sortable: true,
     className: 'min-w-[240px]',
     render: (p) => (
-      <span className="flex flex-col gap-0.5">
+      <span className="flex flex-col items-start gap-0.5">
         <span className="type-body font-semibold break-words">{p.title}</span>
         <code className="type-code text-muted-foreground">{p.patentNumber}</code>
+        {mapsToFips(p) && <Chip family="category" word="FIPS 203/4/5" />}
       </span>
     ),
     phoneText: (p) => p.title,
@@ -231,7 +232,14 @@ const TABLE_COLUMNS: Record<ColumnId, DataColumn<PatentItem>> = {
     header: COLUMN_LABELS.issueDate,
     phone: 'meta',
     sortable: true,
-    render: (p) => dateCell(p.issueDate),
+    render: (p) => (
+      <span className="flex flex-col items-start gap-0.5">
+        {dateCell(p.issueDate)}
+        {p.publicationKind === 'published_application' && (
+          <Chip family="category" word="Application" />
+        )}
+      </span>
+    ),
     phoneText: (p) => dateCell(p.issueDate),
   },
   priorityDate: {
@@ -843,7 +851,25 @@ export function PatentsViewRedesign({
     }
     return group
   }).filter((g) => (g.items?.length ?? 0) > 0 || g.children)
-  const facetColumn = <FacetColumn groups={facetGroups} label="Filter the patents" />
+  // Live's "More filters": the groups past the first four sit in one closed group, so the column
+  // shows four open groups and one heading instead of thirteen.
+  const moreIds = new Set(PATENT_FACETS.filter((f) => f.more).map((f) => f.param))
+  const moreGroups = facetGroups.filter((g) => moreIds.has(g.id))
+  const columnGroups: FacetColumnGroup[] = [
+    ...facetGroups.filter((g) => !moreIds.has(g.id)),
+    ...(moreGroups.length > 0
+      ? [
+          {
+            id: 'more-filters',
+            title: `Other filters (${moreGroups.length})`,
+            defaultOpen: false,
+            active: moreGroups.some((g) => g.active),
+            children: <FacetColumn groups={moreGroups} label="Other filters" />,
+          },
+        ]
+      : []),
+  ]
+  const facetColumn = <FacetColumn groups={columnGroups} label="Filter the patents" />
 
   const filtersSheet = (
     <FilterDrawer

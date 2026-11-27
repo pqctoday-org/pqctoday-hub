@@ -1078,7 +1078,8 @@ export const ThreatsDashboard: React.FC<{
     label,
     value: severityCount(level).toLocaleString('en-GB'),
     action: level === 'All' ? 'See the list ›' : 'Filter the list ›',
-    pressed: level !== 'All' && selectedCriticality === level,
+    // The All tile is the door that shows when no severity is chosen; the others are quick views.
+    pressed: selectedCriticality === level,
     onSelect: () => {
       const next = level !== 'All' && selectedCriticality === level ? 'All' : level
       setSelectedCriticality(next)
@@ -1139,7 +1140,7 @@ export const ThreatsDashboard: React.FC<{
       ),
       phone: 'title',
       phoneText: (t) => rowTitle(t),
-      className: 'min-w-[220px]',
+      className: 'min-w-[190px]',
     },
     {
       key: 'industry',
@@ -1152,7 +1153,7 @@ export const ThreatsDashboard: React.FC<{
       ),
       phone: 'meta',
       phoneText: (t) => t.industry,
-      className: 'min-w-[130px]',
+      className: 'min-w-[110px]',
     },
     {
       key: 'severity',
@@ -1179,7 +1180,7 @@ export const ThreatsDashboard: React.FC<{
       render: (t) => (
         <span className="line-clamp-2 break-words">{t.pqcReplacement || NOT_YET_SPECIFIED}</span>
       ),
-      className: 'min-w-[200px]',
+      className: 'min-w-[150px]',
     },
   ]
   const bookmarkAction = (t: ThreatItem) => {

@@ -172,6 +172,8 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'cross',
       'open',
       'severity',
+      'nice',
+      'prof',
     ],
     description: 'Threats',
   },

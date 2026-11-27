@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import MiniSearch from 'minisearch'
 import { Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { FacetPill, RecordList, RoleButton } from '@/components/grammar'
+import { BlockFrame, FacetPill, RecordList, RoleButton } from '@/components/grammar'
 import { StoryInput } from '@/components/storybook'
 import type { PatentItem } from '@/types/PatentTypes'
 import { logPatentSearch, logPatentView } from '@/utils/analytics'
@@ -347,52 +347,63 @@ export function PatentSearchPanel({
   )
 
   return (
-    <RecordList
-      title={searching ? 'Search results' : 'Recent grants'}
-      hideTitle={false}
-      aside={
-        onExport && query.trim() ? (
-          <RoleButton
-            emphasis="quiet"
-            dense
-            disabled={!showResults}
-            onClick={() => onExport(currentPatents)}
-          >
-            Export matching patents
-          </RoleButton>
-        ) : !searching && recentRows.length > 0 ? (
-          'shown before you type'
-        ) : undefined
-      }
-      description={searchBox}
-      status={status}
-      rows={rows}
-      total={rows.length}
-      toRow={({ patent, score, matchedFields }) => {
-        const matchLabels = matchedFields
-          .map((f) => FIELD_LABEL[f])
-          .filter(Boolean)
-          .slice(0, 4)
-        return patentRichRow(patent, {
-          hint: searching ? `Relevance: ${Math.round(score * 100)}% of the best match` : undefined,
-          details: searching ? (
-            <p className="type-small text-muted-foreground">
-              {matchLabels.length > 0 && <>Matched: {matchLabels.join(', ')} · </>}
-              Relevance: {Math.round(score * 100)}% of the best match
-            </p>
-          ) : undefined,
-        })
-      }}
-      onOpen={(tag) => {
-        const hit = byTag.get(tag)
-        if (!hit) return
-        logPatentView(hit.patent.patentNumber)
-        onSelectPatent(hit.patent.patentNumber)
-      }}
-      emptyThing="patents"
-      emptyNote="Try broader terms — algorithm name, assignee, or protocol"
-      activeFilter={`Search: “${debouncedQuery}”`}
-    />
+    <div className="flex flex-col gap-3">
+      {/* The box and its examples are one block; the list below it is the latest grants until a query
+          is settled, then its results. */}
+      <BlockFrame
+        title={`Search the ${patents.length.toLocaleString('en-GB')} patents`}
+        hideTitle={false}
+      >
+        {searchBox}
+      </BlockFrame>
+      <RecordList
+        title={searching ? 'Search results' : 'Recent grants'}
+        hideTitle={false}
+        aside={
+          onExport && query.trim() ? (
+            <RoleButton
+              emphasis="quiet"
+              dense
+              disabled={!showResults}
+              onClick={() => onExport(currentPatents)}
+            >
+              Export matching patents
+            </RoleButton>
+          ) : !searching && recentRows.length > 0 ? (
+            'shown before you type'
+          ) : undefined
+        }
+        status={status}
+        rows={rows}
+        total={rows.length}
+        toRow={({ patent, score, matchedFields }) => {
+          const matchLabels = matchedFields
+            .map((f) => FIELD_LABEL[f])
+            .filter(Boolean)
+            .slice(0, 4)
+          return patentRichRow(patent, {
+            hint: searching
+              ? `Relevance: ${Math.round(score * 100)}% of the best match`
+              : undefined,
+            details: searching ? (
+              <p className="type-small text-muted-foreground">
+                {matchLabels.length > 0 && <>Matched: {matchLabels.join(', ')} · </>}
+                Relevance: {Math.round(score * 100)}% of the best match
+              </p>
+            ) : undefined,
+          })
+        }}
+        onOpen={(tag) => {
+          const hit = byTag.get(tag)
+          if (!hit) return
+          logPatentView(hit.patent.patentNumber)
+          onSelectPatent(hit.patent.patentNumber)
+        }}
+        emptyThing="patents"
+        emptyNote="Try broader terms — algorithm name, assignee, or protocol"
+        activeFilter={`Search: “${debouncedQuery}”`}
+      />
+    </div>
   )
 }
 
