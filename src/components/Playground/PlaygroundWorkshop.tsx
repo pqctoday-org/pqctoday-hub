@@ -706,7 +706,9 @@ export const PlaygroundWorkshop = () => {
         <>
           <p className="type-small text-muted-foreground">
             {[
-              showCategory ? indexCategoryName(indexCategoryOf(tool.category)) : null,
+              showCategory
+                ? indexCategoryName(indexCategoryOf(tool.category) as WorkshopCategory)
+                : null,
               DIFFICULTY_LABEL[tool.difficulty],
             ]
               .filter(Boolean)
