@@ -13,9 +13,9 @@
     {
       "tag": "LM-042",
       "name": "Energy & Utilities PQC",
-      "to": "LM-075",
+      "to": "LM-082",
       "relation": "replaced-by",
-      "reason": "The lesson was split up. Its control-systems material moved to the OT lesson.",
+      "reason": "The lesson was retired and its saved progress moved to the OT lesson. It has since been restored as Energy, Utilities & Grid PQC.",
       "date": "2026-10-01"
     },
     {

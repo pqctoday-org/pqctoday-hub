@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import {
   computeObjectiveChanges,
   groupChanges,
+  lessonsCoveredByCards,
+  takeFirstOnSwap,
   CHANGE_LABEL,
   type ObjectiveChange,
 } from './changes'
@@ -291,5 +293,75 @@ describe('the same change in several objectives', () => {
     }
     const groups = groupChanges([mk('o'), mk('o2')].flatMap((o) => computeObjectiveChanges(o)))
     expect(groups.map((g) => g.objectiveIds)).toEqual([['o'], ['o2']])
+  })
+})
+
+describe('the lessons the objective’s own cards tell about (one notice per revision)', () => {
+  const sectionTag = `${TLS}/s:${sections[0].id}`
+  const version = tls.contentVersion ?? 1
+
+  it('covers a lesson with a waiting "Lesson revised" card, and a lesson with a waiting "Curriculum changed" card', () => {
+    const revised = objective(withPrereqs, (b) => {
+      b.lessons[TLS].version = 0
+    })
+    expect(
+      lessonsCoveredByCards(revised, [{ tag: sectionTag, contentVersion: version - 1 }])
+    ).toEqual([TLS])
+    const [, ...others] = takeFirstTags(TLS)
+    const needs = objective([...others, TLS], (b) => {
+      b.prerequisites[TLS] = others
+    })
+    expect(lessonsCoveredByCards(needs)).toEqual([TLS])
+  })
+
+  it('does not cover a revised lesson the cards say nothing about', () => {
+    const o = objective(withPrereqs, (b) => {
+      b.lessons[TLS].version = 0
+    })
+    expect(computeObjectiveChanges(o)).toEqual([])
+    expect(lessonsCoveredByCards(o)).toEqual([])
+  })
+
+  it('keeps the lesson covered after the learner answers the card, so the other notice does not come back', () => {
+    const comments = [{ tag: sectionTag, contentVersion: version - 1 }]
+    const o = objective(withPrereqs, (b) => {
+      b.lessons[TLS].version = 0
+    })
+    const [card] = computeObjectiveChanges(o, comments)
+    const answered = { ...o, acknowledged: [card.id] }
+    expect(computeObjectiveChanges(answered, comments)).toEqual([])
+    expect(lessonsCoveredByCards(answered, comments)).toEqual([TLS])
+    // Also when the comment is gone and only the record of the answer remains.
+    expect(lessonsCoveredByCards(answered, [])).toEqual([TLS])
+  })
+
+  it('keeps the lesson covered after the learner added the new required step', () => {
+    const [first, ...others] = takeFirstTags(TLS)
+    const o = objective([...others, TLS], (b) => {
+      b.prerequisites[TLS] = others
+    })
+    const [card] = computeObjectiveChanges(o)
+    expect(card.addTag).toBe(first)
+    // What the store does when the learner presses Add and the card is answered.
+    const added = {
+      ...o,
+      steps: [...o.steps, step(first, 20)],
+      acknowledged: [card.id],
+    }
+    expect(computeObjectiveChanges(added)).toEqual([])
+    expect(lessonsCoveredByCards(added)).toEqual([TLS])
+  })
+})
+
+describe('the take-first lessons of a swapped-in lesson', () => {
+  it('lists those the objective does not hold, by title, and none it holds', () => {
+    const need = takeFirstTags('LM-074')
+    expect(need.length).toBeGreaterThanOrEqual(2)
+    const none = objective(['LM-032'])
+    expect(takeFirstOnSwap(none, 'LM-074').map((l) => l.tag)).toEqual(need)
+    expect(takeFirstOnSwap(none, 'LM-074')[0].title).toBe(lessonByTag(need[0])!.title)
+    const holdsOne = objective([need[0], 'LM-032'])
+    expect(takeFirstOnSwap(holdsOne, 'LM-074').map((l) => l.tag)).toEqual(need.slice(1))
+    expect(takeFirstOnSwap(objective([...need, 'LM-032']), 'LM-074')).toEqual([])
   })
 })
