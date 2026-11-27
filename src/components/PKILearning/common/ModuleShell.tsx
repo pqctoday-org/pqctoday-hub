@@ -32,6 +32,7 @@ import { ArrowRight, ArrowLeft, Wrench, CheckCircle2, GraduationCap } from 'luci
 import { Button } from '@/components/ui/button'
 import { PageTabBar } from '@/components/grammar'
 import { WorkshopStartOver, WorkshopStepFooter } from './WorkshopStepNav'
+import { LessonStepBarHost } from './lessonStepBar'
 import { useEmbeddedLearn } from '../embeddedLearnContext'
 import { getModuleDeepLink } from '@/hooks/useModuleDeepLink'
 import { useIsEmbedded } from '@/embed/EmbedProvider'
@@ -206,7 +207,16 @@ interface WorkshopStepperProps {
   renderStep: (index: number, configKey: number, goToStep: (step: number) => void) => ReactNode
 }
 
-function WorkshopStepper({
+/** The workshop stepper. A guided flow inside a step hands its own steps to the one step bar below it. */
+function WorkshopStepper(props: WorkshopStepperProps) {
+  return (
+    <LessonStepBarHost>
+      <WorkshopStepperBody {...props} />
+    </LessonStepBarHost>
+  )
+}
+
+function WorkshopStepperBody({
   moduleId,
   parts,
   visibleIndices,

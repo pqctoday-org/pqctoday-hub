@@ -25,8 +25,8 @@ import {
   ToolFrame,
   verbLabel,
   type OperationEntry,
-  type Pkcs11Call,
   type Pkcs11Key,
+  type Pkcs11OriginFilter,
   type ToolFrameSlots,
   type ToolSlot,
 } from '@/components/grammar'
@@ -50,6 +50,7 @@ import { evidenceForTool } from '../toolEvidence'
 import { WORKSHOP_TOOLS } from '../workshopRegistry'
 import { PlaygroundCapabilityBanner } from '../common/PlaygroundCapabilityBanner'
 import { toolCheckQuestions } from './toolChecks'
+import { groupPkcs11Calls, pkcs11CallOrigin } from './pkcs11Calls'
 import { playgroundToolMeta, routeKeyOfTool, type PlaygroundToolMeta } from './toolMeta'
 import { buildToolRunManifest } from './toolRunRecord'
 import {
@@ -243,32 +244,6 @@ function NextToolSuggestion({
 
 /* ------------------------------------------------------------------ PKCS#11 (T9) */
 
-const CRYPTOGRAPHIC_CALL =
-  /^C_(GenerateKey|GenerateKeyPair|Sign|Verify|Encrypt|Decrypt|Digest|Wrap|Unwrap|Derive|Encapsulate|Decapsulate|GenerateRandom|SeedRandom|SignMessage|VerifyMessage|EncryptMessage|DecryptMessage|WrapKey|UnwrapKey|DeriveKey)/
-
-/** Calls grouped by function: the function, its return, and how many times it ran. */
-export function groupPkcs11Calls(
-  log: readonly { fn: string; rvName: string; isStepHeader?: true }[]
-): Pkcs11Call[] {
-  const by = new Map<string, Pkcs11Call>()
-  for (const e of log) {
-    if (e.isStepHeader) continue
-    const row = by.get(e.fn)
-    if (row) {
-      row.count += 1
-      if (e.rvName && row.returned !== e.rvName) row.returned = 'mixed'
-    } else {
-      by.set(e.fn, {
-        fn: e.fn,
-        returned: e.rvName || 'CKR_OK',
-        count: 1,
-        cryptographic: CRYPTOGRAPHIC_CALL.test(e.fn),
-      })
-    }
-  }
-  return [...by.values()]
-}
-
 /* ------------------------------------------------------------------ HSM context bridge */
 
 /**
@@ -353,6 +328,7 @@ export function PlaygroundToolFrame({
     [session]
   )
   const [savedAt, setSavedAt] = React.useState<number | null>(null)
+  const [originFilter, setOriginFilter] = React.useState<Pkcs11OriginFilter>('all')
   const saveArtifact = useSaveArtifact()
 
   // The provider below wraps the whole frame, so this component reads the store directly.
@@ -373,7 +349,12 @@ export function PlaygroundToolFrame({
   }
 
   const snapshots = [...live.hsm.values()]
-  const calls = groupPkcs11Calls(snapshots.flatMap((s) => s.log))
+  const allLog = snapshots.flatMap((s) => s.log)
+  // The counts the frame reports are everything the engine recorded; the panel lists what the origin filter keeps.
+  const allCalls = groupPkcs11Calls(allLog)
+  const calls = groupPkcs11Calls(
+    originFilter === 'all' ? allLog : allLog.filter((e) => pkcs11CallOrigin(e) === originFilter)
+  )
   const keys: Pkcs11Key[] = snapshots.flatMap((s) =>
     s.keys.map((k) => ({
       handle: String(k.handle),
@@ -470,8 +451,8 @@ export function PlaygroundToolFrame({
         {hasEngine && has('T9') && (
           <div
             data-testid="pkcs11-frame"
-            data-pkcs11-calls={calls.reduce((n, c) => n + c.count, 0)}
-            data-pkcs11-crypto-calls={calls
+            data-pkcs11-calls={allCalls.reduce((n, c) => n + c.count, 0)}
+            data-pkcs11-crypto-calls={allCalls
               .filter((c) => c.cryptographic)
               .reduce((n, c) => n + c.count, 0)}
             data-pkcs11-keys={keys.length}
@@ -497,7 +478,14 @@ export function PlaygroundToolFrame({
             {verbLabel('close')}
           </RoleButton>
         </div>
-        <Pkcs11Panel calls={calls} keys={keys} tab={panelTab} onTabChange={(t) => setPanel(t)} />
+        <Pkcs11Panel
+          calls={calls}
+          keys={keys}
+          tab={panelTab}
+          onTabChange={(t) => setPanel(t)}
+          origin={originFilter}
+          onOriginChange={setOriginFilter}
+        />
       </div>
     )
   }

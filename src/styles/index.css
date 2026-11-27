@@ -197,6 +197,11 @@
   body:has([data-mobile-bottom-bar]) aside[data-record-viewer] {
     bottom: var(--mobile-nav-height);
   }
+  /* The PKCS#11 panel of a tool page is a bottom sheet too: above the bottom bar, never under it. */
+  body:has([data-mobile-bottom-bar]) [data-pkcs11-panel] {
+    bottom: var(--mobile-nav-height);
+    max-height: calc(70dvh - var(--mobile-nav-height));
+  }
 }
 
 @layer base {

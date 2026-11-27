@@ -3,7 +3,10 @@
 import { describe, expect, it } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { PlaygroundToolFrame, groupPkcs11Calls, splitFirstSentence } from './PlaygroundToolFrame'
+import * as React from 'react'
+import { useToolSession } from './toolSession'
+import { PlaygroundToolFrame, splitFirstSentence } from './PlaygroundToolFrame'
+import { groupPkcs11Calls } from './pkcs11Calls'
 
 const renderFrame = (routeKey: string, search = '') =>
   render(
@@ -63,5 +66,65 @@ describe('PlaygroundToolFrame', () => {
       { fn: 'C_Sign', returned: 'CKR_OK', count: 2, cryptographic: true },
       { fn: 'C_Login', returned: 'CKR_OK', count: 1, cryptographic: false },
     ])
+  })
+
+  it('the PKCS#11 panel filters calls by origin and keeps the counts of everything the engine recorded', () => {
+    const entry = (id: number, fn: string, origin?: string) => ({
+      id,
+      timestamp: '10:00:0' + id,
+      fn,
+      args: 'a' + id,
+      rvHex: '0x00000000',
+      rvName: 'CKR_OK',
+      ms: 1,
+      ok: true,
+      origin,
+    })
+    function Publisher() {
+      const session = useToolSession()
+      React.useEffect(() => {
+        session?.publishHsm('t', {
+          log: [
+            entry(4, 'C_Sign', 'operate:sign'),
+            entry(3, 'C_DeriveKey', 'build:acvp'),
+            entry(2, 'C_EncapsulateKey', 'learn'),
+            entry(1, 'C_Login', 'setup'),
+          ],
+          keys: [],
+          phase: 'session_open',
+          engine: 'rust',
+          error: null,
+        })
+      }, [session])
+      return null
+    }
+    const { container } = render(
+      <MemoryRouter initialEntries={['/playground/slh-dsa?panel=calls']}>
+        <PlaygroundToolFrame
+          routeKey="slh-dsa"
+          name="Sample tool"
+          category="HSM / PKCS#11"
+          brief={{ whatYouWillDo: 'Do the first thing. Then the second thing.' }}
+        >
+          <Publisher />
+        </PlaygroundToolFrame>
+      </MemoryRouter>
+    )
+    const panel = container.querySelector('[data-pkcs11-panel]') as HTMLElement
+    expect(panel).not.toBeNull()
+    expect(screen.getByText('4 calls · 3 cryptographic')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Build' }))
+    expect(screen.getByText('1 calls · 1 cryptographic')).toBeInTheDocument()
+    expect(screen.queryByText('C_Sign')).toBeNull()
+    expect(screen.getByRole('button', { name: 'C_DeriveKey' })).toBeInTheDocument()
+    // The frame's own counts stay what the engine recorded.
+    expect(container.querySelector('[data-testid="pkcs11-frame"]')).toHaveAttribute(
+      'data-pkcs11-calls',
+      '4'
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Setup' }))
+    expect(screen.getByText('C_Login')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'All' }))
+    expect(screen.getByText('4 calls · 3 cryptographic')).toBeInTheDocument()
   })
 })

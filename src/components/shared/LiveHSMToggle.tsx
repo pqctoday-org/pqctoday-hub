@@ -5,7 +5,7 @@
  * Renders the shared EngineBar: the engine and session status, and the switch "Use the browser
  * HSM" (persisted via the useHSMMode store). Inside a Playground tool frame it draws in the
  * frame's engine slot; elsewhere it draws where it is placed. A failed start names the cause,
- * keeps the page usable and offers "Try again" and "Run without the HSM".
+ * keeps the page usable and offers "Try again" only.
  *
  * Usage:
  *   const hsm = useHSM()
@@ -89,9 +89,6 @@ export const LiveHSMToggle = ({
         <span className="flex flex-wrap gap-2">
           <RoleButton dense onClick={() => void hsm.initialize()}>
             {verbLabel('tryAgain')}
-          </RoleButton>
-          <RoleButton dense emphasis="quiet" onClick={() => handleUse(false)}>
-            Run without the HSM
           </RoleButton>
         </span>
       )}

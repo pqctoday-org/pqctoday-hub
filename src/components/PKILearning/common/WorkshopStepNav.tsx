@@ -6,6 +6,7 @@
  * tree certificates) all use these, so the wording and the guided-cue targets are the same.
  */
 import { RoleButton, WizardFooter, verbLabel } from '@/components/grammar'
+import { useHostedFlowBar } from './lessonStepBar'
 
 interface WorkshopStepFooterProps {
   /** The current step, counting from 0, among the steps shown. */
@@ -33,15 +34,30 @@ export function WorkshopStepFooter({
   onFinish,
   finishDisabled,
 }: WorkshopStepFooterProps) {
-  const last = position >= total - 1
+  // A guided flow inside this step hands over its own steps: Back, Skip step and Next step walk
+  // through them first, then on to the lesson's next step (one bar on the page).
+  const flow = useHostedFlowBar()
+  const flowOpen = flow !== null && flow.step < flow.total - 1
+  const flowStarted = flow !== null && flow.step > 0
+  const last = position >= total - 1 && !flowOpen
   return (
     <WizardFooter
       step={position + 1}
       total={total}
-      onBack={onBack}
-      onSkip={onSkip}
-      onNext={last ? onFinish : onNext}
-      nextDisabled={last ? finishDisabled : undefined}
+      more={flowOpen}
+      backOnFirst={flowStarted}
+      onBack={flowStarted && flow ? flow.onBack : onBack}
+      onSkip={flowOpen && flow ? flow.onSkip : onSkip}
+      onNext={
+        flowOpen && flow
+          ? flow.onNext
+          : () => {
+              flow?.onLast?.()
+              if (last) onFinish()
+              else onNext()
+            }
+      }
+      nextDisabled={flowOpen && flow ? flow.nextDisabled : last ? finishDisabled : undefined}
       targets={{
         back: 'learn-stepper-prev',
         skip: 'learn-stepper-skip',

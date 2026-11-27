@@ -53,8 +53,6 @@ export interface ToolOutputProps {
   error?: string
   /** Error: runs the same operation again. */
   onRetry?: () => void
-  /** Error on an HSM tool: runs the operation without the HSM. */
-  onRunWithoutHsm?: () => void
   /** The operation log, one line per call. */
   operations?: OperationEntry[]
   onCopyLog?: () => void
@@ -78,7 +76,6 @@ export function ToolOutput({
   firstVerb,
   error,
   onRetry,
-  onRunWithoutHsm,
   operations,
   onCopyLog,
   values,
@@ -120,11 +117,6 @@ export function ToolOutput({
           </p>
           <div className="flex flex-wrap gap-2">
             {onRetry && <RoleButton onClick={onRetry}>{verbLabel('tryAgain')}</RoleButton>}
-            {onRunWithoutHsm && (
-              <RoleButton emphasis="quiet" onClick={onRunWithoutHsm}>
-                {verbLabel('runWithoutHsm')}
-              </RoleButton>
-            )}
           </div>
         </div>
       )}

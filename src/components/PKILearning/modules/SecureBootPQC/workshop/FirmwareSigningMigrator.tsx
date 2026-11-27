@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button'
 import type { HsmFamily } from '@/components/Playground/hsm/HsmContext'
 import { useHSM, type HsmKey } from '@/hooks/useHSM'
 import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
+import { useInLessonStepBar } from '@/components/PKILearning/common/lessonStepBar'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
 import {
   hsm_generateMLDSAKeyPair,
@@ -573,6 +574,8 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
 
   // Live HSM state
   const hsm = useHSM()
+  // In a lesson the lesson's one Start over replaces this tool's own Reset.
+  const inLesson = useInLessonStepBar()
 
   // PQC key handles
   const pqcKeyRef = useRef<{ pubHandle: number; privHandle: number }>({
@@ -606,7 +609,6 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
   // Verify results
   const [pqcVerified, setPqcVerified] = useState<boolean | null>(null)
   const [classicalVerified, setClassicalVerified] = useState<boolean | null>(null)
-  const [changedManifest, setChangedManifest] = useState(false)
   // The tamper test's result (T8), for each signature; cleared whenever the signatures change.
   const [tamperResult, setTamperResult] = useState<{
     classical: { before: boolean; tampered: boolean; restored: boolean }
@@ -660,7 +662,6 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
       setPqcVerified(null)
       setClassicalVerified(null)
       setTamperResult(null)
-      setChangedManifest(false)
       setFileDigestHex('')
       setUploadedFile(file)
       const buf = await file.arrayBuffer()
@@ -805,7 +806,6 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
     setPqcVerified(null)
     setClassicalVerified(null)
     setTamperResult(null)
-    setChangedManifest(false)
 
     const startedAt = performance.now()
     setLogEntries((prev) => [
@@ -976,8 +976,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
     setClassicalVerified(null)
     setPqcVerified(null)
     try {
-      const content = !changedManifest ? buildManifestString(fileBytes) : changedManifestContent()
-      const verified = verifyContent(content)
+      const verified = verifyContent(buildManifestString(fileBytes))
       setClassicalVerified(verified.classical)
       setPqcVerified(verified.pqc)
       return verified
@@ -987,7 +986,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
     } finally {
       setIsProcessing(false)
     }
-  }, [hsm, fileBytes, changedManifest, changedManifestContent, verifyContent])
+  }, [hsm, fileBytes, verifyContent])
 
   // The tamper test (T8): the original manifest, the same manifest with one change, then the
   // original again. Always three rows for each signature.
@@ -1036,7 +1035,6 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
     setPqcVerified(null)
     setClassicalVerified(null)
     setTamperResult(null)
-    setChangedManifest(false)
     setMinimumSequence(String(SAMPLE_MANIFEST_SEQUENCE))
     setPqcCmsDer(null)
     setClassicalCmsDer(null)
@@ -1889,21 +1887,6 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
 
           {isLive && (
             <div className="flex flex-wrap items-center gap-3">
-              <label className="flex items-center gap-2 text-xs">
-                <input
-                  type="checkbox"
-                  checked={changedManifest}
-                  disabled={isProcessing || !signaturesReady}
-                  onChange={(event) => {
-                    setChangedManifest(event.target.checked)
-                    setClassicalVerified(null)
-                    setPqcVerified(null)
-                    setWizardOutput(null)
-                    setSignError('')
-                  }}
-                />
-                Change the received firmware manifest
-              </label>
               <Button
                 onClick={handleVerifyBoth}
                 disabled={isProcessing || !signaturesReady}
@@ -2311,14 +2294,16 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
             className="mb-4"
           />
         )}
-        <Button
-          onClick={handleReset}
-          variant="ghost"
-          className="flex items-center gap-1.5 text-xs text-muted-foreground"
-        >
-          <RotateCcw size={13} />
-          Reset
-        </Button>
+        {!inLesson && (
+          <Button
+            onClick={handleReset}
+            variant="ghost"
+            className="flex items-center gap-1.5 text-xs text-muted-foreground"
+          >
+            <RotateCcw size={13} />
+            Reset
+          </Button>
+        )}
       </div>
 
       {/* StepWizard — per hsm-ui-layout-pattern.md §2.2 */}

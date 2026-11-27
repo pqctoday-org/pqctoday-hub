@@ -127,6 +127,8 @@ describe('Live HSM saved mode preference', () => {
     const view = render(<Harness fail />)
     await screen.findByText('HSM initialization failed: sample initialization error')
     expect(calls.initialize).toHaveBeenCalledTimes(1)
+    // The failure shows its cause and Try again; there is no software fallback to run instead.
+    expect(screen.queryByRole('button', { name: 'Run without the HSM' })).toBeNull()
     view.rerender(<Harness fail={false} />)
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     await screen.findByText(READY)

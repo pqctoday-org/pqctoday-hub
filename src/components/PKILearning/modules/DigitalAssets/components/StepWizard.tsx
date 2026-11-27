@@ -8,11 +8,13 @@ import {
   CodeSection,
   EmptyState,
   FieldTable,
+  RoleButton,
   StepStrip,
   WizardFooter,
   verbLabel,
 } from '@/components/grammar'
 import { PlainEnglishRail } from './PlainEnglishRail'
+import { useLessonFlowBar } from '@/components/PKILearning/common/lessonStepBar'
 
 export interface Step {
   id: string
@@ -52,6 +54,12 @@ interface StepWizardProps {
   onComplete?: () => void
   /** What the last step's button says; default "Finish". */
   completeLabel?: string
+  /**
+   * Inside a lesson the lesson's bar replaces this footer's Back, Skip step and Next step, and the
+   * last step's own button with it. A flow whose last button does something the bar cannot (it opens
+   * the next variant of the flow) sets this so that button stays.
+   */
+  keepCompleteInLesson?: boolean
   onExecute: () => Promise<void>
   isExecuting: boolean
   /** Additional disabled condition for Execute (e.g. HSM not ready). */
@@ -78,6 +86,7 @@ export const StepWizard: React.FC<StepWizardProps> = ({
   onSkip,
   onComplete,
   completeLabel,
+  keepCompleteInLesson = false,
   onExecute,
   isExecuting,
   output,
@@ -121,6 +130,26 @@ export const StepWizard: React.FC<StepWizardProps> = ({
         : Object.keys(output)[0]
       : null)
 
+  const last = currentStepIndex === steps.length - 1
+  const skipStep = () => {
+    if (isExecuting || last || !step) return
+    setSkippedIds((prev) => (prev.includes(step.id) ? prev : [...prev, step.id]))
+    setDoneIds((prev) => prev.filter((id) => id !== step.id))
+    ;(onSkip ?? onNext)()
+  }
+  // Inside a lesson the lesson's step bar steps through this flow (Back, Skip step, Next step), so
+  // this footer keeps only the run button; on a Playground page the flow keeps its own bar.
+  const inLesson = useLessonFlowBar({
+    step: currentStepIndex,
+    total: steps.length,
+    nextDisabled: !isStepComplete || isExecuting,
+    onBack: () => {
+      if (!isExecuting) onBack()
+    },
+    onSkip: skipStep,
+    onNext,
+  })
+
   if (!step) return null
 
   // A step that has just run: ticked, and no longer skipped. (Derived from what the caller says
@@ -129,15 +158,8 @@ export const StepWizard: React.FC<StepWizardProps> = ({
     setDoneIds((prev) => [...prev, step.id])
     setSkippedIds((prev) => prev.filter((id) => id !== step.id))
   }
-  const last = currentStepIndex === steps.length - 1
   const phaseLabel = (phase?: string) =>
     phase ? (phaseLabels?.[phase] ?? phase.charAt(0).toUpperCase() + phase.slice(1)) : undefined
-  const skipStep = () => {
-    if (isExecuting || last) return
-    setSkippedIds((prev) => (prev.includes(step.id) ? prev : [...prev, step.id]))
-    setDoneIds((prev) => prev.filter((id) => id !== step.id))
-    ;(onSkip ?? onNext)()
-  }
 
   return (
     <div className="w-full h-full flex flex-col">
@@ -199,6 +221,7 @@ export const StepWizard: React.FC<StepWizardProps> = ({
           step={currentStepIndex + 1}
           total={steps.length}
           backOnFirst
+          runOnly={inLesson}
           onBack={isExecuting ? undefined : onBack}
           onSkip={skipStep}
           onRunStep={!isStepComplete ? onExecute : undefined}
@@ -208,6 +231,13 @@ export const StepWizard: React.FC<StepWizardProps> = ({
           onNext={last ? (onComplete ?? onBack) : onNext}
           finishLabel={completeLabel}
         />
+        {inLesson && keepCompleteInLesson && last && isStepComplete && (
+          <div className="mt-2 flex">
+            <RoleButton emphasis="secondary" onClick={onComplete ?? onBack}>
+              {completeLabel ?? verbLabel('finish')}
+            </RoleButton>
+          </div>
+        )}
       </div>
 
       {/* Terminal Output + optional Plain-English Rail (stacks <lg, side-by-side ≥lg) */}

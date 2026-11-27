@@ -623,7 +623,25 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
             <Pkcs11Panel
               tab="calls"
               onTabChange={noop}
-              calls={[{ fn: 'C_Sign', returned: 'CKR_OK', count: 2, cryptographic: true }]}
+              origin="all"
+              onOriginChange={noop}
+              calls={[
+                {
+                  fn: 'C_Sign',
+                  returned: 'CKR_OK',
+                  count: 2,
+                  cryptographic: true,
+                  details: [
+                    {
+                      id: 'sign-1',
+                      returned: 'CKR_OK',
+                      time: '10:00:01',
+                      ms: 12,
+                      params: [{ section: 'Mechanism', name: 'Mechanism', value: 'CKM_ML_DSA' }],
+                    },
+                  ],
+                },
+              ]}
               keys={[{ handle: '17', label: 'demo', role: 'private', size: '64 B' }]}
             />
           ),
@@ -758,7 +776,6 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
           label="Key output"
           error="The HSM session is not ready."
           onRetry={noop}
-          onRunWithoutHsm={noop}
         />
         <ToolOutput
           state="done"

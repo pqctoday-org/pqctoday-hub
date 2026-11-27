@@ -80,3 +80,34 @@ describe('wizard footer: the shared step bar', () => {
     )
   })
 })
+
+describe('wizard footer: inside a page that has its own step bar', () => {
+  it('runOnly keeps the run button and draws nothing else', () => {
+    const { rerender } = render(
+      <WizardFooter
+        step={1}
+        total={3}
+        runOnly
+        onBack={vi.fn()}
+        onSkip={vi.fn()}
+        onNext={vi.fn()}
+        onRunStep={vi.fn()}
+        runLabel="Generate keys"
+      />
+    )
+    expect(screen.getByRole('button', { name: 'Generate keys' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Skip step' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Next step' })).toBeNull()
+    expect(screen.queryByText('Step 1 of 3')).toBeNull()
+    rerender(<WizardFooter step={1} total={3} runOnly onNext={vi.fn()} />)
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.queryByText('Step 1 of 3')).toBeNull()
+  })
+  it('more keeps Skip step and Next step on the last of its own steps', () => {
+    render(<WizardFooter step={3} total={3} more onSkip={vi.fn()} onNext={vi.fn()} />)
+    expect(screen.getByRole('button', { name: 'Skip step' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next step' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Finish' })).toBeNull()
+  })
+})
