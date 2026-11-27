@@ -49,7 +49,10 @@ for (const { route, width, algorithm } of [
     await closeSetup(page)
     await verify.click()
     await expect(page.getByText('Signature verified', { exact: true })).toBeVisible()
-    await page.getByRole('button', { name: 'Disable', exact: true }).click()
+    await page
+      .getByRole('button', { name: 'Disable', exact: true })
+      .or(page.getByRole('switch', { name: 'Use the browser HSM' }))
+      .click()
     await expect(verify).toBeDisabled()
     await expect(page.getByText(/Signed via PKCS#11/)).toHaveCount(0)
   })

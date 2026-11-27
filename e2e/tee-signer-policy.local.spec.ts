@@ -40,7 +40,9 @@ for (const route of routes) {
           exact: true,
         })
         .last()
+      await openSetup(page)
       await expect(signer).toHaveValue('provisioning')
+      await closeSetup(page)
       await execute.click()
       await expect(outcome).toBeVisible({ timeout: 20_000 })
       await expect(

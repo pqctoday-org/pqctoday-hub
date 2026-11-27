@@ -33,12 +33,18 @@ for (const width of [1280, 390]) {
     // must produce all three independent views and the bounded conclusion.
     await openSetup(page)
     await page.getByRole('button', { name: '128 B', exact: true }).click()
+    // The size is in the address; wait until the page shows it before generating.
+    await expect(page.getByRole('button', { name: '128 B', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
     await closeSetup(page)
     await page.getByRole('button', { name: 'Generate CSPRNG', exact: true }).click()
     const run = page.getByRole('button', {
       name: 'Run the checks on all three samples',
       exact: true,
     })
+    await expect(run).toBeEnabled()
     await run.focus()
     await page.keyboard.press('Space')
     await expect(

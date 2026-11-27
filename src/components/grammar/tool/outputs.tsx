@@ -309,9 +309,11 @@ export function OperationBar({
             data-next-operation={isNext || undefined}
             onClick={o.onRun}
             className={cn(
-              // On a phone the next operation is pinned above the bottom bar, full width, 48 px.
+              // On a phone, in a tool page, the next operation is pinned above the bottom bar, full
+              // width, 48 px. The same tool inside a Learn workshop is not pinned: the workshop
+              // has a bar of its own there.
               isNext &&
-                'max-md:fixed max-md:inset-x-4 max-md:bottom-[calc(var(--mobile-nav-height)+8px)] max-md:z-40 max-md:min-h-12 max-md:w-full max-md:max-w-[calc(100%-2rem)] max-md:shadow-lg'
+                'max-md:[[data-tool-frame]_&]:fixed max-md:[[data-tool-frame]_&]:inset-x-4 max-md:[[data-tool-frame]_&]:bottom-[calc(var(--mobile-nav-height)+8px)] max-md:[[data-tool-frame]_&]:z-40 max-md:[[data-tool-frame]_&]:min-h-12 max-md:[[data-tool-frame]_&]:w-full max-md:[[data-tool-frame]_&]:max-w-[calc(100%-2rem)] max-md:[[data-tool-frame]_&]:shadow-lg'
             )}
           >
             {running ? 'Running…' : ordered ? `${i + 1}. ${o.label}` : o.label}
@@ -325,7 +327,7 @@ export function OperationBar({
         </RoleButton>
       )}
       {/* Room under the content for the pinned button on a phone. */}
-      <div aria-hidden="true" className="h-14 w-full md:hidden" />
+      <div aria-hidden="true" className="hidden h-14 w-full max-md:[[data-tool-frame]_&]:block" />
     </div>
   )
 }

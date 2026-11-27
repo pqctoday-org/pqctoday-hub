@@ -49,6 +49,11 @@ const SHARED_ROOTS = [
   'src/data/',
   'src/services/',
   'src/store/',
+  // The UX grammar and the tool frame's shared hooks are drawn by every tool; a mention in them
+  // says nothing about the tool that imports them.
+  'src/components/grammar/',
+  'src/components/Playground/toolFrame/',
+  'src/lib/',
 ]
 
 /** Headline families worth guarding. Deliberately not every string in the

@@ -145,12 +145,12 @@ describe('OperationBar', () => {
     expect(nextOperation(ops(['keygen', 'sign']))?.id).toBe('verify')
   })
 
-  it('pins the next operation on a phone: fixed, full width, 48 px', () => {
+  it('pins the next operation on a phone inside a tool page: fixed, full width, 48 px', () => {
     render(<OperationBar operations={ops([])} />)
     const next = screen.getByRole('button', { name: 'Generate key pair' })
-    expect(next.className).toContain('max-md:fixed')
-    expect(next.className).toContain('max-md:min-h-12')
-    expect(next.className).toContain('max-md:w-full')
+    expect(next.className).toContain('max-md:[[data-tool-frame]_&]:fixed')
+    expect(next.className).toContain('max-md:[[data-tool-frame]_&]:min-h-12')
+    expect(next.className).toContain('max-md:[[data-tool-frame]_&]:w-full')
   })
 
   it('shows Running… and busy on the running operation, and disables the others', () => {

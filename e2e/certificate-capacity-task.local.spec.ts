@@ -61,6 +61,7 @@ for (const width of [1280, 390]) {
     await expect(renewal).toHaveValue('240')
     await expect(row).toContainText('5,795')
 
+    await closeSetup(page)
     const download = page.waitForEvent('download')
     await downloadFromMenu(page, 'Download estimate (CSV)')
     const csv = readFileSync(await (await download).path(), 'utf8')
@@ -69,6 +70,7 @@ for (const width of [1280, 390]) {
     expect(csv).toContain('11590')
     expect(csv).toContain('14899')
 
+    await openSetup(page)
     await template.fill('1024')
     await closeSetup(page)
     await expect(row).toContainText('6,307')
