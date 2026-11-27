@@ -33,7 +33,7 @@ describe('CRQC scenario reference-date checkboxes', () => {
     expect(boxes.length).toBeGreaterThanOrEqual(8)
     for (const b of boxes) expect(b).toBeChecked()
     const tile = screen.getByText('Reference dates before scenario').closest('li')!
-    const tileCount = () => Number(tile.querySelector('.type-section-title')!.textContent)
+    const tileCount = () => Number(tile.querySelector('[data-tile-value]')!.textContent)
     const before = tileCount()
     const cnsa = screen.getByRole('checkbox', {
       name: /Applies to my systems: CNSA 2\.0 .*National Security System acquisitions/,
