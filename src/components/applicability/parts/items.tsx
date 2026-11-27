@@ -10,6 +10,7 @@ import type { ApplicabilityResult, ApplicabilityTier } from '../../../utils/appl
 import { TIER_STYLES } from './tierStyles'
 import { ReviewedBadge } from '../../ui/ReviewedBadge'
 import { Button } from '../../ui/button'
+import { Chip } from '@/components/grammar'
 
 /**
  * Compact tier badge — used inline next to item titles when the tier needs
@@ -18,14 +19,7 @@ import { Button } from '../../ui/button'
  */
 export function TierBadge({ tier }: { tier: ApplicabilityTier }) {
   // eslint-disable-next-line security/detect-object-injection
-  const styles = TIER_STYLES[tier]
-  return (
-    <span
-      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium ${styles.chip}`}
-    >
-      {styles.label}
-    </span>
-  )
+  return <Chip family="category" word={TIER_STYLES[tier].label} />
 }
 
 export function FrameworkItem({
@@ -45,9 +39,7 @@ export function FrameworkItem({
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-sm font-medium text-foreground">{fw.label}</span>
-          {fw.requiresPQC && !compact && (
-            <span className="text-[10px] uppercase tracking-wide text-primary">PQC</span>
-          )}
+          {fw.requiresPQC && !compact && <Chip family="category" word="PQC" />}
           {frameworkDateLine(fw).kind !== 'none' && !compact && (
             <span className="text-[10px] text-muted-foreground">{frameworkDateLine(fw).text}</span>
           )}
@@ -95,7 +87,14 @@ export function ThreatItem({
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-sm font-medium text-foreground">{t.threatId}</span>
-          <span className="text-[10px] uppercase text-status-warning">{t.criticality}</span>
+          {t.criticality === 'Critical' ||
+          t.criticality === 'High' ||
+          t.criticality === 'Medium' ||
+          t.criticality === 'Low' ? (
+            <Chip family="severity" word={t.criticality} />
+          ) : (
+            <Chip family="category" word={t.criticality} />
+          )}
         </div>
         <p className="text-xs text-muted-foreground line-clamp-1">{t.description}</p>
       </div>

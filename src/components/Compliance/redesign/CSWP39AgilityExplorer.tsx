@@ -1,23 +1,35 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 // Redesigned NIST CSWP.39 explorer: turns a ~10-section vertical dump into a
-// navigable, role-aware playbook with three sub-views — the 5-step agility
-// cycle, a 4-tier maturity self-check, and an auditor evidence map.
+// navigable, role-aware playbook with three views — the 5-step agility cycle, a 4-tier
+// maturity exploration, and an auditor evidence map. On the grammar: the views are one facet
+// row (`?cswpview=`), the steps and tiers are step strips (block 12), the frameworks tagged for a
+// step are a record list (block 1) whose rows open the one record viewer, the regulation and
+// hybrid stances are card grids (block 6), the dossiers an accordion group (block 7) and the
+// extraction figures stat tiles (block 4).
 
 import { useMemo, useState } from 'react'
-import {
-  RefreshCw,
-  FileText,
-  GraduationCap,
-  Check,
-  ExternalLink,
-  ArrowRight,
-  ChevronRight,
-  Database,
-} from 'lucide-react'
+import { Check, ExternalLink } from 'lucide-react'
 import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
-import { ScrollFadeContainer } from '@/components/ui/ScrollFadeContainer'
+import {
+  AccordionGroup,
+  BlockFrame,
+  CardGrid,
+  Chip,
+  ChipRow,
+  EmptyState,
+  FilterRow,
+  RecordList,
+  RoleButton,
+  StatTiles,
+  StepStrip,
+  roleButtonClass,
+  verbLabel,
+  type AccordionItem,
+  type GridCard,
+  type StatTile,
+} from '@/components/grammar'
+import { StickerCard } from '@/components/storybook'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { deepLinkSelector, useScrollToDeepLinkTarget } from '@/hooks/useScrollToDeepLinkTarget'
 import { MaturityEvidenceGrid } from '../MaturityEvidenceGrid'
@@ -33,7 +45,6 @@ import {
 } from '../cswp39Data'
 import {
   STEP_OWNERS,
-  STEP_TONE,
   SATISFIES_ROWS,
   HYBRID_ROWS,
   DOSSIER_DEFS,
@@ -41,7 +52,6 @@ import {
   resolveCswp39View,
   type Cswp39SubView as SubView,
 } from './cswp39RedesignData'
-import { TONES, pillClasses, type Tone } from './tones'
 import type { Cswp39Params } from '../useComplianceUrlState'
 
 const SUB_VIEWS: { id: SubView; label: string }[] = [
@@ -50,13 +60,6 @@ const SUB_VIEWS: { id: SubView; label: string }[] = [
   { id: 'evidence', label: 'Evidence map' },
 ]
 
-const TIER_TONE: Record<'error' | 'warning' | 'info' | 'success', Tone> = {
-  error: 'error',
-  warning: 'warning',
-  info: 'info',
-  success: 'success',
-}
-
 interface CSWP39AgilityExplorerProps {
   /** Jump to the Landscape pillar table pre-filtered to a framework. */
   onNavigateToFramework?: (
@@ -64,7 +67,7 @@ interface CSWP39AgilityExplorerProps {
     searchQuery: string
   ) => void
   /**
-   * Open one framework's drawer (?framework=<id>). Used for the "Frameworks
+   * Open one framework in the record viewer (?framework=<id>). Used for the "Frameworks
    * tagged for this step" list: those rows span every pillar, so a jump to the
    * Compliance pillar filtered by label landed on an empty table for the ones
    * that are standards or certification bodies (deep-link refresh, 2026-10-02).
@@ -97,15 +100,14 @@ export function CSWP39AgilityExplorer({
   const params = onParamsChange ? (urlParams ?? {}) : localParams
   const update = (patch: Cswp39Params, opts?: { push?: boolean }) =>
     onParamsChange ? onParamsChange(patch, opts) : setLocalParams((prev) => ({ ...prev, ...patch }))
-  // A fresh evref deep-link (e.g. from a Landscape drawer crosswalk) shows the
-  // evidence view unless the URL names another one explicitly; the page's
-  // cross-walk handler drops `cswpview` when it sets a new `evref`.
+  // A fresh evref deep-link (e.g. from a framework's crosswalk button) shows the evidence view
+  // unless the URL names another one explicitly; the page's cross-walk handler drops `cswpview`
+  // when it sets a new `evref`.
   const { view, step: stepId, tier, dossier: openDossier } = resolveCswp39View(params, evref)
   const setView = (v: SubView) => update({ cswpview: v })
   const setStepId = (id: CSWP39Step['id']) => update({ step: id })
   const setTier = (t: number) => update({ mtier: String(t) })
-  // Opening a dossier is opening a resource (push, Back closes it); closing
-  // replaces.
+  // Opening a dossier is opening a resource (push, Back closes it); closing replaces.
   const setOpenDossier = (id: string | null) =>
     update({ dossier: id, ...(id ? { cswpview: 'evidence' } : {}) }, { push: !!id })
 
@@ -132,83 +134,48 @@ export function CSWP39AgilityExplorer({
 
   return (
     <div className="space-y-4" id="cswp39-cross-walk">
-      {/* Compact hero */}
-      <div className="glass-panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <RefreshCw size={20} />
-          </span>
-          <div>
-            <h2 className="text-base font-bold font-display text-heading">
-              Operational playbook based on NIST CSWP 39
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              PQC Today synthesis — not NIST&apos;s section structure · 5-step cycle · 4-tier
-              self-check · {CSWP39_SOURCE_METADATA.documentVersion} ·{' '}
-              {CSWP39_SOURCE_METADATA.publicationDate}
-            </p>
-          </div>
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="type-section-title">Operational playbook based on NIST CSWP 39</h2>
+          <p className="type-small text-muted-foreground">
+            PQC Today synthesis — not NIST&apos;s section structure · 5-step cycle · 4-tier
+            self-check · {CSWP39_SOURCE_METADATA.documentVersion} ·{' '}
+            {CSWP39_SOURCE_METADATA.publicationDate}
+          </p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <a
             href={CSWP39_SOURCE_METADATA.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-input px-3 py-1.5 text-xs font-medium text-foreground hover:border-primary/30"
+            aria-label="Source ›: Official PDF"
+            className={roleButtonClass('secondary', true)}
           >
-            <FileText size={13} />
-            Official PDF
+            <ExternalLink size={14} aria-hidden="true" />
+            {verbLabel('source')}
           </a>
-          <Link
-            to="/learn/standards-bodies"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/10"
-          >
-            <GraduationCap size={13} />
+          <Link to="/learn/standards-bodies" className={roleButtonClass('quiet', true)}>
             Learn module
           </Link>
         </div>
-      </div>
+      </header>
 
       {/* Role lens */}
       {persona && ownedSteps.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-xs">
-          <span className="font-semibold uppercase tracking-wide text-muted-foreground">
-            Role lens
-          </span>
-          <span className="text-foreground/90">
-            As <span className="font-semibold text-primary">{personaLabel(persona)}</span>, you own{' '}
-            <span className="font-semibold text-foreground">{ownedSteps.join(' · ')}</span> in this
-            playbook.
-          </span>
-        </div>
+        <p className="type-small">
+          <span className="type-eyebrow">Role lens</span>{' '}
+          As <span className="font-semibold">{personaLabel(persona)}</span>, you own{' '}
+          <span className="font-semibold">{ownedSteps.join(' · ')}</span> in this playbook.
+        </p>
       )}
 
-      {/* Sub-nav */}
-      <ScrollFadeContainer>
-        <div
-          className="inline-flex rounded-xl border border-input bg-muted/40 p-1"
-          role="tablist"
-          aria-label="CSWP.39 views"
-        >
-          {SUB_VIEWS.map((v) => (
-            <Button
-              key={v.id}
-              type="button"
-              variant="ghost"
-              role="tab"
-              aria-selected={view === v.id}
-              onClick={() => setView(v.id)}
-              className={`h-auto rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                view === v.id
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {v.label}
-            </Button>
-          ))}
-        </div>
-      </ScrollFadeContainer>
+      {/* The three views are one facet (`?cswpview=`), not a second tab bar inside the tab. */}
+      <FilterRow
+        facetKey="cswpview"
+        facets={SUB_VIEWS.map((v) => ({ slug: v.id, label: v.label }))}
+        value={view}
+        onFacetChange={(slug) => slug && setView(slug as SubView)}
+      />
 
       {view === 'cycle' && (
         <CycleView
@@ -248,7 +215,6 @@ function CycleView({
   onOpenFramework?: CSWP39AgilityExplorerProps['onOpenFramework']
 }) {
   const sel = CSWP39_STEPS.find((s) => s.id === stepId) ?? CSWP39_STEPS[0]
-  const selTone = STEP_TONE[sel.id]
   const crosswalk = CSWP39_CROSS_WALK.find((c) => c.stepId === sel.id)?.frameworks ?? []
   const owners = STEP_OWNERS[sel.id]
   // Live, data-driven — reflects each compliance row's own cswp39_tags
@@ -257,168 +223,98 @@ function CycleView({
 
   return (
     <div className="space-y-4">
-      {/* 5-step flow */}
-      <div className="flex flex-col items-stretch gap-2 sm:flex-row">
-        {CSWP39_STEPS.map((s, i) => {
-          const tone = TONES[STEP_TONE[s.id]]
-          const active = s.id === stepId
-          const owned = persona ? STEP_OWNERS[s.id].includes(persona) : false
-          return (
-            <div key={s.id} className="flex flex-1 items-center gap-2">
-              <Button
-                type="button"
-                variant="ghost"
-                aria-pressed={active}
-                onClick={() => onStepChange(s.id)}
-                className={`flex h-auto flex-1 flex-col items-center gap-1.5 whitespace-normal rounded-xl border p-3 ${
-                  active
-                    ? `${tone.border} ${tone.softBg}`
-                    : owned
-                      ? `${tone.border} bg-muted/20`
-                      : 'border-border bg-card'
-                }`}
-              >
-                <span
-                  className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm font-extrabold ${
-                    active ? `${tone.solidBg} ${tone.onSolid}` : `bg-muted ${tone.text}`
-                  }`}
-                >
-                  {s.number}
-                </span>
-                <span className="text-center text-[11.5px] font-bold leading-tight text-foreground">
-                  {s.title}
-                </span>
-                {owned && !active && (
-                  <span className="text-[8.5px] font-bold uppercase tracking-wide text-primary">
-                    Your step
-                  </span>
-                )}
-              </Button>
-              {i < CSWP39_STEPS.length - 1 && (
-                <ArrowRight size={14} className="hidden shrink-0 text-muted-foreground sm:block" />
-              )}
-            </div>
-          )
-        })}
-      </div>
-      <p className="text-right text-[11px] italic text-muted-foreground">
+      <StepStrip
+        label="Agility cycle steps"
+        steps={CSWP39_STEPS.map((s) => ({
+          id: s.id,
+          label:
+            persona && STEP_OWNERS[s.id].includes(persona) && s.id !== stepId
+              ? `${s.title} · Your step`
+              : s.title,
+        }))}
+        currentId={stepId}
+        onSelect={(id) => onStepChange(id as CSWP39Step['id'])}
+        className="flex-wrap"
+      />
+      <p className="type-small italic text-muted-foreground">
         The cycle repeats continuously — agility is never &lsquo;done&rsquo;.
       </p>
 
       {/* Selected-step detail */}
-      <div className="glass-panel p-5">
-        <div className="mb-1 flex flex-wrap items-center gap-2">
-          <h3 className="text-base font-bold font-display text-heading">{sel.title}</h3>
-          <span className={pillClasses(selTone)}>{sel.cpmPillar}</span>
-          <span className="font-mono text-[11px] text-muted-foreground">{sel.sectionRef}</span>
+      <StickerCard className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="type-block-title">{sel.title}</h3>
+          <Chip family="category" word={sel.cpmPillar} />
+          <code className="type-code text-muted-foreground">{sel.sectionRef}</code>
         </div>
-        <p className="mb-4 text-xs leading-relaxed text-muted-foreground">{sel.explainer}</p>
+        <p className="type-small text-muted-foreground">{sel.explainer}</p>
 
         <div className="grid gap-5 md:grid-cols-2">
-          {/* What it requires */}
-          <div>
-            <h4 className="mb-2 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-              What the playbook recommends
-            </h4>
-            <ul className="space-y-1.5">
+          <BlockFrame title="What the playbook recommends">
+            <ul className="flex flex-col gap-1.5">
               {sel.requirements.map((r, i) => (
-                <li key={i} className="flex items-start gap-2 text-xs text-foreground/90">
-                  <Check size={13} className="mt-0.5 shrink-0 text-status-success" />
+                <li key={i} className="flex items-start gap-2 type-small">
+                  <Check size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
                   {r}
                 </li>
               ))}
             </ul>
-          </div>
+          </BlockFrame>
 
-          {/* Maps to frameworks + owned by */}
-          <div className="space-y-4">
-            <div>
-              <h4 className="mb-2 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                Maps to frameworks
-              </h4>
-              <div className="space-y-1.5">
+          <div className="flex flex-col gap-4">
+            <BlockFrame title="Maps to frameworks">
+              <ul className="flex flex-col gap-1.5">
                 {crosswalk.map((fw) => (
-                  <Button
-                    key={fw.label}
-                    type="button"
-                    variant="ghost"
-                    onClick={() => onNavigateToFramework?.(fw.targetTab, fw.searchQuery)}
-                    className="flex h-auto w-full items-center gap-2 whitespace-normal rounded-lg border border-border bg-muted/20 px-3 py-2 text-left hover:border-primary/30"
-                  >
-                    <span className="text-xs font-semibold text-foreground">{fw.label}</span>
-                    <span className="min-w-0 flex-1 truncate text-[10.5px] text-muted-foreground">
-                      {fw.hint}
-                    </span>
-                    <ExternalLink size={12} className="shrink-0 text-muted-foreground" />
-                  </Button>
+                  <li key={fw.label} className="flex flex-wrap items-center gap-2">
+                    <RoleButton
+                      dense
+                      onClick={() => onNavigateToFramework?.(fw.targetTab, fw.searchQuery)}
+                    >
+                      {fw.label}
+                    </RoleButton>
+                    <span className="type-small text-muted-foreground">{fw.hint}</span>
+                  </li>
                 ))}
-              </div>
-            </div>
-            <div>
-              <h4 className="mb-2 flex items-center gap-1.5 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                Frameworks tagged for this step
-                <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground">
-                  {liveFrameworks.length}
-                </span>
-              </h4>
-              {liveFrameworks.length > 0 ? (
-                <div className="space-y-1.5">
-                  {liveFrameworks.map((fw) => (
-                    <Button
-                      key={fw.id}
-                      type="button"
-                      variant="ghost"
-                      onClick={() =>
-                        onOpenFramework
-                          ? onOpenFramework(fw.id)
-                          : onNavigateToFramework?.('compliance', fw.label)
-                      }
-                      className="flex h-auto w-full items-center gap-2 whitespace-normal rounded-lg border border-border bg-muted/20 px-3 py-2 text-left hover:border-primary/30"
-                    >
-                      <span className="text-xs font-semibold text-foreground">{fw.label}</span>
-                      <span className="min-w-0 flex-1 truncate text-[10.5px] text-muted-foreground">
-                        {fw.enforcementBody}
-                      </span>
-                      <ExternalLink size={12} className="shrink-0 text-muted-foreground" />
-                    </Button>
-                  ))}
-                </div>
-              ) : (
-                <p className="rounded-lg border border-dashed border-border bg-muted/10 px-3 py-2 text-[11px] text-muted-foreground">
-                  No compliance rows are tagged {sel.cpmPillar.toLowerCase()} yet.
-                </p>
-              )}
-            </div>
-            <div>
-              <h4 className="mb-2 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                Owned by
-              </h4>
-              <div className="flex flex-wrap gap-1.5">
-                {owners.map((pid) => {
-                  const mine = pid === persona
-                  return (
-                    <span
-                      key={pid}
-                      className={`rounded-md border px-2.5 py-1 text-[10px] font-semibold ${
-                        mine
-                          ? 'border-primary/40 bg-primary/10 text-primary'
-                          : 'border-input text-muted-foreground'
-                      }`}
-                    >
-                      {personaLabel(pid)}
-                    </span>
-                  )
+              </ul>
+            </BlockFrame>
+            {liveFrameworks.length > 0 ? (
+              <RecordList
+                title="Frameworks tagged for this step"
+                rows={liveFrameworks}
+                total={liveFrameworks.length}
+                toRow={(fw) => ({
+                  tag: `CMP:${fw.id}`,
+                  title: fw.label,
+                  meta: fw.enforcementBody ? [fw.enforcementBody] : [],
                 })}
-              </div>
-            </div>
+                onOpen={(tag) => {
+                  const id = tag.slice('CMP:'.length)
+                  const fw = liveFrameworks.find((f) => f.id === id)
+                  if (onOpenFramework) onOpenFramework(id)
+                  else onNavigateToFramework?.('compliance', fw?.label ?? id)
+                }}
+                emptyThing="frameworks"
+              />
+            ) : (
+              <BlockFrame title="Frameworks tagged for this step">
+                <EmptyState thing={`compliance rows tagged ${sel.cpmPillar.toLowerCase()}`} reason="not-recorded" />
+              </BlockFrame>
+            )}
+            <ChipRow
+              label="Owned by"
+              chips={owners.map((pid) => ({
+                family: 'category' as const,
+                word: pid === persona ? `${personaLabel(pid)} (you)` : personaLabel(pid),
+              }))}
+            />
           </div>
         </div>
-      </div>
+      </StickerCard>
     </div>
   )
 }
 
-// ── D2: Maturity self-check ─────────────────────────────────────────────────
+// ── D2: Maturity exploration ────────────────────────────────────────────────
 
 function MaturityView({ tier, onTierChange }: { tier: number; onTierChange: (t: number) => void }) {
   const cur = CSWP39_TIERS.find((t) => t.level === tier) ?? CSWP39_TIERS[0]
@@ -427,86 +323,45 @@ function MaturityView({ tier, onTierChange }: { tier: number; onTierChange: (t: 
 
   return (
     <div className="space-y-4">
-      <p className="text-xs text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         Select a tier to explore its characteristics. This navigation does not assess or establish
         your organization’s maturity.
       </p>
-      {/* Tier selector */}
-      <div className="flex flex-col gap-2 sm:flex-row">
-        {CSWP39_TIERS.map((t) => {
-          const tone = TONES[TIER_TONE[t.tone]]
-          const reached = t.level <= tier
-          const active = t.level === tier
-          return (
-            <Button
-              key={t.level}
-              type="button"
-              variant="ghost"
-              aria-pressed={active}
-              onClick={() => onTierChange(t.level)}
-              className={`h-auto flex-1 flex-col items-center whitespace-normal rounded-xl border p-3 ${
-                active
-                  ? `${tone.border} ${tone.softBg}`
-                  : reached
-                    ? `${tone.border} bg-muted/20`
-                    : 'border-border bg-card'
-              }`}
-            >
-              <span
-                className={`text-[9px] font-bold uppercase tracking-wide ${reached ? tone.text : 'text-muted-foreground'}`}
-              >
-                Tier {t.level}
-              </span>
-              <span
-                className={`text-sm font-bold ${reached ? 'text-foreground' : 'text-muted-foreground'}`}
-              >
-                {t.name}
-              </span>
-            </Button>
-          )
-        })}
-      </div>
+      {/* Tier selector: choosing a tier explores it; no tier is marked reached or done. */}
+      <StepStrip
+        label="Maturity tiers"
+        steps={CSWP39_TIERS.map((t) => ({ id: String(t.level), label: `Tier ${t.level} · ${t.name}` }))}
+        currentId={String(tier)}
+        onSelect={(id) => onTierChange(Number(id))}
+        className="flex-wrap"
+      />
 
-      {/* You are here + to reach next */}
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="glass-panel p-5">
-          <div className="mb-2 flex items-center gap-2">
-            <span className={`h-2.5 w-2.5 rounded-full ${TONES[TIER_TONE[cur.tone]].solidBg}`} />
-            <h3 className="text-sm font-bold font-display text-heading">
-              Exploring tier {tier} · {cur.name}
-            </h3>
-          </div>
-          <p className="text-xs leading-relaxed text-muted-foreground">{cur.characteristics}</p>
-        </div>
+        <StickerCard className="flex flex-col gap-2">
+          <h3 className="type-block-title">
+            Exploring tier {tier} · {cur.name}
+          </h3>
+          <p className="type-small text-muted-foreground">{cur.characteristics}</p>
+        </StickerCard>
 
         {atTop ? (
-          <div className="rounded-2xl border border-status-success/40 bg-status-success/5 p-5">
-            <h3 className="mb-2 flex items-center gap-1.5 text-sm font-bold text-status-success">
-              <Check size={15} />
-              Highest tier in this overview
-            </h3>
-            <p className="text-xs leading-relaxed text-muted-foreground">
+          <StickerCard className="flex flex-col gap-2">
+            <h3 className="type-block-title">Highest tier in this overview</h3>
+            <p className="type-small text-muted-foreground">
               In this adaptive example, consider policy-as-code enforcement, continuous CMVP/ACVP
               monitoring and executive reporting. Selecting it does not show these capabilities
               exist.
             </p>
-          </div>
+          </StickerCard>
         ) : (
-          <div className="glass-panel border-dashed p-5">
-            <h3 className="mb-2 text-sm font-bold font-display text-heading">
-              Explore next · {next!.name}
-            </h3>
-            <ul className="space-y-1.5">
+          <StickerCard className="flex flex-col gap-2">
+            <h3 className="type-block-title">Explore next · {next!.name}</h3>
+            <ol className="flex list-decimal flex-col gap-1.5 pl-5 type-small">
               {next!.howToReach.map((a, i) => (
-                <li key={i} className="flex items-start gap-2 text-xs text-foreground/90">
-                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border border-input text-[9px] text-muted-foreground">
-                    {i + 1}
-                  </span>
-                  {a}
-                </li>
+                <li key={i}>{a}</li>
               ))}
-            </ul>
-          </div>
+            </ol>
+          </StickerCard>
         )}
       </div>
     </div>
@@ -554,167 +409,110 @@ function EvidenceView({
     }
   }, [cswpRequirements])
 
+  const tiles: StatTile[] = [
+    {
+      id: 'population',
+      label: 'Hub grid population',
+      value: `${kpi.coverage}%`,
+      hint: `${kpi.populated}/${kpi.total} cells populated; not organizational readiness`,
+    },
+    {
+      id: 'score',
+      label: 'Mean extraction-label score',
+      value: kpi.recordCount > 0 ? `${kpi.meanConfidence}/100` : 'Not available',
+      hint:
+        kpi.recordCount > 0
+          ? 'Hub display rule: low 25, medium 60, high 95; not a measured probability or assurance score'
+          : 'no CSWP-39 records available for this display rule',
+    },
+    {
+      id: 'records',
+      label: 'CSWP-39 source records',
+      value: String(kpi.recordCount),
+      hint: 'rows in the CSWP-39 slice',
+    },
+  ]
+  const satisfies: GridCard[] = SATISFIES_ROWS.map((r) => ({
+    id: r.regulation,
+    title: r.regulation,
+    chips: <Chip family="category" word={r.phase} />,
+    body: (
+      <dl className="flex flex-col gap-1 type-small">
+        <div>
+          <dt className="type-eyebrow">Obligation</dt>
+          <dd className="text-muted-foreground">{r.obligation}</dd>
+        </div>
+        <div>
+          <dt className="type-eyebrow">Example evidence that supports it</dt>
+          <dd className="font-semibold">{r.deliverable}</dd>
+        </div>
+      </dl>
+    ),
+  }))
+  const hybrid: GridCard[] = HYBRID_ROWS.map((h) => ({
+    id: h.regime,
+    title: h.regime,
+    chips: <Chip family="category" word={h.stance} />,
+    body: (
+      <p className="type-small text-muted-foreground">
+        <span className="font-semibold text-foreground">{h.jurisdiction}</span> — {h.position}
+      </p>
+    ),
+  }))
+  const dossiers: AccordionItem[] = DOSSIER_DEFS.map((d) => ({
+    id: d.id,
+    title: (
+      <span data-deeplink-id={`dossier-${d.id}`} className="flex min-w-0 flex-wrap gap-x-2">
+        <span>{d.regulation}</span>
+        <span className="min-w-0 font-normal text-muted-foreground">{d.focus}</span>
+      </span>
+    ),
+    content: (
+      <ul className="flex flex-col gap-1.5">
+        {d.items.map((item, i) => (
+          <li key={i} className="flex items-start gap-2 type-small">
+            <Check size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
+            {item}
+          </li>
+        ))}
+      </ul>
+    ),
+  }))
+
   return (
     <div className="space-y-5">
       {/* Extracted candidate mappings need source and applicability review. */}
-      <section className="glass-panel p-5">
-        <div className="mb-4 flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <Database size={18} />
-          </span>
-          <div>
-            <h3 className="text-sm font-bold font-display text-heading">
-              Candidate governance mappings — {maturityRequirements.length} extracted records from{' '}
-              {uniqueSources} sources
-            </h3>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Machine-extracted text mapped into the Hub teaching grid. Check the original source,
-              context and applicability before treating a row as an obligation; extraction and a
-              source link do not establish independent review. Click a highlighted cell to inspect
-              the recorded passage.
-            </p>
-          </div>
+      <StickerCard className="flex flex-col gap-4">
+        <div>
+          <h3 className="type-block-title">
+            Candidate governance mappings — {maturityRequirements.length} extracted records from{' '}
+            {uniqueSources} sources
+          </h3>
+          <p className="type-small text-muted-foreground">
+            Machine-extracted text mapped into the Hub teaching grid. Check the original source,
+            context and applicability before treating a row as an obligation; extraction and a
+            source link do not establish independent review. Click a highlighted cell to inspect
+            the recorded passage.
+          </p>
         </div>
-        <div className="bg-card border border-border rounded-2xl mb-4 grid grid-cols-1 gap-4 p-4 sm:grid-cols-3">
-          <KpiCell
-            label="Hub grid population"
-            value={`${kpi.coverage}%`}
-            sub={`${kpi.populated}/${kpi.total} cells populated; not organizational readiness`}
-          />
-          <KpiCell
-            label="Mean extraction-label score"
-            value={kpi.recordCount > 0 ? `${kpi.meanConfidence}/100` : 'Not available'}
-            sub={
-              kpi.recordCount > 0
-                ? 'Hub display rule: low 25, medium 60, high 95; not a measured probability or assurance score'
-                : 'no CSWP-39 records available for this display rule'
-            }
-          />
-          <KpiCell
-            label="CSWP-39 source records"
-            value={String(kpi.recordCount)}
-            sub="rows in the CSWP-39 slice"
-          />
-        </div>
+        <StatTiles title="Extraction figures" tiles={tiles} />
         <MaturityEvidenceGrid
           requirements={maturityRequirements}
           initialRefFilter={evref}
           onClearRefFilter={onClearEvref}
         />
-      </section>
+      </StickerCard>
 
-      {/* Satisfies table */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-card">
-        <ScrollFadeContainer>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-xs">
-              <thead className="bg-muted/40 text-[10.5px] uppercase tracking-wide text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-2.5 font-semibold">Regulation</th>
-                  <th className="px-4 py-2.5 font-semibold">Obligation</th>
-                  <th className="px-4 py-2.5 font-semibold">Example evidence that supports it</th>
-                  <th className="px-4 py-2.5 font-semibold">Phase</th>
-                </tr>
-              </thead>
-              <tbody>
-                {SATISFIES_ROWS.map((r) => (
-                  <tr key={r.regulation} className="border-t border-border/60">
-                    <td className="px-4 py-2.5 font-semibold text-foreground">{r.regulation}</td>
-                    <td className="px-4 py-2.5 text-muted-foreground">{r.obligation}</td>
-                    <td className="px-4 py-2.5 font-medium text-status-success">{r.deliverable}</td>
-                    <td className="px-4 py-2.5">
-                      <span className="inline-flex rounded-md border border-status-info/40 bg-status-info/10 px-2 py-0.5 text-[10px] font-semibold text-status-info">
-                        {r.phase}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </ScrollFadeContainer>
-      </div>
+      <CardGrid title="Regulations, obligations and example evidence" hideTitle cards={satisfies} />
 
-      {/* Hybrid vs pure-PQC */}
-      <div>
-        <h3 className="mb-2 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-          Hybrid vs pure-PQC stance
-        </h3>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {HYBRID_ROWS.map((h) => (
-            <div key={h.regime} className="glass-panel p-4">
-              <div className="mb-1.5 flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-foreground">{h.regime}</span>
-                <span className={pillClasses(h.tone)}>{h.stance}</span>
-              </div>
-              <p className="text-[11px] text-muted-foreground">
-                <span className="font-medium text-foreground/80">{h.jurisdiction}</span> —{' '}
-                {h.position}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
+      <CardGrid title="Hybrid vs pure-PQC stance" cards={hybrid} />
 
-      {/* Auditor evidence dossiers */}
-      <div>
-        <h3 className="mb-2 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-          Auditor evidence dossiers
-        </h3>
-        <div className="space-y-2">
-          {DOSSIER_DEFS.map((d) => {
-            const open = openDossier === d.id
-            return (
-              <div
-                key={d.id}
-                data-deeplink-id={`dossier-${d.id}`}
-                className={`overflow-hidden rounded-xl border bg-card ${
-                  open ? 'border-status-success/40' : 'border-border'
-                }`}
-              >
-                <Button
-                  type="button"
-                  variant="ghost"
-                  aria-expanded={open}
-                  onClick={() => onToggleDossier(open ? null : d.id)}
-                  className="flex h-auto w-full items-center gap-2.5 whitespace-normal rounded-none px-4 py-3 text-left"
-                >
-                  <ChevronRight
-                    size={15}
-                    className={`shrink-0 text-muted-foreground transition-transform ${open ? 'rotate-90' : ''}`}
-                  />
-                  <span className="text-sm font-semibold text-foreground">{d.regulation}</span>
-                  <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">
-                    {d.focus}
-                  </span>
-                </Button>
-                {open && (
-                  <ul className="space-y-1.5 border-t border-border bg-muted/20 px-4 py-3">
-                    {d.items.map((item, i) => (
-                      <li key={i} className="flex items-start gap-2 text-xs text-foreground/90">
-                        <Check size={13} className="mt-0.5 shrink-0 text-status-success" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )
-          })}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function KpiCell({ label, value, sub }: { label: string; value: string; sub: string }) {
-  return (
-    <div>
-      <div className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-        {label}
-      </div>
-      <div className="mt-0.5 text-xl font-extrabold text-foreground">{value}</div>
-      <div className="text-[11px] text-muted-foreground">{sub}</div>
+      <AccordionGroup
+        title="Auditor evidence dossiers"
+        items={dossiers}
+        openId={openDossier}
+        onOpenChange={onToggleDossier}
+      />
     </div>
   )
 }
