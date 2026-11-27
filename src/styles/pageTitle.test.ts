@@ -37,7 +37,8 @@ describe('page-title style', () => {
       /<h1 className="page-title">Editorial/,
     ],
     ['src/components/Playground/PlaygroundWorkshop.tsx', /<h1 className="page-title">/],
-    ['src/components/Playground/InteractivePlayground.tsx', /<h1 className="page-title /],
+    // Every Playground page: the tool frame's header names the tool in the shared style.
+    ['src/components/Playground/toolFrame/PlaygroundToolFrame.tsx', /titleClassName="page-title"/],
     ['src/components/Simulation/SimulationView.tsx', /<h1 className="page-title /],
     ['src/components/PKILearning/common/ModuleShell.tsx', /<h1 className="page-title">/],
     ['src/components/PKILearning/modules/Quiz/QuizIntro.tsx', /<h1 className="page-title /],

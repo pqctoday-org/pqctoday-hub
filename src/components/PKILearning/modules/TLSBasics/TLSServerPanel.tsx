@@ -378,7 +378,7 @@ export const TLSServerPanel: React.FC = () => {
                       <Button
                         variant="ghost"
                         onClick={() => setShowImport({ isOpen: true, type: 'cert' })}
-                        className="text-[10px] text-tertiary hover:text-tertiary/80 flex items-center gap-1 uppercase font-bold"
+                        className="text-[10px] text-tertiary hover:text-tertiary/80 flex items-center gap-1 font-bold"
                       >
                         <Import size={10} /> Import
                       </Button>
@@ -403,7 +403,7 @@ export const TLSServerPanel: React.FC = () => {
                       <Button
                         variant="ghost"
                         onClick={() => setShowImport({ isOpen: true, type: 'key' })}
-                        className="text-[10px] text-tertiary hover:text-tertiary/80 flex items-center gap-1 uppercase font-bold"
+                        className="text-[10px] text-tertiary hover:text-tertiary/80 flex items-center gap-1 font-bold"
                       >
                         <Import size={10} /> Import
                       </Button>
@@ -457,7 +457,7 @@ export const TLSServerPanel: React.FC = () => {
                               title: 'Trusted Root CA (mTLS)',
                             })
                           }
-                          className="text-[10px] text-tertiary hover:text-tertiary/80 flex items-center gap-1 uppercase font-bold"
+                          className="text-[10px] text-tertiary hover:text-tertiary/80 flex items-center gap-1 font-bold"
                           title="Inspect Root CA"
                           aria-label="Inspect root CA certificate"
                         >
@@ -467,7 +467,7 @@ export const TLSServerPanel: React.FC = () => {
                       <Button
                         variant="ghost"
                         onClick={() => setShowImport({ isOpen: true, type: 'ca' })}
-                        className="text-[10px] text-tertiary hover:text-tertiary/80 flex items-center gap-1 uppercase font-bold"
+                        className="text-[10px] text-tertiary hover:text-tertiary/80 flex items-center gap-1 font-bold"
                       >
                         <Import size={10} /> Import from Studio
                       </Button>

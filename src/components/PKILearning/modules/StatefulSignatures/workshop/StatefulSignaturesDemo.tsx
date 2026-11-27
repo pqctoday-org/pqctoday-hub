@@ -710,7 +710,7 @@ export function StatefulSignaturesDemo() {
                         3
                       </span>
                       <span className="text-sm font-semibold">Verify Signature</span>
-                      <span className="ml-auto font-mono text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded">
+                      <span className="ml-auto font-mono text-[10px] bg-highlight text-heading px-1.5 py-0.5 rounded">
                         C_VerifyInit + C_Verify · C++
                       </span>
                     </div>
@@ -990,7 +990,7 @@ export function StatefulSignaturesDemo() {
                         3
                       </span>
                       <span className="text-sm font-semibold">Verify Signature</span>
-                      <span className="ml-auto font-mono text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded">
+                      <span className="ml-auto font-mono text-[10px] bg-highlight text-heading px-1.5 py-0.5 rounded">
                         C_VerifyInit + C_Verify · C++
                       </span>
                     </div>

@@ -393,7 +393,7 @@ export const TLSClientPanel: React.FC = () => {
                         <Button
                           variant="ghost"
                           onClick={() => setShowImport({ isOpen: true, type: 'cert' })}
-                          className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 uppercase font-bold"
+                          className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
                         >
                           <Import size={10} /> Import
                         </Button>
@@ -418,7 +418,7 @@ export const TLSClientPanel: React.FC = () => {
                         <Button
                           variant="ghost"
                           onClick={() => setShowImport({ isOpen: true, type: 'key' })}
-                          className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 uppercase font-bold"
+                          className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
                         >
                           <Import size={10} /> Import
                         </Button>
@@ -473,7 +473,7 @@ export const TLSClientPanel: React.FC = () => {
                             title: 'Trusted Root CA',
                           })
                         }
-                        className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 uppercase font-bold"
+                        className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
                         title="Inspect Root CA"
                       >
                         <Eye size={10} className="mr-1" /> Inspect
@@ -482,7 +482,7 @@ export const TLSClientPanel: React.FC = () => {
                     <Button
                       variant="ghost"
                       onClick={() => setShowImport({ isOpen: true, type: 'ca' })}
-                      className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 uppercase font-bold"
+                      className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
                     >
                       <Import size={10} /> Import from Studio
                     </Button>
