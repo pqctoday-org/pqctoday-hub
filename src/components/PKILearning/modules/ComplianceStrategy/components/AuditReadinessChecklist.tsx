@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { ArtifactBuilder } from '../../../common/executive'
 import type { ArtifactSection } from '../../../common/executive'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { rowsToSpreadsheetCsv } from '@/services/export/csvExport'
 import type { ArtifactFieldEdit, ArtifactFormData } from '../../../common/executive/ArtifactBuilder'
 import { clearAuditPrefill, editAuditDraft, initializeAuditPrefill } from './auditPrefillOwnership'
@@ -696,6 +697,10 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
 
   return (
     <div className="space-y-6">
+      {/* The topics the assessment suggests, selected again from the start. */}
+      <ToolStartBar
+        seedFromAssessment={() => setDraft(initializeAuditPrefill(sections, undefined))}
+      />
       {(seedSources.length > 0 ||
         draft.prefillOwnership.untouchedInserted.length > 0 ||
         draft.prefillOwnership.inheritedOriginUnknown ||
@@ -776,6 +781,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
       <AuditSampleScopeExercise />
       <ArtifactBuilder
         title="PQC Audit Planning Topics"
+        layout="groups"
         description="Use this Hub-authored educational template to select sample planning topics. A selection records inclusion, not completed controls or audit readiness. References are related reading, not proof that every field is a source-mandated control. Identify what to evaluate with your own tools."
         sections={sections}
         onExport={handleExport}

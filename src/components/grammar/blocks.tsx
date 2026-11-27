@@ -332,7 +332,7 @@ export function StatTiles({ tiles, ...frame }: StatTilesProps) {
             </>
           )
           return (
-            <li key={t.id}>
+            <li key={t.id} data-stat-tile>
               {t.onSelect ? (
                 // eslint-disable-next-line no-restricted-syntax -- the whole tile is the control
                 <button

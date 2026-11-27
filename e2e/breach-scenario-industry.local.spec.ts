@@ -20,7 +20,7 @@ for (const width of [1280, 390]) {
       .getByRole('heading', { name: 'Key Findings', exact: true })
       .locator('../..')
     await expect(sector).toContainText('Other')
-    await page.getByRole('button', { name: 'Load fictional finance scenario' }).click()
+    await page.getByRole('button', { name: 'Load sample' }).click()
     await expect(sector).toContainText('Finance & Banking')
 
     await sector.click()

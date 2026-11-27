@@ -23,6 +23,7 @@ import {
 } from 'recharts'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { ExportableArtifact } from '@/components/PKILearning/common/executive/ExportableArtifact'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
@@ -220,6 +221,17 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
     setAssumptions(defaults)
     setCountText(String(defaults.productsToMigrate))
   }, [computeDefaultAssumptions])
+
+  // The two ways back to a filled screen: the Hub's cold-start sample (no assessment data), and the
+  // defaults computed from the reader's own assessment.
+  const loadSample = () => {
+    const sample = {
+      ...computeDefaultAssumptions(),
+      applicableFrameworks: Math.min(data.frameworksByIndustry.length, 5),
+    }
+    setAssumptions(sample)
+    setCountText(String(sample.productsToMigrate))
+  }
 
   const updateAssumption = useCallback(
     <K extends keyof ROIAssumptions>(key: K, value: ROIAssumptions[K]) => {
@@ -517,6 +529,8 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
           </p>
         </div>
       )}
+
+      <ToolStartBar loadSample={loadSample} seedFromAssessment={resetToComputedDefaults} />
 
       {savedAssumptions && (
         <PreFilledBanner

@@ -22,6 +22,7 @@ import {
   EvidenceChip,
   Expander,
   FacetPill,
+  FormulaLine,
   FilterRow,
   HowItRunsChip,
   KnowledgeRecordViewer,
@@ -47,6 +48,8 @@ import {
   RecordViewer,
   RoleButton,
   SeededFromLine,
+  SetupSheet,
+  PinSaveOnPhoneContext,
   SwitchField,
   StatTiles,
   StepStrip,
@@ -540,7 +543,14 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
               onUseBrowserHsm={noop}
             />
           ),
-          T5: <SeededFromLine sources={['your assessment']} onStartBlank={noop} />,
+          T5: (
+            <SeededFromLine
+              sources={['your assessment']}
+              onStartBlank={noop}
+              onLoadSample={noop}
+              onSeedFromAssessment={noop}
+            />
+          ),
           T6: (
             <WizardFooter
               step={2}
@@ -569,6 +579,36 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
           ),
         }}
       />
+    ),
+  },
+  {
+    id: 'tool-setup-phone',
+    covers: ['SetupSheet', 'PinSaveOnPhoneContext', 'FormulaLine'],
+    render: () => (
+      <PinSaveOnPhoneContext.Provider value>
+        <div className="flex flex-col gap-3">
+          <SetupSheet settings={2} summary="Average org">
+            <PickerField
+              id="story-setup-size"
+              label="Organisation size"
+              options={[
+                { value: 'smb', label: 'SMB' },
+                { value: 'avg', label: 'Average org' },
+              ]}
+              value="avg"
+              onChange={noop}
+            />
+          </SetupSheet>
+          <SeededFromLine
+            sources={[]}
+            onLoadSample={noop}
+            onSeedFromAssessment={noop}
+            assessmentReady={false}
+          />
+          <FormulaLine>6 systems × $75,000 = $450,000</FormulaLine>
+          <RecordExportBar onSave={noop} />
+        </div>
+      </PinSaveOnPhoneContext.Provider>
     ),
   },
   {

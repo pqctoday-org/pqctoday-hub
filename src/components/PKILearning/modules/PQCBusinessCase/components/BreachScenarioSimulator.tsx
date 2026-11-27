@@ -5,7 +5,6 @@ import {
   breachScenarioMethodMarkdown,
 } from '@/utils/breachScenarioReaderMethod'
 import { rowsToCsv } from '@/services/export/csvExport'
-import { Button } from '@/components/ui/button'
 import React, { useState, useMemo, useEffect } from 'react'
 import { AlertTriangle, Info, TrendingUp, Shield } from 'lucide-react'
 import {
@@ -14,6 +13,7 @@ import {
 } from '@/components/PKILearning/common/executive'
 import { ExportableArtifact } from '@/components/PKILearning/common/executive/ExportableArtifact'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { complianceFrameworks } from '@/data/complianceData'
 import { matchesIndustry } from '@/data/industryMatch'
 import { threatsData } from '@/data/threatsData'
@@ -104,6 +104,39 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
     hndlFactorPct: number
     annualBreachProbPct: number
   } | null>(null)
+
+  const loadSample = () => {
+    setBreachCosts(null)
+    setModelInputs(null)
+    setSelectedIndustry('Finance & Banking')
+    setSampleInputs({
+      breachScale: 1,
+      yearsOfData: 5,
+      orgSizeTier: 'average',
+      annualBreachProbPct: 10,
+      annualBreachProbabilityOrigin: 'learner-assumption',
+      hndlFactorPct: 50,
+      dataSensitivityClass: 'general-pii',
+      planningHorizonYears: 10,
+      discountRateAnnual: 0.03,
+      migrationDurationYears: 3,
+      region: 'global',
+    })
+    setSampleRevision((n) => n + 1)
+  }
+  // The assessment's own industry, with the model's inputs back at their starting values.
+  const seedFromAssessment = () => {
+    const initial = data.industry
+    setBreachCosts(null)
+    setModelInputs(null)
+    setSelectedIndustry(
+      AVAILABLE_INDUSTRIES.find((industry) => industry === initial) ??
+        AVAILABLE_INDUSTRIES.find((industry) => matchesIndustry(industry, initial)) ??
+        'Other'
+    )
+    setSampleInputs({})
+    setSampleRevision((n) => n + 1)
+  }
 
   const changeIndustry = (industry: string) => {
     if (industry === selectedIndustry) return
@@ -289,30 +322,7 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button
-          variant="outline"
-          onClick={() => {
-            setBreachCosts(null)
-            setModelInputs(null)
-            setSelectedIndustry('Finance & Banking')
-            setSampleInputs({
-              breachScale: 1,
-              yearsOfData: 5,
-              orgSizeTier: 'average',
-              annualBreachProbPct: 10,
-              annualBreachProbabilityOrigin: 'learner-assumption',
-              hndlFactorPct: 50,
-              dataSensitivityClass: 'general-pii',
-              planningHorizonYears: 10,
-              discountRateAnnual: 0.03,
-              migrationDurationYears: 3,
-              region: 'global',
-            })
-            setSampleRevision((n) => n + 1)
-          }}
-        >
-          Load fictional finance scenario
-        </Button>
+        <ToolStartBar loadSample={loadSample} seedFromAssessment={seedFromAssessment} />
         <p className="text-sm text-muted-foreground">
           Sample assumptions: 10% annual breach probability, 50% HNDL exposure and a three-year
           migration. Change the duration and explain how it changes the latest start year before

@@ -19,6 +19,7 @@ import {
   NoticeLine,
   OutputKindChip,
   PageHeader,
+  PinSaveOnPhoneContext,
   RoleButton,
   SeededFromLine,
   ToolFrame,
@@ -30,6 +31,7 @@ import { EndorseButton } from '../ui/EndorseButton'
 import { FlagButton } from '../ui/FlagButton'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { useAchievementStore } from '@/store/useAchievementStore'
+import { useAssessmentStore } from '@/store/useAssessmentStore'
 import { logBusinessToolOpen } from '@/utils/analytics'
 import { Cswp39SectionBadge } from './widgets/Cswp39SectionBadge'
 import { RecommendedResourcesPanel } from './widgets/RecommendedResourcesPanel'
@@ -52,6 +54,7 @@ export const BusinessToolRoute = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const seedStore = useToolSeedStore()
+  const assessmentReady = useAssessmentStore((s) => s.assessmentStatus === 'complete')
   const [noticeOpen, setNoticeOpen] = useState(false)
   const [retry, setRetry] = useState(0)
 
@@ -109,6 +112,8 @@ export const BusinessToolRoute = () => {
   const seedSources = [...new Set(seedStore.seeds.flatMap((s) => s.sources))]
   const seedDetails = seedStore.seeds.flatMap((s) => (s.details ? [s.details] : []))
   const canStartBlank = seedStore.seeds.some((s) => s.onClear)
+  const loadSample = seedStore.starts.find((s) => s.loadSample)?.loadSample
+  const seedFromAssessment = seedStore.starts.find((s) => s.seedFromAssessment)?.seedFromAssessment
 
   const header = (
     <div className="flex flex-col gap-2">
@@ -237,71 +242,77 @@ export const BusinessToolRoute = () => {
   )
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
-      <ToolSeedContext.Provider value={seedStore.api}>
-        <ToolFrame
-          archetype={tool.archetype}
-          slots={{
-            T1: header,
-            B: notice || undefined,
-            S:
-              seedSources.length > 0 ? (
-                <SeededFromLine
-                  sources={seedSources}
-                  details={seedDetails}
-                  onStartBlank={canStartBlank ? seedStore.startBlank : undefined}
-                />
-              ) : undefined,
-            T2: brief,
-            // The tool itself: its inputs, actions, outputs and its one export bar (T12).
-            T7: (
-              <ErrorBoundary
-                key={retry}
-                fallback={
-                  <BlockFrame
-                    title={tool.name}
-                    status="error"
-                    onRetry={() => setRetry((n) => n + 1)}
+    // On a phone the pinned Save (T12) sits at the foot of the screen, so the page keeps room below the tool.
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 max-md:pb-24">
+      <PinSaveOnPhoneContext.Provider value>
+        <ToolSeedContext.Provider value={seedStore.api}>
+          <ToolFrame
+            archetype={tool.archetype}
+            slots={{
+              T1: header,
+              B: notice || undefined,
+              S:
+                seedSources.length > 0 || loadSample || seedFromAssessment ? (
+                  <SeededFromLine
+                    sources={seedSources}
+                    details={seedDetails}
+                    onStartBlank={canStartBlank ? seedStore.startBlank : undefined}
+                    onLoadSample={loadSample}
+                    onSeedFromAssessment={seedFromAssessment}
+                    assessmentReady={assessmentReady}
                   />
-                }
-              >
-                <Suspense
+                ) : undefined,
+              T2: brief,
+              // The tool itself: its inputs, actions, outputs and its one export bar (T12).
+              T7: (
+                <ErrorBoundary
+                  key={retry}
                   fallback={
-                    <div
-                      role="status"
-                      className="space-y-4 p-4"
-                      aria-busy="true"
-                      aria-label={`Loading ${tool.name}`}
-                    >
-                      <Skeleton className="h-8 w-64" />
-                      <Skeleton className="h-48 w-full" />
-                      <Skeleton className="h-32 w-full" />
-                    </div>
+                    <BlockFrame
+                      title={tool.name}
+                      status="error"
+                      onRetry={() => setRetry((n) => n + 1)}
+                    />
                   }
                 >
-                  {Comp && (
-                    <ScenarioComparisonProvider key={tool.id} toolId={tool.id}>
-                      <Comp />
-                    </ScenarioComparisonProvider>
-                  )}
-                </Suspense>
-              </ErrorBoundary>
-            ),
-            T10: checks.length > 0 ? <CheckYourself questions={checks} /> : undefined,
-            // Hub source, production tools to evaluate, the next tool in the phase, related content.
-            T11: (
-              <div className="flex flex-col gap-4">
-                <div className="glass-panel p-4">
-                  <RecommendedResourcesPanel stepId={primaryStepForZone(tool.cswp39Zone)} />
+                  <Suspense
+                    fallback={
+                      <div
+                        role="status"
+                        className="space-y-4 p-4"
+                        aria-busy="true"
+                        aria-label={`Loading ${tool.name}`}
+                      >
+                        <Skeleton className="h-8 w-64" />
+                        <Skeleton className="h-48 w-full" />
+                        <Skeleton className="h-32 w-full" />
+                      </div>
+                    }
+                  >
+                    {Comp && (
+                      <ScenarioComparisonProvider key={tool.id} toolId={tool.id}>
+                        <Comp />
+                      </ScenarioComparisonProvider>
+                    )}
+                  </Suspense>
+                </ErrorBoundary>
+              ),
+              T10: checks.length > 0 ? <CheckYourself questions={checks} /> : undefined,
+              // Hub source, production tools to evaluate, the next tool in the phase, related content.
+              T11: (
+                <div className="flex flex-col gap-4">
+                  <div className="glass-panel p-4">
+                    <RecommendedResourcesPanel stepId={primaryStepForZone(tool.cswp39Zone)} />
+                  </div>
+                  <BusinessCapabilityFooter toolId={tool.id} />
+                  <NextStepCard route={`/business/tools/${tool.id}`} />
+                  <RelatedContentPanel id={tool.id} entries={businessToolRelations(tool.id)} />
                 </div>
-                <BusinessCapabilityFooter toolId={tool.id} />
-                <NextStepCard route={`/business/tools/${tool.id}`} />
-                <RelatedContentPanel id={tool.id} entries={businessToolRelations(tool.id)} />
-              </div>
-            ),
-          }}
-        />
-      </ToolSeedContext.Provider>
+              ),
+            }}
+          />
+        </ToolSeedContext.Provider>
+      </PinSaveOnPhoneContext.Provider>
     </div>
   )
 }

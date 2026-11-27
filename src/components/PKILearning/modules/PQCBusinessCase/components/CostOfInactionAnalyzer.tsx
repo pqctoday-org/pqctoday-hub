@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useEffect, useMemo, useState } from 'react'
-import { TrendingDown, AlertTriangle, DollarSign, Calendar, Info, Clock } from 'lucide-react'
+import { Calendar, Info, Clock } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { ExportableArtifact } from '@/components/PKILearning/common/executive/ExportableArtifact'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useModuleStore } from '@/store/useModuleStore'
@@ -43,7 +44,7 @@ import {
   type BreachProbabilityOrigin,
 } from '@/utils/breachProbabilityOrigin'
 import { formatDateStamp, formatDuration, formatMoney as fmt } from '@/lib/format'
-import { OriginChip, PairedSlider, PickerField } from '@/components/grammar'
+import { PairedSlider, PickerField, StatTiles } from '@/components/grammar'
 import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
 
 interface CostOfInactionAnalyzerProps {
@@ -452,8 +453,28 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
     migrationCostRecon,
   ])
 
+  // Every input back at its starting value, for one industry: the Hub sample, or the assessment's own.
+  const startFrom = (industry: string) => {
+    setSelectedIndustry(industry)
+    setDelayYears(2)
+    setAnnualBreachProbPct(DELAY_MODEL_DEFAULTS.annualBreachProbPct)
+    setProbabilityAnchorTier('average')
+    setAnnualBreachProbabilityOrigin(anchorOrigin('average'))
+    setMigrationDurationYears(DELAY_MODEL_DEFAULTS.migrationDurationYears)
+    setMigrationCostOverrideUSD(null)
+    setDiscountRatePct(DELAY_MODEL_DEFAULTS.discountRatePct)
+    setVerifiedAnnualConsequenceUSD(0)
+    setVerifiedOneTimeConsequenceUSD(0)
+    setVerifiedConsequenceSource('')
+    setConfirmedConsequenceScope(null)
+  }
+
   return (
     <div className="space-y-6">
+      <ToolStartBar
+        loadSample={() => startFrom('Finance & Banking')}
+        seedFromAssessment={() => startFrom(data.industry || 'Finance & Banking')}
+      />
       {savedInputs && (
         <PreFilledBanner
           sources={['your last saved cost-of-inaction scenario']}
@@ -812,76 +833,54 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
         </section>
       )}
 
-      {/* Key metrics (NPV over the horizon) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="glass-panel p-4 border bg-primary/5 border-primary/20">
-          <div className="flex items-center gap-2 mb-1">
-            <DollarSign size={14} className="text-primary" />
-            <span className="text-xs text-muted-foreground">
-              Migrate Now ({formatDuration(inputs.horizonYears, 'yr')} NPV)
-            </span>
-          </div>
-          <div className="text-2xl font-bold text-primary">{fmt(nowResult.total)}</div>
-          <div className="text-xs text-muted-foreground mt-1">
-            Migration + residual HNDL exposure
-          </div>
-          <OriginChip word="Model" className="mt-2" />
-        </div>
-        <div className="glass-panel p-4 border bg-status-warning/5 border-status-warning/20">
-          <div className="flex items-center gap-2 mb-1">
-            <TrendingDown size={14} className="text-status-warning" />
-            <span className="text-xs text-muted-foreground">
-              Delay {formatDuration(delayYears, 'yr')} ({formatDuration(inputs.horizonYears, 'yr')}{' '}
-              NPV)
-            </span>
-          </div>
-          <div className="text-2xl font-bold text-status-warning">{fmt(delayedResult.total)}</div>
-          <div className="text-xs text-muted-foreground mt-1">
-            Accumulated exposure + delay premium
-          </div>
-          <OriginChip word="Model" className="mt-2" />
-        </div>
-        <div
-          className={`glass-panel p-4 border ${
-            costOfInaction < 0
-              ? 'bg-status-warning/5 border-status-warning/20'
-              : 'bg-status-error/5 border-status-error/20'
-          }`}
-        >
-          <div className="flex items-center gap-2 mb-1">
-            <AlertTriangle
-              size={14}
-              className={costOfInaction < 0 ? 'text-status-warning' : 'text-status-error'}
-            />
-            <span className="text-xs text-muted-foreground">Incremental NPV of deferral</span>
-          </div>
-          <div
-            className={`text-2xl font-bold ${
-              costOfInaction < 0 ? 'text-status-warning' : 'text-status-error'
-            }`}
-          >
-            {fmt(costOfInaction)}
-          </div>
-          <div className="text-xs text-muted-foreground mt-1">
-            Delay scenario minus migrate-now scenario
-          </div>
-          <OriginChip word="Model" className="mt-2" />
-          {/* A negative figure is a real result, not an error, and it must be
-              explained rather than left to read as "$0 risk". At a high
-              discount rate with no binding mandate, deferring the migration
-              capex can outweigh the extra breach exposure it buys. */}
-          {costOfInaction < 0 && (
-            <div className="text-xs text-status-warning mt-2 leading-relaxed">
-              Negative: at a {inputs.discountRatePct}% discount rate
-              {mandate.mandateType !== 'HARD' && ' and with no binding mandate'}, deferring the
-              migration spend lowers the total expected discounted cost under these assumptions.
-              That is a financing result, not a safety verdict. Set the discount rate to 0% to
-              inspect undiscounted modelled dollars; that is not the same as an inflation-adjusted
-              real-dollar analysis.
-            </div>
-          )}
-        </div>
-      </div>
+      {/* Key metrics (NPV over the horizon): every number says where it came from. */}
+      <StatTiles
+        title="Key metrics"
+        tiles={[
+          {
+            id: 'migrate-now',
+            label: `Migrate Now (${formatDuration(inputs.horizonYears, 'yr')} NPV)`,
+            value: fmt(nowResult.total),
+            hint: 'Migration + residual HNDL exposure',
+            origin: { word: 'Model' },
+          },
+          {
+            id: 'delay',
+            label: `Delay ${formatDuration(delayYears, 'yr')} (${formatDuration(inputs.horizonYears, 'yr')} NPV)`,
+            value: fmt(delayedResult.total),
+            hint: 'Accumulated exposure + delay premium',
+            origin: { word: 'Model' },
+          },
+          {
+            id: 'incremental-npv',
+            label: 'Incremental NPV of deferral',
+            value: fmt(costOfInaction),
+            hint: 'Delay scenario minus migrate-now scenario',
+            origin: { word: 'Model' },
+            // A negative figure is a real result, not an error, and it must be explained rather than
+            // left to read as "$0 risk". At a high discount rate with no binding mandate, deferring
+            // the migration capex can outweigh the extra breach exposure it buys.
+            extra:
+              costOfInaction < 0 ? (
+                <span className="type-small text-status-warning">
+                  Negative: at a {inputs.discountRatePct}% discount rate
+                  {mandate.mandateType !== 'HARD' && ' and with no binding mandate'}, deferring the
+                  migration spend lowers the total expected discounted cost under these assumptions.
+                  That is a financing result, not a safety verdict. Set the discount rate to 0% to
+                  inspect undiscounted modelled dollars; that is not the same as an
+                  inflation-adjusted real-dollar analysis.
+                </span>
+              ) : undefined,
+          },
+          {
+            id: 'scenario-range',
+            label: 'CRQC scenario range',
+            value: `${fmt(scenarioLow)} to ${fmt(scenarioHigh)}`,
+            hint: 'Slow and fast GRI survey bands',
+            origin: { word: 'Model' },
+          },
+        ]}
+      />
 
       <div className="rounded-lg border border-border bg-muted/20 p-4 text-sm">
         <h2 className="font-semibold text-foreground">CRQC scenario range</h2>

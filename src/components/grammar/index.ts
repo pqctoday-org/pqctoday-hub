@@ -163,6 +163,14 @@ export {
   type RecordKeyAlias,
 } from './url/recordUrl'
 export { useGrammarUrl, useRecordParam, type GrammarUrl } from './url/useGrammarUrl'
+export {
+  TOOL_URL_KEYS,
+  useToolStepParam,
+  useToolUrlParam,
+  useToolUrlParamOrLocal,
+  withToolParam,
+  type ToolUrlKey,
+} from './url/useToolUrl'
 
 // Tool frame (T1 to T12) and the shared tool components
 export {
@@ -183,6 +191,7 @@ export {
   DOWNLOAD_FORMAT_LABELS,
   EngineBar,
   EvidenceChip,
+  FormulaLine,
   HowItRunsChip,
   KnownAnswerTable,
   OperationLog,
@@ -223,3 +232,7 @@ export {
   type PickerOption,
   type SwitchFieldProps,
 } from './tool/fields'
+
+// Phone setup sheet (T5) and the pinned Save of the record bar (T12)
+export { SetupSheet, type SetupSheetProps } from './tool/SetupSheet'
+export { PinSaveOnPhoneContext } from './tool/components'

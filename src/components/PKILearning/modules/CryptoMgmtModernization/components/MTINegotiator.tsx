@@ -916,6 +916,7 @@ export const MTINegotiator: React.FC = () => {
 
       <ArtifactBuilder
         title="Mandatory-to-Implement Algorithm Recommendation"
+        layout="steps"
         description="Fill in the protocol / audience / constraint sections; the engine returns a per-role MTI plus alternates."
         sections={sections}
         demoFill={MTI_DEMO_FILL}

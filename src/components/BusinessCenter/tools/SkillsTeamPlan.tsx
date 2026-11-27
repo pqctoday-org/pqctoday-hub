@@ -9,6 +9,8 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { StatTiles } from '@/components/grammar'
 import {
   ROLE_CROSSWALK,
   INSTANCES_PER_PRODUCT_ESTIMATE,
@@ -23,6 +25,7 @@ import {
   allocationMarkdown,
   assessTeamAllocation,
   editTeamAllocation,
+  fteText,
   seedTeamAllocation,
   type TeamSizingContext,
 } from '@/utils/teamSizingModel'
@@ -137,8 +140,19 @@ export const SkillsTeamPlan: React.FC = () => {
     })
     setNotice('Sample allocations reset for changed inputs.')
   }
+  const startWith = (estateInstances: string) => {
+    setSeedDismissed(estateInstances === '')
+    updateContext({ estateInstances })
+  }
   return (
     <div className="space-y-4">
+      <ToolStartBar
+        loadSample={() => startWith('2400')}
+        seedFromAssessment={() => {
+          setSeedDismissed(false)
+          updateContext({ estateInstances: seedInstances })
+        }}
+      />
       {seedInstances !== '' && !seedDismissed && state.estateInstances === seedInstances && (
         <PreFilledBanner
           sources={['your /migrate selection']}
@@ -208,6 +222,38 @@ export const SkillsTeamPlan: React.FC = () => {
           </p>
         )}
       </section>
+      {assessment.status === 'ready' && (
+        <StatTiles
+          title="Team size"
+          tiles={[
+            {
+              id: 'delivery',
+              label: 'Delivery',
+              value: `${fteText(assessment.delivery)} FTE`,
+              hint: `Ratio reference ${fteText(assessment.reference)} FTE`,
+              origin: { word: 'Model' },
+            },
+            {
+              id: 'coordination',
+              label: 'Coordination',
+              value: `${fteText(assessment.coordination)} FTE`,
+              origin: { word: 'Model' },
+            },
+            {
+              id: 'total',
+              label: 'Programme total',
+              value: `${fteText(assessment.total)} FTE`,
+              origin: { word: 'Model' },
+            },
+            {
+              id: 'difference',
+              label: 'Delivery against the ratio',
+              value: `${assessment.delivery >= assessment.reference ? '+' : '−'}${fteText(Math.abs(assessment.delivery - assessment.reference))} FTE`,
+              origin: { word: 'Model' },
+            },
+          ]}
+        />
+      )}
       <TeamAllocationEditor
         context={context}
         draft={state.allocationDraft}

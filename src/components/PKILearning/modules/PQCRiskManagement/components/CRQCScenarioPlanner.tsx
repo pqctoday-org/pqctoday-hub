@@ -7,6 +7,7 @@ import { Clock, ShieldAlert, Calendar } from 'lucide-react'
 import { medianCrqcYear } from '@/utils/crqcProbability'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { ExportableArtifact } from '../../../common/executive'
@@ -449,6 +450,13 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({ onCrqc
   return (
     <div className="space-y-6">
       <UnresolvedEstimatesNotice detail="workshopExample" />
+      <ToolStartBar
+        loadSample={() => {
+          setCrqcYear(Math.round(medianCrqcYear('consensus')))
+          setExcludedDeadlines([])
+        }}
+        seedFromAssessment={() => setSeedCleared(false)}
+      />
       {seedSources.length > 0 && (
         <PreFilledBanner
           sources={seedSources}
