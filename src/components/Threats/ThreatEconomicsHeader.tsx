@@ -142,8 +142,8 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
       aria-labelledby="threat-economics-heading"
       data-testid="threat-economics-header"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-1 basis-60 items-start gap-3">
           <ShieldAlert size={20} className="text-primary mt-0.5 shrink-0" aria-hidden="true" />
           <div>
             <h2

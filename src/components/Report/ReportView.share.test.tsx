@@ -257,11 +257,8 @@ describe('ReportView registers the top-bar Share URL (Grade-A remediation Phase 
   })
 })
 
-// Mobile UX layer (Phase 8). ReportEmbed.tsx renders this same component
-// inside the simulation via simEmbed — simEmbed must win over isMobileShell
-// regardless of viewport width, same as Threats/Library/Compliance/Migrate/
-// Assess.
-describe('mobile shell guard', () => {
+// The phone shows this same report; the simulation embed (simEmbed) stays headless at any width.
+describe('phone shell', () => {
   beforeEach(() => {
     useAssessmentStore.getState().reset()
     usePersonaStore.getState().clearPersona()
@@ -277,18 +274,17 @@ describe('mobile shell guard', () => {
     mockUseIsMobileShell.mockReturnValue(false)
   })
 
-  it('renders the mobile screen when isMobileShell is true and not sim-embedded', async () => {
+  it('renders the full report when the phone shell is on and the page is not sim-embedded', async () => {
     mockUseIsMobileShell.mockReturnValue(true)
     render(
       <MemoryRouter initialEntries={['/report']}>
         <ReportView />
       </MemoryRouter>
     )
-    expect(await screen.findByText('Report')).toBeInTheDocument()
-    expect(screen.queryByTestId('report-content')).not.toBeInTheDocument()
+    expect(await screen.findByTestId('report-content')).toBeInTheDocument()
   })
 
-  it('still renders the full desktop view when simEmbed is true, even if isMobileShell is true', async () => {
+  it('still renders the headless embed when simEmbed is true, even if the phone shell is on', async () => {
     mockUseIsMobileShell.mockReturnValue(true)
     render(
       <MemoryRouter initialEntries={['/report']}>
@@ -299,7 +295,7 @@ describe('mobile shell guard', () => {
   })
 })
 
-// 2026-09-07 fix: MobileReportView previously had NO shared/example
+// 2026-09-07 fix: the phone report previously had NO shared/example
 // resolution at all — it only ever read the viewer's own live assessment
 // store, so a `?share=`/`?example=1` link opened on a phone always landed on
 // "No Report Yet" regardless of what the link promised. Flagged by the
@@ -310,6 +306,7 @@ describe('mobile shared/example report parity (2026-09-07)', () => {
   beforeEach(() => {
     useAssessmentStore.getState().reset()
     usePersonaStore.getState().clearPersona()
+    reportContentSpy.mockClear()
     mockUseIsMobileShell.mockReturnValue(true)
   })
 
@@ -324,9 +321,11 @@ describe('mobile shared/example report parity (2026-09-07)', () => {
       </MemoryRouter>
     )
     expect(screen.queryByText('No Report Yet')).not.toBeInTheDocument()
-    // The example's own risk score renders — proof the resolved shared view,
+    // The example's own result is what the report is drawn from — proof the resolved shared view,
     // not the (empty) live store, drove this screen.
-    await screen.findByText(String(EXAMPLE_REPORT_RESULT.riskScore))
+    await screen.findByTestId('report-content')
+    const props = reportContentSpy.mock.calls.at(-1)?.[0] as { result: { riskScore: number } }
+    expect(props.result.riskScore).toBe(EXAMPLE_REPORT_RESULT.riskScore)
   })
 
   it("renders the sender's exact snapshot on mobile for a ?share= token, not the viewer's own empty state", async () => {
@@ -337,7 +336,9 @@ describe('mobile shared/example report parity (2026-09-07)', () => {
       </MemoryRouter>
     )
     expect(screen.queryByText('No Report Yet')).not.toBeInTheDocument()
-    await screen.findByText(String(SAMPLE_RESULT.riskScore))
+    await screen.findByTestId('report-content')
+    const props = reportContentSpy.mock.calls.at(-1)?.[0] as { result: { riskScore: number } }
+    expect(props.result.riskScore).toBe(SAMPLE_RESULT.riskScore)
   })
 
   it('never writes a shared link into the recipient’s own persisted store on mobile either', async () => {
@@ -347,7 +348,7 @@ describe('mobile shared/example report parity (2026-09-07)', () => {
         <ReportView />
       </MemoryRouter>
     )
-    await screen.findByText(String(SAMPLE_RESULT.riskScore))
+    await screen.findByTestId('report-content')
     expect(useAssessmentStore.getState().assessmentStatus).toBe('not-started')
     expect(usePersonaStore.getState().selectedPersona).toBeNull()
   })

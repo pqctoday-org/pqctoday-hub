@@ -559,40 +559,33 @@ describe('ThreatsDashboard', () => {
     })
   })
 
-  // Mobile UX layer (Phase 7). ThreatsEmbed.tsx renders this same component
-  // inside the simulation at whatever viewport the player is on (simEmbed
-  // prop) — O-3 (IMPLEMENTATION-PLAN.md) keeps /simulation entirely outside
-  // the mobile shell, so simEmbed must win over isMobileShell regardless of
-  // viewport width.
-  describe('mobile shell guard', () => {
+  // The phone shows this same page (one composition at every width); the simulation embed
+  // (simEmbed prop) stays headless at any width.
+  describe('phone shell', () => {
     afterEach(() => {
       mockUseIsMobileShell.mockReturnValue(false)
     })
 
-    it('renders the mobile screen when isMobileShell is true and not sim-embedded', () => {
+    it('shows the same page, with its title, when the phone shell is on', () => {
       mockUseIsMobileShell.mockReturnValue(true)
       render(
         <MemoryRouter>
           <ThreatsDashboard />
         </MemoryRouter>
       )
-      // The mobile screen's own <h1> is sr-only (2026-08-24 audit R2.2 — it
-      // matches the sticky header's title instead of duplicating it as
-      // visible "PQC threats" text), but it's still a real, findable DOM
-      // node — this remains a valid fingerprint that the mobile branch, not
-      // the desktop dashboard, rendered.
-      expect(screen.getByRole('heading', { level: 1, name: 'Threats' })).toBeInTheDocument()
-      expect(screen.queryByText('Quantum Threats')).not.toBeInTheDocument()
+      expect(screen.getByRole('heading', { level: 1, name: 'Quantum Threats' })).toBeInTheDocument()
     })
 
-    it('still renders the full desktop dashboard when simEmbed is true, even if isMobileShell is true', () => {
+    it('shows no page header when simEmbed is true, even if the phone shell is on', () => {
       mockUseIsMobileShell.mockReturnValue(true)
       render(
         <MemoryRouter>
           <ThreatsDashboard simEmbed />
         </MemoryRouter>
       )
-      expect(screen.queryByRole('heading', { level: 1, name: 'Threats' })).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('heading', { level: 1, name: 'Quantum Threats' })
+      ).not.toBeInTheDocument()
     })
   })
 })

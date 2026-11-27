@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Pure patent link-filter matching shared by desktop (Patents/usePatentResults'
- * filterPatents) and the phone screen (Mobile/screens/MobilePatentsView), so
- * `?inventor=` and `?patentIds=` select exactly the same patents on both.
+ * Pure patent link-filter matching (Patents/usePatentResults' filterPatents), so
+ * `?inventor=` and `?patentIds=` select exactly the same patents at every width.
  * Also home of the full Explore URL-filter predicate (filterPatents) and its
  * sourced filing-office labels, so every desktop filter link narrows the phone list the
  * same way. No JSX, no component imports — Mobile may import it.

@@ -56,9 +56,9 @@ import {
 } from './LibraryCitationExport'
 import { canonicalRegionCodes, regionLabel } from './libraryRegions'
 import { resolveLibraryDeepLink, libraryWideningFor, topicParamAsSearch } from './libraryDeepLink'
-import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
 import { logLibrarySearch } from '@/utils/analytics'
-import { MobileLibraryView } from '@/components/Mobile/screens/MobileLibraryView'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import { EvidenceBundlePanel } from '@/components/shared/EvidenceBundlePanel'
 import { BookmarksToCollection } from '@/components/shared/research/BookmarksToCollection'
@@ -128,12 +128,8 @@ export function LibraryViewRedesign({
   simEmbed = false,
   simEmbedQuery,
 }: { simEmbed?: boolean; simEmbedQuery?: string } = {}) {
-  // Mobile UX layer (Phase 7). `!simEmbed` matters here specifically —
-  // LibraryEmbed.tsx renders this same component inside the simulation at
-  // whatever viewport the player is on, and O-3 (IMPLEMENTATION-PLAN.md)
-  // keeps /simulation entirely outside the mobile shell (its own separate
-  // phone handling). Same guard as ThreatsDashboard.tsx.
-  const isMobileShell = useIsMobileShell() && !simEmbed
+  // On a phone the page takes its 16 px side gutter; the simulation embed keeps its own layout.
+  const phoneGutter = usePhoneGutter(simEmbed)
   // When embedded in the sim, the library must NOT read/write the page URL (it
   // would corrupt /simulation's route) and can't nest its own <Router>. So its
   // filter URL state is backed by local state, kept API-compatible with
@@ -198,7 +194,14 @@ export function LibraryViewRedesign({
   // sort; 'relevance' has nothing to rank without a query, so it reads as the
   // default order then.
   const hasQuery = filterText.trim() !== ''
-  const requestedSort = params.get('sort') as SortOption | null
+  // An unknown ?sort is ignored (the default order applies), not applied.
+  const sortParam = params.get('sort')
+  const requestedSort: SortOption | null = [
+    ...LIBRARY_SORT_OPTIONS,
+    ...LIBRARY_SEARCH_SORT_OPTIONS,
+  ].some((o) => o.id === sortParam)
+    ? (sortParam as SortOption)
+    : null
   const sortBy: SortOption =
     requestedSort === 'relevance' && !hasQuery
       ? libraryDefaultSortForPersona(selectedPersona)
@@ -410,8 +413,7 @@ export function LibraryViewRedesign({
   )
 
   useEffect(() => {
-    // The phone view (MobileLibraryView) handles its own ?ref arrival.
-    if (!detailRef || isMobileShell) return
+    if (!detailRef) return
     if (inPageOpenRef.current === detailRef) {
       inPageOpenRef.current = null
       return
@@ -626,13 +628,6 @@ export function LibraryViewRedesign({
     return () => clearPageActions()
   }, [simEmbed, handleExportCsv, getCitationItems, bookmarkCount, filteredCount])
 
-  // Placed after every hook above (React rules; the desktop-only ones just
-  // run and are discarded) but before the desktop JSX — a pure early return
-  // with zero risk to the flag-off/simEmbed path (Rule 1).
-  if (isMobileShell) {
-    return <MobileLibraryView />
-  }
-
   const lifecycleChip = (item: LibraryItem): ChipProps | null => {
     switch (item.lifecycleLabel) {
       case 'Released':
@@ -700,7 +695,7 @@ export function LibraryViewRedesign({
   const clearAction = activeFilterChips.length > 0 ? resetFilters : undefined
 
   return (
-    <div className="animate-fade-in flex flex-col gap-4 pb-24">
+    <div className={cn('animate-fade-in flex flex-col gap-4 pb-24', phoneGutter)}>
       {!simEmbed && (
         <PageHeader
           title="PQC Library"

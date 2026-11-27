@@ -44,6 +44,7 @@ export function MobileBottomBar({ persona }: MobileBottomBarProps) {
       <nav
         role="navigation"
         aria-label="Main navigation"
+        data-mobile-bottom-bar
         className="fixed inset-x-0 bottom-0 z-nav flex items-stretch gap-1 border-t border-border bg-card px-2 pt-1.5"
         style={{
           height: 'var(--mobile-nav-height)',

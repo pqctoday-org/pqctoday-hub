@@ -184,7 +184,6 @@ const PAGE_PARAMS: Record<string, { params: string[]; desktop: string[]; phone?:
   library: {
     params: ['q', 'cat', 'ref'],
     desktop: ['src/components/Library/redesign/LibraryViewRedesign.tsx'],
-    phone: ['src/components/Mobile/screens/MobileLibraryView.tsx'],
   },
   algorithms: {
     params: ['tab', 'protocol', 'highlight', 'q'],
@@ -197,17 +196,14 @@ const PAGE_PARAMS: Record<string, { params: string[]; desktop: string[]; phone?:
   threats: {
     params: ['industry'],
     desktop: ['src/components/Threats/threatsUrlParams.ts'],
-    phone: ['src/components/Mobile/screens/MobileThreatsView.tsx'],
   },
   compliance: {
     params: ['framework'],
     desktop: ['src/components/Compliance/useComplianceUrlState.ts'],
-    phone: ['src/components/Mobile/screens/MobileComplianceView.tsx'],
   },
   timeline: {
     params: ['country', 'event'],
     desktop: ['src/components/Timeline/TimelineView.tsx'],
-    phone: ['src/components/Mobile/screens/MobileTimelineView.tsx'],
   },
   migrate: {
     params: ['domain'],
@@ -215,7 +211,6 @@ const PAGE_PARAMS: Record<string, { params: string[]; desktop: string[]; phone?:
       'src/components/Migrate/Workbench/MigrationWorkbench.tsx',
       'src/components/Migrate/Workbench/workbenchCatalog.ts',
     ],
-    phone: ['src/components/Mobile/screens/MobileMigrateView.tsx'],
   },
   openssl: { params: [], desktop: [] },
   assess: { params: [], desktop: [] },

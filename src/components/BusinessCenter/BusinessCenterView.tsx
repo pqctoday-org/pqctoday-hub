@@ -13,8 +13,6 @@ import {
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { artifactArchive } from './lib/artifactArchive'
 import { PageHeader, StatTiles, StepStrip } from '@/components/grammar'
-import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { MobileCommandCenterView } from '@/components/Mobile/screens/MobileCommandCenterView'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import { PreviewBanner } from '@/components/common/PreviewBanner'
 import { Button } from '@/components/ui/button'
@@ -309,7 +307,6 @@ function PhaseToolsView({ onClearPhase }: { onClearPhase: () => void }) {
 }
 
 export function BusinessCenterView() {
-  const isMobileShell = useIsMobileShell()
   useSeedFrameworksFromCountry()
   const metrics = useBusinessMetrics()
   const deleteExecutiveDocument = useModuleStore((s) => s.deleteExecutiveDocument)
@@ -531,16 +528,6 @@ export function BusinessCenterView() {
     onDeleteArtifact: handleDeleteArtifact,
     onRenameArtifact: handleRenameArtifact,
     onCreateArtifact: handleCreateArtifact,
-  }
-
-  // Placed after every hook above (React rules; the desktop-only ones just
-  // run and are discarded) but before the desktop JSX — a pure early return
-  // with zero risk to the flag-off path (Rule 1). BusinessCenterView takes
-  // no simEmbed-style prop and is never rendered inside the simulation (no
-  // widget under shared/widgets imports it), so unlike Threats/Library/
-  // Compliance/Migrate/Assess/Report this needs no second guard.
-  if (isMobileShell) {
-    return <MobileCommandCenterView />
   }
 
   // One step per CSWP.39 zone, with how many of its artifact types are created.

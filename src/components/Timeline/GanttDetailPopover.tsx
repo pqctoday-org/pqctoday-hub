@@ -286,7 +286,7 @@ export const GanttDetailPopover = ({
               {/* Document Analysis — same collapsible enrichment panel
                   TimelineDocumentDetailPopover already renders; this popover
                   never had it, so mobile (which only ever reaches this
-                  popover via MobileTimelineList) had no way to open it. */}
+                  popover on a phone) had no way to open it. */}
               {isEnriched && enrichment && <DocumentAnalysis enrichment={enrichment} />}
 
               {/* Enrichment section — renders directly, no extra click (Phase 8.5:

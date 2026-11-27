@@ -13,7 +13,6 @@ import { PatentsInsightsRedesign } from './PatentsInsightsRedesign'
 import { PatentDetail } from '@/components/Patents/PatentDetail'
 import { inventorLeadersFor } from '@/components/Patents/patentInventorLeaders'
 import { resolvePatentTab } from '@/components/Patents/patentDeepLink'
-import { MobilePatentsView } from '@/components/Mobile/screens/MobilePatentsView'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { patentsData } from '@/data/patentsData'
 import { leadersData } from '@/data/leadersData'
@@ -225,22 +224,5 @@ describe('Patent inventors → Community', () => {
           `/leaders?leader=${encodeURIComponent(leader.leaderId || leader.name)}`
       )
     expect(link).toBeDefined()
-  })
-})
-
-describe('MobilePatentsView ?sq', () => {
-  it('seeds the search box from ?sq and writes it back with replace', () => {
-    render(
-      <MemoryRouter initialEntries={['/patents?sq=lattice']}>
-        <MobilePatentsView />
-        <LocationProbe />
-      </MemoryRouter>
-    )
-    const box = screen.getByDisplayValue('lattice')
-    fireEvent.change(box, { target: { value: 'kyber' } })
-    expect(params().get('sq')).toBe('kyber')
-    expect(navType()).toBe('REPLACE')
-    fireEvent.change(box, { target: { value: '' } })
-    expect(params().get('sq')).toBeNull()
   })
 })

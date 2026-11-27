@@ -93,7 +93,11 @@ test.describe('edition links on a Compliance record', () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`/compliance?framework=${encodeURIComponent(pair!.frameworkId)}`)
-    const sheet = page.getByTestId('compliance-framework-detail-sheet')
+    // The phone shows the same record panel as a wide screen.
+    const sheet = page
+      .getByRole('dialog')
+      .or(page.getByRole('complementary', { name: /^Record:/ }))
+      .first()
     await expect(sheet.getByText(pair!.wording, { exact: true }).first()).toBeVisible({
       timeout: 25_000,
     })

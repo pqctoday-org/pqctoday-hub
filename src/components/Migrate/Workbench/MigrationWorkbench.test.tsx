@@ -726,34 +726,35 @@ describe('MigrationWorkbench (integration)', () => {
     })
   })
 
-  // Mobile UX layer (Phase 8). MigrateWorkbenchEmbed.tsx renders this same
-  // component inside the simulation at whatever viewport the player is on
-  // (embedded prop — this page's own equivalent of simEmbed) — embedded
-  // must win over isMobileShell regardless of viewport width, same as
-  // Threats/Library/Compliance.
-  describe('mobile shell guard', () => {
+  // The phone shows this same page (one composition at every width); the simulation embed
+  // (embedded prop) stays headless at any width.
+  describe('phone shell', () => {
     afterEach(() => {
       mockUseIsMobileShell.mockReturnValue(false)
     })
 
-    it('renders the mobile screen when isMobileShell is true and not embedded', () => {
+    it('shows the same page, with its title, when the phone shell is on', () => {
       mockUseIsMobileShell.mockReturnValue(true)
       render(
         <MemoryRouter>
           <MigrationWorkbench />
         </MemoryRouter>
       )
-      expect(screen.getByText('Migrate')).toBeInTheDocument()
-      expect(screen.queryByRole('heading', { name: 'Pick an area' })).not.toBeInTheDocument()
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'PQC Migration Workbench' })
+      ).toBeInTheDocument()
     })
 
-    it('still renders the full desktop view when embedded is true, even if isMobileShell is true', () => {
+    it('shows no page header when embedded is true, even if the phone shell is on', () => {
       mockUseIsMobileShell.mockReturnValue(true)
       render(
         <MemoryRouter>
           <MigrationWorkbench embedded />
         </MemoryRouter>
       )
+      expect(
+        screen.queryByRole('heading', { level: 1, name: 'PQC Migration Workbench' })
+      ).not.toBeInTheDocument()
       expect(screen.getByRole('heading', { name: 'Pick an area' })).toBeInTheDocument()
     })
   })

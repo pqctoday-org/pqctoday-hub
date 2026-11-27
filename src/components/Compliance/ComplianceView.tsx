@@ -17,8 +17,8 @@ import { type FrameworkSortOption } from './ComplianceLandscape'
 import { useComplianceRefresh } from './services'
 import { Info, Workflow, ArrowLeft, X } from 'lucide-react'
 import type { StableTab } from '@/data/complianceStableTabs'
-import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { MobileComplianceView } from '@/components/Mobile/screens/MobileComplianceView'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 // TrustTierFilter (the control) is no longer rendered here — see the note at
 // its old render site. The hook and matcher stay: `?tier=` deep links still
@@ -297,11 +297,11 @@ export const ComplianceView = ({
   // simEmbed: rendered headless inside the simulation — PageHeader + the URL-writing
   // tier filters are hidden, and the URL-synced filter/tab state (useComplianceUrlState)
   // is backed by local state so it never corrupts /simulation's route.
-  const isMobileShell = useIsMobileShell()
+  const phoneGutter = usePhoneGutter(simEmbed)
   useWorkflowPhaseTracker('comply')
 
   const tierFilter = useTrustTierFilter()
-  const { data, loading, error, refresh, lastUpdated, meta, hasLoaded } = useComplianceRefresh()
+  const { data, loading, error, refresh, lastUpdated, meta } = useComplianceRefresh()
   // Page-wide loading/error state — shared across every tab (Landscape,
   // Product Records, For You, CSWP.39 Agility all read the same `data`), not
   // duplicated per tab. Only the very first load shows the skeleton; a
@@ -511,8 +511,6 @@ export const ComplianceView = ({
       handledCertRef.current = null
       return
     }
-    // The phone layout has no records table to widen; it handles `cert` itself.
-    if (isMobileShell && !simEmbed) return
     if (pageTabFor(stableTabFor(activeTab)) !== 'products' || data.length === 0) return
     if (handledCertRef.current === certParam) return
     handledCertRef.current = certParam
@@ -552,7 +550,6 @@ export const ComplianceView = ({
     setSearchParams((prev) => widenRecordParams(prev, keys), { replace: true })
   }, [
     certParam,
-    isMobileShell,
     simEmbed,
     activeTab,
     data,
@@ -839,27 +836,8 @@ export const ComplianceView = ({
     return () => clearPageActions()
   }, [simEmbed, exportTab, handleTabExport])
 
-  // Placed after every hook above (React rules; the desktop-only ones just
-  // run and are discarded) but before the desktop JSX — a pure early return
-  // with zero risk to the flag-off path (Rule 1). ComplianceEmbed.tsx renders
-  // this same component inside the simulation via simEmbed, so simEmbed must
-  // win over isMobileShell regardless of viewport width, same as Threats/
-  // Library.
-  if (isMobileShell && !simEmbed) {
-    return (
-      <MobileComplianceView
-        records={data}
-        recordsLoaded={hasLoaded}
-        recordsLoading={loading}
-        recordsError={error}
-        onRetryRecords={refresh}
-        meta={meta}
-      />
-    )
-  }
-
   return (
-    <div className="animate-fade-in space-y-6">
+    <div className={cn('animate-fade-in space-y-6', phoneGutter)}>
       {!simEmbed && (
         <PageHeader
           title="Standardization, Certification & Compliance"

@@ -46,8 +46,6 @@ import { WhoHasMovedPanel } from './WhoHasMovedPanel'
 import { CatalogScopeNote } from './CatalogScopeNote'
 import { MigrationEducationScope } from '@/components/shared/MigrationEducationScope'
 import { VendorCommitmentPanel, ClaimsAndEvidencePanel } from './VendorCommitmentPanel'
-import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { MobileMigrateView } from '@/components/Mobile/screens/MobileMigrateView'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import { DeepLinkNotice } from '../../common/DeepLinkNotice'
 import {
@@ -93,7 +91,6 @@ function tabFromParam(v: string | null): MigrateTab | null {
 const tabSlug = (key: MigrateTab): string => MIGRATE_TABS.find((t) => t.key === key)!.slug
 
 export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkbenchProps) {
-  const isMobileShell = useIsMobileShell()
   const [showScope, setShowScope] = useState(false)
   const persona = usePersonaStore((s) => s.selectedPersona)
   const posture = useMigrationPlan()
@@ -183,7 +180,6 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
   // ?productIds= spanning several domains shows the first product's domain
   // plus a notice linking to the others. Our own URL writes set
   // productLinkKeyRef first, so they never re-hydrate as a new link.
-  // On the phone shell MobileMigrateView reads these params itself.
   const linkKey = migrateLinkKey((k) => searchParams.get(k))
   const historicalRef = searchParams.get('product')
   const historicalProduct =
@@ -203,7 +199,7 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
   const [productLinkNotice, setProductLinkNotice] = useState<string | null>(null)
   const productLinkKeyRef = useRef<string | null>(null)
   useEffect(() => {
-    if (embedded || isMobileShell) return
+    if (embedded) return
     if (!hasLinkParams) {
       productLinkKeyRef.current = null
       return
@@ -262,7 +258,6 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
     }
   }, [
     embedded,
-    isMobileShell,
     hasLinkParams,
     linkKey,
     searchParams,
@@ -475,17 +470,6 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
     })
     return () => clearPageActions()
   }, [embedded, hasSelection, itemOpen, shareUrl])
-
-  // Placed after every hook above (React rules; the desktop-only ones just
-  // run and are discarded) but before the desktop JSX — a pure early return
-  // with zero risk to the flag-off path (Rule 1). MigrateWorkbenchEmbed.tsx
-  // renders this same component inside the simulation via `embedded` (this
-  // page's own equivalent of Threats/Library/Compliance's `simEmbed` prop —
-  // a different name, same real risk), so `embedded` must win over
-  // isMobileShell regardless of viewport width.
-  if (isMobileShell && !embedded) {
-    return <MobileMigrateView />
-  }
 
   return (
     <div className="mx-auto w-full max-w-[1180px] px-4 pb-12 pt-4 sm:px-6">

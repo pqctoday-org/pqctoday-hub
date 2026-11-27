@@ -299,7 +299,7 @@ export function productLinkNoticeMessage(res: ProductLinkResolution): string | n
 // ?highlight=, ?layer=, ?cat=, ?category=, ?subcat=, ?industry= and ?vendor=,
 // none of which the workbench used to read (every one landed on TLS). PR 3
 // rewrites the emitters; until then these map onto real workbench state.
-// Pure, so the desktop workbench and MobileMigrateView resolve identically.
+// Pure, so every width resolves identically.
 
 /** Every param this resolver reads — the "link identity" (see migrateLinkKey)
  *  and the set dropped once the reader moves on from a linked view. */

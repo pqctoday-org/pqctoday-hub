@@ -16,31 +16,31 @@ function renderView(initial = '/library') {
   )
 }
 describe('Library mobile routing', { timeout: 60_000 }, () => {
-  // Mobile UX layer (Phase 7). LibraryEmbed.tsx renders this same component
-  // inside the simulation at whatever viewport the player is on (simEmbed
-  // prop) — O-3 (IMPLEMENTATION-PLAN.md) keeps /simulation entirely outside
-  // the mobile shell, so simEmbed must win over isMobileShell regardless of
-  // viewport width.
-  describe('mobile shell guard', () => {
+  // The phone shows this same page (one composition at every width); the simulation embed
+  // (simEmbed prop) stays headless at any width.
+  describe('phone shell', () => {
     afterEach(() => {
       mockUseIsMobileShell.mockReturnValue(false)
     })
 
-    it('renders the mobile screen when isMobileShell is true and not sim-embedded', () => {
+    it('shows the same page, with its title and the phone gutter, when the phone shell is on', () => {
       mockUseIsMobileShell.mockReturnValue(true)
-      renderView()
-      expect(screen.getByText('Library')).toBeInTheDocument()
-      expect(screen.queryByText('PQC Library')).not.toBeInTheDocument()
+      const { container } = renderView()
+      expect(screen.getByRole('heading', { level: 1, name: 'PQC Library' })).toBeInTheDocument()
+      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- the page's root element
+      expect(container.firstElementChild).toHaveClass('px-4')
     })
 
-    it('still renders the full desktop view when simEmbed is true, even if isMobileShell is true', () => {
+    it('shows no page header and no phone gutter when simEmbed is true, even if the phone shell is on', () => {
       mockUseIsMobileShell.mockReturnValue(true)
-      render(
+      const { container } = render(
         <MemoryRouter>
           <LibraryViewRedesign simEmbed />
         </MemoryRouter>
       )
-      expect(screen.queryByText('Library')).not.toBeInTheDocument()
+      expect(screen.queryByText('PQC Library')).not.toBeInTheDocument()
+      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- the page's root element
+      expect(container.firstElementChild).not.toHaveClass('px-4')
     })
   })
 })

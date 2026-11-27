@@ -83,9 +83,6 @@ vi.mock('./AlgorithmValidationView', () => ({
     <div data-testid="validation-body">{sectionParam}</div>
   ),
 }))
-vi.mock('@/components/Mobile/screens/MobileAlgorithmsView', () => ({
-  MobileAlgorithmsView: () => <div data-testid="mobile-landing" />,
-}))
 vi.mock('@/components/Mobile/screens/MobileKATValidationView', () => ({
   MobileKATValidationView: ({ attackProfile }: { attackProfile?: string | null }) => (
     <div data-testid="mobile-kat">{attackProfile}</div>
@@ -251,18 +248,16 @@ describe('AlgorithmsView — phone routes', () => {
     expect(await screen.findByTestId('mobile-kat')).toHaveTextContent('ML-KEM / Kyber')
   })
 
-  it('?algo alone keeps the phone landing screen (it opens its own sheet)', async () => {
+  it('?algo alone shows the page itself on a phone (header and tab bar), with no tab pinned first', async () => {
     renderAt('/algorithms?algo=ml-kem-768')
-    expect(await screen.findByTestId('mobile-landing')).toBeInTheDocument()
-    expect(urlSearch()).not.toContain('tab=')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Post-Quantum Algorithms/ })
+    ).toBeInTheDocument()
   })
 
-  it('keeps a non-default algorithm on the phone sheet after the full catalogue loads', async () => {
+  it('opens a non-default algorithm on a phone as it does on a wide screen', async () => {
     vi.mocked(logAlgorithmView).mockClear()
     renderAt('/algorithms?algo=hqc-128')
     await waitFor(() => expect(logAlgorithmView).toHaveBeenCalledWith('HQC-128'))
-    expect(screen.getByTestId('mobile-landing')).toBeInTheDocument()
-    expect(urlSearch()).not.toContain('tab=')
-    expect(screen.queryByText(/Switched the quick view/)).not.toBeInTheDocument()
   })
 })

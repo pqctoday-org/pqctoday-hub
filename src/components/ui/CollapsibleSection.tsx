@@ -51,7 +51,7 @@ export function CollapsibleSection({
         <Button
           variant="ghost"
           onClick={() => setOpen((o) => !o)}
-          className="flex flex-1 h-auto items-center justify-between p-2"
+          className="flex min-w-0 flex-1 h-auto items-center justify-between whitespace-normal p-2 text-left"
           aria-expanded={open}
           aria-controls={contentId}
           aria-label={title}
