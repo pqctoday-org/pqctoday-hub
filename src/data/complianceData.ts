@@ -79,7 +79,7 @@ export interface ComplianceFramework {
    * were collapsed to their earliest date — NIST IR 8547's "2030 (deprecate),
    * 2035 (disallow)" filed under 2030 only.
    */
-  deadlineDates?: { year: number; label: string }[]
+  deadlineDates?: { year: number; month?: number; label: string }[]
   /**
    * First stated milestone — when the obligation starts to bite.
    *
@@ -360,7 +360,13 @@ export function mapComplianceRow(row: RawComplianceRow): ComplianceFramework | n
     .filter(Boolean)
     .map((part) => {
       const [y, ...rest] = part.split(':')
-      return { year: parseInt(y, 10), label: rest.join(':').trim() }
+      // YYYY, or YYYY-MM when the source states the month (owner, 26 Nov 2026)
+      const ym = /^(\d{4})(?:-(\d{2}))?$/.exec(y.trim())
+      return {
+        year: ym ? parseInt(ym[1], 10) : parseInt(y, 10),
+        ...(ym?.[2] ? { month: parseInt(ym[2], 10) } : {}),
+        label: rest.join(':').trim(),
+      }
     })
     .filter((d) => Number.isFinite(d.year))
     // Sorted ascending HERE rather than trusted from the CSV. The migration
@@ -368,7 +374,7 @@ export function mapComplianceRow(row: RawComplianceRow): ComplianceFramework | n
     // deadlineDates[0] mean something other than "the first milestone" —
     // consumers index it directly, and an out-of-order row would silently
     // render a later date as the start.
-    .sort((a, b) => a.year - b.year)
+    .sort((a, b) => a.year - b.year || (a.month ?? 0) - (b.month ?? 0))
 
   const validKinds: DeadlineKind[] = ['fixed', 'phased', 'ongoing', 'none', 'unknown']
   const deadlineKind: DeadlineKind = validKinds.includes(row.deadline_kind as DeadlineKind)

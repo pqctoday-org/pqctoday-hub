@@ -139,6 +139,11 @@ export const ThreatDetailDialog: React.FC<ThreatDetailDialogProps> = ({
                 {threat.threatId}
                 <StatusBadge status={threat.status} size="sm" />
               </h2>
+              {threat.title && (
+                <p className="text-base font-semibold text-heading mt-1" data-slot="threat-title">
+                  {threat.title}
+                </p>
+              )}
               <p className="text-sm text-muted-foreground mt-1">{threat.industry}</p>
             </div>
             <div className="flex items-center gap-1 shrink-0">

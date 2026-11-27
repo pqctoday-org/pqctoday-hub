@@ -130,6 +130,8 @@ export interface SoftwareItem {
   latestVersion: string
   releaseDate: string
   fipsValidated: string
+  /** The FIPS status word from the `fips_status` column; undefined until the column is filled. */
+  fipsStatus?: import('../data/fipsStatus').FipsStatus
   pqcMigrationPriority: string
   primaryPlatforms: string
   targetIndustries: string

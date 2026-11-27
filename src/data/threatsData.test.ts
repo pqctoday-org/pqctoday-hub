@@ -108,3 +108,14 @@ describe('second-source columns', () => {
     ])
   })
 })
+
+describe('threat title column (UX grammar D2)', () => {
+  it('is absent until filled, and when filled is a short trimmed title', async () => {
+    const { threatsData } = await import('./threatsData')
+    for (const t of threatsData) {
+      if (t.title === undefined) continue
+      expect(t.title).toBe(t.title.trim())
+      expect(t.title.split(/\s+/).length).toBeLessThanOrEqual(8)
+    }
+  })
+})

@@ -22,7 +22,8 @@ const PQC_BADGE: Record<ProductPqcStatus, ProductStatusBadge> = {
   // Only quantum protection is a pre-shared key mixed into the key exchange:
   // not post-quantum algorithm support, so it is neither Partial nor ready.
   psk: { status: 'psk', label: 'PSK', tone: 'info' },
-  roadmap: { status: 'roadmap', label: 'Roadmap', tone: 'warning' },
+  // Stored as `roadmap`; shown as Planned (owner, 26 Nov 2026: "Roadmap shown as Planned on screen only").
+  roadmap: { status: 'roadmap', label: 'Planned', tone: 'warning' },
   none: { status: 'none', label: 'No PQC', tone: 'muted' },
   // ADDED 2026-07-16 (migrate-process remediation Phase 5, U2): the fallback
   // below used to badge ANY row with no canonical status and a non-"Yes"

@@ -4,6 +4,7 @@ import { compareDatasets, type ItemStatus } from '../utils/dataComparison'
 import { loadLatestCSV } from './csvUtils'
 import { vendorMap } from './vendorData'
 import { parseHybridKemSupport, parseHybridSigSupport } from './hybridSupport'
+import { parseFipsStatus } from './fipsStatus'
 
 // Glob import to find all matching CSV files
 const modules = import.meta.glob('./pqc_product_catalog_*.csv', {
@@ -39,6 +40,8 @@ interface RawSoftwareItem {
   latest_version: string
   release_date: string
   fips_validated: string
+  /** Added 2026-11-26 (UX grammar D8): Validated, Algorithm only (CAVP), In process, None or Not stated. */
+  fips_status?: string
   pqc_migration_priority: string
   primary_platforms: string
   target_industries: string
@@ -185,6 +188,7 @@ function toSoftwareItem(row: RawSoftwareItem): SoftwareItem {
     latestVersion: row.latest_version,
     releaseDate: row.release_date,
     fipsValidated: row.fips_validated,
+    fipsStatus: parseFipsStatus(row.fips_status),
     pqcMigrationPriority: row.pqc_migration_priority,
     primaryPlatforms: row.primary_platforms,
     targetIndustries: row.target_industries,
