@@ -66,13 +66,30 @@ for (const width of [1280, 390]) {
     if (await unlock.isVisible()) await unlock.click()
     const run = page.getByRole('button', { name: /^Run$/ })
     async function replaceCode(source: string) {
-      // Select the whole buffer. Ctrl+Shift+End and Cmd+Shift+End do not behave
-      // the same in Monaco (Cmd+Shift+End on macOS leaves generated pipeline code
-      // behind), so select-all is used on every platform.
+      // Select the whole buffer, then paste the source over it as one edit.
+      // Control+A selects the whole buffer in Monaco on Linux and on macOS alike;
+      // Cmd+A does not in the macOS headless browser, and Ctrl+Shift+End and
+      // Cmd+Shift+End differ (on macOS the latter left generated pipeline code behind).
+      // Typing key by key is not reliable either: every key re-renders the editor's
+      // controlled value, so keys were dropped on a slow runner (a nightly run executed
+      // "imshlib" instead of "import hashlib"), and the editor closes brackets and quotes
+      // as they are typed.
       const input = page.getByRole('textbox', { name: 'Editor content' })
       await input.focus()
-      await input.press('ControlOrMeta+a')
-      await input.pressSequentially(source)
+      await input.press('Control+a')
+      await input.evaluate((el, text) => {
+        const data = new DataTransfer()
+        data.setData('text/plain', text)
+        el.dispatchEvent(
+          new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })
+        )
+      }, source)
+      // Check that the editor holds exactly the source before anything runs it, so a bad
+      // entry fails here and not as a missing result 40 seconds later.
+      // (Each editor line is its own element, so the text reads back without newlines.)
+      await expect(page.locator('.monaco-editor .view-lines')).toHaveText(
+        source.split('\n').filter(Boolean).join('')
+      )
     }
 
     await replaceCode('raise ValueError("training input was rejected")\n')
