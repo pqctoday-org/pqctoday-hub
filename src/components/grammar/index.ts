@@ -117,6 +117,9 @@ export {
   type RelatedPanelProps,
 } from './RelatedPanel'
 
+export { FacetStrip, type FacetStripItem, type FacetStripProps } from './FacetStrip'
+export { FeaturedRow, type FeaturedCard, type FeaturedRowProps } from './FeaturedRow'
+export { RecordStrip, type RecordStripProps, type StripRecord } from './RecordStrip'
 export {
   FacetColumn,
   type FacetColumnGroup,

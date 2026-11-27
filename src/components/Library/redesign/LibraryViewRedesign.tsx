@@ -23,6 +23,7 @@ import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import {
   LIBRARY_CATEGORIES,
   libraryData,
+  libraryCorpusHealth,
   libraryMetadata,
   type LibraryItem,
   type LibraryPurpose,
@@ -62,6 +63,10 @@ import { logLibrarySearch } from '@/utils/analytics'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { PERSONAS } from '@/data/learningPersonas'
+import { getLibraryStartPicks } from '@/data/libraryStartPicks'
+import { LIBRARY_PERSONAS } from '@/data/libraryPersonaConfig'
+import { SlidersHorizontal } from 'lucide-react'
+import { formatLibDate } from './libraryPills'
 import { LIBRARY_DOORS } from '@/data/libraryPurposeDoors'
 import { LIFECYCLE_FILTER_OPTIONS } from '@/utils/libraryLifecycle'
 import { SemanticSearchHint } from '@/components/common/SemanticSearchHint'
@@ -85,11 +90,14 @@ import {
   DataTable,
   FacetColumn,
   FacetPill,
+  FacetStrip,
+  FeaturedRow,
   FilterRow,
   LensBar,
   ListFooter,
   PageHeader,
   RecordList,
+  RecordStrip,
   RoleButton,
   StatTiles,
   slugify,
@@ -910,6 +918,7 @@ export function LibraryViewRedesign({
             count: cat.count,
             pressed: activeCategory === cat.name,
             title: preferred ? 'Emphasized for your role' : undefined,
+            emphasis: preferred,
             mark: cat.hasUpdates ? (
               <span title="Has new or updated documents">
                 <span className="block h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
@@ -1041,6 +1050,7 @@ export function LibraryViewRedesign({
     label: d.label,
     value: purposeCounts[d.id].toLocaleString('en-GB'),
     action: 'See the list ›',
+    hint: d.hint,
     title: d.hint,
     pressed: d.id !== 'all' && activePurpose === d.id,
     // A door shows the list it counts: every document of its purpose, not only the reader's role.
@@ -1090,6 +1100,8 @@ export function LibraryViewRedesign({
       </div>
       <FacetPill
         label="Advanced search"
+        icon={<SlidersHorizontal size={13} aria-hidden="true" />}
+        iconOnlyOnPhone
         pressed={advancedOpen}
         onToggle={() => setAdvancedOpen((o) => !o)}
       />
@@ -1199,11 +1211,42 @@ export function LibraryViewRedesign({
       onOpen={(tag) => openDetail(tag.slice(4))}
       openTag={openTag}
       pageSize={25}
+      getChildren={(i) => i.children ?? []}
+      childrenLabel={(i, open, n) =>
+        `${open ? 'Hide' : 'Show'} the ${n} document${n === 1 ? '' : 's'} that build on ${i.documentTitle}`
+      }
       emptyThing="library records"
       errorThing="documents"
       onClearFilters={clearAction}
       onRetry={() => setShownStatus(undefined)}
       onReport={reportProblem}
+    />
+  )
+
+  const recentlyChanged = pipeline.activityItems.slice(0, 16)
+  const personaLabel = selectedPersona
+    ? (LIBRARY_PERSONAS.find((p) => p.id === selectedPersona)?.label ?? selectedPersona)
+    : null
+  const startPicks = getLibraryStartPicks(selectedPersona)
+  const seeAllNew = () => {
+    const next = new URLSearchParams(params)
+    next.set('qv', 'new')
+    next.set('prefs', 'off')
+    setParams(next, { replace: true })
+  }
+  const quickStrip = (
+    <FacetStrip
+      label="Quick views"
+      items={[
+        { id: 'all', label: 'All documents', count: pipeline.purposeCounts.all },
+        ...quickViews,
+      ].map((q) => ({
+        id: q.id,
+        label: q.label,
+        count: q.count,
+        pressed: quickView === q.id,
+        onToggle: (on: boolean) => setParam('qv', on && q.id !== 'all' ? q.id : null),
+      }))}
     />
   )
 
@@ -1214,6 +1257,16 @@ export function LibraryViewRedesign({
           eyebrow="Library"
           title="PQC Library"
           summary="The standards, drafts and guidance that define post-quantum cryptography."
+          caption={`${libraryCorpusHealth.active} active${
+            libraryCorpusHealth.deprecated > 0
+              ? ` · ${libraryCorpusHealth.deprecated} deprecated`
+              : ''
+          }`}
+          captionTitle={
+            libraryCorpusHealth.reasonCounts.length > 0
+              ? `Why: ${libraryCorpusHealth.reasonCounts.map((r) => `${r.reason} (${r.count})`).join(', ')}`
+              : undefined
+          }
           count={{ value: recordCount, unit: 'records' }}
           forYou={forYou}
           titleClassName="page-title"
@@ -1230,7 +1283,17 @@ export function LibraryViewRedesign({
       )}
 
       {isPhone ? (
-        <div className="mt-1 flex items-center gap-1.5">{filtersSheet}</div>
+        <>
+          <div className="mt-1 flex items-center gap-1.5">{filtersSheet}</div>
+          <FilterRow
+            facetKey="q"
+            facets={[]}
+            value={null}
+            onFacetChange={() => {}}
+            search={{ value: filterText, onChange: setFilterText, label: 'Search library' }}
+          />
+          {quickStrip}
+        </>
       ) : (
         <>
           <div className="mt-2.5">{lensBar}</div>
@@ -1258,11 +1321,62 @@ export function LibraryViewRedesign({
         title="At a glance"
         hideTitle={false}
         aside="standards and documents"
+        description="Purpose views are pqctoday browsing aids derived from catalog metadata and categories; they are not classifications assigned by the publishers."
         status={shownStatus?.glance}
         onRetry={() => setShownStatus(undefined)}
         tiles={tiles}
         className="mt-3"
       />
+
+      {!simEmbed && recentlyChanged.length > 0 && (
+        <RecordStrip
+          title="Recently changed"
+          className="mt-3"
+          count={`${pipeline.activityItems.length} docs`}
+          onSeeAll={seeAllNew}
+          onOpen={(tag) => openDetail(tag.slice(4))}
+          records={recentlyChanged.map((item) => {
+            const isNew = item.status === 'New'
+            // "New" is set from the publication date, "Updated" from the update date.
+            const date = formatLibDate(
+              isNew
+                ? item.initialPublicationDate || item.lastUpdateDate
+                : item.lastUpdateDate || item.initialPublicationDate
+            )
+            return {
+              tag: tagOf(item),
+              eyebrow: `${item.status} · ${date}`,
+              id: item.referenceId,
+              title: item.documentTitle,
+            }
+          })}
+        />
+      )}
+
+      {!simEmbed && personaLabel && startPicks.length > 0 && (
+        <FeaturedRow
+          title={`Start here — picked for ${personaLabel}`}
+          className="mt-3"
+          onOpen={(tag) => openDetail(tag.slice(4))}
+          cards={startPicks.map((pick) => {
+            const item = libraryData.find((i) => i.referenceId === pick.referenceId)
+            return {
+              tag: `LIB:${pick.referenceId}`,
+              id: pick.referenceId,
+              title: item?.documentTitle ?? pick.label,
+              chips: item ? <Chip {...libraryLifecycleChip(item)} /> : undefined,
+              body: pick.blurb ? (
+                <>
+                  <span className="font-semibold text-card-foreground">
+                    {pick.derived ? 'Most referenced in this catalogue: ' : 'Why start here: '}
+                  </span>
+                  {pick.blurb}
+                </>
+              ) : undefined,
+            }
+          })}
+        />
+      )}
 
       <div className="mt-3 grid gap-4 lg:grid-cols-[224px_minmax(0,1fr)]">
         {!isPhone && <aside aria-label="Filter the documents">{facetColumn}</aside>}

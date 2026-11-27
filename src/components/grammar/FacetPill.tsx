@@ -21,6 +21,8 @@ export interface FacetPillProps {
   targetId?: string
   /** Full width, the label at the left and the count at the right: a row of a facet column. */
   block?: boolean
+  /** On a phone only the icon shows; the label stays as the accessible name. */
+  iconOnlyOnPhone?: boolean
 }
 
 /**
@@ -38,6 +40,7 @@ export function FacetPill({
   disabled,
   targetId,
   block,
+  iconOnlyOnPhone,
 }: FacetPillProps) {
   return (
     <ToggleChip
@@ -53,7 +56,12 @@ export function FacetPill({
       data-workshop-target={targetId}
       {...(disabled ? ({ disabled: true } as object) : {})}
     >
-      {block ? (
+      {iconOnlyOnPhone ? (
+        <>
+          {icon}
+          <span className="max-md:sr-only">{label}</span>
+        </>
+      ) : block ? (
         <span className="flex min-w-0 items-center gap-1.5">
           {icon}
           {label}

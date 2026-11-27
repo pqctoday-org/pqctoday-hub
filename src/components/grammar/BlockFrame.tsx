@@ -116,7 +116,7 @@ export function BlockFrame({
             {title}
           </Heading>
           {(status === 'loading' ? 'loading…' : aside) && (
-            <div className="type-small flex flex-wrap items-center gap-2 text-muted-foreground">
+            <div className="type-small flex flex-wrap items-center gap-2 text-muted-foreground max-md:max-w-full max-md:flex-nowrap max-md:overflow-x-auto">
               {status === 'loading' ? 'loading…' : aside}
             </div>
           )}

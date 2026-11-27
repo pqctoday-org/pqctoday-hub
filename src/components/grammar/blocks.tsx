@@ -136,6 +136,14 @@ export interface DataTableProps<T> extends BlockBase {
   select?: DataSelect<T>
   /** The cells hold their own links or buttons: a click or Enter on one does not open the row. */
   cellControls?: boolean
+  /**
+   * A row's own children (the documents that build on it): a row that has some gets a toggle in its
+   * first cell and shows them, indented, under it. Children are rows of the same shape; they open
+   * the same viewer. Phones keep the flat record cards.
+   */
+  getChildren?: (row: T) => T[]
+  /** The accessible name of a row's toggle ("Show the documents that build on <title>"). */
+  childrenLabel?: (row: T, open: boolean, count: number) => string
 }
 
 const cell = <T,>(col: DataColumn<T>, row: T): React.ReactNode => {
@@ -186,11 +194,99 @@ export function DataTable<T>({
   rowMarked,
   select,
   cellControls,
+  getChildren,
+  childrenLabel,
   ...frame
 }: DataTableProps<T>) {
   const [shown, setShown] = React.useState(pageSize ?? Number.POSITIVE_INFINITY)
+  const [openRows, setOpenRows] = React.useState<ReadonlySet<string>>(new Set())
   const visible = allRows.slice(0, shown)
   const phone = (role: 'title' | 'meta' | 'status') => columns.filter((c) => c.phone === role)
+  const toggleRow = (tag: string) =>
+    setOpenRows((prev) => {
+      const next = new Set(prev)
+      if (!next.delete(tag)) next.add(tag)
+      return next
+    })
+  /** A row, then (when it is open) its children, indented; `path` stops a cycle. */
+  const tableRows = (r: T, depth: number, path: string[]): React.ReactNode[] => {
+    const tag = getTag(r)
+    const kids = getChildren && !path.includes(tag) ? getChildren(r) : []
+    const open = openRows.has(tag)
+    const out: React.ReactNode[] = [
+      <tr
+        key={`${path.join('>')}>${tag}`}
+        tabIndex={onOpen ? 0 : undefined}
+        {...(depth === 0 ? { 'data-record-tag': tag } : { 'data-child-tag': tag })}
+        {...rowAttrs?.(r)}
+        aria-current={openTag === tag ? 'true' : undefined}
+        onClick={
+          onOpen
+            ? (e) => {
+                if (!(cellControls && ownControl(e.target))) onOpen(tag)
+              }
+            : undefined
+        }
+        onKeyDown={
+          onOpen
+            ? (e) => {
+                if (e.key === 'Enter' && !(cellControls && ownControl(e.target))) onOpen(tag)
+              }
+            : undefined
+        }
+        className={cn(
+          'border-t border-border',
+          onOpen &&
+            'cursor-pointer hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-ring focus-visible:outline-solid',
+          (rowMarked?.(r) || openTag === tag) && 'bg-highlight'
+        )}
+      >
+        {select && (
+          <td
+            className="w-10 px-3 py-2 align-top"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+          >
+            <PickBox select={select} row={r} />
+          </td>
+        )}
+        {columns.map((c, ci) => (
+          <td key={c.key} className={cn('px-3 py-2 align-top', c.className)}>
+            {ci === 0 && getChildren ? (
+              <span className="flex items-start gap-1" style={{ paddingLeft: depth * 20 }}>
+                {kids.length > 0 ? (
+                  // eslint-disable-next-line no-restricted-syntax -- a disclosure toggle in a cell, not a role button
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-label={
+                      childrenLabel?.(r, open, kids.length) ??
+                      `${open ? 'Hide' : 'Show'} ${kids.length} dependent${kids.length === 1 ? '' : 's'}`
+                    }
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      toggleRow(tag)
+                    }}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    className="mt-0.5 inline-flex min-h-[24px] min-w-[24px] shrink-0 items-center justify-center rounded-full border border-border text-[10px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                  >
+                    <span aria-hidden="true">{open ? '▾' : '▸'}</span>
+                  </button>
+                ) : (
+                  <span className="inline-block min-w-[24px] shrink-0" aria-hidden="true" />
+                )}
+                <span className="min-w-0">{cell(c, r)}</span>
+              </span>
+            ) : (
+              cell(c, r)
+            )}
+          </td>
+        ))}
+      </tr>,
+    ]
+    if (open) for (const k of kids) out.push(...tableRows(k, depth + 1, [...path, tag]))
+    return out
+  }
   return (
     <BlockFrame {...frame} status={frame.status ?? (allRows.length === 0 ? 'empty' : 'ready')}>
       <div
@@ -239,56 +335,7 @@ export function DataTable<T>({
               ))}
             </tr>
           </thead>
-          <tbody>
-            {visible.map((r) => {
-              const tag = getTag(r)
-              return (
-                <tr
-                  key={tag}
-                  tabIndex={onOpen ? 0 : undefined}
-                  data-record-tag={tag}
-                  {...rowAttrs?.(r)}
-                  aria-current={openTag === tag ? 'true' : undefined}
-                  onClick={
-                    onOpen
-                      ? (e) => {
-                          if (!(cellControls && ownControl(e.target))) onOpen(tag)
-                        }
-                      : undefined
-                  }
-                  onKeyDown={
-                    onOpen
-                      ? (e) => {
-                          if (e.key === 'Enter' && !(cellControls && ownControl(e.target)))
-                            onOpen(tag)
-                        }
-                      : undefined
-                  }
-                  className={cn(
-                    'border-t border-border',
-                    onOpen &&
-                      'cursor-pointer hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-ring focus-visible:outline-solid',
-                    (rowMarked?.(r) || openTag === tag) && 'bg-highlight'
-                  )}
-                >
-                  {select && (
-                    <td
-                      className="w-10 px-3 py-2 align-top"
-                      onClick={(e) => e.stopPropagation()}
-                      onKeyDown={(e) => e.stopPropagation()}
-                    >
-                      <PickBox select={select} row={r} />
-                    </td>
-                  )}
-                  {columns.map((c) => (
-                    <td key={c.key} className={cn('px-3 py-2 align-top', c.className)}>
-                      {cell(c, r)}
-                    </td>
-                  ))}
-                </tr>
-              )
-            })}
-          </tbody>
+          <tbody>{visible.flatMap((r) => tableRows(r, 0, []))}</tbody>
         </table>
       </div>
       <ul className={cn('flex flex-col gap-2 md:hidden', printAll && 'print:hidden')}>
