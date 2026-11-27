@@ -7,7 +7,6 @@
 import {
   ASSISTANT_NOT_HELD_NOTE,
   ASSISTANT_NOT_HELD_TEXT,
-  ASSISTANT_ROWS_PER_GROUP,
   type AssistantAnswer,
   type AssistantChoice,
   type AssistantDirect,
@@ -38,8 +37,6 @@ export interface PreparedAnswer {
   nameCard: AssistantNameCard | null
   choices: AssistantChoice[]
   groups: AssistantGroup[]
-  /** Rows beyond three per group, plus each group's own `more`. */
-  hiddenCount: number
   /** True when the Hub holds nothing: no groups, no card, no direct answer. */
   held: boolean
   /** True when a direct answer lacked evidence and the drawer drew "resources only" instead. */
@@ -57,22 +54,14 @@ export function validDirect(direct: AssistantDirect | undefined): AssistantDirec
   return direct
 }
 
-function normaliseGroups(groups: readonly AssistantGroup[] | undefined): AssistantGroup[] {
-  return (groups ?? [])
-    .map((g) => {
-      const all: AssistantRow[] = [...(g.rows ?? []), ...(g.more ?? [])]
-      return {
-        name: g.name,
-        rows: all.slice(0, ASSISTANT_ROWS_PER_GROUP),
-        more: all.slice(ASSISTANT_ROWS_PER_GROUP),
-      }
-    })
-    .filter((g) => g.rows.length > 0)
+function strongGroups(groups: readonly AssistantGroup[] | undefined): AssistantGroup[] {
+  const shown = (groups ?? []).filter((group) => group.rows.length > 0)
+  const strong = shown.filter((group) => !group.late)
+  return strong.length ? strong : shown.slice(0, 1)
 }
 
 export function prepareAnswer(answer: RenderableAnswer): PreparedAnswer {
-  const groups = normaliseGroups(answer.groups)
-  const hiddenCount = groups.reduce((n, g) => n + g.more.length, 0)
+  const groups = strongGroups(answer.groups)
   const passage =
     (answer as { passage?: PassageBox }).passage &&
     filled((answer as { passage?: PassageBox }).passage?.text)
@@ -83,7 +72,6 @@ export function prepareAnswer(answer: RenderableAnswer): PreparedAnswer {
     question: answer.question,
     passage,
     groups,
-    hiddenCount,
   }
 
   if (answer.state === 'not-held') {
@@ -96,7 +84,6 @@ export function prepareAnswer(answer: RenderableAnswer): PreparedAnswer {
       nameCard: null,
       choices: [],
       groups: [],
-      hiddenCount: 0,
       held: true,
       downgraded: false,
     }
@@ -162,7 +149,7 @@ export function shortSourceLine(s: AssistantSource): string {
 /** Every row tag in an answer, for a saved answer (tags only, never the rows' text). */
 export function rowTagsOf(answer: RenderableAnswer): string[] {
   const tags = new Set<string>()
-  for (const g of answer.groups ?? []) for (const r of [...g.rows, ...g.more]) tags.add(r.tag)
+  for (const group of strongGroups(answer.groups)) for (const row of group.rows) tags.add(row.tag)
   if (answer.state === 'name' && answer.nameCard) tags.add(answer.nameCard.tag)
   if (answer.state === 'choices') for (const c of answer.choices ?? []) tags.add(c.tag)
   return [...tags]

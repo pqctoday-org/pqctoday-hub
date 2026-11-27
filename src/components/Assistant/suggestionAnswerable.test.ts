@@ -97,16 +97,17 @@ describe('every suggested question can be answered from the Hub', () => {
     expect(fails.sort()).toEqual([...NOT_ASKABLE].sort())
   }, 300_000)
 
-  it('answers the question for each role, and the engine puts the role path in it', async () => {
+  it('answers the question for each role with topic modules and no generic role path wrapper', async () => {
     for (const [id, persona] of Object.entries(PERSONAS)) {
       const [main] = rankSuggestions({ ...base, role: { id, label: persona.label } })
       const a = await answer(main.question, { persona: id as never })
       expect(a.state, main.question).toBe('resources')
       const tags = a.state === 'resources' ? a.groups.flatMap((g) => g.rows.map((r) => r.tag)) : []
+      expect(tags.length, main.question).toBeGreaterThan(0)
       expect(
-        tags.some((t) => t === `PATH:${id}`),
+        tags.some((t) => t.startsWith('PATH:')),
         main.question
-      ).toBe(true)
+      ).toBe(false)
     }
   }, 120_000)
 

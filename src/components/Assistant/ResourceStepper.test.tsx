@@ -96,24 +96,23 @@ describe('ResourceStepper', () => {
 
   it('shows one resource at a time, with one dot per resource and the position in the footer', () => {
     show()
-    expect(built.tabs.map((t) => t.key)).toEqual(['top', 'learn', 'compliance', 'library'])
+    expect(built.tabs.map((t) => t.key)).toEqual(['learn', 'compliance', 'library'])
     const panel = screen.getByRole('tabpanel')
-    expect(panel).toHaveAttribute('aria-labelledby', 'tab-top')
+    expect(panel).toHaveAttribute('aria-labelledby', 'tab-learn')
     expect(within(panel).getAllByRole('heading')).toHaveLength(1)
     expect(within(panel).getByRole('heading')).toHaveTextContent('First lesson')
-    expect(footerLabel()).toHaveTextContent('Top 5 · 1 of 4')
+    expect(footerLabel()).toHaveTextContent('Learn · 1 of 2')
     expect(footerLabel()).toHaveAttribute('aria-live', 'polite')
     const dots = document.querySelectorAll('[aria-hidden="true"] > span')
-    expect(dots).toHaveLength(4)
+    expect(dots).toHaveLength(2)
   })
 
   it('Next moves inside the tab', async () => {
     const user = userEvent.setup()
     show()
-    // Top 5 keeps the first group's rows together: the first lesson, then the second lesson
     await user.click(screen.getByRole('button', { name: 'Next resource' }))
     expect(screen.getByRole('heading')).toHaveTextContent('Second lesson')
-    expect(footerLabel()).toHaveTextContent('Top 5 · 2 of 4')
+    expect(footerLabel()).toHaveTextContent('Learn · 2 of 2')
   })
 
   it('at the end of a tab, Next goes to the first resource of the next tab and says so', async () => {
@@ -167,12 +166,11 @@ describe('ResourceStepper', () => {
     await user.keyboard('{Enter}')
     expect(screen.getByRole('button', { name: /^Next resource/ })).toHaveFocus()
     await user.keyboard('{Enter}')
-    await user.keyboard('{Enter}')
     // now on Compliance after crossing; the same element still holds focus
     expect(screen.getByRole('button', { name: /^Next resource/ })).toHaveFocus()
   })
 
-  it('steps through every resource with Next alone, crossing types, and ends', async () => {
+  it('steps through every resource with Next alone, crossing types, and ends without duplicates', async () => {
     const user = userEvent.setup()
     show()
     const seen: string[] = []
@@ -182,11 +180,7 @@ describe('ResourceStepper', () => {
       if (next.getAttribute('aria-disabled') === 'true') break
       await user.click(next)
     }
-    expect(new Set(seen)).toEqual(
-      new Set(['First lesson', 'Second lesson', 'A framework', 'A document'])
-    )
-    // the four of "Top 5", then each type's own resources
-    expect(seen).toHaveLength(4 + 4)
+    expect(seen).toEqual(['First lesson', 'Second lesson', 'A framework', 'A document'])
   })
 
   it('names the primary action with the resource, and passes the resource to it', async () => {
