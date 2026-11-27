@@ -1,8 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useId, useState, type ReactNode } from 'react'
 import { useNavigate, Link } from 'react-router'
-import { ArrowRight, Check, BookOpen, Briefcase, ChevronDown, Wrench } from 'lucide-react'
+import { ArrowRight, BookOpen, Briefcase, ChevronDown, Wrench } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import {
+  CardGrid,
+  Chip,
+  RoleButton,
+  roleButtonClass,
+  verbLabel,
+  type GridCard,
+} from '@/components/grammar'
 import { cn } from '@/lib/utils'
 import {
   PERSONA_JOURNEY_BOARD_VARIANTS,
@@ -218,59 +226,47 @@ export function PersonaBoardView({
 
   const heroText = (
     <>
-      <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-heading">
-        {board.heroEyebrow}
-      </p>
+      <p className="type-eyebrow">{board.heroEyebrow}</p>
 
       {liveBadgeText && (
         <div className="mt-2">
-          <ProvenanceChip provenance="illustrative" label={liveBadgeText} />
+          <Chip family="category" word={liveBadgeText} />
         </div>
       )}
 
-      <h1 className="page-title mt-3">{board.headline}</h1>
+      <h1 className="type-hero mt-3 text-heading">{board.headline}</h1>
 
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-        {board.sub}
-      </p>
+      <p className="type-body mt-3 max-w-2xl text-muted-foreground">{board.sub}</p>
     </>
   )
 
   const ctaRow = (
     <div className="mt-5 flex flex-wrap items-center gap-3">
-      <Button
-        variant="gradient"
+      <RoleButton
+        emphasis="primary"
         onClick={() => {
           logRoleBoardCtaClick(personaId, active.id, 'cta_primary_href', board.ctaPrimaryHref)
           navigate(board.ctaPrimaryHref)
         }}
       >
         {board.ctaPrimary}
-      </Button>
-      <Button
-        variant="outline"
+      </RoleButton>
+      <RoleButton
         onClick={() => {
           logRoleBoardCtaClick(personaId, active.id, 'cta_secondary_href', board.ctaSecondaryHref)
           navigate(board.ctaSecondaryHref)
         }}
       >
         {board.ctaSecondary}
-      </Button>
+      </RoleButton>
     </div>
   )
 
   const proofChips = (
     <ul className="mt-5 flex flex-wrap gap-2" aria-label="Proof points">
       {board.proofChips.map((chip, i) => (
-        <li
-          key={chip}
-          className={cn(
-            'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold',
-            i === 0 ? 'bg-accent/10 text-accent-legible' : 'bg-chip text-chip-foreground'
-          )}
-        >
-          {i === 0 && <Check size={12} aria-hidden="true" />}
-          {chip}
+        <li key={chip}>
+          <Chip family="category" word={i === 0 ? `\u2713 ${chip}` : chip} />
         </li>
       ))}
     </ul>
@@ -293,18 +289,13 @@ export function PersonaBoardView({
             label={PROVENANCE_LABEL[board.sideCard.provenance]}
           />
 
-          <h2
-            className={cn(
-              'text-lg font-bold font-display text-heading',
-              TONE_TEXT[board.sideCard.tone]
-            )}
-          >
+          <h2 className={cn('type-section-title', TONE_TEXT[board.sideCard.tone])}>
             {board.sideCard.title}
           </h2>
 
           <dl className="flex flex-col gap-2">
             {board.sideCard.rows.map((row) => (
-              <div key={row.label} className="flex items-baseline justify-between gap-3 text-sm">
+              <div key={row.label} className="type-small flex items-baseline justify-between gap-3">
                 <dt className="text-muted-foreground">{row.label}</dt>
                 <dd className="text-right font-semibold text-foreground">
                   {row.value}
@@ -323,12 +314,10 @@ export function PersonaBoardView({
             ))}
           </dl>
 
-          <p className="mt-1 text-base font-bold text-foreground">{board.sideCard.punchline}</p>
+          <p className="type-body mt-1 font-bold text-foreground">{board.sideCard.punchline}</p>
 
           {board.sideCard.footnote && (
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              {board.sideCard.footnote}
-            </p>
+            <p className="type-small text-muted-foreground">{board.sideCard.footnote}</p>
           )}
         </div>
       )}
@@ -337,53 +326,32 @@ export function PersonaBoardView({
 
   const gridAndRelated = (
     <>
-      {/* 3-card grid */}
+      {/* 3-card grid: the grammar's card grid, one action per linked card, the third card put forward */}
       <div>
-        <h2 className="text-lg font-bold font-display text-heading">{board.gridTitle}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{board.gridSub}</p>
+        <h2 className="type-section-title">{board.gridTitle}</h2>
+        <p className="type-small mt-1 text-muted-foreground">{board.gridSub}</p>
 
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {board.gridCards.map((card, i) => {
-            const highlighted = i === 2
-            const body = (
-              <>
-                <h3 className="text-sm font-bold font-display text-heading">{card.title}</h3>
-                <p className="text-xs leading-relaxed text-muted-foreground">{card.body}</p>
-              </>
-            )
-            const className = cn(
-              'glass-panel flex flex-col gap-2 p-4',
-              highlighted && 'bg-highlight! border-highlight-border!',
-              // Only linked cards get affordances — an unlinked card must stay
-              // visually identical to how every card rendered before hrefs existed.
-              card.href && 'transition-colors hover:border-primary/40 hover:bg-primary/5'
-            )
-            // A card with no href stays a plain <div>: same markup as before,
-            // so no card ever looks clickable without being clickable.
-            return card.href ? (
-              <Link
-                key={card.title}
-                to={card.href}
-                data-testid={`grid-card-${i}`}
-                data-highlighted={highlighted}
-                className={className}
-                onClick={() =>
-                  logRoleBoardCtaClick(personaId, active.id, `grid_card_href:${i}`, card.href!)
-                }
-              >
-                {body}
-              </Link>
-            ) : (
-              <div
-                key={card.title}
-                data-testid={`grid-card-${i}`}
-                data-highlighted={highlighted}
-                className={className}
-              >
-                {body}
-              </div>
-            )
-          })}
+        <div className="mt-4">
+          <CardGrid
+            title={board.gridTitle}
+            hideTitle
+            cards={board.gridCards.map((card, i): GridCard => ({
+              id: card.title,
+              title: card.title,
+              body: card.body,
+              emphasis: i === 2,
+              data: { testid: `grid-card-${i}`, highlighted: String(i === 2) },
+              action: card.href
+                ? {
+                    label: verbLabel('open'),
+                    ariaLabel: `${verbLabel('open')} ${card.title}`,
+                    href: card.href,
+                    onNavigate: () =>
+                      logRoleBoardCtaClick(personaId, active.id, `grid_card_href:${i}`, card.href!),
+                  }
+                : undefined,
+            }))}
+          />
         </div>
       </div>
 
@@ -393,16 +361,11 @@ export function PersonaBoardView({
         reach from the board. See src/data/boardRelatedLinks.ts. */}
       {relatedLinks.length > 0 && (
         <div className="mt-6">
-          <h2 className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-            Related on this site
-          </h2>
+          <h2 className="type-block-title">Related on this site</h2>
           <ul className="mt-2 flex flex-wrap gap-2" aria-label="Related on this site">
             {relatedLinks.map((l) => (
               <li key={l.to}>
-                <Link
-                  to={l.to}
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs transition-colors bg-chip text-chip-foreground font-bold border-2 border-ink hover:bg-highlight hover:text-heading"
-                >
+                <Link to={l.to} className={roleButtonClass('secondary', true)}>
                   {l.kind === 'module' ? (
                     <BookOpen size={12} aria-hidden="true" />
                   ) : l.kind === 'business' ? (
@@ -451,16 +414,12 @@ export function PersonaBoardView({
           aria-labelledby={nextHeadingId}
           data-testid="exec-next-step"
         >
-          <h2
-            id={nextHeadingId}
-            className="text-[11px] font-bold uppercase tracking-[0.08em] text-primary-legible"
-          >
+          <h2 id={nextHeadingId} className="type-block-title">
             Your next step
           </h2>
           <div>
-            <Button
-              variant="gradient"
-              size="lg"
+            <RoleButton
+              emphasis="primary"
               data-testid="exec-next-step-link"
               onClick={() => {
                 logRoleBoardCtaClick(personaId, active.id, 'decision_next_href', decision.nextHref)
@@ -469,14 +428,14 @@ export function PersonaBoardView({
             >
               {decision.nextLabel}
               <ArrowRight size={16} aria-hidden="true" />
-            </Button>
+            </RoleButton>
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             After that:{' '}
             <Link
               to={decision.afterHref}
               data-testid="exec-after-that-link"
-              className="font-semibold text-primary-legible underline-offset-4 hover:underline"
+              className="font-semibold text-primary-legible underline underline-offset-4"
               onClick={() =>
                 logRoleBoardCtaClick(
                   personaId,
@@ -493,7 +452,7 @@ export function PersonaBoardView({
 
         {/* Track strip — the essentials only; the full path is optional. */}
         <div className="mt-8 border-t border-border pt-6" data-testid="exec-essentials-track">
-          <h2 className="text-base font-bold font-display text-heading">
+          <h2 className="type-block-title">
             Background, if you want it: {persona.essentials.length} essentials,{' '}
             {formatTrackMinutes(persona.essentialsMinutes)}
           </h2>
@@ -503,10 +462,7 @@ export function PersonaBoardView({
               const moduleId = persona.essentials[i]
               return (
                 <li key={chip}>
-                  <Link
-                    to={`/learn/${moduleId}`}
-                    className="rounded-full px-3 py-1 text-xs transition-colors bg-chip text-chip-foreground font-bold border-2 border-ink hover:bg-highlight hover:text-heading"
-                  >
+                  <Link to={`/learn/${moduleId}`} className={roleButtonClass('secondary', true)}>
                     {chip}
                   </Link>
                 </li>
@@ -516,7 +472,7 @@ export function PersonaBoardView({
           <Link
             to={FULL_PATH_HREF}
             data-testid="exec-full-path-link"
-            className="mt-3 inline-block text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            className="type-small mt-3 inline-block text-muted-foreground underline underline-offset-4 hover:text-foreground"
           >
             Full path, optional — {fullPathCount} modules
           </Link>
@@ -585,8 +541,10 @@ export function PersonaBoardView({
 
       {/* Track strip */}
       <div className="mt-8 border-t border-border pt-6">
-        <h2 className="text-base font-bold font-display text-heading">{board.trackTitle}</h2>
-        {board.trackNote && <p className="mt-1 text-xs text-muted-foreground">{board.trackNote}</p>}
+        <h2 className="type-block-title">{board.trackTitle}</h2>
+        {board.trackNote && (
+          <p className="type-small mt-1 text-muted-foreground">{board.trackNote}</p>
+        )}
 
         <ul className="mt-3 flex flex-wrap gap-2">
           {essentialsTrackChips(personaId, board.trackChips).map((chip, i) => {
@@ -599,10 +557,7 @@ export function PersonaBoardView({
             const moduleId = PERSONAS[personaId].essentials[i]
             return (
               <li key={chip}>
-                <Link
-                  to={`/learn/${moduleId}`}
-                  className="rounded-full px-3 py-1 text-xs transition-colors bg-chip text-chip-foreground font-bold border-2 border-ink hover:bg-highlight hover:text-heading"
-                >
+                <Link to={`/learn/${moduleId}`} className={roleButtonClass('secondary', true)}>
                   {chip}
                 </Link>
               </li>
@@ -611,11 +566,8 @@ export function PersonaBoardView({
 
           {/* Rendered only when the board defines one — never an empty chip. */}
           {board.capstoneChip && (
-            <li
-              data-testid="capstone-chip"
-              className="rounded-full bg-accent/10 px-3 py-1 text-xs font-bold text-accent-legible"
-            >
-              {board.capstoneChip.label}
+            <li data-testid="capstone-chip">
+              <Chip family="category" word={board.capstoneChip.label} />
             </li>
           )}
         </ul>

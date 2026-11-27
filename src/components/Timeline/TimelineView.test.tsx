@@ -62,6 +62,17 @@ describe('TimelineView', () => {
     expect(sum).toBe(TOTAL)
   })
 
+  it('has an Africa tile, no leftover tile, and the tiles total every event', () => {
+    renderAt()
+    const tiles = within(screen.getByRole('region', { name: 'Events by region' }))
+    expect(tiles.getByRole('button', { name: /^Africa/ })).toBeInTheDocument()
+    expect(tiles.queryByText('Other places')).not.toBeInTheDocument()
+    const values = tiles
+      .getAllByRole('listitem')
+      .map((li) => Number(li.querySelector('.type-section-title')?.textContent?.replace(/,/g, '')))
+    expect(values.reduce((a, b) => a + b, 0)).toBe(TOTAL)
+  })
+
   it('a region tile is a button that writes ?region=', () => {
     renderAt()
     fireEvent.click(

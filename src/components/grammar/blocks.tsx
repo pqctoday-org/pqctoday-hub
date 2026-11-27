@@ -604,6 +604,8 @@ export interface GridCard {
     external?: boolean
     /** Router state sent with a Hub link (where to come back to). */
     state?: unknown
+    /** Called when the link is followed (the page's own usage log), before the browser moves on. */
+    onNavigate?: () => void
     /** Data attributes on the action (a catalogue's opener marker). */
     dataAttrs?: Record<`data-${string}`, string>
     /** The action is a toggle (a card that is picked or not): it carries `aria-pressed` and, when on, the primary look. */
@@ -613,6 +615,8 @@ export interface GridCard {
   }
   /** Marks the card the page has picked: highlighted and `aria-current`. */
   selected?: boolean
+  /** Gives the card the highlight tone without marking it picked (no `aria-current`): a card the page puts forward. */
+  emphasis?: boolean
   /** Extra `data-*` attributes on the card, keyed without the `data-` prefix (for example a workshop target). */
   data?: Record<string, string>
 }
@@ -642,7 +646,7 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
             as="li"
             key={c.id}
             data-record-tag={c.tag}
-            tone={c.selected ? 'highlight' : undefined}
+            tone={c.selected || c.emphasis ? 'highlight' : undefined}
             aria-current={c.selected ? 'true' : undefined}
             className="flex flex-col gap-2"
             {...c.dataAttrs}
@@ -659,6 +663,7 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
                     state={c.action.state}
                     aria-label={c.action.ariaLabel}
                     className={linkClass}
+                    onClick={c.action.onNavigate}
                     {...c.action.dataAttrs}
                   >
                     {c.action.label}
@@ -669,6 +674,7 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
                     aria-label={c.action.ariaLabel}
                     {...(c.action.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     className={linkClass}
+                    onClick={c.action.onNavigate}
                     {...c.action.dataAttrs}
                   >
                     {c.action.label}

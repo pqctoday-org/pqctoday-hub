@@ -36,6 +36,14 @@ describe('Explore as topic cards', () => {
     }
   })
 
+  it('keeps all 10 topics as cards and counts them from the same list', () => {
+    open()
+    // The owner kept every topic (27 Nov 2026): 10 of them, none merged away.
+    expect(TILES).toHaveLength(10)
+    expect(screen.getByText(`${TILES.length} topics`)).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /^Open / })).toHaveLength(TILES.length)
+  })
+
   it('opens the topic page', () => {
     open()
     fireEvent.click(screen.getByRole('button', { name: `Open ${TILES[1].title}` }))

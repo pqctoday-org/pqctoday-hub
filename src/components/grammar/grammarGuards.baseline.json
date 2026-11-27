@@ -638,7 +638,6 @@
     "components/Patents/PatentsInsights.tsx": 1,
     "components/Patents/PatentsRoleLens.tsx": 1,
     "components/Persona/PersonaSwitchModal.tsx": 1,
-    "components/PersonaJourney/PersonaBoardView.tsx": 7,
     "components/PersonaJourney/ResearcherFieldWatchCard.tsx": 1,
     "components/PersonaJourney/RoleToolsRow.tsx": 1,
     "components/Playground/DockerPlaygroundView.tsx": 1,

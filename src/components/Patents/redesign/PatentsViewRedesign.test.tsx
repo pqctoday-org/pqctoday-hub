@@ -62,6 +62,22 @@ describe('PatentsViewRedesign', () => {
     expect(tiles).toHaveLength(4)
   })
 
+  it('the header counts the PQC patents the page lists, and says so; all crypto counts every patent', () => {
+    renderView()
+    expect(screen.getByText(`${pqcCount.toLocaleString('en-GB')} PQC patents`)).toBeInTheDocument()
+    expect(
+      screen.getByRole('tab', { name: `Explore (${pqcCount.toLocaleString('en-GB')})` })
+    ).toBeInTheDocument()
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Corpus scope' })).getByRole('button', {
+        name: 'All crypto',
+      })
+    )
+    expect(
+      screen.getByText(`${patentsData.length.toLocaleString('en-GB')} patents`)
+    ).toBeInTheDocument()
+  })
+
   it('the Explore tab label carries the count of the patents in scope', () => {
     renderView()
     expect(

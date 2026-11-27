@@ -16,12 +16,10 @@
  *
  * These are deliberately ESTIMATES, not a byte-exact mirror of each loader's
  * full filtering logic:
- *   - algorithms: total row count. The real loader additionally drops ~2
- *     hand-classified "placeholder" rows (NGCC-BC/NGCC-CH) via a bespoke
- *     lookup table in pqcAlgorithmsData.ts — replicating that table here
- *     would be a second copy of hand-maintained classification data, exactly
- *     the kind of drift risk this codebase has hit before. Left as a ~1-2%
- *     overcount that self-corrects within the same render pass.
+ *   - algorithms: the rows the Algorithms page lists. The real loader withholds a row
+ *     with no name or family and a program-track placeholder (status_tier
+ *     "placeholder"); both rules are plain column checks and are repeated here, so the
+ *     number equals the page's own count. landingCounts.test.ts fails if they drift.
  *   - timeline / library: active rows only (status NOT deprecated/obsolete —
  *     the standard DS01 self-containment filter), matching filterActive().
  *     The real loaders drop a further handful of rows with missing
@@ -87,10 +85,25 @@ function derive() {
     algoFile,
     timelineFile,
     libraryFile,
-    algorithmCount: parseRows(algoFile).length,
+    algorithmCount: countListedAlgorithms(parseRows(algoFile)),
     timelineEventCount: countActive(reviewed(parseRows(timelineFile))),
     libraryCount: countActive(parseRows(libraryFile)),
   }
+}
+
+// The Algorithms page lists the rows its loader keeps: a row with no name or no family, and a
+// program-track placeholder (status_tier "placeholder"), are withheld there, so Home must not
+// count them either. src/data/landingCounts.test.ts pins this number to the loader's.
+const isBlankOrPending = (v) =>
+  !(v ?? '').trim() || (v ?? '').trim().toLowerCase() === 'research needed'
+function countListedAlgorithms(rows) {
+  return rows.filter(
+    (r) =>
+      !isBlankOrPending(r.algorithm) &&
+      !isBlankOrPending(r.algorithm_family) &&
+      !isBlankOrPending(r.cryptographic_family) &&
+      (r.status_tier ?? '').trim().toLowerCase() !== 'placeholder'
+  ).length
 }
 
 function generate(d) {
