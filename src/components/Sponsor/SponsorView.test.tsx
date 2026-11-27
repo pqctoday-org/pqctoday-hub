@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
-import { SponsorView } from './SponsorView'
+import { SponsorView, SPONSORSHIP_EMAIL, sponsorEnquiryHref } from './SponsorView'
 import { EXAMPLE_REPORT_URL } from '@/data/exampleReport'
+import { roleButtonClass } from '@/components/grammar'
 
 const renderPage = () =>
   render(
@@ -63,5 +64,37 @@ describe('SponsorView', () => {
     expect(revisionsLink).toHaveAttribute('href', '/revisions')
     const editorialLink = screen.getByRole('link', { name: /Protected editorial independence/i })
     expect(editorialLink).toHaveAttribute('href', '/editorial-independence')
+  })
+
+  describe('Send enquiry (no form; an email opens in the reader program)', () => {
+    it('is one primary link to the sponsorship address with no tier in the subject until one is chosen', () => {
+      renderPage()
+      const links = screen.getAllByRole('link', { name: 'Send enquiry' })
+      expect(links).toHaveLength(1)
+      expect(links[0]).toHaveAttribute(
+        'href',
+        `mailto:${SPONSORSHIP_EMAIL}?subject=Sponsorship%20enquiry`
+      )
+      expect(links[0].className).toBe(roleButtonClass('primary'))
+    })
+
+    it('puts the chosen tier in the subject', () => {
+      renderPage()
+      const tier = within(screen.getByRole('radiogroup', { name: 'Tier' }))
+      fireEvent.click(tier.getByRole('radio', { name: 'Patron' }))
+      const href = screen.getByRole('link', { name: 'Send enquiry' }).getAttribute('href') ?? ''
+      expect(href.startsWith(`mailto:${SPONSORSHIP_EMAIL}?subject=`)).toBe(true)
+      expect(decodeURIComponent(href.split('subject=')[1])).toBe(
+        'Sponsorship enquiry - Patron tier'
+      )
+      expect(href).toBe(sponsorEnquiryHref('Patron'))
+    })
+
+    it('collects nothing: the page has no form, text field or submit button', () => {
+      renderPage()
+      expect(screen.queryByRole('form')).toBeNull()
+      expect(screen.queryByRole('textbox')).toBeNull()
+      expect(screen.queryByRole('button', { name: /submit/i })).toBeNull()
+    })
   })
 })

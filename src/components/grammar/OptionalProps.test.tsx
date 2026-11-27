@@ -362,3 +362,23 @@ describe('CheckYourself', () => {
     expect(onFinish).toHaveBeenCalled()
   })
 })
+
+describe('CardGrid card emphasis', () => {
+  it('highlights the card without marking it picked, and leaves other cards alone', () => {
+    render(
+      <CardGrid
+        title="Cards"
+        cards={[
+          { id: 'a', title: 'A' },
+          { id: 'b', title: 'B', emphasis: true },
+          { id: 'c', title: 'C', selected: true },
+        ]}
+      />
+    )
+    const items = screen.getAllByRole('listitem')
+    expect(items[1].className).toMatch(/border-highlight-border/)
+    expect(items[1]).not.toHaveAttribute('aria-current')
+    expect(items[0].className).not.toMatch(/border-highlight-border/)
+    expect(items[2]).toHaveAttribute('aria-current', 'true')
+  })
+})

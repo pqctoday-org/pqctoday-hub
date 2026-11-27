@@ -6,10 +6,19 @@ import { EXAMPLE_REPORT_URL } from '@/data/exampleReport'
 import { useScrollToHash } from '@/hooks/useScrollToHash'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import { StickerCard } from '@/components/storybook'
-import { CardGrid, roleButtonClass } from '@/components/grammar'
+import { CardGrid, PickerField, roleButtonClass, verbLabel } from '@/components/grammar'
 
-const SPONSORSHIP_EMAIL = 'sponsor@pqctoday.com'
+export const SPONSORSHIP_EMAIL = 'sponsor@pqctoday.com'
 const GITHUB_SPONSORS_URL = 'https://github.com/sponsors/pqctoday-org'
+
+/**
+ * The link behind "Send enquiry": the reader's own email program opens with the sponsorship
+ * address and, when a tier is chosen, its name in the subject. Nothing is collected or stored.
+ */
+export function sponsorEnquiryHref(tierName?: string): string {
+  const subject = tierName ? `Sponsorship enquiry - ${tierName} tier` : 'Sponsorship enquiry'
+  return `mailto:${SPONSORSHIP_EMAIL}?subject=${encodeURIComponent(subject)}`
+}
 
 type BillingMode = 'monthly' | 'one-time'
 
@@ -166,12 +175,6 @@ function Hero() {
           className={roleButtonClass('primary')}
         >
           Sponsor on GitHub
-        </a>
-        <a
-          href={`mailto:${SPONSORSHIP_EMAIL}?subject=Sponsorship%20Inquiry`}
-          className={roleButtonClass('secondary')}
-        >
-          Contact us
         </a>
       </div>
       <nav aria-label="Sponsorship information" className="flex flex-wrap justify-center gap-3">
@@ -377,6 +380,7 @@ function Goal() {
 }
 
 function ContactCTA() {
+  const [tier, setTier] = useState('')
   return (
     <section className="flex flex-col items-center gap-3 py-8 text-center">
       <h2 className="type-section-title">Ready to sponsor?</h2>
@@ -384,22 +388,27 @@ function ContactCTA() {
         Sponsor directly through GitHub for the Supporter, Sponsor, and Patron tiers, or reach out
         to discuss a custom vendor or enterprise sponsorship.
       </p>
+      <PickerField
+        id="sponsor-enquiry-tier"
+        label="Tier"
+        value={tier}
+        onChange={setTier}
+        options={TIERS.map((t) => ({ value: t.name, label: t.name }))}
+      />
       <div className="flex flex-wrap justify-center gap-3">
+        <a href={sponsorEnquiryHref(tier || undefined)} className={roleButtonClass('primary')}>
+          {verbLabel('sendEnquiry')}
+        </a>
         <a
           href={GITHUB_SPONSORS_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className={roleButtonClass('primary')}
+          className={roleButtonClass('secondary')}
         >
           Sponsor on GitHub
         </a>
-        <a
-          href={`mailto:${SPONSORSHIP_EMAIL}?subject=Sponsorship%20Inquiry`}
-          className={roleButtonClass('secondary')}
-        >
-          {SPONSORSHIP_EMAIL}
-        </a>
       </div>
+      <p className="type-small text-muted-foreground">{SPONSORSHIP_EMAIL}</p>
     </section>
   )
 }

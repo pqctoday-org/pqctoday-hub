@@ -21,7 +21,11 @@ import {
   GANTT_PHASE_TYPES,
 } from '../../data/timelineData'
 import { filterGanttView, eventsInView } from '@/data/timelineViewFilter'
-import { laneInTimelineRegion, timelineRegionCountries } from '@/data/timelineRegionCountries'
+import {
+  laneInTimelineRegion,
+  timelineRegionCountries,
+  timelineRegionOfLane,
+} from '@/data/timelineRegionCountries'
 import { applyTimelineScope, applyTierFilter } from '@/data/timelineScope'
 import type { TimelineEvent } from '../../types/timeline'
 import { usePersonaStore } from '../../store/usePersonaStore'
@@ -371,11 +375,9 @@ export const TimelineView = () => {
   // Tiles: the events of each region, counted over the lanes with every filter but the region.
   const regionTiles = useMemo<StatTile[]>(() => {
     const rows = filterGanttView(ganttData, { ...baseFilter, country: 'All', region: 'All' })
-    const regionOf = (lane: string) =>
-      Object.keys(REGION_LABELS).find((r) => timelineRegionCountries(r).includes(lane)) ?? 'other'
     const total: Record<string, { events: number; lanes: number }> = {}
     for (const row of rows) {
-      const r = regionOf(row.country.countryName)
+      const r = timelineRegionOfLane(row.country.countryName) ?? 'other'
       const n = eventsInView([row]).length
       total[r] = { events: (total[r]?.events ?? 0) + n, lanes: (total[r]?.lanes ?? 0) + 1 }
     }

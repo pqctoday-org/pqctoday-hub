@@ -4,6 +4,6 @@
 // These seed LandingView's hero-counter INITIAL state only — see the script's
 // own docstring for why they are estimates, not exact counts, and why that's fine.
 
-export const ALGORITHM_COUNT_ESTIMATE = 130
+export const ALGORITHM_COUNT_ESTIMATE = 128
 export const TIMELINE_EVENT_COUNT_ESTIMATE = 198
 export const LIBRARY_COUNT_ESTIMATE = 1670

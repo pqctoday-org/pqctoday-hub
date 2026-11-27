@@ -11,5 +11,6 @@ export const TIMELINE_REGION_LABELS: Record<string, string> = {
   eu: 'EU',
   mena: 'MENA',
   apac: 'APAC',
+  africa: 'Africa',
   global: 'Global',
 }

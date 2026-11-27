@@ -17,7 +17,7 @@ import {
 } from './timelineData'
 import {
   TIMELINE_REGION_COUNTRIES,
-  TIMELINE_UNREGIONED_LANES,
+  timelineRegionOfLane,
   timelineRegionCountries,
 } from './timelineRegionCountries'
 import {
@@ -37,14 +37,26 @@ const allEvents = timelineData.flatMap((c) => c.bodies.flatMap((b) => b.events))
 const byId = (id: string) => allEvents.find((e) => e.eventId === id)
 
 describe('timeline regions', () => {
-  it('puts every lane in exactly one region, apart from the named exceptions', () => {
+  it('puts every lane in exactly one region', () => {
     for (const lane of lanes) {
       const regions = Object.entries(TIMELINE_REGION_COUNTRIES)
         .filter(([, countries]) => countries.includes(lane))
         .map(([r]) => r)
-      if (TIMELINE_UNREGIONED_LANES.includes(lane)) expect(regions, lane).toEqual([])
-      else expect(regions, lane).toHaveLength(1)
+      expect(regions, lane).toHaveLength(1)
+      expect(timelineRegionOfLane(lane), lane).toBe(regions[0])
     }
+  })
+
+  it('counts every event once across the regions, Africa included', () => {
+    const perRegion: Record<string, number> = {}
+    for (const row of gantt) {
+      const region = timelineRegionOfLane(row.country.countryName)
+      expect(region, row.country.countryName).not.toBeNull()
+      perRegion[region as string] = (perRegion[region as string] ?? 0) + eventsInView([row]).length
+    }
+    expect(Object.values(perRegion).reduce((a, b) => a + b, 0)).toBe(allEvents.length)
+    expect(perRegion.africa).toBeGreaterThan(0)
+    expect(timelineRegionCountries('africa')).toContain('Nigeria')
   })
 
   it('shows the NSA CNSA 2.0 lane under Americas', () => {

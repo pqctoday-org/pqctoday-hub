@@ -553,7 +553,7 @@ export function PatentsViewRedesign({
         <PageHeader
           title="PQC Patents"
           summary="Cryptographic patents relevant to post-quantum migration, enriched across 25 technical dimensions. For research and education — not legal, IP, or freedom-to-operate (FTO) advice."
-          count={{ value: displayPatents.length, unit: 'patents' }}
+          count={{ value: displayPatents.length, unit: pqcOnly ? 'PQC patents' : 'patents' }}
           titleClassName="page-title"
         />
       )}

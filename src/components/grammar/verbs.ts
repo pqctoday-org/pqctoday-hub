@@ -77,6 +77,8 @@ export const VERBS = {
   reportProblem: { label: 'Report a problem' },
   clearFilters: { label: 'Clear filters' },
   suggestRecord: { label: 'Suggest a record' },
+  /** Opens the reader's own email program with an enquiry to the sponsorship address; nothing is collected. */
+  sendEnquiry: { label: 'Send enquiry' },
   startBlank: { label: 'Start blank' },
   showAll: { label: 'Show all' },
   expand: { label: 'Expand' },
