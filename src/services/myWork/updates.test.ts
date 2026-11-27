@@ -272,6 +272,40 @@ describe('revision notices (U01, U03, U04)', () => {
   })
 })
 
+describe('a lesson revised in an objective whose own card tells it', () => {
+  const run = (covered: Record<string, string[]>) =>
+    computeUpdateNotices({
+      catalog: catalog(),
+      objectives: objectives().map((o) => ({ ...o, coveredByCards: covered[o.id] })),
+      comments: [],
+      engaged: { 'LM-902': entry('review', 4) },
+      seen: [],
+    })
+
+  it('is one notice without the cards, and none when the objective’s card covers it', () => {
+    expect(run({}).map((n) => n.tag)).toEqual(['LM-902'])
+    expect(run({ o1: ['LM-902'], o2: ['LM-902'] })).toEqual([])
+  })
+
+  it('keeps the one notice for the objectives with no card', () => {
+    const [n] = run({ o1: ['LM-902'] })
+    expect(n.tag).toBe('LM-902')
+    expect(n.affects.map((a) => a.objectiveId)).toEqual(['o2'])
+    expect(n.tier).toBe(1)
+  })
+
+  it('keeps the notice for a learner who only has a comment on the lesson', () => {
+    const notices = computeUpdateNotices({
+      catalog: catalog(),
+      objectives: [],
+      comments: [{ id: 'c', tag: 'LM-902/s:x', contentVersion: 4 }],
+      engaged: { 'LM-902': entry('review', 4) },
+      seen: [],
+    })
+    expect(notices).toHaveLength(1)
+  })
+})
+
 describe('the strip on a revised section', () => {
   it('shows when the lesson is past what the learner was told, and not once marked seen', () => {
     const cat = catalog()

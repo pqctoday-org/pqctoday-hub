@@ -13,7 +13,7 @@ import {
   snapshotLesson,
   takeFirstTags,
 } from '../services/journey/curriculum'
-import { computeObjectiveChanges } from '../services/journey/changes'
+import { computeObjectiveChanges, takeFirstOnSwap } from '../services/journey/changes'
 import {
   barSteps,
   nowStep,
@@ -299,6 +299,34 @@ describe('swapping a retired step (the learner’s own action)', () => {
     })
     expect(useJourneyStore.getState().swapRetiredStep('old', 'old-s1', 'LM-074')).toBe(false)
     expect(get('old').steps.map((s) => s.resourceTag)).toEqual(['LM-032', 'LM-074'])
+  })
+})
+
+describe('the replacement’s own take-first lessons after a swap', () => {
+  it('get no "Curriculum changed" card; the confirmation offers them, and each is added by the learner alone', () => {
+    useJourneyStore.setState({ objectives: { old: oldObjective() }, order: ['old'], focus: {} })
+    // The objective already holds one of the three, which is not offered again.
+    const held = get('old').steps.map((s) => s.resourceTag)
+    const need = takeFirstTags('LM-074').filter((t) => !held.includes(t))
+    expect(need.length).toBeGreaterThanOrEqual(2)
+    // Read before the swap: what the confirmation lists.
+    expect(takeFirstOnSwap(get('old'), 'LM-074').map((l) => l.tag)).toEqual(need)
+    expect(useJourneyStore.getState().swapRetiredStep('old', 'old-s1', 'LM-074')).toBe(true)
+    expect(computeObjectiveChanges(get('old'))).toEqual([])
+    // Nothing was added by the swap itself.
+    expect(get('old').steps.map((s) => s.resourceTag)).toEqual([
+      'LM-074',
+      get('old').steps[1].resourceTag,
+    ])
+    expect(takeFirstOnSwap(get('old'), 'LM-074').map((l) => l.tag)).toEqual(need)
+    expect(useJourneyStore.getState().addRequiredStep('old', need[0], 'LM-074')).toBe(true)
+    expect(
+      get('old')
+        .steps.map((s) => s.resourceTag)
+        .slice(0, 2)
+    ).toEqual([need[0], 'LM-074'])
+    expect(takeFirstOnSwap(get('old'), 'LM-074').map((l) => l.tag)).toEqual(need.slice(1))
+    expect(computeObjectiveChanges(get('old'))).toEqual([])
   })
 })
 

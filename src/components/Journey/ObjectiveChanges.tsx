@@ -18,7 +18,7 @@ import {
   storyButtonVariants,
 } from '@/components/storybook'
 import { useJourneyStore } from '@/store/useJourneyStore'
-import { CHANGE_LABEL, type ObjectiveChange } from '@/services/journey/changes'
+import { CHANGE_LABEL, takeFirstOnSwap, type ObjectiveChange } from '@/services/journey/changes'
 import { objectiveTitle } from '@/services/journey/stepView'
 import { useAllChangeGroups, useObjectiveChanges } from '@/hooks/useObjectiveChanges'
 import { useRoleObjectives } from '@/hooks/useJourney'
@@ -28,10 +28,21 @@ import { formatDate } from '@/lib/format'
 const dateWords = (ms?: number): string | undefined =>
   ms === undefined ? undefined : formatDate(ms, 'day', { relative: false })
 
+/** After a swap: the lessons the replacement lists to take first that the objective does not hold. */
+export interface SwapOffer {
+  objectiveId: string
+  /** The swapped-in lesson: what each added lesson is placed before. */
+  beforeTag: string
+  beforeTitle: string
+  lessons: { tag: string; title: string }[]
+}
+
+type OnDone = (message: string, offer?: SwapOffer) => void
+
 interface CardProps {
   objective: Objective
   change: ObjectiveChange
-  onDone: (message: string) => void
+  onDone: OnDone
   /** Show which objective it is about (the Updates list covers several). */
   showObjective?: boolean
   /** Other objectives the same change is about (a new section or tool, an update): marked seen together. */
@@ -114,12 +125,21 @@ export function ChangeCard({
               <StoryButton
                 variant="primary"
                 onClick={() => {
-                  if (
-                    swapRetiredStep(objective.id, change.stepId, change.replacement!.tag, {
-                      reopen: true,
-                    })
-                  ) {
-                    onDone(`${change.replacement!.title} is now this step.`)
+                  const toTag = change.replacement!.tag
+                  // Read before the swap, which records the replacement's own take-first lessons as answered.
+                  const lessons = takeFirstOnSwap(objective, toTag)
+                  if (swapRetiredStep(objective.id, change.stepId, toTag, { reopen: true })) {
+                    onDone(
+                      `${change.replacement!.title} is now this step.`,
+                      lessons.length > 0
+                        ? {
+                            objectiveId: objective.id,
+                            beforeTag: toTag,
+                            beforeTitle: change.replacement!.title,
+                            lessons,
+                          }
+                        : undefined
+                    )
                   } else {
                     // The store refuses a swap it cannot make; the learner is told, and the card stays to be answered.
                     onDone(
@@ -223,6 +243,66 @@ export function ChangeCard({
   )
 }
 
+/** The words the swap confirmation uses for the lessons the replacement lists to take first. */
+const swapLine = (lessons: string) => `Suggested to take first: ${lessons}.`
+const swapAddLabel = (lesson: string) => `Add ${lesson}`
+const swapAdded = (lesson: string, before: string) => `${lesson} was added before ${before}.`
+
+/**
+ * The learner's answer to a card: one status message, and after a swap one line listing the replacement's own
+ * take-first lessons with an Add button each (nothing is added until a button is pressed).
+ */
+function useAnswer() {
+  const [message, setMessage] = useState('')
+  const [offer, setOffer] = useState<SwapOffer | null>(null)
+  const status = useRef<HTMLParagraphElement>(null)
+  const addRequiredStep = useJourneyStore((s) => s.addRequiredStep)
+  // The card that was answered is gone; keyboard focus goes to the message, which names what happened.
+  const focusStatus = () => requestAnimationFrame(() => status.current?.focus())
+  const done: OnDone = (m, next) => {
+    setMessage(m)
+    setOffer(next ?? null)
+    focusStatus()
+  }
+  const add = (lesson: { tag: string; title: string }) => {
+    if (!offer) return
+    const ok = addRequiredStep(offer.objectiveId, lesson.tag, offer.beforeTag, { reopen: true })
+    setMessage(
+      ok
+        ? swapAdded(lesson.title, offer.beforeTitle)
+        : `Nothing was added: ${lesson.title} is already part of this objective or could not be placed.`
+    )
+    const rest = offer.lessons.filter((l) => l.tag !== lesson.tag)
+    setOffer(rest.length > 0 ? { ...offer, lessons: rest } : null)
+    focusStatus()
+  }
+  return { message, offer, status, done, add }
+}
+
+function SwapOfferLine({
+  offer,
+  onAdd,
+}: {
+  offer: SwapOffer | null
+  onAdd: (lesson: { tag: string; title: string }) => void
+}) {
+  if (!offer) return null
+  return (
+    <div className="mt-2 space-y-2" data-testid="swap-take-first">
+      <p className="text-sm text-foreground">
+        {swapLine(offer.lessons.map((l) => l.title).join(', '))}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        {offer.lessons.map((l) => (
+          <StoryButton key={l.tag} variant="secondary" onClick={() => onAdd(l)}>
+            {swapAddLabel(l.title)}
+          </StoryButton>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 interface ObjectiveChangesProps {
   objective: Objective
   /** Only the changes about this step (a step page, a module page). */
@@ -233,14 +313,7 @@ interface ObjectiveChangesProps {
 /** The unanswered changes of an objective, or of one of its steps. Renders nothing when there are none. */
 export function ObjectiveChanges({ objective, stepId, className }: ObjectiveChangesProps) {
   const changes = useObjectiveChanges(objective, stepId)
-  const [message, setMessage] = useState('')
-  const status = useRef<HTMLParagraphElement>(null)
-
-  const done = (m: string) => {
-    setMessage(m)
-    // The card that was answered is gone; keyboard focus goes to the message, which names what happened.
-    requestAnimationFrame(() => status.current?.focus())
-  }
+  const { message, offer, status, done, add } = useAnswer()
 
   return (
     <div className={className} data-testid="objective-changes">
@@ -269,6 +342,7 @@ export function ObjectiveChanges({ objective, stepId, className }: ObjectiveChan
       >
         {message}
       </p>
+      <SwapOfferLine offer={offer} onAdd={add} />
     </div>
   )
 }
@@ -280,15 +354,9 @@ export function ObjectiveChanges({ objective, stepId, className }: ObjectiveChan
 export function ObjectiveChangesList({ className }: { className?: string }) {
   const objectives = useRoleObjectives()
   const groups = useAllChangeGroups()
-  const [message, setMessage] = useState('')
-  const status = useRef<HTMLParagraphElement>(null)
+  const { message, offer, status, done, add } = useAnswer()
   const byId = new Map(objectives.map((o) => [o.id, o]))
   if (groups.length === 0 && !message) return null
-  const done = (m: string) => {
-    setMessage(m)
-    // The answered card is gone: focus goes to the message, so it is not lost to the top of the page.
-    requestAnimationFrame(() => status.current?.focus())
-  }
   return (
     <StickerCard
       as="section"
@@ -338,6 +406,7 @@ export function ObjectiveChangesList({ className }: { className?: string }) {
       >
         {message}
       </p>
+      <SwapOfferLine offer={offer} onAdd={add} />
     </StickerCard>
   )
 }

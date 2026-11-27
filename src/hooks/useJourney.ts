@@ -8,11 +8,13 @@ import { useCallback, useEffect, useMemo } from 'react'
 import { useJourneyStore } from '@/store/useJourneyStore'
 import { useModuleStore } from '@/store/useModuleStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import { useMyWorkStore } from '@/store/useMyWorkStore'
 import { lessonByTag } from '@/services/journey/lessons'
 import { buildBuiltOn } from '@/services/journey/curriculum'
 import { NO_ROLE, type Objective } from '@/services/journey/types'
 import { nowStep, stepDone } from '@/services/journey/stepRules'
 import { objectiveTitle } from '@/services/journey/stepView'
+import { lessonsCoveredByCards } from '@/services/journey/changes'
 import type { MyWorkObjective } from '@/services/myWork/items'
 import type { UpdatesObjective } from '@/services/myWork/updates'
 
@@ -108,6 +110,7 @@ export function usePanelObjectives(): {
 } {
   const objectives = useRoleObjectives()
   const isDone = useIsDone()
+  const comments = useMyWorkStore((s) => s.comments)
   return useMemo(() => {
     const now = (o: Objective) => nowStep(o, isDone)?.resourceTag
     const work = objectives.map((o) => ({
@@ -122,6 +125,8 @@ export function usePanelObjectives(): {
       id: o.id,
       title: objectiveTitle(o),
       state: o.state,
+      // The lessons this objective's own cards already tell about (one notice per revision).
+      coveredByCards: lessonsCoveredByCards(o, comments),
       steps: o.steps
         .filter((s) => s.kind === 'module')
         .map((s) => ({
@@ -135,5 +140,5 @@ export function usePanelObjectives(): {
         })),
     }))
     return { work, updates }
-  }, [objectives, isDone])
+  }, [objectives, isDone, comments])
 }

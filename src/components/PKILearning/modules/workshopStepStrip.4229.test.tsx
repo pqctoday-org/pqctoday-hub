@@ -45,6 +45,29 @@ const anchors = (container: HTMLElement) =>
     el.getAttribute('data-workshop-step')
   )
 
+/**
+ * Leaves the current workshop step with the shell's Skip step or Next step. A step that holds a guided flow (each
+ * Digital Assets chain) hands the bar its own steps (owner decision, 27 Nov 2026: one step bar in a lesson), so the
+ * bar walks through them first and only then on to the lesson's next step. Skip step walks the flow's remaining steps;
+ * Next step is first brought to the flow's last step, since it waits for each step to be run.
+ */
+async function leave(container: HTMLElement, how: 'skip' | 'next', from: string) {
+  const flowSteps = () =>
+    within(container.querySelector<HTMLElement>(`[data-workshop-step="${from}"]`)!)
+      .queryAllByRole('list', { name: 'Steps' })
+      .flatMap((list) => within(list).getAllByRole('listitem'))
+  const total = flowSteps().length
+  // A step with no flow of its own has no inner steps to walk.
+  const walk = total > 0 ? total - 1 : 0
+  for (let i = 0; i < walk; i++) {
+    fireEvent.click(shellButton(container, 'learn-stepper-skip')!)
+    await waitFor(() => expect(anchors(container)).toEqual([from]))
+  }
+  fireEvent.click(
+    shellButton(container, how === 'skip' ? 'learn-stepper-skip' : 'learn-stepper-next')!
+  )
+}
+
 beforeEach(() => {
   useModuleStore.setState({ modules: {} })
 })
@@ -94,12 +117,12 @@ describe.each(MODULES)('$manifest.id workshop is the step strip', ({ manifest, M
   it('Next step completes the step you leave, Skip step does not', async () => {
     const { container } = open(manifest, '?tab=workshop', Module)
     await screen.findByRole('list', { name: 'Workshop steps' })
-    fireEvent.click(shellButton(container, 'learn-stepper-skip')!)
+    await leave(container, 'skip', steps[0].id)
     await waitFor(() => expect(anchors(container)).toEqual([steps[1].id]))
     expect(useModuleStore.getState().modules[manifest.id]?.completedSteps ?? []).not.toContain(
       steps[0].id
     )
-    fireEvent.click(shellButton(container, 'learn-stepper-next')!)
+    await leave(container, 'next', steps[1].id)
     await waitFor(() => expect(anchors(container)).toEqual([steps[2].id]))
     expect(useModuleStore.getState().modules[manifest.id]?.completedSteps).toContain(steps[1].id)
   })

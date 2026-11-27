@@ -94,7 +94,6 @@ export const PQCAlgorithmsIntroduction: React.FC<Props> = ({ onNavigateToWorksho
           sectionId={section.id}
           title={`${i + 1}. ${section.title}`}
           icon={SECTION_ICONS[section.id]}
-          defaultOpen={i === 0}
         >
           <p className="text-muted-foreground">{section.lead}</p>
           {section.blocks.map((block) => (
