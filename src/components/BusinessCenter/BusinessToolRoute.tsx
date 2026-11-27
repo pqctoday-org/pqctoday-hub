@@ -146,15 +146,19 @@ export const BusinessToolRoute = () => {
       ]}
       title={tool.name}
       titleClassName="page-title"
-      titleAside={<OutputKindChip word={tool.outputKind} />}
+      titleAside={
+        <>
+          <OutputKindChip word={tool.outputKind} />
+          {/* Standards provenance: the CSWP.39 section the tool belongs to, once. */}
+          <Cswp39SectionBadge
+            sectionRef={tool.cswp39SectionRef}
+            subSection={tool.cswp39SubSection}
+          />
+        </>
+      }
       meta={
         <div className="flex flex-col gap-2" data-tool-header>
           <div className="flex flex-wrap items-center gap-2">
-            {/* Standards provenance: the CSWP.39 section the tool belongs to, once. */}
-            <Cswp39SectionBadge
-              sectionRef={tool.cswp39SectionRef}
-              subSection={tool.cswp39SubSection}
-            />
             <Chip family="category" word={AUDIENCE_WORD[tool.audience ?? 'business']} />
             <Chip
               family="category"

@@ -6,7 +6,7 @@ const EXPECTED_PROBES = 20
 const MAX_FAILURE_PERCENT = 5
 type Stage = 'ready' | 'held' | 'restored' | 'recovered' | 'passed'
 
-export function CanaryRollbackExercise() {
+export function CanaryRollbackExercise({ hideHeading }: { hideHeading?: boolean } = {}) {
   const id = useId()
   const [failures, setFailures] = useState(3)
   const [stage, setStage] = useState<Stage>('ready')
@@ -14,8 +14,11 @@ export function CanaryRollbackExercise() {
   const rollbackPending = stage === 'held' || stage === 'restored'
 
   return (
-    <section aria-labelledby={id} className="space-y-3 rounded-lg border border-border p-4">
-      <h3 id={id} className="font-semibold">
+    <section
+      aria-labelledby={id}
+      className={hideHeading ? 'space-y-3' : 'space-y-3 rounded-lg border border-border p-4'}
+    >
+      <h3 id={id} className={hideHeading ? 'sr-only' : 'font-semibold'}>
         Decide whether to roll back the canary
       </h3>
       <p className="text-sm text-muted-foreground">
