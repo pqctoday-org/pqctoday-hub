@@ -36,13 +36,23 @@ export function useToolUrlParam<T extends string = string>(
 ): [T | null, (value: T | null) => void] {
   const [params, setParams] = useSearchParams()
   const raw = params.get(key)
-  const value = useMemo<T | null>(() => {
+  const fromUrl = useMemo<T | null>(() => {
     if (raw === null || raw === '') return null
     if (allowed && !allowed.includes(raw as T)) return null
     return raw as T
   }, [raw, allowed])
+  // What the reader chose shows at once. A router navigation is a transition: it can wait behind a
+  // lazy part of the page while the address already shows the new value. The address still wins
+  // whenever it changes on its own (Back, Forward, a link).
+  const [mirror, setMirror] = useState<{ value: T | null; urlRaw: string | null }>({
+    value: fromUrl,
+    urlRaw: raw,
+  })
+  if (mirror.urlRaw !== raw) setMirror({ value: fromUrl, urlRaw: raw })
+  const value = mirror.urlRaw !== raw ? fromUrl : mirror.value
   const set = useCallback(
-    (next: T | null) =>
+    (next: T | null) => {
+      setMirror({ value: next, urlRaw: raw })
       setParams(
         (prev) => {
           const copy = new URLSearchParams(prev)
@@ -51,8 +61,9 @@ export function useToolUrlParam<T extends string = string>(
           return copy
         },
         { replace: !PUSH_KEYS.has(key) }
-      ),
-    [key, setParams]
+      )
+    },
+    [key, raw, setParams]
   )
   return [value, set]
 }

@@ -13,16 +13,16 @@ for (const width of [1280, 390]) {
     await page.goto('/business/tools/policy-generator')
     await page.getByRole('button', { name: 'Key Management Policy' }).click()
 
-    const rotation = page.getByRole('button', { name: 'Maximum Key Rotation Period' })
-    await expect(rotation).toContainText(/select/i)
+    // Four options are a segmented control: none is chosen until the reader decides.
+    const rotation = page.getByRole('radiogroup', { name: 'Maximum Key Rotation Period' })
+    await expect(rotation.getByRole('radio', { checked: true })).toHaveCount(0)
     await expect(
       page.getByText(/Data sensitivity or algorithm agility alone does not determine/)
     ).toBeVisible()
     await expect(page.getByText(/Revision 6 is still an initial public draft/)).toBeVisible()
 
-    await rotation.click()
-    await page.getByRole('option', { name: '1 year', exact: true }).click()
-    await expect(rotation).toContainText('1 year')
+    await rotation.getByRole('radio', { name: '1 year', exact: true }).click()
+    await expect(rotation.getByRole('radio', { name: '1 year', exact: true })).toBeChecked()
     await page.getByRole('button', { name: /Preview/i }).click()
     await expect(page.getByText(/Rotation Period/)).toBeVisible()
     await expect(page.getByText(/Rotation Period:\s*1 year/)).toBeVisible()
