@@ -447,6 +447,8 @@ export const QuizModule: React.FC = () => {
   // picks Quick pick (20 questions) or the full run, as the desktop offers. Checkpoint
   // quizzes still start at once.
   const mobileAutoStarted = useRef(false)
+  // A visit with no topic in the link and no checkpoint: the reader sets the quiz up on the page.
+  const plainVisit = !urlCategories && !checkpointState?.checkpointCategories?.length
   const isCheckpointVisit = !!checkpointState?.checkpointCategories?.length
   const mobilePoolSize = useMemo(
     () =>
@@ -492,6 +494,7 @@ export const QuizModule: React.FC = () => {
   useEffect(() => {
     if (
       isMobileShell &&
+      !plainVisit &&
       view === 'intro' &&
       !mobileAutoStarted.current &&
       !offerLengthChoice &&
@@ -503,7 +506,50 @@ export const QuizModule: React.FC = () => {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: the mobile checkpoint quiz has no intro/Start button to click, so this is the one-time auto-start in place of that user action, guarded by the ref above
       handleStart('category', initialCategories)
     }
-  }, [isMobileShell, view, initialCategories, offerLengthChoice, mobileNoMatch, handleStart])
+  }, [
+    isMobileShell,
+    plainVisit,
+    view,
+    initialCategories,
+    offerLengthChoice,
+    mobileNoMatch,
+    handleStart,
+  ])
+
+  const introElement = (
+    <QuizIntro
+      previousScores={previousScores}
+      onStart={handleStart}
+      quizMetadata={quizMetadata}
+      totalPoolSize={filteredQuestions.length}
+      quickPoolSize={
+        filteredQuestions.filter((q) => q.quizMode === 'quick' || q.quizMode === 'both').length
+      }
+      categories={filteredCategories}
+      initialCategories={initialCategories}
+      personaLabel={checkpointState?.checkpointLabel ?? persona?.label}
+      roleLabel={persona?.label}
+      allRoles={allRoles}
+      onAllRolesChange={handleAllRolesChange}
+      allRolesRadioRef={allRolesRadioRef}
+      industryFilter={industryFilter}
+      onClearIndustryFilter={() => {
+        userClearedFilter.current = true
+        setIndustryFilter(null)
+      }}
+      selectedDifficulties={selectedDifficulties}
+      onToggleDifficulty={(diff: string) => {
+        setEmptyRunTopics(null)
+        setSelectedDifficulties((prev) =>
+          prev.includes(diff)
+            ? prev.length > 1
+              ? prev.filter((d) => d !== diff)
+              : prev
+            : [...prev, diff]
+        )
+      }}
+    />
+  )
 
   const noMatchNotice = showNoMatch ? (
     <NoMatchingQuestions
@@ -546,6 +592,8 @@ export const QuizModule: React.FC = () => {
           onExit={() => navigate(-1)}
         />
       )
+    } else if (view === 'intro' && plainVisit && !noMatchNotice) {
+      body = introElement
     } else if (view === 'intro' && offerLengthChoice && initialCategories) {
       body = (
         // px-4 pb-4 pt-4: the same 16 px side gutter the quiz and its results screen use.
@@ -602,7 +650,9 @@ export const QuizModule: React.FC = () => {
     // (a running quiz draws its own title).
     return (
       <>
-        {view !== 'quiz' && <h1 className="sr-only">PQC Quiz</h1>}
+        {view !== 'quiz' && !(view === 'intro' && plainVisit && !noMatchNotice) && (
+          <h1 className="sr-only">PQC Quiz</h1>
+        )}
         {body}
       </>
     )
@@ -611,40 +661,7 @@ export const QuizModule: React.FC = () => {
   return (
     <div className="w-full">
       {view === 'intro' && noMatchNotice && <div className="mb-6">{noMatchNotice}</div>}
-      {view === 'intro' && (
-        <QuizIntro
-          previousScores={previousScores}
-          onStart={handleStart}
-          quizMetadata={quizMetadata}
-          totalPoolSize={filteredQuestions.length}
-          quickPoolSize={
-            filteredQuestions.filter((q) => q.quizMode === 'quick' || q.quizMode === 'both').length
-          }
-          categories={filteredCategories}
-          initialCategories={initialCategories}
-          personaLabel={checkpointState?.checkpointLabel ?? persona?.label}
-          roleLabel={persona?.label}
-          allRoles={allRoles}
-          onAllRolesChange={handleAllRolesChange}
-          allRolesRadioRef={allRolesRadioRef}
-          industryFilter={industryFilter}
-          onClearIndustryFilter={() => {
-            userClearedFilter.current = true
-            setIndustryFilter(null)
-          }}
-          selectedDifficulties={selectedDifficulties}
-          onToggleDifficulty={(diff: string) => {
-            setEmptyRunTopics(null)
-            setSelectedDifficulties((prev) =>
-              prev.includes(diff)
-                ? prev.length > 1
-                  ? prev.filter((d) => d !== diff)
-                  : prev
-                : [...prev, diff]
-            )
-          }}
-        />
-      )}
+      {view === 'intro' && introElement}
       {view === 'quiz' && (
         <QuizWizard questions={quizQuestions} onComplete={handleComplete} onExit={handleExitQuiz} />
       )}

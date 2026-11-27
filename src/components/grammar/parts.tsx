@@ -49,6 +49,8 @@ export interface PageHeaderProps {
   headingLevel?: 1 | 2
   /** What sits right under the title: a chip row, a provenance line, a back link (tool pages). */
   meta?: React.ReactNode
+  /** Page actions (a button or two) at the right end of the summary line, for a page whose one action is not a tab. */
+  actions?: React.ReactNode
   className?: string
   /** The id of the title, for a section that names itself by it (`aria-labelledby`). */
   headingId?: string
@@ -66,6 +68,7 @@ export function PageHeader({
   eyebrow,
   headingLevel = 1,
   meta,
+  actions,
   className,
   headingId,
 }: PageHeaderProps) {
@@ -142,7 +145,16 @@ export function PageHeader({
         </Title>
       )}
       {meta}
-      {summary && <p className="type-body text-muted-foreground">{summary}</p>}
+      {summary && actions ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <p className="type-body text-muted-foreground">{summary}</p>
+          <div className="flex flex-wrap items-center gap-1.5">{actions}</div>
+        </div>
+      ) : summary ? (
+        <p className="type-body text-muted-foreground">{summary}</p>
+      ) : actions ? (
+        <div className="flex flex-wrap items-center gap-1.5">{actions}</div>
+      ) : null}
       {caption && (
         <p className="type-small text-muted-foreground" title={captionTitle} data-caption>
           {caption}
@@ -306,6 +318,10 @@ export interface LensBarProps {
   className?: string
   /** The word before the pills (default "Lens"). */
   pillsLabel?: string
+  /** The order of the pills, when a page draws them in another order than the five-dimension default. Dimensions left out follow in the default order. */
+  order?: readonly LensDimension[]
+  /** One dashed pill, "Not mapped: Industry, Geography", for every dimension the page has no values for, instead of one pill each. */
+  groupNotMapped?: boolean
 }
 
 /**
@@ -313,12 +329,22 @@ export interface LensBarProps {
  * Only the dimensions the page's records have; the rest named in one dashed "Not mapped: A, B" pill
  * at the end, never a badge on every card.
  */
-export function LensBar({ dimensions, onChange, className, pillsLabel = 'Lens' }: LensBarProps) {
-  const ordered = LENS_DIMENSIONS.map((d) => dimensions.find((x) => x.dimension === d)).filter(
-    (x): x is LensDimensionState => x !== undefined
-  )
+export function LensBar({
+  dimensions,
+  onChange,
+  className,
+  pillsLabel = 'Lens',
+  order,
+  groupNotMapped,
+}: LensBarProps) {
+  // The pills follow `order`; the dimensions it leaves out keep the default order after it.
+  const sequence = [...(order ?? []), ...LENS_DIMENSIONS.filter((d) => !order?.includes(d))]
+  const all = sequence
+    .map((d) => dimensions.find((x) => x.dimension === d))
+    .filter((x): x is LensDimensionState => x !== undefined)
+  const ordered = all.filter((d) => d.control || d.available)
   // The dimensions the page's records do not have are named once, in one dashed pill at the end.
-  const notMapped = ordered.filter((d) => !d.control && !d.available)
+  const notMapped = all.filter((d) => !d.control && !d.available)
   return (
     <div
       data-page-part="D"
@@ -347,7 +373,7 @@ export function LensBar({ dimensions, onChange, className, pillsLabel = 'Lens' }
           </React.Fragment>
         ) : null
       )}
-      {notMapped.length > 0 && (
+      {!groupNotMapped && notMapped.length > 0 && (
         <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-dashed border-ink px-3 py-1 type-chip text-foreground">
           Not mapped:{' '}
           {notMapped
@@ -356,6 +382,14 @@ export function LensBar({ dimensions, onChange, className, pillsLabel = 'Lens' }
                 `${d.dimension}${d.notMappedPercent !== undefined ? ` (${d.notMappedPercent}%)` : ''}`
             )
             .join(', ')}
+        </span>
+      )}
+      {groupNotMapped && notMapped.length > 0 && (
+        <span
+          data-lens-not-mapped
+          className="inline-flex items-center gap-2 rounded-full border-2 border-dashed border-ink px-3 py-1 type-small font-bold"
+        >
+          Not mapped: {notMapped.map((d) => d.dimension).join(', ')}
         </span>
       )}
     </div>

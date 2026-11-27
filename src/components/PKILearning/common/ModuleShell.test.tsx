@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, fireEvent, renderHook, act } from '@testing-library/react'
+import { render, screen, fireEvent, renderHook, act, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { FlaskConical } from 'lucide-react'
@@ -50,9 +50,11 @@ describe('ModuleShell', () => {
   // removed as a duplicate of the global top bar. The link sits on the chip
   // row now, so it must actually render — and must stay out of both embed
   // contexts, neither of which has a Learn dashboard to return to.
-  it('renders the back-to-dashboard link in the chip row, pointing at /learn', () => {
+  it('renders the way back to Learn as a breadcrumb above the title, pointing at /learn', () => {
     renderShell(<ModuleShell manifest={base} learn={<div>L</div>} />)
-    const back = screen.getByRole('link', { name: /back to dashboard/i })
+    const back = within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('link', {
+      name: 'Learn',
+    })
     expect(back).toHaveAttribute('href', '/learn')
   })
 
@@ -62,7 +64,7 @@ describe('ModuleShell', () => {
         <ModuleShell manifest={base} learn={<div>L</div>} />
       </EmbeddedLearnProvider>
     )
-    expect(screen.queryByRole('link', { name: /back to dashboard/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument()
   })
 
   // 'foundations' is the one numberless phase, so its chip label is bare
@@ -202,22 +204,21 @@ describe('ModuleShell', () => {
         </EmbedProvider>
       )
     const { unmount: leaveFirst } = at({ journeyOrigin: 'journey' })
-    expect(screen.getByRole('link', { name: /back to your journey/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Your path' })).toHaveAttribute(
       'href',
       '/learn?mode=journey'
     )
     leaveFirst()
     const { unmount: leaveSecond } = at({ journeyOrigin: 'all-modules' })
-    expect(screen.getByRole('link', { name: /back to all modules/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'All modules' })).toHaveAttribute(
       'href',
       '/learn?mode=browse'
     )
     leaveSecond()
     at(undefined)
-    expect(screen.getByRole('link', { name: /back to dashboard/i })).toHaveAttribute(
-      'href',
-      '/learn'
-    )
+    expect(screen.queryByRole('link', { name: 'Your path' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'All modules' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Learn' })).toHaveAttribute('href', '/learn')
   })
 
   it('passes a nav api to function slots (goToWorkshop switches tab)', () => {

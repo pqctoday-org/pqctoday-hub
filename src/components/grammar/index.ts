@@ -32,6 +32,11 @@ export {
   type SegmentedControlProps,
   type SegmentedOption,
 } from './SegmentedControl'
+export {
+  ContentsRail,
+  type ContentsItem as ContentsRailItem,
+  type ContentsRailProps,
+} from './ContentsRail'
 export { ChoiceChips, type ChoiceChipOption, type ChoiceChipsProps } from './ChoiceChips'
 export { VERBS, VERB_ICONS, verbIcon, verbLabel, type VerbKey, type VerbIconName } from './verbs'
 export {

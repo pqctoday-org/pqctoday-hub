@@ -240,3 +240,11 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
   - `PageHeader`: optional `headingId` (the title's id, for a section that names itself by it).
   - `FilterRow`: optional `scroll` (one row of pills that scrolls sideways and never shrinks a pill: FAQ's topics).
   - Pages: the site pages (Home role board and chooser, Explore, About, Sponsor, Terms, Editorial independence, FAQ, Changelog, Revisions, Page not found) compose these parts; Terms, Editorial independence and About body text is the normal text colour, with violet for links and emphasis (decision 107).
+- 4.229.0 (mockup round, Learn pages): all optional; without them a part renders as before.
+  - `PageHeader.actions` (buttons at the end of the summary line, for a page whose one action is not a tab: Learn's Practice quiz).
+  - `LensBar.order` (the pills in the order a page draws them) and `LensBar.groupNotMapped` (one dashed pill "Not mapped: Industry, Geography" instead of one per dimension).
+  - `StepStrip.arrows` (an arrow after each stage), `StepStrip.bare` (no number circle, ink outline: the path stepper) and `StepStrip.wrap` (the stages wrap instead of scrolling); `StripStep.unit` (the word after the count: "5 modules").
+  - New `ContentsRail` (`items`, `currentId`, `onSelect`, `doneIds`, `title`, `label`): the bordered "Contents" list of a long reading page, the current section marked with `aria-current`, a tick (and "(read)" for a screen reader) on finished ones. The Learn reader draws it beside the lesson from 1,024 px and above it on a phone, in place of the sticky module map.
+  - `NoticeLine.text` (the page's own sentence in place of "About this content: educational — not …"), `NoticeLine.moreLabel` and `NoticeLine.actions` (more controls after the line). Used by the lesson's one-line "Outside the <role> path" and "Opened where you left off" notices and by the Quiz's source line.
+  - `WizardStep.panel` (one bordered card holding the bar, the pills, the question and the buttons), `.progress` (a bar and "n of m answered" in place of "Step n of m"), `.stepChips`, `.currentChipId` and `.onChipSelect` (the step names as pills that go to a step); `.columns` also takes 3 and the panel's question is a section title.
+  - `GridCard.action.disabled` (an action that cannot be used yet, a locked capstone, keeps its label).

@@ -106,7 +106,8 @@ export const PKILearningView: React.FC = () => {
   //     `custom` manifest skips ModuleShell's header) keep the standalone link
   //     below — without it they'd have no way back at all.
   const hasOwnBackLink = Boolean(moduleMeta) && !CUSTOM_MODULE_IDS.has(moduleId)
-  const showStandaloneBackLink = !isDashboard && !isEmbed && !hasOwnBackLink
+  // The quiz's setup page has its own breadcrumb back to Learn.
+  const showStandaloneBackLink = !isDashboard && !isEmbed && !hasOwnBackLink && moduleId !== 'quiz'
 
   const openWorksheet = (trigger: HTMLButtonElement) => {
     const worksheet = worksheetRef.current

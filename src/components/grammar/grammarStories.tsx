@@ -70,6 +70,7 @@ import {
   StatTiles,
   StepStrip,
   ProgressLine,
+  ContentsRail,
   TamperTest,
   TimelineLanes,
   ToolFrame,
@@ -316,7 +317,15 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
   },
   {
     id: 'page-parts',
-    covers: ['PageHeader', 'PageTabBar', 'LensBar', 'FilterRow', 'RecordRow', 'ListFooter'],
+    covers: [
+      'PageHeader',
+      'PageTabBar',
+      'LensBar',
+      'FilterRow',
+      'RecordRow',
+      'ListFooter',
+      'ContentsRail',
+    ],
     render: () => (
       <div className="flex flex-col gap-3">
         <PageHeader
@@ -388,6 +397,15 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
           />
         </ul>
         <ListFooter shown={25} total={75} onShowMore={noop} />
+        <ContentsRail
+          items={[
+            { id: 'a', label: 'The Crypto API Landscape' },
+            { id: 'b', label: 'Common API Principles' },
+          ]}
+          currentId="a"
+          doneIds={['b']}
+          onSelect={noop}
+        />
       </div>
     ),
   },

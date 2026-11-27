@@ -60,8 +60,12 @@ export function ProvenanceLine({ className, sourceHref, ...p }: ProvenanceLinePr
 /* ---------------------------------------------------------------- Notice line (part B) */
 
 export interface NoticeLineProps {
-  /** What the content could be mistaken for: "legal advice", "a certification". */
-  notA: string
+  /** What the content could be mistaken for: "legal advice", "a certification". Left out when `text` is given. */
+  notA?: string
+  /** A page's own one-line notice, in place of the fixed "About this content" sentence (a page that is not educational content: an outside-your-path note). */
+  text?: React.ReactNode
+  /** The word of the control after the line (default "More ›"). */
+  moreLabel?: string
   /** Opens the longer explanation. */
   onMore?: () => void
   moreHref?: string
@@ -78,6 +82,8 @@ export interface NoticeLineProps {
   /** One action after the line ("Start assessment"); a Hub address is a link. */
   action?: { label: string; href?: string; onClick?: () => void }
   className?: string
+  /** More controls after the line (for example two quiet buttons). */
+  actions?: React.ReactNode
 }
 
 function NoticeActionLink({
@@ -109,9 +115,13 @@ const MORE_CLASS =
  * Part B, the notice band: a slim row with an ⓘ mark, "About this content: educational — not [what
  * it could be mistaken for]." and More ›, in a pill with the 2 px ink outline. More › is a link
  * (`moreHref`), a callback (`onMore`) or the opener of a folded explanation (`more`).
+ * `text` replaces the fixed sentence, `moreLabel` renames More ›, `actions` adds controls after the
+ * line (a page's own notices use these; the band's look stays the same).
  */
 export function NoticeLine({
   notA,
+  text,
+  moreLabel,
   onMore,
   moreHref,
   more,
@@ -119,10 +129,11 @@ export function NoticeLine({
   about,
   action,
   className,
+  actions,
 }: NoticeLineProps) {
   const [open, setOpen] = React.useState(defaultOpen)
   const foldId = React.useId()
-  const label = 'More ›'
+  const label = moreLabel ?? 'More ›'
   return (
     <div data-fixed-line="notice" className={cn('flex flex-col gap-2', className)}>
       <div className="flex min-h-[32px] items-center gap-2 rounded-[22px] border-2 border-ink bg-muted px-3.5 py-1 max-md:min-h-[44px]">
@@ -130,7 +141,11 @@ export function NoticeLine({
           ⓘ
         </span>
         <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-fg2">
-          About this content: educational — {about ? `${about}, ` : ''}not {notA}.
+          {text ?? (
+            <>
+              About this content: educational — {about ? `${about}, ` : ''}not {notA}.
+            </>
+          )}
         </p>
         {moreHref ? (
           <a href={moreHref} className={cn(MORE_CLASS, 'inline-flex items-center')}>
@@ -162,6 +177,7 @@ export function NoticeLine({
               {action.label}
             </button>
           ))}
+        {actions}
       </div>
       {more && (
         <div

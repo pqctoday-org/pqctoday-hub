@@ -16,6 +16,7 @@ import { formatNumberOrMissing } from '@/lib/format'
 import { StickerCard } from '@/components/storybook'
 import { BlockFrame, BlockSkeleton, type BlockStateProps } from './BlockFrame'
 import { Chip } from './Chip'
+import { FacetPill } from './FacetPill'
 import type { ChipWord } from './chipRegistry'
 import { Heading } from './headingLevel'
 import { RecordRow, ListFooter, type RecordRowProps } from './parts'
@@ -702,6 +703,8 @@ export interface GridCard {
     pressed?: boolean
     /** `data-workshop-target` of the action, for the guided cues that point at it. */
     targetId?: string
+    /** The action cannot be used yet (a locked capstone): the button is disabled and keeps its label. */
+    disabled?: boolean
   }
   /**
    * A small bookmark toggle in the card's top corner (Save): `aria-pressed`, filled when on. The
@@ -781,6 +784,7 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
         onClick={action.onClick}
         aria-label={action.ariaLabel}
         aria-pressed={action.pressed}
+        disabled={action.disabled}
         data-workshop-target={action.targetId}
         {...action.dataAttrs}
       >
@@ -1185,6 +1189,14 @@ export interface WizardStepProps extends BlockBase {
   stickyActions?: boolean
   /** Quiet controls after the button row, outside the part that sticks (Copy link, Start over). */
   footerActions?: React.ReactNode
+  /** The step names as pills above the question, the current one marked; with `onChipSelect` a pill goes to its step. */
+  stepChips?: { id: string; label: string }[]
+  currentChipId?: string
+  onChipSelect?: (id: string) => void
+  /** A progress bar and "n of m answered" above the chips, in place of "Step n of m". */
+  progress?: { answered: number; total: number }
+  /** The panel look of the page mockups: one bordered card holding the bar, the chips, the question and the buttons. */
+  panel?: boolean
 }
 
 /** The options of a single-choice step: a radiogroup of cards, one chosen. Used by the step and by a step that brings its own body. */
@@ -1286,69 +1298,117 @@ export function WizardStep({
   statusLine,
   stickyActions,
   footerActions,
+  stepChips,
+  currentChipId,
+  onChipSelect,
+  progress,
+  panel,
   ...frame
 }: WizardStepProps) {
   const sticky = fitViewport || stickyActions
+  const Shell = panel ? StickerCard : React.Fragment
   return (
     <BlockFrame {...frame}>
-      {header}
-      {!hideStepCount && (
-        <p className="type-eyebrow">
-          Step {step} of {total}
-        </p>
-      )}
-      <fieldset className="flex min-w-0 flex-col gap-2">
-        <legend className="type-section-title mb-2">{question}</legend>
-        {intro}
-        {options.length > 0 && (
-          <WizardOptions
-            label={question}
-            options={options}
-            value={value}
-            onChange={(v) => onChange?.(v)}
-            columns={columns}
-          />
-        )}
-        {fitViewport && body ? (
-          <div
-            role="region"
-            aria-label={question}
-            data-wizard-scroll=""
-            className="max-h-[calc(100dvh-11rem)] min-h-32 overflow-y-auto overscroll-contain rounded-2xl p-1 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-          >
-            {body}
+      <Shell {...(panel ? { className: 'flex flex-col gap-3', 'data-wizard-panel': '' } : {})}>
+        {header}
+        {progress ? (
+          <div className="flex items-center gap-3" data-wizard-progress>
+            <div
+              role="progressbar"
+              aria-label="Answered"
+              aria-valuemin={0}
+              aria-valuemax={progress.total}
+              aria-valuenow={progress.answered}
+              className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted"
+            >
+              <div
+                className="h-full rounded-full bg-primary"
+                style={{ width: `${(progress.answered / Math.max(1, progress.total)) * 100}%` }}
+              />
+            </div>
+            <span className="type-small shrink-0 text-muted-foreground">
+              <b className="text-card-foreground">
+                {progress.answered} of {progress.total}
+              </b>{' '}
+              answered
+            </span>
           </div>
         ) : (
-          body
+          !hideStepCount && (
+            <p className="type-eyebrow">
+              Step {step} of {total}
+            </p>
+          )
         )}
-        {statusLine}
-      </fieldset>
-      <div
-        className={cn(
-          'flex flex-wrap items-center gap-2',
-          sticky && 'sticky bottom-0 z-10 bg-card py-2'
+        {stepChips && stepChips.length > 0 && (
+          <div role="group" aria-label="Steps" className="flex flex-wrap items-center gap-1.5">
+            {stepChips.map((c) => (
+              <FacetPill
+                key={c.id}
+                label={c.label}
+                pressed={c.id === currentChipId}
+                onToggle={() => onChipSelect?.(c.id)}
+              />
+            ))}
+          </div>
         )}
-      >
-        {onBack && (step > 1 || backOnFirst) && (
-          <RoleButton emphasis={quietBack ? 'quiet' : 'secondary'} onClick={onBack}>
-            {backLabel ?? verbLabel('back')}
-          </RoleButton>
-        )}
-        {endActions && (
-          <div className="ml-auto flex flex-wrap items-center gap-2">{endActions}</div>
-        )}
-        <RoleButton
-          emphasis="primary"
-          disabled={!(canContinue ?? value !== null)}
-          onClick={onContinue}
-          className={endActions ? undefined : quietBack ? 'ml-auto' : undefined}
-          data-workshop-target={continueTarget}
+        <fieldset className="flex min-w-0 flex-col gap-2">
+          <legend
+            className={cn('mb-2', panel ? 'type-section-title text-heading' : 'type-section-title')}
+          >
+            {question}
+          </legend>
+          {intro}
+          {options.length > 0 && (
+            <WizardOptions
+              label={question}
+              options={options}
+              value={value}
+              onChange={(v) => onChange?.(v)}
+              columns={columns}
+            />
+          )}
+          {fitViewport && body ? (
+            <div
+              role="region"
+              aria-label={question}
+              data-wizard-scroll=""
+              className="max-h-[calc(100dvh-11rem)] min-h-32 overflow-y-auto overscroll-contain rounded-2xl p-1 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+            >
+              {body}
+            </div>
+          ) : (
+            body
+          )}
+          {statusLine}
+        </fieldset>
+        <div
+          className={cn(
+            'flex flex-wrap items-center gap-2',
+            sticky && 'sticky bottom-0 z-10 bg-card py-2'
+          )}
         >
-          {last ? (finishLabel ?? verbLabel('finish')) : (continueLabel ?? verbLabel('continue'))}
-        </RoleButton>
-        {actions}
-      </div>
-      {footerActions && <div className="flex flex-wrap items-center gap-2">{footerActions}</div>}
+          {onBack && (step > 1 || backOnFirst) && (
+            <RoleButton emphasis={quietBack ? 'quiet' : 'secondary'} onClick={onBack}>
+              {backLabel ?? verbLabel('back')}
+            </RoleButton>
+          )}
+          {endActions && (
+            <div className="ml-auto flex flex-wrap items-center gap-2">{endActions}</div>
+          )}
+          <RoleButton
+            emphasis="primary"
+            disabled={!(canContinue ?? value !== null)}
+            onClick={onContinue}
+            className={endActions ? undefined : quietBack ? 'ml-auto' : undefined}
+            data-workshop-target={continueTarget}
+          >
+            {last ? (finishLabel ?? verbLabel('finish')) : (continueLabel ?? verbLabel('continue'))}
+          </RoleButton>
+          {actions}
+        </div>
+        {footerActions && <div className="flex flex-wrap items-center gap-2">{footerActions}</div>}
+      </Shell>
     </BlockFrame>
   )
 }
@@ -1606,6 +1666,8 @@ export interface StripStep {
   id: string
   label: string
   count?: number
+  /** The word after the count ("modules": "Basics 5 modules"). */
+  unit?: string
   /** The glyph in the step's circle. Default: its position number. A phase numbered from 0 or a closing stage can name its own. */
   mark?: string
   /** A second line under the label (for example a status and a maturity level). */
@@ -1638,13 +1700,15 @@ export interface StepStripProps {
   label: string
   /** `vertical` stacks the stages in a column (a rail beside a panel); the default is a row. */
   orientation?: 'horizontal' | 'vertical'
-  /** The row wraps onto more lines instead of scrolling sideways. */
-  wrap?: boolean
-  /** An arrow between the stages (a sequence: zones of a plan, steps of a view). */
-  arrows?: boolean
+  /** The stages wrap onto more lines instead of scrolling sideways; `'md'` wraps from 768 px and scrolls below it. */
+  wrap?: boolean | 'md'
+  /** An arrow between the stages (`true`: a sequence of zones of a plan, steps of a view), or after each stage (`'after'`: a path stepper). */
+  arrows?: boolean | 'after'
   /** Without it the stages carry no number in a circle (stages named by what they are). Default true. */
   marks?: boolean
   className?: string
+  /** Stages without a number circle: a bold label then its count, as in the path stepper of the Learn page. */
+  bare?: boolean
 }
 
 /** Numbered stages with counts; the current one highlighted; ticks on completed ones. */
@@ -1657,10 +1721,11 @@ export function StepStrip({
   onSelect,
   label,
   orientation = 'horizontal',
-  wrap,
-  arrows,
+  wrap = false,
+  arrows = false,
   marks = true,
   className,
+  bare = false,
 }: StepStripProps) {
   const vertical = orientation === 'vertical'
   const inRouter = useInRouterContext()
@@ -1671,13 +1736,26 @@ export function StepStrip({
   return (
     // `relative`: the hidden "(done)" word of a finished step is absolutely placed, and without a
     // positioned wrapper it sits outside the scroller and widens the whole page on a phone.
-    <div className={cn('relative', !vertical && !wrap && 'overflow-x-auto', className)}>
+    <div
+      className={cn(
+        'relative',
+        !vertical && !wrap && 'overflow-x-auto',
+        !vertical && wrap === 'md' && 'overflow-x-auto md:overflow-visible',
+        className
+      )}
+    >
       <ol
         aria-label={label}
         data-block="12"
         className={cn(
           'flex items-center gap-2',
-          vertical ? 'flex-col' : wrap ? 'flex-wrap' : 'w-max min-w-full'
+          vertical
+            ? 'flex-col'
+            : wrap === 'md'
+              ? 'w-max min-w-full md:w-auto md:flex-wrap'
+              : wrap
+                ? 'flex-wrap'
+                : 'w-max min-w-full'
         )}
       >
         {steps.map((s, i) => {
@@ -1686,7 +1764,7 @@ export function StepStrip({
           const done = doneIds.includes(s.id) && !skipped
           const body = (
             <>
-              {(marks || done || skipped) && (
+              {((marks && !bare) || done || skipped) && (
                 <span aria-hidden="true" className="type-chip">
                   {done ? (
                     <Check size={12} />
@@ -1707,7 +1785,9 @@ export function StepStrip({
               )}
               {s.extra}
               {(s.countLabel ?? s.count) !== undefined && (
-                <span className="type-chip text-muted-foreground">{s.countLabel ?? s.count}</span>
+                <span className="type-chip text-muted-foreground">
+                  {s.countLabel ?? `${s.count}${s.unit ? ` ${s.unit}` : ''}`}
+                </span>
               )}
               {s.trailing}
               {done && <span className="sr-only">(done)</span>}
@@ -1735,7 +1815,7 @@ export function StepStrip({
             <li
               key={s.id}
               aria-current={current ? 'step' : undefined}
-              className={cn(vertical ? 'w-full' : undefined, arrows && 'flex items-center gap-2')}
+              className={cn(vertical && 'w-full', arrows && !vertical && 'flex items-center gap-2')}
             >
               {s.href && !disabledIds.includes(s.id) ? (
                 inRouter && /^\//.test(s.href) ? (
@@ -1769,11 +1849,12 @@ export function StepStrip({
                   {body}
                 </div>
               )}
-              {arrows && i < steps.length - 1 && (
+              {arrows && !vertical && (arrows === 'after' || i < steps.length - 1) && (
                 <ArrowRight
-                  size={14}
+                  size={arrows === 'after' ? 16 : 14}
+                  strokeWidth={arrows === 'after' ? 2.5 : undefined}
                   aria-hidden="true"
-                  className="shrink-0 text-muted-foreground"
+                  className={cn('shrink-0', arrows !== 'after' && 'text-muted-foreground')}
                 />
               )}
             </li>

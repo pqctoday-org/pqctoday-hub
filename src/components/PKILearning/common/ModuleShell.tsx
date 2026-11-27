@@ -28,9 +28,15 @@ import {
 } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import type { LucideIcon } from 'lucide-react'
-import { ArrowRight, ArrowLeft, Wrench, CheckCircle2, GraduationCap } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { PageTabBar } from '@/components/grammar'
+import { ArrowRight, CheckCircle2, GraduationCap } from 'lucide-react'
+import {
+  CardGrid,
+  Chip,
+  PageTabBar,
+  RecordList,
+  type Crumb,
+  type GridCard,
+} from '@/components/grammar'
 import { WorkshopStartOver, WorkshopStepFooter } from './WorkshopStepNav'
 import { LessonStepBarHost } from './lessonStepBar'
 import { useEmbeddedLearn } from '../embeddedLearnContext'
@@ -44,7 +50,7 @@ import { ModuleMigrateTab, moduleToolItems } from './ModuleMigrateTab'
 import { WorkshopStepHeader } from './WorkshopStepHeader'
 import { GlossaryAutoWrap } from './GlossaryAutoWrap'
 import { LearnReader } from './LearnReader'
-import { ModuleNoticeLine } from './ModuleNoticeLine'
+import { LessonHeader } from './LessonHeader'
 import { useModuleProgress } from './useModuleProgress'
 import { STANDARD_TABS, type ModuleManifest, type ResolvedModuleManifest } from '../manifest/types'
 import { moduleTabFromParam, moduleTabSlug, orderModuleTabs } from '../manifest/moduleTabs'
@@ -60,22 +66,23 @@ import { LearnModuleContext, useActiveLearnPathId } from './useLearnPath'
 import { LearnPathPicker, OptionalReferenceBadge } from './LearnPathPicker'
 import { QUIZ_CATEGORIES } from '../modules/Quiz/types'
 import { resolveModuleQuizCategory } from '@/data/moduleQuizCategory'
-import { MODULE_TO_TRACK, TRACK_COLORS, MODULE_TRACKS } from '../moduleData'
+import { MODULE_TO_TRACK, MODULE_TRACKS } from '../moduleData'
 import { RelatedModulesPanel } from './RelatedModulesPanel'
 import { LessonResourcesBox } from './LessonResourcesBox'
 import { UnderstandingCheckCard } from '@/components/shared/UnderstandingCheckCard'
 import { StepExercise } from '@/components/shared/StepExercise'
-import { PersonaBlock } from '@/components/shared/PersonaBlock'
 import { IndustryLandscapePanel } from './IndustryLandscapePanel'
 import { resolveModuleTools, mobilePracticeTool, TOOL_TITLE_BY_ID } from '@/data/moduleToolLinks'
 import { useModuleStore } from '@/store/useModuleStore'
 import { FRAMEWORK_PHASES, type PhaseId } from '@/data/frameworkPhases'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { MobileModuleShell } from '@/components/Mobile/screens/MobileModuleShell'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
+import {
+  DESKTOP_ONLY_WORKSHOP_LABEL,
+  useDesktopOnlyWorkshopEntries,
+} from '@/components/Mobile/desktopOnlyWorkshop'
 import { MOBILE_WORKSHOP_READY } from '@/data/mobileWorkshops'
-import { INFOGRAPHIC_IMAGE_REVISIONS } from '@/data/infographicImageRevisions'
-import { ModuleFitStrip } from '@/components/Journey/ModuleFitStrip'
-import { ModuleJourneyHeader } from '@/components/Journey/ModuleJourneyHeader'
 import { ModuleCommentsMount } from '@/components/Journey/mountPoints'
 import { useJourneyOrigin } from '@/components/Journey/useJourneyNav'
 
@@ -89,12 +96,6 @@ function phaseChipLabel(phase: PhaseId | PhaseId[]): string | null {
   const p = FRAMEWORK_PHASES[id]
   if (!p) return null
   return p.number !== null ? `Phase ${p.number} · ${p.name}` : p.name
-}
-
-const difficultyChip: Record<NonNullable<ResolvedModuleManifest['difficulty']>, string> = {
-  beginner: 'bg-status-success/15 text-status-success',
-  intermediate: 'bg-status-warning/15 text-status-warning',
-  advanced: 'bg-status-error/15 text-status-error',
 }
 
 export interface WorkshopPart {
@@ -378,6 +379,7 @@ export const ModuleShell = ({
   // Title, minutes, level, track and phase come from the lessons data file.
   const manifest = asResolved(manifestProp)
   const isMobileShell = useIsMobileShell()
+  const phoneGutter = usePhoneGutter()
   const navigate = useNavigate()
   const location = useLocation()
   const embedded = useEmbeddedLearn()
@@ -519,8 +521,6 @@ export const ModuleShell = ({
       setWorkshopConfig(undefined)
       onReset?.()
     })
-  // CC-5: Learn-tab framing folded on the Workshop tab until the reader asks for it.
-  const [introOpen, setIntroOpen] = useState(false)
   // Wave C: index of the manifest's "Start here" step, or -1 when absent/unknown.
   // A "Start here" step that is not on the learner's active path is not offered.
   const startHereIndex =
@@ -554,10 +554,8 @@ export const ModuleShell = ({
         } else if (practiceTool) {
           navigate(`/playground/${practiceTool}`)
         } else {
-          document.getElementById('mobile-workshop-banner')?.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center',
-          })
+          // The Workshop tab says the workshop runs on a computer.
+          navigateToTab('workshop')
         }
         return
       }
@@ -589,29 +587,39 @@ export const ModuleShell = ({
   // can never collide, so this drops nothing but the literal repeat.
   const phaseLabel =
     phaseChip && track && phaseChip.toLowerCase() === track.toLowerCase() ? null : phaseChip
-  const chip = 'rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide'
 
-  // "Back to Dashboard" used to sit on its own row above the module, rendered
-  // by PKILearningView alongside a cluster of buttons the global top bar now
-  // duplicates. That row is gone (2026-08-02); the back link lives here, on the
-  // chip row, so the page opens on the module itself. Hidden in both embed
-  // contexts for the same reason the old row was: neither the sim panel nor an
-  // iframe embed has a Learn dashboard to go back to.
+  // The way back is the breadcrumb above the title: Learn, then the place the learner came from
+  // (their path or All modules), then this lesson. Hidden in both embed contexts: neither the
+  // sim panel nor an iframe embed has a Learn page to go back to.
   const iframeEmbedded = useIsEmbedded()
   const showBackLink = !embedded && !iframeEmbedded
-  // Back goes to where the learner started (Your journey or All modules), else the Learn page.
   const origin = useJourneyOrigin()
-  const back =
-    origin === 'journey'
-      ? { to: '/learn?mode=journey', label: 'Back to Your journey' }
-      : origin === 'all-modules'
-        ? { to: '/learn?mode=browse', label: 'Back to All modules' }
-        : { to: '/learn', label: 'Back to Dashboard' }
   const browseSearch = location.state?.learnBrowseSearch
   const browseHref =
     typeof browseSearch === 'string' && browseSearch.startsWith('?mode=browse&')
       ? `/learn${browseSearch}`
       : undefined
+  const crumbs: Crumb[] = !showBackLink
+    ? []
+    : [
+        { label: 'Learn', href: '/learn' },
+        ...(browseHref
+          ? [{ label: 'Workshop search', href: browseHref }]
+          : origin === 'journey'
+            ? [{ label: 'Your path', href: '/learn?mode=journey' }]
+            : origin === 'all-modules'
+              ? [{ label: 'All modules', href: '/learn?mode=browse' }]
+              : []),
+      ]
+  // A phone runs the workshop only where the lesson is on the phone list or has a phone twin tool.
+  const workshopOnPhone = Boolean(
+    (MOBILE_WORKSHOP_READY.has(manifest.id) &&
+      (workshop || (workshopParts && renderWorkshopStep))) ||
+    practiceTool
+  )
+  // On a phone, a "Start Workshop" button the lesson's own text draws says the workshop runs on a computer.
+  const learnRef = useRef<HTMLDivElement>(null)
+  useDesktopOnlyWorkshopEntries(learnRef, isMobileShell && !workshopOnPhone, manifest.id)
 
   // Module completion (drives the handoff footer); the dual learn/workshop
   // progress bars + track momentum render once in ModuleProgressHeader above.
@@ -625,111 +633,26 @@ export const ModuleShell = ({
     return idx >= 0 && idx < entry.modules.length - 1 ? entry.modules[idx + 1] : null
   })()
   const playgroundTools = resolveModuleTools(manifest)
+  // Try it: the lesson's workshop steps, the one it starts with first, three at most.
+  const tryItCards: GridCard[] = (() => {
+    if (embedded || iframeEmbedded || parts.length === 0 || !hasWorkshopBody) return []
+    if (isMobileShell && !workshopOnPhone) return []
+    const order = [...visibleIndices].sort(
+      (a, b) => Number(b === startHereIndex) - Number(a === startHereIndex)
+    )
+    return order.slice(0, 3).map((i) => ({
+      id: parts[i].id,
+      title: parts[i].title,
+      body: parts[i].description,
+      action: {
+        label: 'Try it here ›',
+        ariaLabel: `Try it here, step ${visibleIndices.indexOf(i) + 1}`,
+        onClick: () => slotApi.goToWorkshop(i),
+      },
+    }))
+  })()
   const footerLink =
     'flex items-center gap-2.5 rounded-lg border border-border bg-background px-3 py-2.5 text-sm transition-colors hover:border-primary/40 hover:bg-muted'
-
-  const header = (
-    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-      <div>
-        {/* Context rail (P2.1) — small mono-cased chips above a solid title.
-            Gradient retired here so the active workshop step is the one hero. */}
-        <div className="flex flex-wrap items-center gap-2 mb-2">
-          {showBackLink ? (
-            <Link
-              to={browseHref ?? back.to}
-              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <ArrowLeft size={16} aria-hidden="true" />
-              {browseHref ? 'Back to workshop search' : back.label}
-            </Link>
-          ) : null}
-          {track ? (
-            <span className={`${chip} ${TRACK_COLORS[track] ?? 'bg-muted text-muted-foreground'}`}>
-              {track}
-            </span>
-          ) : null}
-          {phaseLabel ? (
-            <span className={`${chip} bg-status-info/15 text-status-info`}>{phaseLabel}</span>
-          ) : null}
-          {manifest.difficulty ? (
-            <span className={`${chip} ${difficultyChip[manifest.difficulty]}`}>
-              {manifest.difficulty}
-            </span>
-          ) : null}
-          {manifest.duration ? (
-            <span
-              className={`${chip} bg-muted text-muted-foreground`}
-              title={activePathDuration ? 'Time for the learning path you are on' : undefined}
-            >
-              {durationLabel}
-            </span>
-          ) : null}
-        </div>
-        <h1 className="page-title">{title ?? manifest.title}</h1>
-        <ModuleFitStrip moduleId={manifest.id} />
-        {/* Release 5: resume line, step bar of the objective in focus, other-role lens. */}
-        <div className="mt-3">
-          <ModuleJourneyHeader moduleId={manifest.id} />
-        </div>
-        {/* UX batch 2 (2026-09-19, CC-5): on the Workshop tab the description,
-            "Why this matters" and "Start here" are Learn-tab framing that pushed
-            the first workshop control below the fold at 1280×800. They fold to one
-            line with a toggle there; on every other tab they render as before. */}
-        {activeTab === 'workshop' && !introOpen ? (
-          <p className="mt-2 text-sm text-muted-foreground">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setIntroOpen(true)}
-              aria-expanded={false}
-              className="h-7 px-2 text-sm text-primary"
-            >
-              Show module intro
-            </Button>
-          </p>
-        ) : (
-          <>
-            {headerDescription ? (
-              <p className="text-muted-foreground mt-2">{headerDescription}</p>
-            ) : null}
-            {/* "Why this matters" entry frame (P2.1) — rendered only when authored. */}
-            {manifest.whyThisMatters ? (
-              <p className="mt-3 border-l-2 border-primary pl-3 text-sm text-foreground/90">
-                <span className="font-semibold">Why this matters: </span>
-                {manifest.whyThisMatters}
-              </p>
-            ) : null}
-            {/* B+ round 8, Wave C (2026-09-18): "Start here" — one real workshop step
-            and what a first run of it gives you, with a button that opens it.
-            The step index is looked up in the manifest so the button can never
-            point at a step the module does not declare. */}
-            {manifest.startHere && startHereIndex >= 0 ? (
-              <div className="mt-3 flex flex-wrap items-start gap-x-4 gap-y-2 border-l-2 border-primary/60 pl-3 text-sm text-foreground/90">
-                <p className="min-w-0 flex-1">
-                  <span className="font-semibold">Start here: </span>
-                  {manifest.startHere.text}
-                </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => slotApi.goToWorkshop(startHereIndex)}
-                  className="h-7 shrink-0 gap-1 border-primary/30 bg-primary/10 px-2.5 text-xs font-bold text-primary hover:bg-primary/20"
-                >
-                  Open step {startHereIndex + 1}
-                  <ArrowRight size={12} aria-hidden="true" />
-                </Button>
-              </div>
-            ) : null}
-            {/* Round 9, wave 2 — "For your role", one paragraph per persona whose
-                path carries this module (src/data/personaBlocks.ts). */}
-            <PersonaBlock route={`/learn/${manifest.id}`} className="mt-3" />
-          </>
-        )}
-      </div>
-    </div>
-  )
 
   // Custom modules (Quiz) own their entire body; the hook still tracks time.
   if (manifest.custom) {
@@ -791,84 +714,49 @@ export const ModuleShell = ({
     primaryWorkshopBody
   )
 
-  if (isMobileShell) {
-    const learnContent = (
-      <>
-        <ModuleNoticeLine moduleId={manifest.id} className="mb-3" />
-        <LearnReader moduleId={manifest.id}>
-          {learnRaw !== undefined ? (
-            resolve(learnRaw)
-          ) : (
-            <GlossaryAutoWrap>{resolve(learn)}</GlossaryAutoWrap>
-          )}
-        </LearnReader>
-      </>
-    )
-    const mobileWorkshop = MOBILE_WORKSHOP_READY.has(manifest.id) ? workshopBody : null
-    return (
-      <LearnModuleContext.Provider value={manifest.id}>
-        <MobileModuleShell
-          manifest={manifest}
-          title={title}
-          description={headerDescription}
-          learnContent={
-            INFOGRAPHIC_IMAGE_REVISIONS[manifest.id] ? (
-              <div className="space-y-5">
-                <details className="glass-panel p-3 space-y-3" open={activeTab === 'visual'}>
-                  <summary className="font-semibold cursor-pointer">
-                    Visual reference and worked assumptions
-                  </summary>
-                  <ModuleVisualTab moduleId={manifest.id} />
-                </details>
-                {learnContent}
-              </div>
-            ) : (
-              learnContent
-            )
-          }
-          practiceTool={practiceTool}
-          workshopContent={mobileWorkshop}
-          activeTab={activeTab}
-          onTabChange={handleTabChange}
-          onStartHere={startHereIndex >= 0 ? () => slotApi.goToWorkshop(startHereIndex) : undefined}
-          durationLabel={durationLabel}
-          showStartHere={startHereIndex >= 0}
-          pathPicker={pathPicker}
-          workshopSearchHref={showBackLink ? browseHref : undefined}
-        />
-      </LearnModuleContext.Provider>
-    )
-  }
-
   return (
     <LearnModuleContext.Provider value={manifest.id}>
-      <div className="space-y-6">
-        {header}
-        <ModuleNoticeLine moduleId={manifest.id} />
+      <div className={cn('space-y-6', phoneGutter)}>
+        <LessonHeader
+          moduleId={manifest.id}
+          title={typeof title === 'string' ? title : manifest.title}
+          description={headerDescription}
+          chips={[
+            ...(track ? [{ word: track }] : []),
+            ...(phaseLabel ? [{ word: phaseLabel }] : []),
+            ...(manifest.difficulty
+              ? [
+                  {
+                    word:
+                      manifest.difficulty.charAt(0).toUpperCase() + manifest.difficulty.slice(1),
+                  },
+                ]
+              : []),
+            ...(manifest.duration && durationLabel
+              ? [
+                  {
+                    word: durationLabel,
+                    title: activePathDuration ? 'Time for the learning path you are on' : undefined,
+                  },
+                ]
+              : []),
+          ]}
+          crumbs={crumbs}
+          whyThisMatters={manifest.whyThisMatters}
+          startHere={
+            manifest.startHere && startHereIndex >= 0
+              ? {
+                  text: manifest.startHere.text,
+                  stepNumber: startHereIndex + 1,
+                  ...(isMobileShell && !workshopOnPhone
+                    ? { unavailableLabel: DESKTOP_ONLY_WORKSHOP_LABEL }
+                    : { onOpen: () => slotApi.goToWorkshop(startHereIndex) }),
+                }
+              : undefined
+          }
+          hideJourney={embedded || iframeEmbedded}
+        />
         {pathPicker}
-        {!embedded && !iframeEmbedded && playgroundTools.length > 0 && (
-          <nav
-            aria-label="Playground tools for this module"
-            className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-3 py-2"
-          >
-            <span className="flex items-center gap-1.5 text-sm font-semibold">
-              <Wrench size={15} className="text-primary" aria-hidden="true" />
-              Practice in Playground
-            </span>
-            <ul className="flex flex-wrap items-center gap-2">
-              {playgroundTools.map((tool) => (
-                <li key={tool}>
-                  <Link
-                    to={`/playground/${tool}`}
-                    className="inline-flex items-center min-h-9 rounded-lg border border-border px-2.5 text-sm text-primary hover:underline"
-                  >
-                    {TOOL_TITLE_BY_ID.get(tool) ?? tool}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
         <div>
           <PageTabBar
             tabs={barTabs}
@@ -888,23 +776,63 @@ export const ModuleShell = ({
             className="mt-4"
           >
             {shownTab === 'learn' && (
-              <LearnReader moduleId={manifest.id} showMap={!embedded && !iframeEmbedded}>
-                {learnRaw !== undefined ? (
-                  resolve(learnRaw)
-                ) : (
-                  <GlossaryAutoWrap>{resolve(learn)}</GlossaryAutoWrap>
+              <div ref={learnRef} className="flex flex-col gap-6">
+                <LearnReader
+                  moduleId={manifest.id}
+                  showMap={!embedded && !iframeEmbedded && learnRaw === undefined}
+                >
+                  {learnRaw !== undefined ? (
+                    resolve(learnRaw)
+                  ) : (
+                    <GlossaryAutoWrap>{resolve(learn)}</GlossaryAutoWrap>
+                  )}
+                </LearnReader>
+                {tryItCards.length > 0 && (
+                  <CardGrid
+                    title="Try it"
+                    aside="workshop steps that practise this lesson"
+                    cards={tryItCards}
+                  />
                 )}
-              </LearnReader>
+              </div>
             )}
             {shownTab === 'visual' &&
               (visual !== undefined ? resolve(visual) : <ModuleVisualTab moduleId={manifest.id} />)}
-            {shownTab === 'workshop' && workshopBody}
+            {shownTab === 'workshop' &&
+              (isMobileShell && !workshopOnPhone ? (
+                <p
+                  id="mobile-workshop-banner"
+                  data-testid="workshop-on-computer"
+                  className="type-body font-semibold text-muted-foreground"
+                >
+                  {DESKTOP_ONLY_WORKSHOP_LABEL}
+                </p>
+              ) : (
+                workshopBody
+              ))}
             {shownTab === 'exercises' && (
               <ModuleExercisesTab moduleId={manifest.id}>{resolve(exercises)}</ModuleExercisesTab>
             )}
             {shownTab === 'references' && <ModuleReferencesTab moduleId={manifest.id} />}
             {shownTab === 'tools' && (
-              <>
+              <div className="flex flex-col gap-4">
+                {!embedded && !iframeEmbedded && playgroundTools.length > 0 && (
+                  <RecordList
+                    title="Practice in Playground"
+                    aside="tools that run this lesson's work"
+                    rows={playgroundTools}
+                    toRow={(tool) => ({
+                      tag: tool,
+                      title: TOOL_TITLE_BY_ID.get(tool) ?? tool,
+                      before: <Chip family="category" word="Playground" />,
+                      chips:
+                        tool === practiceTool ? (
+                          <Chip family="category" word="Works on a phone" />
+                        ) : undefined,
+                    })}
+                    onOpen={(tool) => navigate(`/playground/${tool}`)}
+                  />
+                )}
                 {toolsIntro ? (
                   <p className="mb-3 text-sm text-muted-foreground" data-testid="tools-intro">
                     {toolsIntro}
@@ -914,7 +842,7 @@ export const ModuleShell = ({
                   moduleId={manifest.id}
                   itemFilter={toolFilter ? (item) => toolFilter(item, activePathId) : undefined}
                 />
-              </>
+              </div>
             )}
           </div>
         </div>

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The Learn reader (handoff 6.1; decisions D2 and D4): the sticky module map, the subsection steps,
+ * The Learn reader (handoff 6.1; decisions D2 and D4): the contents rail, the subsection steps,
  * the hidden takeaway and check slots, and the fold view that ships switched off.
  */
 import { afterEach, describe, it, expect, beforeEach, vi } from 'vitest'
@@ -54,7 +54,7 @@ function stubLayout() {
 const renderReader = (ui: React.ReactNode, url = `/learn/${MODULE_ID}`) =>
   render(<MemoryRouter initialEntries={[url]}>{ui}</MemoryRouter>)
 
-describe('LearnReader module map', () => {
+describe('LearnReader contents rail', () => {
   beforeEach(() => {
     useModuleStore.getState().resetProgress()
     Element.prototype.scrollIntoView = vi.fn()
@@ -65,23 +65,19 @@ describe('LearnReader module map', () => {
     Element.prototype.getBoundingClientRect = realRect
   })
 
-  it('says "Section n of N" and lists every section name under Sections', async () => {
+  const rail = () => screen.getByRole('navigation', { name: 'Contents' })
+
+  it('lists every section by number and marks the one the reader is in', () => {
     renderReader(
       <LearnReader moduleId={MODULE_ID}>
         <Lesson />
       </LearnReader>
     )
-    const map = screen.getByRole('navigation', { name: 'Module map' })
-    expect(within(map).getByText('Section 1 of 3')).toBeInTheDocument()
-    expect(within(map).queryByRole('list', { name: 'Sections' })).not.toBeInTheDocument()
-    const toggle = within(map).getByRole('button', { name: 'Sections' })
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    await userEvent.click(toggle)
-    expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    const list = within(map).getByRole('list', { name: 'Sections' })
-    expect(within(list).getAllByRole('listitem')).toHaveLength(3)
-    await userEvent.keyboard('{Escape}')
-    expect(within(map).queryByRole('list', { name: 'Sections' })).not.toBeInTheDocument()
+    const items = within(rail()).getAllByRole('listitem')
+    expect(items).toHaveLength(3)
+    expect(items[0]).toHaveTextContent(/^1\. /)
+    expect(within(items[0]).getByRole('button')).toHaveAttribute('aria-current', 'location')
+    expect(within(items[1]).getByRole('button')).not.toHaveAttribute('aria-current')
   })
 
   it('names sections by the manifest label, which matches the first heading', () => {
@@ -93,24 +89,6 @@ describe('LearnReader module map', () => {
     const root = document.querySelector(`[${READER_ATTR}]`) as HTMLElement
     const names = readSections(root, MODULE_ID).map((s) => s.id)
     expect(names).toEqual(['crqc', 'hndl', 'security-levels'])
-  })
-
-  it('jumps with Next and Back, and Back is off on the first section', async () => {
-    const spy = vi.fn()
-    Element.prototype.scrollIntoView = spy
-    renderReader(
-      <LearnReader moduleId={MODULE_ID}>
-        <Lesson />
-      </LearnReader>
-    )
-    const map = screen.getByRole('navigation', { name: 'Module map' })
-    expect(within(map).getByRole('button', { name: 'Back' })).toBeDisabled()
-    await userEvent.click(within(map).getByRole('button', { name: 'Next' }))
-    expect(spy).toHaveBeenCalledTimes(1)
-    expect(spy.mock.contexts[0]).toBe(document.querySelector('[data-section-id="hndl"]'))
-    expect(within(map).getByText('Section 2 of 3')).toBeInTheDocument()
-    await userEvent.click(within(map).getByRole('button', { name: 'Back' }))
-    expect(spy.mock.contexts[1]).toBe(document.querySelector('[data-section-id="crqc"]'))
   })
 
   it('follows the scroll position', () => {
@@ -127,10 +105,14 @@ describe('LearnReader module map', () => {
     act(() => {
       window.dispatchEvent(new Event('scroll'))
     })
-    return vi.waitFor(() => expect(screen.getByText('Section 2 of 3')).toBeInTheDocument())
+    return vi.waitFor(() =>
+      expect(
+        within(within(rail()).getAllByRole('listitem')[1]).getByRole('button')
+      ).toHaveAttribute('aria-current', 'location')
+    )
   })
 
-  it('jumps to a section picked from the list', async () => {
+  it('jumps to a section picked from the rail', async () => {
     const spy = vi.fn()
     Element.prototype.scrollIntoView = spy
     renderReader(
@@ -138,28 +120,21 @@ describe('LearnReader module map', () => {
         <Lesson />
       </LearnReader>
     )
-    const map = screen.getByRole('navigation', { name: 'Module map' })
-    await userEvent.click(within(map).getByRole('button', { name: 'Sections' }))
-    await userEvent.click(
-      within(map).getByRole('button', { name: /Third heading|Harvest Now, Forge Later/ })
-    )
+    await userEvent.click(within(rail()).getAllByRole('button')[2])
     expect(spy.mock.contexts[0]).toBe(document.querySelector('[data-section-id="security-levels"]'))
-    expect(within(map).queryByRole('list', { name: 'Sections' })).not.toBeInTheDocument()
   })
 
-  it('ticks a section in the list once it is read', async () => {
+  it('ticks a section in the rail once it is read', () => {
     renderReader(
       <LearnReader moduleId={MODULE_ID}>
         <Lesson />
       </LearnReader>
     )
     act(() => useModuleStore.getState().markLearnSectionRead(MODULE_ID, 'hndl'))
-    await userEvent.click(screen.getByRole('button', { name: 'Sections' }))
-    const list = screen.getByRole('list', { name: 'Sections' })
-    expect(within(list).getAllByText('(done)')).toHaveLength(1)
+    expect(within(rail()).getAllByText('(read)')).toHaveLength(1)
   })
 
-  it('draws no map for a lesson with one section, or when the map is off', () => {
+  it('draws no rail for a lesson with one section, or when the rail is off', () => {
     const { rerender } = renderReader(
       <LearnReader moduleId={MODULE_ID}>
         <ReaderSection sectionId="crqc">
@@ -167,7 +142,7 @@ describe('LearnReader module map', () => {
         </ReaderSection>
       </LearnReader>
     )
-    expect(screen.queryByRole('navigation', { name: 'Module map' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Contents' })).not.toBeInTheDocument()
     rerender(
       <MemoryRouter initialEntries={[`/learn/${MODULE_ID}`]}>
         <LearnReader moduleId={MODULE_ID} showMap={false}>
@@ -175,7 +150,7 @@ describe('LearnReader module map', () => {
         </LearnReader>
       </MemoryRouter>
     )
-    expect(screen.queryByRole('navigation', { name: 'Module map' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Contents' })).not.toBeInTheDocument()
   })
 
   it('does not count the prerequisites or the end-of-module card as reading sections', () => {
@@ -195,7 +170,7 @@ describe('LearnReader module map', () => {
         </ReaderSection>
       </LearnReader>
     )
-    expect(screen.getByText('Section 1 of 2')).toBeInTheDocument()
+    expect(within(rail()).getAllByRole('listitem')).toHaveLength(2)
     // they are still sections: they keep their ids
     expect(document.querySelector('[data-section-id="before"]')).toBeInTheDocument()
     expect(document.querySelector('[data-section-id="end-of-module"]')).toBeInTheDocument()
@@ -215,7 +190,7 @@ describe('LearnReader module map', () => {
         </ReaderSection>
       </LearnReader>
     )
-    expect(screen.getByText('Section 1 of 2')).toBeInTheDocument()
+    expect(within(rail()).getAllByRole('listitem')).toHaveLength(2)
   })
 })
 

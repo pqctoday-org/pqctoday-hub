@@ -4,14 +4,17 @@ import { Building2 } from 'lucide-react'
 import {
   CardGrid,
   Chip,
-  DataSourceLine,
   FacetPill,
+  NoticeLine,
   PageHeader,
   RoleButton,
   WizardStep,
   verbLabel,
   type GridCard,
 } from '@/components/grammar'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
 import { QUIZ_ICON_MAP } from '../../common/quizTopicIcons'
 import { OTHER_ROLES_SCORE_NOTE } from './roleScope'
 import type { QuizCategory, QuizMode, QuizCategoryMeta } from './types'
@@ -29,9 +32,16 @@ const DIFFICULTY_OPTIONS = [
 
 type SetupStep = 'who' | 'time' | 'difficulty' | 'topics'
 
-const STEP_QUESTION: Record<SetupStep, string> = {
+/** The pill of each step, and the question the step asks. */
+const STEP_CHIP: Record<SetupStep, string> = {
   who: 'Who for',
   time: 'Time',
+  difficulty: 'Difficulty',
+  topics: 'Topics',
+}
+const STEP_QUESTION: Record<SetupStep, string> = {
+  who: 'Who for',
+  time: 'How much time do you have?',
   difficulty: 'Difficulty',
   topics: 'Topics',
 }
@@ -113,6 +123,16 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
   ]
   const [stepIndex, setStepIndex] = useState(0)
   const step = steps[Math.min(stepIndex, steps.length - 1)]
+  // The steps the reader has been through; a pill can go to any step, so this counts them, not the position.
+  const [reached, setReached] = useState(0)
+  const goTo = (i: number) => {
+    const next = Math.min(Math.max(0, i), steps.length - 1)
+    setStepIndex(next)
+    setReached((r) => Math.max(r, next))
+  }
+  const forYou = usePersonaForYou('/learn/quiz')
+  const phoneGutter = usePhoneGutter()
+  const topicsRef = useRef<HTMLDivElement>(null)
 
   const questionCount = questionsFor(timeMinutes)
   const isQuickPool = timeMinutes <= QUICK_POOL_THRESHOLD_MIN
@@ -176,7 +196,7 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
       ),
       body: <span className="type-small text-muted-foreground">{category.description}</span>,
       action: {
-        label: verbLabel('add', 'topic'),
+        label: 'Include ›',
         ariaLabel: `${verbLabel('add', 'topic')}: ${category.label}`,
         pressed: picked,
         targetId: `quiz-category-${category.id}`,
@@ -255,36 +275,47 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
     topics: {
       canContinue: true,
       continueTarget: 'quiz-start',
-      // The topic cards scroll inside the step, so the question, the cards and Start fit one screen.
-      fitViewport: true,
-      statusLine:
-        selectedCategories.length > 0 ? (
-          <p role="status" className="type-small text-muted-foreground">
-            {selectedCategories.length} topic{selectedCategories.length > 1 ? 's' : ''} selected
-          </p>
-        ) : undefined,
       body: (
-        <div data-workshop-target="quiz-topic-grid" className="flex flex-col gap-3">
+        <div data-workshop-target="quiz-topic-grid" className="flex flex-col items-start gap-2">
           {personaLabel && initialCategories && initialCategories.length > 0 && (
             <p className="type-small text-muted-foreground">
               {allRoles ? 'Preselected for' : 'Filtered for'} {personaLabel}
             </p>
           )}
-          <CardGrid title="Topics" hideTitle cards={cards} />
+          <p role="status" className="type-small text-muted-foreground">
+            {selectedCategories.length > 0
+              ? `${selectedCategories.length} topic${selectedCategories.length > 1 ? 's' : ''} selected`
+              : 'No topic chosen: every topic.'}
+          </p>
+          <RoleButton
+            emphasis="secondary"
+            dense
+            onClick={() =>
+              topicsRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+            }
+          >
+            Choose topics ›
+          </RoleButton>
         </div>
       ),
     },
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className={cn('flex flex-col gap-4', phoneGutter)}>
       <PageHeader
+        breadcrumb={[{ label: 'Learn', href: '/learn' }]}
+        eyebrow="Learn"
         title="PQC Knowledge Quiz"
         titleClassName="page-title"
         summary={`Test your understanding of post-quantum cryptography across ${categories.length} topic areas.`}
+        count={totalPoolSize ? { value: totalPoolSize, unit: 'questions in the pool' } : undefined}
+        forYou={forYou}
       />
       {quizMetadata && (
-        <DataSourceLine name={quizMetadata.filename} updated={quizMetadata.lastUpdate} />
+        <NoticeLine
+          text={`About this content: questions from ${quizMetadata.filename.replace(/_?\d{8}.*$/, '')} · updated ${quizMetadata.lastUpdate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}.`}
+        />
       )}
 
       {/* Industry filter banner */}
@@ -301,17 +332,33 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
       )}
 
       <WizardStep
-        title="Quiz setup"
-        hideTitle
+        title="Set up your quiz"
+        panel
+        progress={{
+          answered: Math.min(reached, steps.length),
+          total: steps.length,
+        }}
+        stepChips={steps.map((id, i) => ({ id: String(i), label: STEP_CHIP[id] }))}
+        currentChipId={String(stepIndex)}
+        onChipSelect={(id) => goTo(Number(id))}
         step={stepIndex + 1}
         total={steps.length}
         question={STEP_QUESTION[step]}
+        columns={step === 'time' ? 3 : undefined}
         last={last}
         finishLabel={verbLabel('start')}
-        onBack={() => setStepIndex((i) => Math.max(0, i - 1))}
-        onContinue={() => (last ? handleStart() : setStepIndex((i) => i + 1))}
+        onBack={() => goTo(stepIndex - 1)}
+        onContinue={() => (last ? handleStart() : goTo(stepIndex + 1))}
         {...stepBody[step]}
       />
+
+      <div ref={topicsRef} className="scroll-mt-4">
+        <CardGrid
+          title="Topics"
+          aside={personaLabel ? `filtered for ${personaLabel}` : undefined}
+          cards={cards}
+        />
+      </div>
     </div>
   )
 }
