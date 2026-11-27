@@ -13,6 +13,7 @@ import {
 } from '@/components/BusinessCenter/businessToolsRegistry'
 import { Cswp39SectionBadge } from '@/components/BusinessCenter/widgets/Cswp39SectionBadge'
 import { MobileSheet } from '../primitives/Sheet'
+import { withFinalStop } from '@/utils/finalStop'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { getBusinessRoleSequence } from '@/data/businessRoleConfig'
 import { businessToolEvidence } from '@/data/businessToolEvidence'
@@ -318,7 +319,7 @@ function ToolDetailSheetBody({
           {tool.category}
         </p>
         <p className="mt-1 text-[13px] leading-relaxed text-foreground">
-          <span className="font-semibold">What this is for:</span> {tool.description}.
+          <span className="font-semibold">What this is for:</span> {withFinalStop(tool.description)}
         </p>
       </div>
 

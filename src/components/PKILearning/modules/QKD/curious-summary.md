@@ -11,3 +11,7 @@ Standard Post-Quantum Cryptography relies on math problems that we _hope_ quantu
 ## The Key Takeaway
 
 Despite its immense security, QKD has severe physical limitations. Standard fiber optic cables max out at roughly 100 kilometers for QKD transmission. Extending this distance requires "trusted nodes" to relay the signal, but compromising any single node exposes all the keys.
+
+## What's Happening
+
+Governments and telecom operators are deploying QKD networks, such as China's Beijing-Shanghai backbone, EuroQCI across 27 EU member states, and satellite links. Standards including ETSI GS QKD 014, RFC 9258, and RFC 8784 define how QKD keys connect with classical protocols. Meanwhile, major security agencies remain cautious. NIST, the NSA, and NCSC recommend PQC instead of QKD for most uses. BSI and ANSSI state that QKD fits only niche point-to-point links when combined with PQC or symmetric keying.

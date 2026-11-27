@@ -272,7 +272,8 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
   {
     path: '/business/tools/kpi-dashboard',
     title: 'KPI Dashboard Builder — PQC Business Tool | PQC Today',
-    description: 'Build KPI dashboards for tracking PQC migration metrics and progress',
+    description:
+      'Build a PQC governance scorecard with a catalog readiness benchmark, crown-jewel coverage, HNDL window coverage, and training completion.',
     kind: 'business-tool',
     index: true,
     sourceGlobs: [
@@ -284,7 +285,8 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
   {
     path: '/business/tools/kpi-tracker',
     title: 'KPI Tracker Template — PQC Business Tool | PQC Today',
-    description: 'Track migration KPIs with configurable metrics and reporting templates',
+    description:
+      'Track PQC migration KPIs with a program start year, a Risk Posture measure from your assessment, and framework mappings in exports.',
     kind: 'business-tool',
     index: true,
     sourceGlobs: [

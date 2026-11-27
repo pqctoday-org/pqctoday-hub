@@ -23,6 +23,7 @@ import { RecommendedResourcesPanel } from './widgets/RecommendedResourcesPanel'
 import { primaryStepForZone } from './lib/cswp39Tier'
 import { BusinessToolEvidenceNotice } from '@/components/shared/BusinessToolEvidenceNotice'
 import { businessToolsBackHref } from './lib/businessToolsBackLink'
+import { withFinalStop } from '@/utils/finalStop'
 
 const PolicyScopeExercise = lazy(() =>
   import('@/components/shared/PolicyScopeExercise').then((m) => ({
@@ -148,7 +149,7 @@ export const BusinessToolRoute = () => {
       <section className="glass-panel p-3">
         <p className="text-sm leading-relaxed text-muted-foreground">
           <span className="font-semibold text-foreground">What this is for:</span>{' '}
-          {tool.description}.
+          {withFinalStop(tool.description)}
         </p>
         <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
           <span className="font-semibold text-foreground">What a good answer looks like:</span>{' '}
