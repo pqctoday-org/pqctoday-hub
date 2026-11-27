@@ -15,8 +15,9 @@ const here = dirname(fileURLToPath(import.meta.url))
 const read = (relative: string) => readFileSync(join(here, relative), 'utf-8')
 
 describe('INTERACTIVE_TAB_IDS', () => {
-  it('are the seven tabs a link can open', () => {
+  it('are the eight tabs a link can open', () => {
     expect([...INTERACTIVE_TAB_IDS]).toEqual([
+      'learn',
       'data',
       'kem_ops',
       'sign_verify',
@@ -31,15 +32,19 @@ describe('INTERACTIVE_TAB_IDS', () => {
     const source = read('../InteractivePlayground.tsx')
     const rendered = [...source.matchAll(/\{ slug: '([a-z_]+)'/g)].map((m) => m[1])
     expect(new Set(rendered).size).toBe(rendered.length)
-    // `symmetric` is no tab of its own: its content sits under Encrypt & KEM, and the link shows that tab.
-    expect(new Set([...rendered, 'symmetric'])).toEqual(new Set(INTERACTIVE_TAB_IDS))
+    // `symmetric` and `data` are no tabs of their own: their content sits under Encrypt & KEM and
+    // Sign & verify, and the link shows those tabs.
+    expect(new Set([...rendered, 'symmetric', 'data'])).toEqual(new Set(INTERACTIVE_TAB_IDS))
     expect(source).toMatch(/activeTab === 'symmetric' \? 'kem_ops'/)
+    expect(source).toMatch(/activeTab === 'data' \? 'sign_verify'/)
+    expect(rendered.length).toBeLessThanOrEqual(6)
   })
 
   it('include the default tab, which the lab leaves out of the URL', () => {
     expect(INTERACTIVE_TAB_IDS).toContain(DEFAULT_INTERACTIVE_TAB)
-    expect(DEFAULT_INTERACTIVE_TAB).toBe('keystore')
-    expect(read('../InteractivePlayground.tsx')).toContain("activeTab !== 'keystore'")
+    expect(DEFAULT_INTERACTIVE_TAB).toBe('learn')
+    expect(INTERACTIVE_TAB_IDS[0]).toBe(DEFAULT_INTERACTIVE_TAB)
+    expect(read('../InteractivePlayground.tsx')).toContain('activeTab !== DEFAULT_INTERACTIVE_TAB')
   })
 
   it('are what the lab checks ?tab= against, not a second copy of the list', () => {

@@ -96,7 +96,15 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const resizeStartX = useRef<number>(0)
   const resizeStartWidth = useRef<number>(0)
   const [activeTab, setActiveTab] = useState<
-    'data' | 'kem_ops' | 'sign_verify' | 'keystore' | 'logs' | 'symmetric' | 'key_wrap' | 'hashing'
+    | 'learn'
+    | 'data'
+    | 'kem_ops'
+    | 'sign_verify'
+    | 'keystore'
+    | 'logs'
+    | 'symmetric'
+    | 'key_wrap'
+    | 'hashing'
   >(() => {
     const tab = new URLSearchParams(window.location.search).get('tab')
     if (tab && (INTERACTIVE_TAB_IDS as readonly string[]).includes(tab))

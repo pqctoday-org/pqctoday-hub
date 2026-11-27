@@ -17,12 +17,7 @@ import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import { SANDBOX_SCENARIOS } from '@/data/sandboxScenarios'
 import { PlaygroundToolFrame } from './toolFrame/PlaygroundToolFrame'
 import { routeKeyOfTool, sandboxCounterpart } from './toolFrame/toolMeta'
-
-/** `?step=<n>` is 1-based (the address contract). The tools count their steps from 0. */
-export function stepIndexFromParam(param: string | null): number | undefined {
-  if (param === null || !/^\d+$/.test(param)) return undefined
-  return Math.max(0, Number(param) - 1)
-}
+import { lastWrittenStep, stepIndexFromParam } from './toolFrame/stepAddress'
 
 /**
  * The frame of one registry tool: its name, brief, module link and (for a sandbox scenario)
@@ -106,7 +101,16 @@ export const PlaygroundToolRoute = () => {
   // ?step=N opens a step-based workshop tool at that step (1-based, like every other step
   // address). Each tool clamps the value into its own range; anything that is not a whole
   // number is ignored. (suci-flow reads its own ?profile= / ?pqcMode= in SuciFlowRoute.)
-  const initialStep = stepIndexFromParam(searchParams.get('step'))
+  // The step a tool shows is kept in this address by the tool itself, so only a step the tool did
+  // not write (a link to another step of this same tool) opens that step again.
+  const stepParam = searchParams.get('step')
+  const [opened, setOpened] = React.useState({ tool: toolId, step: stepParam })
+  let openedStep = opened.step
+  if (opened.tool !== toolId || (stepParam !== opened.step && stepParam !== lastWrittenStep())) {
+    openedStep = stepParam
+    setOpened({ tool: toolId, step: stepParam })
+  }
+  const initialStep = stepIndexFromParam(openedStep)
 
   const tool = toolId ? WORKSHOP_TOOLS.find((t) => t.id === toolId) : null
 

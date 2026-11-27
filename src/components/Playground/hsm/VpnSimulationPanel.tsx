@@ -18,6 +18,8 @@ import {
   Loader2,
 } from 'lucide-react'
 import { Link } from 'react-router'
+import { readAlgAddress, useAlgAddress } from '../toolFrame/useToolAddress'
+import { RoleButton, verbLabel } from '@/components/grammar'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { VpnWireVisualization } from './VpnWireVisualization'
@@ -578,8 +580,11 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   const [selectedMode, setSelectedMode] = useState<IKEv2Mode>(() => {
     const p = new URLSearchParams(window.location.search).get('vpnMode')
     if (p === 'classical' || p === 'hybrid' || p === 'pure-pqc') return p
-    return initialMode ?? 'classical'
+    return (
+      initialMode ?? readAlgAddress(['classical', 'hybrid', 'pure-pqc'] as const) ?? 'classical'
+    )
   })
+  useAlgAddress(selectedMode)
   const selectedModeRef = React.useRef<IKEv2Mode>(selectedMode)
   React.useEffect(() => {
     selectedModeRef.current = selectedMode
@@ -3630,8 +3635,8 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       )}
       <Tabs defaultValue="ui" className="w-full">
         <TabsList className="mb-4">
-          <TabsTrigger value="ui">UI Controls</TabsTrigger>
-          <TabsTrigger value="raw">Raw Config</TabsTrigger>
+          <TabsTrigger value="ui">Form</TabsTrigger>
+          <TabsTrigger value="raw">Config</TabsTrigger>
         </TabsList>
 
         <TabsContent value="ui" className="animate-fade-in mt-0">
@@ -4012,13 +4017,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={handleReset}
-            className="px-3 py-1.5 bg-destructive/20 rounded hover:bg-destructive/30 text-sm font-bold transition-colors"
-          >
-            Reset
-          </Button>
+          <RoleButton onClick={handleReset}>{verbLabel('startOver')}</RoleButton>
         </div>
       )}
 
@@ -4296,8 +4295,8 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             variant="ghost"
             onClick={handleReset}
             className="p-2 border border-border rounded hover:bg-muted"
-            title="Restart Simulation"
-            aria-label="Restart Simulation"
+            title={verbLabel('startOver')}
+            aria-label={verbLabel('startOver')}
           >
             <RotateCcw size={16} />
           </Button>

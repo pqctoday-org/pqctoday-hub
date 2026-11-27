@@ -25,6 +25,8 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { Link } from 'react-router'
+import { Chip, RoleButton, verbLabel } from '@/components/grammar'
+import { readAlgAddress, useAlgAddress } from '../toolFrame/useToolAddress'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 
@@ -77,8 +79,11 @@ export function SshSimulationPanel() {
   >('idle')
   const [pqcKex, setPqcKex] = useState<SshKexAlg>(
     () =>
-      (readAlgorithmLaunch('pqc-ssh-sim')?.parameter as SshKexAlg) ?? 'mlkem768-curve25519-sha256'
+      (readAlgorithmLaunch('pqc-ssh-sim')?.parameter as SshKexAlg) ??
+      readAlgAddress(SSH_KEX_OPTIONS.filter((o) => o.family !== 'classical').map((o) => o.id)) ??
+      'mlkem768-curve25519-sha256'
   )
+  useAlgAddress(pqcKex)
   const [pqcHostKey, setPqcHostKey] = useState<SshHostKeyAlg>('ssh-mldsa-65')
   const [classicalResult, setClassicalResult] = useState<SshHandshakeResult | undefined>()
   const [pqcResult, setPqcResult] = useState<SshHandshakeResult | undefined>()
@@ -402,31 +407,26 @@ export function SshSimulationPanel() {
         session.
       </GateReason>
       <div className="flex items-center gap-2 flex-wrap">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={runHandshakes}
           disabled={isRunning || !browserSupport.supported}
           aria-label="Run SSH comparison"
+          aria-busy={isRunning}
         >
           <Play className="w-4 h-4 mr-1" />
           {runLabel}
-        </Button>
-        <Button variant="outline" size="sm" onClick={handleReset} disabled={isRunning}>
+        </RoleButton>
+        <RoleButton onClick={handleReset} disabled={isRunning}>
           <RotateCcw className="w-4 h-4 mr-1" />
-          Reset
-        </Button>
+          {verbLabel('startOver')}
+        </RoleButton>
         {phase !== 'idle' && (
           <span className="text-xs text-muted-foreground ml-2">
             {phase === 'done' && 'Comparison runs finished'}
             {phase === 'error' && '✗ Error — see logs'}
             {isRunning && '⏳ Running…'}
           </span>
-        )}
-        {phase === 'done' && (
-          <Button variant="outline" size="sm" onClick={handleReset} className="gap-1.5 ml-auto">
-            <RotateCcw size={14} />
-            Run Again
-          </Button>
         )}
       </div>
 
@@ -718,18 +718,14 @@ export function SshSimulationPanel() {
 // Tiny inline badge marking whether a picker option drives the real binary or
 // the TS model. "real" only takes effect when BOTH the real KEX and real host
 // key are selected together (see the banner above the controls).
+// The page carries the one How it runs chip; an option that runs differently from the page says so
+// with a neutral category chip using the same registry word.
 // Wave A (2026-09-18): the badge sits inside the SELECTED picker button, whose
 // fill is bg-primary — a translucent success tint over teal gave green-on-teal
 // text at 1.17:1. Opaque fill + its own foreground, so the host button's
 // colour no longer leaks through.
 const RealityBadge: React.FC<{ real: boolean }> = ({ real }) => (
-  <span
-    className={`ml-1 px-1 rounded text-[8px] uppercase tracking-wide leading-tight ${
-      real ? 'bg-success text-success-foreground' : 'bg-muted text-muted-foreground'
-    }`}
-  >
-    {real ? 'real' : 'model'}
-  </span>
+  <Chip family="category" word={real ? 'Real cryptography' : 'Protocol model'} className="ml-1" />
 )
 
 // a11y (WS14, 2026-08-21): the ladder can scroll horizontally and holds no

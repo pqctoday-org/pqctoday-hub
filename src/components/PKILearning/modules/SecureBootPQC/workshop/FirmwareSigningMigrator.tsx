@@ -60,6 +60,11 @@ import { translateCryptoError } from '@/utils/cryptoErrorHint'
 import { clampStep } from '@/utils/clampStep'
 import { formatRatio, formatSessionTime } from '@/lib/format'
 import { DataTable, ValueCard, Verdict } from '@/components/grammar'
+import {
+  readAlgAddress,
+  useAlgAddress,
+  useStepAddress,
+} from '@/components/Playground/toolFrame/useToolAddress'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -533,6 +538,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
   // StepWizard state
   // Four wizard steps (0-3), matching handleWizardNext's `wizardStep < 3` bound.
   const [wizardStep, setWizardStep] = useState(() => clampStep(initialStep, 4))
+  useStepAddress(wizardStep)
   const [isWizardExecuting, setIsWizardExecuting] = useState(false)
   const [wizardOutput, setWizardOutput] = useState<string | null>(null)
   const [wizardError, setWizardError] = useState<string | null>(null)
@@ -546,7 +552,10 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
   }, [wizardStep])
 
   // Algorithm selection
-  const [pqcAlgo, setPqcAlgo] = useState<PqcAlgo>('ML-DSA-65')
+  const [pqcAlgo, setPqcAlgo] = useState<PqcAlgo>(
+    () => readAlgAddress(PQC_ALGO_OPTIONS as readonly PqcAlgo[]) ?? 'ML-DSA-65'
+  )
+  useAlgAddress(pqcAlgo)
   const [classicalAlgo, setClassicalAlgo] = useState<ClassicalAlgo>('RSA-2048')
   const [hashAlgo, setHashAlgo] = useState<HashAlgo>('SHA-256')
 

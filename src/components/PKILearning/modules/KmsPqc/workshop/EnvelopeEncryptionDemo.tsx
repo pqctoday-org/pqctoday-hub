@@ -15,6 +15,11 @@ import {
 import { Button } from '@/components/ui/button'
 import { DataTable, Expander, Verdict } from '@/components/grammar'
 import { formatRatio } from '@/lib/format'
+import {
+  readAlgAddress,
+  useAlgAddress,
+  useStepAddress,
+} from '@/components/Playground/toolFrame/useToolAddress'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { ENVELOPE_ENCRYPTION_STEPS, type EnvelopeEncryptionStep } from '../data/kmsConstants'
 import {
@@ -74,6 +79,13 @@ import { formatSessionTime } from '@/lib/format'
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 type KekAlgorithm = 'ml-kem-512' | 'ml-kem-768' | 'ml-kem-1024' | 'rsa-2048' | 'rsa-4096'
+const KEK_ALGORITHMS: readonly KekAlgorithm[] = [
+  'ml-kem-512',
+  'ml-kem-768',
+  'ml-kem-1024',
+  'rsa-2048',
+  'rsa-4096',
+]
 type WrapMechanism = 'aes-kw' | 'aes-kwp' | 'aes-gcm'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -508,9 +520,13 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768
   const [flowDiagramOpen, setFlowDiagramOpen] = useState(!isMobile)
   const [artifactTableOpen, setArtifactTableOpen] = useState(!isMobile)
+  useStepAddress(currentStep)
 
   // Configuration
-  const [kekAlgo, setKekAlgo] = useState<KekAlgorithm>('ml-kem-768')
+  const [kekAlgo, setKekAlgo] = useState<KekAlgorithm>(
+    () => readAlgAddress(KEK_ALGORITHMS) ?? 'ml-kem-768'
+  )
+  useAlgAddress(kekAlgo)
   const [wrapMech, setWrapMech] = useState<WrapMechanism>('aes-kw')
 
   // Live HSM mode

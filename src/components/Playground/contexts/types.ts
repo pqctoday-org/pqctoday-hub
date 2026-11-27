@@ -44,9 +44,18 @@ export interface SettingsContextType {
 
   // UI State
   activeTab:
-    'data' | 'kem_ops' | 'sign_verify' | 'keystore' | 'logs' | 'symmetric' | 'key_wrap' | 'hashing'
+    | 'learn'
+    | 'data'
+    | 'kem_ops'
+    | 'sign_verify'
+    | 'keystore'
+    | 'logs'
+    | 'symmetric'
+    | 'key_wrap'
+    | 'hashing'
   setActiveTab: (
     tab:
+      | 'learn'
       | 'data'
       | 'kem_ops'
       | 'sign_verify'
