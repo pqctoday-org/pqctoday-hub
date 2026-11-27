@@ -87,7 +87,7 @@ test.describe('Browse all on a 390 px phone', () => {
     page,
   }) => {
     await openBrowse(page, '&track=Protocols')
-    await expect(page.getByRole('button', { name: /^Protocols · \d+$/ })).toHaveAttribute(
+    await expect(page.getByRole('button', { name: /^Protocols\s*\d+$/ })).toHaveAttribute(
       'aria-pressed',
       'true'
     )
@@ -100,7 +100,7 @@ test.describe('Browse all on a 390 px phone', () => {
 
   test('a track with an ampersand in its name works from the encoded link', async ({ page }) => {
     await openBrowse(page, '&track=Governance%20%26%20Risk')
-    await expect(page.getByRole('button', { name: /^Governance & Risk · \d+$/ })).toHaveAttribute(
+    await expect(page.getByRole('button', { name: /^Governance & Risk\s*\d+$/ })).toHaveAttribute(
       'aria-pressed',
       'true'
     )

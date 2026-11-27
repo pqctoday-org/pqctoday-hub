@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useCallback, useId, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Bookmark, CheckCircle2, Circle, CircleDot, Search, SlidersHorizontal } from 'lucide-react'
+import { Bookmark, CheckCircle2, Circle, CircleDot, SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { FilterRow, RoleButton, verbLabel } from '@/components/grammar'
+import { StoryRow } from '@/components/storybook'
 import { cn } from '@/lib/utils'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
@@ -78,7 +80,6 @@ export function MobileBrowseAllView() {
   const [savedOnly, setSavedOnly] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
   const baseId = useId()
-  const searchId = `${baseId}-search`
   const statusName = `${baseId}-status`
   const sortName = `${baseId}-sort`
 
@@ -150,92 +151,37 @@ export function MobileBrowseAllView() {
     )
   }
 
-  const trackChips = [BROWSE_ALL, ...MODULE_TRACKS.map((t) => t.track)]
-
   return (
     <div className="flex flex-col gap-3" data-testid="mobile-browse-all">
-      <div className="flex items-center gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-[10px] border border-border bg-card px-3 focus-within:border-primary">
-          <Search size={16} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-          <label htmlFor={searchId} className="sr-only">
-            Search modules
-          </label>
-          <input
-            id={searchId}
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search module or workshop topics"
-            autoComplete="off"
-            enterKeyHint="search"
-            className="h-11 min-w-0 flex-1 bg-transparent text-[16px] text-foreground placeholder:text-muted-foreground focus:outline-none"
-          />
-        </div>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => setSheetOpen(true)}
-          aria-haspopup="dialog"
-          aria-expanded={sheetOpen}
-          className={cn(
-            'h-11 shrink-0 gap-1.5 rounded-[10px] border px-3 text-[12.5px] font-semibold',
-            sheetFilterCount > 0
-              ? 'border-primary bg-primary/10 text-primary'
-              : 'border-border bg-card text-foreground'
-          )}
-        >
-          <SlidersHorizontal size={15} aria-hidden="true" />
-          {/* One inline run, so the button's name reads "Filters (2 active)" in every browser. */}
-          <span>
-            Filters
-            {sheetFilterCount > 0 && <span className="sr-only"> ({sheetFilterCount} active)</span>}
-          </span>
-          {sheetFilterCount > 0 && (
-            <span
-              aria-hidden="true"
-              className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground"
-            >
-              {sheetFilterCount}
-            </span>
-          )}
-        </Button>
-      </div>
-
-      {/* Track chips: a scroll-snap row. Each chip is a 44 px-tall button around a smaller pill. */}
-      <div
-        role="group"
-        aria-label="Filter by track"
-        className="-mx-4 flex snap-x overflow-x-auto px-4"
+      <FilterRow
+        facetKey="track"
+        facets={MODULE_TRACKS.map((t) => ({
+          slug: t.track,
+          label: t.track,
+          count: t.modules.length,
+        }))}
+        value={track === BROWSE_ALL ? null : track}
+        onFacetChange={(next) => setParam('track', next)}
+        search={{ value: search, onChange: setSearch, label: 'Search modules' }}
+      />
+      <RoleButton
+        onClick={() => setSheetOpen(true)}
+        aria-haspopup="dialog"
+        aria-expanded={sheetOpen}
+        className="w-fit gap-1.5"
       >
-        {trackChips.map((t) => {
-          const active = track === t
-          const count =
-            t === BROWSE_ALL
-              ? TOTAL_MODULE_COUNT
-              : (MODULE_TRACKS.find((x) => x.track === t)?.modules.length ?? 0)
-          return (
-            <Button
-              key={t}
-              type="button"
-              variant="ghost"
-              aria-pressed={active}
-              onClick={() => setParam('track', t === BROWSE_ALL ? null : t)}
-              className="h-11 shrink-0 snap-start rounded-full bg-transparent px-1 hover:bg-transparent"
-            >
-              <span
-                className={cn(
-                  'rounded-full border px-3 py-1.5 text-[12px] font-semibold',
-                  active
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-border bg-card text-foreground'
-                )}
-              >
-                {t === BROWSE_ALL ? 'All tracks' : t} · {count}
-              </span>
-            </Button>
-          )
-        })}
-      </div>
+        <SlidersHorizontal size={15} aria-hidden="true" />
+        {/* One inline run, so the button's name reads "Filters (2 active)" in every browser. */}
+        <span>
+          Filters
+          {sheetFilterCount > 0 && <span className="sr-only"> ({sheetFilterCount} active)</span>}
+        </span>
+        {sheetFilterCount > 0 && (
+          <span aria-hidden="true" className="type-chip">
+            {sheetFilterCount}
+          </span>
+        )}
+      </RoleButton>
 
       <FacetChips facets={facets} onClear={(key) => setParam(key, null)} />
 
@@ -243,7 +189,7 @@ export function MobileBrowseAllView() {
         ref={statusLine}
         role="status"
         tabIndex={-1}
-        className="text-[12px] text-muted-foreground focus:outline-none"
+        className="type-small text-muted-foreground focus:outline-none"
       >
         Showing <span className="font-semibold text-foreground">{shown}</span> of{' '}
         {TOTAL_MODULE_COUNT}
@@ -252,29 +198,19 @@ export function MobileBrowseAllView() {
       <WorkshopSearchMatches groups={groups} search={search} track={track} phone />
 
       {shown === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card px-4 py-6 text-center">
-          <p className="text-[12.5px] text-muted-foreground">No modules match your filters.</p>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={clearEverything}
-            className="h-11 rounded-[10px] px-5 text-[12.5px] font-bold"
-          >
-            Clear filters
-          </Button>
-        </div>
+        <StoryRow className="flex flex-col items-center gap-3 text-center">
+          <p className="type-body text-muted-foreground">No modules match your filters.</p>
+          <RoleButton onClick={clearEverything}>{verbLabel('clearFilters')}</RoleButton>
+        </StoryRow>
       ) : (
         <div className="flex flex-col gap-5" data-testid="mobile-browse-list">
           {groups.map((g) => {
             const headingId = `${baseId}-track-${g.track.replace(/[^a-zA-Z0-9]+/g, '-')}`
             return (
               <section key={g.track} aria-labelledby={headingId}>
-                <h2
-                  id={headingId}
-                  className="mb-2 flex items-baseline gap-2 text-[13px] font-extrabold text-foreground"
-                >
+                <h2 id={headingId} className="type-block-title mb-2 flex items-baseline gap-2">
                   {g.track}
-                  <span className="text-[11.5px] font-normal text-muted-foreground">
+                  <span className="type-small font-normal text-muted-foreground">
                     {g.modules.length}
                   </span>
                 </h2>
@@ -283,9 +219,11 @@ export function MobileBrowseAllView() {
                     const st = modules[m.id]?.status ?? 'not-started'
                     const saved = savedSet.has(m.id)
                     return (
-                      <li
+                      <StoryRow
+                        as="li"
                         key={m.id}
-                        className="flex min-w-0 items-stretch rounded-xl border border-border bg-card"
+                        padding="none"
+                        className="flex min-w-0 items-stretch"
                       >
                         <Link
                           to={`/learn/${m.id}`}
@@ -294,18 +232,18 @@ export function MobileBrowseAllView() {
                         >
                           <StatusIcon status={st} />
                           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <span className="break-words text-[13px] font-semibold leading-snug">
+                            <span className="type-body break-words font-semibold">
                               <span className="sr-only">
                                 {STATUS_TEXT[st] ?? STATUS_TEXT['not-started']}:{' '}
                               </span>
                               {m.title}
                             </span>
-                            <span className="text-[11.5px] text-muted-foreground">
+                            <span className="type-small text-muted-foreground">
                               {m.duration}
                               {m.difficulty ? ` · ${m.difficulty}` : ''}
                             </span>
                             {!workshopRunsOnPhone(m.id) && (
-                              <span className="text-[11.5px] font-semibold text-muted-foreground">
+                              <span className="type-small font-semibold text-muted-foreground">
                                 {DESKTOP_ONLY_WORKSHOP_LABEL}
                               </span>
                             )}
@@ -328,7 +266,7 @@ export function MobileBrowseAllView() {
                             aria-hidden="true"
                           />
                         </Button>
-                      </li>
+                      </StoryRow>
                     )
                   })}
                 </ul>
@@ -347,9 +285,7 @@ export function MobileBrowseAllView() {
       >
         <div className="flex flex-col gap-4">
           <fieldset className="flex flex-col">
-            <legend className="mb-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-              Status
-            </legend>
+            <legend className="type-eyebrow mb-1">Status</legend>
             {BROWSE_STATUS_ITEMS.map((item) => (
               <label
                 key={item.id}
@@ -369,9 +305,7 @@ export function MobileBrowseAllView() {
           </fieldset>
 
           <fieldset className="flex flex-col">
-            <legend className="mb-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-              Sort by
-            </legend>
+            <legend className="type-eyebrow mb-1">Sort by</legend>
             {BROWSE_SORT_ITEMS.map((item) => (
               <label
                 key={item.id}
@@ -401,21 +335,12 @@ export function MobileBrowseAllView() {
           </label>
 
           <div className="flex gap-2 border-t border-border pt-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={resetSheetFilters}
-              className="h-11 flex-1 rounded-[10px] text-[13px] font-semibold"
-            >
+            <RoleButton onClick={resetSheetFilters} className="flex-1">
               Reset filters
-            </Button>
-            <Button
-              type="button"
-              onClick={() => setSheetOpen(false)}
-              className="h-11 flex-[2] rounded-[10px] bg-primary text-[13px] font-bold text-primary-foreground"
-            >
+            </RoleButton>
+            <RoleButton emphasis="primary" onClick={() => setSheetOpen(false)} className="flex-[2]">
               Show {shown} {shown === 1 ? 'module' : 'modules'}
-            </Button>
+            </RoleButton>
           </div>
         </div>
       </MobileSheet>

@@ -1,0 +1,134 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/**
+ * The phone shell's second half follows the UX grammar: Business tools, Playground, About, Learn
+ * (the four views and All modules), a lesson page and the plain site pages, at 390 x 844 in both
+ * themes. Each has one H1 in the Page title style (20 px on a phone), no sideways spill and a
+ * clean axe run. The Home board keeps its own hero title.
+ */
+import { test, expect } from './fixtures/blockAnalytics'
+import { injectAxe, checkA11y } from 'axe-playwright'
+
+test.use({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } })
+
+const A11Y = {
+  axeOptions: { runOnly: { type: 'tag' as const, values: ['wcag2a', 'wcag2aa'] } },
+  includedImpacts: ['critical', 'serious'] as ('critical' | 'serious')[],
+}
+
+const PAGES = [
+  { name: 'Business tools', path: '/business/tools', title: 'Business Tools' },
+  { name: 'Playground', path: '/playground', title: 'Playground' },
+  { name: 'About', path: '/about', title: 'About PQC Today' },
+  { name: 'Learn: All modules', path: '/learn?mode=browse', title: 'Learn' },
+  { name: 'Learn: Recommended order', path: '/learn?mode=mypath', title: 'Learn' },
+  { name: 'Learn: Guided', path: '/learn?mode=guided', title: 'Learn' },
+  { name: 'A lesson', path: '/learn/pqc-101', title: 'PQC 101: Introduction' },
+  { name: 'FAQ', path: '/faq', title: 'PQC Frequently Asked Questions' },
+  { name: 'Changelog', path: '/changelog', title: 'Changelog' },
+]
+
+async function seed(page: import('@playwright/test').Page, theme: 'light' | 'dark') {
+  await page.addInitScript(
+    ([t]) => {
+      localStorage.setItem(
+        'theme-storage-v1',
+        JSON.stringify({ state: { theme: t, hasSetPreference: true }, version: 1 })
+      )
+      localStorage.setItem(
+        'pqc-disclaimer-storage',
+        JSON.stringify({ state: { acknowledgedMajorVersion: 99 }, version: 0 })
+      )
+      localStorage.setItem('pqc-tour-completed', 'true')
+    },
+    [theme]
+  )
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  for (const p of PAGES) {
+    test(`${p.name} on a phone (${theme}): one 20 px H1, no spill, axe clean`, async ({ page }) => {
+      test.setTimeout(120_000)
+      await seed(page, theme)
+      await page.goto(p.path)
+      await page.waitForLoadState('networkidle').catch(() => {})
+      const title = page.getByRole('heading', { level: 1, name: p.title })
+      await expect(title).toBeVisible({ timeout: 30_000 })
+      await expect(page.locator('h1:visible')).toHaveCount(1)
+      expect(await title.evaluate((el) => getComputedStyle(el).fontSize)).toBe('20px')
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
+      ).toBe(true)
+      // Sections fade in (an opacity animation): axe reads a half-faded colour as low contrast.
+      await page.waitForTimeout(1_200)
+      await injectAxe(page)
+      await checkA11y(page, undefined, A11Y)
+    })
+  }
+}
+
+test('Business tools on a phone: the tool that needs a desktop has no way to open it', async ({
+  page,
+}) => {
+  await seed(page, 'light')
+  await page.goto('/business/tools')
+  const card = page
+    .getByRole('heading', { name: 'Crypto Architecture Diagram' })
+    .locator('xpath=..')
+  await expect(card).toContainText('Needs a desktop')
+  await expect(card.getByRole('link')).toHaveCount(0)
+})
+
+test('Playground on a phone: a card opens the detail sheet with Try it', async ({ page }) => {
+  await seed(page, 'light')
+  await page.goto('/playground')
+  await page
+    .getByRole('button', { name: /^Open / })
+    .first()
+    .click()
+  const sheet = page.getByTestId('playground-tool-detail-sheet')
+  await expect(sheet).toBeVisible()
+  await expect(sheet.getByRole('link', { name: /^Try it:/ })).toHaveAttribute(
+    'href',
+    /^\/playground\//
+  )
+})
+
+test('Learn on a phone: the four views are one tab bar and keep the view in the address', async ({
+  page,
+}) => {
+  await seed(page, 'light')
+  await page.goto('/learn?mode=browse')
+  const tabs = page.getByRole('tablist', { name: 'Learn view' }).getByRole('tab')
+  await expect(tabs).toHaveCount(4)
+  await page.getByRole('tab', { name: 'Guided' }).click()
+  expect(new URL(page.url()).searchParams.get('mode')).toBe('guided')
+  await expect(page.getByRole('tab', { name: 'Guided' })).toHaveAttribute('aria-selected', 'true')
+})
+
+test('Home board on a phone keeps its hero title outside the page-title rule', async ({ page }) => {
+  await seed(page, 'light')
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'pqc-learning-persona',
+      JSON.stringify({
+        state: {
+          selectedPersona: 'developer',
+          hasAcknowledgedExecutiveGrcSplit: true,
+          hasSeenPersonaPicker: true,
+          selectedRegion: 'global',
+          experienceLevel: 'expert',
+          viewAccess: 'unlocked',
+          suppressSuggestion: true,
+          niceTier: 'awareness',
+          niceTierOverridden: false,
+          curiousGuideDismissed: true,
+        },
+        version: 11,
+      })
+    )
+  })
+  await page.goto('/')
+  const h1 = page.locator('h1:visible')
+  await expect(h1).toHaveCount(1, { timeout: 30_000 })
+  expect(await h1.evaluate((el) => el.classList.contains('page-title'))).toBe(false)
+})

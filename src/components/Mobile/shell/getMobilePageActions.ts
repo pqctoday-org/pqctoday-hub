@@ -42,7 +42,7 @@ export interface MobilePageActionsResult {
  * on mobile at all"), but that sheet only renders for `!isMobileShell`. The
  * new shell's own nav data (mobileNavGroups.ts, the bottom bar's Workflow/
  * Practice/Reference tabs) never carried '/about' over, so isMobileShell
- * readers had zero path to it despite MobileAboutView.tsx existing. Mirrors
+ * readers had zero path to it despite the About page existing. Mirrors
  * desktop rail nav (railNav.ts RAIL_ALWAYS_VISIBLE_PATHS), which self-places
  * '/about' as its own always-visible last row for the same reason.
  */

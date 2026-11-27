@@ -25,7 +25,7 @@ import { CSWP39_ZONE_ORDER, CSWP39_ZONE_DETAILS, type ZoneId } from '@/data/cswp
 import { PHASE_ORDER, FRAMEWORK_PHASES, type PhaseId } from '@/data/frameworkPhases'
 import { logBusinessToolsSearch, logBusinessToolsFilter } from '@/utils/analytics'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { MobileBusinessToolsView } from '@/components/Mobile/screens/MobileBusinessToolsView'
+import { PHONE_DROPPED_BUSINESS_TOOL_IDS } from './lib/phoneDroppedTools'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { getBusinessRoleSequence } from '@/data/businessRoleConfig'
 
@@ -91,7 +91,7 @@ export const BusinessToolsGrid = () => {
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   const navigate = useNavigate()
-  useCatalogResultFocus(!isMobileShell && location.state?.focusBusinessTool, 'business')
+  useCatalogResultFocus(location.state?.focusBusinessTool, 'business')
 
   const searchQuery = searchParams.get(PARAM.q) ?? ''
   const activeCategory = searchParams.get(PARAM.category)
@@ -201,15 +201,6 @@ export const BusinessToolsGrid = () => {
       .sort((a, b) => rankFor(a.t) - rankFor(b.t) || a.i - b.i)
       .map(({ t }) => t)
     if (tools.length > 0) groupedTools[section.key] = tools
-  }
-
-  // mobile-ux-layer Phase 9: placed after every hook above (React rules; the
-  // desktop-only ones just run and are discarded) but before the desktop
-  // JSX — a pure early return with zero risk to the flag-off path (Rule 1).
-  // BusinessToolsGrid takes no simEmbed-style prop and is never rendered
-  // inside the simulation, so this needs no second guard.
-  if (isMobileShell) {
-    return <MobileBusinessToolsView />
   }
 
   const emptyFilters =
@@ -364,6 +355,9 @@ export const BusinessToolsGrid = () => {
               title={section.label}
               cards={tools.map((tool) => {
                 const kind = tool.outputKind
+                // A tool whose own screen does not fit a phone is listed with its answer and no
+                // way to open it there (the phone catalogue's rule, kept on the one grid).
+                const phoneDropped = isMobileShell && PHONE_DROPPED_BUSINESS_TOOL_IDS.has(tool.id)
                 return {
                   id: tool.id,
                   title: tool.name,
@@ -375,16 +369,19 @@ export const BusinessToolsGrid = () => {
                         <Chip family="category" word={AUDIENCE_BADGE[tool.audience]} />
                       )}
                       <Chip family="category" word={`CSWP.39 ${tool.cswp39SectionRef}`} />
+                      {phoneDropped && <Chip family="category" word="Needs a desktop" />}
                     </div>
                   ),
-                  body: tool.description,
-                  action: {
-                    label: verbLabel('open'),
-                    ariaLabel: `${verbLabel('open')} ${tool.name}`,
-                    href: `/business/tools/${tool.id}`,
-                    state: toolLinkState,
-                    dataAttrs: { 'data-business-open': '' },
-                  },
+                  body: phoneDropped ? tool.goodAnswer : tool.description,
+                  action: phoneDropped
+                    ? undefined
+                    : {
+                        label: verbLabel('open'),
+                        ariaLabel: `${verbLabel('open')} ${tool.name}`,
+                        href: `/business/tools/${tool.id}`,
+                        state: toolLinkState,
+                        dataAttrs: { 'data-business-open': '' },
+                      },
                 }
               })}
             />

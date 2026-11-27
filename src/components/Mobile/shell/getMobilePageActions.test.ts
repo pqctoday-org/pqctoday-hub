@@ -12,7 +12,7 @@ describe('getMobilePageActions', () => {
     )
   })
 
-  it('always includes About, even on /about itself — real bug found 2026-08-23: without this, isMobileShell readers had zero nav path to MobileAboutView.tsx', () => {
+  it('always includes About, even on /about itself — real bug found 2026-08-23: without this, isMobileShell readers had zero nav path to the About page', () => {
     const { actions } = getMobilePageActions('/about')
     expect(actions.map((a) => a.id)).toContain('about')
   })

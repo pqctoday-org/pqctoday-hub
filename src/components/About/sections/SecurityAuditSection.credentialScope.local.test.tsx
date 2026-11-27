@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { render, screen, waitFor } from '@testing-library/react'
 import { SecurityAuditSection } from './SecurityAuditSection'
-import { MobileAboutView } from '@/components/Mobile/screens/MobileAboutView'
 
 vi.mock('@/hooks/useTheme', () => ({ useTheme: () => ({ theme: 'dark', setTheme: vi.fn() }) }))
 vi.mock('@/embed/EmbedProvider', () => ({ useIsEmbedded: () => false }))
@@ -37,21 +35,5 @@ it('the real desktop security section says it holds no secret credentials and se
     screen.queryByText(/all credentials.*environment|credentials.*exclusively.*environment/i)
   ).not.toBeInTheDocument()
   expect(screen.getByText(/does not establish OWASP Top 10 compliance/)).toBeInTheDocument()
-  expect(screen.queryByText(FIXTURE_KEY)).not.toBeInTheDocument()
-})
-
-it('the real phone Trust accordion gives the same credential classification without showing a stored fixture', () => {
-  render(
-    <MemoryRouter>
-      <MobileAboutView />
-    </MemoryRouter>
-  )
-  fireEvent.click(screen.getByRole('button', { name: /Trust & verification/ }))
-  const disclosure = screen.getByText(/The site never asks for passwords or saves secrets/)
-  expect(disclosure).toBeVisible()
-  expect(disclosure).toHaveTextContent('public build IDs are not secrets')
-  expect(
-    screen.queryByText(/all credentials.*environment|credentials.*exclusively.*environment/i)
-  ).not.toBeInTheDocument()
   expect(screen.queryByText(FIXTURE_KEY)).not.toBeInTheDocument()
 })

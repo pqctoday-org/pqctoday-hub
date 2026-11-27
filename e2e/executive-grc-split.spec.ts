@@ -203,11 +203,8 @@ for (const viewport of [DESKTOP, MOBILE]) {
       lastToolName,
     } of SEQUENCES) {
       if (isMobile) {
-        // MobileBusinessToolsView deliberately omits the desktop "Start here"
-        // chip sequence (distilled to search + category only — see the
-        // component's own doc comment); "complete tool access" on mobile
-        // means the shared-config tool ids still resolve via the real,
-        // unmodified per-tool route. One tool, one fresh page per test — two
+        // On a phone the shared-config tool ids are checked straight against the real
+        // per-tool route (the catalogue grid is the same one the desktop shows). One tool, one fresh page per test — two
         // sequential client-side goto()s in the same test proved unreliable
         // here (a second rapid navigation intermittently landed back on the
         // role picker, reproducible only in that two-navigation shape and

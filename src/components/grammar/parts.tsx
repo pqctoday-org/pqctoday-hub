@@ -178,6 +178,8 @@ export function PageTabBar({
     refs.current[t.slug]?.focus()
   }
   const onKeyDown = (e: React.KeyboardEvent, index: number) => {
+    // Alt+Left, Cmd+Left and the like are the browser's Back and Forward, not tab keys.
+    if (e.altKey || e.ctrlKey || e.metaKey) return
     if (e.key === 'ArrowRight') move(index + 1)
     else if (e.key === 'ArrowLeft') move(index - 1)
     else if (e.key === 'Home') move(0)

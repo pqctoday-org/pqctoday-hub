@@ -7,6 +7,10 @@ import { QUIZ_QUESTIONS, QUIZ_CATEGORIES } from '@/data/quizData'
 import { useModuleStore } from '@/store/useModuleStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 
+/** The question on screen: the options of Check yourself are labelled with its prompt. */
+const shownQuestion = () =>
+  (screen.queryByRole('radiogroup') ?? screen.getByRole('group')).getAttribute('aria-label') ?? ''
+
 const mockUseIsMobileShell = vi.hoisted(() => vi.fn(() => false))
 vi.mock('@/hooks/useIsMobileShell', () => ({
   useIsMobileShell: mockUseIsMobileShell,
@@ -61,8 +65,7 @@ describe('QuizModule — mobile UX layer wiring', () => {
     expect(
       screen.getByText(new RegExp(`Question 1 of ${realQuestionTexts.size}`))
     ).toBeInTheDocument()
-    const shownHeading = screen.getByRole('heading', { level: 3 })
-    expect(realQuestionTexts.has(shownHeading.textContent ?? '')).toBe(true)
+    expect(realQuestionTexts.has(shownQuestion())).toBe(true)
   })
 
   it('flag on with no resolvable category and no persona: shows the stated placeholder, not a broken screen', () => {
@@ -71,7 +74,7 @@ describe('QuizModule — mobile UX layer wiring', () => {
     expect(screen.getByText('Nothing to quiz here yet')).toBeInTheDocument()
   })
 
-  it('flag on: answering every real question correctly shows 100% PASSED on MobileQuizResults', () => {
+  it('flag on: answering every real question correctly shows 100% and Pass on MobileQuizResults', () => {
     mockUseIsMobileShell.mockReturnValue(true)
     // Smallest real category — fewest clicks, still real data end-to-end.
     const [category, categoryQuestions] = QUIZ_CATEGORIES.map(
@@ -82,7 +85,7 @@ describe('QuizModule — mobile UX layer wiring', () => {
     renderQuiz(`/learn/quiz?category=${category.id}`, [category.id])
 
     for (let i = 0; i < categoryQuestions.length; i++) {
-      const shown = screen.getByRole('heading', { level: 3 }).textContent ?? ''
+      const shown = shownQuestion()
       const question = byQuestionText.get(shown)!
       const correctIds = Array.isArray(question.correctAnswer)
         ? question.correctAnswer
@@ -93,13 +96,11 @@ describe('QuizModule — mobile UX layer wiring', () => {
       }
       fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
       const isLast = i === categoryQuestions.length - 1
-      fireEvent.click(
-        screen.getByRole('button', { name: isLast ? 'See your result' : 'Next question' })
-      )
+      fireEvent.click(screen.getByRole('button', { name: isLast ? 'See results' : 'Next' }))
     }
 
     expect(screen.getByText('100%')).toBeInTheDocument()
-    expect(screen.getByText('PASSED')).toBeInTheDocument()
+    expect(screen.getByText('Pass')).toBeInTheDocument()
   })
 
   it('flag on: Exit navigates back rather than reopening the desktop intro', () => {
@@ -122,7 +123,7 @@ describe('QuizModule — mobile UX layer wiring', () => {
         </Routes>
       </MemoryRouter>
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Exit' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Exit quiz' }))
     expect(screen.getByText('Prior page')).toBeInTheDocument()
   })
 })
@@ -134,7 +135,7 @@ describe('QuizModule on a phone: the page names itself in every view', () => {
     renderQuiz(`/learn/quiz?category=${QUIZ_CATEGORIES[0].id}`, [QUIZ_CATEGORIES[0].id])
     expect(screen.getByText(/Question 1 of/)).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('PQC Quiz')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Checkpoint')
   })
 
   it('has exactly one h1 on the placeholder shown when there is nothing to quiz', () => {

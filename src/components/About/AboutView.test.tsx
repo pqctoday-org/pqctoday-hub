@@ -190,23 +190,22 @@ describe('AboutView', () => {
     }
   })
 
-  // Mobile UX layer (Phase 7). AboutView is never sim-embedded (no widget
-  // under shared/widgets imports it), so unlike Threats/Library this needs
-  // no simEmbed comparison — just confirm the branch fires.
-  describe('mobile shell guard', () => {
+  // A phone shows this same page (no separate phone About); only the side gutter differs.
+  describe('on a phone', () => {
     afterEach(() => {
       mockUseIsMobileShell.mockReturnValue(false)
     })
 
-    it('renders the mobile screen when isMobileShell is true', () => {
+    it('shows the same page with the one H1 and every section, inside a gutter', () => {
       mockUseIsMobileShell.mockReturnValue(true)
-      render(
+      const { container } = render(
         <MemoryRouter>
           <AboutView />
         </MemoryRouter>
       )
-      expect(screen.getByRole('heading', { name: 'About' })).toBeInTheDocument()
-      expect(screen.queryByText('Transparency & Disclaimer')).not.toBeInTheDocument()
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+      expect(screen.getAllByText('Transparency & Disclaimer').length).toBeGreaterThan(0)
+      expect(container.firstElementChild).toHaveClass('px-4')
     })
   })
 })

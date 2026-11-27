@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { CheckCircle2, XCircle, RotateCcw } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton, StatTiles, Verdict, verbLabel } from '@/components/grammar'
 import type { QuizScoreSummary } from '@/components/PKILearning/modules/Quiz/types'
 import { CHECKPOINT_PASS_THRESHOLD as PASS_THRESHOLD } from '@/components/PKILearning/redesign/learnRedesign.helpers'
-import { cn } from '@/lib/utils'
 
 export interface MobileQuizResultsProps {
   summary: QuizScoreSummary
@@ -30,62 +28,24 @@ export function MobileQuizResults({ summary, onRetake, onExit }: MobileQuizResul
   const passed = summary.overall.percentage >= PASS_THRESHOLD
 
   return (
-    <div className="flex flex-col items-center gap-4 px-4 pb-4 pt-8 text-center">
-      <div
-        className={cn(
-          'flex h-14 w-14 items-center justify-center rounded-full',
-          passed ? 'bg-success/10' : 'bg-destructive/10'
-        )}
-      >
-        {passed ? (
-          <CheckCircle2 size={28} className="text-success" aria-hidden="true" />
-        ) : (
-          <XCircle size={28} className="text-destructive" aria-hidden="true" />
-        )}
-      </div>
-
-      <div
-        className={cn(
-          'text-[40px] font-extrabold leading-none',
-          passed ? 'text-success' : 'text-destructive'
-        )}
-      >
-        {summary.overall.percentage}%
-      </div>
-
-      <span
-        className={cn(
-          'rounded-full border px-3 py-1 text-[11px] font-bold',
-          passed
-            ? 'border-success/30 bg-success/10 text-success'
-            : 'border-destructive/30 bg-destructive/10 text-destructive'
-        )}
-      >
-        {passed ? 'PASSED' : 'NOT PASSED'}
-      </span>
-
-      <p className="text-[13px] text-muted-foreground">
-        {summary.overall.correct} of {summary.overall.total} correct · passing grade{' '}
-        {PASS_THRESHOLD}%
-      </p>
-
-      <div className="mt-2 flex w-full flex-col gap-2.5">
-        <Button
-          type="button"
-          onClick={onRetake}
-          className="h-11 w-full items-center justify-center gap-1.5 rounded-[10px] bg-primary text-[13.5px] font-bold text-primary-foreground"
-        >
-          <RotateCcw size={14} aria-hidden="true" />
-          Retake
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onExit}
-          className="h-11 w-full rounded-[10px] border-border text-[13.5px] font-bold text-foreground"
-        >
-          Back to Learn
-        </Button>
+    <div className="flex flex-col gap-4 px-4 pb-4 pt-4">
+      <StatTiles
+        title="Quiz result"
+        tiles={[
+          {
+            id: 'score',
+            label: 'Score',
+            value: `${summary.overall.percentage}%`,
+            hint: `${summary.overall.correct} of ${summary.overall.total} correct · passing grade ${PASS_THRESHOLD}%`,
+            extra: <Verdict word={passed ? 'Pass' : 'Fail'} />,
+          },
+        ]}
+      />
+      <div className="flex flex-col gap-2.5">
+        <RoleButton emphasis="primary" onClick={onRetake}>
+          {verbLabel('tryAgain')}
+        </RoleButton>
+        <RoleButton onClick={onExit}>Back to Learn</RoleButton>
       </div>
     </div>
   )

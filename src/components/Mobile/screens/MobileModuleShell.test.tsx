@@ -112,7 +112,8 @@ describe('MobileModuleShell', () => {
         />
       </MemoryRouter>
     )
-    const link = screen.getByRole('link', { name: /practice on your phone/i })
+    expect(screen.getByText(/practice on your phone/i)).toBeInTheDocument()
+    const link = screen.getByRole('link', { name: /^Try it:/ })
     expect(link).toHaveAttribute('href', '/playground/slh-dsa')
     expect(screen.queryByText(/guided workshop/)).not.toBeInTheDocument()
   })
@@ -127,7 +128,7 @@ describe('MobileModuleShell', () => {
       </MemoryRouter>
     )
     expect(screen.getByText(/guided workshop/)).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /practice on your phone/i })).not.toBeInTheDocument()
+    expect(screen.queryByText(/practice on your phone/i)).not.toBeInTheDocument()
   })
 
   // 2026-10-23 (owner decision D6) — a workshop a phone cannot run is labelled "on a

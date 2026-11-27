@@ -12,12 +12,10 @@ import { MemoryRouter } from 'react-router'
 import type { ReactElement } from 'react'
 import '@testing-library/jest-dom'
 import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
-import { BUSINESS_TOOLS } from '@/components/BusinessCenter/businessToolsRegistry'
 import { WORKSHOP_TOOLS } from '@/components/Playground/workshopRegistry'
 import { useMigrateSelectionStore } from '@/store/useMigrateSelectionStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { MobileProtocolMatrixView } from './MobileProtocolMatrixView'
-import { MobileBusinessToolsView } from './MobileBusinessToolsView'
 import { MobilePlaygroundView } from './MobilePlaygroundView'
 
 const writeText = vi.fn<(text: string) => Promise<void>>()
@@ -56,20 +54,11 @@ describe('mobile item sheets share their clean canonical link', () => {
     )
   })
 
-  it('Business tool → /business/tools/<id>', async () => {
-    const tool = BUSINESS_TOOLS.find((t) => t.id !== 'crypto-architecture-diagram')!
-    renderAt('/business/tools', <MobileBusinessToolsView />)
-    fireEvent.click(screen.getByText(tool.name).closest('button')!)
-    expect(await copyLinkFrom('business-tool-detail-sheet')).toBe(
-      abs(`/business/tools/${enc(tool.id)}`)
-    )
-  })
-
   it('Playground tool → /playground/<id>', async () => {
     const dropped = new Set(['vpn-sim', 'mls-group-messaging', 'openssl-studio'])
     const tool = WORKSHOP_TOOLS.find((t) => !t.sandbox && !dropped.has(t.id))!
     renderAt('/playground', <MobilePlaygroundView />)
-    fireEvent.click(screen.getByText(tool.name).closest('button')!)
+    fireEvent.click(screen.getByRole('button', { name: `Open ${tool.name}` }))
     expect(await copyLinkFrom('playground-tool-detail-sheet')).toBe(
       abs(`/playground/${enc(tool.id)}`)
     )

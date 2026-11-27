@@ -247,7 +247,7 @@ describe('MobileLearnScreen: Browse all and Guided are on the phone', () => {
 
   it('?mode=browse&track=Protocols preselects the Protocols chip and lists only that track', () => {
     renderScreen('/learn?mode=browse&track=Protocols')
-    expect(screen.getByRole('button', { name: /^Protocols · \d+$/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /^Protocols\s*\d+$/ })).toHaveAttribute(
       'aria-pressed',
       'true'
     )
@@ -259,10 +259,8 @@ describe('MobileLearnScreen: Browse all and Guided are on the phone', () => {
 
   it('ignores a track that is not in the catalogue (the assistant used to name an "Executive" track)', () => {
     renderScreen('/learn?mode=browse&track=Executive')
-    expect(screen.getByRole('button', { name: /^All tracks/ })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    )
+    for (const pill of within(screen.getByRole('group', { name: 'Filter' })).getAllByRole('button'))
+      expect(pill).toHaveAttribute('aria-pressed', 'false')
     expect(within(screen.getByTestId('mobile-browse-list')).getAllByRole('link')).toHaveLength(
       TOTAL_MODULE_COUNT
     )
@@ -294,16 +292,18 @@ describe('MobileLearnScreen: Browse all and Guided are on the phone', () => {
 })
 
 describe('MobileLearnScreen: the tabs follow the tabs pattern', () => {
-  it('each tab controls a labelled tab panel, and only the selected panel has content', () => {
+  it('the selected tab controls the one labelled tab panel, which holds the content', () => {
     renderScreen('/learn?mode=browse')
     for (const tab of screen.getAllByRole('tab')) {
-      const panelId = tab.getAttribute('aria-controls')!
-      const panel = document.getElementById(panelId)!
+      const selected = tab.getAttribute('aria-selected') === 'true'
+      expect(tab.hasAttribute('aria-controls')).toBe(selected)
+      if (!selected) continue
+      const panel = document.getElementById(tab.getAttribute('aria-controls')!)!
       expect(panel).toHaveAttribute('role', 'tabpanel')
       expect(panel).toHaveAttribute('aria-labelledby', tab.id)
-      expect(panel.hasAttribute('hidden')).toBe(tab.getAttribute('aria-selected') !== 'true')
+      expect(panel.hasAttribute('hidden')).toBe(false)
     }
-    expect(screen.getAllByRole('tabpanel')).toHaveLength(1) // hidden panels are not exposed
+    expect(screen.getAllByRole('tabpanel')).toHaveLength(1)
   })
 
   it('only the selected tab is in the tab order', () => {
