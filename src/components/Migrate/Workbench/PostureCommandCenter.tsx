@@ -2,44 +2,16 @@
 import { ArrowRight, RotateCcw } from 'lucide-react'
 import { REPLACE_ASSETS, DECISIONS } from '@/data/migrationAssets'
 import { useMigrateSelectionStore } from '@/store/useMigrateSelectionStore'
-import { Button } from '../../ui/button'
 import { ConfirmButton } from './workbenchUi'
 import type { MigrationPosture } from './useMigrationPlan'
 
 const TOTAL_ASSETS = REPLACE_ASSETS.length
 
-export function PostureCommandCenter({
-  posture,
-  onGoToReplace,
-}: {
-  posture: MigrationPosture
-  onGoToReplace: () => void
-}) {
+/** The plan's summary (coverage, tiles, next move): shown on Plan & sequence once something is planned. */
+export function PostureCommandCenter({ posture }: { posture: MigrationPosture }) {
   const clearPlan = useMigrateSelectionStore((s) => s.clearPlan)
-  const {
-    plannedAssets,
-    productSelectedN,
-    needsProductN,
-    planningPct,
-    hndlCount,
-    nextMove,
-    foundations,
-  } = posture
-
-  if (plannedAssets.length === 0 && foundations.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-border p-8 text-center">
-        <p className="text-sm font-semibold text-foreground">Build your migration plan</p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Pick a cryptographic area—TLS, VPN, SSH, certificates and more—to build an illustrative
-          sequence and compare catalog evidence. This does not assess your estate.
-        </p>
-        <Button variant="gradient" size="sm" className="mt-3" onClick={onGoToReplace}>
-          Add what you run
-        </Button>
-      </div>
-    )
-  }
+  const { plannedAssets, productSelectedN, needsProductN, planningPct, hndlCount, nextMove } =
+    posture
 
   return (
     <div className="glass-panel p-4">

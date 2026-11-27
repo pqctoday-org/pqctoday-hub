@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { StepStrip, roleButtonClass, verbLabel } from '@/components/grammar'
+import { BlockFrame, StepStrip, roleButtonClass, verbLabel } from '@/components/grammar'
 import { REPORT_SECTION_LABELS, getReportSectionsForStep } from '@/data/reportSectionToCswp39'
 import type { CSWP39StepId } from '@/components/shared/CSWP39StepBadge'
 
@@ -24,12 +24,15 @@ export function ReportCswp39Nav() {
   const step = STEPS.find((s) => s.id === current) ?? STEPS[0]
   const sections = getReportSectionsForStep(step.id)
   return (
-    <section className="glass-panel p-4 mb-6 print:hidden" aria-labelledby="cswp39-nav-heading">
-      <h2 id="cswp39-nav-heading" className="type-block-title mb-3">
-        CSWP.39 view of this report
-      </h2>
+    <BlockFrame
+      title="CSWP.39 view of this report"
+      hideTitle={false}
+      aside="five steps"
+      className="print:hidden"
+    >
       <StepStrip
         label="CSWP.39 steps"
+        arrows
         steps={STEPS.map((s) => ({
           id: s.id,
           label: s.title,
@@ -39,7 +42,7 @@ export function ReportCswp39Nav() {
         onSelect={(id) => setCurrent(id as CSWP39StepId)}
       />
       {sections.length > 0 && (
-        <ul className="mt-3 space-y-0.5">
+        <ul className="space-y-0.5">
           {sections.map((id) => (
             <li key={id} className="type-small text-muted-foreground">
               • {REPORT_SECTION_LABELS[id]}
@@ -47,7 +50,10 @@ export function ReportCswp39Nav() {
           ))}
         </ul>
       )}
-      <p className="mt-2 type-small">
+      <p className="type-small text-muted-foreground">
+        Each step lists the report items that belong to it.
+      </p>
+      <p className="type-small">
         <Link
           to={`/business#step-${step.id}`}
           className={roleButtonClass('quiet', true)}
@@ -56,6 +62,6 @@ export function ReportCswp39Nav() {
           {verbLabel('open')}
         </Link>
       </p>
-    </section>
+    </BlockFrame>
   )
 }

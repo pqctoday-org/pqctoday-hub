@@ -1,63 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+//
+// The next steps of the page (UX grammar block 6): one card per step, ordered by priority, with
+// what it is for, the profile facts that put it here, and one Open action.
 import { useNavigate } from 'react-router'
-import { ListChecks, CheckCircle2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import type { BusinessMetrics, ActionItem } from '../hooks/useBusinessMetrics'
-
-const PRIORITY_STYLES: Record<number, string> = {
-  1: 'border-l-status-error',
-  2: 'border-l-status-warning',
-  3: 'border-l-border',
-}
-
-/**
- * Border colour for a (possibly fractional) priority. Profile nudges leave
- * fractions such as 0.7 or 1.6, so the value is rounded and clamped into the
- * 1..3 tiers that have a style. Sorting still uses the raw value.
- */
-function priorityBorderClass(priority: number): string {
-  const tier = Number.isFinite(priority) ? Math.min(3, Math.max(1, Math.round(priority))) : 3
-  return PRIORITY_STYLES[tier] ?? 'border-l-border'
-}
-
-function ActionRow({ item }: { item: ActionItem }) {
-  const navigate = useNavigate()
-  const borderClass = priorityBorderClass(item.priority)
-  const drivers = item.drivers ?? []
-
-  return (
-    <div
-      className={`flex items-start gap-3 p-3 border-l-2 rounded-r-md bg-card hover:bg-muted/50 transition-colors max-md:flex-col max-md:items-start ${borderClass}`}
-    >
-      <item.icon size={18} className="text-primary shrink-0 mt-0.5" />
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-foreground">{item.title}</p>
-        <p className="text-xs text-muted-foreground mt-0.5">{item.description}</p>
-        {drivers.length > 0 && (
-          <div className="flex flex-wrap gap-1 mt-1.5">
-            {drivers.map((d) => (
-              <span
-                key={d}
-                className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20"
-                title="Why this is in your top 5: based on your assessment profile"
-              >
-                {d}
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
-      <Button
-        variant="ghost"
-        size="sm"
-        className="shrink-0"
-        onClick={() => navigate(item.action.path)}
-      >
-        {item.action.label}
-      </Button>
-    </div>
-  )
-}
+import { CheckCircle2 } from 'lucide-react'
+import { CardGrid, Chip, type GridCard } from '@/components/grammar'
+import type { BusinessMetrics } from '../hooks/useBusinessMetrics'
 
 export interface ActionItemsSectionProps {
   metrics: BusinessMetrics
@@ -67,44 +15,55 @@ export interface ActionItemsSectionProps {
 }
 
 export function ActionItemsSection({ metrics, cap }: ActionItemsSectionProps) {
+  const navigate = useNavigate()
   const allItems = metrics.actionItems
   const visibleItems = cap !== undefined ? allItems.slice(0, cap) : allItems
   const hiddenCount = allItems.length - visibleItems.length
 
   if (allItems.length === 0) {
     return (
-      <div className="glass-panel p-6" data-testid="action-items-hero">
-        <h2 className="flex items-center gap-2 text-lg font-semibold mb-4 font-display text-heading">
-          <ListChecks size={20} className="text-primary" />
-          Your next steps
-        </h2>
-        <div className="flex items-center justify-center gap-3 py-8 text-center">
-          <CheckCircle2 size={24} className="text-status-success" />
-          <div>
-            <p className="text-sm font-medium text-foreground">You&apos;re on track!</p>
-            <p className="text-xs text-muted-foreground">All key activities are underway.</p>
-          </div>
+      <div data-testid="action-items-hero" className="flex flex-col gap-2">
+        <h2 className="type-section-title">Next steps</h2>
+        <div className="flex items-center gap-3 rounded-2xl border border-dashed border-border bg-card px-3 py-2.5">
+          <CheckCircle2 size={20} aria-hidden="true" className="text-chip-ok-fg" />
+          <p className="type-body">
+            <b>You&apos;re on track!</b>{' '}
+            <span className="text-muted-foreground">All key activities are underway.</span>
+          </p>
         </div>
       </div>
     )
   }
 
+  const cards: GridCard[] = visibleItems.map((item, i) => ({
+    id: `next-step-${i}`,
+    title: item.title,
+    chips:
+      (item.drivers ?? []).length > 0 ? (
+        <div className="flex flex-wrap gap-1.5">
+          {(item.drivers ?? []).map((d) => (
+            <Chip key={d} family="category" word={d} title="Based on your assessment profile" />
+          ))}
+        </div>
+      ) : undefined,
+    body: item.description,
+    action: {
+      label: `${item.action.label} ›`,
+      ariaLabel: `${item.action.label}: ${item.title}`,
+      onClick: () => navigate(item.action.path),
+    },
+  }))
+
   return (
-    <div className="glass-panel p-6" data-testid="action-items-hero">
-      <h2 className="flex items-center gap-2 text-lg font-semibold mb-1 font-display text-heading">
-        <ListChecks size={20} className="text-primary" />
-        Your next steps
-      </h2>
-      <p className="text-xs text-muted-foreground mb-4">
-        Personalised to your industry, persona, and assessment so far.
-      </p>
-      <div className="space-y-2">
-        {visibleItems.map((item, i) => (
-          <ActionRow key={i} item={item} />
-        ))}
-      </div>
+    <div data-testid="action-items-hero" className="flex flex-col gap-2">
+      <CardGrid
+        title="Next steps"
+        hideTitle={false}
+        aside="Personalised to your industry, persona, and assessment so far."
+        cards={cards}
+      />
       {hiddenCount > 0 && (
-        <p className="mt-3 text-xs text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           +{hiddenCount} more next-step{hiddenCount === 1 ? '' : 's'} available — switch persona to{' '}
           <span className="font-semibold text-foreground">developer</span> or{' '}
           <span className="font-semibold text-foreground">researcher</span> to see all.

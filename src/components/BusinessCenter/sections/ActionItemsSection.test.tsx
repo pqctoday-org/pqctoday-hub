@@ -17,34 +17,36 @@ function item(title: string, priority: number): ActionItem {
   }
 }
 
-describe('ActionItemsSection row border by priority', () => {
-  it('styles whole-number tiers and rounds nudged fractional priorities into 1..3', () => {
+describe('ActionItemsSection cards', () => {
+  it('lists the steps in priority order as cards with one Open button each, capped by density', () => {
     const metrics = {
       actionItems: [
         item('Base urgent', 1),
         item('Base important', 2),
-        item('Base nice-to-have', 3),
-        // Profile nudges leave fractions (see useBusinessMetrics adjustPriority).
         item('Nudged to 0.7', 0.7),
-        item('Nudged to 1.6', 1.6),
-        item('Nudged to 2.5', 2.5),
         item('Below range', 0.2),
       ],
     } as unknown as BusinessMetrics
 
     render(
       <MemoryRouter>
-        <ActionItemsSection metrics={metrics} />
+        <ActionItemsSection metrics={metrics} cap={3} />
       </MemoryRouter>
     )
 
-    const borderOf = (title: string) => screen.getByText(title).closest('.border-l-2')
-    expect(borderOf('Base urgent')).toHaveClass('border-l-status-error')
-    expect(borderOf('Base important')).toHaveClass('border-l-status-warning')
-    expect(borderOf('Base nice-to-have')).toHaveClass('border-l-border')
-    expect(borderOf('Nudged to 0.7')).toHaveClass('border-l-status-error')
-    expect(borderOf('Nudged to 1.6')).toHaveClass('border-l-status-warning')
-    expect(borderOf('Nudged to 2.5')).toHaveClass('border-l-border')
-    expect(borderOf('Below range')).toHaveClass('border-l-status-error')
+    expect(screen.getByRole('heading', { name: 'Next steps', level: 2 })).toBeInTheDocument()
+    const titles = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
+    expect(titles).toEqual(['Base urgent', 'Base important', 'Nudged to 0.7'])
+    expect(screen.getAllByRole('button', { name: /^Open:/ })).toHaveLength(3)
+    expect(screen.getByText(/\+1 more next-step available/)).toBeInTheDocument()
+  })
+
+  it('says the reader is on track when there is nothing to do', () => {
+    render(
+      <MemoryRouter>
+        <ActionItemsSection metrics={{ actionItems: [] } as unknown as BusinessMetrics} />
+      </MemoryRouter>
+    )
+    expect(screen.getByText(/on track/)).toBeInTheDocument()
   })
 })

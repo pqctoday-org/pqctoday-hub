@@ -176,9 +176,27 @@ export function RoadmapsTab({
   }
 
   const openTag = openTarget?.id ?? null
+  // A second chip says what the vendor's row rests on: a published roadmap, or only the analysis of
+  // other sources. A vendor with neither (listed because the reader chose its products) has no chip.
+  const basisOf = (e: RoadmapEntry): 'Published roadmap' | 'Enrichment only' | null =>
+    roadmapByVendorId.has(e.vendorId)
+      ? 'Published roadmap'
+      : enrichmentByVendorId.has(e.vendorId)
+        ? 'Enrichment only'
+        : null
+  const chipsOf = (e: RoadmapEntry) => {
+    const basis = basisOf(e)
+    return (
+      <>
+        <Chip family="support" word={e.support} />
+        {basis && <Chip family="category" word={basis} />}
+      </>
+    )
+  }
   const rowOf = (e: RoadmapEntry) => ({
     tag: e.vendorId,
     title: e.vendorName,
+    before: <Chip family="category" word="Vendor" />,
     meta: [
       myVendorIds.has(e.vendorId) ? 'Your vendor' : null,
       e.empty ? 'No published roadmap or enrichment data yet.' : metaDate('Verified', e.verified),
@@ -186,7 +204,7 @@ export function RoadmapsTab({
     ]
       .filter((m): m is string => Boolean(m))
       .slice(0, 2),
-    chips: <Chip family="support" word={e.support} />,
+    chips: chipsOf(e),
   })
 
   return (
@@ -215,6 +233,7 @@ export function RoadmapsTab({
 
       <FilterRow
         facetKey="support"
+        label="PQC support"
         facets={facets}
         value={supportWord ? supportSlug(supportWord) : null}
         onFacetChange={setSupport}
@@ -233,7 +252,8 @@ export function RoadmapsTab({
       {view === 'cards' ? (
         <RecordList
           title="Vendor roadmaps"
-          hideTitle
+          hideTitle={false}
+          aside={`${rows.length.toLocaleString('en-GB')} vendors`}
           rows={rows}
           total={rows.length}
           toRow={rowOf}
@@ -261,7 +281,7 @@ export function RoadmapsTab({
               key: 'support',
               header: 'Support',
               phone: 'status',
-              render: (e) => <Chip family="support" word={e.support} />,
+              render: chipsOf,
             },
             {
               key: 'productCount',

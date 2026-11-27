@@ -29,11 +29,9 @@ import type { ReportSectionId, ReportCTA } from '../../data/personaConfig'
 import { PERSONAS, pathModuleCount } from '../../data/learningPersonas'
 import type { PersonaId } from '../../data/learningPersonas'
 import { CardGrid, RoleButton, verbLabel } from '@/components/grammar'
-import { logEvent, personaLabel } from '@/utils/analytics'
 import { softwareData } from '../../data/migrateData'
 import { productMatchesIndustry } from '../../data/industryMatch'
 import { ASSESS_TO_THREATS_INDUSTRY } from './ReportThreatsAppendix'
-import { ReportCswp39Nav } from './ReportCswp39Nav'
 import { ReportLockedOverlay } from './redesign/ReportLockedOverlay'
 import { KpiEmptyState, KpiPreviewSkeleton } from './redesign/ReportKpiStates'
 import { ReportVerdictBlock } from './redesign/ReportVerdictBlock'
@@ -379,8 +377,8 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                 <div className="assess-report-full-content">
                   <div className="space-y-6 print:space-y-4">
                     {/* Header */}
-                    <div className="text-center">
-                      <div className="flex items-center justify-center gap-1.5">
+                    <div>
+                      <div className="flex items-center gap-1.5">
                         <p className="text-sm text-muted-foreground print:text-muted-foreground">
                           Generated on {generatedDate}
                         </p>
@@ -429,47 +427,6 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                       views — a recipient shouldn't be prompted to finish someone else's
                       assessment. */}
                     {!isComprehensive && <ReportUpgradeNudge shared={shared} />}
-
-                    {/* Top-3 actions hero (P15-P1-02) — teases the highest-priority
-                      recommended actions before the full report scroll. Hidden in print. */}
-                    {result.recommendedActions.length > 0 && (
-                      <div className="print:hidden">
-                        <CardGrid
-                          title="Do this first"
-                          cards={result.recommendedActions.slice(0, 6).map((a, i) => ({
-                            id: `action-${a.priority}`,
-                            title: a.action,
-                            body:
-                              a.category === 'immediate'
-                                ? 'Immediate · do now'
-                                : a.category === 'short-term'
-                                  ? 'Short-term · this quarter'
-                                  : 'Long-term · plan it',
-                            action: {
-                              label: verbLabel('open'),
-                              ariaLabel: `${verbLabel('open')} ${a.action}`,
-                              onClick: () => {
-                                logEvent(
-                                  'Top Three Actions',
-                                  'Action Clicked',
-                                  personaLabel(`report:${i + 1}:action-${a.priority}`)
-                                )
-                                const to = a.relatedModule || '#report-section-recommendedActions'
-                                if (to.startsWith('#'))
-                                  document
-                                    .getElementById(to.slice(1))
-                                    ?.scrollIntoView({ behavior: 'smooth' })
-                                else navigate(to)
-                              },
-                            },
-                          }))}
-                        />
-                      </div>
-                    )}
-
-                    {/* CSWP.39 navigation legend — re-groups report sections under the 5-step
-                      narrative shared with /business and /assess. Hidden in print. */}
-                    <ReportCswp39Nav />
 
                     {/* Phase overlay header — only when `?phase=` is active. Names the
                       Applied Quantum phase the report is narrowed to and offers a

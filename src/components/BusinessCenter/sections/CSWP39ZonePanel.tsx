@@ -60,6 +60,8 @@ export interface CSWP39ZonePanelProps {
   onDeleteArtifact: (doc: ExecutiveDocument) => void
   onRenameArtifact?: (id: string, newTitle: string) => void
   onCreateArtifact: (type: ExecutiveDocumentType) => void
+  /** The page already shows the zone's name as its section heading: leave it out of the panel's header. */
+  titleHidden?: boolean
 }
 
 /** Look up the zone sub-element label for an artifact type via the tool registry. */
@@ -124,6 +126,7 @@ export const CSWP39ZonePanel: React.FC<CSWP39ZonePanelProps> = ({
   onDeleteArtifact,
   onRenameArtifact,
   onCreateArtifact,
+  titleHidden,
 }) => {
   // eslint-disable-next-line security/detect-object-injection
   const detail = CSWP39_ZONE_DETAILS[zone]
@@ -187,7 +190,7 @@ export const CSWP39ZonePanel: React.FC<CSWP39ZonePanelProps> = ({
       <div className="flex items-start gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="type-block-title">{detail.title}</h3>
+            <h3 className={titleHidden ? 'sr-only' : 'type-block-title'}>{detail.title}</h3>
             {showAdvancedZoneMetadata(density) && (
               <>
                 <a
@@ -248,7 +251,7 @@ export const CSWP39ZonePanel: React.FC<CSWP39ZonePanelProps> = ({
       </div>
 
       {open && (
-        <div className="mt-3 pl-12 space-y-4">
+        <div className="mt-3 space-y-4">
           {/* Data wires — surface user-state from existing pages/stores
                (Migrate selection, Assess result, Compliance frameworks, etc.). */}
           {showZoneWires(density) && wireFor[zone] && (

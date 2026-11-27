@@ -5,6 +5,7 @@
  */
 import * as React from 'react'
 import { ChevronDown } from 'lucide-react'
+import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { formatDataSourceLine, formatDate, type DateInput } from '@/lib/format'
 import { RoleButton } from './RoleButton'
@@ -72,7 +73,33 @@ export interface NoticeLineProps {
   more?: React.ReactNode
   /** The folded explanation is open on arrival. */
   defaultOpen?: boolean
+  /** What this page's content is, in a few words, before the "not": "a fast-track report from 6 of 13 answers". */
+  about?: string
+  /** One action after the line ("Start assessment"); a Hub address is a link. */
+  action?: { label: string; href?: string; onClick?: () => void }
   className?: string
+}
+
+function NoticeActionLink({
+  href,
+  onClick,
+  children,
+}: {
+  href: string
+  onClick?: () => void
+  children: React.ReactNode
+}) {
+  const inRouter = useInRouterContext()
+  const cls = 'ml-2 underline underline-offset-2 font-semibold text-primary-legible'
+  return inRouter && /^\//.test(href) ? (
+    <Link to={href} onClick={onClick} className={cls}>
+      {children}
+    </Link>
+  ) : (
+    <a href={href} onClick={onClick} className={cls}>
+      {children}
+    </a>
+  )
 }
 
 const MORE_CLASS =
@@ -89,6 +116,8 @@ export function NoticeLine({
   moreHref,
   more,
   defaultOpen = false,
+  about,
+  action,
   className,
 }: NoticeLineProps) {
   const [open, setOpen] = React.useState(defaultOpen)
@@ -101,7 +130,7 @@ export function NoticeLine({
           ⓘ
         </span>
         <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-fg2">
-          About this content: educational — not {notA}.
+          About this content: educational — {about ? `${about}, ` : ''}not {notA}.
         </p>
         {moreHref ? (
           <a href={moreHref} className={cn(MORE_CLASS, 'inline-flex items-center')}>
@@ -122,6 +151,17 @@ export function NoticeLine({
             {label}
           </button>
         ) : null}
+        {action &&
+          (action.href ? (
+            <NoticeActionLink href={action.href} onClick={action.onClick}>
+              {action.label}
+            </NoticeActionLink>
+          ) : (
+            // eslint-disable-next-line no-restricted-syntax -- a slim band holds a text control, which Button's 36 px pill cannot be
+            <button type="button" className={MORE_CLASS} onClick={action.onClick}>
+              {action.label}
+            </button>
+          ))}
       </div>
       {more && (
         <div

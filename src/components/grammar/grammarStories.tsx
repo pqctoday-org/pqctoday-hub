@@ -68,6 +68,7 @@ import {
   SwitchField,
   StatTiles,
   StepStrip,
+  ProgressLine,
   TamperTest,
   TimelineLanes,
   ToolFrame,
@@ -614,7 +615,7 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
   },
   {
     id: 'blocks-flow',
-    covers: ['WizardStep', 'WizardOptions', 'Workbench', 'ProseBlock', 'StepStrip'],
+    covers: ['WizardStep', 'WizardOptions', 'Workbench', 'ProseBlock', 'StepStrip', 'ProgressLine'],
     render: () => (
       <div className="flex flex-col gap-4">
         <WizardStep
@@ -647,14 +648,16 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
         />
         <StepStrip
           label="Plan"
+          arrows
           steps={[
             { id: 's1', label: 'Inventory', count: 4 },
-            { id: 's2', label: 'Plan' },
+            { id: 's2', label: 'Plan', countLabel: '0/2' },
           ]}
           currentId="s2"
           doneIds={['s1']}
           onSelect={noop}
         />
+        <ProgressLine label="Progress" value={1} max={2} caption="1 of 2 done" />
       </div>
     ),
   },

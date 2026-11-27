@@ -8,7 +8,7 @@
  *  7 AccordionGroup  8 TimelineLanes  9 WizardStep  10 Workbench   11 ProseBlock  12 StepStrip
  */
 import * as React from 'react'
-import { Bookmark, Check, ChevronDown, SkipForward } from 'lucide-react'
+import { ArrowRight, Bookmark, Check, ChevronDown, SkipForward } from 'lucide-react'
 import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { formatNumberOrMissing } from '@/lib/format'
@@ -768,7 +768,7 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
       emptyThing={frame.emptyThing ?? 'cards'}
     >
       <ul
-        className={cn('grid grid-cols-1 gap-4', columns !== 1 && 'md:grid-cols-2 xl:grid-cols-3')}
+        className={cn('grid grid-cols-1 gap-3', columns !== 1 && 'md:grid-cols-2 xl:grid-cols-3')}
       >
         {cards.map((c) => (
           <StickerCard
@@ -777,7 +777,8 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
             data-record-tag={c.tag}
             tone={c.selected || c.emphasis ? 'highlight' : undefined}
             aria-current={c.selected ? 'true' : undefined}
-            className="flex flex-col gap-2"
+            padding="none"
+            className="flex flex-col gap-1.5 px-3.5 py-3"
             {...c.dataAttrs}
             {...Object.fromEntries(Object.entries(c.data ?? {}).map(([k, v]) => [`data-${k}`, v]))}
           >
@@ -803,7 +804,7 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
               <Heading className="type-block-title">{c.title}</Heading>
             )}
             {c.chips}
-            {c.body && <div className="type-body">{c.body}</div>}
+            {c.body && <div className="type-small text-muted-foreground">{c.body}</div>}
             {(c.action || c.startAction) && (
               <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
                 {c.action && renderAction(c.action)}
@@ -1132,8 +1133,16 @@ export interface WizardStepProps extends BlockBase {
   backOnFirst?: boolean
   /** What Continue says when the step is not the last one. Default Continue. */
   continueLabel?: string
-  /** 2 sets the options in two columns from 768 px; default one column. */
-  columns?: 1 | 2
+  /** 2 sets the options in two columns from 768 px, 3 in three from 1,024 px; default one column. */
+  columns?: 1 | 2 | 3
+  /** What sits first in the step, above the question: the progress line and the step strip. */
+  header?: React.ReactNode
+  /** The page already shows "Step n of N" as its own section heading: leave the label out here. */
+  hideStepCount?: boolean
+  /** Controls at the right of the button row, before Continue (Save link). */
+  endActions?: React.ReactNode
+  /** Back is a quiet link ("‹ Back") instead of a bordered button. */
+  quietBack?: boolean
   /**
    * A step whose `body` is long (a list of topic cards): the body scrolls inside its own region, so
    * the question, the body and the buttons fit one screen (`100dvh`). The region is named by the
@@ -1167,7 +1176,7 @@ export function WizardOptions({
   options: WizardOption[]
   value: string | null
   onChange: (value: string) => void
-  columns?: 1 | 2
+  columns?: 1 | 2 | 3
   /**
    * A step that takes several answers ("select all that apply"): the cards are check boxes in a
    * group named by `label`; `values` holds the chosen ones and `onToggle` flips one. `value` and
@@ -1182,12 +1191,16 @@ export function WizardOptions({
     <div
       role={multiple ? 'group' : 'radiogroup'}
       aria-label={label}
-      className={cn('grid grid-cols-1 gap-2', columns === 2 && 'md:grid-cols-2')}
+      className={cn(
+        'grid grid-cols-1 gap-2',
+        columns === 2 && 'md:grid-cols-2',
+        columns === 3 && 'md:grid-cols-2 lg:grid-cols-3'
+      )}
     >
       {options.map((o) => (
         <label
           key={o.value}
-          className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-2xl border border-border bg-card px-4 py-2 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-solid"
+          className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-[20px] border-2 border-border bg-card px-3.5 py-2 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-solid"
         >
           <input
             ref={o.inputRef}
@@ -1197,11 +1210,15 @@ export function WizardOptions({
             checked={multiple ? (values ?? []).includes(o.value) : value === o.value}
             aria-describedby={o.describedBy}
             onChange={() => (multiple ? onToggle?.(o.value) : onChange(o.value))}
-            className="mt-1"
+            className={cn(
+              'mt-0.5 size-[18px] shrink-0 appearance-none border-2 border-ink bg-card',
+              multiple ? 'rounded-md' : 'rounded-full',
+              'checked:border-ink checked:bg-highlight-border checked:shadow-[inset_0_0_0_3px_var(--color-card)]'
+            )}
           />
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="flex flex-wrap items-center gap-2">
-              <span className="type-body">{o.label}</span>
+              <span className="type-body font-semibold">{o.label}</span>
               {o.badge}
             </span>
             {o.description && (
@@ -1234,6 +1251,10 @@ export function WizardStep({
   backOnFirst,
   continueLabel,
   columns,
+  header,
+  hideStepCount,
+  endActions,
+  quietBack,
   fitViewport,
   statusLine,
   stickyActions,
@@ -1243,11 +1264,14 @@ export function WizardStep({
   const sticky = fitViewport || stickyActions
   return (
     <BlockFrame {...frame}>
-      <p className="type-eyebrow">
-        Step {step} of {total}
-      </p>
+      {header}
+      {!hideStepCount && (
+        <p className="type-eyebrow">
+          Step {step} of {total}
+        </p>
+      )}
       <fieldset className="flex min-w-0 flex-col gap-2">
-        <legend className="type-body font-semibold mb-2">{question}</legend>
+        <legend className="type-section-title mb-2">{question}</legend>
         {intro}
         {options.length > 0 && (
           <WizardOptions
@@ -1275,16 +1299,22 @@ export function WizardStep({
       <div
         className={cn(
           'flex flex-wrap items-center gap-2',
-          sticky && 'sticky bottom-0 z-10 bg-background py-2'
+          sticky && 'sticky bottom-0 z-10 bg-card py-2'
         )}
       >
         {onBack && (step > 1 || backOnFirst) && (
-          <RoleButton onClick={onBack}>{backLabel ?? verbLabel('back')}</RoleButton>
+          <RoleButton emphasis={quietBack ? 'quiet' : 'secondary'} onClick={onBack}>
+            {backLabel ?? verbLabel('back')}
+          </RoleButton>
+        )}
+        {endActions && (
+          <div className="ml-auto flex flex-wrap items-center gap-2">{endActions}</div>
         )}
         <RoleButton
           emphasis="primary"
           disabled={!(canContinue ?? value !== null)}
           onClick={onContinue}
+          className={endActions ? undefined : quietBack ? 'ml-auto' : undefined}
           data-workshop-target={continueTarget}
         >
           {last ? (finishLabel ?? verbLabel('finish')) : (continueLabel ?? verbLabel('continue'))}
@@ -1419,6 +1449,8 @@ export interface StripStep {
   detail?: string
   /** A mark after the label (for example a marker that two stages run together). */
   extra?: React.ReactNode
+  /** The count as text ("0/22", "—"), in place of the number `count`: a count out of a total. */
+  countLabel?: string
   /** A node at the end of the step (for example a progress ring). */
   trailing?: React.ReactNode
   /** Extra `data-*` attributes on the step's control, keyed without the `data-` prefix (for example a workshop target the cue clicks). */
@@ -1443,6 +1475,12 @@ export interface StepStripProps {
   label: string
   /** `vertical` stacks the stages in a column (a rail beside a panel); the default is a row. */
   orientation?: 'horizontal' | 'vertical'
+  /** The row wraps onto more lines instead of scrolling sideways. */
+  wrap?: boolean
+  /** An arrow between the stages (a sequence: zones of a plan, steps of a view). */
+  arrows?: boolean
+  /** Without it the stages carry no number in a circle (stages named by what they are). Default true. */
+  marks?: boolean
   className?: string
 }
 
@@ -1456,6 +1494,9 @@ export function StepStrip({
   onSelect,
   label,
   orientation = 'horizontal',
+  wrap,
+  arrows,
+  marks = true,
   className,
 }: StepStripProps) {
   const vertical = orientation === 'vertical'
@@ -1467,11 +1508,14 @@ export function StepStrip({
   return (
     // `relative`: the hidden "(done)" word of a finished step is absolutely placed, and without a
     // positioned wrapper it sits outside the scroller and widens the whole page on a phone.
-    <div className={cn('relative', !vertical && 'overflow-x-auto', className)}>
+    <div className={cn('relative', !vertical && !wrap && 'overflow-x-auto', className)}>
       <ol
         aria-label={label}
         data-block="12"
-        className={cn('flex gap-2', vertical ? 'flex-col' : 'w-max min-w-full')}
+        className={cn(
+          'flex items-center gap-2',
+          vertical ? 'flex-col' : wrap ? 'flex-wrap' : 'w-max min-w-full'
+        )}
       >
         {steps.map((s, i) => {
           const current = s.id === currentId
@@ -1479,26 +1523,28 @@ export function StepStrip({
           const done = doneIds.includes(s.id) && !skipped
           const body = (
             <>
-              <span aria-hidden="true" className="type-chip">
-                {done ? (
-                  <Check size={12} />
-                ) : skipped ? (
-                  <SkipForward size={12} />
-                ) : (
-                  (s.mark ?? i + 1)
-                )}
-              </span>
+              {(marks || done || skipped) && (
+                <span aria-hidden="true" className="type-chip">
+                  {done ? (
+                    <Check size={12} />
+                  ) : skipped ? (
+                    <SkipForward size={12} />
+                  ) : (
+                    (s.mark ?? i + 1)
+                  )}
+                </span>
+              )}
               {s.detail ? (
                 <span className="flex min-w-0 flex-1 flex-col text-left">
                   <span className="type-small font-semibold">{s.label}</span>
                   <span className="type-chip text-muted-foreground">{s.detail}</span>
                 </span>
               ) : (
-                <span className="type-small font-semibold">{s.label}</span>
+                <span className="type-small font-bold">{s.label}</span>
               )}
               {s.extra}
-              {s.count !== undefined && (
-                <span className="type-chip text-muted-foreground">{s.count}</span>
+              {(s.countLabel ?? s.count) !== undefined && (
+                <span className="type-chip text-muted-foreground">{s.countLabel ?? s.count}</span>
               )}
               {s.trailing}
               {done && <span className="sr-only">(done)</span>}
@@ -1508,9 +1554,15 @@ export function StepStrip({
             </>
           )
           const cls = cn(
-            'flex min-h-[44px] items-center gap-2 border-2 px-3',
-            vertical ? 'w-full rounded-2xl py-1.5' : 'rounded-full',
-            current ? 'border-highlight-border bg-highlight' : 'border-border bg-card',
+            'flex items-center gap-1.5 border-2 px-3',
+            vertical
+              ? 'min-h-[44px] w-full rounded-2xl py-1.5'
+              : 'min-h-[30px] rounded-full py-0.5 max-md:min-h-[44px]',
+            current
+              ? 'border-highlight-border bg-highlight'
+              : done
+                ? 'border-chip-ok-border bg-card text-chip-ok-fg'
+                : 'border-ink bg-card',
             skipped && !current && 'border-dashed'
           )
           const dataAttrs = Object.fromEntries(
@@ -1520,7 +1572,7 @@ export function StepStrip({
             <li
               key={s.id}
               aria-current={current ? 'step' : undefined}
-              className={vertical ? 'w-full' : undefined}
+              className={cn(vertical ? 'w-full' : undefined, arrows && 'flex items-center gap-2')}
             >
               {s.href && !disabledIds.includes(s.id) ? (
                 inRouter && /^\//.test(s.href) ? (
@@ -1554,10 +1606,51 @@ export function StepStrip({
                   {body}
                 </div>
               )}
+              {arrows && i < steps.length - 1 && (
+                <ArrowRight
+                  size={14}
+                  aria-hidden="true"
+                  className="shrink-0 text-muted-foreground"
+                />
+              )}
             </li>
           )
         })}
       </ol>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ Progress line */
+
+export interface ProgressLineProps {
+  /** How many are done. */
+  value: number
+  /** Out of how many. */
+  max: number
+  /** What the bar counts, for assistive technology: "Assessment progress". */
+  label: string
+  /** The text at the right of the bar ("1 of 13 answered · ~5 min left"). */
+  caption?: React.ReactNode
+  className?: string
+}
+
+/** A bar with a caption at its right: how far a reader is through a run of steps. */
+export function ProgressLine({ value, max, label, caption, className }: ProgressLineProps) {
+  const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0
+  return (
+    <div className={cn('flex items-center gap-3', className)}>
+      <div
+        role="progressbar"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        className="h-2.5 flex-1 overflow-hidden rounded-full bg-chip-info-bg"
+      >
+        <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+      </div>
+      {caption && <p className="type-small shrink-0 text-muted-foreground">{caption}</p>}
     </div>
   )
 }

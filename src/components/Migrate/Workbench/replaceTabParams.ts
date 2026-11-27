@@ -29,6 +29,7 @@ const SUPPORT_SLUG_BY_PQC: Record<Exclude<ProductFacets['pqc'], 'all'>, string> 
   psk: 'psk-only',
   none: 'none',
   unknown: 'not-determined',
+  unsupported: 'none-or-not-determined',
 }
 
 export const supportSlugOfPqc = (pqc: ProductFacets['pqc']): string | null =>
@@ -40,7 +41,7 @@ export const pqcOfSupportSlug = (slug: string | null | undefined): ProductFacets
 
 const FACET_VALUES: { [K in keyof ProductFacets]: ReadonlyArray<ProductFacets[K]> } = {
   population: ['pqc_relevant', 'migration_baseline'],
-  pqc: ['available', 'partial', 'psk', 'planned', 'none', 'unknown'],
+  pqc: ['available', 'partial', 'psk', 'planned', 'none', 'unknown', 'unsupported'],
   certified: ['linked', 'none'],
   hybrid: ['tls-default', 'kem-api', 'sig-api'],
 }

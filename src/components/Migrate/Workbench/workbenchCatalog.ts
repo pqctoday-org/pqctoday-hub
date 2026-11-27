@@ -37,6 +37,24 @@ for (const list of INDEX.values()) {
   })
 }
 
+const sortProducts = (list: SoftwareItem[]): SoftwareItem[] =>
+  list.sort((a, b) => {
+    const ra = PQC_STATUS_RANK[productPqcStatus(a).status]
+    const rb = PQC_STATUS_RANK[productPqcStatus(b).status]
+    if (ra !== rb) return ra - rb
+    const fa = (a.fipsValidated || '').toLowerCase().startsWith('yes') ? 0 : 1
+    const fb = (b.fipsValidated || '').toLowerCase().startsWith('yes') ? 0 : 1
+    if (fa !== fb) return fa - fb
+    return a.softwareName.localeCompare(b.softwareName)
+  })
+
+/** Every catalogue product, in the same order as a domain's list (support first, then FIPS, then name). */
+export const allCatalogProducts: SoftwareItem[] = sortProducts([...INDEX.values()].flat())
+
+/** The domain a product is filed under (null when none: the coverage test forbids that for active rows). */
+export const domainOfProduct = (p: SoftwareItem): DomainId | null =>
+  classifyProductDomain(p.categoryName, p.infrastructureLayer)
+
 /** Products whose domain === the given domain id (already status-sorted). */
 export function productsForDomain(domain: DomainId): SoftwareItem[] {
   return INDEX.get(domain) ?? []
@@ -110,7 +128,7 @@ export function filterProducts(
 /** Facet filters on the product list (migrate remediation r2 J2). 'all' = no filter. */
 export interface ProductFacets {
   population: 'all' | 'pqc_relevant' | 'migration_baseline'
-  pqc: 'all' | 'available' | 'partial' | 'psk' | 'planned' | 'none' | 'unknown'
+  pqc: 'all' | 'available' | 'partial' | 'psk' | 'planned' | 'none' | 'unknown' | 'unsupported'
   certified: 'all' | 'linked' | 'none'
   /** Hybrid KEM / composite-signature support; products not yet assessed never match. */
   hybrid: 'all' | HybridFacet
@@ -143,7 +161,13 @@ export function applyProductFacets(
           : s === 'roadmap' || s === 'planned'
             ? 'planned'
             : 'unknown'
-      if (bucket !== facets.pqc) return false
+      // 'unsupported' is the stat tile's "none or not determined": both buckets together.
+      if (
+        facets.pqc === 'unsupported'
+          ? bucket !== 'none' && bucket !== 'unknown'
+          : bucket !== facets.pqc
+      )
+        return false
     }
     if (facets.certified !== 'all' && hasCert(p) !== (facets.certified === 'linked')) return false
     if (facets.hybrid !== 'all' && !matchesHybridFacet(p, facets.hybrid)) return false

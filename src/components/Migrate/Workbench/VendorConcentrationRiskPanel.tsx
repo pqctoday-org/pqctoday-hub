@@ -24,7 +24,7 @@ export function VendorConcentrationRiskPanel({ openRef }: { openRef?: string } =
   }, [openRef])
   const [dismissed, setDismissed] = useState<string | null>(null)
   return (
-    <div className="mb-4 space-y-3">
+    <div className="space-y-3">
       {openRef && !openDomain && dismissed !== openRef && (
         <DeepLinkNotice
           kind="not-found"
@@ -45,20 +45,19 @@ export function VendorConcentrationRiskPanel({ openRef }: { openRef?: string } =
       <StatTiles
         title="Catalog concentration & evidence signals"
         hideTitle={false}
+        description={
+          selectedCount > 0
+            ? `Describes the ${selectedCount} catalog example${selectedCount !== 1 ? 's' : ''} you selected; it is not an assessment of your estate or suppliers.`
+            : 'Describes the full tracked catalog. These review cues are not likelihood, vendor-risk, suitability or compliance scores.'
+        }
         tiles={risks.map((risk) => ({
           id: risk.key,
           label: risk.title,
           value: risk.headline,
           hint: risk.detail,
           cue: risk.severe ? 'Review cue' : undefined,
-          origin: { word: 'Catalogue' as const },
         }))}
       />
-      <p className="type-small text-muted-foreground">
-        {selectedCount > 0
-          ? `Describes the ${selectedCount} catalog example${selectedCount !== 1 ? 's' : ''} you selected; it is not an assessment of your estate or suppliers.`
-          : 'Describes the full tracked catalog. These review cues are not likelihood, vendor-risk, suitability or compliance scores.'}
-      </p>
     </div>
   )
 }

@@ -2,7 +2,7 @@
 //
 // The question pane in the UX grammar's wizard block (block 9): "Step n of N", the question, the
 // options as a radiogroup (or the step's own control), Back, and Continue (off until the question
-// is answered). Above the options sit the domain, the optional mark, the CSWP.39 badge, one line on
+// is answered). Above the options sit the optional mark, one line on
 // what the answer changes, and the single assist strip; after the buttons, Copy link, Start over and
 // Skip step. The step bodies keep their own option grids, escape hatches and import toggles.
 import React, { useState } from 'react'
@@ -12,10 +12,7 @@ import { Button } from '../../ui/button'
 import { Chip, RoleButton, WizardStep, verbLabel } from '@/components/grammar'
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
 import { logAssessReset } from '../../../utils/analytics'
-import { CSWP39StepBadge } from '../../shared/CSWP39StepBadge'
-import { ASSESS_STEP_TO_CSWP39 } from '../../../data/assessStepToCswp39'
 import { StepPersonaInfoModal } from '../steps/StepPersonaInfoModal'
-import { DOMAIN_META } from './tones'
 import { STEP_META } from './assessFlowModel'
 import { STEP_COMPONENTS } from './stepRegistry'
 import { AssessAssistStrip } from './AssessAssistStrip'
@@ -24,8 +21,8 @@ import { useSingleChoiceStep } from './useSingleChoiceStep'
 
 interface AssessQuestionPaneProps {
   flow: AssessFlow
-  /** Back from the first step returns to the chooser. */
-  onExitToChooser: () => void
+  /** The progress line and step pills, drawn first inside the question's card. */
+  header?: React.ReactNode
   /** Present while editing one answer from Review. */
   onSaveEdit?: () => void
   onCancelEdit?: () => void
@@ -33,7 +30,7 @@ interface AssessQuestionPaneProps {
 
 export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
   flow,
-  onExitToChooser,
+  header,
   onSaveEdit,
   onCancelEdit,
 }) => {
@@ -46,11 +43,8 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
   const [infoOpen, setInfoOpen] = useState(false)
 
   const meta = STEP_META[activeKey]
-  const domain = DOMAIN_META[meta.domain]
   // Industry and jurisdiction are plain single choices: the block draws their options itself.
   const single = useSingleChoiceStep(activeKey)
-  // eslint-disable-next-line security/detect-object-injection
-  const cswp = ASSESS_STEP_TO_CSWP39[activeKey]
   const isLast = stepIdx === total - 1
 
   const saveLink = () => {
@@ -67,7 +61,7 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-3.5">
-      <div className="glass-panel p-4 sm:p-6">
+      <div>
         <WizardStep
           title={meta.question}
           hideTitle
@@ -77,43 +71,43 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
           options={single?.options}
           value={single?.value}
           onChange={single?.onChange}
-          columns={2}
+          columns={3}
+          header={header}
+          hideStepCount
+          quietBack
           canContinue={canProceed}
           last={isLast || !!onSaveEdit}
           finishLabel={onSaveEdit ? 'Save and return' : 'Review answers'}
           continueLabel={onSaveEdit ? 'Save and return' : undefined}
           continueTarget={isLast ? 'assess-submit' : 'assess-next'}
-          backOnFirst
-          backLabel={onCancelEdit ? 'Back to review' : undefined}
-          onBack={() =>
-            onCancelEdit ? onCancelEdit() : stepIdx === 0 ? onExitToChooser() : flow.back()
-          }
+          backLabel={onCancelEdit ? '‹ Back to review' : '‹ Back'}
+          backOnFirst={!!onCancelEdit}
+          onBack={() => (onCancelEdit ? onCancelEdit() : flow.back())}
           onContinue={() => {
             if (onSaveEdit && canProceed) onSaveEdit()
             else flow.next()
           }}
           intro={
             <div className="flex flex-col gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <Chip family="category" word={domain.label} />
-                {meta.freelyOptional && <Chip family="category" word="Optional" />}
-                {cswp && (
-                  <CSWP39StepBadge
-                    stepId={cswp}
-                    hint={`This wizard step feeds the CSWP.39 ${cswp} step on the Command Center.`}
-                  />
-                )}
+              <div className="flex items-start gap-2">
+                <p className="type-small flex-1 text-muted-foreground">
+                  {meta.freelyOptional && (
+                    <span className="mr-2 inline-flex align-middle">
+                      <Chip family="category" word="Optional" />
+                    </span>
+                  )}
+                  {meta.subtitle}
+                </p>
                 <Button
                   variant="ghost"
                   onClick={() => setInfoOpen(true)}
-                  className="ml-auto h-auto rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                  className="-mt-1.5 h-auto shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary"
                   aria-label="How this step is personalized"
                   title="How this step is personalized"
                 >
                   <Info size={14} />
                 </Button>
               </div>
-              <p className="type-small text-muted-foreground">{meta.subtitle}</p>
               {/* B+ remediation 4.4 (2026-08-10): what THIS answer changes downstream. The review's
                   cheapest educational move: the wizard's real failure mode is people answering
                   "I don't know" to the questions that matter most, because nothing tells them the
@@ -154,15 +148,17 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
               </RoleButton>
             ) : undefined
           }
+          endActions={
+            <RoleButton
+              emphasis="quiet"
+              onClick={saveLink}
+              title="Copy a link to resume from this step"
+            >
+              {verbLabel('copyLink')}
+            </RoleButton>
+          }
           footerActions={
             <>
-              <RoleButton
-                emphasis="quiet"
-                onClick={saveLink}
-                title="Copy a link to resume from this step"
-              >
-                {verbLabel('copyLink')}
-              </RoleButton>
               <RoleButton
                 emphasis="quiet"
                 onClick={() => {

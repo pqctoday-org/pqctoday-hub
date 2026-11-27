@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, AlertTriangle } from 'lucide-react'
-import type { PersonaId } from '@/data/learningPersonas'
+import { PERSONAS, type PersonaId } from '@/data/learningPersonas'
 import {
   REPLACE_ASSETS,
   DOMAINS,
@@ -13,10 +13,22 @@ import { deprecatedProductCount } from '@/data/migrateData'
 import { useMigrateSelectionStore } from '@/store/useMigrateSelectionStore'
 import { logMigrateAction } from '@/utils/analytics'
 import { formatDate } from '@/lib/format'
-import { Chip, DataTable, FilterRow, RoleButton, type FacetOption } from '@/components/grammar'
+import {
+  Chip,
+  FacetPill,
+  FilterRow,
+  LensBar,
+  RecordList,
+  RoleButton,
+  StatTiles,
+  type FacetOption,
+} from '@/components/grammar'
+import { StickerCard } from '@/components/storybook'
 import { AreaPicker } from './AreaPicker'
 import { MigrateRecordViewer } from './MigrateRecordViewer'
 import {
+  allCatalogProducts,
+  domainOfProduct,
   productsForDomain,
   filterProducts,
   applyProductFacets,
@@ -35,9 +47,27 @@ import {
   type ReplaceViewState,
 } from './replaceTabParams'
 import { productFipsBadge, productSupportWord } from './productStatus'
-import { SUPPORT_WORDS, supportSlug } from './roadmapEntries'
+import { supportSlug, type SupportWord } from './roadmapEntries'
 
 const ASSET_BY_ID = new Map<string, ReplaceAsset>(REPLACE_ASSETS.map((a) => [a.id, a]))
+
+/** The support pills in the page mockup's order; a word with no product in the list is left out. */
+const SUPPORT_PILL_ORDER: readonly SupportWord[] = [
+  'Available',
+  'Partial',
+  'Planned',
+  'PSK only',
+  'Not determined',
+  'None',
+]
+
+/** The four stat tiles over the catalogue: each filters the list it counts. */
+const SUPPORT_TILES: { id: string; label: string; pqc: ProductFacets['pqc'] }[] = [
+  { id: 'available', label: 'available', pqc: 'available' },
+  { id: 'partial', label: 'partial', pqc: 'partial' },
+  { id: 'planned', label: 'planned or on a roadmap', pqc: 'planned' },
+  { id: 'unsupported', label: 'none or not determined', pqc: 'unsupported' },
+]
 
 const hasCertLink = (p: SoftwareItem) => getCertsForProduct(p.productId, p.softwareName).length > 0
 
@@ -84,7 +114,7 @@ interface ReplaceTabProps {
    *  Back that removes it collapses the row that was opened. */
   openProductId?: string
   /** A row expanded by hand (parent pushes ?product=<id>). */
-  onProductOpen?: (productId: string, domain: DomainId) => void
+  onProductOpen?: (productId: string, domain?: DomainId) => void
   /** A row collapsed by hand (parent drops ?product= if it names it). */
   onProductClose?: (productId: string) => void
 }
@@ -111,7 +141,11 @@ export function ReplaceTab({
   const togglePlanAsset = useMigrateSelectionStore((s) => s.togglePlanAsset)
   const chooseProduct = useMigrateSelectionStore((s) => s.chooseProduct)
 
-  const [selectedDomain, setSelectedDomain] = useState<DomainId | null>(initialDomain ?? 'tls')
+  // No area is open until the reader (or a link) opens one: the page starts on the areas.
+  const [selectedDomain, setSelectedDomain] = useState<DomainId | null>(initialDomain ?? null)
+  // The persona whose narrowed set the reader cleared with the Role pill: tracking the persona,
+  // not a boolean, brings narrowing back when another persona is chosen.
+  const [dismissedFor, setDismissedFor] = useState<PersonaId | null>(null)
   // The open product (the record viewer): the address when the page owns it, else this tab's own.
   const [localOpen, setLocalOpen] = useState<string | null>(null)
   const [filter, setFilter] = useState(initialFilter ?? urlFilter ?? '')
@@ -201,20 +235,10 @@ export function ReplaceTab({
     else onFilterStateChange?.(state)
   }
 
-  const onSelect = (d: DomainId) => {
+  const onSelect = (d: DomainId | null) => {
     setSelectedDomain(d)
     setFilter('')
     setProductIdFilter(undefined)
-    onViewChange?.(d, { filter: '' })
-  }
-
-  // A catalog-wide product search (the area picker's search box) jumping
-  // straight to one specific product — set its domain AND narrow the list to
-  // just that product, rather than landing on the domain's full, unfiltered list.
-  const onSelectProduct = (d: DomainId, productId: string) => {
-    setSelectedDomain(d)
-    setFilter('')
-    setProductIdFilter([productId])
     onViewChange?.(d, { filter: '' })
   }
 
@@ -226,14 +250,43 @@ export function ReplaceTab({
   }
 
   const asset = selectedDomain ? (ASSET_BY_ID.get(selectedDomain) ?? null) : null
+  // The list: one area's products when an area is open, else the whole catalogue.
   const products = useMemo(
-    () => (selectedDomain ? productsForDomain(selectedDomain) : []),
+    () => (selectedDomain ? productsForDomain(selectedDomain) : allCatalogProducts),
     [selectedDomain]
   )
   const filtered = useMemo(
     () =>
       applyProductFacets(filterProducts(products, filter, productIdFilter), facets, hasCertLink),
     [products, filter, productIdFilter, facets]
+  )
+  const categoryCount = useMemo(
+    () => new Set(filtered.map((p) => p.categoryName || '')).size,
+    [filtered]
+  )
+
+  // Role narrowing: on for the reader's role by default, shown as the Role pill, cleared with
+  // "All roles". Researcher and curious readers have no narrowed set.
+  const narrowed = useMemo(
+    () => (persona ? REPLACE_ASSETS.filter((a) => a.focusPersonas.includes(persona)) : []),
+    [persona]
+  )
+  const narrowingActive = narrowed.length > 0 && dismissedFor !== persona
+  const q = filter.trim().toLowerCase()
+  const areaIds = useMemo(
+    () =>
+      [...(narrowingActive ? narrowed : REPLACE_ASSETS)]
+        .sort((a, b) => a.wave - b.wave)
+        .filter((a) => !q || a.label.toLowerCase().includes(q))
+        .map((a) => a.id),
+    [narrowingActive, narrowed, q]
+  )
+  const foundationIds = useMemo(
+    () =>
+      (Object.values(DOMAINS) as { id: DomainId; label: string; kind: string }[])
+        .filter((d) => d.kind === 'foundation' && (!q || d.label.toLowerCase().includes(q)))
+        .map((d) => d.id),
+    [q]
   )
 
   // With the address in charge (the page passes onProductOpen) the open product is ?open=; Back
@@ -243,7 +296,7 @@ export function ReplaceTab({
     : (localOpen ?? expandProductId ?? null)
   const openProduct = (tag: string) => {
     setLocalOpen(tag)
-    if (selectedDomain) onProductOpen?.(tag, selectedDomain)
+    onProductOpen?.(tag, selectedDomain ?? undefined)
   }
   const closeViewer = () => {
     const closing = viewerTag
@@ -251,19 +304,14 @@ export function ReplaceTab({
     if (closing) onProductClose?.(closing)
   }
 
-  const supportCounts = useMemo(() => {
-    const out = Object.fromEntries(SUPPORT_WORDS.map((w) => [w, 0])) as Record<
-      (typeof SUPPORT_WORDS)[number],
-      number
-    >
-    for (const p of products) out[productSupportWord(p)] += 1
-    return out
-  }, [products])
-  const supportFacets: FacetOption[] = SUPPORT_WORDS.map((w) => ({
+  // Counts come from the same facet the pill and the tile set, so a pill's number is the list's length.
+  const supportCount = (pqc: ProductFacets['pqc']): number =>
+    applyProductFacets(products, { ...NO_FACETS, pqc }, hasCertLink).length
+  const supportFacets: FacetOption[] = SUPPORT_PILL_ORDER.map((w) => ({
     slug: supportSlug(w),
     label: w,
-    count: supportCounts[w],
-  }))
+    count: supportCount(pqcOfSupportSlug(supportSlug(w))),
+  })).filter((f) => (f.count ?? 0) > 0 || f.slug === supportSlugOfPqc(facets.pqc))
   const activeFilterText = [
     filter.trim() ? `Search: ${filter.trim()}` : null,
     ...Object.entries(facets)
@@ -280,211 +328,275 @@ export function ReplaceTab({
     reportFilterState({ filter: '', facets: NO_FACETS })
   }
 
+  const productRow = (p: SoftwareItem) => {
+    const fips = productFipsBadge(p)
+    const domain = domainOfProduct(p) ?? selectedDomain
+    return {
+      tag: p.productId || p.softwareName,
+      title: p.softwareName,
+      before: <Chip family="category" word="Product" />,
+      meta: [
+        [p.categoryName, p.latestVersion].filter(Boolean).join(' · '),
+        p.lastVerifiedDate ? `Verified ${formatDate(p.lastVerifiedDate, 'day')}` : '',
+      ].filter(Boolean),
+      chips: (
+        <>
+          <Chip family="support" word={productSupportWord(p)} />
+          {fips && <Chip family="category" word={fips.label} />}
+        </>
+      ),
+      trailing: domain ? (
+        <ChooseButton
+          product={p}
+          chosen={(choice[domain] ?? []).includes(p.softwareName)}
+          onChoose={() => chooseProduct(domain, p.softwareName)}
+        />
+      ) : undefined,
+    }
+  }
+
+  const tiles = SUPPORT_TILES.map((t) => ({
+    id: t.id,
+    label: t.label,
+    value: supportCount(t.pqc).toLocaleString('en-GB'),
+    action: 'Filter the list ›',
+    pressed: facets.pqc === t.pqc,
+    onSelect: () => setFacet((f) => ({ ...f, pqc: f.pqc === t.pqc ? 'all' : t.pqc })),
+  }))
+
   return (
     <div className="flex flex-col gap-4">
-      <AreaPicker
-        persona={persona}
-        selectedDomain={selectedDomain}
-        onSelect={onSelect}
-        onSelectProduct={onSelectProduct}
+      <LensBar
+        dimensions={[
+          {
+            dimension: 'Role',
+            available: true,
+            options: [],
+            value: null,
+            // The reader's chosen role narrows the areas; the pill shows it and "All roles" clears it.
+            control: (
+              <FilterDropdown
+                pill="Role"
+                disabled={narrowed.length === 0}
+                items={[
+                  { id: 'All', label: 'All roles' },
+                  ...(persona && narrowed.length > 0
+                    ? [{ id: persona, label: PERSONAS[persona].label }]
+                    : []),
+                ]}
+                selectedId={persona && narrowingActive ? persona : 'All'}
+                onSelect={(id) => {
+                  if (id === 'All') {
+                    logMigrateAction('See All Clicked', persona ?? undefined)
+                    setDismissedFor(persona)
+                  } else setDismissedFor(null)
+                }}
+                defaultLabel="All roles"
+                ariaLabel="Role"
+              />
+            ),
+          },
+          { dimension: 'Industry', available: false, options: [], value: null },
+          { dimension: 'Geography', available: false, options: [], value: null },
+          { dimension: 'NICE area', available: false, options: [], value: null },
+          { dimension: 'Proficiency', available: false, options: [], value: null },
+        ]}
+        onChange={() => {}}
+      />
+      <FilterRow
+        facetKey="support"
+        label="PQC support"
+        facets={supportFacets}
+        value={facets.pqc === 'all' ? null : supportSlugOfPqc(facets.pqc)}
+        onFacetChange={(slug) => setFacet((f) => ({ ...f, pqc: pqcOfSupportSlug(slug) }))}
+        extra={
+          facets.pqc === 'unsupported' ? (
+            <FacetPill
+              label="None or not determined"
+              pressed
+              onToggle={() => setFacet((f) => ({ ...f, pqc: 'all' }))}
+            />
+          ) : undefined
+        }
+        search={{
+          value: filter,
+          label: 'Search migrate',
+          onChange: (v) => {
+            setFilter(v)
+            // Typing a fresh search must win over a stale deep-link id set —
+            // filterProducts() would otherwise keep ignoring it.
+            setProductIdFilter(undefined)
+            reportFilterState({ filter: v })
+          },
+        }}
       />
 
-      <div className="min-w-0">
-        {asset ? (
-          <>
-            <AssetDetailCard
-              asset={asset}
-              inPlan={plan.includes(asset.id)}
-              onToggle={() => togglePlanAsset(asset.id)}
-            />
-            {(asset.decision === 'mitigate' || asset.decision === 'roadmap') && (
-              <div className="mt-3">
+      {!selectedDomain && (
+        <>
+          <StatTiles
+            title="PQC support in the catalogue"
+            hideTitle={false}
+            aside="grouped from each product's pqc_support text"
+            tiles={tiles}
+          />
+          <AreaPicker
+            selectedDomain={selectedDomain}
+            areaIds={areaIds}
+            foundationIds={foundationIds}
+            onSelect={onSelect}
+            searchText={filter.trim()}
+            onClearSearch={() => {
+              setFilter('')
+              reportFilterState({ filter: '' })
+            }}
+          />
+        </>
+      )}
+
+      {selectedDomain && (
+        <div className="flex flex-col gap-3">
+          <RoleButton emphasis="quiet" dense onClick={() => onSelect(null)} className="self-start">
+            ‹ All areas
+          </RoleButton>
+          {asset ? (
+            <>
+              <AssetDetailCard
+                asset={asset}
+                inPlan={plan.includes(asset.id)}
+                onToggle={() => togglePlanAsset(asset.id)}
+              />
+              {(asset.decision === 'mitigate' || asset.decision === 'roadmap') && (
                 <GapCard asset={asset} hasCandidates={products.length > 0} />
-              </div>
-            )}
-          </>
-        ) : selectedDomain ? (
-          <div className="rounded-2xl border border-border bg-card p-4">
-            <h2 className="type-section-title">{DOMAINS[selectedDomain].label}</h2>
-            <p className="mt-1 type-small text-muted-foreground">
-              Foundational building blocks &amp; tooling — browse the full set below.
-            </p>
-          </div>
-        ) : null}
-
-        {selectedDomain && (
-          <div className="mt-4 flex flex-col gap-3">
-            <FilterRow
-              facetKey="support"
-              facets={supportFacets}
-              value={facets.pqc === 'all' ? null : supportSlugOfPqc(facets.pqc)}
-              onFacetChange={(slug) => setFacet((f) => ({ ...f, pqc: pqcOfSupportSlug(slug) }))}
-              search={{
-                value: filter,
-                label: 'Filter products',
-                onChange: (v) => {
-                  setFilter(v)
-                  // Typing a fresh search must win over a stale deep-link id set —
-                  // filterProducts() would otherwise keep ignoring it.
-                  setProductIdFilter(undefined)
-                  reportFilterState({ filter: v })
-                },
-              }}
-            />
-            <div className="flex flex-wrap items-center gap-2">
-              <FilterDropdown
-                size="sm"
-                ariaLabel="Filter by catalogue population"
-                defaultLabel="All products"
-                items={[
-                  { id: 'pqc_relevant', label: 'PQC capability or plan' },
-                  { id: 'migration_baseline', label: 'Migration baseline (no confirmed PQC)' },
-                ]}
-                selectedId={facets.population === 'all' ? 'All' : facets.population}
-                onSelect={(id) =>
-                  setFacet((f) => ({
-                    ...f,
-                    population: (id === 'All' || !id ? 'all' : id) as ProductFacets['population'],
-                  }))
-                }
-              />
-              <FilterDropdown
-                size="sm"
-                ariaLabel="Filter by certification link"
-                defaultLabel="Any certification"
-                items={[
-                  { id: 'linked', label: 'Has a certification link' },
-                  { id: 'none', label: 'No certification link' },
-                ]}
-                selectedId={facets.certified === 'all' ? 'All' : facets.certified}
-                onSelect={(id) =>
-                  setFacet((f) => ({
-                    ...f,
-                    certified: (id === 'All' || !id ? 'all' : id) as ProductFacets['certified'],
-                  }))
-                }
-              />
-              <FilterDropdown
-                size="sm"
-                ariaLabel="Filter by hybrid support"
-                defaultLabel="Any hybrid support"
-                items={(Object.keys(HYBRID_FACET_LABEL) as HybridFacet[]).map((id) => ({
-                  id,
-                  label: HYBRID_FACET_LABEL[id],
-                }))}
-                selectedId={facets.hybrid === 'all' ? 'All' : facets.hybrid}
-                onSelect={(id) =>
-                  setFacet((f) => ({
-                    ...f,
-                    hybrid: (id === 'All' || !id ? 'all' : id) as ProductFacets['hybrid'],
-                  }))
-                }
-              />
-            </div>
-            {facetsBeforeLink && (
-              <DeepLinkNotice
-                kind="widened"
-                message="The linked product was hidden by your filters, so they were cleared to show it."
-                onUndo={() => {
-                  setFacets(facetsBeforeLink)
-                  setFacetsBeforeLink(null)
-                  // Restoring facets is not "moving on" — the link stays.
-                  onFilterStateChange?.({ facets: facetsBeforeLink })
-                }}
-                onDismiss={() => setFacetsBeforeLink(null)}
-              />
-            )}
-            {deprecatedProductCount > 0 && (
-              <p className="type-small text-muted-foreground">
-                {deprecatedProductCount} additional catalog{' '}
-                {deprecatedProductCount === 1 ? 'entry is' : 'entries are'} currently hidden pending
-                downloadable proof.
+              )}
+            </>
+          ) : (
+            <StickerCard>
+              <h2 className="type-section-title">{DOMAINS[selectedDomain].label}</h2>
+              <p className="mt-1 type-small text-muted-foreground">
+                Foundational building blocks &amp; tooling — browse the full set below.
               </p>
-            )}
+            </StickerCard>
+          )}
+        </div>
+      )}
 
-            {products.length === 0 ? (
-              <DataTable
-                title={asset ? 'Products that replace this' : 'Products'}
-                columns={[{ key: 'softwareName', header: 'Product' }]}
-                rows={[]}
-                getTag={(p: SoftwareItem) => p.productId}
-                onOpen={() => {}}
-                emptyThing="products mapped here"
-                onSuggest={
-                  onGoToRoadmaps
-                    ? () => {
-                        logMigrateAction(
-                          'Check Vendor Roadmaps Instead',
-                          selectedDomain ?? undefined
-                        )
-                        onGoToRoadmaps()
-                      }
-                    : undefined
-                }
-              />
-            ) : (
-              <DataTable
-                title={`${asset ? 'Products that replace this' : 'Products'} · ${products.length} in catalog`}
-                rows={filtered}
-                pageSize={25}
-                getTag={(p) => p.productId || p.softwareName}
-                onOpen={openProduct}
-                openTag={viewerTag}
-                emptyThing="products"
-                activeFilter={activeFilterText || undefined}
-                onClearFilters={clearAllFilters}
-                columns={[
-                  { key: 'softwareName', header: 'Product', phone: 'title' },
-                  { key: 'categoryName', header: 'Category', phone: 'meta' },
-                  {
-                    key: 'support',
-                    header: 'Support',
-                    phone: 'status',
-                    render: (p) => <Chip family="support" word={productSupportWord(p)} />,
-                  },
-                  {
-                    key: 'fips',
-                    header: 'FIPS 140-3',
-                    render: (p) => {
-                      const fips = productFipsBadge(p)
-                      return fips ? <Chip family="category" word={fips.label} /> : null
-                    },
-                  },
-                  {
-                    key: 'verified',
-                    header: 'Verified',
-                    phone: 'meta',
-                    render: (p) =>
-                      p.lastVerifiedDate ? formatDate(p.lastVerifiedDate, 'day') : 'Not recorded',
-                  },
-                  {
-                    key: 'choose',
-                    header: 'Plan',
-                    render: (p) => (
-                      <ChooseButton
-                        product={p}
-                        chosen={(choice[selectedDomain] ?? []).includes(p.softwareName)}
-                        onChoose={() => chooseProduct(selectedDomain, p.softwareName)}
-                      />
-                    ),
-                  },
-                ]}
-              />
-            )}
-          </div>
-        )}
+      <div className="flex flex-wrap items-center gap-2">
+        <FilterDropdown
+          size="sm"
+          ariaLabel="Filter by catalogue population"
+          defaultLabel="All products"
+          items={[
+            { id: 'pqc_relevant', label: 'PQC capability or plan' },
+            { id: 'migration_baseline', label: 'Migration baseline (no confirmed PQC)' },
+          ]}
+          selectedId={facets.population === 'all' ? 'All' : facets.population}
+          onSelect={(id) =>
+            setFacet((f) => ({
+              ...f,
+              population: (id === 'All' || !id ? 'all' : id) as ProductFacets['population'],
+            }))
+          }
+        />
+        <FilterDropdown
+          size="sm"
+          ariaLabel="Filter by certification link"
+          defaultLabel="Any certification"
+          items={[
+            { id: 'linked', label: 'Has a certification link' },
+            { id: 'none', label: 'No certification link' },
+          ]}
+          selectedId={facets.certified === 'all' ? 'All' : facets.certified}
+          onSelect={(id) =>
+            setFacet((f) => ({
+              ...f,
+              certified: (id === 'All' || !id ? 'all' : id) as ProductFacets['certified'],
+            }))
+          }
+        />
+        <FilterDropdown
+          size="sm"
+          ariaLabel="Filter by hybrid support"
+          defaultLabel="Any hybrid support"
+          items={(Object.keys(HYBRID_FACET_LABEL) as HybridFacet[]).map((id) => ({
+            id,
+            label: HYBRID_FACET_LABEL[id],
+          }))}
+          selectedId={facets.hybrid === 'all' ? 'All' : facets.hybrid}
+          onSelect={(id) =>
+            setFacet((f) => ({
+              ...f,
+              hybrid: (id === 'All' || !id ? 'all' : id) as ProductFacets['hybrid'],
+            }))
+          }
+        />
       </div>
+      {facetsBeforeLink && (
+        <DeepLinkNotice
+          kind="widened"
+          message="The linked product was hidden by your filters, so they were cleared to show it."
+          onUndo={() => {
+            setFacets(facetsBeforeLink)
+            setFacetsBeforeLink(null)
+            // Restoring facets is not "moving on" — the link stays.
+            onFilterStateChange?.({ facets: facetsBeforeLink })
+          }}
+          onDismiss={() => setFacetsBeforeLink(null)}
+        />
+      )}
+      {deprecatedProductCount > 0 && (
+        <p className="type-small text-muted-foreground">
+          {deprecatedProductCount} additional catalog{' '}
+          {deprecatedProductCount === 1 ? 'entry is' : 'entries are'} currently hidden pending
+          downloadable proof.
+        </p>
+      )}
+
+      {selectedDomain && products.length === 0 ? (
+        <RecordList
+          title={asset ? 'Products that replace this' : 'Products'}
+          hideTitle={false}
+          rows={[] as SoftwareItem[]}
+          toRow={productRow}
+          onOpen={() => {}}
+          emptyThing="products mapped here"
+          onSuggest={
+            onGoToRoadmaps
+              ? () => {
+                  logMigrateAction('Check Vendor Roadmaps Instead', selectedDomain ?? undefined)
+                  onGoToRoadmaps()
+                }
+              : undefined
+          }
+        />
+      ) : (
+        <RecordList
+          key={`${selectedDomain ?? 'all'}:${filter}:${JSON.stringify(facets)}`}
+          title={asset ? 'Products that replace this' : 'Products'}
+          hideTitle={false}
+          aside={`${filtered.length.toLocaleString('en-GB')} shown from ${categoryCount.toLocaleString('en-GB')} categories`}
+          rows={filtered}
+          toRow={productRow}
+          onOpen={openProduct}
+          openTag={viewerTag}
+          emptyThing="products"
+          activeFilter={activeFilterText || undefined}
+          onClearFilters={clearAllFilters}
+        />
+      )}
 
       <MigrateRecordViewer
         tag={viewerTag}
         onOpen={(tag) => (tag ? openProduct(tag) : closeViewer())}
-        productActions={(product) => (
-          <ChooseButton
-            product={product}
-            chosen={(choice[selectedDomain ?? 'tls'] ?? []).includes(product.softwareName)}
-            onChoose={() => selectedDomain && chooseProduct(selectedDomain, product.softwareName)}
-          />
-        )}
+        productActions={(product) => {
+          const domain = domainOfProduct(product) ?? selectedDomain
+          return domain ? (
+            <ChooseButton
+              product={product}
+              chosen={(choice[domain] ?? []).includes(product.softwareName)}
+              onChoose={() => chooseProduct(domain, product.softwareName)}
+            />
+          ) : null
+        }}
       />
     </div>
   )

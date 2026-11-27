@@ -8,9 +8,10 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
-import { ChevronDown, ChevronRight, FileDown, FileText, Loader2, PackageCheck } from 'lucide-react'
+import { FileDown, FileText, Loader2, PackageCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { AccordionGroup, Heading } from '@/components/grammar'
 import { useModuleStore } from '@/store/useModuleStore'
 import { bundleFilename, downloadBlob } from '@/services/exportBundle'
 import {
@@ -56,7 +57,7 @@ const chipCls =
 const isTopic = (v: string | null): v is DecisionTopic =>
   !!v && DECISION_TEMPLATES.some((t) => t.topic === v)
 
-export function ArchitecturePackPanel() {
+export function ArchitecturePackPanel({ hideHeading }: { hideHeading?: boolean } = {}) {
   const documents = useModuleStore((s) => s.artifacts.executiveDocuments ?? EMPTY)
   const [params] = useSearchParams()
   const { hash } = useLocation()
@@ -127,16 +128,16 @@ export function ArchitecturePackPanel() {
     <section
       ref={ref}
       id="architecture-pack"
-      className="mb-6 scroll-mt-20 rounded-xl border border-primary/30 bg-card p-4"
+      className="scroll-mt-20"
       data-testid="architecture-pack"
       aria-labelledby="architecture-pack-title"
     >
-      <h2
+      <Heading
         id="architecture-pack-title"
-        className="flex items-center gap-2 font-semibold text-primary"
+        className={`type-block-title flex items-center gap-2${hideHeading ? ' sr-only' : ''}`}
       >
-        <PackageCheck size={16} /> {ARCHITECTURE_PACK_TITLE}
-      </h2>
+        <PackageCheck size={16} aria-hidden="true" /> {ARCHITECTURE_PACK_TITLE}
+      </Heading>
       <p className="mt-1 max-w-3xl text-xs text-muted-foreground">
         One document for a design review: your scope, every architecture artifact you have saved,
         your decision records and your test plan, in a fixed order with their review status.
@@ -178,33 +179,28 @@ export function ArchitecturePackPanel() {
         </ul>
       )}
 
-      <div className="mt-4 space-y-2">
-        {EDITORS.map((ed) => {
-          const isOpen = open === ed.id
-          return (
-            <div key={ed.id} className="rounded-lg border border-border">
-              <Button
-                variant="ghost"
-                className="flex h-9 w-full items-center justify-start gap-2 px-3 text-sm font-medium"
-                aria-expanded={isOpen}
-                onClick={() => setOpen(isOpen ? null : ed.id)}
-                data-testid={`architecture-pack-open-${ed.id}`}
-              >
-                {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                {ed.label}
-              </Button>
-              {isOpen && (
-                <div className="border-t border-border p-3">
-                  {ed.id === 'scope' && <ScopeEditor />}
-                  {ed.id === 'decisions' && (
-                    <DecisionEditor initialTopic={isTopic(adrTopic) ? adrTopic : null} />
-                  )}
-                  {ed.id === 'tests' && <TestPlanEditor />}
-                </div>
-              )}
-            </div>
-          )
-        })}
+      <div className="mt-4">
+        <AccordionGroup
+          title="Pack sections"
+          hideTitle
+          openId={open}
+          onOpenChange={(id) => setOpen(id as Editor | null)}
+          mountClosed={false}
+          items={EDITORS.map((ed) => ({
+            id: ed.id,
+            title: ed.label,
+            dataAttrs: { 'data-testid': `architecture-pack-open-${ed.id}` },
+            content: (
+              <>
+                {ed.id === 'scope' && <ScopeEditor />}
+                {ed.id === 'decisions' && (
+                  <DecisionEditor initialTopic={isTopic(adrTopic) ? adrTopic : null} />
+                )}
+                {ed.id === 'tests' && <TestPlanEditor />}
+              </>
+            ),
+          }))}
+        />
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-2 md:max-w-sm">
