@@ -20,7 +20,6 @@ import {
   StepStrip,
   verbLabel,
 } from '@/components/grammar'
-import { outputKindOf } from './lib/outputKind'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { CSWP39_ZONE_ORDER, CSWP39_ZONE_DETAILS, type ZoneId } from '@/data/cswp39ZoneData'
 import { PHASE_ORDER, FRAMEWORK_PHASES, type PhaseId } from '@/data/frameworkPhases'
@@ -364,7 +363,7 @@ export const BusinessToolsGrid = () => {
             <CardGrid
               title={section.label}
               cards={tools.map((tool) => {
-                const kind = outputKindOf(tool.id)
+                const kind = tool.outputKind
                 return {
                   id: tool.id,
                   title: tool.name,

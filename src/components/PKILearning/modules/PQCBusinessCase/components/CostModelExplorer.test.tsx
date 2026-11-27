@@ -22,10 +22,10 @@ describe('CostModelExplorer', () => {
 
   it('exposes the four scenario sliders and a Run Monte Carlo control', () => {
     render(<CostModelExplorer />)
-    expect(screen.getByLabelText(/Systems in scope/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/Annual IT budget/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/Complexity \/ legacy factor/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/Planning horizon/i)).toBeInTheDocument()
+    expect(screen.getAllByLabelText(/Systems in scope/i)).toHaveLength(2) // slider and number field
+    expect(screen.getAllByLabelText(/Annual IT budget/i)).toHaveLength(2) // slider and number field
+    expect(screen.getAllByLabelText(/Complexity \/ legacy factor/i)).toHaveLength(2) // slider and number field
+    expect(screen.getAllByLabelText(/Planning horizon/i)).toHaveLength(2) // slider and number field
     expect(screen.getByRole('button', { name: /Run Monte Carlo/i })).toBeInTheDocument()
   })
 })

@@ -61,10 +61,10 @@ describe('ArtifactBuilder caller-owned save inputs', () => {
         saveRevision="rules-two"
       />
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Saved · edited since' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(onExport).toHaveBeenCalledTimes(2)
     expect(onExport.mock.lastCall?.[0]).toEqual(payload)
-    fireEvent.click(screen.getByRole('button', { name: 'Saved' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(onExport).toHaveBeenCalledTimes(2)
   })
 
@@ -74,7 +74,7 @@ describe('ArtifactBuilder caller-owned save inputs', () => {
     const view = render(<ArtifactBuilder title="Sample" sections={sections} onExport={first} />)
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     view.rerender(<ArtifactBuilder title="Sample" sections={sections} onExport={second} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Saved' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(first).toHaveBeenCalledTimes(1)
     expect(second).not.toHaveBeenCalled()
   })

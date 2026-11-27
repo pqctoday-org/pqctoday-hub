@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const route of [
   '/business/tools/cost-of-inaction',
@@ -30,16 +31,16 @@ for (const route of [
       const download = async () => {
         const [file] = await Promise.all([
           page.waitForEvent('download'),
-          page.getByRole('button', { name: '.md', exact: true }).click(),
+          chooseDownload(page, 'md'),
         ])
         return text(await file.createReadStream())
       }
-      const delay = page.getByRole('slider', { name: /Migration delay:/ })
+      const delay = page.getByRole('slider', { name: /Migration delay/ })
       await delay.press('Home')
       await delay.press('ArrowRight')
       await expect(delay).toHaveValue('2')
-      await page.getByRole('slider', { name: /Migration takes:/ }).press('Home')
-      await page.getByRole('slider', { name: /Discount rate:/ }).press('Home')
+      await page.getByRole('slider', { name: /Migration takes/ }).press('Home')
+      await page.getByRole('slider', { name: /Discount rate/ }).press('Home')
 
       await open()
       const include = panel.getByRole('button', { name: 'Include consequence in this scenario' })
@@ -55,7 +56,7 @@ for (const route of [
       await include.press('Space')
       await expect(panel.getByRole('status')).toContainText('Included for Finance & Banking')
       const included = await download()
-      expect(included).toContain('| Learner-verified annual consequence | $2.0M |')
+      expect(included).toContain('| Learner-verified annual consequence | $2M |')
       expect(included).toContain('| Learner-verified one-time consequence | $250K |')
       expect(included).toContain('| Verified consequence scope | Finance & Banking /')
       expect(included).toContain('| Verified consequence source | SAMPLE-LEGAL-042 |')

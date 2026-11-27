@@ -49,7 +49,7 @@ const diagramSource = () => screen.getByTestId('mermaid-source').textContent ?? 
 async function copiedMarkdown(): Promise<string> {
   const writeText = vi.fn().mockResolvedValue(undefined)
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
-  fireEvent.click(screen.getByRole('button', { name: /Copy markdown/i }))
+  fireEvent.click(screen.getByRole('button', { name: /^Copy$/ }))
   await waitFor(() => expect(writeText).toHaveBeenCalled())
   return String(writeText.mock.calls[0][0])
 }
@@ -184,7 +184,7 @@ describe('CryptoArchitectureDiagram generic starter sample', () => {
   it('labels the sample again after the assessment rows are cleared', () => {
     seed.useCases = ['TLS/HTTPS']
     render(<CryptoArchitectureDiagram />)
-    fireEvent.click(screen.getByRole('button', { name: 'Clear all' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start blank' }))
     expect(nameOf('app-1')).toBe('Customer-facing web app')
     expect(screen.getByText(EXAMPLE_NOTE)).toBeInTheDocument()
   })

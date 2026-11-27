@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
+import { PairedSlider } from '@/components/grammar'
 import React, { useState, useCallback, useMemo, useEffect } from 'react'
 import { ExportableArtifact } from '../../../common/executive'
 import { useModuleStore } from '@/store/useModuleStore'
@@ -559,6 +560,7 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
     <div className="space-y-6">
       {seedSources.length > 0 && (
         <PreFilledBanner
+          sources={seedSources}
           summary={`Vendors and dimensions seeded from ${seedSources.join(' + ')}.`}
           onClear={() => setSeedCleared(true)}
         />
@@ -813,24 +815,25 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
                   {isSliderMode || !hasProducts ? (
                     /* Slider mode */
                     <div className="flex flex-wrap items-center gap-3">
-                      <input
-                        type="range"
-                        min="0"
-                        max="100"
-                        aria-label={d.label}
-                        data-workshop-target={`vendor-scorecard-score-${d.id}`}
+                      <PairedSlider
+                        id={`vendor-score-${d.id}`}
+                        label={d.label}
+                        hideLabel
+                        rangeTarget={`vendor-scorecard-score-${d.id}`}
+                        min={0}
+                        max={100}
                         value={sliderScores[d.id] ?? 0}
-                        onChange={(e) =>
+                        onChange={(n) =>
                           setSliderScores((prev) => ({
                             ...prev,
-                            [d.id]: parseInt(e.target.value),
+                            [d.id]: n,
                           }))
                         }
-                        className="min-w-24 flex-1 accent-primary"
+                        className="min-w-60 flex-1"
                       />
-                      <span className="text-sm font-medium text-foreground tabular-nums w-8 text-right">
-                        {sliderScores[d.id] ?? '—'}
-                      </span>
+                      {sliderScores[d.id] === undefined && (
+                        <span className="text-sm font-medium text-foreground tabular-nums">—</span>
+                      )}
                       <Button
                         variant="outline"
                         size="sm"

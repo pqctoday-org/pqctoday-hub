@@ -40,7 +40,8 @@ async function download() {
   })
   vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
-  fireEvent.click(screen.getByRole('button', { name: '.md' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Markdown' }))
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(String(reader.result))
@@ -58,18 +59,18 @@ describe('Probability input origin remains distinct from a reference anchor', ()
       </MemoryRouter>
     )
     expect(inputs.mock.lastCall?.[0].annualBreachProbabilityOrigin).toBe('source-anchor')
-    fireEvent.click(screen.getByRole('button', { name: /^SMB/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /^SMB/ }))
     expect(inputs.mock.lastCall?.[0].annualBreachProbabilityOrigin).toBe('model-anchor')
     const tierCosts = costs.mock.lastCall?.[0]
-    fireEvent.change(screen.getByLabelText('Annual Breach Probability'), {
+    fireEvent.change(screen.getAllByLabelText('Annual Breach Probability')[0], {
       target: { value: '17.3' },
     })
-    fireEvent.change(screen.getByLabelText('Annual Breach Probability'), {
+    fireEvent.change(screen.getAllByLabelText('Annual Breach Probability')[0], {
       target: { value: String(ANNUAL_BREACH_PROBABILITY_PCT.smb) },
     })
     expect(inputs.mock.lastCall?.[0].annualBreachProbabilityOrigin).toBe('learner-assumption')
     expect(costs.mock.lastCall?.[0]).toEqual(tierCosts)
-    fireEvent.click(screen.getByRole('button', { name: /^Average org/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /^Average org/ }))
     expect(inputs.mock.lastCall?.[0].annualBreachProbabilityOrigin).toBe('source-anchor')
   })
   it('does not infer source origin for an old saved value merely because it equals the source anchor', () => {
@@ -96,7 +97,7 @@ describe('Probability input origin remains distinct from a reference anchor', ()
         <BreachScenarioSimulator />
       </MemoryRouter>
     )
-    fireEvent.change(screen.getByLabelText('Annual Breach Probability'), {
+    fireEvent.change(screen.getAllByLabelText('Annual Breach Probability')[0], {
       target: { value: '17.3' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
@@ -134,7 +135,7 @@ describe('Probability input origin remains distinct from a reference anchor', ()
         <CostOfInactionAnalyzer onOutput={output} />
       </MemoryRouter>
     )
-    fireEvent.change(screen.getByLabelText(/Annual breach probability:/i), {
+    fireEvent.change(screen.getAllByLabelText(/Annual breach probability/i)[0], {
       target: { value: '18.2' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))

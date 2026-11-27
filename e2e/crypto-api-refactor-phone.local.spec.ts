@@ -25,7 +25,7 @@ test('phone: save, preview and restore the crypto API refactor audit', async ({ 
     'Migrate the inventory after call-site ownership review; test approved fallbacks.'
   )
   await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible()
+  await expect(page.getByText(/Saved to Command Center/)).toBeVisible()
   await page.getByRole('button', { name: 'Preview', exact: true }).click()
   await expect(page.getByText(/Recommended Refactor Phase/)).toBeVisible()
   await expect(

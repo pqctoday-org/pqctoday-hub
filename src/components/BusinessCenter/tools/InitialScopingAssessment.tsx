@@ -445,6 +445,7 @@ export const InitialScopingAssessment: React.FC = () => {
     <div className="space-y-4">
       {state.seeded && sources.length > 0 && (
         <PreFilledBanner
+          sources={sources}
           summary={`Scope seeded from ${sources.join(' + ')}${
             totalProducts
               ? ` (the catalogue lists ${totalProducts} products; that is not your estate)`

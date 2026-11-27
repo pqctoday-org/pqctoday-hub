@@ -32,8 +32,9 @@ describe('CRQC scenario reference-date checkboxes', () => {
     const boxes = screen.getAllByRole('checkbox', { name: /^Applies to my systems:/ })
     expect(boxes.length).toBeGreaterThanOrEqual(8)
     for (const b of boxes) expect(b).toBeChecked()
-    const tile = screen.getByText('Reference dates before scenario').closest('div')!.parentElement!
-    const before = Number(tile.querySelector('.text-2xl')!.textContent)
+    const tile = screen.getByText('Reference dates before scenario').closest('li')!
+    const tileCount = () => Number(tile.querySelector('.type-section-title')!.textContent)
+    const before = tileCount()
     const cnsa = screen.getByRole('checkbox', {
       name: /Applies to my systems: CNSA 2\.0 .*National Security System acquisitions/,
     })
@@ -42,7 +43,7 @@ describe('CRQC scenario reference-date checkboxes', () => {
     expect(tile).toHaveTextContent(
       `included reference dates (${boxes.length - 1} of ${boxes.length})`
     )
-    expect(Number(tile.querySelector('.text-2xl')!.textContent)).toBe(before - 1)
+    expect(tileCount()).toBe(before - 1)
   })
 
   it('exports only ticked deadlines and lists the unticked ones separately', () => {

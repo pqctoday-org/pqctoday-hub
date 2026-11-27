@@ -1,15 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useEffect, useMemo, useState } from 'react'
-import {
-  TrendingDown,
-  AlertTriangle,
-  DollarSign,
-  Calendar,
-  Percent,
-  Info,
-  Clock,
-  Wrench,
-} from 'lucide-react'
+import { TrendingDown, AlertTriangle, DollarSign, Calendar, Info, Clock } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
@@ -51,22 +42,9 @@ import {
   BREACH_PROBABILITY_SOURCE_URL,
   type BreachProbabilityOrigin,
 } from '@/utils/breachProbabilityOrigin'
-import { formatDateStamp } from '@/lib/format'
-
-const ORG_SIZE_TIER_OPTIONS: { tier: OrgSizeTier; label: string }[] = [
-  { tier: 'smb', label: 'SMB' },
-  { tier: 'average', label: 'Average' },
-  { tier: 'fortune1000', label: 'F1000' },
-]
-
-function fmt(n: number): string {
-  const sign = n < 0 ? '-' : ''
-  const a = Math.abs(n)
-  if (a >= 1_000_000_000) return `${sign}$${(a / 1_000_000_000).toFixed(1)}B`
-  if (a >= 1_000_000) return `${sign}$${(a / 1_000_000).toFixed(1)}M`
-  if (a >= 1_000) return `${sign}$${(a / 1_000).toFixed(0)}K`
-  return `${sign}$${a.toFixed(0)}`
-}
+import { formatDateStamp, formatDuration, formatMoney as fmt } from '@/lib/format'
+import { OriginChip, PairedSlider, PickerField } from '@/components/grammar'
+import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
 
 interface CostOfInactionAnalyzerProps {
   breachOutput?: BreachOutput | null
@@ -405,9 +383,9 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
     let md = `# PQC Cost of Inaction — ${selectedIndustry}\n\n`
     md += `**Generated:** ${formatDateStamp(new Date())}\n\n`
     md += `| Metric | Value |\n|--------|-------|\n`
-    md += `| Migrate now (${inputs.horizonYears}-yr NPV) | ${fmt(nowResult.total)} |\n`
-    md += `| Delay ${delayYears} yr (${inputs.horizonYears}-yr NPV) | ${fmt(delayedResult.total)} |\n`
-    md += `| **Cost of inaction (delay ${delayYears} yr)** | **${fmt(costOfInaction)}** |\n`
+    md += `| Migrate now (${formatDuration(inputs.horizonYears, 'yr')} NPV) | ${fmt(nowResult.total)} |\n`
+    md += `| Delay ${formatDuration(delayYears, 'yr')} (${formatDuration(inputs.horizonYears, 'yr')} NPV) | ${fmt(delayedResult.total)} |\n`
+    md += `| **Cost of inaction (delay ${formatDuration(delayYears, 'yr')})** | **${fmt(costOfInaction)}** |\n`
     md += `| Annual breach probability | ${annualBreachProbPct}% |\n`
     md += `| Probability input origin | ${probabilityRecord.originLabel} |\n`
     md += `| Migration duration | ${migrationDurationYears} yr |\n`
@@ -415,7 +393,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
     md += `| Mosca scenario threshold | ${Math.round(moscaVerdict.latestSafeStartYear)} (consensus median CRQC year ${moscaVerdict.crqcYear}; not a safe-date guarantee) |\n`
     md += `| Crossover year | ${crossover ?? `beyond the ${inputs.horizonYears}-year horizon`} |\n\n`
     md += probabilityProvenanceMarkdown(probabilityRecord)
-    md += `## Delay ${delayYears} yr breakdown (NPV)\n\n`
+    md += `## Delay ${formatDuration(delayYears, 'yr')} breakdown (NPV)\n\n`
     md += `| Component | Value |\n|-----------|-------|\n`
     md += `| Migration (with delay premium) | ${fmt(delayedResult.totalMigration)} |\n`
     md += `| Expected breach loss | ${fmt(delayedResult.totalBreach)} |\n`
@@ -438,7 +416,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
       md += `Assessment-profile migration estimate: ${fmt(migrationCostRecon.assessmentCost)} (${migrationCostRecon.recon.verdict} with the industry baseline).\n\n`
     }
     md += `## Year-by-year (cumulative NPV)\n\n`
-    md += `| Year | Migrate Now | Delay ${delayYears} yr | Δ |\n|---|---|---|---|\n`
+    md += `| Year | Migrate Now | Delay ${formatDuration(delayYears, 'yr')} | Δ |\n|---|---|---|---|\n`
     nowResult.rows.forEach((row, i) => {
       const delayed = delayedResult.rows[i]
       md += `| ${row.year} | ${fmt(row.cumulativeTotal)} | ${fmt(delayed.cumulativeTotal)} | ${fmt(delayed.cumulativeTotal - row.cumulativeTotal)} |\n`
@@ -477,7 +455,10 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
   return (
     <div className="space-y-6">
       {savedInputs && (
-        <PreFilledBanner summary="Restored your last saved cost-of-inaction scenario — adjust the controls below to update it." />
+        <PreFilledBanner
+          sources={['your last saved cost-of-inaction scenario']}
+          summary="Restored your last saved cost-of-inaction scenario — adjust the controls below to update it."
+        />
       )}
       {/* Controls */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -493,78 +474,49 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
             }}
           />
         </div>
+        <PairedSlider
+          id="inaction-delay"
+          label="Migration delay"
+          min={1}
+          max={8}
+          value={delayYears}
+          onChange={(n) => setDelayYears(n)}
+          suffix="yr"
+          formatEnd={(v) => formatDuration(v, 'yr')}
+        />
         <div className="space-y-2">
-          <label htmlFor="inaction-delay" className="text-sm font-medium text-foreground">
-            Migration delay:{' '}
-            <span className="text-primary font-bold">
-              {delayYears} year{delayYears !== 1 ? 's' : ''}
-            </span>
-          </label>
-          <input
-            id="inaction-delay"
-            type="range"
-            min={1}
-            max={8}
-            value={delayYears}
-            onChange={(e) => setDelayYears(Number(e.target.value))}
-            className="w-full accent-primary"
+          <PickerField
+            id="inaction-org-size"
+            label="Organization size"
+            options={ORG_SIZE_TIER_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+            value={
+              ORG_SIZE_TIER_OPTIONS.find(
+                (o) => annualBreachProbPct === ANNUAL_BREACH_PROBABILITY_PCT[o.value]
+              )?.value ?? ''
+            }
+            onChange={(v) => {
+              const tier = v as OrgSizeTier
+              setAnnualBreachProbPct(ANNUAL_BREACH_PROBABILITY_PCT[tier])
+              setProbabilityAnchorTier(tier)
+              setAnnualBreachProbabilityOrigin(anchorOrigin(tier))
+            }}
           />
-          <div className="flex justify-between text-xs text-muted-foreground">
-            <span>1 yr</span>
-            <span>compare with start now</span>
-            <span>8 yrs</span>
-          </div>
-        </div>
-        <div className="space-y-2">
-          <label
-            htmlFor="inaction-prob"
-            className="text-sm font-medium text-foreground flex items-center gap-1"
-          >
-            <Percent size={13} className="text-muted-foreground" />
-            Annual breach probability:{' '}
-            <span className="text-primary font-bold">{annualBreachProbPct}%</span>
-          </label>
-          <div className="flex flex-wrap items-center gap-1">
-            {ORG_SIZE_TIER_OPTIONS.map(({ tier, label }) => (
-              <Button
-                key={tier}
-                type="button"
-                variant="ghost"
-                onClick={() => {
-                  setAnnualBreachProbPct(ANNUAL_BREACH_PROBABILITY_PCT[tier])
-                  setProbabilityAnchorTier(tier)
-                  setAnnualBreachProbabilityOrigin(anchorOrigin(tier))
-                }}
-                className={`h-auto px-1.5 py-0.5 rounded-full border text-[10px] ${
-                  annualBreachProbPct === ANNUAL_BREACH_PROBABILITY_PCT[tier]
-                    ? 'bg-primary text-primary-foreground border-primary'
-                    : 'border-border text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {label}
-              </Button>
-            ))}
-          </div>
-          <input
+          {/* The IRIS tier anchors are fractional (8.7 / 9.3 / 12.8), so an implicit step of 1
+              would snap the selected tier to a whole number as soon as the slider was touched. */}
+          <PairedSlider
             id="inaction-prob"
-            type="range"
+            label="Annual breach probability"
             min={0}
             max={25}
-            // The IRIS tier anchors are fractional (8.7 / 9.3 / 12.8), so an
-            // implicit step of 1 would snap the selected tier to a whole number
-            // as soon as the slider was touched.
             step={0.1}
             value={annualBreachProbPct}
-            onChange={(e) => {
-              setAnnualBreachProbPct(Number(e.target.value))
+            onChange={(n) => {
+              setAnnualBreachProbPct(n)
               setAnnualBreachProbabilityOrigin('learner-assumption')
             }}
-            className="w-full accent-primary"
+            suffix="%"
+            formatEnd={(v) => `${v}%`}
           />
-          <div className="flex justify-between text-xs text-muted-foreground">
-            <span>0%</span>
-            <span>25%</span>
-          </div>
         </div>
         {annualBreachProbPct === 0 && (
           <p className="text-sm text-muted-foreground">
@@ -573,29 +525,16 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
             entered.
           </p>
         )}
-        <div className="space-y-2">
-          <label
-            htmlFor="inaction-migration-duration"
-            className="text-sm font-medium text-foreground flex items-center gap-1"
-          >
-            <Wrench size={13} className="text-muted-foreground" />
-            Migration takes:{' '}
-            <span className="text-primary font-bold">{migrationDurationYears} yr</span>
-          </label>
-          <input
-            id="inaction-migration-duration"
-            type="range"
-            min={1}
-            max={6}
-            value={migrationDurationYears}
-            onChange={(e) => setMigrationDurationYears(Number(e.target.value))}
-            className="w-full accent-primary"
-          />
-          <div className="flex justify-between text-xs text-muted-foreground">
-            <span>1 yr</span>
-            <span>6 yrs</span>
-          </div>
-        </div>
+        <PairedSlider
+          id="inaction-migration-duration"
+          label="Migration takes"
+          min={1}
+          max={6}
+          value={migrationDurationYears}
+          onChange={(n) => setMigrationDurationYears(n)}
+          suffix="yr"
+          formatEnd={(v) => formatDuration(v, 'yr')}
+        />
         <div className="space-y-2">
           <label htmlFor="inaction-migration-cost" className="text-sm font-medium text-foreground">
             Migration cost (USD)
@@ -615,25 +554,17 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
               : 'Learner-entered value.'}
           </p>
         </div>
-        <div className="space-y-2">
-          <label htmlFor="inaction-discount-rate" className="text-sm font-medium text-foreground">
-            Discount rate: <span className="font-bold text-primary">{discountRatePct}%</span>
-          </label>
-          <input
-            id="inaction-discount-rate"
-            type="range"
-            min={0}
-            max={20}
-            step={0.5}
-            value={discountRatePct}
-            onChange={(e) => setDiscountRatePct(Number(e.target.value))}
-            className="w-full accent-primary"
-          />
-          <div className="flex justify-between text-xs text-muted-foreground">
-            <span>0%</span>
-            <span>20%</span>
-          </div>
-        </div>
+        <PairedSlider
+          id="inaction-discount-rate"
+          label="Discount rate"
+          min={0}
+          max={20}
+          step={0.5}
+          value={discountRatePct}
+          onChange={(n) => setDiscountRatePct(n)}
+          suffix="%"
+          formatEnd={(v) => `${v}%`}
+        />
       </div>
 
       <details className="rounded-lg border border-border bg-muted/20 p-4">
@@ -887,25 +818,28 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
           <div className="flex items-center gap-2 mb-1">
             <DollarSign size={14} className="text-primary" />
             <span className="text-xs text-muted-foreground">
-              Migrate Now ({inputs.horizonYears}-yr NPV)
+              Migrate Now ({formatDuration(inputs.horizonYears, 'yr')} NPV)
             </span>
           </div>
           <div className="text-2xl font-bold text-primary">{fmt(nowResult.total)}</div>
           <div className="text-xs text-muted-foreground mt-1">
             Migration + residual HNDL exposure
           </div>
+          <OriginChip word="Model" className="mt-2" />
         </div>
         <div className="glass-panel p-4 border bg-status-warning/5 border-status-warning/20">
           <div className="flex items-center gap-2 mb-1">
             <TrendingDown size={14} className="text-status-warning" />
             <span className="text-xs text-muted-foreground">
-              Delay {delayYears} yr ({inputs.horizonYears}-yr NPV)
+              Delay {formatDuration(delayYears, 'yr')} ({formatDuration(inputs.horizonYears, 'yr')}{' '}
+              NPV)
             </span>
           </div>
           <div className="text-2xl font-bold text-status-warning">{fmt(delayedResult.total)}</div>
           <div className="text-xs text-muted-foreground mt-1">
             Accumulated exposure + delay premium
           </div>
+          <OriginChip word="Model" className="mt-2" />
         </div>
         <div
           className={`glass-panel p-4 border ${
@@ -931,6 +865,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
           <div className="text-xs text-muted-foreground mt-1">
             Delay scenario minus migrate-now scenario
           </div>
+          <OriginChip word="Model" className="mt-2" />
           {/* A negative figure is a real result, not an error, and it must be
               explained rather than left to read as "$0 risk". At a high
               discount rate with no binding mandate, deferring the migration
@@ -1024,7 +959,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
                 <th className="text-left py-2 px-3 text-muted-foreground font-medium">Year</th>
                 <th className="text-right py-2 px-3 text-primary font-medium">Migrate Now</th>
                 <th className="text-right py-2 px-3 text-status-warning font-medium">
-                  Delay {delayYears} yr
+                  Delay {formatDuration(delayYears, 'yr')}
                 </th>
                 <th className="text-right py-2 px-3 text-status-error font-medium">Δ Cost</th>
               </tr>
@@ -1094,7 +1029,8 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
       {/* Cost breakdown for delayed scenario */}
       <div className="glass-panel p-4 border-l-4 border-l-status-warning space-y-3">
         <h2 className="text-sm font-semibold text-foreground">
-          Delay {delayYears} yr — Cost Breakdown ({inputs.horizonYears}-year NPV)
+          Delay {formatDuration(delayYears, 'yr')} — Cost Breakdown (
+          {formatDuration(inputs.horizonYears, 'yr', { prose: true })} NPV)
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
           <div>

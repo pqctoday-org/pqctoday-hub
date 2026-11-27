@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -85,10 +86,7 @@ for (const width of [1280, 390]) {
       page.getByRole('link', { name: 'NIST IR 8547, Table 1 and §4.1.3' })
     ).toHaveAttribute('href', 'https://csrc.nist.gov/pubs/ir/8547/final')
 
-    const [file] = await Promise.all([
-      page.waitForEvent('download'),
-      page.getByRole('button', { name: '.md', exact: true }).click(),
-    ])
+    const [file] = await Promise.all([page.waitForEvent('download'), chooseDownload(page, 'md')])
     const receipt = await text(await file.createReadStream())
     expect(receipt).toContain('Algorithms outside the modeled Shor break')
     expect(receipt).toContain('AES-128 key search as its Category 1 reference')

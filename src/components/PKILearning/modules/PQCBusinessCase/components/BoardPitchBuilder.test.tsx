@@ -265,7 +265,7 @@ describe('BoardPitchBuilder — cross-tool output chaining', () => {
       },
     ]
     renderPitch()
-    expect(screen.getByText(/Saved Cost of Inaction scenario/i)).toBeInTheDocument()
+    expect(screen.getAllByText(/Saved Cost of Inaction scenario/i).length).toBeGreaterThan(0)
   })
 })
 

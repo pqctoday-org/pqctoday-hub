@@ -178,7 +178,9 @@ export {
   type ToolSlot,
 } from './tool/ToolFrame'
 export {
+  BLANK_DOWNLOADS,
   CheckYourself,
+  DOWNLOAD_FORMAT_LABELS,
   EngineBar,
   EvidenceChip,
   HowItRunsChip,
@@ -195,6 +197,7 @@ export {
   WizardFooter,
   type CheckQuestion,
   type CheckYourselfController,
+  type DownloadFormat,
   type EngineBarProps,
   type KnownAnswerRow,
   type OperationEntry,
@@ -207,3 +210,16 @@ export {
   type VerdictWord,
   type WizardFooterProps,
 } from './tool/components'
+
+// Setup fields of the tool frame (T5): the paired slider, the picker rule and the switch
+export {
+  NO_CHOICE_LABEL,
+  PairedSlider,
+  PickerField,
+  SEGMENTED_MAX,
+  SwitchField,
+  type PairedSliderProps,
+  type PickerFieldProps,
+  type PickerOption,
+  type SwitchFieldProps,
+} from './tool/fields'

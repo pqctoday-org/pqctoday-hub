@@ -472,10 +472,14 @@ export const StakeholderCommsPlanner: React.FC<StakeholderCommsPlannerProps> = (
   return (
     <div className="space-y-6">
       {savedFormData ? (
-        <PreFilledBanner summary="Restored your last saved plan — edit any field and re-export to update it." />
+        <PreFilledBanner
+          sources={['your last saved plan']}
+          summary="Restored your last saved plan — edit any field and re-export to update it."
+        />
       ) : (
         seedSources.length > 0 && (
           <PreFilledBanner
+            sources={seedSources}
             summary={`Stakeholders, concerns, board message, and escalation triggers seeded from ${seedSources.join(' + ')}.`}
             onClear={() => setSeedCleared(true)}
           />
@@ -483,6 +487,7 @@ export const StakeholderCommsPlanner: React.FC<StakeholderCommsPlannerProps> = (
       )}
       {!seedCleared && effectiveRoadmapOutput && effectiveRoadmapOutput.milestones.length > 0 && (
         <PreFilledBanner
+          sources={[roadmapOutput ? 'Step 1' : 'your last Roadmap Builder export']}
           summary={`${effectiveRoadmapOutput.milestones.length} roadmap milestone${effectiveRoadmapOutput.milestones.length !== 1 ? 's' : ''} ${roadmapOutput ? 'from Step 1' : 'from your last Roadmap Builder export'} added as communication trigger points in the Escalation Criteria section.`}
         />
       )}

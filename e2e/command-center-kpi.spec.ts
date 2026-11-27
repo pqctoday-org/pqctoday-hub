@@ -81,12 +81,13 @@ test.describe('Command Center KPI Dashboard Builder', () => {
   test('exposes markdown + CSV + PDF export buttons', async ({ page }) => {
     await seedPersona(page, 'executive')
     await page.goto(DASHBOARD_URL, { waitUntil: 'networkidle', timeout: 30_000 })
-    // Export buttons live inside ExportableArtifact; label text is ".md" / ".csv" / ".pdf"
+    // The record bar's Download menu offers Markdown, CSV and PDF.
     const exportCard = page.getByText('Export', { exact: false }).first()
     await expect(exportCard).toBeVisible()
-    await expect(page.getByRole('button', { name: /\.md/ })).toBeVisible()
-    await expect(page.getByRole('button', { name: /\.csv/ })).toBeVisible()
-    await expect(page.getByRole('button', { name: /\.pdf/ })).toBeVisible()
+    await page.getByRole('button', { name: 'Download ▾' }).first().click()
+    await expect(page.getByRole('menuitem', { name: 'Markdown' })).toBeVisible()
+    await expect(page.getByRole('menuitem', { name: 'CSV' })).toBeVisible()
+    await expect(page.getByRole('menuitem', { name: 'PDF' })).toBeVisible()
   })
 })
 

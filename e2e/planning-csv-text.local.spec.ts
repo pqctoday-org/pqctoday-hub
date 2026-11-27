@@ -2,6 +2,7 @@
 import { text } from 'node:stream/consumers'
 import Papa from 'papaparse'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 const samples = [
   ['migration-verification', 'Evidence in dossier', 'label', null],
@@ -48,7 +49,7 @@ for (const [tool, field, fieldKind, setup] of samples) {
       }
       const [file] = await Promise.all([
         page.waitForEvent('download'),
-        page.getByRole('button', { name: '.csv', exact: true }).last().click(),
+        chooseDownload(page, 'csv', { last: true }),
       ])
       const csv = await text(await file.createReadStream())
       await testInfo.attach('sample.csv', { body: csv, contentType: 'text/csv' })

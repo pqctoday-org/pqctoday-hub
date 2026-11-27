@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { test, expect } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const [name, route] of [
   ['Business', '/business/tools/management-tools-audit'],
@@ -27,7 +28,7 @@ for (const [name, route] of [
       const adjusted = page.getByTestId('coverage-adjusted')
       const download = async () => {
         const pending = page.waitForEvent('download')
-        await page.getByRole('button', { name: '.md', exact: true }).click()
+        await chooseDownload(page, 'md')
         const file = await pending
         expect(file.suggestedFilename()).toBe('management-tools-audit.md')
         return text(await file.createReadStream())

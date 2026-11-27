@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { test, expect } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const tool of ['kpi-dashboard', 'kpi-tracker']) {
   for (const width of [1280, 390]) {
@@ -31,7 +32,7 @@ for (const tool of ['kpi-dashboard', 'kpi-tracker']) {
       const markdown = async () => {
         const [file] = await Promise.all([
           page.waitForEvent('download'),
-          page.getByRole('button', { name: '.md', exact: true }).click(),
+          chooseDownload(page, 'md'),
         ])
         return text(await file.createReadStream())
       }

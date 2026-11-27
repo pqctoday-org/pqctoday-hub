@@ -41,7 +41,6 @@ import { FRAMEWORK_PHASES } from '@/data/frameworkPhases'
 import { useBusinessMetrics } from './hooks/useBusinessMetrics'
 import { ZONE_ARTIFACT_TYPES, getArtifactsForZone } from './lib/cswp39StepMapping'
 import { BUSINESS_TOOLS } from './businessToolsRegistry'
-import { outputKindOf } from './lib/outputKind'
 import { CardGrid, OutputKindChip, verbLabel } from '@/components/grammar'
 import { TYPE_LABELS } from './ArtifactCard'
 import { ApplicabilityPanel } from '../applicability/ApplicabilityPanel'
@@ -113,7 +112,7 @@ function ToolCards({ tools, title }: { tools: typeof BUSINESS_TOOLS; title: stri
       title={title}
       hideTitle
       cards={tools.map((tool) => {
-        const kind = outputKindOf(tool.id)
+        const kind = tool.outputKind
         return {
           id: tool.id,
           title: tool.name,

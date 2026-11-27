@@ -44,7 +44,8 @@ const three = () => [
   row('AES-256', 'AES-256', '256-bit'),
 ]
 function download() {
-  fireEvent.click(screen.getByRole('button', { name: 'Download CycloneDX 1.7' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'CycloneDX 1.7' }))
   return JSON.parse(vi.mocked(downloadCbomJson).mock.lastCall![0])
 }
 const modeOf = (doc: ReturnType<typeof JSON.parse>) =>

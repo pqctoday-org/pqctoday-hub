@@ -93,10 +93,10 @@ describe('ROI regulatory assumptions attribution', () => {
           <ROICalculator />
         </MemoryRouter>
       )
-      fireEvent.change(screen.getByLabelText('Applicable Frameworks (Scenario Count)'), {
+      fireEvent.change(screen.getAllByLabelText('Applicable Frameworks (Scenario Count)')[0], {
         target: { value: '2' },
       })
-      fireEvent.change(screen.getByLabelText('Penalty per Incident (Illustrative Amount)'), {
+      fireEvent.change(screen.getAllByLabelText('Penalty per Incident (Illustrative Amount)')[0], {
         target: { value: String(amount) },
       })
       fireEvent.click(screen.getByRole('button', { name: 'Save sample ROI' }))
@@ -113,7 +113,7 @@ describe('ROI regulatory assumptions attribution', () => {
           <ROICalculator />
         </MemoryRouter>
       )
-      expect(screen.getByLabelText('Penalty per Incident (Illustrative Amount)')).toHaveValue(
+      expect(screen.getAllByLabelText('Penalty per Incident (Illustrative Amount)')[0]).toHaveValue(
         String(amount)
       )
       expect(screen.getByLabelText('Generated ROI Markdown')).toHaveTextContent(
@@ -131,7 +131,9 @@ describe('ROI regulatory assumptions attribution', () => {
         <ROICalculator />
       </MemoryRouter>
     )
-    expect(screen.getByLabelText('Penalty per Incident (Illustrative Amount)')).toHaveValue('0')
+    expect(screen.getAllByLabelText('Penalty per Incident (Illustrative Amount)')[0]).toHaveValue(
+      '0'
+    )
     expect(screen.getByLabelText('Generated ROI Markdown')).toHaveTextContent(
       'Annual modeled contribution: $0'
     )
@@ -146,12 +148,13 @@ describe('ROI regulatory assumptions attribution', () => {
         <ROICalculator />
       </MemoryRouter>
     )
-    expect(screen.getByLabelText('Penalty per Incident (Illustrative Amount)')).toHaveValue('0')
-    expect(screen.getByLabelText('Penalty per Incident (Illustrative Amount)')).toHaveAttribute(
-      'min',
+    expect(screen.getAllByLabelText('Penalty per Incident (Illustrative Amount)')[0]).toHaveValue(
       '0'
     )
-    expect(screen.getByLabelText('Applicable Frameworks (Scenario Count)')).toHaveValue('5')
+    expect(
+      screen.getAllByLabelText('Penalty per Incident (Illustrative Amount)')[0]
+    ).toHaveAttribute('min', '0')
+    expect(screen.getAllByLabelText('Applicable Frameworks (Scenario Count)')[0]).toHaveValue('5')
     expect(screen.getByText(/editable scenario penalty per incident/)).toHaveTextContent(
       'a fixed 10% illustrative annual incident rate'
     )
@@ -172,10 +175,10 @@ describe('ROI regulatory assumptions attribution', () => {
       </MemoryRouter>
     )
     const initial = onOutput.mock.lastCall?.[0]
-    fireEvent.change(screen.getByLabelText('Applicable Frameworks (Scenario Count)'), {
+    fireEvent.change(screen.getAllByLabelText('Applicable Frameworks (Scenario Count)')[0], {
       target: { value: '2' },
     })
-    fireEvent.change(screen.getByLabelText('Penalty per Incident (Illustrative Amount)'), {
+    fireEvent.change(screen.getAllByLabelText('Penalty per Incident (Illustrative Amount)')[0], {
       target: { value: '3000000' },
     })
     expect(2 * 3000000 * 0.1).toBe(600000)
@@ -188,7 +191,7 @@ describe('ROI regulatory assumptions attribution', () => {
     ).toBe(600000)
     const md = screen.getByLabelText('Generated ROI Markdown')
     expect(md).toHaveTextContent('Framework count selected for scenario: 2 of 5')
-    expect(md).toHaveTextContent('Illustrative penalty per incident: $3.0M')
+    expect(md).toHaveTextContent('Illustrative penalty per incident: $3M')
     expect(md).toHaveTextContent('Annual modeled contribution: $600K')
     expect(
       screen.getByText(

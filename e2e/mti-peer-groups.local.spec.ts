@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload, choosePicker } from './helpers/artifactDownload'
 
 for (const width of [1280, 390]) {
   test(`MTI preview and export check exact sample peer groups at ${width}px`, async ({ page }) => {
@@ -47,16 +48,12 @@ for (const width of [1280, 390]) {
       page.getByText(/^No mutually supported group meets the worksheet policy\./)
     ).toBeVisible()
     await edit.click()
-    await page.getByRole('button', { name: 'Sample TLS 1.3 policy', exact: true }).click()
-    await page.getByRole('option', { name: 'Allow classical key exchange', exact: true }).click()
+    await choosePicker(page, 'Sample TLS 1.3 policy', 'Allow classical key exchange')
     await preview.click()
     await expect(
       page.getByText('Common groups allowed by policy: X25519', { exact: true })
     ).toBeVisible()
-    const [md] = await Promise.all([
-      page.waitForEvent('download'),
-      page.getByRole('button', { name: '.md', exact: true }).click(),
-    ])
+    const [md] = await Promise.all([page.waitForEvent('download'), chooseDownload(page, 'md')])
     expect(await text(await md.createReadStream())).toContain(
       'Common groups allowed by policy: X25519\n'
     )

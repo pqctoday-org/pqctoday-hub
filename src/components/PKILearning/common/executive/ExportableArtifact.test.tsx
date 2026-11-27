@@ -216,7 +216,8 @@ describe('ExportableArtifact saves the current revision', () => {
       </ExportableArtifact>
     )
     const { rerender, unmount } = render(report('Original scope'))
-    fireEvent.click(screen.getByRole('button', { name: /^\.pdf$/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'PDF' }))
     expect(download.mock.calls[0][0]).toContain('Original scope')
 
     userTouchesPage()

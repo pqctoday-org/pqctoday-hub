@@ -497,10 +497,14 @@ export const ContractClauseGenerator: React.FC<ContractClauseGeneratorProps> = (
         review any language before it goes into a vendor agreement.
       </div>
       {seedSources.length > 0 && (
-        <PreFilledBanner summary={`Contract scope informed by ${seedSources.join(' + ')}.`} />
+        <PreFilledBanner
+          sources={seedSources}
+          summary={`Contract scope informed by ${seedSources.join(' + ')}.`}
+        />
       )}
       {lowReadinessVendors.length > 0 && (
         <PreFilledBanner
+          sources={['your Step 2 scorecard']}
           summary={`Pre-filled with ${lowReadinessVendors.length} low-readiness vendor${lowReadinessVendors.length !== 1 ? 's' : ''} from Step 2: ${lowReadinessVendors.join(', ')}. Prioritize these vendors in your contract clauses.`}
         />
       )}

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { useResolvedWorkedExample } from '@/data/workedExamples'
 import { useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { useCatalogResultFocus } from '@/hooks/useCatalogResultFocus'
@@ -20,7 +21,6 @@ import { businessToolEvidence } from '@/data/businessToolEvidence'
 import { rankBusinessTools } from '@/data/businessToolRank'
 import { filterBusinessTools } from '@/data/businessToolFilters'
 import { Chip, OutputKindChip, PageHeader } from '@/components/grammar'
-import { outputKindOf } from '@/components/BusinessCenter/lib/outputKind'
 
 // crypto-architecture-diagram dropped entirely (per audit, 2026-08-24): its
 // core value is a live Mermaid topology diagram (`MermaidDiagram.tsx`,
@@ -336,7 +336,7 @@ function ToolDetailSheetBody({
         <div className="rounded-2xl border border-border p-3">
           <p className="text-[12px] leading-relaxed text-foreground/90">
             <span className="font-semibold text-foreground">Worked example:</span>{' '}
-            {tool.workedExample}
+            <MobileWorkedExample text={tool.workedExample} />
           </p>
         </div>
       )}
@@ -374,7 +374,7 @@ function MobileBusinessToolEvidenceNotice({
   if (!evidence) return null
 
   if (compact) {
-    const kind = outputKindOf(toolId)
+    const kind = BUSINESS_TOOLS.find((t) => t.id === toolId)?.outputKind
     return kind ? <OutputKindChip word={kind} /> : null
   }
 
@@ -398,4 +398,9 @@ function MobileBusinessToolEvidenceNotice({
       </div>
     </aside>
   )
+}
+
+/** The worked example with its numbers taken from the live calculation. */
+function MobileWorkedExample({ text }: { text: string }) {
+  return <>{useResolvedWorkedExample(text)}</>
 }

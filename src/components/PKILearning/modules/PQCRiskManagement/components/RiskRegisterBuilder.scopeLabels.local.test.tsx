@@ -16,6 +16,7 @@ import {
 import { useModuleStore } from '@/store/useModuleStore'
 import { markdownToPdf } from '@/services/export/pdfExport'
 import { copyToClipboard } from '@/utils/clipboard'
+import { withEducationNoticeMarkdown } from '@/data/educationNotice'
 import { BUSINESS_TOOLS } from '@/components/BusinessCenter/businessToolsRegistry'
 import { PERSONA_BLOCKS } from '@/data/personaBlocks'
 import { demoDocFor } from '@/components/Simulation/autorun/demoDocs'
@@ -110,14 +111,16 @@ describe('risk worksheet scope and production capability teaching', () => {
     ])
     view.unmount()
     render(<Harness />)
-    expect(screen.getByRole('button', { name: 'Saved' })).toBeInTheDocument()
+    expect(screen.getByText(/Saved to Command Center/)).toBeInTheDocument()
     expect(screen.getByDisplayValue('Edited fictional service')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Copy Markdown' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
     expect(copyToClipboard).toHaveBeenCalledWith(expected)
     await screen.findByRole('button', { name: 'Copied' })
-    fireEvent.click(screen.getByRole('button', { name: '.pdf' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'PDF' }))
+    // Every download carries the education notice, the PDF included.
     expect(markdownToPdf).toHaveBeenCalledWith(
-      expected,
+      withEducationNoticeMarkdown(expected),
       'quantum-risk-register',
       'Quantum Risk Register',
       { wideTable: true }

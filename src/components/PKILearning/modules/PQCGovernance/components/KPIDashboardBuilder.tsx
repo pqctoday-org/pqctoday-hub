@@ -417,11 +417,13 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
     <div className="space-y-6">
       {policyOutput && (
         <PreFilledBanner
+          sources={[`your ${policyOutput.policyType} policy`]}
           summary={`Policy type: ${policyOutput.policyType}. Set KPI targets to match your policy commitments.`}
         />
       )}
       {seedSources.length > 0 && (
         <PreFilledBanner
+          sources={seedSources}
           summary={`Organizational context available from ${seedSources.join(' + ')}.`}
         />
       )}

@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { ScenarioComparison } from './executive/ScenarioComparison'
 import React, { useState, useCallback, useMemo } from 'react'
-import { Wrench, ChevronDown, ChevronRight, Copy, Check, FileType2 } from 'lucide-react'
-import { CompleteStepAction } from './CompleteStepAction'
+import { Wrench, ChevronDown, ChevronRight } from 'lucide-react'
+import { RecordExportBar } from '@/components/grammar'
+import {
+  ARTIFACT_STORE_NAME,
+  downloadArtifact,
+  downloadMenuFormats,
+  useOpenCommandCenter,
+  type ExportFormat,
+} from './executive/artifactDownload'
 import { Button } from '@/components/ui/button'
 import { usePersonaStore } from '@/store/usePersonaStore'
-import { markdownToPdf } from '@/services/export/pdfExport'
 import { cn } from '@/lib/utils'
 import { copyToClipboard } from '@/utils/clipboard'
 
@@ -79,6 +85,8 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
     [initialCheckedItems]
   )
   const [wasSaved, setWasSaved] = useState(initialKey !== null)
+  const [savedAt, setSavedAt] = useState<number | undefined>(undefined)
+  const openCommandCenter = useOpenCommandCenter()
   const [lastSavedKey, setLastSavedKey] = useState<string | null>(initialKey)
 
   const totalItems = useMemo(() => sections.reduce((sum, s) => sum + s.items.length, 0), [sections])
@@ -123,12 +131,16 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
     onSave({ markdown: buildMarkdown(), checkedItems: Array.from(checkedItems) })
     setLastSavedKey(currentKey)
     setWasSaved(true)
+    setSavedAt(Date.now())
   }, [onSave, buildMarkdown, checkedItems, currentKey, lastSavedKey])
 
-  const handleDownloadPdf = useCallback(async () => {
-    const filename = title.replace(/[^A-Za-z0-9-_ ]/g, '').trim() || 'checklist'
-    await markdownToPdf(buildMarkdown(), filename, title)
-  }, [buildMarkdown, title])
+  const handleDownload = useCallback(
+    (format: ExportFormat) => {
+      const filename = title.replace(/[^A-Za-z0-9-_ ]/g, '').trim() || 'checklist'
+      return downloadArtifact(format, { markdown: buildMarkdown(), filename, title })
+    },
+    [buildMarkdown, title]
+  )
 
   return (
     <div
@@ -152,26 +164,25 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
             <p className="text-sm text-muted-foreground">{description}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-muted-foreground">
             {checkedCount}/{totalItems}
           </span>
-          <Button variant="outline" size="sm" onClick={handleCopyMarkdown}>
-            {copied ? <Check size={14} /> : <Copy size={14} />}
-            <span className="ml-1.5">{copied ? 'Copied' : 'Copy'}</span>
-          </Button>
-          <Button variant="outline" size="sm" onClick={handleDownloadPdf}>
-            <FileType2 size={14} />
-            <span className="ml-1.5">.pdf</span>
-          </Button>
-          {onSave && (
-            <CompleteStepAction
-              recordsArtifact
-              saved={wasSaved}
-              editedSinceSave={editedSince}
-              onClick={handleSave}
-            />
-          )}
+          <RecordExportBar
+            onSave={onSave ? handleSave : undefined}
+            saved={
+              wasSaved
+                ? { store: ARTIFACT_STORE_NAME, at: savedAt, onOpen: openCommandCenter }
+                : undefined
+            }
+            editedSinceSave={editedSince}
+            onCopy={handleCopyMarkdown}
+            copied={copied}
+            downloads={downloadMenuFormats(undefined, {}).map((d) => ({
+              ...d,
+              onSelect: () => handleDownload(d.id),
+            }))}
+          />
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const width of [1280, 390]) {
   test(`a refresh inside the horizon still flags a missed task target at ${width}px`, async ({
@@ -36,10 +37,7 @@ for (const width of [1280, 390]) {
     await interim.fill(action)
 
     const download = async () => {
-      const [file] = await Promise.all([
-        page.waitForEvent('download'),
-        page.getByRole('button', { name: '.md', exact: true }).click(),
-      ])
+      const [file] = await Promise.all([page.waitForEvent('download'), chooseDownload(page, 'md')])
       return text(await file.createReadStream())
     }
     const late = await download()

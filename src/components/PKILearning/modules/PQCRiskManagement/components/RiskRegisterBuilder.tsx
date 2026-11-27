@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { ScenarioComparison } from '@/components/PKILearning/common/executive/ScenarioComparison'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
-import { downloadCsv } from '@/utils/csvExport'
-import { withEducationNoticeCsv } from '@/data/educationNotice'
 import React, { useCallback, useMemo } from 'react'
-import { Plus, Trash2, Copy, Check, FileType2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { CompleteStepAction } from '../../../common/CompleteStepAction'
+import { RecordExportBar, RoleButton, StatTiles, verbLabel } from '@/components/grammar'
+import {
+  ARTIFACT_STORE_NAME,
+  downloadArtifact,
+  downloadMenuFormats,
+  useOpenCommandCenter,
+  type ExportFormat,
+} from '@/components/PKILearning/common/executive/artifactDownload'
 import { useModuleStore } from '@/store/useModuleStore'
-import { markdownToPdf } from '@/services/export/pdfExport'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { copyToClipboard } from '@/utils/clipboard'
 // Single source of truth for the illustrative demo entries (shared with the
@@ -168,6 +172,8 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
   const lastSavedKey = useRiskRegisterStore((s) => s.lastSavedKey)
   const setLastSavedKey = useRiskRegisterStore((s) => s.setLastSavedKey)
   const wasSaved = lastSavedKey !== null
+  const [savedAt, setSavedAt] = React.useState<number | undefined>(undefined)
+  const openCommandCenter = useOpenCommandCenter()
   const { addExecutiveDocument } = useModuleStore()
 
   // Initialize with the illustrative demo entries if empty (labelled as examples
@@ -226,6 +232,7 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
       moduleId: 'pqc-risk-management',
     })
     setLastSavedKey(exportMarkdown)
+    setSavedAt(Date.now())
   }, [exportMarkdown, addExecutiveDocument, lastSavedKey, setLastSavedKey, riskEntries])
 
   const handleCopy = useCallback(async () => {
@@ -235,11 +242,36 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
     setTimeout(() => setCopied(false), 2000)
   }, [exportMarkdown])
 
-  const handleDownloadPdf = useCallback(async () => {
-    await markdownToPdf(exportMarkdown, 'quantum-risk-register', 'Quantum Risk Register', {
-      wideTable: true,
-    })
-  }, [exportMarkdown])
+  const exportCsv = useMemo(
+    () =>
+      decisionModelToCsv({
+        entries: riskEntries.map((entry) => {
+          const score = entry.likelihood * entry.impact
+          const pending = isUnownedRiskEntry(entry)
+          return {
+            ...entry,
+            score,
+            status: pending ? 'Draft note' : 'Tracked risk',
+            riskLevel: pending ? 'Pending assignment' : getRiskLevel(score),
+          }
+        }),
+        summary,
+        decisionBrief: exportMarkdown,
+      }),
+    [riskEntries, summary, exportMarkdown]
+  )
+
+  const handleDownload = useCallback(
+    (format: ExportFormat) =>
+      downloadArtifact(format, {
+        markdown: exportMarkdown,
+        csv: exportCsv,
+        filename: 'quantum-risk-register',
+        title: 'Quantum Risk Register',
+        wideTable: true,
+      }),
+    [exportMarkdown, exportCsv]
+  )
 
   const showingExamples =
     riskEntries.length > 0 && riskEntries.every((e) => e.id.startsWith('default-'))
@@ -286,51 +318,26 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
         onToggle={() => setGuideOpen(!guideOpen)}
         variant="register"
       />
-      {/* Action bar */}
+      {/* Add a row (T6), and the one record-and-export bar (T12). */}
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="outline" size="sm" onClick={addEntry}>
+        <RoleButton onClick={addEntry}>
           <Plus size={14} />
-          <span className="ml-1.5">Add Risk Entry</span>
-        </Button>
-        <Button variant="outline" size="sm" onClick={handleCopy}>
-          {copied ? <Check size={14} /> : <Copy size={14} />}
-          <span className="ml-1.5">{copied ? 'Copied' : 'Copy Markdown'}</span>
-        </Button>
-        <Button
-          variant="outline"
-          onClick={() =>
-            downloadCsv(
-              withEducationNoticeCsv(
-                decisionModelToCsv({
-                  entries: riskEntries.map((entry) => {
-                    const score = entry.likelihood * entry.impact
-                    const pending = isUnownedRiskEntry(entry)
-                    return {
-                      ...entry,
-                      score,
-                      status: pending ? 'Draft note' : 'Tracked risk',
-                      riskLevel: pending ? 'Pending assignment' : getRiskLevel(score),
-                    }
-                  }),
-                  summary,
-                  decisionBrief: exportMarkdown,
-                })
-              ),
-              'risk-register.csv'
-            )
+          <span className="ml-1.5">{verbLabel('add', 'risk entry')}</span>
+        </RoleButton>
+        <RecordExportBar
+          onSave={handleExport}
+          saved={
+            wasSaved
+              ? { store: ARTIFACT_STORE_NAME, at: savedAt, onOpen: openCommandCenter }
+              : undefined
           }
-        >
-          Download CSV
-        </Button>
-        <Button variant="outline" size="sm" onClick={handleDownloadPdf}>
-          <FileType2 size={14} />
-          <span className="ml-1.5">.pdf</span>
-        </Button>
-        <CompleteStepAction
-          recordsArtifact
-          saved={wasSaved}
           editedSinceSave={editedSince}
-          onClick={handleExport}
+          onCopy={handleCopy}
+          copied={copied}
+          downloads={downloadMenuFormats(['csv'], { csv: exportCsv }).map((d) => ({
+            ...d,
+            onSelect: () => handleDownload(d.id),
+          }))}
         />
         <span className="text-xs text-muted-foreground ml-auto">
           {riskEntries.length} {riskEntries.length === 1 ? 'entry' : 'entries'}
@@ -519,18 +526,16 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
       {riskEntries.length > 0 && (
         <div className="glass-panel p-6">
           <h2 className="text-base font-semibold text-foreground mb-3">Risk Summary</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {(Object.keys(RISK_LEVELS) as (keyof typeof RISK_LEVELS)[]).map((label) => {
+          <StatTiles
+            title="Risks by level"
+            tiles={(Object.keys(RISK_LEVELS) as (keyof typeof RISK_LEVELS)[]).map((label) => ({
+              id: label,
+              label,
               // eslint-disable-next-line security/detect-object-injection -- label comes from RISK_LEVELS
-              const { color, bg } = RISK_LEVELS[label]
-              return (
-                <div key={label} className={`rounded-lg p-3 ${bg} text-center`}>
-                  <div className={`text-2xl font-bold ${color}`}>{summary[label]}</div>
-                  <div className="text-xs text-muted-foreground">{label}</div>
-                </div>
-              )
-            })}
-          </div>
+              value: String(summary[label]),
+              origin: { word: 'Yours' as const },
+            }))}
+          />
           <p className="mt-3 text-xs text-muted-foreground">
             <span className="font-medium text-foreground">
               Notes, not yet risks: {summary.notes}

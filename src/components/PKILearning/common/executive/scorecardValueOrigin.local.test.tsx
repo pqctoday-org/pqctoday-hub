@@ -275,7 +275,8 @@ describe('KPI value labels describe the operation actually performed', () => {
         />
       )
       fireEvent.click(screen.getByRole('button', { name: 'Use current calculation (40)' }))
-      fireEvent.click(screen.getByRole('button', { name: '.csv' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+      fireEvent.click(screen.getByRole('menuitem', { name: 'CSV' }))
       expect(exported?.type).toBe('text/csv')
       const text = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader()

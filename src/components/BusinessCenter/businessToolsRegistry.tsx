@@ -33,6 +33,7 @@ import {
   Database,
 } from 'lucide-react'
 import type { ExecutiveDocumentType } from '@/services/storage/types'
+import type { BusinessArchetype, ChipWord } from '@/components/grammar'
 import type { ZoneId } from '@/data/cswp39ZoneData'
 import type { PhaseId } from '@/data/frameworkPhases'
 import { BUSINESS_TOOL_RECORDS, type BusinessToolRecord } from '@/data/generated/tools.generated'
@@ -41,6 +42,9 @@ import { BUSINESS_TOOL_RECORDS, type BusinessToolRecord } from '@/data/generated
 // Business tool registry — non-cryptographic planning & governance tools
 // extracted from executive learn modules (zero-prop, standalone components)
 // ---------------------------------------------------------------------------
+
+/** The five Output-kind words (the registry of chip words is the one table). */
+export type BusinessOutputKind = ChipWord<'outputKind'>
 
 /** Intended primary reader. Defaults to 'business' (the general business reader —
  *  Executive or GRC) when unset; only the handful of protocol/implementation
@@ -53,6 +57,14 @@ export type BusinessToolAudience = 'business' | 'architect' | 'developer'
 export interface BusinessTool {
   id: string
   name: string
+  /**
+   * What the tool produces, in the five words of the Output-kind chip (UX grammar family 6b).
+   * Stored on the record so the chip on the tool page, the card and the Command Center cannot
+   * drift from each other. Checked against the evidence class by the registry test.
+   */
+  outputKind: BusinessOutputKind
+  /** Which of the eight Business tool layouts the page uses (UX grammar 7.3). */
+  archetype: BusinessArchetype
   description: string
   category: string
   icon: React.ElementType
@@ -119,6 +131,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   // ── Risk & Strategy ────────────────────────────────────────────────────────
   {
     id: 'roi-calculator',
+    outputKind: 'Scenario model',
+    archetype: 'scenarioModel',
     goodAnswer:
       'A payback period you would defend under questioning — which means the breach-avoidance input is a number you can source, not the one that makes the case work.',
     workedExample:
@@ -130,6 +144,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'board-pitch',
+    outputKind: 'Draft document',
+    archetype: 'documentDrafter',
     goodAnswer:
       'One ask, one date, one consequence of missing it. If the deck needs a second slide to explain the ask, the ask is not clear enough yet.',
     workedExample:
@@ -140,6 +156,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'breach-simulator',
+    outputKind: 'Scenario model',
+    archetype: 'scenarioModel',
     goodAnswer:
       'A scenario your own incident team recognises. If nobody in the room says "that is roughly what would happen", the inputs are wrong, not the model.',
     workedExample:
@@ -151,6 +169,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'cost-of-inaction',
+    outputKind: 'Scenario model',
+    archetype: 'scenarioModel',
     goodAnswer:
       'A figure that changes a decision. If waiting and acting come out within rounding of each other, say so plainly rather than tuning the inputs until they diverge.',
     workedExample:
@@ -162,6 +182,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'cost-model-explorer',
+    outputKind: 'Scenario model',
+    archetype: 'scenarioModel',
     goodAnswer:
       'A range, not a point. The honest output of this tool is the spread between your best and worst assumptions, and which assumption drives it.',
     workedExample:
@@ -173,6 +195,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'crqc-scenario',
+    outputKind: 'Scenario model',
+    archetype: 'scenarioModel',
     goodAnswer:
       'A plan that survives the machine arriving early. If your roadmap only works at the median estimate, it is a forecast, not a plan.',
     workedExample:
@@ -183,6 +207,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'risk-register',
+    outputKind: 'Worksheet',
+    archetype: 'register',
     goodAnswer:
       "Each entry names an owner role and a next review date. An entry without them is a note, not a risk: no one is answerable for treating it. Use roles, not people's names; recording a role is not a sign-off.",
     workedExample:
@@ -194,6 +220,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'risk-treatment-plan',
+    outputKind: 'Worksheet',
+    archetype: 'matrix',
     goodAnswer:
       'Each high risk maps to a treatment someone has actually agreed to fund. Accepting a risk is a valid answer — leaving it blank is not.',
     workedExample:
@@ -206,6 +234,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   // ── Compliance & Audit ─────────────────────────────────────────────────────
   {
     id: 'compliance-checklist',
+    outputKind: 'Evidence organiser',
+    archetype: 'checklist',
     goodAnswer:
       'Every "yes" points at evidence that exists today. A checklist of intentions passes no audit.',
     workedExample:
@@ -217,6 +247,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'audit-checklist',
+    outputKind: 'Evidence organiser',
+    archetype: 'checklist',
     goodAnswer:
       'Explain which fictional planning topics you selected, what information is missing and how the related reading applies. Selections and notes do not establish audit readiness.',
     workedExample:
@@ -228,6 +260,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'compliance-timeline',
+    outputKind: 'Worksheet',
+    archetype: 'timeline',
     goodAnswer:
       'Dates you did not choose, next to dates you did. The gap between the two is the plan.',
     workedExample:
@@ -240,6 +274,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   // ── Governance & Policy ────────────────────────────────────────────────────
   {
     id: 'raci-builder',
+    outputKind: 'Worksheet',
+    archetype: 'matrix',
     goodAnswer:
       'Exactly one Accountable per row. Two means nobody, and that is the failure this tool exists to prevent.',
     workedExample:
@@ -250,6 +286,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'policy-generator',
+    outputKind: 'Draft document',
+    archetype: 'documentDrafter',
     goodAnswer:
       'A policy someone can be non-compliant with. If no realistic action would breach it, it is a statement of values, not a policy.',
     workedExample:
@@ -260,10 +298,12 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'kpi-dashboard',
+    outputKind: 'Worksheet',
+    archetype: 'scorecard',
     goodAnswer:
       'Three to five measures that would move if the programme stalled. Anything that stays flat either way is reporting, not measurement.',
     workedExample:
-      'On a new worksheet, click Load sample baseline: the KPIs you normally type in get fictional values labelled Hub sample baseline, so the Overall Score appears (48/100 under the Executive lens). Switch to the Architect lens and the same values re-weight to 37/100. Move a slider to replace a sample value with your own; Clear sample baseline removes only the sample values. Catalogue calculations use only products you selected in Migrate, and the combined score still needs 70% scored-value coverage, which is not verified evidence.',
+      'On a new worksheet, click Load sample baseline: the KPIs you normally type in get fictional values labelled Hub sample baseline, so the Overall Score appears ({{kpi-score:executive}}/100 under the Executive lens). Switch to the Architect lens and the same values re-weight to {{kpi-score:architect}}/100. Move a slider to replace a sample value with your own; Clear sample baseline removes only the sample values. Catalogue calculations use only products you selected in Migrate, and the combined score still needs {{kpi-min-coverage}}% scored-value coverage, which is not verified evidence.',
     description:
       'Build a PQC governance scorecard with a catalog readiness benchmark, crown-jewel coverage, HNDL window coverage, and training completion. Choose this over KPI Tracker Template when you want board-level KPIs and dated browser snapshots to compare progress over time.',
     icon: BarChart3,
@@ -273,6 +313,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   // ── Vendor & Supply Chain ──────────────────────────────────────────────────
   {
     id: 'vendor-scorecard',
+    outputKind: 'Evidence organiser',
+    archetype: 'matrix',
     goodAnswer:
       'Scores backed by something the vendor published, not by what they said on a call. The migrate catalog carries the proof and its date.',
     workedExample:
@@ -283,6 +325,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'contract-clause',
+    outputKind: 'Draft document',
+    archetype: 'documentDrafter',
     goodAnswer:
       'Language your procurement team will actually accept. A clause nobody will sign protects nothing.',
     workedExample:
@@ -293,6 +337,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'supply-chain-matrix',
+    outputKind: 'Evidence organiser',
+    archetype: 'matrix',
     goodAnswer:
       'The suppliers you cannot replace inside your own deadline are visible at a glance. Those are the programme, the rest are logistics.',
     workedExample:
@@ -305,6 +351,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   // ── Migration Planning ─────────────────────────────────────────────────────
   {
     id: 'roadmap-builder',
+    outputKind: 'Worksheet',
+    archetype: 'timeline',
     goodAnswer:
       'Each phase has an exit test, not just an end date. "Done" has to be checkable by someone who was not in the room.',
     workedExample:
@@ -332,6 +380,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'stakeholder-comms',
+    outputKind: 'Draft document',
+    archetype: 'documentDrafter',
     goodAnswer:
       'Each audience gets the one thing they need to decide. If two audiences get the same message, one of them is being ignored.',
     workedExample:
@@ -342,10 +392,12 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'kpi-tracker',
+    outputKind: 'Worksheet',
+    archetype: 'scorecard',
     goodAnswer:
       'A trend, not a snapshot. Two data points is a line; the value starts at the third.',
     workedExample:
-      'Choose the Executive lens and click Load sample baseline: fictional values labelled Hub sample baseline fill the KPIs you normally enter, and the Overall Score appears. Switch to the Ops lens to see the same values re-weighted, then replace sample values with hypothetical progress of your own. Missing or unconfirmed saved values stay unassessed; the combined score requires 70% scored-value coverage. Sample notes and review labels do not verify evidence or establish readiness.',
+      'Choose the Executive lens and click Load sample baseline: fictional values labelled Hub sample baseline fill the KPIs you normally enter, and the Overall Score appears. Switch to the Ops lens to see the same values re-weighted, then replace sample values with hypothetical progress of your own. Missing or unconfirmed saved values stay unassessed; the combined score requires {{kpi-min-coverage}}% scored-value coverage. Sample notes and review labels do not verify evidence or establish readiness.',
     description:
       'Track PQC migration KPIs with a program start year, a Risk Posture measure from your assessment, and framework mappings in exports. Choose this over KPI Dashboard Builder when you want roadmap start-year context and your assessment planning index alongside your scores.',
     icon: Activity,
@@ -353,6 +405,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'deployment-playbook',
+    outputKind: 'Evidence organiser',
+    archetype: 'checklist',
     goodAnswer:
       'A colleague could run it at 3am without calling you. That is the only real test of a playbook.',
     workedExample:
@@ -363,6 +417,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'hybrid-transition-planner',
+    outputKind: 'Design worksheet',
+    archetype: 'guidedPlanner',
     goodAnswer:
       'A stated target, its assumptions and review triggers. For a hybrid example, explain when to review continued use or a later transition. Pure-PQC and gateway choices need their own delivery plans; this worksheet does not generate those sequences.',
     workedExample:
@@ -384,6 +440,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'mti-negotiator',
+    outputKind: 'Design worksheet',
+    archetype: 'guidedPlanner',
     goodAnswer:
       'Compare the exact TLS 1.3 groups both peers enable and identify which remain eligible under the worksheet policy. Confirm the result with a real handshake before deploying.',
     workedExample:
@@ -407,6 +465,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'crypto-api-refactor-audit',
+    outputKind: 'Design worksheet',
+    archetype: 'guidedPlanner',
     goodAnswer:
       'A list of call sites, not a list of libraries. The refactor happens where the API is called, and that is where the estimate has to come from.',
     workedExample:
@@ -431,6 +491,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'cloud-responsibility-matrix',
+    outputKind: 'Design worksheet',
+    archetype: 'guidedPlanner',
     goodAnswer:
       'No cell reads "shared" without saying who acts first. Shared responsibility is where migrations stall.',
     workedExample:
@@ -459,6 +521,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   // ── Architecture (CSWP.39 §5.4) ────────────────────────────────────────────
   {
     id: 'crypto-architecture-diagram',
+    outputKind: 'Design worksheet',
+    archetype: 'register',
     goodAnswer:
       'Every trust boundary shows which algorithm crosses it. A diagram without algorithms on the arrows cannot tell you what breaks.',
     workedExample:
@@ -481,6 +545,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   // ── Management Tools (CSWP.39 Fig 3 — discovery / assessment / config / enforcement) ──
   {
     id: 'management-tools-audit',
+    outputKind: 'Evidence organiser',
+    archetype: 'checklist',
     goodAnswer:
       'You know which of your own tools would have to change before a single production key does.',
     workedExample:
@@ -502,6 +568,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'crypto-cbom-builder',
+    outputKind: 'Evidence organiser',
+    archetype: 'register',
     goodAnswer:
       'A CBOM you can regenerate repeatably. Its accuracy depends on source coverage, input freshness and reconciliation with the scoped inventory; generation alone does not establish completeness.',
     workedExample:
@@ -513,6 +581,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'crypto-vulnerability-watch',
+    outputKind: 'Evidence organiser',
+    archetype: 'register',
     goodAnswer:
       'A short list you will actually read. A watch that surfaces everything gets ignored like everything else.',
     workedExample:
@@ -526,6 +596,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   // ── Program Establishment (Applied Quantum Phase 0 / Foundations) ───────────
   {
     id: 'program-charter',
+    outputKind: 'Draft document',
+    archetype: 'documentDrafter',
     goodAnswer:
       'A named sponsor and a stated scope boundary. The boundary matters more — a charter without one absorbs every adjacent problem.',
     workedExample:
@@ -547,6 +619,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'initial-scoping',
+    outputKind: 'Worksheet',
+    archetype: 'register',
     goodAnswer:
       'An honest inventory gap. "We do not know what is in this estate" is a finding, and often the most valuable one.',
     workedExample:
@@ -567,6 +641,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'skills-team-plan',
+    outputKind: 'Worksheet',
+    archetype: 'scenarioModel',
     goodAnswer:
       'A plan that works with the people you have. Hiring is a dependency, not a mitigation.',
     workedExample:
@@ -589,6 +665,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'infra-modernization-planner',
+    outputKind: 'Design worksheet',
+    archetype: 'checklist',
     goodAnswer:
       'Explore how proposed cryptographic changes align with refresh plans. Costs, compatibility and readiness need separate assessment.',
     workedExample:
@@ -615,6 +693,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'refresh-cycle-alignment',
+    outputKind: 'Worksheet',
+    archetype: 'register',
     goodAnswer:
       'The assets whose refresh lands AFTER your deadline are named. Those need a decision now, not later.',
     workedExample:
@@ -635,6 +715,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'accelerated-execution-profile',
+    outputKind: 'Draft document',
+    archetype: 'documentDrafter',
     goodAnswer:
       'The specific things you would drop to go faster, listed before you need them. Deciding under pressure is how scope gets cut badly.',
     workedExample:
@@ -654,6 +736,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'data-at-rest-strategy',
+    outputKind: 'Design worksheet',
+    archetype: 'register',
     goodAnswer:
       'Retention drives the order. Data that stays secret for ten years is the harvest-now target; data that expires next quarter is not.',
     workedExample:
@@ -681,6 +765,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
   },
   {
     id: 'migration-verification',
+    outputKind: 'Evidence organiser',
+    archetype: 'checklist',
     goodAnswer:
       'Define the checks a workload needs, distinguish recorded references from performed tests, and plan trust retirement and continuing review.',
     workedExample:

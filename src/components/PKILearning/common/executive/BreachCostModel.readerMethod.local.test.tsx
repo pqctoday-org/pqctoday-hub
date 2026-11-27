@@ -48,7 +48,7 @@ describe('Reader math matches the existing breach helper', () => {
     expect(result.mock.lastCall?.[0].quantumALE).toBeCloseTo(155.76862857772116, 9)
     expect(
       screen.getByText(/Sample corpus 20 yr, shelf-life preset 10 yr, decryption gap 0:/)
-    ).toHaveTextContent('E = 5.00 yr')
+    ).toHaveTextContent('E = 5 yr')
     expect(screen.getByText(/HNDL amplification: 1 \+ 4 ×/)).toHaveTextContent('2.86×')
     expect(
       screen.getByText(/Present value of the 3-year quantum-risk delta at 10% discount:/)

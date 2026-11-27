@@ -2,6 +2,7 @@
 import { text } from 'node:stream/consumers'
 import { expect } from '@playwright/test'
 import { test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const width of [1280, 390]) {
   test(`executive Board Pitch carries edited inputs into a downloadable brief at ${width}px`, async ({
@@ -39,7 +40,7 @@ for (const width of [1280, 390]) {
       'Synthetic estimate; sponsor: CTO; decision date: 2027-02-15; ±30% range.'
     )
     await page.getByRole('button', { name: 'Save', exact: true }).click()
-    await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible()
+    await expect(page.getByText(/Saved to Command Center/)).toBeVisible()
 
     await page.getByRole('button', { name: 'Preview', exact: true }).click()
     const preview = page.getByText(/Approve a two-gateway pilot with a capped \$240,000 budget\./)
@@ -53,7 +54,7 @@ for (const width of [1280, 390]) {
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: /\.md/ }).click(),
+      chooseDownload(page, 'md'),
     ])
     const markdown = await text(await download.createReadStream())
     expect(download.suggestedFilename()).toMatch(/\.md$/)

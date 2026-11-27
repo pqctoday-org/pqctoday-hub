@@ -7,6 +7,7 @@ import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useModuleStore } from '@/store/useModuleStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { PersonaPitchBanner } from './PersonaPitchBanner'
+import { formatMoney as formatCurrency } from '@/lib/format'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { useSavedArtifactInputs, useSavedArtifactOutput } from '@/hooks/useSavedArtifactInputs'
 import { getPitchVariant } from './pitchVariants'
@@ -21,15 +22,6 @@ import { IBM_BREACH_BENCHMARK_SCOPE } from '@/data/roiBaselines'
 import { productCountOutputNote } from './roiProductCount'
 
 const MODULE_ID = 'pqc-business-case'
-
-function formatCurrency(amount: number): string {
-  const sign = amount < 0 ? '-' : ''
-  const abs = Math.abs(amount)
-  if (abs >= 1_000_000_000) return `${sign}$${(abs / 1_000_000_000).toFixed(1)}B`
-  if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(1)}M`
-  if (abs >= 1_000) return `${sign}$${(abs / 1_000).toFixed(0)}K`
-  return `${sign}$${abs.toFixed(0)}`
-}
 
 interface BoardPitchBuilderProps {
   roiOutput?: ROIOutput | null
@@ -257,11 +249,15 @@ export const BoardPitchBuilder: React.FC<BoardPitchBuilderProps> = ({
       <PersonaPitchBanner persona={selectedPersona} objective={variant.objective} />
 
       {savedFormData && (
-        <PreFilledBanner summary="Restored your last saved pitch — edit any field and re-export to update it." />
+        <PreFilledBanner
+          sources={['your last saved pitch']}
+          summary="Restored your last saved pitch — edit any field and re-export to update it."
+        />
       )}
 
       {!savedFormData && sources.length > 0 && (
         <PreFilledBanner
+          sources={sources}
           summary={`Seeded from ${sources.join(' + ')}.`}
           onClear={() => setSeedCleared(true)}
         />
@@ -269,6 +265,13 @@ export const BoardPitchBuilder: React.FC<BoardPitchBuilderProps> = ({
 
       {(effectiveRoiOutput || effectiveBreachOutput || effectiveInactionOutput) && (
         <PreFilledBanner
+          sources={[
+            effectiveRoiOutput && (roiOutput ? 'Step 2' : 'your last ROI Calculator export'),
+            effectiveBreachOutput &&
+              (breachOutput ? 'Step 3' : 'your last Breach Scenario Simulator export'),
+            effectiveInactionOutput &&
+              (inactionOutput ? 'Step 4' : 'your saved Cost of Inaction scenario'),
+          ].filter((s): s is string => typeof s === 'string')}
           summary={[
             effectiveRoiOutput &&
               `ROI data ${roiOutput ? 'from Step 2' : 'from your last ROI Calculator export'} (investment: ${formatCurrency(effectiveRoiOutput.totalCostUSD)}, ROI: ${effectiveRoiOutput.roiPercent.toFixed(0)}%${countNote ? `; ${countNote}` : ''})`,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useCallback, useEffect, useId, useMemo, useRef } from 'react'
 import { Eye, Edit3 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { PickerField, RecordExportBar, RoleButton } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -10,8 +10,13 @@ import {
   setArtifactDirty,
   useHasUserInteracted,
 } from './ExportableArtifact'
-import { CompleteStepAction } from '../CompleteStepAction'
-import { FilterDropdown } from '@/components/common/FilterDropdown'
+import {
+  ARTIFACT_STORE_NAME,
+  downloadArtifact,
+  downloadMenuFormats,
+  useOpenCommandCenter,
+  type ExportFormat,
+} from './artifactDownload'
 import { isAutoRunFillActive } from '@/components/Simulation/autorun/autoRunFill'
 import { MarkdownView } from '@/components/ui/MarkdownView'
 import { findUnresolvedPlaceholders } from '@/utils/unresolvedPlaceholders'
@@ -100,6 +105,8 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   const [mode, setMode] = useState<'edit' | 'preview'>('edit')
   // Persistent done-state keyed on the form snapshot (survives edits).
   const [wasSaved, setWasSaved] = useState(false)
+  const [savedAt, setSavedAt] = useState<number | null>(null)
+  const openCommandCenter = useOpenCommandCenter()
   const [lastSavedKey, setLastSavedKey] = useState<string | null>(null)
   const [internalFormData, setInternalFormData] = useState<
     Record<string, Record<string, string | string[]>>
@@ -180,6 +187,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
     if (onExport && (lastSavedKey === null || currentKey !== lastSavedKey)) {
       setLastSavedKey(currentKey)
       setWasSaved(true)
+      setSavedAt(Date.now())
       onExport(formData)
     }
   }, [onExport, formData, currentKey, lastSavedKey])
@@ -286,6 +294,30 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
     [formData, renderCsv]
   )
 
+  // Download from Edit mode: the same files as the preview panel, then the same guarded save.
+  const handleEditDownload = useCallback(
+    async (format: ExportFormat) => {
+      await downloadArtifact(format, {
+        markdown: exportMarkdown,
+        csv: exportCsv,
+        filename: exportFilename,
+        title,
+        wideTable,
+      })
+      cancelPendingAutoSave()
+      handleExport()
+    },
+    [
+      exportMarkdown,
+      exportCsv,
+      exportFilename,
+      title,
+      wideTable,
+      cancelPendingAutoSave,
+      handleExport,
+    ]
+  )
+
   // Unfilled template tokens reaching an exported document. These generators
   // produce things that get signed (a crypto policy) or that bind a vendor
   // (contract clauses), and nothing previously stopped "[Organization Name]"
@@ -311,32 +343,40 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
         </div>
       )}
       <div className="flex items-center gap-3 flex-wrap">
-        <Button
-          variant={mode === 'edit' ? 'secondary' : 'ghost'}
-          size="sm"
+        {/* The Edit | Preview lens (slot T4). */}
+        <RoleButton
+          emphasis={mode === 'edit' ? 'primary' : 'secondary'}
+          aria-pressed={mode === 'edit'}
           onClick={() => handleSetMode('edit')}
         >
           <Edit3 size={14} />
           <span className="ml-1.5">Edit</span>
-        </Button>
-        <Button
-          variant={mode === 'preview' ? 'secondary' : 'ghost'}
-          size="sm"
+        </RoleButton>
+        <RoleButton
+          emphasis={mode === 'preview' ? 'primary' : 'secondary'}
+          aria-pressed={mode === 'preview'}
           onClick={() => handleSetMode('preview')}
         >
           <Eye size={14} />
           <span className="ml-1.5">Preview</span>
-        </Button>
-        {/* In preview mode, ExportableArtifact below renders its own save action —
-            only show this one in edit mode to avoid a duplicate Save button. */}
-        {onExport && mode === 'edit' && (
-          <CompleteStepAction
-            recordsArtifact
-            saved={wasSaved}
-            editedSinceSave={editedSince}
-            onClick={handleSaveClick}
+        </RoleButton>
+        {/* In preview mode, ExportableArtifact below renders the export bar — only show this one
+            in edit mode so there is exactly one bar (T12) at a time. */}
+        {mode === 'edit' && (
+          <RecordExportBar
             className="ml-auto"
-            dataWorkshopTarget="artifact-builder-save"
+            onSave={onExport ? handleSaveClick : undefined}
+            saveTarget="artifact-builder-save"
+            saved={
+              wasSaved && savedAt !== null
+                ? { store: ARTIFACT_STORE_NAME, at: savedAt, onOpen: openCommandCenter }
+                : undefined
+            }
+            editedSinceSave={editedSince}
+            downloads={downloadMenuFormats(exportFormats, { csv: exportCsv }).map((d) => ({
+              ...d,
+              onSelect: () => handleEditDownload(d.id),
+            }))}
           />
         )}
       </div>
@@ -413,12 +453,15 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
                   }
                   return (
                     <div key={field.id}>
-                      <label
-                        htmlFor={controlId}
-                        className="block text-sm font-medium text-foreground mb-1.5"
-                      >
-                        {field.label}
-                      </label>
+                      {/* A picker draws its own label (the picker rule), so only the other types do here. */}
+                      {field.type !== 'select' && (
+                        <label
+                          htmlFor={controlId}
+                          className="block text-sm font-medium text-foreground mb-1.5"
+                        >
+                          {field.label}
+                        </label>
+                      )}
                       {field.type === 'text' && (
                         <Input
                           id={controlId}
@@ -446,19 +489,12 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
                         />
                       )}
                       {field.type === 'select' && (
-                        <FilterDropdown
-                          noContainer
-                          ariaLabel={field.label}
-                          triggerId={controlId}
-                          selectedId={(formData[section.id]?.[field.id] as string) || 'All'}
-                          onSelect={(id) =>
-                            updateField(section.id, field.id, id === 'All' ? '' : id)
-                          }
-                          defaultLabel={field.placeholder || 'Select...'}
-                          items={(field.options ?? []).map((opt) => ({
-                            id: opt.value,
-                            label: opt.label,
-                          }))}
+                        <PickerField
+                          id={controlId}
+                          label={field.label}
+                          options={field.options ?? []}
+                          value={(formData[section.id]?.[field.id] as string) || ''}
+                          onChange={(v) => updateField(section.id, field.id, v)}
                         />
                       )}
                       {field.helperText && (

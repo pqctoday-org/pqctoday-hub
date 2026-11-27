@@ -79,7 +79,10 @@ slots an archetype uses) and the shared components in `tool/components.tsx`: `En
 `Pkcs11Panel` (T9), `WizardFooter` (T6), `KnownAnswerTable` and `TamperTest` (T8), `Verdict`,
 `ValueCard` and `OperationLog` (T7), `CheckYourself` (T10), `RecordExportBar` (T12),
 `SeededFromLine` (S), `OriginChip`, `EvidenceChip`, `HowItRunsChip`, `OutputKindChip`. `StepStrip`
-is block 12.
+is block 12. The setup fields of T5 are in `tool/fields.tsx`: `PairedSlider` (a slider and a number
+field with the same accessible name, units inside the field), `PickerField` (the picker rule: five
+or fewer options are a segmented control, six or more a select, several choices check chips) and
+`SwitchField` (yes/no). `DOWNLOAD_FORMAT_LABELS` names the formats of the Download menu and `BLANK_DOWNLOADS` is the menu of a blank tool.
 
 ## Stories and guards
 
@@ -103,8 +106,8 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
 - 4.229.0 (site pages, Editorial independence): new `NumberedProse` and `NumberedSection` (a page of numbered sections as one prose block, with `#4-export-compliance-and-sanctions` anchors and an `oldAnchorPrefix` for older addresses), used by Terms and Editorial independence.
 - 4.229.0 (site pages, Sponsor): `GridCard.action` is optional (a card that only informs has none) and takes `external` (opens in a new tab); a `CardGrid` action whose `href` is a Hub address (`/...` or `#...`) is a router link inside a router.
 - 4.229.0 (site pages, Business tools): `GridCard.dataAttrs`, `GridCard.action.dataAttrs` and `GridCard.action.state` (a catalogue's result and opener markers, and router state sent with a Hub link); `FilterRow.search.dataAttrs` (the search marker where focus returns).
-- 4.229.0 (site pages, Business tools): `src/components/BusinessCenter/lib/outputKind.ts` names each Business tool's Output kind (the five words, the four corrections of handoff 7.3 and the Design worksheet of O12). The business-tools lane's `outputKind` field on the registry replaces it when both are merged.
-- 4.229.0 (site pages, Playground index): `src/components/Playground/toolFrame/toolMeta.ts` is the Playground lane's route table (archetype and How it runs word), copied unchanged so the index cards read the same word as the tool pages.
+- 4.229.0 (site pages, Business tools): `src/components/BusinessCenter/lib/outputKind.ts` names each Business tool's Output kind (the five words, the four corrections of handoff 7.3 and the Design worksheet of O12). The business-tools lane's `outputKind` field on the registry replaced it; the helper is gone and the pages read `tool.outputKind`.
+- 4.229.0 (site pages, Playground index): `src/components/Playground/toolFrame/toolMeta.ts` is the Playground lane's route table (archetype and How it runs word); the index cards and the tool pages read the one file.
 - 4.229.0 (catalog pages): new optional `keepKeys` second argument of `useGrammarUrl` and third
   argument of `rewriteRecordAliases`: old keys a page still uses as a filter are not rewritten to
   `?open=` (Timeline keeps `?country=`). New component `KnowledgeRecordViewer` (part H filled from
@@ -146,3 +149,9 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
 - 4.229.0 (playground lane): `KnownAnswerRow.status` also takes `Warning` (a check that could not run, shown with "not tested"); new optional row fields `sourceHref`, `evidence` and `rawStatus`.
 - 4.229.0 (playground lane): `OperationEntry.status` also takes `skipped`; new optional entry field `rawStatus` (kept as `data-operation-status`); `OperationLog` is a scrollable, focusable `role="log"` and shows a progress bar while a call runs.
 - 4.229.0 (playground lane): `WizardFooter` takes optional `runLabel`, `running`, `nextDisabled` and `hideNext`.
+- 4.229.0 (Business tools): new optional `StatTile.origin` (an Origin chip under the number) and `StatTile.valueTestId`;
+  new optional `RecordExportBar` props `disabled` (a blank tool still shows its bar), `editedSinceSave`, an optional `saved.at` (the time is left out when it is not known), `saveTarget`, `onCopy`, `copied`, and Esc or a
+  click elsewhere closes the Download menu; `SeededFromLine.onStartBlank` is now optional (a line
+  that only names its sources) and `SeededFromLine.details` is new (what was seeded, closed until asked for); new exports `PairedSlider`, `PickerField`, `SwitchField`,
+  `NO_CHOICE_LABEL`, `SEGMENTED_MAX` and `DOWNLOAD_FORMAT_LABELS`; new optional `PairedSlider.hideLabel` and `PairedSlider.rangeTarget`; new optional `Crumb.onNavigate`
+  (a breadcrumb link that moves inside the app).

@@ -67,3 +67,23 @@ export function isKpiValueAssessed(origin: KpiValueOrigin): boolean {
     origin === 'sample-baseline'
   )
 }
+
+/** The Origin chip word (UX grammar family 7) that says the same thing as a value origin. */
+export function kpiOriginChipWord(
+  origin: KpiValueOrigin,
+  disabled = false
+): 'Yours' | 'Model' | 'Sample' | 'Needs data ›' {
+  if (disabled) return 'Needs data ›'
+  switch (origin) {
+    case 'learner-entered':
+    case 'learner-override':
+      return 'Yours'
+    case 'calculated-current':
+    case 'calculated-snapshot':
+      return 'Model'
+    case 'sample-baseline':
+      return 'Sample'
+    default:
+      return 'Needs data ›'
+  }
+}

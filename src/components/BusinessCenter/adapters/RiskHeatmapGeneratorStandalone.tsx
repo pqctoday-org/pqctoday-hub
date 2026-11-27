@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { BLANK_DOWNLOADS, RecordExportBar } from '@/components/grammar'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { Grid3X3 } from 'lucide-react'
@@ -79,6 +80,8 @@ export function RiskHeatmapGeneratorStandalone() {
             Load sample entries
           </Button>
         </div>
+        {/* Blank: the record bar is there, and waits for something to keep. */}
+        <RecordExportBar disabled className="justify-center" downloads={BLANK_DOWNLOADS} />
       </div>
     )
   }
@@ -87,6 +90,7 @@ export function RiskHeatmapGeneratorStandalone() {
     <div className="space-y-3">
       {seededFromAssessment && (
         <PreFilledBanner
+          sources={['your Risk Register']}
           summary={`Heatmap reflects ${riskEntries.length} risk entr${riskEntries.length !== 1 ? 'ies' : 'y'} from your Risk Register${sources.length ? ` (seeded from ${sources.join(' + ')})` : ''}.`}
           onClear={() => setRiskEntries(DEFAULT_RISK_ENTRIES)}
         />

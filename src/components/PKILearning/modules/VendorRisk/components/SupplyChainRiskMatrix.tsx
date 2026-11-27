@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { DOWNLOAD_FORMAT_LABELS, StatTiles } from '@/components/grammar'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
@@ -32,7 +33,6 @@ import {
   CheckSquare,
   Package,
   GitMerge,
-  Download,
   Link2,
   ChevronDown,
   Lock,
@@ -1230,7 +1230,10 @@ export const SupplyChainRiskMatrix: React.FC<{
   return (
     <div className="space-y-6">
       {seedSources.length > 0 && (
-        <PreFilledBanner summary={`Matrix derived from ${seedSources.join(' + ')}.`} />
+        <PreFilledBanner
+          sources={seedSources}
+          summary={`Matrix derived from ${seedSources.join(' + ')}.`}
+        />
       )}
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
         <p className="text-sm text-foreground/80">
@@ -1276,6 +1279,7 @@ export const SupplyChainRiskMatrix: React.FC<{
       {scorecardOutput && scorecardOutput.rows.length > 0 && (
         <div className={cardClass('p-4')}>
           <PreFilledBanner
+            sources={['your Step 2 scorecard']}
             summary={`Vendor data imported from Step 2 scorecard — ${scorecardOutput.rows.length} vendor${scorecardOutput.rows.length !== 1 ? 's' : ''}.`}
           />
           <div className="mt-3 overflow-x-auto">
@@ -1574,38 +1578,33 @@ export const SupplyChainRiskMatrix: React.FC<{
         })}
       </div>
 
-      {/* Summary Statistics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className={cardClass('p-4 text-center')}>
-          <p className="text-sm text-muted-foreground mb-1">Total Products Tracked</p>
-          <p className="text-3xl font-bold text-foreground">{totalProducts}</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            across {domainStats.length} migration domains
-          </p>
-        </div>
-        <div className={cardClass('p-4 text-center')}>
-          <p className="text-sm text-muted-foreground mb-1">PQC Ready</p>
-          <p
-            className={`text-3xl font-bold ${overallPqcPct >= 50 ? 'text-status-success' : 'text-status-warning'}`}
-          >
-            {overallPqcPct}%
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            {pqcReadyCount} of {totalProducts} products
-          </p>
-        </div>
-        <div className={cardClass('p-4 text-center')}>
-          <p className="text-sm text-muted-foreground mb-1">FIPS Validated</p>
-          <p
-            className={`text-3xl font-bold ${overallFipsPct >= 50 ? 'text-status-success' : 'text-status-warning'}`}
-          >
-            {overallFipsPct}%
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            {fipsValidatedCount} of {totalProducts} products
-          </p>
-        </div>
-      </div>
+      {/* Summary Statistics: counted from the catalogue, and each tile says so. */}
+      <StatTiles
+        title="Summary statistics"
+        tiles={[
+          {
+            id: 'total-products',
+            label: 'Total Products Tracked',
+            value: String(totalProducts),
+            hint: `across ${domainStats.length} migration domains`,
+            origin: { word: 'Catalogue' },
+          },
+          {
+            id: 'pqc-ready',
+            label: 'PQC Ready',
+            value: `${overallPqcPct}%`,
+            hint: `${pqcReadyCount} of ${totalProducts} products`,
+            origin: { word: 'Catalogue' },
+          },
+          {
+            id: 'fips-validated',
+            label: 'FIPS Validated',
+            value: `${overallFipsPct}%`,
+            hint: `${fipsValidatedCount} of ${totalProducts} products`,
+            origin: { word: 'Catalogue' },
+          },
+        ]}
+      />
       {/* ADDED 2026-07-16 (migrate-process remediation Phase 5, U6): these
           KPI tiles derive from keyword heuristics over the catalog's
           free-text pqcSupport/fipsValidated fields with no data date shown
@@ -1636,27 +1635,18 @@ export const SupplyChainRiskMatrix: React.FC<{
             these six classes.
           </span>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {(['Code', 'Library', 'Application', 'File', 'Protocol', 'System'] as const).map(
-            (cls) => (
-              <div key={cls} className="rounded-md border border-border bg-muted/30 p-2">
-                <div className="text-xs font-semibold text-foreground">{cls}</div>
-                <div className="text-2xl font-bold tabular-nums text-primary">
-                  {cbomBuckets[cls].length}
-                </div>
-                <div className="text-[10px] text-muted-foreground">
-                  {cbomBuckets[cls].length === 1 ? 'product' : 'products'}
-                </div>
-              </div>
-            )
+        <StatTiles
+          title="CBOM asset classes"
+          tiles={(['Code', 'Library', 'Application', 'File', 'Protocol', 'System'] as const).map(
+            (cls) => ({
+              id: `cbom-${cls}`,
+              label: cls,
+              value: String(cbomBuckets[cls].length),
+              hint: cbomBuckets[cls].length === 1 ? 'product' : 'products',
+              origin: { word: 'Catalogue' as const },
+            })
           )}
-        </div>
-        <div className="mt-3">
-          <Button variant="outline" size="sm" onClick={handleDownloadCbomJson}>
-            <Download size={14} className="mr-1" />
-            Download CBOM JSON (CycloneDX 1.7)
-          </Button>
-        </div>
+        />
       </div>
 
       {/* CSWP.39 §5.3 — Pipeline + Refresh + CMDB metadata. Collapsed by default
@@ -1740,6 +1730,9 @@ export const SupplyChainRiskMatrix: React.FC<{
         exportData={exportMarkdown}
         filename="supply-chain-risk-matrix"
         formats={['markdown', 'pdf', 'csv']}
+        extraDownloads={[
+          { id: 'cbom', label: DOWNLOAD_FORMAT_LABELS.cbom, onSelect: handleDownloadCbomJson },
+        ]}
         csvData={decisionModelToCsv({
           inputs: { industry, country, pipelineSources, refreshCadence, cmdbMapping },
           result: {

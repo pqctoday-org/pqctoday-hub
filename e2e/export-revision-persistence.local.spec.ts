@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { test, expect } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 const cases = [
   { tool: 'program-charter', field: 'Sponsor name' },
@@ -71,7 +72,7 @@ for (const { tool, field, preview, setup, placeholder } of cases) {
       await input.fill(revised)
       if (preview) await openPreview.click()
       const pending = page.waitForEvent('download')
-      await page.getByRole('button', { name: '.md', exact: true }).last().click()
+      await chooseDownload(page, 'md', { last: true })
       const downloaded = await text(await (await pending).createReadStream())
       expect(downloaded).toContain(revised)
       expect(downloaded).not.toContain(original)

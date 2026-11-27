@@ -2,12 +2,10 @@
 import { text } from 'node:stream/consumers'
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 async function markdown(page: Page) {
-  const [file] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('button', { name: '.md', exact: true }).click(),
-  ])
+  const [file] = await Promise.all([page.waitForEvent('download'), chooseDownload(page, 'md')])
   return text(await file.createReadStream())
 }
 

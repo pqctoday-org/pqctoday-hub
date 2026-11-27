@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const { route, heading, width } of [
   { route: '/business/tools/raci-builder', heading: 'RACI', width: 1280 },
@@ -50,7 +51,7 @@ for (const { route, heading, width } of [
     ).toBe(false)
 
     const pending = page.waitForEvent('download')
-    await page.getByRole('button', { name: '.md', exact: true }).click()
+    await chooseDownload(page, 'md')
     let markdown = ''
     for await (const chunk of await (await pending).createReadStream()) markdown += chunk.toString()
     expect(markdown).toContain(heading)

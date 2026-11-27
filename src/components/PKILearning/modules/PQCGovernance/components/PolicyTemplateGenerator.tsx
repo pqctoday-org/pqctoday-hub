@@ -975,7 +975,10 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
   return (
     <div className="space-y-6">
       {seedSources.length > 0 && (
-        <PreFilledBanner summary={`Policy fields seeded from ${seedSources.join(' + ')}.`} />
+        <PreFilledBanner
+          sources={seedSources}
+          summary={`Policy fields seeded from ${seedSources.join(' + ')}.`}
+        />
       )}
       <p className="text-sm text-muted-foreground">
         Select a policy type, fill in the template fields, and export a customized educational PQC

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload, choosePicker, pickedOption } from './helpers/artifactDownload'
 
 for (const width of [1280, 390]) {
   test(`the transition worksheet separates a shared hybrid group from approved fallback at ${width}px`, async ({
@@ -14,13 +15,10 @@ for (const width of [1280, 390]) {
       )
     })
     await page.goto('/business/tools/hybrid-transition-planner')
-    const peer = page.getByRole('button', { name: 'Sample TLS peer capability', exact: true })
-    const fallback = page.getByRole('button', { name: 'Classical fallback policy', exact: true })
+    const peer = 'Sample TLS peer capability'
+    const fallback = 'Classical fallback policy'
     const preview = page.getByRole('button', { name: 'Preview', exact: true })
-    const choose = async (control: typeof peer, option: string) => {
-      await control.click()
-      await page.getByRole('option', { name: option, exact: true }).click()
-    }
+    const choose = (control: string, option: string) => choosePicker(page, control, option)
 
     await choose(peer, 'Supports selected hybrid group')
     await preview.click()
@@ -40,17 +38,14 @@ for (const width of [1280, 390]) {
       'Separate X25519 exchange is allowed by the sample policy. It remains classical.'
     await expect(page.getByText(allowed, { exact: true })).toBeVisible()
 
-    const [file] = await Promise.all([
-      page.waitForEvent('download'),
-      page.getByRole('button', { name: '.md', exact: true }).click(),
-    ])
+    const [file] = await Promise.all([page.waitForEvent('download'), chooseDownload(page, 'md')])
     const markdown = await text(await file.createReadStream())
     expect(markdown).toContain(allowed)
     expect(markdown).toContain('Classical group only')
     await page.reload()
-    await expect(peer).toContainText('Classical group only')
-    await expect(fallback).toContainText('Allow separate classical connection')
-    await choose(page.getByRole('button', { name: 'Protocol / asset', exact: true }), 'TLS 1.2')
+    expect(await pickedOption(page, peer)).toContain('Classical group only')
+    expect(await pickedOption(page, fallback)).toContain('Allow separate classical connection')
+    await choose('Protocol / asset', 'TLS 1.2')
     await preview.click()
     await expect(page.getByText(/^KEM: RFC 10024 groups require TLS 1\.3/)).toBeVisible()
     await expect(page.getByText(/Schedule prerequisite: upgrade the protocol/)).toBeVisible()

@@ -2,6 +2,7 @@
 import { text } from 'node:stream/consumers'
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 const milestones = [
   { label: 'Scope a Compliance Checklist', route: 'compliance-checklist' },
@@ -13,7 +14,7 @@ const milestones = [
 async function downloadMarkdown(page: Page) {
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: '.md', exact: true }).last().click(),
+    chooseDownload(page, 'md', { last: true }),
   ])
   return text(await download.createReadStream())
 }
@@ -44,7 +45,10 @@ for (const width of [1280, 390]) {
     const journey = page.getByRole('region', { name: 'Your progress' })
     const openJourney = async () => {
       if (width === 390) {
-        await page.getByRole('button', { name: /^More(?: — unread updates)?$/ }).press('Enter')
+        await page
+          .getByRole('button', { name: /^More(?: — unread updates)?$/ })
+          .first()
+          .press('Enter')
         await page
           .getByTestId('mobile-page-actions-sheet')
           .getByRole('button', { name: /^Your journey/ })

@@ -192,6 +192,7 @@ export const TeamSizingCalculator: React.FC = () => {
     <div className="space-y-6">
       {!state.seedCleared && (
         <PreFilledBanner
+          sources={['a default estate']}
           summary={`Default estate of 2,000 cryptographic instances${industry ? ` (${industry} context)` : ''}. Replace with your CBOM count.`}
           onClear={() => updateContext({ estateInstances: '' }, true)}
         />

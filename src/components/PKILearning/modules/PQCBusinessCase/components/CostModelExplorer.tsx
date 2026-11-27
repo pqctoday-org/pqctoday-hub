@@ -16,15 +16,13 @@ import {
   percentile,
   programCostFor,
 } from '@/utils/costModelSim'
-import { formatDateStamp } from '@/lib/format'
-
-function formatCurrency(amount: number): string {
-  const abs = Math.abs(amount)
-  if (abs >= 1_000_000_000) return `$${(abs / 1_000_000_000).toFixed(1)}B`
-  if (abs >= 1_000_000) return `$${(abs / 1_000_000).toFixed(1)}M`
-  if (abs >= 1_000) return `$${(abs / 1_000).toFixed(0)}K`
-  return `$${abs.toFixed(0)}`
-}
+import {
+  formatDateStamp,
+  formatDuration,
+  formatMoney,
+  formatMoney as formatCurrency,
+} from '@/lib/format'
+import { PairedSlider } from '@/components/grammar'
 
 const DRAWS = 1000
 const DRAW_SEED = 42
@@ -72,11 +70,11 @@ export const CostModelExplorer: React.FC = () => {
   const revealedCount = revealed ?? 0
   const running = revealed !== null && revealed < rawSamples.length
 
-  const analogicalExplanation = `${formatCurrency(SIM_CONSTANTS.histPerSystem)}/system illustrative anchor × ${inputs.complexity.toFixed(1)}× complexity × ${inputs.systems} systems + ${formatCurrency(programCostFor(inputs.horizonYears))} standing program cost over ${inputs.horizonYears} yr.`
+  const analogicalExplanation = `${formatCurrency(SIM_CONSTANTS.histPerSystem)}/system illustrative anchor × ${inputs.complexity.toFixed(1)}× complexity × ${inputs.systems} systems + ${formatCurrency(programCostFor(inputs.horizonYears))} standing program cost over ${formatDuration(inputs.horizonYears, 'yr')}.`
 
   const exportMarkdown = useMemo(() => {
     let md = `# Cost Model Comparison\n\n`
-    md += `**Scenario:** ${inputs.systems} systems · ${formatCurrency(inputs.itBudgetAnnual)} IT budget · ${inputs.complexity.toFixed(1)}× complexity · ${inputs.horizonYears} yr\n\n`
+    md += `**Scenario:** ${inputs.systems} systems · ${formatCurrency(inputs.itBudgetAnnual)} IT budget · ${inputs.complexity.toFixed(1)}× complexity · ${formatDuration(inputs.horizonYears, 'yr')}\n\n`
     md += `| Method | Estimate |\n|--------|----------|\n`
     md += `| Parametric (budget-anchored) | ${formatCurrency(comparison.parametric)} |\n`
     md += `| Bottom-up (activity-based) | ${formatCurrency(comparison.bottomUp)} |\n`
@@ -100,14 +98,14 @@ export const CostModelExplorer: React.FC = () => {
       {
         key: 'parametric',
         label: 'Parametric (budget-anchored)',
-        why: `${SIM_CONSTANTS.budgetSharePct}% of IT budget × ${inputs.horizonYears} yr — ignores system count entirely, and is the lens most sensitive to programme duration.`,
+        why: `${SIM_CONSTANTS.budgetSharePct}% of IT budget × ${formatDuration(inputs.horizonYears, 'yr')} — ignores system count entirely, and is the lens most sensitive to programme duration.`,
         point: comparison.parametric,
         color: 'hsl(var(--primary))',
       },
       {
         key: 'bottomup',
         label: 'Bottom-up (activity-based)',
-        why: `${formatCurrency(SIM_CONSTANTS.perSystemBase)}/system × complexity × ${inputs.systems} + ${formatCurrency(programCostFor(inputs.horizonYears))} standing program cost over ${inputs.horizonYears} yr.`,
+        why: `${formatCurrency(SIM_CONSTANTS.perSystemBase)}/system × complexity × ${inputs.systems} + ${formatCurrency(programCostFor(inputs.horizonYears))} standing program cost over ${formatDuration(inputs.horizonYears, 'yr')}.`,
         point: comparison.bottomUp,
         color: 'hsl(var(--secondary))',
       },
@@ -197,7 +195,10 @@ export const CostModelExplorer: React.FC = () => {
   return (
     <div className="space-y-6">
       {savedInputs && (
-        <PreFilledBanner summary="Restored your last saved scenario — adjust the sliders below to update it." />
+        <PreFilledBanner
+          sources={['your last saved scenario']}
+          summary="Restored your last saved scenario — adjust the sliders below to update it."
+        />
       )}
       {/* Framing */}
       <div className="bg-primary/5 rounded-lg p-3 border border-primary/30 flex items-start gap-2">
@@ -218,93 +219,48 @@ export const CostModelExplorer: React.FC = () => {
           Your scenario
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="cme-systems" className="block text-sm font-medium text-foreground mb-2">
-              Systems in scope
-            </label>
-            <input
-              id="cme-systems"
-              type="range"
-              min={10}
-              max={5000}
-              step={10}
-              value={inputs.systems}
-              onChange={(e) => update('systems', parseInt(e.target.value))}
-              className="w-full accent-primary"
-            />
-            <div className="flex justify-between text-xs text-muted-foreground mt-1">
-              <span>10</span>
-              <span className="text-sm font-mono text-primary">{inputs.systems}</span>
-              <span>5000</span>
-            </div>
-          </div>
-          <div>
-            <label htmlFor="cme-budget" className="block text-sm font-medium text-foreground mb-2">
-              Annual IT budget
-            </label>
-            <input
-              id="cme-budget"
-              type="range"
-              min={5_000_000}
-              max={500_000_000}
-              step={5_000_000}
-              value={inputs.itBudgetAnnual}
-              onChange={(e) => update('itBudgetAnnual', parseInt(e.target.value))}
-              className="w-full accent-primary"
-            />
-            <div className="flex justify-between text-xs text-muted-foreground mt-1">
-              <span>$5M</span>
-              <span className="text-sm font-mono text-primary">
-                {formatCurrency(inputs.itBudgetAnnual)}
-              </span>
-              <span>$500M</span>
-            </div>
-          </div>
-          <div>
-            <label
-              htmlFor="cme-complexity"
-              className="block text-sm font-medium text-foreground mb-2"
-            >
-              Complexity / legacy factor
-            </label>
-            <input
-              id="cme-complexity"
-              type="range"
-              min={0.5}
-              max={2.0}
-              step={0.1}
-              value={inputs.complexity}
-              onChange={(e) => update('complexity', parseFloat(e.target.value))}
-              className="w-full accent-primary"
-            />
-            <div className="flex justify-between text-xs text-muted-foreground mt-1">
-              <span>0.5 modern</span>
-              <span className="text-sm font-mono text-primary">
-                {inputs.complexity.toFixed(1)}×
-              </span>
-              <span>2.0 legacy</span>
-            </div>
-          </div>
-          <div>
-            <label htmlFor="cme-horizon" className="block text-sm font-medium text-foreground mb-2">
-              Planning horizon (years)
-            </label>
-            <input
-              id="cme-horizon"
-              type="range"
-              min={1}
-              max={10}
-              step={1}
-              value={inputs.horizonYears}
-              onChange={(e) => update('horizonYears', parseInt(e.target.value))}
-              className="w-full accent-primary"
-            />
-            <div className="flex justify-between text-xs text-muted-foreground mt-1">
-              <span>1</span>
-              <span className="text-sm font-mono text-primary">{inputs.horizonYears} yr</span>
-              <span>10</span>
-            </div>
-          </div>
+          <PairedSlider
+            id="cme-systems"
+            label="Systems in scope"
+            min={10}
+            max={5000}
+            step={10}
+            value={inputs.systems}
+            onChange={(n) => update('systems', n)}
+          />
+          <PairedSlider
+            id="cme-budget"
+            label="Annual IT budget"
+            min={5_000_000}
+            max={500_000_000}
+            step={5_000_000}
+            value={inputs.itBudgetAnnual}
+            onChange={(n) => update('itBudgetAnnual', n)}
+            prefix="$"
+            formatEnd={(v) => formatMoney(v)}
+          />
+          <PairedSlider
+            id="cme-complexity"
+            label="Complexity / legacy factor"
+            min={0.5}
+            max={2.0}
+            step={0.1}
+            value={inputs.complexity}
+            onChange={(n) => update('complexity', n)}
+            suffix="×"
+            formatEnd={(v) => `${v.toFixed(1)}×`}
+          />
+          <PairedSlider
+            id="cme-horizon"
+            label="Planning horizon (years)"
+            min={1}
+            max={10}
+            step={1}
+            value={inputs.horizonYears}
+            onChange={(n) => update('horizonYears', n)}
+            suffix="yr"
+            formatEnd={(v) => formatDuration(v, 'yr')}
+          />
         </div>
       </div>
 

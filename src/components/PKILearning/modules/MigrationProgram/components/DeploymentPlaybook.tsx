@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 import React, { useCallback, useMemo, useState } from 'react'
 import { Rocket } from 'lucide-react'
 import { OpsChecklist, type ChecklistSection } from '@/components/PKILearning/common/OpsChecklist'
@@ -7,7 +6,8 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { useSavedArtifactInputs, useSavedArtifactOutput } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import type { RoadmapOutput } from '../types'
-import { ExportableArtifact } from '../../../common/executive'
+import { RoleButton, verbLabel } from '@/components/grammar'
+import { copyToClipboard } from '@/utils/clipboard'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { CanaryRollbackExercise } from './CanaryRollbackExercise'
 import {
@@ -289,6 +289,7 @@ export const DeploymentPlaybook: React.FC<DeploymentPlaybookProps> = ({ roadmapO
   )
 
   const [retirementSnapshot, setRetirementSnapshot] = useState(RETIREMENT_PACKETS[0].label)
+  const [packetCopied, setPacketCopied] = useState(false)
   const packet =
     RETIREMENT_PACKETS.find((entry) => entry.label === retirementSnapshot) ?? RETIREMENT_PACKETS[0]
   const interpretation = interpretRetirementPacket(packet)
@@ -315,6 +316,7 @@ export const DeploymentPlaybook: React.FC<DeploymentPlaybookProps> = ({ roadmapO
       </div>
       {effectiveRoadmapOutput && effectiveRoadmapOutput.milestones.length > 0 && roadmapSummary && (
         <PreFilledBanner
+          sources={[roadmapOutput ? 'Step 1' : 'your last Roadmap Builder export']}
           summary={`${effectiveRoadmapOutput.milestones.length} roadmap milestone${effectiveRoadmapOutput.milestones.length !== 1 ? 's' : ''} ${roadmapOutput ? 'from Step 1' : 'from your last Roadmap Builder export'} are available for reference. Phases covered: ${roadmapSummary}.`}
         />
       )}
@@ -354,31 +356,36 @@ export const DeploymentPlaybook: React.FC<DeploymentPlaybookProps> = ({ roadmapO
           dependencies, and target every old path plus a replacement control. Retain configuration
           identity, observation time, tool/version and outcome.
         </p>
-        <ExportableArtifact
-          title="Inspect or copy the fictional packet"
-          filename="fictional-retirement-packet"
-          formats={['markdown', 'csv']}
-          csvData={decisionModelToCsv({
-            samplePacket: packet,
-            decisionBrief: retirementPacketMarkdown(packet),
-          })}
-          exportData={retirementPacketMarkdown(packet)}
-        >
+        {/* A sample to read, not a tool output: it has a Copy, and no export bar of its own. */}
+        <section aria-label="Fictional retirement packet" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold">Inspect or copy the fictional packet</h3>
+            <RoleButton
+              onClick={async () => {
+                if (await copyToClipboard(retirementPacketMarkdown(packet))) {
+                  setPacketCopied(true)
+                  setTimeout(() => setPacketCopied(false), 2000)
+                }
+              }}
+            >
+              {packetCopied ? 'Copied' : verbLabel('copy')}
+            </RoleButton>
+          </div>
           <div className="grid gap-3 md:grid-cols-2">
             <div>
-              <h3 className="text-sm font-semibold">Before cutover records</h3>
+              <h4 className="text-sm font-semibold">Before cutover records</h4>
               <pre className="overflow-x-auto rounded bg-muted/50 p-3 text-xs">
                 {JSON.stringify(RETIREMENT_PACKETS[0], null, 2)}
               </pre>
             </div>
             <div>
-              <h3 className="text-sm font-semibold">Selected records and observations</h3>
+              <h4 className="text-sm font-semibold">Selected records and observations</h4>
               <pre className="overflow-x-auto rounded bg-muted/50 p-3 text-xs">
                 {JSON.stringify(packet, null, 2)}
               </pre>
             </div>
           </div>
-        </ExportableArtifact>
+        </section>
         <p className="text-xs text-muted-foreground">
           Inspecting this sample does not complete or save the separate planning checklist below.
         </p>

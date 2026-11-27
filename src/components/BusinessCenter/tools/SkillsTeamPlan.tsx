@@ -141,6 +141,7 @@ export const SkillsTeamPlan: React.FC = () => {
     <div className="space-y-4">
       {seedInstances !== '' && !seedDismissed && state.estateInstances === seedInstances && (
         <PreFilledBanner
+          sources={['your /migrate selection']}
           summary={`Estate size seeded from ${myProducts.length} product${myProducts.length === 1 ? '' : 's'} in your /migrate selection. This is an editable instance-count assumption.`}
           onClear={() => {
             setSeedDismissed(true)
@@ -294,7 +295,12 @@ export const SkillsTeamPlan: React.FC = () => {
           .
         </p>
       </section>
-      {assessment.status === 'ready' ? (
+      {/* The export bar is always there; until the inputs are valid its buttons are disabled. */}
+      <fieldset
+        aria-label="Skills and team plan actions"
+        disabled={assessment.status !== 'ready'}
+        className="min-w-0"
+      >
         <ExportableArtifact
           title="Skills & Team Plan — Export"
           exportData={markdown}
@@ -309,12 +315,12 @@ export const SkillsTeamPlan: React.FC = () => {
           onExport={handleExport}
         >
           <p className="text-sm">
-            Save or export the current role allocations, total and sourcing choices.
+            {assessment.status === 'ready'
+              ? 'Save or export the current role allocations, total and sourcing choices.'
+              : 'Correct the inputs to enable saving and export.'}
           </p>
         </ExportableArtifact>
-      ) : (
-        <p className="text-sm">Correct the inputs to enable saving and export.</p>
-      )}
+      </fieldset>
     </div>
   )
 }
