@@ -3,6 +3,7 @@ import { expect } from '@playwright/test'
 import { injectAxe, checkA11y } from 'axe-playwright'
 import { test } from './fixtures/blockAnalytics'
 import { TOOL_ROUTE_META } from '../src/seo/toolRouteMeta.generated'
+import { closeSetup, openSetup } from './helpers/setupSheet'
 
 const BUSINESS_TOOL_ROUTES = TOOL_ROUTE_META.filter((route) => route.kind === 'business-tool')
 
@@ -111,11 +112,14 @@ test('executive Cost of Inaction flow explains assumptions and never invents a p
     page.getByRole('link', { name: 'IBM 2026 global sector average (USD)' })
   ).toBeVisible()
 
+  // On a phone the inputs are in the Setup sheet.
+  await openSetup(page)
   const delayControl = page.getByRole('slider', { name: /Migration delay/ })
   const initialDelay = Number(await delayControl.inputValue())
   await delayControl.focus()
   await delayControl.press('ArrowRight')
   await expect(delayControl).toHaveValue(String(initialDelay + 1))
+  await closeSetup(page)
 
   await page.getByText('Optional organization-verified consequence').click()
   await page.getByLabel('Verified annual consequence').fill('1000000')

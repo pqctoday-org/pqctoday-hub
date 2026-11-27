@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo, useEffect, useCallback } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { useLocation, useSearchParams } from 'react-router'
 import { businessToolRank } from '@/data/businessToolRank'
 import { filterBusinessTools } from '@/data/businessToolFilters'
 import { useCatalogResultFocus } from '@/hooks/useCatalogResultFocus'
@@ -90,7 +90,6 @@ export const BusinessToolsGrid = () => {
   // so filtering does not stack history entries.
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
-  const navigate = useNavigate()
   useCatalogResultFocus(location.state?.focusBusinessTool, 'business')
 
   const searchQuery = searchParams.get(PARAM.q) ?? ''
@@ -315,9 +314,13 @@ export const BusinessToolsGrid = () => {
           <h2 className="type-eyebrow">{startHere.heading}</h2>
           <StepStrip
             label={startHere.heading}
-            steps={startHere.steps.map((st) => ({ id: st.id, label: st.label }))}
+            steps={startHere.steps.map((st) => ({
+              id: st.id,
+              label: st.label,
+              href: `/business/tools/${st.id}`,
+              hrefState: toolLinkState,
+            }))}
             currentId=""
-            onSelect={(id) => navigate(`/business/tools/${id}`, { state: toolLinkState })}
           />
         </section>
       )}

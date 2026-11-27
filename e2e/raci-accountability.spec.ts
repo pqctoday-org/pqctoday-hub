@@ -56,7 +56,7 @@ for (const width of [1280, 390]) {
     const cto = page.getByRole('button', { name: /Crypto Inventory — CTO:/ })
     await cto.click({ clickCount: 2 })
     await expect(page.getByText('Multiple Accountable assignments', { exact: true })).toBeVisible()
-    const steps = page.getByRole('navigation', { name: 'Workshop steps', exact: true })
+    const steps = page.getByRole('list', { name: 'Workshop steps', exact: true })
     await steps.getByRole('button', { name: /Policy Generator/ }).click()
     const owner = page.getByLabel('Policy Owner (role or name)', { exact: true })
     const approver = page.getByLabel('Approver / Sign-off', { exact: true })

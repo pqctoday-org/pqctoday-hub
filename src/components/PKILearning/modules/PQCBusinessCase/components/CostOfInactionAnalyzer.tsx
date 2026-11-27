@@ -44,7 +44,7 @@ import {
   type BreachProbabilityOrigin,
 } from '@/utils/breachProbabilityOrigin'
 import { formatDateStamp, formatDuration, formatMoney as fmt } from '@/lib/format'
-import { PairedSlider, PickerField, SetupSheet, StatTiles } from '@/components/grammar'
+import { ChartPanel, PairedSlider, PickerField, SetupSheet, StatTiles } from '@/components/grammar'
 import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
 
 interface CostOfInactionAnalyzerProps {
@@ -953,50 +953,82 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
         </div>
       </div>
 
-      {/* Side-by-side year table */}
-      <div className="space-y-2">
-        <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <Calendar size={14} className="text-primary" />
-          {inputs.horizonYears}-Year Cost Comparison (cumulative NPV)
-        </h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs border-collapse">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="text-left py-2 px-3 text-muted-foreground font-medium">Year</th>
-                <th className="text-right py-2 px-3 text-primary font-medium">Migrate Now</th>
-                <th className="text-right py-2 px-3 text-status-warning font-medium">
-                  Delay {formatDuration(delayYears, 'yr')}
-                </th>
-                <th className="text-right py-2 px-3 text-status-error font-medium">Δ Cost</th>
-              </tr>
-            </thead>
-            <tbody>
-              {nowResult.rows.map((row, i) => {
-                const delayed = delayedResult.rows[i]
-                const delta = delayed.cumulativeTotal - row.cumulativeTotal
-                return (
-                  <tr key={row.year} className="border-b border-border/30 hover:bg-muted/20">
-                    <td className="py-2 px-3 font-medium text-foreground">{row.year}</td>
-                    <td className="py-2 px-3 text-right text-primary">
-                      {fmt(row.cumulativeTotal)}
-                    </td>
-                    <td className="py-2 px-3 text-right text-status-warning">
-                      {fmt(delayed.cumulativeTotal)}
-                    </td>
-                    <td
-                      className={`py-2 px-3 text-right font-semibold ${delta > 0 ? 'text-status-error' : 'text-status-success'}`}
-                    >
-                      {delta > 0 ? '+' : ''}
-                      {fmt(delta)}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+      {/* Cumulative NPV by year, migrate now against delay: the chart and the same figures as a table. */}
+      <ChartPanel
+        title={`${inputs.horizonYears}-Year Cost Comparison (cumulative NPV)`}
+        source="Cumulative NPV by year, from the same calculation as the key metrics above."
+        formatValue={fmt}
+        bars={
+          nowResult.rows.length > 0
+            ? [
+                {
+                  label: `${nowResult.rows[nowResult.rows.length - 1].year} · Migrate Now`,
+                  value: Math.round(nowResult.rows[nowResult.rows.length - 1].cumulativeTotal),
+                },
+                {
+                  label: `${delayedResult.rows[delayedResult.rows.length - 1].year} · Delay ${formatDuration(delayYears, 'yr')}`,
+                  value: Math.round(
+                    delayedResult.rows[delayedResult.rows.length - 1].cumulativeTotal
+                  ),
+                },
+              ]
+            : undefined
+        }
+        table={{
+          columns: ['Year', 'Migrate Now', `Delay ${formatDuration(delayYears, 'yr')}`, 'Δ Cost'],
+          rows: nowResult.rows.map((row, i) => {
+            const delta = delayedResult.rows[i].cumulativeTotal - row.cumulativeTotal
+            return [
+              row.year,
+              fmt(row.cumulativeTotal),
+              fmt(delayedResult.rows[i].cumulativeTotal),
+              `${delta > 0 ? '+' : ''}${fmt(delta)}`,
+            ]
+          }),
+        }}
+      >
+        <ul className="mb-2 flex flex-wrap gap-4 type-small" aria-label="Legend">
+          <li className="flex items-center gap-2">
+            <span aria-hidden="true" className="h-3 w-3 rounded-sm bg-primary" />
+            Migrate Now
+          </li>
+          <li className="flex items-center gap-2">
+            <span aria-hidden="true" className="h-3 w-3 rounded-sm bg-status-warning" />
+            Delay {formatDuration(delayYears, 'yr')}
+          </li>
+        </ul>
+        <div
+          role="img"
+          aria-label="Cumulative NPV by year: migrate now beside delay"
+          className="flex items-end gap-2 overflow-x-auto pb-1"
+          style={{ height: 180 }}
+        >
+          {nowResult.rows.map((row, i) => {
+            const delayed = delayedResult.rows[i]
+            const top = Math.max(
+              1,
+              ...nowResult.rows.map((r, j) =>
+                Math.max(r.cumulativeTotal, delayedResult.rows[j].cumulativeTotal)
+              )
+            )
+            return (
+              <div key={row.year} className="flex min-w-8 flex-1 flex-col items-center gap-1">
+                <div className="flex h-36 w-full items-end gap-0.5">
+                  <div
+                    className="flex-1 rounded-t bg-primary"
+                    style={{ height: `${Math.max(2, (row.cumulativeTotal / top) * 100)}%` }}
+                  />
+                  <div
+                    className="flex-1 rounded-t bg-status-warning"
+                    style={{ height: `${Math.max(2, (delayed.cumulativeTotal / top) * 100)}%` }}
+                  />
+                </div>
+                <span className="type-chip text-muted-foreground">{row.year}</span>
+              </div>
+            )
+          })}
         </div>
-      </div>
+      </ChartPanel>
 
       {/* B+ remediation 4.6 (2026-08-10): end in a sentence, not a number.
           "A generated document the user cannot defend is worse than no
