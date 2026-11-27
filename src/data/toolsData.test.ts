@@ -388,6 +388,33 @@ describe('the move changed nothing a page shows', () => {
         }
       }
     }
+    // 4.229.0: the two KPI tools carry the owner-approved "What this is for" briefs. The search and
+    // sharing description is the brief's first sentence (the generator keeps whole sentences within 160 characters).
+    const kpiBriefs: Record<string, { brief: string; seo: string }> = {
+      'kpi-dashboard': {
+        brief:
+          'Build a PQC governance scorecard with a catalog readiness benchmark, crown-jewel coverage, HNDL window coverage, and training completion. Choose this over KPI Tracker Template when you want board-level KPIs and dated browser snapshots to compare progress over time.',
+        seo: 'Build a PQC governance scorecard with a catalog readiness benchmark, crown-jewel coverage, HNDL window coverage, and training completion.',
+      },
+      'kpi-tracker': {
+        brief:
+          'Track PQC migration KPIs with a program start year, a Risk Posture measure from your assessment, and framework mappings in exports. Choose this over KPI Dashboard Builder when you want roadmap start-year context and your assessment planning index alongside your scores.',
+        seo: 'Track PQC migration KPIs with a program start year, a Risk Posture measure from your assessment, and framework mappings in exports.',
+      },
+    }
+    if (key === 'businessTools') {
+      for (const tool of snapshot as { id: string; description: string }[]) {
+        if (kpiBriefs[tool.id]) tool.description = kpiBriefs[tool.id].brief // eslint-disable-line security/detect-object-injection
+      }
+    }
+    if (key === 'toolRouteMeta') {
+      for (const route of snapshot as { path: string; description: string }[]) {
+        const id = route.path.replace('/business/tools/', '')
+        if (route.path.startsWith('/business/tools/') && kpiBriefs[id]) {
+          route.description = kpiBriefs[id].seo // eslint-disable-line security/detect-object-injection
+        }
+      }
+    }
     if (key === 'toolsByModuleId')
       (snapshot as [string, string[]][]).push(
         ['crypto-agility', ['cacp-kmip']],

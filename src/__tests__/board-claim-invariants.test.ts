@@ -181,12 +181,14 @@ describe('board-facing claim invariants', () => {
   it('does not put a 2027 standardisation year on the signature on-ramp', () => {
     // NIST names no
     // standardisation year; HAWK was withdrawn on 29 July 2026 (NIST Round 3 page).
+    // A sentence about the BSI's own early-2027 guideline revision is not a NIST year.
     expect(
       offenders(
         (s) =>
           /\b2027\b/.test(s) &&
           /(on-ramp|\bHAWK\b|SQIsign|winners?|draft FIPS)/i.test(s) &&
-          !/conference/i.test(s)
+          !/conference/i.test(s) &&
+          !/\bBSI\b[^.]{0,200}early 2027 guideline revision/i.test(s)
       )
     ).toEqual([])
   })

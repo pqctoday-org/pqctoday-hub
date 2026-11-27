@@ -10,6 +10,14 @@ The CycloneDX Cryptography Registry is a shared dictionary that fixes this: one 
 
 Post-quantum readiness starts with knowing what cryptography you actually have. New algorithms like ML-KEM and ML-DSA are registered in this same dictionary right alongside RSA and AES, so checking "is this quantum-safe?" is a lookup, not a research project.
 
+## The Key Takeaway
+
+Without one shared vocabulary, cryptographic inventories built from different scanners and systems cannot be reliably compared. The CycloneDX Cryptography Registry provides that common reference for both classical and PQC mechanisms, and it works across any inventory format, not just CBOM tools. Still, matching a label to a canonical family is only the first step: name resolution does not confirm that two records share the same key, and under-specified labels like RSA2048 do not show how a key is actually used.
+
+## What's Happening
+
+The registry was introduced in CycloneDX v1.7 and ships as a standalone JSON and JSON Schema catalog, so it can add new algorithm families without waiting for future CycloneDX releases. Tools using SPDX or custom inventory formats can adopt it directly. Meanwhile, government timelines are driving inventory work: the EU NIS CG Coordinated Implementation Roadmap v1.1 from 11 Jun 2025 calls for Member States to complete cryptographic inventories in their first steps, and CISA guidance on minimum CBOM elements is due on 19 March 2027.
+
 ## Try It Yourself
 
 The workshop in this module lets you type in a messy, real-world identifier — the kind a scanner or certificate would actually report — and watch it resolve to its canonical name, plus the standard that defines it.

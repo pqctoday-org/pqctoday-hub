@@ -264,7 +264,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
       'Three to five measures that would move if the programme stalled. Anything that stays flat either way is reporting, not measurement.',
     workedExample:
       'On a new worksheet, click Load sample baseline: the KPIs you normally type in get fictional values labelled Hub sample baseline, so the Overall Score appears (48/100 under the Executive lens). Switch to the Architect lens and the same values re-weight to 37/100. Move a slider to replace a sample value with your own; Clear sample baseline removes only the sample values. Catalogue calculations use only products you selected in Migrate, and the combined score still needs 70% scored-value coverage, which is not verified evidence.',
-    description: 'Build KPI dashboards for tracking PQC migration metrics and progress',
+    description:
+      'Build a PQC governance scorecard with a catalog readiness benchmark, crown-jewel coverage, HNDL window coverage, and training completion. Choose this over KPI Tracker Template when you want board-level KPIs and dated browser snapshots to compare progress over time.',
     icon: BarChart3,
     keywords: ['kpi', 'dashboard', 'metrics', 'tracking', 'progress', 'migration'],
   },
@@ -345,7 +346,8 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
       'A trend, not a snapshot. Two data points is a line; the value starts at the third.',
     workedExample:
       'Choose the Executive lens and click Load sample baseline: fictional values labelled Hub sample baseline fill the KPIs you normally enter, and the Overall Score appears. Switch to the Ops lens to see the same values re-weighted, then replace sample values with hypothetical progress of your own. Missing or unconfirmed saved values stay unassessed; the combined score requires 70% scored-value coverage. Sample notes and review labels do not verify evidence or establish readiness.',
-    description: 'Track migration KPIs with configurable metrics and reporting templates',
+    description:
+      'Track PQC migration KPIs with a program start year, a Risk Posture measure from your assessment, and framework mappings in exports. Choose this over KPI Dashboard Builder when you want roadmap start-year context and your assessment planning index alongside your scores.',
     icon: Activity,
     keywords: ['kpi', 'tracker', 'metrics', 'reporting', 'migration', 'progress'],
   },
