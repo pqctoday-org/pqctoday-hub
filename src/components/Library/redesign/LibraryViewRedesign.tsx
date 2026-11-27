@@ -16,18 +16,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useUrlBackedText } from '@/hooks/useUrlBackedText'
-import { BookOpen, ChevronDown, X } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { PageHeader } from '@/components/common/PageHeader'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
-import { useScrollToDeepLinkTarget, deepLinkSelector } from '@/hooks/useScrollToDeepLinkTarget'
+import { useScrollToDeepLinkTarget } from '@/hooks/useScrollToDeepLinkTarget'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
-import { Button } from '@/components/ui/button'
 import {
+  LIBRARY_CATEGORIES,
   libraryData,
   libraryMetadata,
-  libraryCorpusHealth,
   type LibraryItem,
   type LibraryPurpose,
 } from '@/data/libraryData'
@@ -42,21 +38,17 @@ import {
   AlgorithmFamilyFilter,
   useAlgorithmFamilyFilter,
 } from '@/components/common/AlgorithmFamilyFilter'
-import { LibraryTreeTable } from '@/components/Library/LibraryTreeTable'
 import { generateCsv, downloadCsv, csvFilename } from '@/utils/csvExport'
 import { LIBRARY_CSV_COLUMNS } from '@/utils/csvExportConfigs'
-import type { SortOption } from '@/components/Library/SortControl'
-import type { ViewMode } from '@/components/Library/ViewToggle'
+import {
+  LIBRARY_SEARCH_SORT_OPTIONS,
+  LIBRARY_SORT_OPTIONS,
+  SortControl,
+  type SortOption,
+} from '@/components/Library/SortControl'
 import { libraryDefaultSortForPersona } from '@/data/libraryPersonaConfig'
 import { parseLifecycleParam } from '@/utils/libraryLifecycle'
 import { useLibraryPipeline, libraryCanonicalOrgs, ORG_OTHER } from './useLibraryPipeline'
-import { LibraryControlDeck } from './LibraryControlDeck'
-import { LibraryFacetRail, type LibraryQuickView } from './LibraryFacetRail'
-import { LibraryPurposeDoors, type LibraryPurposeSelection } from './LibraryPurposeDoors'
-import { LibraryRecentlyChanged } from './LibraryRecentlyChanged'
-import { LibraryStartHere } from './LibraryStartHere'
-import { LibraryDocumentCard } from './LibraryDocumentCard'
-import { LibraryDetailDrawer } from './LibraryDetailDrawer'
 import {
   LibraryCitationExport,
   itemsByReferenceIds,
@@ -78,7 +70,27 @@ import {
   resolveResearchTopicParam,
 } from '@/data/researchTopics'
 import { ResearchTopicFilter } from './ResearchTopicFilter'
-import { formatDataSourceLine } from '@/lib/format'
+import { formatDataSourceLine, formatDate } from '@/lib/format'
+import {
+  Chip,
+  DataTable,
+  Expander,
+  FacetPill,
+  FilterRow,
+  KnowledgeRecordViewer,
+  PageHeader,
+  RecordList,
+  RoleButton,
+  slugify,
+  type ChipProps,
+  type DataColumn,
+} from '@/components/grammar'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
+import { SuccessionLinks } from '@/components/common/SuccessionLinks'
+
+type LibraryQuickView = 'all' | 'new' | 'cert' | 'bookmarked'
+type LibraryPurposeSelection = 'all' | LibraryPurpose
+type ViewMode = 'cards' | 'table'
 
 const FILTER_PARAMS = [
   'purpose',
@@ -160,7 +172,12 @@ export function LibraryViewRedesign({
 
   // ── URL-derived state ──────────────────────────────────────────────────────
   const activePurpose = (params.get('purpose') as LibraryPurposeSelection | null) ?? 'all'
-  const activeCategory = params.get('cat') ?? 'All'
+  // The facet key is ?type=<slug of the category>; ?cat=<name> still reads as the same facet.
+  const typeSlug = params.get('type')
+  const activeCategory =
+    (typeSlug ? LIBRARY_CATEGORIES.find((c) => slugify(c) === typeSlug) : undefined) ??
+    params.get('cat') ??
+    'All'
   const activeOrg = params.get('org') ?? 'All'
   const { text: filterText, update: setFilterText } = useUrlBackedText(
     params.get('q') ?? '',
@@ -175,7 +192,7 @@ export function LibraryViewRedesign({
   const cswp39Only = params.get('cswp39') === '1'
   const quickView = (params.get('qv') as LibraryQuickView | null) ?? 'all'
   const prefsOff = params.get('prefs') === 'off'
-  const view = (params.get('view') as ViewMode | null) ?? 'cards'
+  const view: ViewMode = params.get('view') === 'table' ? 'table' : 'cards'
   const sortExplicit = params.get('sort') !== null
   // A search is ranked by match quality ("Best match") unless the reader chose a
   // sort; 'relevance' has nothing to rank without a query, so it reads as the
@@ -186,7 +203,13 @@ export function LibraryViewRedesign({
     requestedSort === 'relevance' && !hasQuery
       ? libraryDefaultSortForPersona(selectedPersona)
       : (requestedSort ?? (hasQuery ? 'relevance' : libraryDefaultSortForPersona(selectedPersona)))
-  const detailRef = params.get('ref')
+  // ?open=LIB:<reference id>; older ?ref= and ?qv= links read as the same record.
+  const openParam = params.get('open')
+  const detailRef = openParam
+    ? openParam.startsWith('LIB:')
+      ? openParam.slice(4)
+      : openParam
+    : params.get('ref')
 
   const setParam = useCallback(
     (key: string, value: string | null, opts?: { replace?: boolean }) => {
@@ -199,33 +222,23 @@ export function LibraryViewRedesign({
   )
 
   // ── Mobile: facet rail open state + table-view URL guard ───────────────────
-  const [filtersOpen, setFiltersOpen] = useState(() =>
-    [
-      'q',
-      'purpose',
-      'cat',
-      'org',
-      'lifecycle',
-      'cswp39',
-      'qv',
-      'geo',
-      'sector',
-      'tier',
-      'algo',
-      'topic',
-    ].some((k) => {
-      const v = params.get(k)
-      return Boolean(v) && v !== 'all' && v !== 'All'
-    })
+  const setOpenRef = useCallback(
+    (ref: string | null, opts?: { replace?: boolean }) => {
+      const next = new URLSearchParams(params)
+      next.delete('ref')
+      if (ref) next.set('open', `LIB:${ref}`)
+      else next.delete('open')
+      setParams(next, { replace: opts?.replace })
+    },
+    [params, setParams]
   )
-  useEffect(() => {
-    if (window.innerWidth < 768 && view === 'table') {
-      setParam('view', 'cards')
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
-  // `?topic=CycloneDX` (a subject, not a topic id) arrives as a search.
+  // An older ?ref= link is rewritten to ?open=LIB:<ref>.
+  useEffect(() => {
+    const legacy = params.get('ref')
+    if (legacy && !params.get('open')) setOpenRef(legacy, { replace: true })
+  }, [params, setOpenRef])
+
   useEffect(() => {
     const moved = topicParamAsSearch(params)
     if (moved) setParams(moved, { replace: true })
@@ -372,12 +385,12 @@ export function LibraryViewRedesign({
   const openDetail = useCallback(
     (ref: string) => {
       inPageOpenRef.current = ref
-      setParam('ref', ref)
+      setOpenRef(ref)
     },
-    [setParam]
+    [setOpenRef]
   )
   // replace, not push: Back should leave the page, not reopen the drawer.
-  const closeDetail = useCallback(() => setParam('ref', null, { replace: true }), [setParam])
+  const closeDetail = useCallback(() => setOpenRef(null, { replace: true }), [setOpenRef])
 
   // ── Deep-link arrival: successor / not-found / filter widening ─────────────
   const [deepLinkNotice, setDeepLinkNotice] = useState<{
@@ -391,7 +404,10 @@ export function LibraryViewRedesign({
   const [scrollTarget, setScrollTarget] = useState<string | null>(null)
   // Carries "X was superseded by Y" across the ref swap into the successor's pass.
   const supersededNoteRef = useRef<string | null>(null)
-  useScrollToDeepLinkTarget(scrollTarget, scrollTarget ? deepLinkSelector(scrollTarget) : null)
+  useScrollToDeepLinkTarget(
+    scrollTarget,
+    scrollTarget ? `[data-record-tag="${scrollTarget.replace(/(["\\])/g, '\\$1')}"]` : null
+  )
 
   useEffect(() => {
     // The phone view (MobileLibraryView) handles its own ?ref arrival.
@@ -412,7 +428,7 @@ export function LibraryViewRedesign({
     if (resolved.supersededRef) {
       // Swap the URL to the successor; this effect runs again for it below.
       supersededNoteRef.current = `“${resolved.supersededRef}” has been superseded by ${resolved.item.referenceId}.`
-      setParam('ref', resolved.item.referenceId, { replace: true })
+      setOpenRef(resolved.item.referenceId, { replace: true })
       return
     }
     const item = resolved.item
@@ -457,7 +473,7 @@ export function LibraryViewRedesign({
     } else if (supersededNote) {
       setDeepLinkNotice({ kind: 'moved', message: `${supersededNote} Showing it instead.` })
     }
-    setScrollTarget(item.referenceId)
+    setScrollTarget(`LIB:${item.referenceId}`)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per arriving ref
   }, [detailRef])
 
@@ -465,15 +481,16 @@ export function LibraryViewRedesign({
     if (!deepLinkNotice?.undoParams) return
     // Restore the reader's filters but keep whatever document is open now.
     const restored = new URLSearchParams(deepLinkNotice.undoParams)
-    const currentRef = params.get('ref')
-    if (currentRef) restored.set('ref', currentRef)
-    else restored.delete('ref')
+    const currentOpen = params.get('open')
+    restored.delete('ref')
+    if (currentOpen) restored.set('open', currentOpen)
+    else restored.delete('open')
     setParams(restored, { replace: true })
     setDeepLinkNotice(null)
   }, [deepLinkNotice, params, setParams])
 
   const dismissDeepLinkNotice = useCallback(() => {
-    if (deepLinkNotice?.dropRef) setParam('ref', null, { replace: true })
+    if (deepLinkNotice?.dropRef) setOpenRef(null, { replace: true })
     setDeepLinkNotice(null)
   }, [deepLinkNotice, setParam])
 
@@ -616,33 +633,80 @@ export function LibraryViewRedesign({
     return <MobileLibraryView />
   }
 
+  const lifecycleChip = (item: LibraryItem): ChipProps | null => {
+    switch (item.lifecycleLabel) {
+      case 'Released':
+        return { family: 'lifecycle', word: 'Final' }
+      case 'Draft':
+        return { family: 'lifecycle', word: 'Draft' }
+      case 'Expired':
+        return { family: 'lifecycle', word: 'Expired' }
+      case 'Historical':
+        return { family: 'lifecycle', word: 'Superseded' }
+      default:
+        return { family: 'category', word: item.lifecycleLabel }
+    }
+  }
+  const chipOf = (item: LibraryItem) => {
+    const c = lifecycleChip(item)
+    return c ? <Chip {...c} /> : null
+  }
+  const issuer = (item: LibraryItem) => libraryCanonicalOrgs(item)[0] ?? item.authorsOrOrganization
+  const published = (item: LibraryItem) =>
+    item.initialPublicationDate
+      ? formatDate(item.initialPublicationDate, 'day', { relative: false })
+      : 'Published date not recorded'
+  const tagOf = (item: LibraryItem) => `LIB:${item.referenceId}`
+  const openTag = detailItem ? tagOf(detailItem) : null
+
+  const columns: DataColumn<LibraryItem>[] = [
+    { key: 'documentTitle', header: 'Title', phone: 'title' },
+    { key: 'issuer', header: 'Issued by', phone: 'meta', render: issuer },
+    { key: 'documentType', header: 'Type' },
+    { key: 'lifecycleLabel', header: 'Status', phone: 'status', render: chipOf },
+    { key: 'initialPublicationDate', header: 'Published', phone: 'meta', render: published },
+    {
+      key: 'lastUpdateDate',
+      header: 'Updated',
+      render: (i) =>
+        i.lastUpdateDate ? formatDate(i.lastUpdateDate, 'day', { relative: false }) : '',
+    },
+  ]
+
+  const categoryFacets = pipeline.categoryInfo.map((c) => ({
+    slug: slugify(c.name),
+    label: c.name,
+    count: c.count,
+  }))
+  const quickViews: { id: LibraryQuickView; label: string; count: number }[] = [
+    { id: 'new', label: QUICK_VIEW_LABELS.get('new')!, count: pipeline.purposeCounts.new },
+    { id: 'cert', label: QUICK_VIEW_LABELS.get('cert')!, count: certificationStarterCount },
+    {
+      id: 'bookmarked',
+      label: QUICK_VIEW_LABELS.get('bookmarked')!,
+      count: pipeline.purposeCounts.bookmarked,
+    },
+  ]
+  const purposes: LibraryPurposeSelection[] = ['education', 'reference', 'planning']
+  const lifecycleOptions = [
+    { id: 'All', label: 'All lifecycle states' },
+    ...Array.from(pipeline.purposeCounts.lifecycle.entries()).map(([id, n]) => ({
+      id,
+      label: `${id} (${n})`,
+    })),
+  ]
+  const sortOptions = hasQuery ? LIBRARY_SEARCH_SORT_OPTIONS : LIBRARY_SORT_OPTIONS
+  const total = displayedItems.length
+  const clearAction = activeFilterChips.length > 0 ? resetFilters : undefined
+
   return (
-    <div className="animate-fade-in space-y-4 pb-24">
+    <div className="animate-fade-in flex flex-col gap-4 pb-24">
       {!simEmbed && (
         <PageHeader
-          icon={BookOpen}
           title="PQC Library"
-          description="The standards, drafts and guidance that define post-quantum cryptography."
-          actions={
-            // Corpus health, stated openly (design_handoff_2026_pages/
-            // IMPLEMENTATION-PLAN-LIBRARY-2026-08-01.md §3.1) — read live
-            // from libraryData.ts's own count, never hardcoded. Tooltip
-            // breaks down "why" using the CSV's real deprecated_reason
-            // values, not invented copy.
-            <span
-              key="corpus-health"
-              title={
-                libraryCorpusHealth.reasonCounts.length > 0
-                  ? `Why: ${libraryCorpusHealth.reasonCounts.map((r) => `${r.reason} (${r.count})`).join(', ')}`
-                  : undefined
-              }
-              className="text-[11px] font-medium text-muted-foreground"
-            >
-              {libraryCorpusHealth.active} active
-              {libraryCorpusHealth.deprecated > 0 &&
-                ` · ${libraryCorpusHealth.deprecated} deprecated`}
-            </span>
-          }
+          summary="The standards, drafts and guidance that define post-quantum cryptography."
+          count={{ value: total, unit: total === 1 ? 'document' : 'documents' }}
+          titleClassName="page-title"
         />
       )}
 
@@ -657,232 +721,199 @@ export function LibraryViewRedesign({
         />
       )}
 
-      <LibraryRecentlyChanged items={pipeline.activityItems} onOpen={openDetail} />
-
-      <LibraryStartHere persona={selectedPersona} onOpen={openDetail} />
-
-      <LibraryPurposeDoors
-        active={activePurpose}
-        counts={purposeCounts}
-        onSelect={(p) => setParam('purpose', p === 'all' ? null : p)}
+      <FilterRow
+        facetKey="type"
+        facets={categoryFacets}
+        value={activeCategory === 'All' ? null : slugify(activeCategory)}
+        onFacetChange={(slug) => {
+          const next = new URLSearchParams(params)
+          next.delete('cat')
+          if (slug) next.set('type', slug)
+          else next.delete('type')
+          setParams(next, { replace: true })
+        }}
+        search={{
+          value: filterText,
+          onChange: setFilterText,
+          label: 'Search the library',
+        }}
+        view={{ value: view, onChange: (v) => setParam('view', v === 'table' ? 'table' : null) }}
       />
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-        {/* Filter toggle — mobile/tablet only */}
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => setFiltersOpen((f) => !f)}
-          className="flex w-full min-h-[44px] items-center justify-between rounded-lg border border-border bg-muted/20 px-4 text-sm font-semibold lg:hidden"
-        >
-          <span className="flex items-center gap-2">
-            Filters
-            {activeFilterChips.length > 0 && (
-              <span className="rounded-full bg-primary/15 px-2 text-[11px] font-semibold text-primary">
-                {activeFilterChips.length}
-              </span>
-            )}
-          </span>
-          <ChevronDown
-            className={cn('h-4 w-4 transition-transform', filtersOpen && 'rotate-180')}
-            aria-hidden="true"
-          />
-        </Button>
-
-        {/* Facet rail — collapsible on mobile, always visible on lg+ */}
-        <div className={cn(filtersOpen ? 'flex' : 'hidden', 'flex-col lg:flex')}>
-          <LibraryFacetRail
-            quickView={quickView}
-            onQuickView={(qv) => setParam('qv', qv)}
-            categoryInfo={pipeline.categoryInfo}
-            activeCategory={activeCategory}
-            onCategory={(c) => setParam('cat', c)}
-            personaPreferredCategories={pipeline.personaPreferredCategories}
-            lifecycleBucket={lifecycleBucket}
-            onLifecycle={(b) => setParam('lifecycle', b)}
-            counts={{
-              all: pipeline.purposeCounts.all,
-              new: pipeline.purposeCounts.new,
-              cert: certificationStarterCount,
-              bookmarked: pipeline.purposeCounts.bookmarked,
-            }}
-            lifecycleCounts={pipeline.purposeCounts.lifecycle}
-          />
-        </div>
-
-        <div className="@container min-w-0 flex-1 space-y-4">
-          <LibraryControlDeck
-            search={filterText}
-            onSearch={setFilterText}
-            semanticMode={semantic.mode}
-            semanticLoading={semantic.loading}
-            semanticHitCount={semantic.hits.length}
-            sortBy={sortBy}
-            onSort={(s) => setParam('sort', s)}
-            view={view}
-            onView={(v) => setParam('view', v)}
-            orgs={orgs}
-            activeOrg={activeOrg}
-            onOrg={(o) => setParam('org', o)}
-            authOnly={cswp39Only}
-            onAuthOnly={(v) => setParam('cswp39', v ? '1' : null)}
-            onReset={resetFilters}
-            advancedActive={
-              activeOrg !== 'All' ||
-              cswp39Only ||
-              algoFamilyFilter.length > 0 ||
-              topicFilter !== 'All' ||
-              geoFilter.length > 0 ||
-              sectorFilter.length > 0
-            }
-            advancedExtra={
-              <>
-                <AlgorithmFamilyFilter params={params} setParams={setParams} />
-                <ResearchTopicFilter
-                  topics={libraryTopics}
-                  selectedId={topicFilter}
-                  onSelect={(id) => setParam(RESEARCH_TOPIC_PARAM, id, { replace: true })}
-                />
-                <GeoFilter options={geoOptions} params={params} setParams={setParams} />
-                <SectorFilter params={params} setParams={setParams} />
-                {/* Trust-tier control removed 2026-08-11 (all five pages).
-                    `?tier=` still filters via useTrustTierFilter above. */}
-              </>
-            }
-          />
-
-          {/* Records in the user's collections that changed since they were
-              saved (shown only when something changed). */}
-          {!simEmbed && <ChangedSinceSaved placement="library" />}
-
-          {/* Bookmarks view: the researcher's evidence bundle (bookmarked
-              records, citations, saved run records, what is missing). */}
-          {showOnlyLibraryBookmarks && !simEmbed && <EvidenceBundlePanel placement="library" />}
-          {showOnlyLibraryBookmarks && !simEmbed && (
-            <div className="-mt-3 mb-4">
-              <BookmarksToCollection />
-            </div>
-          )}
-
-          {showNarrowBanner && (
-            <div className="flex items-center gap-2 rounded-lg border border-secondary/30 bg-secondary/10 px-3 py-2 text-[12.5px]">
-              <span className="text-foreground">
-                Showing <strong>{displayedItems.length}</strong> of {libraryData.length} — narrowed
-                to your role's focus areas ({pipeline.newHiddenByPersonaCount} new or updated
-                hidden).
-              </span>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setParam('prefs', 'off')}
-                className="ml-auto h-auto px-2 py-1 text-[12px] text-secondary"
-              >
-                Show all documents
-              </Button>
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-2 px-1 text-[12.5px] text-muted-foreground">
-            <span>
-              {displayedItems.length} document{displayedItems.length === 1 ? '' : 's'}
-            </span>
-            {/* Persona narrowing has its own on/off lever (prefs=off) separate from
-                the FILTER_PARAMS/resetFilters system below — until now the ONLY way
-                to reach it was the "Show all documents" button inside the
-                newHiddenByPersonaCount banner, which only renders when a newly
-                hidden document happens to exist. A persona with zero new hidden
-                items (a normal, common case) narrowed the corpus with no visible
-                way to turn it off. This chip is unconditional on that count, so
-                it's always here whenever narrowing is actually active. */}
-            {pipeline.personaPreferredActive && (
-              <FilterChip label="Narrowed to your role" onClear={() => setParam('prefs', 'off')} />
-            )}
-            {activeFilterChips.map((chip) => (
-              <FilterChip key={chip.id} label={chip.label} onClear={chip.onClear} />
+      <Expander title="Filters" defaultOpen={activeFilterChips.length > 0}>
+        <div className="flex flex-col gap-3">
+          <div role="group" aria-label="Quick views" className="flex flex-wrap items-center gap-2">
+            {quickViews.map((q) => (
+              <FacetPill
+                key={q.id}
+                label={q.label}
+                count={q.count}
+                pressed={quickView === q.id}
+                onToggle={(on) => setParam('qv', on ? q.id : null)}
+              />
             ))}
-            {activeFilterChips.length > 0 && (
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={resetFilters}
-                className="h-auto px-2 py-0.5 text-[12px] text-secondary"
-              >
-                Clear all
-              </Button>
-            )}
+            {purposes.map((p) => (
+              <FacetPill
+                key={p}
+                label={PURPOSE_LABELS[p as LibraryPurpose]}
+                count={purposeCounts[p]}
+                pressed={activePurpose === p}
+                onToggle={(on) => setParam('purpose', on ? p : null)}
+              />
+            ))}
+            <FacetPill
+              label="Mapped to NIST CSWP 39"
+              pressed={cswp39Only}
+              onToggle={(on) => setParam('cswp39', on ? '1' : null)}
+            />
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <FilterDropdown
+              items={[
+                { id: 'All', label: 'All organizations' },
+                ...orgs.map((o) => ({ id: o, label: o })),
+              ]}
+              selectedId={activeOrg}
+              onSelect={(o) => setParam('org', o)}
+              defaultLabel="Organization"
+              ariaLabel="Organization"
+              searchable
+            />
+            <FilterDropdown
+              items={lifecycleOptions}
+              selectedId={lifecycleBucket}
+              onSelect={(b) => setParam('lifecycle', b)}
+              defaultLabel="Lifecycle"
+              ariaLabel="Lifecycle"
+            />
+            <AlgorithmFamilyFilter params={params} setParams={setParams} />
+            <ResearchTopicFilter
+              topics={libraryTopics}
+              selectedId={topicFilter}
+              onSelect={(id) => setParam(RESEARCH_TOPIC_PARAM, id, { replace: true })}
+            />
+            <GeoFilter options={geoOptions} params={params} setParams={setParams} />
+            <SectorFilter params={params} setParams={setParams} />
+            <SortControl
+              value={sortBy}
+              onChange={(s) => setParam('sort', s)}
+              options={sortOptions}
+            />
+          </div>
+        </div>
+      </Expander>
 
-          {displayedItems.length === 0 ? (
-            <div className="glass-panel flex flex-col items-center gap-4 p-10 text-center text-muted-foreground">
-              <span>No documents match these filters.</span>
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                {activeFilterChips.length > 0 && (
-                  <Button type="button" variant="outline" onClick={resetFilters}>
-                    Clear all filters
-                  </Button>
-                )}
-                {pipeline.personaPreferredActive && (
-                  <Button type="button" variant="outline" onClick={() => setParam('prefs', 'off')}>
-                    Show all documents
-                  </Button>
-                )}
-              </div>
-            </div>
-          ) : view === 'table' ? (
-            <>
-              <div className="md:hidden rounded-lg border border-border bg-muted/20 px-4 py-3 text-sm text-muted-foreground">
-                Table view is only available on wider screens.
-              </div>
-              <div className="hidden md:block">
-                <LibraryTreeTable
-                  data={displayedItems}
-                  onOpen={openDetail}
-                  sortBy={sortBy}
-                  onSortChange={(s) => setParam('sort', s, { replace: true })}
-                />
-              </div>
-            </>
-          ) : (
-            <div className="grid grid-cols-1 gap-3 @[32.75rem]:grid-cols-2 @[49.5rem]:grid-cols-3">
-              {displayedItems.map((item) => (
-                <LibraryDocumentCard
-                  key={item.referenceId}
-                  item={item}
-                  bookmarked={libraryBookmarks.includes(item.referenceId)}
-                  onToggleBookmark={toggleLibraryBookmark}
-                  onOpen={openDetail}
-                />
-              ))}
-            </div>
+      {(activeFilterChips.length > 0 || pipeline.personaPreferredActive) && (
+        <div role="group" aria-label="Active filters" className="flex flex-wrap items-center gap-2">
+          {pipeline.personaPreferredActive && (
+            <FacetPill
+              label="Narrowed to your role"
+              pressed
+              onToggle={() => setParam('prefs', 'off')}
+            />
+          )}
+          {activeFilterChips.map((chip) => (
+            <FacetPill key={chip.id} label={chip.label} pressed onToggle={chip.onClear} />
+          ))}
+          {activeFilterChips.length > 0 && (
+            <RoleButton emphasis="quiet" dense onClick={resetFilters}>
+              Clear filters
+            </RoleButton>
           )}
         </div>
-      </div>
+      )}
 
-      <LibraryDetailDrawer
-        item={detailItem}
-        bookmarked={detailItem ? libraryBookmarks.includes(detailItem.referenceId) : false}
-        onToggleBookmark={toggleLibraryBookmark}
+      {!simEmbed && <ChangedSinceSaved placement="library" />}
+
+      {showOnlyLibraryBookmarks && !simEmbed && <EvidenceBundlePanel placement="library" />}
+      {showOnlyLibraryBookmarks && !simEmbed && <BookmarksToCollection />}
+
+      {showNarrowBanner && (
+        <p className="type-small">
+          Showing <strong>{displayedItems.length}</strong> of {libraryData.length} — narrowed to
+          your role's focus areas ({pipeline.newHiddenByPersonaCount} new or updated hidden).{' '}
+          <RoleButton emphasis="quiet" dense onClick={() => setParam('prefs', 'off')}>
+            Show all documents
+          </RoleButton>
+        </p>
+      )}
+
+      {view === 'table' ? (
+        <DataTable
+          title="Documents"
+          hideTitle
+          columns={columns}
+          rows={displayedItems}
+          getTag={tagOf}
+          onOpen={(tag) => openDetail(tag.slice(4))}
+          openTag={openTag}
+          pageSize={25}
+          emptyThing="documents"
+          onClearFilters={clearAction}
+        />
+      ) : (
+        <RecordList
+          title="Documents"
+          hideTitle
+          rows={displayedItems}
+          total={total}
+          toRow={(item) => ({
+            tag: tagOf(item),
+            title: item.documentTitle,
+            meta: [issuer(item), published(item)],
+            chips: chipOf(item),
+          })}
+          onOpen={(tag) => openDetail(tag.slice(4))}
+          openTag={openTag}
+          emptyThing="documents"
+          onClearFilters={clearAction}
+        />
+      )}
+
+      <KnowledgeRecordViewer
+        tag={openTag}
         onClose={closeDetail}
-        onOpenRef={openDetail}
+        onOpenRelated={(tag) => {
+          if (tag.startsWith('LIB:')) openDetail(tag.slice(4))
+          else window.location.assign(`/go/${encodeURIComponent(tag)}`)
+        }}
+        onSave={(tag) => toggleLibraryBookmark(tag.slice(4))}
+        extra={(rec) => {
+          const item = libraryData.find((i) => tagOf(i) === rec.id)
+          return item
+            ? {
+                sourceHref: item.downloadUrl || undefined,
+                detail: (
+                  <>
+                    <SuccessionLinks item={item} onOpenRef={openDetail} />
+                    {item.priorRevisions && item.priorRevisions.length > 0 ? (
+                      <section aria-label="Previous revisions" className="flex flex-col gap-2">
+                        <h3 className="type-block-title">
+                          Previous revisions ({item.priorRevisions.length})
+                        </h3>
+                        <ul className="flex flex-col gap-1">
+                          {item.priorRevisions.map((rev) => (
+                            <li key={rev.referenceId} className="type-small">
+                              <a
+                                href={rev.downloadUrl}
+                                className="underline underline-offset-2 text-primary-legible"
+                              >
+                                {rev.documentTitle}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    ) : null}
+                  </>
+                ),
+              }
+            : undefined
+        }}
+        feedbackCategory="library-resource-endorsement"
+        pagePath="/library"
       />
     </div>
-  )
-}
-
-function FilterChip({ label, onClear }: { label: string; onClear: () => void }) {
-  return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-muted/60 px-2 py-0.5 text-[11.5px] text-foreground">
-      {label}
-      <Button
-        type="button"
-        variant="ghost"
-        aria-label={`Clear ${label}`}
-        onClick={onClear}
-        className="h-auto p-0 max-md:-m-1.5 max-md:p-1.5 text-muted-foreground hover:bg-transparent"
-      >
-        <X size={12} aria-hidden="true" />
-      </Button>
-    </span>
   )
 }
 

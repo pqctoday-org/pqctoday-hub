@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import { libraryData, type LibraryItem } from '@/data/libraryData'
 import { usePersonaStore } from '@/store/usePersonaStore'
@@ -115,8 +115,8 @@ function renderPage(query: string) {
 }
 
 const shownCount = () => {
-  const el = screen.getByText(/^\d+ documents?$/)
-  return Number(el.textContent!.split(' ')[0])
+  const el = screen.getByText(/^[\d,]+ documents?$/)
+  return Number(el.textContent!.split(' ')[0].replace(/,/g, ''))
 }
 
 describe('Library page — research topic facet', { timeout: 90_000 }, () => {
@@ -133,9 +133,9 @@ describe('Library page — research topic facet', { timeout: 90_000 }, () => {
     // the tagged-path test below covers the page instead.
     if (researchTopicCounts(libraryData).length > 0) return
     renderPage('?topic=cryptanalysis')
-    fireEvent.click(screen.getByRole('button', { name: /^Advanced$/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Filters$/ }))
     expect(screen.queryAllByRole('button', { name: 'Research topic' })).toHaveLength(0)
-    expect(screen.queryByRole('button', { name: 'Clear Cryptanalysis' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Cryptanalysis' })).toBeNull()
   })
 
   it('with tagged rows, ?topic= filters the list, shows a chip, and the chip clears it', () => {
@@ -151,7 +151,11 @@ describe('Library page — research topic facet', { timeout: 90_000 }, () => {
     // The facet is shown (Advanced opens by itself while a facet in it is set).
     expect(screen.getByRole('button', { name: 'Research topic' })).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Clear Cryptanalysis' }))
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Active filters' })).getByRole('button', {
+        name: 'Cryptanalysis',
+      })
+    )
     expect(new URLSearchParams(screen.getByTestId('loc').textContent ?? '').has('topic')).toBe(
       false
     )

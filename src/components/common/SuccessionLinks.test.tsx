@@ -35,6 +35,9 @@ vi.mock('@/data/libraryData', async (importOriginal) => {
     throw new Error(`a page document is missing from the library: ${PAGE_DOCUMENTS}`)
   return { ...actual, libraryData: small as typeof actual.libraryData }
 })
+vi.mock('@/services/knowledge/knowledgeReader', async () =>
+  (await import('@/test/fixtures/fakeKnowledgeReader')).fakeKnowledgeReaderModule()
+)
 vi.mock('@/embed/platform', () => ({ isNativeApp: () => false }))
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn() } }))
 const mockUseIsMobileShell = vi.hoisted(() => vi.fn(() => false))
@@ -213,7 +216,7 @@ describe('succession links where a document is shown', () => {
     expect(within(sheet).getByRole('region', { name: 'Newer document' })).toBeInTheDocument()
   })
 
-  it('on the Library page, the link opens the newer document and its link goes back', () => {
+  it('on the Library page, the link opens the newer document and its link goes back', async () => {
     linkThem()
     function Probe() {
       return <output data-testid="search">{useLocation().search}</output>
@@ -224,24 +227,24 @@ describe('succession links where a document is shown', () => {
         <Probe />
       </MemoryRouter>
     )
-    let drawer = screen.getByRole('dialog')
+    let drawer = await screen.findByRole('complementary', { name: /^Record:/ })
     fireEvent.click(
       within(within(drawer).getByRole('region', { name: 'Newer document' })).getByRole('button', {
         name: new RegExp(newer.referenceId),
       })
     )
-    expect(new URLSearchParams(screen.getByTestId('search').textContent ?? '').get('ref')).toBe(
-      newer.referenceId
+    expect(new URLSearchParams(screen.getByTestId('search').textContent ?? '').get('open')).toBe(
+      `LIB:${newer.referenceId}`
     )
-    drawer = screen.getByRole('dialog')
-    expect(within(drawer).getAllByText(newer.documentTitle).length).toBeGreaterThan(0)
+    drawer = await screen.findByRole('complementary', { name: /^Record:/ })
+    expect(within(drawer).getByRole('region', { name: 'Replaces' })).toBeInTheDocument()
     fireEvent.click(
       within(within(drawer).getByRole('region', { name: 'Replaces' })).getByRole('button', {
         name: new RegExp(older.referenceId),
       })
     )
-    expect(new URLSearchParams(screen.getByTestId('search').textContent ?? '').get('ref')).toBe(
-      older.referenceId
+    expect(new URLSearchParams(screen.getByTestId('search').textContent ?? '').get('open')).toBe(
+      `LIB:${older.referenceId}`
     )
   }, 60_000)
 })

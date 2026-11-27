@@ -87,6 +87,8 @@ export interface DataTableProps<T> extends BlockBase {
   sort?: { key: string; dir: 'asc' | 'desc' }
   /** A sortable header was chosen. */
   onSort?: (key: string) => void
+  /** Shows this many rows at a time with the list footer ("Showing 1–25 of 1,670"); without it every row shows. */
+  pageSize?: number
 }
 
 const cell = <T,>(col: DataColumn<T>, row: T): React.ReactNode => {
@@ -104,8 +106,12 @@ export function DataTable<T>({
   openTag,
   sort,
   onSort,
+  pageSize,
   ...frame
 }: DataTableProps<T>) {
+  const [shown, setShown] = React.useState(pageSize ?? Infinity)
+  const total = rows.length
+  const visible = rows.slice(0, shown)
   const phone = (role: 'title' | 'meta' | 'status') => columns.filter((c) => c.phone === role)
   return (
     <BlockFrame {...frame} status={frame.status ?? (rows.length === 0 ? 'empty' : 'ready')}>
@@ -139,7 +145,7 @@ export function DataTable<T>({
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => {
+            {visible.map((r) => {
               const tag = getTag(r)
               return (
                 <tr
@@ -165,7 +171,7 @@ export function DataTable<T>({
         </table>
       </div>
       <ul className="flex flex-col gap-2 md:hidden">
-        {rows.map((r) => {
+        {visible.map((r) => {
           const tag = getTag(r)
           return (
             <RecordRow
@@ -188,6 +194,13 @@ export function DataTable<T>({
           )
         })}
       </ul>
+      {pageSize !== undefined && (
+        <ListFooter
+          shown={visible.length}
+          total={total}
+          onShowMore={() => setShown((n) => n + pageSize)}
+        />
+      )}
     </BlockFrame>
   )
 }

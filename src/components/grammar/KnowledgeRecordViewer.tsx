@@ -46,6 +46,8 @@ export interface KnowledgeRecordViewerProps {
   feedbackCategory?: EndorsementCategory
   /** The page the record opens on, for Endorse and Flag: "/library". */
   pagePath?: string
+  /** Save (to My work): shows the Save action when given. */
+  onSave?: (tag: string) => void
 }
 
 /** Fields that stand for the identity line, so the facts list does not repeat them. */
@@ -158,6 +160,7 @@ export function KnowledgeRecordViewer({
   extra,
   feedbackCategory,
   pagePath,
+  onSave,
 }: KnowledgeRecordViewerProps) {
   const navigate = useNavigate()
   const ask = useAskAssistant()
@@ -226,6 +229,7 @@ export function KnowledgeRecordViewer({
       record={missing ? null : record}
       onClose={onClose}
       onAskAssistant={() => ask(record?.title ?? tag ?? '')}
+      onSave={onSave}
       onCopyLink={copyLink}
       onOpenRelated={(t) => (onOpenRelated ? onOpenRelated(t) : navigate(goPath(t)))}
       onEndorse={feedbackCategory ? feedback('endorse') : undefined}

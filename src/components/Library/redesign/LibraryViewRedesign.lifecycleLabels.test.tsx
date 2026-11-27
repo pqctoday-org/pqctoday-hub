@@ -39,8 +39,8 @@ describe('Library lifecycle URL labels', { timeout: 60_000 }, () => {
           ? libraryData.length
           : libraryData.filter((item) => item.lifecycleLabel === label).length
       renderView(`/library?lifecycle=${value}`)
-      expect(screen.getByText(/^\d+ documents?$/i).textContent).toBe(
-        `${expected} ${expected === 1 ? 'document' : 'documents'}`
+      expect(screen.getByText(/^[\d,]+ documents?$/i).textContent).toBe(
+        `${expected.toLocaleString('en-GB')} ${expected === 1 ? 'document' : 'documents'}`
       )
     })
   })

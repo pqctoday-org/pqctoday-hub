@@ -96,3 +96,5 @@ is block 12.
 - 4.229.0 (catalog pages): `DataTable` takes `sort`, `onSort` and `DataColumn.sortable` (a sortable
   header is a button with `aria-sort`); `ChartPanel` takes `onSelectBar` (each bar is a button).
 - 4.229.0 (catalog pages, fixes): the record viewer sits at the panel layer (`z-panel`), above the top bar.
+- 4.229.0 (catalog pages): `DataTable` takes `pageSize` (rows 25 at a time with the list footer);
+  `KnowledgeRecordViewer` takes `onSave`.
