@@ -65,7 +65,7 @@ describe('ModuleShell — mobile UX layer wiring', () => {
     renderShell(<ModuleShell manifest={base} learn={<div>LEARN BODY</div>} />)
     expect(screen.getByRole('heading', { name: 'Test Module' })).toBeInTheDocument()
     expect(screen.queryByText('LM-999')).not.toBeInTheDocument()
-    expect(screen.getByText('intermediate')).toBeInTheDocument()
+    expect(screen.getByText('Intermediate')).toBeInTheDocument()
     expect(screen.getByText('Because it matters a lot.')).toBeInTheDocument()
     expect(screen.getByText('LEARN BODY')).toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: 'Learn' })).not.toBeInTheDocument()
