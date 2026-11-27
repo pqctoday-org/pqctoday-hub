@@ -75,8 +75,8 @@ test.describe('PQC Candidates & Standardisation Lifecycle module', () => {
   }) => {
     await page.getByRole('tab', { name: 'Workshop', exact: true }).first().click()
     // Step 2 is "Family Math Explainer" — navigate to it by clicking next twice.
-    // (Alternative: directly click the family-math step icon — the icon has no text, so use Next Step.)
-    const next = page.getByRole('button', { name: /Next Step/i })
+    // (Alternative: directly click the family-math step icon — the icon has no text, so use Next step.)
+    const next = page.getByRole('button', { name: /Next step/i })
     await next.click()
     // Verify a family-button label shows
     await expect(page.getByText('MPC-in-the-Head').first()).toBeVisible()

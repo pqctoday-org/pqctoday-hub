@@ -21,7 +21,8 @@ for (const { route, width } of [
     })
     await page.goto(route)
     const run = page.getByRole('button', { name: 'Run envelope encryption', exact: true })
-    const progress = page.getByRole('button', { name: 'Complete & Next', exact: true })
+    // In a Learn lesson the shell's step bar also says Next step; the demo's comes first in the page.
+    const progress = page.getByRole('button', { name: 'Next step', exact: true }).first()
     const artifacts = page.getByRole('heading', { name: 'Stored Envelope Blobs', exact: true })
     const verified = page.locator('[data-verdict="Match"]').filter({ hasText: 'Byte-identical' })
     await expect(run).toBeVisible({ timeout: 20_000 })

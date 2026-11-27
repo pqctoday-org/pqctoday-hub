@@ -903,6 +903,7 @@ Note: Address derived from the HSM Ed25519 public key.`
         error={wizard.error}
         isStepComplete={wizard.isStepComplete}
         onNext={gatedHandleNext}
+        onSkip={wizard.handleNext}
         onBack={wizard.handleBack}
         onComplete={onComplete ?? onBack}
       />

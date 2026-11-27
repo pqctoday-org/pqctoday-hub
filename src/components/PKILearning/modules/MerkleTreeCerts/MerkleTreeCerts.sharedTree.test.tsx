@@ -36,7 +36,7 @@ describe('MerkleTreeCerts workshop — Step 1 tree reaches Step 2', () => {
     // the build is async (SHA-256 via WebCrypto); wait for the built tree to render
     await screen.findByText(/Merkle Tree \(height \d+, 8 leaves\)/, undefined, { timeout: 5000 })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next step' }))
 
     expect(
       await screen.findByText(/Your tree from Step 1 is loaded/, undefined, { timeout: 5000 })
@@ -46,7 +46,7 @@ describe('MerkleTreeCerts workshop — Step 1 tree reaches Step 2', () => {
 
   it('without a Step 1 tree, Step 2 says it is using sample certificates', async () => {
     renderWorkshop()
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next step' }))
     expect(
       await screen.findByText(/Build your own tree in Step 1 first/, undefined, { timeout: 5000 })
     ).toBeInTheDocument()
@@ -58,11 +58,11 @@ describe('MerkleTreeCerts workshop — Step 1 tree reaches Step 2', () => {
     fireEvent.click(screen.getByRole('button', { name: /Build Merkle Tree/ }))
     await screen.findByText(/Merkle Tree \(height \d+, 4 leaves\)/)
     expect(screen.getByText('Computed Root Hash — Unsigned')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next step' }))
     await screen.findByText(/Your tree from Step 1 is loaded/)
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
     fireEvent.click(screen.getByRole('button', { name: 'Load 8 sample certs' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next step' }))
     expect(await screen.findByText(/Certificate entries changed—rebuild/)).toBeInTheDocument()
     expect(screen.queryByText(/Your tree from Step 1 is loaded/)).not.toBeInTheDocument()
   })

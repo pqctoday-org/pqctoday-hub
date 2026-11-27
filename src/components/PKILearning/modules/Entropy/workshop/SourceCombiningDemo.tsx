@@ -23,7 +23,7 @@ import {
   Scale,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ValueCard, Verdict } from '@/components/grammar'
+import { PickerField, ValueCard, Verdict } from '@/components/grammar'
 import { PlaygroundNextStep } from '@/components/Playground/components/PlaygroundNextStep'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { getRandomBytes } from '@/utils/webCrypto'
@@ -959,19 +959,13 @@ export const SourceCombiningDemo: React.FC = () => {
         </p>
 
         <div className="space-y-1">
-          <p className="text-xs font-medium text-foreground">Counterexamples</p>
-          <div className="flex flex-wrap gap-2">
-            {COUNTEREXAMPLES.map((cx) => (
-              <Button
-                key={cx.id}
-                size="sm"
-                variant={activeCounterexample === cx.id ? 'secondary' : 'outline'}
-                onClick={() => applyCounterexample(cx.id)}
-              >
-                {cx.label}
-              </Button>
-            ))}
-          </div>
+          <PickerField
+            id="source-counterexamples"
+            label="Counterexamples"
+            options={COUNTEREXAMPLES.map((cx) => ({ value: cx.id, label: cx.label }))}
+            value={activeCounterexample ?? ''}
+            onChange={(id) => applyCounterexample(id as CounterexampleId)}
+          />
           {activeCounterexample && (
             <p className="text-xs text-muted-foreground">
               {COUNTEREXAMPLES.find((c) => c.id === activeCounterexample)?.story}

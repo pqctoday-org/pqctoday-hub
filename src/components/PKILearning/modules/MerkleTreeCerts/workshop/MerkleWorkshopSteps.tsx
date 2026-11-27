@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useCallback } from 'react'
+import { useSkippedSteps } from '@/components/PKILearning/common/useSkippedSteps'
 import {
   TreePine,
   Search,
@@ -20,8 +21,7 @@ import { WorkshopStepHeader } from '../../../common/WorkshopStepHeader'
 import { WorkshopStepFooter } from '../../../common/WorkshopStepNav'
 import { RoleButton, verbLabel } from '@/components/grammar'
 import type { MerkleNode, CertLeaf } from '../utils/merkleTree'
-import { clampStep } from '@/utils/clampStep'
-import { useStepAddress } from '@/components/Playground/toolFrame/useToolAddress'
+import { useSyncedToolStep } from '@/components/Playground/toolFrame/toolAddress'
 
 const MODULE_ID = 'merkle-tree-certs'
 
@@ -64,10 +64,12 @@ const PARTS = [
  * Contains only the simulation steps — no Learn/Visual/Exercises/References tabs.
  */
 export const MerkleWorkshopSteps: React.FC<{ initialStep?: number }> = ({ initialStep = 0 }) => {
-  const [currentPart, setCurrentPart] = useState(() => clampStep(initialStep, PARTS.length))
-  useStepAddress(currentPart)
+  const [currentPart, setCurrentPart] = useSyncedToolStep(PARTS.length, initialStep)
   const [configKey, setConfigKey] = useState(0)
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set())
+  const { skipped, skip } = useSkippedSteps(
+    PARTS.filter((_, index) => completedSteps.has(index)).map((step) => step.id)
+  )
   // Shared tree built in Step 1 — passed to Step 2 so the user proves their own certificates.
   const [sharedLevels, setSharedLevels] = useState<MerkleNode[][] | null>(null)
   const [sharedCerts, setSharedCerts] = useState<CertLeaf[] | null>(null)
@@ -81,7 +83,7 @@ export const MerkleWorkshopSteps: React.FC<{ initialStep?: number }> = ({ initia
       }
       setCurrentPart(newPart)
     },
-    [currentPart]
+    [currentPart, setCurrentPart]
   )
 
   const handleReset = () => {
@@ -137,6 +139,7 @@ export const MerkleWorkshopSteps: React.FC<{ initialStep?: number }> = ({ initia
           completedSteps={PARTS.filter((_, index) => completedSteps.has(index)).map(
             (step) => step.id
           )}
+          skippedSteps={skipped}
           onStepClick={setCurrentPart}
         />
         {(currentPart === 1 || currentPart === 2) && !sharedLevels && (
@@ -222,7 +225,10 @@ export const MerkleWorkshopSteps: React.FC<{ initialStep?: number }> = ({ initia
         position={currentPart}
         total={PARTS.length}
         onBack={() => handlePartChange(Math.max(0, currentPart - 1))}
-        onSkip={() => setCurrentPart(Math.min(PARTS.length - 1, currentPart + 1))}
+        onSkip={() => {
+          skip(PARTS[currentPart].id)
+          setCurrentPart(Math.min(PARTS.length - 1, currentPart + 1))
+        }}
         onNext={() => handlePartChange(currentPart + 1)}
         onFinish={() => setCompletedSteps((prev) => new Set(prev).add(currentPart))}
       />

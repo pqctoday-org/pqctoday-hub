@@ -91,3 +91,26 @@ describe('DataTable without onOpen', () => {
     expect(screen.getAllByRole('row')[1]).toHaveAttribute('tabindex', '0')
   })
 })
+
+describe('TimelineLanes message sequence: a selected message', () => {
+  it('marks the chosen message with aria-current and opens a message on click', () => {
+    const opened: string[] = []
+    render(
+      <TimelineLanes
+        sequence
+        title="Message sequence"
+        selectedId="b"
+        onOpen={(tag) => opened.push(tag)}
+        lanes={lanes.map((l) => ({
+          ...l,
+          items: l.items.map((i) => ({ ...i, tag: i.id })),
+        }))}
+      />
+    )
+    const rows = screen.getAllByRole('listitem').filter((li) => li.dataset.lane)
+    expect(rows.filter((r) => r.getAttribute('aria-current') === 'true')).toHaveLength(1)
+    expect(screen.getByText('ServerHello').closest('li')).toHaveAttribute('aria-current', 'true')
+    screen.getByRole('button', { name: 'Certificate' }).click()
+    expect(opened).toEqual(['c'])
+  })
+})

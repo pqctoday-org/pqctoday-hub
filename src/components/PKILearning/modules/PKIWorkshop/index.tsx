@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useState } from 'react'
+import { useSkippedSteps } from '@/components/PKILearning/common/useSkippedSteps'
 import {
   FileKey,
   Key,
@@ -32,8 +33,7 @@ import { ModuleShell } from '@/components/PKILearning/common/ModuleShell'
 import { Button } from '@/components/ui/button'
 import { PlaygroundNextStep } from '@/components/Playground/components/PlaygroundNextStep'
 import manifest from './manifest'
-import { clampStep } from '@/utils/clampStep'
-import { useStepAddress } from '@/components/Playground/toolFrame/useToolAddress'
+import { useSyncedToolStep } from '@/components/Playground/toolFrame/toolAddress'
 
 const ARTIFACT_GROUPS = [
   {
@@ -224,11 +224,11 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
 
   // Learn uses the shell's step state, including its URL and embedded step.
   // The standalone five-step Playground keeps its own local state.
-  const [playgroundStep, setPlaygroundStep] = useState(() => clampStep(initialStep, parts.length))
-  useStepAddress(playgroundStep)
+  const [playgroundStep, setPlaygroundStep] = useSyncedToolStep(parts.length, initialStep)
   const { updateModuleProgress, markStepComplete, resetModuleProgress } = useModuleStore()
   const [workshopRevision, setWorkshopRevision] = useState(0)
   const completedSteps = useModuleStore((state) => state.modules[MODULE_ID]?.completedSteps)
+  const { skipped, skip } = useSkippedSteps(completedSteps)
   const earlierStepsRecorded = parts.slice(0, -1).every((part) => completedSteps?.includes(part.id))
   const allStepsRecorded = parts.every((part) => completedSteps?.includes(part.id))
 
@@ -272,6 +272,7 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
             stepIndex={currentStep}
             totalSteps={parts.length}
             steps={parts.map((p) => ({ id: p.id, label: p.title }))}
+            skippedSteps={skipped}
             onStepClick={setCurrentStep}
           />
 
@@ -292,7 +293,10 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
           position={currentStep}
           total={parts.length}
           onBack={() => handlePartChange(Math.max(0, currentStep - 1))}
-          onSkip={() => setCurrentStep(Math.min(parts.length - 1, currentStep + 1))}
+          onSkip={() => {
+            skip(parts[currentStep].id)
+            setCurrentStep(Math.min(parts.length - 1, currentStep + 1))
+          }}
           onNext={() => handlePartChange(Math.min(parts.length - 1, currentStep + 1))}
           onFinish={() => recordStep(currentStep)}
           finishDisabled={!earlierStepsRecorded || allStepsRecorded}

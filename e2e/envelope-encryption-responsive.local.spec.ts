@@ -39,7 +39,7 @@ for (const width of [1280, 390]) {
     await expect(
       page.getByRole('heading', { name: 'Stored Envelope Blobs', exact: true })
     ).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Complete & Next', exact: true })).toBeEnabled()
+    await expect(page.getByRole('button', { name: 'Next step', exact: true }).first()).toBeEnabled()
     await expectNoSeriousAxeViolations(page)
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))

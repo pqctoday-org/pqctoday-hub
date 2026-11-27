@@ -56,7 +56,7 @@ for (const width of [1280, 390]) {
       ).toBeVisible()
       if (index < steps.length - 1)
         await page
-          .getByRole('button', { name: /Next Step/ })
+          .getByRole('button', { name: /Next step/ })
           .last()
           .click()
     }

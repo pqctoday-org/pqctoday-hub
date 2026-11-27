@@ -165,13 +165,15 @@ describe('Ethereum outcomes use the existing real wizard error and retry path', 
     })
     await user.click(screen.getByRole('button', { name: 'Sign Sample JSON Hash' }))
     await screen.findByText('OpenSSL sample signing failed: Denied')
-    expect(screen.getByRole('button', { name: 'Skip to next step' })).toBeDisabled()
-    expect(screen.queryByRole('button', { name: 'Next Step' })).not.toBeInTheDocument()
+    // Skip step is always on; Next step stays hidden until the step has run.
+    expect(screen.queryByRole('button', { name: 'Next step' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Skip step' })).toBeEnabled()
+    expect(screen.queryByRole('button', { name: 'Next step' })).not.toBeInTheDocument()
     expect(inputs.actions.setSignature).toHaveBeenCalledExactlyOnceWith(null)
     await user.click(screen.getByRole('button', { name: 'Sign Sample JSON Hash' }))
-    await screen.findByRole('button', { name: 'Next Step' })
+    await screen.findByRole('button', { name: 'Next step' })
     expect(inputs.actions.setSignature).toHaveBeenLastCalledWith(signatureFixture)
-    await user.click(screen.getByRole('button', { name: 'Next Step' }))
+    await user.click(screen.getByRole('button', { name: 'Next step' }))
     vi.mocked(openSSLService.execute).mockResolvedValueOnce({
       stdout: '',
       stderr: '',
@@ -180,7 +182,7 @@ describe('Ethereum outcomes use the existing real wizard error and retry path', 
     })
     await user.click(screen.getByRole('button', { name: 'Verify & Recover' }))
     await screen.findByText('OpenSSL sample verification failed: sample verification failure')
-    expect(screen.queryByRole('button', { name: 'Completed' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Finish' })).not.toBeInTheDocument()
     expect(complete).not.toHaveBeenCalled()
     vi.mocked(openSSLService.execute).mockResolvedValueOnce({
       stdout: 'Signature Verified Successfully',
@@ -188,7 +190,7 @@ describe('Ethereum outcomes use the existing real wizard error and retry path', 
       files: [],
     })
     await user.click(screen.getByRole('button', { name: 'Verify & Recover' }))
-    await user.click(await screen.findByRole('button', { name: 'Completed' }))
+    await user.click(await screen.findByRole('button', { name: 'Finish' }))
     expect(complete).toHaveBeenCalledTimes(1)
     expect(inputs.artifacts.resetArtifacts).not.toHaveBeenCalled()
   })
@@ -198,13 +200,13 @@ describe('Ethereum outcomes use the existing real wizard error and retry path', 
       user = userEvent.setup()
     view = render(<Harness inputs={inputs} onComplete={complete} />)
     await user.click(screen.getByRole('button', { name: 'Sign Sample JSON Hash' }))
-    await user.click(await screen.findByRole('button', { name: 'Next Step' }))
+    await user.click(await screen.findByRole('button', { name: 'Next step' }))
     vi.mocked(extractKeyFromOpenSSLOutput).mockResolvedValue(
       secp256k1.getPublicKey(new Uint8Array(32).fill(2), false)
     )
     await user.click(screen.getByRole('button', { name: 'Verify & Recover' }))
     await screen.findByText(/does not match the expected signer/)
-    expect(screen.queryByRole('button', { name: 'Completed' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Finish' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Verify & Recover' })).toBeEnabled()
     expect(complete).not.toHaveBeenCalled()
   })

@@ -67,8 +67,10 @@ test.describe('guided flow', () => {
   test('the firmware comparison is a table with a separate Δ column', async ({ page }) => {
     await page.goto('/playground/firmware-signing?step=4')
     await expect(page.locator('[data-tool-frame="guidedFlow"]')).toBeVisible({ timeout: 45_000 })
-    const row = page.locator('tr[data-record-tag="Signature"]')
-    await expect(row.getByRole('cell').first()).toHaveText('Signature')
+    // The shared delta table: the metric is the row header, the delta is the last cell.
+    const row = page
+      .getByRole('row')
+      .filter({ has: page.getByRole('rowheader', { name: 'Signature', exact: true }) })
     await expect(row.getByRole('cell').last()).toHaveText(/^×\d/)
   })
 })
@@ -125,9 +127,9 @@ test.describe('protocol simulator', () => {
     await expect(page.locator('[data-tool-frame="protocolSimulator"]')).toBeVisible({
       timeout: 45_000,
     })
-    await expect(page.getByRole('button', { name: /^mlkem512-curve25519-sha256/ })).toHaveAttribute(
-      'aria-pressed',
-      'true'
+    // The 7 key-exchange options are a select; the chosen one shows on its trigger.
+    await expect(page.getByRole('button', { name: /PQC KEX algorithm/ })).toContainText(
+      'mlkem512-curve25519-sha256'
     )
     await expect(page.getByRole('button', { name: /start over/i })).toBeVisible()
   })

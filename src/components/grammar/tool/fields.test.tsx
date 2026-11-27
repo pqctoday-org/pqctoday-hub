@@ -86,6 +86,29 @@ describe('PickerField', () => {
     expect(trigger.textContent).not.toMatch(/^Select/)
   })
 
+  it('keeps a real/model marker on each option of a select, and on the chosen one beside it', () => {
+    const onChange = vi.fn()
+    const options = [
+      ...opts(5).map((o) => ({ ...o, marker: <span data-testid="marker">Protocol model</span> })),
+      {
+        value: 'real',
+        label: 'Real option',
+        marker: <span data-testid="marker">Real cryptography</span>,
+      },
+    ]
+    render(
+      <PickerField id="p" label="Key exchange" options={options} value="real" onChange={onChange} />
+    )
+    // The chosen option's marker stays beside the select.
+    expect(screen.getAllByTestId('marker')).toHaveLength(1)
+    expect(screen.getByTestId('marker')).toHaveTextContent('Real cryptography')
+    fireEvent.click(screen.getByRole('button', { name: /Key exchange/ }))
+    // Open, every option row carries its own marker (six options and the chosen one's).
+    expect(screen.getAllByTestId('marker').length).toBeGreaterThanOrEqual(6)
+    fireEvent.click(screen.getByText('Option 2'))
+    expect(onChange).toHaveBeenCalledWith('v2')
+  })
+
   it('is a row of check chips when several can be chosen', () => {
     const onChange = vi.fn()
     render(

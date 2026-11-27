@@ -16,6 +16,12 @@ import { useInToolFrame } from './toolSession'
 
 export type ToolParam = 'alg' | 'step' | 'tab'
 
+/** `?step=<n>` is 1-based (the address contract); the tools count their steps from 0. */
+export function stepIndexFromParam(param: string | null): number | undefined {
+  if (param === null || !/^\d+$/.test(param)) return undefined
+  return Math.max(0, Number(param) - 1)
+}
+
 /** The router-state key that marks an address change made by the tool itself. */
 export const TOOL_CHANGE_MARK = 'toolAddressChange'
 
@@ -131,4 +137,39 @@ export function useSyncedToolStep(
     if (step !== latest.current.fromAddress) latest.current.setAddress(step)
   }, [step])
   return [step, setStep]
+}
+
+/**
+ * A choice a tool keeps in its own state (a picker or a lens whose value other state hangs on): it
+ * starts from the address (`?alg=` or `?tab=`, matched without regard to case against `allowed`)
+ * and writes every change back, lower case. `initial` is the value that has no parameter. The
+ * tool's state is the truth, so a change made inside an async operation is never undone by a stale
+ * address. `start` is a value that wins over the address (a launch link or a prop). Outside a
+ * tool frame it is plain local state and the address is not touched.
+ */
+export function useSyncedToolParam<T extends string>(
+  key: 'alg' | 'tab',
+  allowed: readonly T[],
+  initial: T,
+  { push = key === 'tab', start }: { push?: boolean; start?: T } = {}
+): [T, React.Dispatch<React.SetStateAction<T>>] {
+  const [fromAddress, setAddress] = useToolParam(key, { push })
+  const match = React.useCallback(
+    (raw: string | undefined) => allowed.find((a) => a.toLowerCase() === raw?.toLowerCase()),
+    // The list is a fresh array each render in some tools; its content is what counts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [allowed.join('|')]
+  )
+  const [value, setValue] = React.useState<T>(() => start ?? match(fromAddress) ?? initial)
+  const latest = React.useRef({ fromAddress, setAddress })
+  React.useEffect(() => {
+    latest.current = { fromAddress, setAddress }
+  })
+  React.useEffect(() => {
+    const written = value === initial ? undefined : value.toLowerCase()
+    if (written !== latest.current.fromAddress) latest.current.setAddress(written)
+    // `push` and `initial` do not change for a mounted tool.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value])
+  return [value, setValue]
 }

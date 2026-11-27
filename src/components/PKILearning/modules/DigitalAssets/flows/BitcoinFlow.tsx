@@ -694,6 +694,7 @@ const isValid = hsm_ecdsaVerify(module, hSession, pubHandle, sighash, sig, CKM_E
         error={wizard.error}
         isStepComplete={wizard.isStepComplete}
         onNext={gatedHandleNext}
+        onSkip={wizard.handleNext}
         onBack={wizard.handleBack}
         onComplete={onComplete ?? onBack}
       />

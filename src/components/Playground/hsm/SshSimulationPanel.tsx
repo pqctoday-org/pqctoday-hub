@@ -11,27 +11,19 @@ import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { GateReason } from '@/components/shared/GateReason'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { translateCryptoError } from '@/utils/cryptoErrorHint'
-import {
-  Terminal,
-  Play,
-  RotateCcw,
-  BookOpen,
-  ShieldCheck,
-  Code,
-  ArrowLeftRight,
-  List,
-  Columns,
-  ChevronRight,
-  ExternalLink,
-} from 'lucide-react'
+import { Terminal, Play, RotateCcw, BookOpen, ShieldCheck, Code, ExternalLink } from 'lucide-react'
 import { Link } from 'react-router'
-import { Chip, RoleButton, verbLabel } from '@/components/grammar'
 import {
-  readAlgAddress,
-  readTabAddress,
-  useAlgAddress,
-  useTabAddress,
-} from '../toolFrame/useToolAddress'
+  Chip,
+  DeltaTable,
+  EmptyState,
+  PickerField,
+  RoleButton,
+  TimelineLanes,
+  verbLabel,
+} from '@/components/grammar'
+import { sshCompareRows, sshSequenceLanes } from './sshWireSequence'
+import { useSyncedToolParam } from '../toolFrame/toolAddress'
 import { useToolSession } from '../toolFrame/toolSession'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
@@ -44,7 +36,6 @@ import {
   SSH_KEX_OPTIONS,
   SSH_HOST_KEY_OPTIONS,
   type SshHandshakeResult,
-  type SshWirePacket,
   type SshKexAlg,
   type SshHostKeyAlg,
 } from '@/wasm/openssh'
@@ -83,18 +74,18 @@ export function SshSimulationPanel() {
   const [phase, setPhase] = useState<
     'idle' | 'initializing' | 'running-classical' | 'running-pqc' | 'done' | 'error'
   >('idle')
-  const [pqcKex, setPqcKex] = useState<SshKexAlg>(
-    () =>
-      (readAlgorithmLaunch('pqc-ssh-sim')?.parameter as SshKexAlg) ??
-      readAlgAddress(SSH_KEX_OPTIONS.filter((o) => o.family !== 'classical').map((o) => o.id)) ??
-      'mlkem768-curve25519-sha256'
+  const [pqcKex, setPqcKex] = useSyncedToolParam<SshKexAlg>(
+    'alg',
+    SSH_KEX_OPTIONS.filter((o) => o.family !== 'classical').map((o) => o.id),
+    'mlkem768-curve25519-sha256',
+    { start: readAlgorithmLaunch('pqc-ssh-sim')?.parameter as SshKexAlg | undefined }
   )
-  useAlgAddress(pqcKex)
   // The output tabs are in the address too (?tab=, the slug of the visible label; Run Log, the first, leaves it).
-  const [outputTab, setOutputTab] = useState<SshOutputTab>(
-    () => readTabAddress(SSH_OUTPUT_TABS) ?? 'run-log'
+  const [outputTab, setOutputTab] = useSyncedToolParam<SshOutputTab>(
+    'tab',
+    SSH_OUTPUT_TABS,
+    'run-log'
   )
-  useTabAddress(outputTab, 'run-log')
   const [pqcHostKey, setPqcHostKey] = useState<SshHostKeyAlg>('ssh-mldsa-65')
   const [classicalResult, setClassicalResult] = useState<SshHandshakeResult | undefined>()
   const [pqcResult, setPqcResult] = useState<SshHandshakeResult | undefined>()
@@ -119,7 +110,6 @@ export function SshSimulationPanel() {
     })
   }, [toolSession, pkcs11Log])
   useEffect(() => () => toolSession?.removeHsm('ssh-sim'), [toolSession])
-  const [wirePacketsView, setWirePacketsView] = useState<'list' | 'diagram' | 'compare'>('diagram')
 
   // PQC-family KEX options excluding the classical baseline (which is the
   // implicit comparison run).
@@ -297,66 +287,48 @@ export function SshSimulationPanel() {
       {/* Browser gate */}
       <ChromiumGateBanner feature="PQC SSH handshake" />
 
-      {/* PQC algorithm selectors */}
+      {/* PQC algorithm selectors: more than five options each, so each is a select; every option keeps its own real/model marker. */}
       <div className="glass-panel p-3 space-y-3">
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              PQC KEX Algorithm
-            </span>
-            <span className="text-[10px] text-muted-foreground">
-              hybrid = classical ECDH ⊕ ML-KEM; pure = ML-KEM only (CNSA 2.0)
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {pqcKexOptions.map((opt) => (
-              <Button
-                key={opt.id}
-                variant={pqcKex === opt.id ? 'default' : 'outline'}
-                size="sm"
-                disabled={isRunning}
-                onClick={() => {
-                  handleReset()
-                  setPqcKex(opt.id)
-                }}
-                className="h-7 text-[11px] font-mono"
-                aria-pressed={pqcKex === opt.id}
-              >
-                {opt.id}
-                <RealityBadge real={opt.id === REAL_KEX_ID} />
-              </Button>
-            ))}
-          </div>
+          <PickerField
+            id="ssh-kex"
+            label="PQC KEX algorithm"
+            options={pqcKexOptions.map((opt) => ({
+              value: opt.id,
+              label: opt.id,
+              marker: <RealityBadge real={opt.id === REAL_KEX_ID} />,
+            }))}
+            value={pqcKex}
+            disabled={isRunning}
+            onChange={(id) => {
+              handleReset()
+              setPqcKex(id as SshKexAlg)
+            }}
+          />
+          <p className="text-[10px] text-muted-foreground">
+            hybrid = classical ECDH ⊕ ML-KEM; pure = ML-KEM only (CNSA 2.0)
+          </p>
         </div>
 
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              PQC Host-Key Algorithm
-            </span>
-            <span className="text-[10px] text-muted-foreground">
-              softhsmv3 generates and signs with the chosen ML-DSA or SLH-DSA parameter set
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {pqcHostKeyOptions.map((opt) => (
-              <Button
-                key={opt.id}
-                variant={pqcHostKey === opt.id ? 'default' : 'outline'}
-                size="sm"
-                disabled={isRunning}
-                onClick={() => {
-                  handleReset()
-                  setPqcHostKey(opt.id)
-                }}
-                className="h-7 text-[11px] font-mono"
-                aria-pressed={pqcHostKey === opt.id}
-              >
-                {opt.id}
-                <RealityBadge real={REAL_HOSTKEY_IDS.has(opt.id)} />
-              </Button>
-            ))}
-          </div>
+          <PickerField
+            id="ssh-host-key"
+            label="PQC host-key algorithm"
+            options={pqcHostKeyOptions.map((opt) => ({
+              value: opt.id,
+              label: opt.id,
+              marker: <RealityBadge real={REAL_HOSTKEY_IDS.has(opt.id)} />,
+            }))}
+            value={pqcHostKey}
+            disabled={isRunning}
+            onChange={(id) => {
+              handleReset()
+              setPqcHostKey(id as SshHostKeyAlg)
+            }}
+          />
+          <p className="text-[10px] text-muted-foreground">
+            softhsmv3 generates and signs with the chosen ML-DSA or SLH-DSA parameter set
+          </p>
         </div>
       </div>
 
@@ -549,37 +521,6 @@ export function SshSimulationPanel() {
             signature sizes are the handshake&apos;s actual values; framing bytes are nominal (the
             in-WASM loopback emits milestones, not captured byte streams).
           </p>
-          <div className="flex gap-1 p-2 border-b border-border/50">
-            <Button
-              variant={wirePacketsView === 'diagram' ? 'default' : 'outline'}
-              size="sm"
-              className="h-7 text-xs gap-1"
-              onClick={() => setWirePacketsView('diagram')}
-            >
-              <ArrowLeftRight size={11} /> Diagram
-            </Button>
-            <Button
-              variant={wirePacketsView === 'list' ? 'default' : 'outline'}
-              size="sm"
-              className="h-7 text-xs gap-1"
-              onClick={() => setWirePacketsView('list')}
-            >
-              <List size={11} /> List
-            </Button>
-            {classicalResult &&
-              classicalResult.wire_packets.length > 0 &&
-              pqcResult &&
-              pqcResult.wire_packets.length > 0 && (
-                <Button
-                  variant={wirePacketsView === 'compare' ? 'default' : 'outline'}
-                  size="sm"
-                  className="h-7 text-xs gap-1"
-                  onClick={() => setWirePacketsView('compare')}
-                >
-                  <Columns size={11} /> Compare
-                </Button>
-              )}
-          </div>
           {pqcResult?.token_module === 'softhsmv3 (WASM)' && (
             <p className="text-xs text-muted-foreground mb-2">
               The retained PQC result is a modeled message-size sequence, not sent or authenticated
@@ -587,62 +528,39 @@ export function SshSimulationPanel() {
               result.
             </p>
           )}
-          <div className="glass-panel h-64 overflow-y-auto">
-            {allWirePackets.length === 0 ? (
-              <div className="p-3 font-mono text-xs text-muted-foreground italic">
-                Run the comparison to populate the sample packet sequence.
-              </div>
-            ) : wirePacketsView === 'diagram' ? (
-              <div className="flex flex-col">
-                {classicalResult && classicalResult.wire_packets.length > 0 && (
-                  <div className="mb-4">
-                    <div className="px-3 pt-3 text-xs font-semibold text-muted-foreground">
-                      Classical Handshake
-                    </div>
-                    <WirePacketLadder packets={classicalResult.wire_packets} />
-                  </div>
+          {allWirePackets.length === 0 ? (
+            <EmptyState thing="messages" reason="not-recorded" />
+          ) : (
+            <div className="flex flex-col gap-4">
+              {classicalResult && classicalResult.wire_packets.length > 0 && (
+                <TimelineLanes
+                  sequence
+                  title="Classical handshake"
+                  lanes={sshSequenceLanes(classicalResult.wire_packets, 'classical')}
+                  emptyThing="messages"
+                />
+              )}
+              {pqcResult && pqcResult.wire_packets.length > 0 && (
+                <TimelineLanes
+                  sequence
+                  title="PQC handshake"
+                  lanes={sshSequenceLanes(pqcResult.wire_packets, 'pqc')}
+                  emptyThing="messages"
+                />
+              )}
+              {classicalResult &&
+                classicalResult.wire_packets.length > 0 &&
+                pqcResult &&
+                pqcResult.wire_packets.length > 0 && (
+                  <DeltaTable
+                    caption="Message sizes, classical against PQC"
+                    rowHeader="Message"
+                    columns={['Classical', 'PQC']}
+                    rows={sshCompareRows(classicalResult.wire_packets, pqcResult.wire_packets)}
+                  />
                 )}
-                {pqcResult && pqcResult.wire_packets.length > 0 && (
-                  <div className="border-t border-border/30">
-                    <div className="px-3 pt-3 text-xs font-semibold text-muted-foreground">
-                      PQC Handshake
-                    </div>
-                    <WirePacketLadder packets={pqcResult.wire_packets} />
-                  </div>
-                )}
-              </div>
-            ) : wirePacketsView === 'compare' ? (
-              <WirePacketCompare
-                classical={classicalResult?.wire_packets || []}
-                pqc={pqcResult?.wire_packets || []}
-              />
-            ) : (
-              <div className="p-3 font-mono text-xs space-y-2">
-                {allWirePackets.map((pkt, i) => (
-                  <div key={i} className="flex gap-3 items-start border-b border-border/30 pb-1.5">
-                    <span
-                      className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                        pkt.direction === 'C→S'
-                          ? 'bg-primary/20 text-primary'
-                          : 'bg-accent/20 text-accent'
-                      }`}
-                    >
-                      {pkt.direction}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-foreground font-semibold">{pkt.msgType}</span>
-                        <span className="text-muted-foreground">
-                          ({pkt.sizeBytes.toLocaleString()} B)
-                        </span>
-                      </div>
-                      <p className="text-muted-foreground truncate">{pkt.hexPreview}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="config">
@@ -710,93 +628,5 @@ export function SshSimulationPanel() {
 // text at 1.17:1. Opaque fill + its own foreground, so the host button's
 // colour no longer leaks through.
 const RealityBadge: React.FC<{ real: boolean }> = ({ real }) => (
-  <Chip family="category" word={real ? 'Real cryptography' : 'Protocol model'} className="ml-1" />
+  <Chip family="category" word={real ? 'Real cryptography' : 'Protocol model'} className="ml-2" />
 )
-
-// a11y (WS14, 2026-08-21): the ladder can scroll horizontally and holds no
-// focusable descendant. Verified 2026-08-21: axe does NOT currently flag it —
-// the `flex-1`+`truncate` rows fit their box (286px content in 286px even at
-// 320px wide), so the rule never matches. Defensive hardening, not a violation
-// removed; `tabIndex={0}` + `role="region"` + label keep it keyboard-reachable
-// if the content ever widens.
-const WirePacketLadder: React.FC<{ packets: SshWirePacket[] }> = ({ packets }) => (
-  <div
-    className="p-3 space-y-1.5 font-mono text-xs overflow-x-auto"
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- required by WCAG: a scrollable region with no focusable content is unreachable by keyboard; making a scrollable region focusable is axe's documented fix for `scrollable-region-focusable` (same pattern as ui/ScrollFadeContainer.tsx). Applied defensively here — see the comment above for why the rule does not currently match.
-    tabIndex={0}
-    role="region"
-    aria-label="SSH key exchange packet ladder — client and server message sequence"
-    data-testid="ssh-wire-ladder"
-  >
-    <div className="flex justify-between text-[10px] text-muted-foreground mb-3 px-1">
-      <span>Client</span>
-      <span>Server</span>
-    </div>
-    {packets.map((pkt, i) => (
-      <div
-        key={i}
-        className={`flex items-center gap-2 ${
-          pkt.direction === 'C→S' ? 'flex-row' : 'flex-row-reverse'
-        }`}
-      >
-        <span className="shrink-0 w-24 text-[10px] text-primary truncate" title={pkt.msgType}>
-          {pkt.msgType}
-        </span>
-        <div className="flex-1 flex items-center gap-0 relative">
-          <div className="flex-1 border-t border-dashed border-muted-foreground/40" />
-          <ChevronRight
-            size={10}
-            className={`text-muted-foreground shrink-0 ${pkt.direction === 'S→C' ? 'rotate-180' : ''}`}
-          />
-        </div>
-        <span className="shrink-0 w-12 text-right text-[10px] text-muted-foreground">
-          {pkt.sizeBytes} B
-        </span>
-      </div>
-    ))}
-  </div>
-)
-
-const WirePacketCompare: React.FC<{
-  classical: SshWirePacket[]
-  pqc: SshWirePacket[]
-}> = ({ classical, pqc }) => {
-  const rows = []
-  const maxLen = Math.max(classical.length, pqc.length)
-  for (let i = 0; i < maxLen; i++) {
-    const c = classical[i]
-    const p = pqc[i]
-    rows.push(
-      <div key={i} className="flex gap-4 border-b border-border/30 py-1 text-[10px] font-mono">
-        <div className="flex-1 flex justify-between pr-4">
-          {c ? <span className="text-primary truncate max-w-[120px]">{c.msgType}</span> : <span />}
-          {c && <span className="text-muted-foreground">{c.sizeBytes} B</span>}
-        </div>
-        <div className="flex-1 flex justify-between border-l border-border/50 pl-4">
-          {p ? <span className="text-primary truncate max-w-[120px]">{p.msgType}</span> : <span />}
-          {p && (
-            <span
-              className={
-                c && p.sizeBytes > c.sizeBytes
-                  ? 'text-status-warning font-bold'
-                  : 'text-muted-foreground'
-              }
-            >
-              {p.sizeBytes} B
-              {c && p.sizeBytes !== c.sizeBytes && ` (+${p.sizeBytes - c.sizeBytes} B)`}
-            </span>
-          )}
-        </div>
-      </div>
-    )
-  }
-  return (
-    <div className="p-3">
-      <div className="flex gap-4 border-b border-border text-[10px] text-muted-foreground font-semibold pb-2 mb-2">
-        <div className="flex-1">Classical</div>
-        <div className="flex-1 border-l border-border/50 pl-4">PQC</div>
-      </div>
-      {rows}
-    </div>
-  )
-}

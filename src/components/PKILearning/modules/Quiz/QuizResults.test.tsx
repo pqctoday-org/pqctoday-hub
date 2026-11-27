@@ -46,7 +46,7 @@ describe('Quiz results: review all answers, one question at a time', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/Correct\./)
     // the options are locked: this is a review, not a retake
     for (const radio of screen.getAllByRole('radio')) expect(radio).toBeDisabled()
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
     expect(screen.getByText(`Question 2 of ${questions.length}`)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
     expect(screen.getByText(`Question 1 of ${questions.length}`)).toBeInTheDocument()

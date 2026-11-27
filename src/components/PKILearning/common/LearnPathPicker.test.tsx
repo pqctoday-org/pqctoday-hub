@@ -165,9 +165,9 @@ describe('path-scoped workshop stepper', () => {
     )
     fireEvent.click(screen.getByRole('tab', { name: 'Workshop' }))
     expect(stepNames()).toEqual(['Core step', 'A step', 'Reference step (optional reference)'])
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next step' }))
     expect(screen.getByText('BODY-1')).toBeInTheDocument() // w-a
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next step' }))
     expect(screen.getByText('BODY-3')).toBeInTheDocument() // w-ref — w-b skipped
     expect(screen.getByText('Optional reference')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Finish' })).toBeInTheDocument()

@@ -96,7 +96,9 @@ describe('QuizModule — mobile UX layer wiring', () => {
       }
       fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
       const isLast = i === categoryQuestions.length - 1
-      fireEvent.click(screen.getByRole('button', { name: isLast ? 'See results' : 'Next' }))
+      fireEvent.click(
+        screen.getByRole('button', { name: isLast ? 'See results' : 'Next question' })
+      )
     }
 
     expect(screen.getByText('100%')).toBeInTheDocument()

@@ -97,7 +97,7 @@ async function runAllSteps(page: Page): Promise<string> {
     const action = page.getByRole('button', { name: STEPS[i], exact: typeof STEPS[i] === 'string' })
     await action.first().click()
     if (i < STEPS.length - 1) {
-      const next = page.getByRole('button', { name: 'Next Step', exact: true })
+      const next = page.getByRole('button', { name: 'Next step', exact: true })
       await expect(next).toBeEnabled({ timeout: 90_000 })
       await next.click()
     } else {
@@ -245,7 +245,7 @@ test.describe('HPKE workshop — three sequences in a real browser', () => {
     await enableHsm(page, 'Rust')
     await page.getByRole('button', { name: GROUP_V33 }).click()
     await page.getByRole('button', { name: 'Generate Recipient Keypair' }).click()
-    await page.getByRole('button', { name: 'Next Step', exact: true }).click()
+    await page.getByRole('button', { name: 'Next step', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Provision Sender Key + PSK' })).toBeVisible()
     await chooseKem(page, 'ML-KEM-768 (PQ only)')
     // the sequence changed to the v3.2 one and the run starts again at step 1
@@ -260,7 +260,7 @@ test.describe('HPKE workshop — three sequences in a real browser', () => {
     await enableHsm(page, 'Rust')
     await chooseKem(page, 'ML-KEM-768 (PQ only)')
     await page.getByRole('button', { name: 'Generate Recipient Keypair' }).click()
-    await page.getByRole('button', { name: 'Next Step', exact: true }).click()
+    await page.getByRole('button', { name: 'Next step', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Provision Sender Key + PSK' })).toBeVisible()
     await chooseKem(page, 'MLKEM768-X25519 (PQ-hybrid)')
     // back at step 1: the keypair has to be made again for the new KEM
@@ -313,10 +313,10 @@ test.describe('accessibility of the two screens this work changed', () => {
     await runAllSteps(page)
     await assertNoSeriousViolations(page, 'HPKE step after a v3.3 draft run')
     // The last click leaves the pointer where the step button was, so the
-    // Completed button that replaces it is often hovered. Check that state on
-    // purpose: its label must stay readable on the green background.
-    await page.getByRole('button', { name: 'Completed', exact: true }).hover()
-    await assertNoSeriousViolations(page, 'HPKE step, Completed button hovered')
+    // Finish button that replaces it is often hovered. Check that state on
+    // purpose: its label must stay readable on the primary fill.
+    await page.getByRole('button', { name: 'Finish', exact: true }).hover()
+    await assertNoSeriousViolations(page, 'HPKE step, Finish button hovered')
   })
 
   test('composite certificate screen: no serious or critical violations', async ({ page }) => {

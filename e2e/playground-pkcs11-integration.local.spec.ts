@@ -73,19 +73,19 @@ const TOOLS: Tool[] = [
     label: 'Firmware Signing',
     route: '/playground/firmware-signing',
     // The wizard does nothing until a firmware image is supplied — the first
-    // step IS the upload, and "Next Step" stays disabled without it.
+    // step IS the upload, and "Next step" stays disabled without it.
     uploadsFile: true,
     // StepWizard shows step.actionLabel while a step is INCOMPLETE and only
-    // swaps to "Next Step" once it has run, so a list of "Next Step" entries
+    // swaps to "Next step" once it has run, so a list of "Next step" entries
     // drives exactly one step and then finds nothing. These are the real
     // action labels; keygen/sign/verify are steps 2-4.
     steps: [
       'Confirm Configuration',
-      'Next Step',
+      'Next step',
       'Generate Both Keys',
-      'Next Step',
+      'Next step',
       'Sign Both',
-      'Next Step',
+      'Next step',
       'Verify Both Signatures',
     ],
   },

@@ -239,6 +239,7 @@ export {
   TamperTest,
   ValueCard,
   Verdict,
+  PINNED_NEXT_ON_PHONE,
   WizardFooter,
   type CheckQuestion,
   type CheckYourselfController,

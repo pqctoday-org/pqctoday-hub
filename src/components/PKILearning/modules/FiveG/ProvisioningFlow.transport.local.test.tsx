@@ -32,9 +32,9 @@ const imported = {
 }
 const run = async (name = 'Run sample calculation') => {
   fireEvent.click(screen.getByRole('button', { name }))
-  await screen.findByRole('button', { name: 'Next Step' })
+  await screen.findByRole('button', { name: 'Next step' })
 }
-const next = () => fireEvent.click(screen.getByRole('button', { name: 'Next Step' }))
+const next = () => fireEvent.click(screen.getByRole('button', { name: 'Next step' }))
 async function reachTransport() {
   await run()
   next()
@@ -128,8 +128,7 @@ describe('authenticated provisioning sample UI', () => {
     await reachImport()
     fireEvent.click(screen.getByRole('button', { name: 'Authenticate and import sample' }))
     await screen.findByRole('region', { name: 'Accepted in-memory sample record' })
-    for (let i = 0; i < 3; i++)
-      fireEvent.click(screen.getByRole('button', { name: 'Go to previous step' }))
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button', { name: 'Back' }))
     await run()
     next()
     await run('Show process walkthrough')
@@ -144,13 +143,13 @@ describe('authenticated provisioning sample UI', () => {
     expect(
       screen.queryByRole('region', { name: 'Accepted in-memory sample record' })
     ).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Go to previous step' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Go to previous step' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Go to previous step' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
     await run()
     next()
     expect(screen.queryByText(/Computed OPc/)).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Next Step' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Next step' })).not.toBeInTheDocument()
   })
   it('does not invoke dependent operations after unmount and ignores duplicate execution while busy', async () => {
     let resolve!: (value: string) => void
@@ -198,7 +197,7 @@ describe('authenticated provisioning sample UI', () => {
     fireEvent.change(input, { target: { value: 'changed during encryption' } })
     await act(async () => resolve({ envelope, transportKey }))
     expect((input as HTMLTextAreaElement).value).toBe('changed during encryption')
-    expect(screen.queryByRole('button', { name: 'Next Step' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Next step' })).not.toBeInTheDocument()
     expect(
       screen.queryByText(/Browser WebCrypto AES-128-GCM encrypted this sample record/)
     ).not.toBeInTheDocument()
@@ -243,7 +242,7 @@ describe('authenticated provisioning sample UI', () => {
         }) as HTMLTextAreaElement
       ).value
     ).toBe('')
-    expect(screen.queryByRole('button', { name: 'Next Step' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Next step' })).not.toBeInTheDocument()
     await run('Encrypt sample envelope')
     expect(
       JSON.parse(

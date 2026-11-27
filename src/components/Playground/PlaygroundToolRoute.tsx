@@ -17,8 +17,7 @@ import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import { SANDBOX_SCENARIOS } from '@/data/sandboxScenarios'
 import { PlaygroundToolFrame } from './toolFrame/PlaygroundToolFrame'
 import { routeKeyOfTool, sandboxCounterpart } from './toolFrame/toolMeta'
-import { TOOL_CHANGE_MARK } from './toolFrame/toolAddress'
-import { lastWrittenStep, stepIndexFromParam } from './toolFrame/stepAddress'
+import { TOOL_CHANGE_MARK, stepIndexFromParam } from './toolFrame/toolAddress'
 
 export { stepIndexFromParam }
 
@@ -107,10 +106,10 @@ export const PlaygroundToolRoute = () => {
   const stepParam = searchParams.get('step')
   const initialStep = stepIndexFromParam(stepParam)
   // A step the tool wrote into the address itself must not start the tool over; only a link does.
-  // Tools mark their own writes either in the navigation state or by noting the step they wrote.
-  const changedByTool =
-    Boolean((location.state as Record<string, unknown> | null)?.[TOOL_CHANGE_MARK]) ||
-    (stepParam !== null && stepParam === lastWrittenStep())
+  // Every write a tool makes to its own address carries a mark in the navigation state.
+  const changedByTool = Boolean(
+    (location.state as Record<string, unknown> | null)?.[TOOL_CHANGE_MARK]
+  )
   const [keyStep, setKeyStep] = useState(initialStep)
   if (!changedByTool && keyStep !== initialStep) setKeyStep(initialStep)
 

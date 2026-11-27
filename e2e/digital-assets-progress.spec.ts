@@ -89,10 +89,10 @@ test('Bitcoin records completion after the live signing and verification journey
     'Sign Transaction',
   ]) {
     await page.getByRole('button', { name: action, exact: true }).click()
-    await page.getByRole('button', { name: 'Next Step', exact: true }).click()
+    await page.getByRole('button', { name: 'Next step', exact: true }).click()
   }
   await page.getByRole('button', { name: 'Verify Signature', exact: true }).click()
   await expect(page.getByText('Original sample signature verified.').first()).toBeVisible()
-  await page.getByRole('button', { name: 'Completed', exact: true }).click()
+  await page.getByRole('button', { name: 'Finish', exact: true }).click()
   await expect(bitcoin).toContainText('Completed')
 })

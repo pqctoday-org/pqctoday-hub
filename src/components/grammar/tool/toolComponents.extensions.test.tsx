@@ -101,14 +101,14 @@ describe('wizard footer', () => {
       />
     )
     expect(screen.getByText('Step 2 of 4')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Next step' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Generate keys' }))
     expect(onRun).toHaveBeenCalledTimes(1)
     rerender(
       <WizardFooter step={2} total={4} onNext={vi.fn()} onRunStep={onRun} running nextDisabled />
     )
     expect(screen.getByRole('button', { name: 'Running…' })).toHaveAttribute('aria-busy', 'true')
-    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Next step' })).toBeDisabled()
   })
 
   it('says Finish once, on the last step', () => {

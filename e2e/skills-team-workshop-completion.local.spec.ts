@@ -47,7 +47,7 @@ for (const width of [1280, 390]) {
       'step'
     )
     await page
-      .getByRole('button', { name: /Next Step/ })
+      .getByRole('button', { name: /Next step/ })
       .last()
       .click()
     await expect(finalStep).toHaveAttribute('aria-current', 'step')

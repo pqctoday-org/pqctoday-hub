@@ -57,9 +57,15 @@ export const VERBS = {
   run: { label: (thing: string) => `Run ${thing}` },
   runStep: { label: 'Run step' },
   next: { label: 'Next' },
+  /** The step bar of a guided flow and of a workshop (owner decision, 27 Nov 2026). */
+  nextStep: { label: 'Next step' },
+  /** Check yourself keeps its own word. */
+  nextQuestion: { label: 'Next question' },
   finish: { label: 'Finish' },
   back: { label: 'Back' },
   skipStep: { label: 'Skip step' },
+  /** The state word of a step the learner skipped, shown in the step strip. */
+  skipped: { label: 'Skipped' },
   runKnownAnswerChecks: { label: 'Run known-answer checks' },
   runTamperTest: { label: 'Run tamper test' },
   startOver: { label: 'Start over' },

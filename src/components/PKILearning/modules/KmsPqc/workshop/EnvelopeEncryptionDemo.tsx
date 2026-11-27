@@ -2,24 +2,15 @@
 /* eslint-disable security/detect-object-injection */
 import React, { useState } from 'react'
 import { GateReason } from '@/components/shared/GateReason'
-import {
-  ChevronRight,
-  ChevronLeft,
-  ChevronDown,
-  CheckCircle,
-  Circle,
-  Lock,
-  Info,
-  Loader2,
-} from 'lucide-react'
+import { ChevronDown, CheckCircle, Circle, Lock, Info, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { DataTable, Expander, Verdict } from '@/components/grammar'
+import { DeltaTable, Expander, StepStrip, Verdict, WizardFooter } from '@/components/grammar'
+import { useSkippedSteps } from '@/components/PKILearning/common/useSkippedSteps'
 import { formatRatio } from '@/lib/format'
 import {
-  readAlgAddress,
-  useAlgAddress,
-  useStepAddress,
-} from '@/components/Playground/toolFrame/useToolAddress'
+  useSyncedToolParam,
+  useSyncedToolStep,
+} from '@/components/Playground/toolFrame/toolAddress'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { ENVELOPE_ENCRYPTION_STEPS, type EnvelopeEncryptionStep } from '../data/kmsConstants'
 import {
@@ -73,7 +64,6 @@ import {
   WorkshopOperationLog,
   type LogEntry,
 } from '@/components/PKILearning/common/WorkshopOperationLog'
-import { clampStep } from '@/utils/clampStep'
 import { formatSessionTime } from '@/lib/format'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -511,22 +501,26 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
     []
   )
 
-  const [currentStep, setCurrentStep] = useState(() =>
-    clampStep(initialStep, ENVELOPE_ENCRYPTION_STEPS.length)
+  const [currentStep, setCurrentStep] = useSyncedToolStep(
+    ENVELOPE_ENCRYPTION_STEPS.length,
+    initialStep
   )
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set())
   const [executedSteps, setExecutedSteps] = useState<Set<number>>(new Set())
+  const { skipped: skippedSteps, skip } = useSkippedSteps(
+    ENVELOPE_ENCRYPTION_STEPS.filter((_, i) => completedSteps.has(i)).map((s) => s.id)
+  )
 
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768
   const [flowDiagramOpen, setFlowDiagramOpen] = useState(!isMobile)
   const [artifactTableOpen, setArtifactTableOpen] = useState(!isMobile)
-  useStepAddress(currentStep)
 
   // Configuration
-  const [kekAlgo, setKekAlgo] = useState<KekAlgorithm>(
-    () => readAlgAddress(KEK_ALGORITHMS) ?? 'ml-kem-768'
+  const [kekAlgo, setKekAlgo] = useSyncedToolParam<KekAlgorithm>(
+    'alg',
+    KEK_ALGORITHMS,
+    'ml-kem-768'
   )
-  useAlgAddress(kekAlgo)
   const [wrapMech, setWrapMech] = useState<WrapMechanism>('aes-kw')
 
   // Live HSM mode
@@ -1245,7 +1239,51 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
             </div>
           )}
 
-          {/* ── Recovered DEK check panel ───────────────────────────────────────── */}
+          {/* ── Envelope Blob Hex Viewer ──────────────────────────────────── */}
+          {envelopeBlob && (
+            <div className="space-y-3 pt-3 border-t border-border/40">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-sm font-bold text-foreground">Stored Envelope Blobs</h3>
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-mono">
+                  {envelopeBlob.hke1
+                    ? `HKE1\u202f·\u202f${envelopeBlob.hke1.length}\u00a0B`
+                    : envelopeBlob.kemCt
+                      ? `KEM\u202f+\u202fAES\u202f·\u202f${envelopeBlob.kemCt.length + envelopeBlob.wrappedDek.length + (envelopeBlob.gcmIv?.length ?? 0)}\u00a0B`
+                      : `RSA-OAEP\u202f·\u202f${envelopeBlob.wrappedDek.length}\u00a0B`}
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {envelopeBlob.kemCt
+                  ? "Raw bytes that would be stored alongside the encrypted data. In this module's illustration, the recipient decapsulates the KEM ciphertext, re-derives the HKDF wrapping key (SP\u00a0800-56C), then unwraps the DEK."
+                  : 'Raw RSA-OAEP ciphertext stored alongside encrypted data. The recipient decrypts with their RSA private key to recover the DEK.'}
+              </p>
+              {envelopeBlob.kemCt && (
+                <BlobHexPanel label="KEM Ciphertext" bytes={envelopeBlob.kemCt} />
+              )}
+              <BlobHexPanel label="Wrapped DEK" bytes={envelopeBlob.wrappedDek} />
+              {envelopeBlob.gcmIv && (
+                <BlobHexPanel label="GCM Nonce (IV)" bytes={envelopeBlob.gcmIv} />
+              )}
+              {envelopeBlob.hke1 ? (
+                <>
+                  <p className="text-xs text-muted-foreground">
+                    The blobs above, plus a header, key ID, salt and info, serialized as one HKE1
+                    envelope. {HKE1_FORMAT_LABEL}; it is this module&apos;s own layout, not HPKE or
+                    a provider format. A receiver can parse these bytes alone (the unit tests do);
+                    the live steps above still unwrap from the in-memory blobs.
+                  </p>
+                  <BlobHexPanel label="Complete HKE1 envelope" bytes={envelopeBlob.hke1} />
+                </>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Sizes above are data fields only. The HKE1 sample envelope covers RSA-2048 and
+                  ML-KEM-768 with AES-256-KW; this selection has no complete-envelope count.
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* ── Recovered DEK check: the verdict rows come after the value cards ── */}
           {kcvResult && (
             <div
               className={`rounded-lg p-3 border text-xs ${
@@ -1294,99 +1332,25 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
               </p>
             </div>
           )}
-
-          {/* ── Envelope Blob Hex Viewer ──────────────────────────────────── */}
-          {envelopeBlob && (
-            <div className="space-y-3 pt-3 border-t border-border/40">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm font-bold text-foreground">Stored Envelope Blobs</h3>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-mono">
-                  {envelopeBlob.hke1
-                    ? `HKE1\u202f·\u202f${envelopeBlob.hke1.length}\u00a0B`
-                    : envelopeBlob.kemCt
-                      ? `KEM\u202f+\u202fAES\u202f·\u202f${envelopeBlob.kemCt.length + envelopeBlob.wrappedDek.length + (envelopeBlob.gcmIv?.length ?? 0)}\u00a0B`
-                      : `RSA-OAEP\u202f·\u202f${envelopeBlob.wrappedDek.length}\u00a0B`}
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {envelopeBlob.kemCt
-                  ? "Raw bytes that would be stored alongside the encrypted data. In this module's illustration, the recipient decapsulates the KEM ciphertext, re-derives the HKDF wrapping key (SP\u00a0800-56C), then unwraps the DEK."
-                  : 'Raw RSA-OAEP ciphertext stored alongside encrypted data. The recipient decrypts with their RSA private key to recover the DEK.'}
-              </p>
-              {envelopeBlob.kemCt && (
-                <BlobHexPanel label="KEM Ciphertext" bytes={envelopeBlob.kemCt} />
-              )}
-              <BlobHexPanel label="Wrapped DEK" bytes={envelopeBlob.wrappedDek} />
-              {envelopeBlob.gcmIv && (
-                <BlobHexPanel label="GCM Nonce (IV)" bytes={envelopeBlob.gcmIv} />
-              )}
-              {envelopeBlob.hke1 ? (
-                <>
-                  <p className="text-xs text-muted-foreground">
-                    The blobs above, plus a header, key ID, salt and info, serialized as one HKE1
-                    envelope. {HKE1_FORMAT_LABEL}; it is this module&apos;s own layout, not HPKE or
-                    a provider format. A receiver can parse these bytes alone (the unit tests do);
-                    the live steps above still unwrap from the in-memory blobs.
-                  </p>
-                  <BlobHexPanel label="Complete HKE1 envelope" bytes={envelopeBlob.hke1} />
-                </>
-              ) : (
-                <p className="text-xs text-muted-foreground">
-                  Sizes above are data fields only. The HKE1 sample envelope covers RSA-2048 and
-                  ML-KEM-768 with AES-256-KW; this selection has no complete-envelope count.
-                </p>
-              )}
-            </div>
-          )}
         </div>
       )}
 
-      {/* Step stepper */}
-      <div className="overflow-x-auto">
-        <div className="flex gap-1 min-w-max">
-          {ENVELOPE_ENCRYPTION_STEPS.map((s, idx) => (
-            <Button
-              key={s.id}
-              variant="outline"
-              size="sm"
-              onClick={() => setCurrentStep(idx)}
-              className={`flex items-center gap-1.5 text-xs font-medium h-auto py-2 px-3 ${
-                idx === currentStep
-                  ? 'bg-primary/20 text-primary border-primary/50'
-                  : completedSteps.has(idx)
-                    ? 'bg-status-success/10 text-status-success border-status-success/20'
-                    : 'bg-muted/50 text-muted-foreground'
-              }`}
-            >
-              {completedSteps.has(idx) ? (
-                <CheckCircle size={12} aria-hidden="true" />
-              ) : (
-                <Circle size={12} aria-hidden="true" />
-              )}
-              <span className="hidden sm:inline">Step {s.step}</span>
-              <span className="sm:hidden">{s.step}</span>
-            </Button>
-          ))}
-        </div>
-      </div>
-
-      {/* Progress bar */}
-      <div className="space-y-1">
-        <div className="flex justify-between text-[10px] text-muted-foreground font-medium">
-          <span>Progress</span>
-          <span>
-            {Math.round((completedSteps.size / ENVELOPE_ENCRYPTION_STEPS.length) * 100)}% Complete
-          </span>
-        </div>
-        <div className="h-2 bg-muted rounded-full overflow-hidden">
-          <div
-            className="h-full bg-primary rounded-full transition-all duration-300"
-            style={{
-              width: `${(completedSteps.size / ENVELOPE_ENCRYPTION_STEPS.length) * 100}%`,
-            }}
-          />
-        </div>
-      </div>
+      {/* The shared step bar: the strip here, Back, Skip step and Next step below the step. */}
+      <StepStrip
+        label="Envelope encryption steps"
+        steps={ENVELOPE_ENCRYPTION_STEPS.map((s) => ({ id: s.id, label: s.title }))}
+        currentId={ENVELOPE_ENCRYPTION_STEPS[currentStep]?.id ?? ''}
+        doneIds={ENVELOPE_ENCRYPTION_STEPS.filter((_, i) => completedSteps.has(i)).map((s) => s.id)}
+        skippedIds={skippedSteps}
+        onSelect={(id) =>
+          setCurrentStep(
+            Math.max(
+              0,
+              ENVELOPE_ENCRYPTION_STEPS.findIndex((s) => s.id === id)
+            )
+          )
+        }
+      />
 
       {/* Current step detail */}
       {displayStep && (
@@ -1653,70 +1617,34 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
         open={artifactTableOpen}
         onOpenChange={setArtifactTableOpen}
       >
-        <DataTable
-          title="Artifact sizes by step"
-          hideTitle
-          getTag={(r) => r.id}
+        <DeltaTable
+          caption="Artifact sizes by step"
+          rowHeader="Step"
+          columns={['Classical', isRSA ? 'PQC (ML-KEM-768 ref)' : `PQC (${kekAlgo.toUpperCase()})`]}
           rows={ENVELOPE_ENCRYPTION_STEPS.map((st, idx) => ({
             id: st.id,
-            step: st.step,
-            operation: st.title,
-            classical: classicalTotalSizes[idx],
-            pqc: pqcTotalSizes[idx],
+            label: `${st.step}. ${st.title}`,
+            cells: [classicalTotalSizes[idx], pqcTotalSizes[idx]],
             delta: formatRatio(pqcTotalBytes[idx], classicalTotalBytes[idx]),
-            current: idx === currentStep,
           }))}
-          columns={[
-            { key: 'step', header: 'Step', phone: 'title' },
-            { key: 'operation', header: 'Operation', phone: 'meta' },
-            { key: 'classical', header: 'Classical', phone: 'meta' },
-            {
-              key: 'pqc',
-              header: isRSA ? 'PQC (ML-KEM-768 ref)' : `PQC (${kekAlgo.toUpperCase()})`,
-              phone: 'meta',
-            },
-            { key: 'delta', header: 'Δ', phone: 'status' },
-          ]}
         />
       </Expander>
 
-      {/* Navigation */}
-      <div className="flex items-center justify-between pt-4 border-t border-border">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
-          disabled={currentStep === 0}
-          className="flex items-center gap-1"
-        >
-          <ChevronLeft size={14} aria-hidden="true" /> Previous
-        </Button>
-        <GateReason when={!executedSteps.has(currentStep)} className="mt-0 self-center">
-          Run the live demo for this step to unlock Complete &amp; Next.
-        </GateReason>
-        <Button
-          variant="gradient"
-          size="sm"
-          onClick={markComplete}
-          disabled={!executedSteps.has(currentStep)}
-          title={!executedSteps.has(currentStep) ? 'Run the live demo for this step first' : ''}
-          className="flex items-center gap-2"
-        >
-          {completedSteps.has(currentStep) ? (
-            <>
-              <CheckCircle size={14} aria-hidden="true" /> Completed
-            </>
-          ) : currentStep === ENVELOPE_ENCRYPTION_STEPS.length - 1 ? (
-            <>
-              Mark Complete <CheckCircle size={14} aria-hidden="true" />
-            </>
-          ) : (
-            <>
-              Complete &amp; Next <ChevronRight size={14} aria-hidden="true" />
-            </>
-          )}
-        </Button>
-      </div>
+      {/* Back · Skip step · Next step (after this step's live demo has run), Finish on the last. */}
+      <GateReason when={!executedSteps.has(currentStep)} className="mt-0">
+        Run the live demo for this step to unlock Next step.
+      </GateReason>
+      <WizardFooter
+        step={currentStep + 1}
+        total={ENVELOPE_ENCRYPTION_STEPS.length}
+        onBack={() => setCurrentStep(Math.max(0, currentStep - 1))}
+        onSkip={() => {
+          if (step) skip(step.id)
+          setCurrentStep(Math.min(ENVELOPE_ENCRYPTION_STEPS.length - 1, currentStep + 1))
+        }}
+        onNext={markComplete}
+        nextDisabled={!executedSteps.has(currentStep)}
+      />
 
       {/* Hybrid migration callout — NIST SP 800-227 guidance */}
       <div className="glass-panel p-4 border border-primary/20">

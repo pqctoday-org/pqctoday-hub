@@ -71,7 +71,7 @@ for (const sample of cases) {
     expect((await readProgress())?.completedSteps ?? []).toEqual([])
 
     await first.click()
-    const next = page.getByRole('button', { name: /Next Step/ }).last()
+    const next = page.getByRole('button', { name: /Next step/ }).last()
     for (let i = 1; i < sample.steps; i++) {
       await next.click()
       await expect(steps.getByRole('button').nth(i)).toHaveAttribute('aria-current', 'step')
