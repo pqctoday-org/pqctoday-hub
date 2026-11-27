@@ -41,7 +41,7 @@ describe('VendorScorecardBuilder hybrid label', () => {
         <VendorScorecardBuilder />
       </MemoryRouter>
     )
-    const card = screen.getByRole('button', { name: /Hybrid Mode Support/ })
+    const card = screen.getByRole('button', { name: /^Hybrid Mode Support/ })
     expect(card).toHaveTextContent('Not assessed')
     expect(card).toHaveTextContent('not counted')
     expect(card).toHaveTextContent('0/1 assessed')
@@ -57,7 +57,7 @@ describe('VendorScorecardBuilder hybrid label', () => {
         <VendorScorecardBuilder />
       </MemoryRouter>
     )
-    const card = screen.getByRole('button', { name: /Hybrid Mode Support/ })
+    const card = screen.getByRole('button', { name: /^Hybrid Mode Support/ })
     expect(card).not.toHaveTextContent('not counted')
     expect(card).toHaveTextContent('1/2 assessed')
     expect(card).toHaveTextContent('100')

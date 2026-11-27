@@ -2,6 +2,7 @@
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
 import { chooseDownload, choosePicker } from './helpers/artifactDownload'
+import { backToEdit, reveal } from './helpers/reveal'
 
 for (const width of [1280, 390]) {
   test(`MTI preview and export check exact sample peer groups at ${width}px`, async ({ page }) => {
@@ -30,6 +31,8 @@ for (const width of [1280, 390]) {
     })
     const preview = page.getByRole('button', { name: 'Preview', exact: true })
     const edit = page.getByRole('button', { name: 'Edit', exact: true })
+    // The planner shows one step at a time: go to the step that holds the peer groups.
+    await reveal(page, client)
     await expect(client).toBeVisible()
     await client.check()
     await server.check()
@@ -59,9 +62,11 @@ for (const width of [1280, 390]) {
     )
 
     await page.reload()
+    // The Preview lens is in the address: return to the form and to the step with the peer groups.
+    await backToEdit(page)
+    await reveal(page, separateHybrid)
     await expect(separateHybrid).toBeChecked()
-    await page.getByRole('button', { name: 'Protocol', exact: true }).click()
-    await page.getByRole('option', { name: 'TLS 1.2', exact: true }).click()
+    await choosePicker(page, 'Protocol', 'TLS 1.2')
     await preview.click()
     await expect(
       page.getByText('Upgrade to TLS 1.3 for the RFC 10024 groups', { exact: true })

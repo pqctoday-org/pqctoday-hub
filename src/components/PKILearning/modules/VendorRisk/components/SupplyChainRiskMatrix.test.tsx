@@ -357,6 +357,20 @@ describe('SupplyChainRiskMatrix', () => {
     expect(screen.getAllByText('Verification status')).toHaveLength(1)
   })
 
+  it('a matrix cell is a picker: pressing it opens a detail row for that cell, pressing it again closes it', () => {
+    render(<SupplyChainRiskMatrix variant="flat" />)
+    const table = screen.getByRole('table')
+    const cells = within(table).getAllByRole('button')
+    expect(cells).toHaveLength(25)
+    expect(document.querySelector('[data-cell-detail]')).toBeNull()
+    fireEvent.click(cells[0])
+    expect(cells[0]).toHaveAttribute('aria-pressed', 'true')
+    expect(document.querySelector('[data-cell-detail]')).not.toBeNull()
+    fireEvent.click(cells[0])
+    expect(cells[0]).toHaveAttribute('aria-pressed', 'false')
+    expect(document.querySelector('[data-cell-detail]')).toBeNull()
+  })
+
   it('renames the Likelihood axis to Migration Gap with no leftover probability language', () => {
     render(<SupplyChainRiskMatrix variant="flat" />)
     expect(screen.getByText('MIGRATION GAP')).toBeInTheDocument()

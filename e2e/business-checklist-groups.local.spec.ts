@@ -14,7 +14,9 @@ async function revealGroup(page: Page, label: string) {
       .then(() => true)
       .catch(() => false)
   if (await shown()) return
-  const accordion = page.locator('main h4 button[aria-expanded="false"]')
+  const accordion = page.locator(
+    'main :is(h2, h3, h4) > button[aria-expanded="false"][aria-controls]'
+  )
   for (let i = 0; i < (await accordion.count()); i++) {
     await accordion.nth(i).click()
     if (await shown()) return

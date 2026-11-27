@@ -88,12 +88,17 @@ for (const width of [1280, 390]) {
     await page.goto('/business/tools/breach-simulator')
     await page.getByRole('button', { name: 'Industry sector', exact: true }).click()
     await page.getByRole('option', { name: 'Finance & Banking', exact: true }).click()
+    // On a phone the inputs are in the Setup sheet.
+    await openSetup(page)
     const severity = page.getByRole('slider', { name: /Breach Severity/i })
     await expect(severity).toHaveValue('1')
+    await closeSetup(page)
     const initial = await markdown(page)
     expect(initial).toContain('Classical breach (per event) | $6.3M')
+    await openSetup(page)
     await severity.press('ArrowRight')
     await expect(severity).toHaveValue('1.25')
+    await closeSetup(page)
     const changed = await markdown(page)
     // 6,300,000 USD × 1.25 = 7,875,000 USD, shown to one decimal million.
     expect(changed).toContain('Classical breach (per event) | $7.9M')
@@ -104,9 +109,12 @@ for (const width of [1280, 390]) {
   test(`ROI displays and exports the exact global fallback at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/business/tools/roi-calculator')
+    // On a phone the inputs, and the benchmark note among them, are in the Setup sheet.
+    await openSetup(page)
     const benchmark = page.getByRole('link', { name: 'IBM 2026 global average (USD)' })
     await expect(benchmark).toHaveAttribute('href', /newsroom\.ibm\.com\/2026-07-29/)
     await expect(benchmark.locator('..')).toContainText('$4,990,000')
+    await closeSetup(page)
     const receipt = await markdown(page)
     expect(receipt).toContain('Industry baseline (Other): $4,990,000')
     expect(receipt).toContain('https://newsroom.ibm.com/2026-07-29')

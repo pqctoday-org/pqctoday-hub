@@ -150,7 +150,7 @@ const cases: Case[] = [
         page.getByRole('heading', { name: 'Vulnerability snapshot results' })
       ).toBeVisible()
     },
-    revise: (page) => page.getByRole('button', { name: 'HIGH', exact: true }).click(),
+    revise: (page) => page.getByRole('button', { name: 'High', exact: true }).click(),
     before: 'Selected severities: CRITICAL, HIGH, MEDIUM, LOW',
     after: 'Selected severities: CRITICAL, MEDIUM, LOW',
     decision:
