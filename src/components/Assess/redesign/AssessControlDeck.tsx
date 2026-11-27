@@ -33,8 +33,8 @@ export const AssessControlDeck: React.FC<AssessControlDeckProps> = ({
   const info = isFast ? TRACK_INFO.quick : TRACK_INFO.comprehensive
 
   return (
-    <div className="glass-panel rounded-2xl mb-4 flex flex-wrap items-center gap-4 px-3.5 py-2.5">
-      <div className="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
+    <div className="glass-panel rounded-2xl mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 px-3.5 py-2">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 sm:flex-nowrap">
         <PickerField
           id="assess-track"
           label="Track"
@@ -42,15 +42,19 @@ export const AssessControlDeck: React.FC<AssessControlDeckProps> = ({
           value={isFast ? 'quick' : 'comprehensive'}
           onChange={(v) => onSetMode(v as AssessmentMode)}
         />
-        <span className="basis-full type-code text-muted-foreground sm:basis-auto">
+        <span className="type-code text-muted-foreground">
           {info.count} questions · ~{info.minutes} min
         </span>
       </div>
 
       <span className="type-small font-semibold text-muted-foreground">{context}</span>
 
+      {/* On a phone the step rail's fast-track toggle holds the same switch, so this row is one button shorter. */}
       {showUpgrade && (
-        <RoleButton onClick={() => onSetMode('comprehensive')} className="ml-auto gap-2">
+        <RoleButton
+          onClick={() => onSetMode('comprehensive')}
+          className="ml-auto hidden gap-2 sm:inline-flex"
+        >
           <Lock size={14} aria-hidden="true" />
           Switch to full track
           <span className="hidden sm:inline"> — unlocks the complete report</span> →

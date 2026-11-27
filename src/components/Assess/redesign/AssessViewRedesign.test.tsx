@@ -142,3 +142,56 @@ describe('AssessViewRedesign resume banner', () => {
     expect(screen.getAllByText('Step 9 of 13').length).toBeGreaterThan(0)
   })
 })
+
+describe('AssessViewRedesign fits one screen (decision 25)', () => {
+  const title = () => screen.getByRole('heading', { level: 1, name: /PQC Risk Assessment/i })
+  const SUMMARY = /Explore how self-reported inputs can shape PQC priorities/i
+
+  it('keeps the full header and a closed one-line sample-estate toggle on the first question', async () => {
+    const user = userEvent.setup()
+    renderAt('/assess?mode=comprehensive')
+    await screen.findByRole('heading', { name: /what industry are you in/i })
+    expect(title()).toBeInTheDocument()
+    expect(screen.getByText(SUMMARY)).toBeInTheDocument()
+
+    const offer = screen.getByRole('button', { name: /no estate of your own to describe/i })
+    expect(offer).toHaveAttribute('aria-expanded', 'false')
+    const demo = screen.getByRole('button', { name: 'Mid-size retail bank', hidden: true })
+    expect(demo).not.toBeVisible()
+    await user.click(offer)
+    expect(offer).toHaveAttribute('aria-expanded', 'true')
+    expect(demo).toBeVisible()
+  })
+
+  it('shrinks the header to its title line from the second question on', async () => {
+    const user = userEvent.setup()
+    renderAt('/assess?mode=comprehensive')
+    await user.click(await screen.findByRole('radio', { name: /Finance & Banking/i }))
+    await user.click(screen.getByRole('button', { name: /^Continue/i }))
+    await screen.findByRole('heading', { name: /which jurisdiction/i })
+
+    expect(title()).toBeInTheDocument()
+    expect(screen.queryByText(SUMMARY)).not.toBeInTheDocument()
+    expect(screen.queryByText(/For you,/)).not.toBeInTheDocument()
+    // the sample-estate offer goes once an answer exists
+    expect(
+      screen.queryByRole('button', { name: /no estate of your own to describe/i })
+    ).not.toBeInTheDocument()
+    // the step strip and the track control stay
+    expect(screen.getByRole('list', { name: 'Assessment steps' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /full track/i })).toBeInTheDocument()
+  })
+
+  it('"Why we ask" is a closed toggle that opens its line and closes again from the keyboard', async () => {
+    const user = userEvent.setup()
+    renderAt('/assess?mode=comprehensive')
+    await screen.findByRole('heading', { name: /what industry are you in/i })
+    const toggle = screen.getByRole('button', { name: 'Why we ask' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    toggle.focus()
+    await user.keyboard('{Enter}')
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await user.keyboard(' ')
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+})

@@ -6,8 +6,9 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
-import { CardGrid, WizardStep } from './blocks'
+import { CardGrid, StepStrip, WizardStep } from './blocks'
 import { PageTabBar } from './parts'
+import { RoleButton } from './RoleButton'
 import { RelatedPanel } from './RelatedPanel'
 import { CheckYourself, WizardFooter, type CheckQuestion } from './tool/components'
 
@@ -380,5 +381,76 @@ describe('CardGrid card emphasis', () => {
     expect(items[1]).not.toHaveAttribute('aria-current')
     expect(items[0].className).not.toMatch(/border-highlight-border/)
     expect(items[2]).toHaveAttribute('aria-current', 'true')
+  })
+})
+
+describe('WizardStep stickyActions and footerActions', () => {
+  const base = {
+    title: 'W',
+    step: 1,
+    total: 2,
+    question: 'Q',
+    body: <p>BODY</p>,
+    canContinue: true,
+    onContinue: vi.fn(),
+  }
+  it('keeps the button row in flow and draws no footer without them', () => {
+    render(<WizardStep {...base} />)
+    const row = screen.getByRole('button', { name: 'Continue' }).parentElement as HTMLElement
+    expect(row.className).not.toContain('sticky')
+    expect(row.nextElementSibling).toBeNull()
+  })
+  it('sticks the button row to the bottom of the screen without a scrolling region', () => {
+    render(<WizardStep {...base} stickyActions />)
+    const row = screen.getByRole('button', { name: 'Continue' }).parentElement as HTMLElement
+    expect(row.className).toContain('sticky')
+    expect(row.className).toContain('bottom-0')
+    expect(screen.queryByRole('region', { name: 'Q' })).not.toBeInTheDocument()
+  })
+  it('draws the footer controls after the row, outside the part that sticks', () => {
+    render(
+      <WizardStep {...base} stickyActions footerActions={<RoleButton>Copy link</RoleButton>} />
+    )
+    const row = screen.getByRole('button', { name: 'Continue' }).parentElement as HTMLElement
+    const footer = screen.getByRole('button', { name: 'Copy link' }).parentElement as HTMLElement
+    expect(row).not.toContainElement(footer)
+    expect(footer.className).not.toContain('sticky')
+    expect(row.nextElementSibling).toBe(footer)
+  })
+})
+
+describe('WizardStep fieldset', () => {
+  it('can shrink below its widest line, so a long body line wraps inside a phone-width panel', () => {
+    render(
+      <WizardStep
+        title="W"
+        step={1}
+        total={2}
+        question="Q"
+        body={<p>BODY</p>}
+        canContinue
+        onContinue={vi.fn()}
+      />
+    )
+    expect(screen.getByRole('group', { name: 'Q' }).className).toContain('min-w-0')
+  })
+})
+
+describe('StepStrip scroller', () => {
+  it('is a positioned scroller, so the screen-reader marks of a done stage are clipped with it', () => {
+    render(
+      <StepStrip
+        label="Steps"
+        steps={[
+          { id: 'a', label: 'A' },
+          { id: 'b', label: 'B' },
+        ]}
+        currentId="b"
+        doneIds={['a']}
+      />
+    )
+    const scroller = screen.getByRole('list', { name: 'Steps' }).parentElement as HTMLElement
+    expect(scroller.className).toContain('overflow-x-auto')
+    expect(scroller.className).toContain('relative')
   })
 })

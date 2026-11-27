@@ -67,7 +67,7 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-3.5">
-      <div className="glass-panel p-5 sm:p-6">
+      <div className="glass-panel p-4 sm:p-6">
         <WizardStep
           title={meta.question}
           hideTitle
@@ -146,7 +146,15 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
               )}
             </>
           }
+          stickyActions
           actions={
+            meta.freelyOptional ? (
+              <RoleButton emphasis="quiet" onClick={() => flow.next()}>
+                {verbLabel('skipStep')}
+              </RoleButton>
+            ) : undefined
+          }
+          footerActions={
             <>
               <RoleButton
                 emphasis="quiet"
@@ -165,11 +173,6 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
               >
                 {verbLabel('startOver')}
               </RoleButton>
-              {meta.freelyOptional && (
-                <RoleButton emphasis="quiet" onClick={() => flow.next()}>
-                  {verbLabel('skipStep')}
-                </RoleButton>
-              )}
             </>
           }
         />

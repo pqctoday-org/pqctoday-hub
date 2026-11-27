@@ -44,7 +44,7 @@ export const AssessWizardScreen: React.FC<AssessWizardScreenProps> = ({
         context={`Step ${flow.stepIdx + 1} of ${flow.total}`}
         showUpgrade={mode === 'quick'}
       />
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3">
         <AssessStepRail
           flow={flow}
           mode={mode}

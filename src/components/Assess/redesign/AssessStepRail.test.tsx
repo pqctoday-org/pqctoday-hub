@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, act } from '@testing-library/react'
+import { render, screen, act, fireEvent } from '@testing-library/react'
+import '@testing-library/jest-dom'
 import { AssessStepRail } from './AssessStepRail'
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
 import { RENDER_ORDER_FULL, RENDER_ORDER_QUICK } from './assessFlowModel'
@@ -44,6 +45,16 @@ describe('AssessStepRail fast-track note', () => {
     render(<AssessStepRail flow={flow} mode="quick" onSwitchToFull={vi.fn()} />)
     const note = screen.getByText(/to unlock/i)
     expect(note).not.toHaveTextContent(/algorithm map|dated roadmap|trending/i)
+  })
+
+  it('keeps the note behind a closed one-line toggle', () => {
+    render(<AssessStepRail flow={flow} mode="quick" onSwitchToFull={vi.fn()} />)
+    const toggle = screen.getByRole('button', { name: 'Fast track → partial report' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByText(/to unlock/i)).not.toBeVisible()
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText(/to unlock/i)).toBeVisible()
   })
 
   it('shows no fast-track note on the full track', () => {
