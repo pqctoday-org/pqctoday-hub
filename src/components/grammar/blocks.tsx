@@ -744,7 +744,7 @@ export interface StripStep {
   id: string
   label: string
   count?: number
-  /** Extra `data-*` attributes on the step, keyed without the `data-` prefix (for example a workshop target). */
+  /** Extra `data-*` attributes on the step's control, keyed without the `data-` prefix (for example a workshop target the cue clicks). */
   data?: Record<string, string>
 }
 
@@ -796,7 +796,7 @@ export function StepStrip({
           Object.entries(s.data ?? {}).map(([k, v]) => [`data-${k}`, v])
         )
         return (
-          <li key={s.id} aria-current={current ? 'step' : undefined} {...dataAttrs}>
+          <li key={s.id} aria-current={current ? 'step' : undefined}>
             {onSelect ? (
               // eslint-disable-next-line no-restricted-syntax -- the whole stage is the control
               <button
@@ -804,11 +804,14 @@ export function StepStrip({
                 disabled={disabledIds.includes(s.id)}
                 onClick={() => onSelect(s.id)}
                 className={cn(cls, 'disabled:opacity-60')}
+                {...dataAttrs}
               >
                 {body}
               </button>
             ) : (
-              <div className={cls}>{body}</div>
+              <div className={cls} {...dataAttrs}>
+                {body}
+              </div>
             )}
           </li>
         )
