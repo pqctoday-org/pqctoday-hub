@@ -45,13 +45,19 @@ import { runManifestSummaryMarkdown } from '@/services/runEvidence'
 import { downloadRunManifestJson } from '@/services/runRecordExport'
 import type { RunManifest } from '@/services/runManifest'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
+import { useOptionalHsmContext } from '../hsm/HsmContext'
 import { evidenceForTool } from '../toolEvidence'
 import { WORKSHOP_TOOLS } from '../workshopRegistry'
 import { PlaygroundCapabilityBanner } from '../common/PlaygroundCapabilityBanner'
 import { toolCheckQuestions } from './toolChecks'
 import { playgroundToolMeta, routeKeyOfTool, type PlaygroundToolMeta } from './toolMeta'
 import { buildToolRunManifest } from './toolRunRecord'
-import { ToolSessionProvider, useCreateToolSession, type ToolOperation } from './toolSession'
+import {
+  ToolSessionProvider,
+  useCreateToolSession,
+  useToolSession,
+  type ToolOperation,
+} from './toolSession'
 
 /* ------------------------------------------------------------------ the brief (T2) */
 
@@ -261,6 +267,38 @@ export function groupPkcs11Calls(
     }
   }
   return [...by.values()]
+}
+
+/* ------------------------------------------------------------------ HSM context bridge */
+
+/**
+ * The full playgrounds keep their engine session in the Playground's shared HSM context rather
+ * than in a hook of their own. Once that session has done something, its calls and keys go to
+ * the frame's PKCS#11 panel like any other tool's.
+ */
+function HsmContextBridge() {
+  const ctx = useOptionalHsmContext()
+  const session = useToolSession()
+  const log = ctx?.hsmLog
+  const keys = ctx?.hsmKeys
+  const phase = ctx?.phase
+  const mode = ctx?.engineMode
+  React.useEffect(() => {
+    if (!session || !log || !keys || !phase) return
+    if (log.length === 0 && keys.length === 0 && phase === 'idle') {
+      session.removeHsm('hsm-context')
+      return
+    }
+    session.publishHsm('hsm-context', {
+      log,
+      keys,
+      phase: phase === 'session_open' ? 'session_open' : 'idle',
+      engine: mode === 'cpp' ? 'cpp' : 'rust',
+      error: null,
+    })
+  }, [session, log, keys, phase, mode])
+  React.useEffect(() => () => session?.removeHsm('hsm-context'), [session])
+  return null
 }
 
 /* ------------------------------------------------------------------ the frame */
@@ -504,10 +542,11 @@ export function PlaygroundToolFrame({
 
   return (
     <ToolSessionProvider value={session}>
+      <HsmContextBridge />
       <ToolFrame
         archetype={meta.archetype}
         slots={slots}
-        className="[&>[data-tool-slot=T3]:has(>div:empty)]:hidden"
+        className="max-md:px-4 [&>[data-tool-slot=T3]:has(>div:empty)]:hidden"
       />
     </ToolSessionProvider>
   )

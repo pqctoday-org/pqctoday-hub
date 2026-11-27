@@ -298,6 +298,9 @@ export interface HsmContextValue {
 
 const HsmContext = createContext<HsmContextValue | undefined>(undefined)
 
+/** The context, or undefined outside the provider (the Playground tool frame reads it this way). */
+export const useOptionalHsmContext = (): HsmContextValue | undefined => useContext(HsmContext)
+
 export const useHsmContext = (): HsmContextValue => {
   const ctx = useContext(HsmContext)
   if (!ctx) throw new Error('useHsmContext must be used within HsmProvider')
