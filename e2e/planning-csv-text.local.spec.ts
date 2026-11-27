@@ -2,6 +2,7 @@
 import { text } from 'node:stream/consumers'
 import Papa from 'papaparse'
 import { expect, test } from './fixtures/blockAnalytics'
+import { reveal } from './helpers/reveal'
 import { chooseDownload } from './helpers/artifactDownload'
 
 const samples = [
@@ -36,6 +37,8 @@ for (const [tool, field, fieldKind, setup] of samples) {
           : page.getByPlaceholder(field, { exact: true })
       ).first()
       const authored = '=1+1, "sample"'
+      // A checklist opens one group at a time: open the one that holds the field.
+      await reveal(page, input)
       await input.fill(authored)
       if (tool === 'compliance-timeline') {
         await page.getByRole('button', { name: 'Add', exact: true }).click()

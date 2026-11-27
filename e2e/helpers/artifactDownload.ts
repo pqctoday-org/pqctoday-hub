@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { Locator, Page } from '@playwright/test'
+import { reveal } from './reveal'
 
 /** The names the Download menu gives each format (the grammar's one table). */
 export const DOWNLOAD_ITEM = {
@@ -35,6 +36,8 @@ export async function choosePicker(
 ): Promise<void> {
   const group = scope.getByRole('radiogroup', { name, exact: true })
   const trigger = scope.getByRole('button', { name, exact: true })
+  // A planner shows one step at a time: visit steps until the picker is on the page.
+  if ('goto' in scope) await reveal(scope, group.or(trigger))
   // Wait for whichever form the picker takes to be drawn before choosing between them.
   await group.or(trigger).first().waitFor()
   if ((await group.count()) > 0) {
@@ -49,6 +52,7 @@ export async function choosePicker(
 export async function pickedOption(scope: Page | Locator, name: string): Promise<string> {
   const group = scope.getByRole('radiogroup', { name, exact: true })
   const trigger = scope.getByRole('button', { name, exact: true })
+  if ('goto' in scope) await reveal(scope, group.or(trigger))
   await group.or(trigger).first().waitFor()
   if ((await group.count()) > 0)
     return (await group.getByRole('radio', { checked: true }).innerText()).trim()
