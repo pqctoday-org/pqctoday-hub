@@ -83,7 +83,7 @@ export function parseProvisioningEnvelope(text: string): ProvisioningEnvelope {
     value.ciphertextHex.length % 2 !== 0 ||
     !/^[a-f\d]+$/i.test(value.ciphertextHex)
   )
-    throw new Error('Provisioning ciphertext must include a complete 16-byte authentication tag')
+    throw new Error('Provisioning ciphertext must include a complete 16 B authentication tag')
   return {
     format: value.format,
     version: value.version,

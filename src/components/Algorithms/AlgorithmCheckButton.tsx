@@ -152,7 +152,7 @@ function ExactAlgorithmCheck({ algorithm }: AlgorithmCheckButtonProps) {
                     : 'bg-status-warning/10 text-status-warning border-status-warning/30'
                 )}
               >
-                pk:{result.publicKeyBytes}B {pubMatch === 'match' ? '✓' : '⚠'}
+                pk:{result.publicKeyBytes} B {pubMatch === 'match' ? '✓' : '⚠'}
               </span>
             ) : null
           })()}
@@ -167,7 +167,7 @@ function ExactAlgorithmCheck({ algorithm }: AlgorithmCheckButtonProps) {
                     : 'bg-status-warning/10 text-status-warning border-status-warning/30'
                 )}
               >
-                sig:{result.sigCiphertextBytes}B {sigMatch === 'match' ? '✓' : '⚠'}
+                sig:{result.sigCiphertextBytes} B {sigMatch === 'match' ? '✓' : '⚠'}
               </span>
             ) : null
           })()}

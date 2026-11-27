@@ -307,7 +307,7 @@ export const COMMAND_DEFS: TpmCommandDef[] = [
         tpmType: 'UINT32',
         byteOffset: 2,
         byteSize: 4,
-        description: 'Total response size in bytes (10 bytes on success)',
+        description: 'Total response size in bytes (10 B on success)',
       },
       {
         name: 'responseCode',
@@ -351,7 +351,7 @@ export const COMMAND_DEFS: TpmCommandDef[] = [
         tpmType: 'UINT32',
         byteOffset: 2,
         byteSize: 4,
-        description: 'Total response size (10 bytes for success)',
+        description: 'Total response size (10 B for success)',
       },
       {
         name: 'responseCode',
@@ -436,7 +436,7 @@ export const COMMAND_DEFS: TpmCommandDef[] = [
         tpmType: 'UINT32',
         byteOffset: 15,
         byteSize: 4,
-        description: 'Number of TPMS_ALG_PROPERTY entries (each 6 bytes: algID[2] + properties[4])',
+        description: 'Number of TPMS_ALG_PROPERTY entries (each 6 B: algID[2] + properties[4])',
       },
       {
         name: 'data.algorithms[0].alg',
@@ -444,7 +444,7 @@ export const COMMAND_DEFS: TpmCommandDef[] = [
         byteOffset: 19,
         byteSize: 2,
         description:
-          'First algorithm ID. Scan N×6-byte entries for 0x00A0 (ML-KEM) and 0x00A1 (ML-DSA).',
+          'First algorithm ID. Scan N×6 B entries for 0x00A0 (ML-KEM) and 0x00A1 (ML-DSA).',
       },
     ],
   },
@@ -465,7 +465,7 @@ export const COMMAND_DEFS: TpmCommandDef[] = [
         tpmType: 'UINT16',
         value: '0x0020 (32)',
         description:
-          'Request 32 bytes (256 bits). The response may contain fewer bytes than requested; check the returned size. The specification does not identify a particular internal reason such as a low DRBG buffer.',
+          'Request 32 B (256 bits). The response may contain fewer bytes than requested; check the returned size. The specification does not identify a particular internal reason such as a low DRBG buffer.',
       },
     ],
     respFields: () => [
@@ -638,7 +638,7 @@ export const COMMAND_DEFS: TpmCommandDef[] = [
           tpmType: 'UINT32',
           byteOffset: 2,
           byteSize: 4,
-          description: `Total response size (typically > ${pkSize + 80} bytes for this key size)`,
+          description: `Total response size (typically > ${pkSize + 80} B for this key size)`,
         },
         {
           name: 'responseCode',
@@ -703,7 +703,7 @@ export const COMMAND_DEFS: TpmCommandDef[] = [
           tpmType: 'BYTE[]',
           byteOffset: uniqBufOffset,
           byteSize: 0,
-          description: `The ${algorithm} public key material (${pkSize} bytes)`,
+          description: `The ${algorithm} public key material (${pkSize} B)`,
         },
       ]
     },
@@ -758,7 +758,7 @@ export const COMMAND_DEFS: TpmCommandDef[] = [
         byteOffset: 10,
         byteSize: 2,
         description:
-          'Size of the random secret shared between both parties. 0x0020 (32) for ML-KEM per FIPS 203 — all parameter sets share the same 32-byte shared-secret length.',
+          'Size of the random secret shared between both parties. 0x0020 (32) for ML-KEM per FIPS 203 — all parameter sets share the same 32 B shared-secret length.',
       },
       {
         name: 'sharedSecret.buffer',
@@ -899,8 +899,8 @@ export const COMMAND_DEFS: TpmCommandDef[] = [
           value: classical,
           description:
             classical === 'X25519'
-              ? 'Curve25519 (RFC 7748) — 32-byte ephemeral public key, 32-byte shared secret.'
-              : 'NIST P-256 (SEC1 uncompressed) — 65-byte ephemeral public key, 32-byte shared secret.',
+              ? 'Curve25519 (RFC 7748) — 32 B ephemeral public key, 32 B shared secret.'
+              : 'NIST P-256 (SEC1 uncompressed) — 65 B ephemeral public key, 32 B shared secret.',
         },
         {
           name: 'classicalPeerPub',
@@ -1039,14 +1039,14 @@ export const COMMAND_DEFS: TpmCommandDef[] = [
         name: 'digest.size',
         tpmType: 'UINT16',
         value: '0x0020 (32)',
-        description: '32 bytes = SHA-256 hash of the message to sign (or 64 B external µ).',
+        description: '32 B = SHA-256 hash of the message to sign (or 64 B external µ).',
       },
       {
         name: 'digest.buffer',
         tpmType: 'BYTE[]',
         value: '0xBB × 32 (SHA-256 digest)',
         description:
-          'TPM2B_DIGEST. In production: SHA-256 hash of the firmware image, certificate, or message to be signed. For ML-DSA with allowExternalMu=YES: 64-byte external µ per FIPS 204.',
+          'TPM2B_DIGEST. In production: SHA-256 hash of the firmware image, certificate, or message to be signed. For ML-DSA with allowExternalMu=YES: 64 B external µ per FIPS 204.',
       },
       {
         name: 'validation.tag',
@@ -1235,7 +1235,7 @@ export const COMMAND_DEFS: TpmCommandDef[] = [
         byteOffset: 16,
         byteSize: 2,
         description:
-          'TPMU_TK_VERIFIED_META.digestVerified (Part 2 §10.6.4 Table 110): the hash algorithm of the verified digest. Omitted (0 bytes) for NULL tickets per V1.85 §10.6.5.',
+          'TPMU_TK_VERIFIED_META.digestVerified (Part 2 §10.6.4 Table 110): the hash algorithm of the verified digest. Omitted (0 B) for NULL tickets per V1.85 §10.6.5.',
       },
       {
         name: 'validation.hmac.size',
@@ -1338,7 +1338,7 @@ export const COMMAND_DEFS: TpmCommandDef[] = [
     showAlgorithm: true,
     description:
       'Completes a streaming ML-DSA signing sequence. Appends a final message chunk to the accumulated buffer, then signs the full message with the key and returns the signature. The sequence handle is consumed (released by the TPM) regardless of whether signing succeeds.',
-    why: 'Closes the streaming sign flow started by TPM2_SignSequenceStart. ML-DSA-65 signatures are 3309 bytes (FIPS 204 Table 3).',
+    why: 'Closes the streaming sign flow started by TPM2_SignSequenceStart. ML-DSA-65 signatures are 3309 B (FIPS 204 Table 3).',
     params: () => [
       {
         name: '@sequenceHandle',
@@ -2135,7 +2135,7 @@ export const COMMAND_DEFS: TpmCommandDef[] = [
         tpmType: 'TPM2B_PUBLIC_KEY_RSA',
         byteOffset: 18,
         byteSize: 0,
-        description: '{size(2)=256, bytes} — the RSA-2048 signature (256 B vs ML-DSA-65’s 3309 B).',
+        description: '{size(2)=256, B} — the RSA-2048 signature (256 B vs ML-DSA-65’s 3309 B).',
       },
     ],
   },
@@ -2248,7 +2248,7 @@ export const COMMAND_DEFS: TpmCommandDef[] = [
         tpmType: 'TPM2B_PUBLIC_KEY_RSA',
         byteOffset: 10,
         byteSize: 0,
-        description: '{size(2)=256, bytes} — the OAEP ciphertext (256 B for RSA-2048).',
+        description: '{size(2)=256, B} — the OAEP ciphertext (256 B for RSA-2048).',
       },
     ],
   },
@@ -2304,8 +2304,7 @@ export const COMMAND_DEFS: TpmCommandDef[] = [
         tpmType: 'TPM2B_PUBLIC_KEY_RSA',
         byteOffset: 14,
         byteSize: 0,
-        description:
-          '{size(2)=32, bytes} — the recovered secret (compare with what you encrypted).',
+        description: '{size(2)=32, B} — the recovered secret (compare with what you encrypted).',
       },
     ],
   },
@@ -2397,7 +2396,7 @@ export const COMMAND_DEFS: TpmCommandDef[] = [
         tpmType: 'TPM2B_DIGEST',
         byteOffset: 14,
         byteSize: 0,
-        description: '{size(2)=32, bytes} — the SHA-256 of everything fed into the sequence.',
+        description: '{size(2)=32, B} — the SHA-256 of everything fed into the sequence.',
       },
     ],
   },

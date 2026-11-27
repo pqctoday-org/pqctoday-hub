@@ -60,7 +60,7 @@ export const CustodyPqcExercises: React.FC<ExercisesProps> = ({
       id: 'hw-claim-four-part',
       title: '3. Separate Ideal Shamir vs SLIP-39 and Dissect Hardware Wallet Claims',
       description:
-        'Run Step 3 (Shamir Seed & Envelope Demo) to test t-1 uniformity vs SLIP-39’s 4-byte digest and hybrid KEM-DEM envelopes, then open Step 4 (HW Wallet Claim Reader) to classify Trezor Safe 7 and Freedom Factory PQ1 claims.',
+        'Run Step 3 (Shamir Seed & Envelope Demo) to test t-1 uniformity vs SLIP-39’s 4 B digest and hybrid KEM-DEM envelopes, then open Step 4 (HW Wallet Claim Reader) to classify Trezor Safe 7 and Freedom Factory PQ1 claims.',
       badge: 'W8 & W13 · Seeds & HW',
       badgeColor: 'bg-status-success/15 text-status-success border-status-success/40',
       observe:

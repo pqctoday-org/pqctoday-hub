@@ -225,7 +225,7 @@ export const V33_LESSONS: Pkcs11LessonV33[] = [
           const v = hsm_readAttrRv(M, hsm.hSessionRef.current, k.pubHandle, CKA_VALUE).value!
           const { ml, trad } = splitCompositePublic(SIG_SET, v)
           return {
-            detail: `One public object (handle ${k.pubHandle}), CKA_VALUE ${v.length} bytes = ML-DSA-65 public key ${ml.length} B ‖ ECDSA P-256 point ${trad.length} B. The private object (handle ${k.privHandle}) holds mlSeed ‖ tradSK and stays sensitive.`,
+            detail: `One public object (handle ${k.pubHandle}), CKA_VALUE ${v.length} B = ML-DSA-65 public key ${ml.length} B ‖ ECDSA P-256 point ${trad.length} B. The private object (handle ${k.privHandle}) holds mlSeed ‖ tradSK and stays sensitive.`,
           }
         },
       },
@@ -245,7 +245,7 @@ export const V33_LESSONS: Pkcs11LessonV33[] = [
             preHash: ph,
           })
           return {
-            detail: `M′ = "CompositeAlgorithmSignatures2025" (${prefix.length} B) ‖ "${SIG_SET.label}" (${label.length} B) ‖ len(ctx)=${CONTEXT.length} ‖ "payments-v1" ‖ SHA-512(M) ${short(ph)} (64 B) = ${mPrime.length} bytes. The label is also the ML-DSA context, so this signature cannot be lifted out and passed off as a plain ML-DSA signature.`,
+            detail: `M′ = "CompositeAlgorithmSignatures2025" (${prefix.length} B) ‖ "${SIG_SET.label}" (${label.length} B) ‖ len(ctx)=${CONTEXT.length} ‖ "payments-v1" ‖ SHA-512(M) ${short(ph)} (64 B) = ${mPrime.length} B. The label is also the ML-DSA context, so this signature cannot be lifted out and passed off as a plain ML-DSA signature.`,
           }
         },
       },
@@ -266,7 +266,7 @@ export const V33_LESSONS: Pkcs11LessonV33[] = [
           })
           if (v.rv !== 0) throw new Error(`${v.step} → ${rvName(v.rv)}`)
           return {
-            detail: `Signature ${s.signature!.length} bytes = ML-DSA-65 ${SIG_SET.mlSignatureBytes} B ‖ ECDSA ${s.signature!.length - SIG_SET.mlSignatureBytes} B. C_Verify → CKR_OK: both halves verified.`,
+            detail: `Signature ${s.signature!.length} B = ML-DSA-65 ${SIG_SET.mlSignatureBytes} B ‖ ECDSA ${s.signature!.length - SIG_SET.mlSignatureBytes} B. C_Verify → CKR_OK: both halves verified.`,
           }
         },
       },
@@ -309,12 +309,12 @@ export const V33_LESSONS: Pkcs11LessonV33[] = [
           })
           if (v.rv !== 0) throw new Error(`${v.step} → ${rvName(v.rv)}`)
           return {
-            detail: `Signed the 64-byte SHA-512 pre-hash only (single-part). Verifying that signature over the full message with CKM_COMP_SIG → ${rvName(v.rv)}: both mechanisms sign the same M′.`,
+            detail: `Signed the 64 B SHA-512 pre-hash only (single-part). Verifying that signature over the full message with CKM_COMP_SIG → ${rvName(v.rv)}: both mechanisms sign the same M′.`,
           }
         },
       },
       {
-        op: 'C_Sign (CKM_COMP_SIG_EXTERNAL_HASH, 63-byte input)',
+        op: 'C_Sign (CKM_COMP_SIG_EXTERNAL_HASH, 63 B input)',
         requires: 'compSigExternalHash',
         label: 'Give the external-hash mechanism a pre-hash one byte short',
         expect: 'refusal',
@@ -328,7 +328,7 @@ export const V33_LESSONS: Pkcs11LessonV33[] = [
           })
           if (s.rv === 0) return { detail: 'Unexpectedly signed — this should not happen.' }
           throw new Error(
-            `${s.step} → ${rvName(s.rv)}: the input must be exactly the set's hash length (64 bytes for SHA-512).`
+            `${s.step} → ${rvName(s.rv)}: the input must be exactly the set's hash length (64 B for SHA-512).`
           )
         },
       },
@@ -351,7 +351,7 @@ export const V33_LESSONS: Pkcs11LessonV33[] = [
     tone: 'primary',
     title: 'Composite ML-KEM',
     blurb:
-      'Two KEMs, one key, one 32-byte secret. The key teaching moment: the same two component secrets give a different result in a TLS hybrid group than in a composite KEM, on purpose.',
+      'Two KEMs, one key, one 32 B secret. The key teaching moment: the same two component secrets give a different result in a TLS hybrid group than in a composite KEM, on purpose.',
     setup: `CKM_COMP_KEM takes no parameter and runs through C_EncapsulateKey / C_DecapsulateKey. The secret is SHA3-256(mlkemSS ‖ tradSS ‖ tradCT ‖ tradPK ‖ Label) and comes back as a generic-secret key handle. This lesson uses ${KEM_SET.ckpName} (${KEM_SET.draftName}).`,
     steps: [
       {
@@ -367,7 +367,7 @@ export const V33_LESSONS: Pkcs11LessonV33[] = [
           const v = hsm_readAttrRv(M, hsm.hSessionRef.current, k.pubHandle, CKA_VALUE).value!
           const { ml, trad } = splitCompositePublic(KEM_SET, v)
           return {
-            detail: `CKA_VALUE ${v.length} bytes = ML-KEM-768 encapsulation key ${ml.length} B ‖ X25519 public key ${trad.length} B, in one object.`,
+            detail: `CKA_VALUE ${v.length} B = ML-KEM-768 encapsulation key ${ml.length} B ‖ X25519 public key ${trad.length} B, in one object.`,
           }
         },
       },
@@ -383,7 +383,7 @@ export const V33_LESSONS: Pkcs11LessonV33[] = [
           kem.ct = r.ciphertext
           kem.secret = hsm_extractKeyValue(M, hsm.hSessionRef.current, r.secretHandle)
           return {
-            detail: `Ciphertext ${r.ciphertext.length} bytes = ML-KEM ciphertext ${KEM_SET.mlCiphertextBytes} B ‖ ephemeral X25519 key ${r.ciphertext.length - KEM_SET.mlCiphertextBytes} B. Secret handle ${r.secretHandle}: ${short(kem.secret)} (32 B).`,
+            detail: `Ciphertext ${r.ciphertext.length} B = ML-KEM ciphertext ${KEM_SET.mlCiphertextBytes} B ‖ ephemeral X25519 key ${r.ciphertext.length - KEM_SET.mlCiphertextBytes} B. Secret handle ${r.secretHandle}: ${short(kem.secret)} (32 B).`,
           }
         },
       },
@@ -488,7 +488,7 @@ export const V33_LESSONS: Pkcs11LessonV33[] = [
           )
           if (!eq(a, b)) throw new Error('The two secrets differ.')
           return {
-            detail: `Ciphertext ${r.ciphertext.length} bytes = ML-KEM ${RSA_KEM_SET.mlCiphertextBytes} B ‖ RSA-OAEP ${r.ciphertext.length - RSA_KEM_SET.mlCiphertextBytes} B. RSA-OAEP becomes a KEM by encrypting a fresh random secret (SHA-256, MGF1-SHA-256, empty label). Secrets match.`,
+            detail: `Ciphertext ${r.ciphertext.length} B = ML-KEM ${RSA_KEM_SET.mlCiphertextBytes} B ‖ RSA-OAEP ${r.ciphertext.length - RSA_KEM_SET.mlCiphertextBytes} B. RSA-OAEP becomes a KEM by encrypting a fresh random secret (SHA-256, MGF1-SHA-256, empty label). Secrets match.`,
           }
         },
       },
@@ -500,7 +500,7 @@ export const V33_LESSONS: Pkcs11LessonV33[] = [
         b: 'mlkemSS, tradSS, tradCT, tradPK, Label',
         same: false,
       },
-      { label: 'Output', a: '64 bytes, into HKDF-Extract', b: '32 bytes, SHA3-256', same: false },
+      { label: 'Output', a: '64 B, into HKDF-Extract', b: '32 B, SHA3-256', same: false },
       {
         label: 'Bound to the key shares by',
         a: 'the TLS handshake transcript',
@@ -527,7 +527,7 @@ export const V33_LESSONS: Pkcs11LessonV33[] = [
     tone: 'ok',
     title: 'External µ',
     blurb:
-      'ML-DSA signs µ, a 64-byte digest of the public key, the context and the message. Compute µ where the message is, and send only µ to the HSM.',
+      'ML-DSA signs µ, a 64 B digest of the public key, the context and the message. Compute µ where the message is, and send only µ to the HSM.',
     setup:
       'µ = SHAKE256(TR ‖ 0 ‖ len(ctx) ‖ ctx ‖ M), with TR = SHAKE256(public key). CKM_ML_DSA_EXTERNAL_MU_GEN computes µ (a digest mechanism, parameter CK_MU_GEN_PARAMS), and CKM_ML_DSA_EXTERNAL_MU signs it. Both are approved in the v3.3 draft; before that, engines carried them as their own extension.',
     steps: [
@@ -598,7 +598,7 @@ export const V33_LESSONS: Pkcs11LessonV33[] = [
           if (!mu.priv || !mu.mu) throw new Error('Run step 2 first.')
           const M = requireModule(hsm)
           mu.signature = hsm_externalMuSign(M, hsm.hSessionRef.current, mu.priv, mu.mu)
-          return { detail: `Signature ${mu.signature.length} B over 64 bytes of input.` }
+          return { detail: `Signature ${mu.signature.length} B over 64 B of input.` }
         },
       },
       {
@@ -654,7 +654,7 @@ export const V33_LESSONS: Pkcs11LessonV33[] = [
       'TR is public: it is a hash of the public key. Sending µ instead of the message saves bandwidth and keeps the message out of the HSM, but the HSM can no longer see what it signs.',
     ],
     whyItMatters:
-      'Signing large documents or streams through a remote HSM means moving the whole message today. External µ moves 64 bytes, and the result is still a standard FIPS 204 signature.',
+      'Signing large documents or streams through a remote HSM means moving the whole message today. External µ moves 64 B, and the result is still a standard FIPS 204 signature.',
     tryRef: ['sign_verify'],
   },
   // ── C5 ───────────────────────────────────────────────────────────────────

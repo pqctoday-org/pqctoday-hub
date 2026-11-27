@@ -456,8 +456,8 @@ export function AttestationPanel({ isWasmReady }: Props) {
               ))}
             </div>
             <div className="mt-1 text-xs text-muted-foreground font-mono">
-              handle 0x{ak.persistentHandle.toString(16)} · pubkey {ak.fipsPubKeySize}B · sig{' '}
-              {ak.fipsSigSize}B (FIPS 204)
+              handle 0x{ak.persistentHandle.toString(16)} · pubkey {ak.fipsPubKeySize} B · sig{' '}
+              {ak.fipsSigSize} B (FIPS 204)
             </div>
           </div>
 

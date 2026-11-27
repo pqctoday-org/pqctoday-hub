@@ -277,7 +277,7 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
             <div className="flex justify-between text-xs">
               <span className="text-muted-foreground">Daily PQC overhead:</span>
               <span className="font-bold text-foreground">
-                {(analysis.dailyPqcOverheadBytes / 1024).toFixed(1)} KB
+                {(analysis.dailyPqcOverheadBytes / 1024).toFixed(1)} KiB
               </span>
             </div>
           </div>

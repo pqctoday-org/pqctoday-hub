@@ -50,7 +50,7 @@ export function normalizeProfileBPoint(hex: string): {
     point = new Uint8Array(spki.subjectPublicKey)
   } else {
     throw new Error(
-      'Profile B accepts a 65-byte point, its 67-byte DER OCTET STRING or a 91-byte P-256 SPKI.'
+      'Profile B accepts a 65 B point, its 67 B DER OCTET STRING or a 91 B P-256 SPKI.'
     )
   }
   if (point.length !== 65 || point[0] !== 4)

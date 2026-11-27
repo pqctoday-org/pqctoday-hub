@@ -95,7 +95,7 @@ export const GAP_PLAIN_TEXT: Readonly<Record<string, GapPlainText>> = {
   'ecdsa-p521-cpp-ec-point-der': {
     title: 'ECDSA P-521 NIST sample failed on C++ — the demo’s key import was at fault (fixed)',
     summary:
-      'The C++ engine rejected NIST’s ECDSA P-521 signature-check sample because the demo’s key-import step encoded the length of the 133-byte public point incorrectly (a length byte of 0x85, which DER reads as: five length bytes follow). The import step is fixed, and the re-recorded run passes on both engines.',
+      'The C++ engine rejected NIST’s ECDSA P-521 signature-check sample because the demo’s key-import step encoded the length of the 133 B public point incorrectly (a length byte of 0x85, which DER reads as: five length bytes follow). The import step is fixed, and the re-recorded run passes on both engines.',
     scope: 'C++ (wasm) — the demo’s key-import step',
   },
   'suci-inject-testkey-cpp': {

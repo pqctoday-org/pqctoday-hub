@@ -241,7 +241,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="bg-status-error/10 rounded p-3 border border-status-error/20 space-y-1 text-xs text-muted-foreground">
                 <div>Signing key: ECDSA P-256</div>
                 <div>
-                  Signature size: <span className="font-mono text-foreground">64 bytes</span>
+                  Signature size: <span className="font-mono text-foreground">64 B</span>
                 </div>
                 <div>OCI format: COSE Sign1 / JWS</div>
                 <div className="text-status-error font-medium">
@@ -254,7 +254,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="bg-status-success/10 rounded p-3 border border-status-success/20 space-y-1 text-xs text-muted-foreground">
                 <div>Signing key: ML-DSA-65 (FIPS 204)</div>
                 <div>
-                  Signature size: <span className="font-mono text-foreground">3,309 bytes</span>
+                  Signature size: <span className="font-mono text-foreground">3,309 B</span>
                 </div>
                 <div>OCI format: COSE Sign1 (PQC profile)</div>
                 <div className="text-status-success font-medium">

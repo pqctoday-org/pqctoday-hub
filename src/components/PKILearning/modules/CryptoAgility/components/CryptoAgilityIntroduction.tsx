@@ -264,8 +264,8 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
             <p className="text-xs text-muted-foreground">
               Deployed hybrid PQC key agreement (X25519Kyber768, later{' '}
               <InlineTooltip term="X25519MLKEM768">X25519MLKEM768</InlineTooltip>) across its
-              network. The combined client key share is 1,216 bytes versus 32 bytes for X25519
-              alone. Chrome reported about a 4% TLS handshake slowdown in its deployment testing.
+              network. The combined client key share is 1,216 B versus 32 B for X25519 alone. Chrome
+              reported about a 4% TLS handshake slowdown in its deployment testing.
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">

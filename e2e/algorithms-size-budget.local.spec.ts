@@ -29,11 +29,11 @@ for (const width of [1280, 390]) {
       await input.fill(String(byteCount - 1))
       await expect(status).toContainText(`raw ${field} exceeds the buffer by 1`)
       await input.fill(String(byteCount))
-      await expect(status).toContainText(`raw ${field} fits. 0 bytes remain.`)
+      await expect(status).toContainText(`raw ${field} fits. 0 B remain.`)
       await input.fill('8 KB')
       await expect(status).toContainText('Enter a whole number of bytes.')
       await input.fill(String(byteCount + 1))
-      await expect(status).toContainText('1 byte remains.')
+      await expect(status).toContainText('1 B remains.')
     }
   })
 }

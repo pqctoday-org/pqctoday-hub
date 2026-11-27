@@ -212,7 +212,7 @@ export const TRAFFIC_TYPES: TrafficType[] = [
     pqcImpact:
       'Hybrid TLS handshakes are larger than classical ones: one published estimate says a hybrid TLS 1.3 handshake using X25519+ML-KEM-768 and ECDSA+ML-DSA-65 may exceed 15 KB, against about 4 KB for classical-only handshakes (Campbell, Computers 2026, citing IETF draft measurements).',
     certSizeImpact:
-      'ML-DSA-65 certificate: at least 5.3KB (FIPS 204 Table 2: 1,952-byte public key plus 3,309-byte signature). Two-certificate TLS 1.3 chain in an IETF C509 draft example: 11,869 bytes for ML-DSA-65 vs 2,656 bytes for RSA',
+      'ML-DSA-65 certificate: at least 5.3KB (FIPS 204 Table 2: 1,952 B public key plus 3,309 B signature). Two-certificate TLS 1.3 chain in an IETF C509 draft example: 11,869 B for ML-DSA-65 vs 2,656 B for RSA',
     inspectionComplexity: 'high',
   },
   {
@@ -243,8 +243,8 @@ export const TRAFFIC_TYPES: TrafficType[] = [
     direction: 'north-south',
     description: 'TLS 1.3 ClientHello with hybrid key_share (X25519+ML-KEM-768).',
     pqcImpact:
-      "The ClientHello grew from 159 to 1,337 bytes in the Hub's sample capture (X25519 against X25519MLKEM768). Servers must support both classical and hybrid codepoints.",
-    certSizeImpact: 'key_share extension: +1,184 bytes (ML-KEM-768 public key)',
+      "The ClientHello grew from 159 to 1,337 B in the Hub's sample capture (X25519 against X25519MLKEM768). Servers must support both classical and hybrid codepoints.",
+    certSizeImpact: 'key_share extension: +1,184 B (ML-KEM-768 public key)',
     inspectionComplexity: 'medium',
   },
   {
@@ -254,7 +254,7 @@ export const TRAFFIC_TYPES: TrafficType[] = [
     description: 'Site-to-site VPN using IKEv2 with PQC KEM (RFC 9370 hybrid KEM for IKEv2).',
     pqcImpact:
       'Each extra IKEv2 key exchange (an additional key exchange transform, RFC 9370) adds a KE payload carrying an ML-KEM key (in an IKE_INTERMEDIATE exchange at tunnel setup, in IKE_FOLLOWUP_KE at rekey). Impact concentrated in tunnel setup, not data transfer.',
-    certSizeImpact: 'IKEv2 KE payload: +1,184-1,568 bytes for ML-KEM-768/1024 public keys',
+    certSizeImpact: 'IKEv2 KE payload: +1,184-1,568 B for ML-KEM-768/1024 public keys',
     inspectionComplexity: 'medium',
   },
   {
@@ -265,7 +265,7 @@ export const TRAFFIC_TYPES: TrafficType[] = [
     pqcImpact:
       'SD-WAN orchestrator certificates must be PQC-signed. DTLS-based data planes need updated IANA codepoints for ML-KEM.',
     certSizeImpact:
-      'Each ML-DSA-65 certificate in the orchestrator chain carries a 3,309-byte signature (FIPS 204 Table 2)',
+      'Each ML-DSA-65 certificate in the orchestrator chain carries a 3,309 B signature (FIPS 204 Table 2)',
     inspectionComplexity: 'high',
   },
 ]
@@ -278,7 +278,7 @@ export const INSPECTION_CHALLENGES: InspectionChallenge[] = [
     title: 'Certificate Size and Middlebox Buffers',
     severity: 'critical',
     description:
-      'Many network devices (firewalls, IDS/IPS, WAFs, DLP) inspect TLS certificate chains, and larger certificates may exceed buffer sizes or parsing limits (Applied Quantum PQC Migration Framework v2.1, Activity 6.1). The framework adds that many middleboxes have hardcoded buffer sizes or parsing assumptions that break with PQC-sized handshakes and certificates. An ML-DSA-65 certificate holds a 1,952-byte public key and a 3,309-byte signature (FIPS 204 Table 2), at least 5.3KB together; in an IETF C509 draft example, a two-certificate ML-DSA-65 TLS chain is 11,869 bytes against 2,656 bytes for an RSA chain.',
+      'Many network devices (firewalls, IDS/IPS, WAFs, DLP) inspect TLS certificate chains, and larger certificates may exceed buffer sizes or parsing limits (Applied Quantum PQC Migration Framework v2.1, Activity 6.1). The framework adds that many middleboxes have hardcoded buffer sizes or parsing assumptions that break with PQC-sized handshakes and certificates. An ML-DSA-65 certificate holds a 1,952 B public key and a 3,309 B signature (FIPS 204 Table 2), at least 5.3KB together; in an IETF C509 draft example, a two-certificate ML-DSA-65 TLS chain is 11,869 B against 2,656 B for an RSA chain.',
     mitigation:
       'Test every middlebox on every production network path (Applied Quantum PQC Migration Framework v2.1, Phase 6). This module also suggests updating NGFW firmware to support dynamic certificate buffer allocation and auditing all inspection policies for buffer size limits. A minimum buffer size of 16KB is this module’s own engineering figure, not a vendor or standards value.',
     affectedVendors: ['cisco-firepower', 'check-point', 'sonicwall', 'sophos-xgs'],
@@ -318,7 +318,7 @@ export const INSPECTION_CHALLENGES: InspectionChallenge[] = [
     title: 'OCSP Stapling Size Limits',
     severity: 'medium',
     description:
-      'Online Certificate Status Protocol (OCSP) stapling responses contain certificate signatures. PQC OCSP responses with ML-DSA signatures are 3-5KB vs ~300 bytes for ECDSA, potentially exceeding TLS extension size limits on older firewalls.',
+      'Online Certificate Status Protocol (OCSP) stapling responses contain certificate signatures. PQC OCSP responses with ML-DSA signatures are 3-5KB vs ~300 B for ECDSA, potentially exceeding TLS extension size limits on older firewalls.',
     mitigation:
       'Update TLS extension size limits in NGFW configuration. Evaluate CRLite or short-lived certificate approaches to avoid OCSP stapling overhead. Monitor TLS handshake failures for OCSP size issues during transition.',
     affectedVendors: ['cisco-firepower', 'sonicwall', 'sophos-xgs'],
@@ -415,10 +415,10 @@ export const IDS_RULE_CATEGORIES: IDSRuleCategory[] = [
     id: 'cert-size-anomaly',
     name: 'Certificate Size Threshold Anomalies',
     description:
-      'Alert on TLS Certificate messages where the certificate chain exceeds a size threshold that you set above your classical chains; the example thresholds below (4096 and 8192 bytes) are illustrations, not standard values. Identifies PQC certs, certificate stuffing attacks, and misconfigured chains.',
+      'Alert on TLS Certificate messages where the certificate chain exceeds a size threshold that you set above your classical chains; the example thresholds below (4096 and 8192 B) are illustrations, not standard values. Identifies PQC certs, certificate stuffing attacks, and misconfigured chains.',
     examplePatterns: [
-      'TLS Certificate record size > 4096 bytes (example threshold)',
-      'TLS Certificate record size > 8192 bytes (example threshold)',
+      'TLS Certificate record size > 4096 B (example threshold)',
+      'TLS Certificate record size > 8192 B (example threshold)',
       'Certificate chain depth > 3 with total size > 6KB',
     ],
     falsePositiveRisk: 'medium',

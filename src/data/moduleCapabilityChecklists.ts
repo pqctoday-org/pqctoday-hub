@@ -487,7 +487,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
       'Cross-vendor interoperability test matrices (e.g., OpenSSL 3.6 ↔ BoringSSL ↔ wolfSSL ↔ Bouncy Castle).',
     ],
     evaluationMethod:
-      'Run known-answer cases first. Check that a modified signature fails verification. For ML-KEM, check implicit rejection against the expected alternative secret or authenticated-open failure on a modified ciphertext. Record the packet and completion results under a 1,500-byte MTU.',
+      'Run known-answer cases first. Check that a modified signature fails verification. For ML-KEM, check implicit rejection against the expected alternative secret or authenticated-open failure on a modified ciphertext. Record the packet and completion results under a 1,500 B MTU.',
     evidenceRequired:
       'CI test report showing 100% ACVP KAT pass, negative tamper rejection logs, and cross-vendor interop matrix.',
   },

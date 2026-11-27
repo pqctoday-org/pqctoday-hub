@@ -56,7 +56,7 @@ export const FHE_STEP_IO: Record<FheFlowId, StepIO[]> = {
     io(
       'Nothing from outside: the HSM entropy source plus the agreed parameter set (N = 2¹⁶, modulus chain, scale).',
       'keygen',
-      'The DRBG draws a 32-byte seed. A PRNG expands it into the ternary secret polynomial s, which is transformed into NTT form for fast arithmetic.',
+      'The DRBG draws a 32 B seed. A PRNG expands it into the ternary secret polynomial s, which is transformed into NTT form for fast arithmetic.',
       'A seed stored as a non-extractable key object that leaves only by replication to an authenticated HSM. s exists only in HSM memory.'
     ),
     io(
@@ -130,7 +130,7 @@ export const FHE_STEP_IO: Record<FheFlowId, StepIO[]> = {
     io(
       'The HSM entropy source and the TFHE parameter set (TFHE-rs 1.8.1 default parameters, custody configuration: LWE n = 918, GLWE N = 2,048, k = 1).',
       'keygen',
-      'The DRBG draws a 32-byte seed. A KDF derives TFHE-rs’s 128-bit Seed, and ClientKey::generate_with_seed expands it into a binary LWE key and a binary GLWE key.',
+      'The DRBG draws a 32 B seed. A KDF derives TFHE-rs’s 128-bit Seed, and ClientKey::generate_with_seed expands it into a binary LWE key and a binary GLWE key.',
       'The client key (a few hundred bytes of key bits, ~24 KB as stored), held in the HSM. Only the seed is persisted.'
     ),
     io(

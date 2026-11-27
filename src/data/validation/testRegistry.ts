@@ -430,7 +430,7 @@ const USE_ACVP_SUITE: RegisteredTest[] = [
         }),
         lc('acvp.02b.invalid-mac', `${slug}-short`, PROBE, 'state-error', [x(mech, 'verify')], {
           rowId: `hmac-probe-short-${slug}-{engine}`,
-          parameters: { hashAlg, mutation: 'truncated-by-1-byte' },
+          parameters: { hashAlg, mutation: 'truncated-by-1 B' },
           note: 'MAC one byte shorter than the CK_MAC_GENERAL_PARAMS length; asserts the CK_RV pinned per engine (both CKR_SIGNATURE_LEN_RANGE).',
         }),
       ]
@@ -744,7 +744,7 @@ const USE_ACVP_SUITE: RegisteredTest[] = [
   acvp(
     '05e.siggen-det',
     '§5e.1 (sections/mldsaDepth.ts)',
-    'ML-DSA deterministic sigGen byte-match at context 0/255, 8192-byte messages and the remaining HashML-DSA functions (sk via C_CreateObject)',
+    'ML-DSA deterministic sigGen byte-match at context 0/255, 8192 B messages and the remaining HashML-DSA functions (sk via C_CreateObject)',
     [...casesOf('mldsa_siggen_ctxmsg_test'), ...casesOf('mldsa_siggen_prehash_test')].map((c) =>
       mc(
         c.caseId,
@@ -758,7 +758,7 @@ const USE_ACVP_SUITE: RegisteredTest[] = [
   acvp(
     '05e.ctx-probes',
     '§5e.2 (sections/mldsaDepth.ts)',
-    'ML-DSA-44 context boundaries: 1-byte context sign + verify, 256-byte context refused at C_SignInit / C_VerifyInit',
+    'ML-DSA-44 context boundaries: 1 B context sign + verify, 256 B context refused at C_SignInit / C_VerifyInit',
     (() => {
       const base = manifestCase('mldsa_siggen_ctxmsg_test#/testGroups/0/tests/0')
       const ps = 'ML-DSA-44'
@@ -825,7 +825,7 @@ const USE_ACVP_SUITE: RegisteredTest[] = [
   acvp(
     '05f.sigver',
     '§5f.1 (sections/mldsaNegBoundary.ts)',
-    'ML-DSA NIST sigVer depth: 0-byte and 255-byte context cases of each pure group and every HashML-DSA case (SHA2-512/224 and SHA2-512/256 through the generic CKM_HASH_ML_DSA), upstream disposition',
+    'ML-DSA NIST sigVer depth: 0 B and 255 B context cases of each pure group and every HashML-DSA case (SHA2-512/224 and SHA2-512/256 through the generic CKM_HASH_ML_DSA), upstream disposition',
     casesOf('mldsa_sigver_depth_test').map((c) =>
       mc(
         c.caseId,
@@ -839,7 +839,7 @@ const USE_ACVP_SUITE: RegisteredTest[] = [
   acvp(
     '05f.det-neg',
     '§5f.2 (sections/mldsaNegBoundary.ts)',
-    'ML-DSA deterministic-sign negatives (product-authored): message bit flip / 1-byte context must not reproduce the NIST signature nor verify for the original input',
+    'ML-DSA deterministic-sign negatives (product-authored): message bit flip / 1 B context must not reproduce the NIST signature nor verify for the original input',
     casesOf('mldsa_siggen_ctxmsg_test')
       .filter((c) => c.parameters.contextBytes === 0)
       .flatMap((c) => {
@@ -869,7 +869,7 @@ const USE_ACVP_SUITE: RegisteredTest[] = [
   acvp(
     '05f.hedged',
     '§5f.3–4 (sections/mldsaNegBoundary.ts)',
-    'ML-DSA hedged signing at context 0 and 255 bytes: engine round-trip, independent-oracle verification (@noble/post-quantum), and mutated-message / mutated-context negatives',
+    'ML-DSA hedged signing at context 0 and 255 B: engine round-trip, independent-oracle verification (@noble/post-quantum), and mutated-message / mutated-context negatives',
     casesOf('mldsa_siggen_ctxmsg_test')
       .filter((c) => c.parameters.contextBytes === 0)
       .flatMap((c) =>
@@ -881,7 +881,7 @@ const USE_ACVP_SUITE: RegisteredTest[] = [
           Number(param(c, 'messageBytes'))
         )
       ),
-    'Key material from the empty-context case of mldsa_siggen_ctxmsg_test per parameter set; the 255-byte context is product-authored (00..FE). The hedged-rnd NIST sigGen groups stay the declaredUnreachable row mldsa-hedged-rnd.'
+    'Key material from the empty-context case of mldsa_siggen_ctxmsg_test per parameter set; the 255 B context is product-authored (00..FE). The hedged-rnd NIST sigGen groups stay the declaredUnreachable row mldsa-hedged-rnd.'
   ),
   acvp(
     '06',
@@ -1160,7 +1160,7 @@ const USE_ACVP_SUITE: RegisteredTest[] = [
   acvp(
     '09c.probes',
     '§9c.4 (sections/slhdsaAcvp.ts)',
-    'SLH-DSA-SHA2-128f product-authored probes: 256-byte context refused at C_SignInit; hedged signing randomized',
+    'SLH-DSA-SHA2-128f product-authored probes: 256 B context refused at C_SignInit; hedged signing randomized',
     (() => {
       const base = casesOf('slhdsa_siggen_det_test').find(
         (c) => c.parameters.parameterSet === 'SLH-DSA-SHA2-128f' && c.parameters.preHash === 'pure'
@@ -1284,7 +1284,7 @@ const USE_ACVP_SUITE: RegisteredTest[] = [
   acvp(
     '09d.hedged',
     '§9d.3b–c (sections/slhdsaCoverage.ts)',
-    'SLH-DSA hedged signing at context 0 and 255 bytes for the six "f" sets: engine round-trip, independent-oracle verification (@noble/post-quantum), and mutated-message / mutated-context negatives',
+    'SLH-DSA hedged signing at context 0 and 255 B for the six "f" sets: engine round-trip, independent-oracle verification (@noble/post-quantum), and mutated-message / mutated-context negatives',
     casesOf('slhdsa_ctx_test', '/sigGen/')
       .filter((c) => (SLH_F_SETS as readonly string[]).includes(param(c, 'parameterSet')))
       .flatMap((c) =>
@@ -1296,14 +1296,14 @@ const USE_ACVP_SUITE: RegisteredTest[] = [
           Number(param(c, 'messageBytes'))
         )
       ),
-    'Key material from the slhdsa_ctx_test sigGen entry of each set; the 255-byte context is the NIST one.'
+    'Key material from the slhdsa_ctx_test sigGen entry of each set; the 255 B context is the NIST one.'
   ),
   acvp(
     '09d.skips',
     '§9d.4 (sections/slhdsaCoverage.ts)',
     'SLH-DSA honest skip (the "s" sets\' product-authored sign rows: runtime budget)',
     [],
-    'Skip rows are evidence of nothing; the "s" sets keep their NIST deterministic byte-matches at context 0 and 255 bytes, and their sign cells stay without a negative case.'
+    'Skip rows are evidence of nothing; the "s" sets keep their NIST deterministic byte-matches at context 0 and 255 B, and their sign cells stay without a negative case.'
   ),
   acvp(
     '09e.prehash-siggen',
@@ -1561,19 +1561,15 @@ const USE_ACVP_SUITE: RegisteredTest[] = [
   acvp(
     '12b.probes',
     '§12b.2 (sections/aesCbcCtrAcvp.ts)',
-    'AES-CBC product-authored length / IV probes: 15-byte plaintext, 17-byte ciphertext, 15-byte IV — exact CK_RV pinned per engine',
+    'AES-CBC product-authored length / IV probes: 15 B plaintext, 17 B ciphertext, 15 B IV — exact CK_RV pinned per engine',
     (
       [
-        ['encLen15', 'encrypt', 'C_Encrypt of 15 bytes: CKR_DATA_LEN_RANGE on both engines.'],
-        [
-          'decLen17',
-          'decrypt',
-          'C_Decrypt of 17 bytes: CKR_ENCRYPTED_DATA_LEN_RANGE on both engines.',
-        ],
+        ['encLen15', 'encrypt', 'C_Encrypt of 15 B: CKR_DATA_LEN_RANGE on both engines.'],
+        ['decLen17', 'decrypt', 'C_Decrypt of 17 B: CKR_ENCRYPTED_DATA_LEN_RANGE on both engines.'],
         [
           'iv15',
           'encrypt',
-          'C_EncryptInit with a 15-byte IV: CKR_MECHANISM_PARAM_INVALID expected (§5.8.1); the Rust engine returns CKR_ARGUMENTS_BAD, which C_EncryptInit does not list — open gap rust-cbc-iv-length-arguments-bad.',
+          'C_EncryptInit with a 15 B IV: CKR_MECHANISM_PARAM_INVALID expected (§5.8.1); the Rust engine returns CKR_ARGUMENTS_BAD, which C_EncryptInit does not list — open gap rust-cbc-iv-length-arguments-bad.',
         ],
       ] as const
     ).map(([key, op, note]) =>
@@ -1871,7 +1867,7 @@ const USE_ACVP_SUITE: RegisteredTest[] = [
   acvp('27', '§27', 'SP 800-108 counter-mode KBKDF (output length only)', [
     lc('acvp.27', '1', PROBE, 'positive', [x('CKM_SP800_108_COUNTER_KDF', 'derive')], {
       rowId: 'sp800-108-kdf-{engine}',
-      note: 'Passes when 32 bytes come back; no expected output value is checked.',
+      note: 'Passes when 32 B come back; no expected output value is checked.',
     }),
   ]),
   acvp(
@@ -1896,7 +1892,7 @@ const USE_ACVP_SUITE: RegisteredTest[] = [
   acvp('29', '§29', 'SP 800-108 feedback-mode KBKDF (output length only)', [
     lc('acvp.29', '1', PROBE, 'positive', [x('CKM_SP800_108_FEEDBACK_KDF', 'derive')], {
       rowId: 'sp800-108-kdf-feedback-{engine}',
-      note: 'Passes when 32 bytes come back; no expected output value is checked.',
+      note: 'Passes when 32 B come back; no expected output value is checked.',
     }),
   ]),
   acvp('30', '§30', 'XMSS (SHA2_10_256) sign + verify', [
@@ -2151,7 +2147,7 @@ const USE_ACVP_SUITE: RegisteredTest[] = [
   acvp(
     '37.wycheproof-mldsa',
     '§20d (sections/wycheproofPqc.ts)',
-    'ML-DSA-44/65/87 — Project Wycheproof (Google / C2SP): verify (modified signatures, hint encodings, infinity-norm violations, wrong-length keys and signatures, contexts > 255 bytes) and deterministic sign from an expanded key or a seed',
+    'ML-DSA-44/65/87 — Project Wycheproof (Google / C2SP): verify (modified signatures, hint encodings, infinity-norm violations, wrong-length keys and signatures, contexts > 255 B) and deterministic sign from an expanded key or a seed',
     (['44', '65', '87'] as const).flatMap((v) => {
       const ps = `ML-DSA-${v}`
       return [
@@ -2187,7 +2183,7 @@ const USE_ACVP_SUITE: RegisteredTest[] = [
         ),
       ]
     }),
-    'Source: https://github.com/C2SP/wycheproof @ 3fa63dd0, Apache-2.0. `Internal` cases sign µ with the vendor CKM_ML_DSA_EXTERNAL_MU (0x403c). `Randomized` cases are not vendored (no PKCS #11 input for rnd). A negative case passes only when the engine refuses it with the code for that step: a key or seed at C_CreateObject / C_GenerateKeyPair with CKR_ATTRIBUTE_VALUE_INVALID, a context over 255 bytes at C_SignInit / C_VerifyInit with CKR_MECHANISM_PARAM_INVALID, or a signature at C_Verify with CKR_SIGNATURE_INVALID or CKR_SIGNATURE_LEN_RANGE. A refusal counts only at the step the flaw of the case belongs to. A public key of the wrong length passes if it is refused at import, or if the engine imports it and C_Verify then rejects the signature. These are the contract of the engines tested here. Any other error, including a key that imports and then fails C_Sign or C_Verify, is an error row, never a pass.'
+    'Source: https://github.com/C2SP/wycheproof @ 3fa63dd0, Apache-2.0. `Internal` cases sign µ with the vendor CKM_ML_DSA_EXTERNAL_MU (0x403c). `Randomized` cases are not vendored (no PKCS #11 input for rnd). A negative case passes only when the engine refuses it with the code for that step: a key or seed at C_CreateObject / C_GenerateKeyPair with CKR_ATTRIBUTE_VALUE_INVALID, a context over 255 B at C_SignInit / C_VerifyInit with CKR_MECHANISM_PARAM_INVALID, or a signature at C_Verify with CKR_SIGNATURE_INVALID or CKR_SIGNATURE_LEN_RANGE. A refusal counts only at the step the flaw of the case belongs to. A public key of the wrong length passes if it is refused at import, or if the engine imports it and C_Verify then rejects the signature. These are the contract of the engines tested here. Any other error, including a key that imports and then fails C_Sign or C_Verify, is an error row, never a pass.'
   ),
   // ── Multi-part message signing round-trip — sections/multiMessageSign.ts ──
   // Both engines advertise CKF_MULTI_MESSAGE on every signing mechanism since
@@ -2432,7 +2428,7 @@ const KAT_RUNNER: RegisteredTest[] = [
       { type: 'aeskw-wrap' }
     ),
   ]),
-  kat('aes-kwp-wrap', 'AES-KWP-256 wrap + unwrap round-trip (20-byte generic secret)', [
+  kat('aes-kwp-wrap', 'AES-KWP-256 wrap + unwrap round-trip (20 B generic secret)', [
     k(
       lc('kat.aes-kwp-wrap', '1', RT, 'positive', [
         x('CKM_AES_KEY_WRAP_KWP', 'wrap', 'AES-256'),
@@ -2852,7 +2848,7 @@ const MECHANISM_PROBES: RegisteredTest[] = [
   ),
   probe(
     'symmetric-aes-key-wrap-pad',
-    'CKM_AES_KEY_WRAP_PAD wrap + unwrap of a 20-byte secret (AES-256 KEK)',
+    'CKM_AES_KEY_WRAP_PAD wrap + unwrap of a 20 B secret (AES-256 KEK)',
     [
       x('CKM_AES_KEY_GEN', 'generate-key', 'AES-256'),
       x('CKM_AES_KEY_WRAP_PAD', 'wrap', 'AES-256'),
@@ -3016,7 +3012,7 @@ const V33_DRAFT_FEATURES: RegisteredTest[] = [
   v33Test(
     'composite-kem-roundtrip',
     'v33DraftFeatures roundTripKemSet()',
-    'Composite ML-KEM round trip per parameter set (generate, encapsulate, decapsulate, equal 32-byte secrets)',
+    'Composite ML-KEM round trip per parameter set (generate, encapsulate, decapsulate, equal 32 B secrets)',
     V33_KEM_SETS.map((s) =>
       lc(
         'v33.composite-kem-roundtrip',

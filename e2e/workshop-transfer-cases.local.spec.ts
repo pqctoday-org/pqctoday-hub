@@ -28,12 +28,7 @@ const cases = [
   ['slh-dsa', 1, /context release-v1/, /verifier is supposed to require release-v2/],
   ['aerospace-pqc', 5, /mission moves launch/, /^2029$/],
   ['ot-pqc', 5, /standby signer is restored/, /Block signing on the restored state/],
-  [
-    'platform-eng-pqc',
-    4,
-    /encoded envelope adds 700 bytes/,
-    /exceeds the receiver limit by 364 bytes/,
-  ],
+  ['platform-eng-pqc', 4, /encoded envelope adds 700 B/, /exceeds the receiver limit by 364 B/],
   [
     'soc-implementation-pqc',
     4,

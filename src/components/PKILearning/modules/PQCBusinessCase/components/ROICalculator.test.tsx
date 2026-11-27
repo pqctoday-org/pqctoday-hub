@@ -107,8 +107,8 @@ describe('ROICalculator', () => {
   it('renders the executive framing banner and all four KPI cards', () => {
     renderCalc()
     expect(screen.getByText(/Board-ready business case/i)).toBeInTheDocument()
-    expect(screen.getByText(/Total Cost \(3yr\)/i)).toBeInTheDocument()
-    expect(screen.getByText(/Cost of Inaction \(3yr\)/i)).toBeInTheDocument()
+    expect(screen.getByText(/Total Cost \(3 yr\)/i)).toBeInTheDocument()
+    expect(screen.getByText(/Cost of Inaction \(3 yr\)/i)).toBeInTheDocument()
     expect(screen.getByText(/NPV @ 10%/i)).toBeInTheDocument()
     expect(screen.getByText(/Payback Period/i)).toBeInTheDocument()
   })

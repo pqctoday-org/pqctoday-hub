@@ -372,7 +372,7 @@ export const PQCJWTSigning: React.FC = () => {
           <div className="space-y-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-[10px] font-bold text-primary mb-1">
-                Public Key ({keypair.publicKey.length.toLocaleString()} bytes)
+                Public Key ({keypair.publicKey.length.toLocaleString()} B)
               </div>
               <code className="text-[10px] font-mono text-foreground/70 break-all">
                 {bytesToHex(keypair.publicKey).substring(0, 192)}
@@ -384,7 +384,7 @@ export const PQCJWTSigning: React.FC = () => {
                 Private Key{' '}
                 {keypair.hsmHandles
                   ? `(handle ${keypair.hsmHandles.privHandle} — sealed in SoftHSM3)`
-                  : `(${keypair.secretKey.length.toLocaleString()} bytes, in-browser)`}
+                  : `(${keypair.secretKey.length.toLocaleString()} B, in-browser)`}
               </div>
               {!keypair.hsmHandles && (
                 <code className="text-[10px] font-mono text-foreground/70 break-all">
@@ -419,8 +419,8 @@ export const PQCJWTSigning: React.FC = () => {
                       )}
                     </pre>
                     <p className="text-[10px] text-muted-foreground mt-1">
-                      Per RFC 9964 §3, ML-DSA private keys are encoded as the 32-byte FIPS 204
-                      KeyGen seed (not the expanded secret key).
+                      Per RFC 9964 §3, ML-DSA private keys are encoded as the 32 B FIPS 204 KeyGen
+                      seed (not the expanded secret key).
                       {keypair.hsmHandles && ' Seed sealed in SoftHSM3 — omitted from JWK above.'}
                     </p>
                   </>
@@ -585,7 +585,7 @@ export const PQCJWTSigning: React.FC = () => {
             <div className="bg-muted/50 rounded p-2 border border-border">
               <div className="text-muted-foreground">Total</div>
               <div className="font-mono font-medium text-foreground">
-                {signedJwt.token.length} chars ({(signedJwt.token.length / 1024).toFixed(1)} KB)
+                {signedJwt.token.length} chars ({(signedJwt.token.length / 1024).toFixed(1)} KiB)
               </div>
             </div>
           </div>
@@ -638,8 +638,8 @@ export const PQCJWTSigning: React.FC = () => {
             </div>
           </div>
           <p className="text-[10px] text-muted-foreground mt-2">
-            {selectedAlg} signature is {signedJwt.signature.length.toLocaleString()} bytes vs{' '}
-            {ES256_SIG_BYTES} bytes for ES256 — a{' '}
+            {selectedAlg} signature is {signedJwt.signature.length.toLocaleString()} B vs{' '}
+            {ES256_SIG_BYTES} B for ES256 — a{' '}
             {Math.round(signedJwt.signature.length / ES256_SIG_BYTES)}× increase.
           </p>
         </div>

@@ -107,13 +107,13 @@ export function Pkcs11CertificateDemo({ engine }: { engine: KmipEngine }) {
                 <dt className="text-muted-foreground">CKA_ID</dt>
                 <dd>{attrs.ckaId}</dd>
                 <dt className="text-muted-foreground">CKA_VALUE</dt>
-                <dd>{attrs.ckaValueLen} bytes (the certificate DER)</dd>
+                <dd>{attrs.ckaValueLen} B (the certificate DER)</dd>
                 <dt className="text-muted-foreground">CKA_SUBJECT</dt>
                 <dd>
-                  {attrs.ckaSubjectDerLen} bytes DER — CN={attrs.subjectCn ?? '(unparsed)'}
+                  {attrs.ckaSubjectDerLen} B DER — CN={attrs.subjectCn ?? '(unparsed)'}
                 </dd>
                 <dt className="text-muted-foreground">CKA_ISSUER</dt>
-                <dd>{attrs.ckaIssuerDerLen} bytes DER (self-signed, same as Subject)</dd>
+                <dd>{attrs.ckaIssuerDerLen} B DER (self-signed, same as Subject)</dd>
                 <dt className="text-muted-foreground">CKA_SERIAL_NUMBER</dt>
                 <dd>{attrs.ckaSerialNumberHex}</dd>
               </dl>

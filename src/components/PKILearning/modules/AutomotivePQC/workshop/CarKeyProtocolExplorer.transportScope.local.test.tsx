@@ -22,21 +22,21 @@ describe('Car key explorer: fictional sample with separate network and radio fig
   it('shows the pinned whole-flow totals and the network and radio split', () => {
     render(<CarKeyProtocolExplorer />)
     fireEvent.click(screen.getByRole('button', { name: /^NFC/ }))
-    expect(screen.getByText('2,164 bytes')).toBeInTheDocument()
-    expect(screen.getByText(/1,540 bytes in 5/)).toBeInTheDocument()
+    expect(screen.getByText('2,164 B')).toBeInTheDocument()
+    expect(screen.getByText(/1,540 B in 5/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('switch', { name: 'Toggle PQC mode' }))
-    expect(screen.getByText('38,604 bytes')).toBeInTheDocument()
-    expect(screen.getByText(/25,356 bytes in 5/)).toBeInTheDocument()
+    expect(screen.getAllByText('38,604 B').length).toBeGreaterThan(0)
+    expect(screen.getByText(/25,356 B in 5/)).toBeInTheDocument()
     expect(screen.getByText(/NFC 57 fragments/)).toBeInTheDocument()
   })
 
-  it('explains 5 + 5 = 10 fragments for the 2,272-byte key agreement over NFC', () => {
+  it('explains 5 + 5 = 10 fragments for the 2,272 B key agreement over NFC', () => {
     render(<CarKeyProtocolExplorer />)
     selectNfcAndPqc()
     const alert = screen.getByText(/This calculation assumes short NFC commands/)
     expect(alert).toHaveTextContent('not a universal ISO 7816 APDU limit')
     expect(alert).toHaveTextContent('5 + 5 = 10 fragments')
-    expect(alert).toHaveTextContent('2,272 bytes')
+    expect(alert).toHaveTextContent('2,272 B')
     fireEvent.click(screen.getByRole('button', { name: /^BLE Range/ }))
     expect(
       screen.queryByText(/This calculation assumes short NFC commands/)
@@ -84,9 +84,9 @@ describe('Car key explorer: fictional sample with separate network and radio fig
         <AutomotivePQCExercises onNavigateToWorkshop={() => {}} />
       </MemoryRouter>
     )
-    const text = screen.getByText(/ML-KEM-768 public value \(1,184 bytes\) takes/).textContent ?? ''
-    expect(text).toContain('5 + 5 = 10 fragments for 2,272 bytes')
-    expect(text).toContain('2,164 payload bytes classical and 38,604 bytes PQC')
+    const text = screen.getByText(/ML-KEM-768 public value \(1,184 B\) takes/).textContent ?? ''
+    expect(text).toContain('5 + 5 = 10 fragments for 2,272 B')
+    expect(text).toContain('2,164 payload bytes classical and 38,604 B PQC')
     expect(text).not.toMatch(/800ms|9\+ APDUs|~120ms/)
   })
 })

@@ -139,7 +139,7 @@ const SIGNING_WORKFLOWS: Record<PackageType, SigningWorkflow> = {
           step: '5. Lab only: detached ML-DSA-65 signature',
           command:
             '# No package manager checks this. It shows the signature size and the\n# verification step only; trust depends on how the verifier obtains the\n# public key (use a channel independent of the download) and on the\n# verifier being run by hand or by your own tooling.\nopenssl genpkey -algorithm ML-DSA-65 -out signing-key.pem\nopenssl pkey -in signing-key.pem -pubout -out signing-key-pub.pem\nopenssl pkeyutl -sign -inkey signing-key.pem -rawin \\\n  -in mypackage-1.0-1.x86_64.rpm \\\n  -out mypackage-1.0-1.x86_64.rpm.mldsa65.sig\n\nopenssl pkeyutl -verify -pubin -inkey signing-key-pub.pem -rawin \\\n  -in mypackage-1.0-1.x86_64.rpm \\\n  -sigfile mypackage-1.0-1.x86_64.rpm.mldsa65.sig',
-          artifact: 'Detached 3,309-byte ML-DSA-65 signature; verified by hand, not by rpm or dnf',
+          artifact: 'Detached 3,309 B ML-DSA-65 signature; verified by hand, not by rpm or dnf',
         },
       ],
     },
@@ -249,7 +249,7 @@ const SIGNING_WORKFLOWS: Record<PackageType, SigningWorkflow> = {
           step: '2. Sign Release with a detached signature (lab)',
           command:
             '# This lesson cites no apt release that reads this file. It sits beside\n# the OpenPGP-signed InRelease, which is what apt checks today.\nopenssl pkeyutl -sign -inkey archive-signing-key.pem -rawin \\\n  -in Release -out Release.mldsa65.sig',
-          artifact: 'Detached Release.mldsa65.sig (3,309 bytes) next to the unchanged InRelease',
+          artifact: 'Detached Release.mldsa65.sig (3,309 B) next to the unchanged InRelease',
         },
         {
           id: 'p3',

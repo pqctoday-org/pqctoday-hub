@@ -520,7 +520,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
             [
               <>ML-KEM.Encaps</>,
               <>
-                32-byte <code>m</code> drawn inside the module; Encaps_internal(ek, m) takes it as
+                32 B <code>m</code> drawn inside the module; Encaps_internal(ek, m) takes it as
                 input <Cite s="fips203" at="Alg. 17, 20" />
               </>,
               <>Byte-exact testing needs the internal interface with the server’s m.</>,
@@ -602,8 +602,8 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
               <>
                 Standard PKCS#11 has no field for <code>m</code>: C_EncapsulateKey takes a
                 public-key handle and a template <Cite s="pkcs11" at="§5.18.8" />. This HSM accepts{' '}
-                <code>m</code> (32 bytes) as an optional test input, the CKM_ML_KEM mechanism
-                parameter <Cite s="fips203" at="Alg. 17" />
+                <code>m</code> (32 B) as an optional test input, the CKM_ML_KEM mechanism parameter{' '}
+                <Cite s="fips203" at="Alg. 17" />
               </>,
               <>
                 Executed on both engines in the Playground suite and in Step 3: c and k are

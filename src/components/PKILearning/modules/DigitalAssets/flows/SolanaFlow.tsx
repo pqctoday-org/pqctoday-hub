@@ -101,14 +101,13 @@ export const SolanaFlow: React.FC<SolanaFlowProps> = ({ onBack, onComplete }) =>
             <br />
             1. User enters or generates a 12/24-word BIP-39 <InfoTooltip term="bip39" /> mnemonic
             <br />
-            2. PBKDF2-HMAC-SHA512 derives a 64-byte root seed from the mnemonic + optional
-            passphrase
+            2. PBKDF2-HMAC-SHA512 derives a 64 B root seed from the mnemonic + optional passphrase
             <br />
             3. <InfoTooltip term="slip0010" /> derives the Ed25519 child key via path{' '}
             <code className="text-xs font-mono bg-muted px-1 rounded">m/44'/501'/0'/0'</code> using
             HMAC-SHA512 (hardened derivation only — standard BIP-32 does not support Ed25519)
             <br />
-            The final 32-byte value is the same Ed25519 seed this demo generates directly. The
+            The final 32 B value is the same Ed25519 seed this demo generates directly. The
             cryptographic operations from step 2 onward are identical regardless of how the seed was
             derived.{' '}
             <span className="text-xs text-muted-foreground">
@@ -142,7 +141,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             <br />
             <strong>Ed25519 Public Key Derivation:</strong> Unlike ECDSA which uses point
             multiplication on a Weierstrass curve, Ed25519 uses the twisted Edwards curve for faster
-            computation. The public key is exactly 32 bytes (256 bits).
+            computation. The public key is exactly 32 B (256 bits).
             <br />
             <br />
             <strong>
@@ -150,11 +149,11 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
               <code className="text-xs font-mono bg-muted px-1 rounded">CKA_PUBLIC_KEY_INFO</code>:
             </strong>{' '}
             The HSM returns the public key as a DER-encoded SubjectPublicKeyInfo (SPKI) structure,
-            not raw bytes. SPKI wraps the 32-byte Ed25519 point in an ASN.1 envelope:{' '}
+            not raw bytes. SPKI wraps the 32 B Ed25519 point in an ASN.1 envelope:{' '}
             <code className="text-xs font-mono bg-muted px-1 rounded">
               SEQUENCE &#123; AlgorithmIdentifier, BIT STRING &#123; pubkey &#125; &#125;
             </code>
-            . The raw 32-byte public key is extracted from the last 32 bytes of this structure.{' '}
+            . The raw 32 B public key is extracted from the last 32 B of this structure.{' '}
             <code className="text-xs font-mono bg-muted px-1 rounded">CKA_VALUE</code> is a
             different attribute (raw key material) — for Ed25519 public keys, PKCS#11 v3.2 mandates{' '}
             <code className="text-xs font-mono bg-muted px-1 rounded">CKA_PUBLIC_KEY_INFO</code> for
@@ -174,13 +173,13 @@ const pubKeyBytes = spki.slice(-32) // 32 bytes (Ed25519 raw public key)`,
         title: '3. Generate Source Address',
         description: (
           <>
-            The Solana address is simply the Base58 <InfoTooltip term="base58" /> encoding of the
-            32-byte public key. Unlike Bitcoin (which hashes the public key) or Ethereum (which
-            hashes and takes last 20 bytes), Solana uses the raw public key directly.
+            The Solana address is simply the Base58 <InfoTooltip term="base58" /> encoding of the 32
+            B public key. Unlike Bitcoin (which hashes the public key) or Ethereum (which hashes and
+            takes last 20 B), Solana uses the raw public key directly.
             <br />
             <br />
             <strong>Why Direct Encoding?</strong> Solana prioritizes performance and simplicity. The
-            32-byte Ed25519 public key is already compact and secure, so no additional hashing is
+            32 B Ed25519 public key is already compact and secure, so no additional hashing is
             needed.
             <br />
             <br />
@@ -248,7 +247,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             <br />
             <strong>Address Verification:</strong> Always verify the recipient address before
             sending funds. Solana addresses are case-sensitive and{' '}
-            <strong>43–44 characters long</strong> (32 bytes of Ed25519 public key Base58-encoded —
+            <strong>43–44 characters long</strong> (32 B of Ed25519 public key Base58-encoded —
             never as short as 32 characters).
           </>
         ),
@@ -343,7 +342,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             value: `[0] ${sourceAddress || '(source)'} — Signer + Fee Payer + Writable\n[1] ${editableRecipientAddress || recipientAddress || '(recipient)'} — Writable\n[2] 11111111111111111111111111111111 — System Program (Read-Only)`,
             description: (
               <>
-                Ordered array of 32-byte addresses. Index 0 is the fee payer and must sign. Index 1
+                Ordered array of 32 B addresses. Index 0 is the fee payer and must sign. Index 1
                 (recipient) is writable so its lamport balance can increase. Index 2 is the System
                 Program — the native program that executes SOL transfers.
                 <span className="flex items-center gap-1 mt-1.5 text-status-error font-semibold">
@@ -365,7 +364,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             label: 'Instructions',
             value: '[{ programIdIndex: 2, accounts: [0, 1], data: "020000000065cd1d00000000" }]',
             description:
-              'programIdIndex: 2 points to the System Program. accounts: [0,1] are the source and destination indices. data encodes the System Program Transfer instruction: 4-byte type (02000000 LE = 2) + 8-byte amount (0065cd1d00000000 LE = 500,000,000 lamports). This is the native System Program format — Anchor programs use an 8-byte SHA-256 discriminator prefix instead.',
+              'programIdIndex: 2 points to the System Program. accounts: [0,1] are the source and destination indices. data encodes the System Program Transfer instruction: 4 B type (02000000 LE = 2) + 8 B amount (0065cd1d00000000 LE = 500,000,000 lamports). This is the native System Program format — Anchor programs use an 8 B SHA-256 discriminator prefix instead.',
           },
           {
             label: 'System Program',
@@ -376,16 +375,16 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
           {
             label: 'Wire Format (Binary)',
             value:
-              'Header(3B) | compact-u16(nKeys) | Keys(n×32B) | Blockhash(32B) | compact-u16(nInstr) | Instructions',
+              'Header(3 B) | compact-u16(nKeys) | Keys(n×32 B) | Blockhash(32 B) | compact-u16(nInstr) | Instructions',
             description:
-              "Production Solana messages use compact binary, not JSON. compact-u16 is Solana's variable-length encoding: small values fit in one byte and larger ones in two or three, with a continuation bit. Each instruction is: 1-byte programIdIndex | compact-u16 account count | account indices | compact-u16 data length | raw data. The full serialized message is base58- or base64-encoded for transmission.",
+              "Production Solana messages use compact binary, not JSON. compact-u16 is Solana's variable-length encoding: small values fit in one byte and larger ones in two or three, with a continuation bit. Each instruction is: 1 B programIdIndex | compact-u16 account count | account indices | compact-u16 data length | raw data. The full serialized message is base58- or base64-encoded for transmission.",
           },
           {
             label: 'Wire Format (Example)',
             value:
-              '01 00 01 03 [src 32B] [dst 32B] [sysprog 32B] [blockhash 32B] 01 02 02 00 01 0C 02000000 0065cd1d00000000',
+              '01 00 01 03 [src 32 B] [dst 32 B] [sysprog 32 B] [blockhash 32 B] 01 02 02 00 01 0C 02000000 0065cd1d00000000',
             description:
-              'Breakdown: 01=1 required sig | 00=0 readonly signed | 01=1 readonly unsigned | 03=3 account keys | [3×32B keys] | [32B blockhash] | 01=1 instruction | programIdx=02 | 02 account indices=[00,01] | 0C=12 bytes data | 02000000 0065cd1d00000000. The signed transaction prepends [1 sig slot (64B)] before the message.',
+              'Breakdown: 01=1 required sig | 00=0 readonly signed | 01=1 readonly unsigned | 03=3 account keys | [3×32 B keys] | [32 B blockhash] | 01=1 instruction | programIdx=02 | 02 account indices=[00,01] | 0C=12 B data | 02000000 0065cd1d00000000. The signed transaction prepends [1 sig slot (64 B)] before the message.',
           },
           {
             label: 'Modern Solana Features',
@@ -417,7 +416,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             <br />
             <strong>Demo vs Production — What Gets Signed:</strong>{' '}
             <span className="text-status-warning font-medium">
-              This demo signs the JSON representation of the message (UTF-8 bytes).
+              This demo signs the JSON representation of the message (UTF-8 B).
             </span>{' '}
             In production, Solana wallets sign the <strong>compact binary wire format</strong> shown
             in step 7 — the same byte sequence that validators receive over the network. The JSON is
@@ -428,7 +427,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             <br />
             <strong>EdDSA Signing Steps (RFC 8032):</strong>
             <br />
-            1. Expand the 32-byte seed with SHA-512 → scalar{' '}
+            1. Expand the 32 B seed with SHA-512 → scalar{' '}
             <code className="text-xs font-mono bg-muted px-1 rounded">s</code> + nonce prefix
             <br />
             2. Compute nonce{' '}
@@ -448,7 +447,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             5. Scalar{' '}
             <code className="text-xs font-mono bg-muted px-1 rounded">S = (r + k·s) mod ℓ</code>
             <br />
-            6. Signature = R (32 bytes) ‖ S (32 bytes) = <strong>64 bytes total</strong>
+            6. Signature = R (32 B) ‖ S (32 B) = <strong>64 B total</strong>
           </>
         ),
         code: `// SoftHSMv3 Signing (CKM_EDDSA)
@@ -751,7 +750,7 @@ Note: Address derived from the HSM Ed25519 public key.`
 
       const transFilename = artifacts.saveTransaction('solana', msgBytes)
 
-      result = `Solana Message Structure (to be serialized and signed):\n${msgString}\n\n========================================\nRAW MESSAGE BYTES (Hex)\n========================================\nMessage Length: ${msgBytes.length} bytes\n\nHex String:\n${bytesToHex(msgBytes)}\n\n========================================\nMESSAGE INTEGRITY FINGERPRINT\n========================================\nSHA-256: ${msgDigest}\n\nStep 8 will sign these exact bytes. The fingerprint is verified before signing\nto guarantee the signed payload matches what you see here.\n\n📂 Artifact Saved: ${transFilename}`
+      result = `Solana Message Structure (to be serialized and signed):\n${msgString}\n\n========================================\nRAW MESSAGE BYTES (Hex)\n========================================\nMessage Length: ${msgBytes.length} B\n\nHex String:\n${bytesToHex(msgBytes)}\n\n========================================\nMESSAGE INTEGRITY FINGERPRINT\n========================================\nSHA-256: ${msgDigest}\n\nStep 8 will sign these exact bytes. The fingerprint is verified before signing\nto guarantee the signed payload matches what you see here.\n\n📂 Artifact Saved: ${transFilename}`
     } else if (step.id === 'sign') {
       const message = {
         header: {
@@ -793,7 +792,7 @@ Note: Address derived from the HSM Ed25519 public key.`
           const integrityLine = expectedDigest
             ? `Message Integrity: ${digestMatch ? '✅ SHA-256 matches step 7 fingerprint' : '❌ SHA-256 MISMATCH — bytes differ from visualized message!'}\nSHA-256: ${actualDigest}`
             : `SHA-256: ${actualDigest} (run step 7 first to establish fingerprint)`
-          result.SoftHSMv3 = `Signature computed inside WebAssembly SoftHSM via C_Sign.\nSignature Length: ${hsmSig.length} bytes\nSignature (Hex): ${sigHex}\nSignature (Base58): ${sigBase58}\n\n${integrityLine}\n\nC_SignInit + C_Sign trace in PKCS#11 Log below.`
+          result.SoftHSMv3 = `Signature computed inside WebAssembly SoftHSM via C_Sign.\nSignature Length: ${hsmSig.length} B\nSignature (Hex): ${sigHex}\nSignature (Base58): ${sigBase58}\n\n${integrityLine}\n\nC_SignInit + C_Sign trace in PKCS#11 Log below.`
         } catch (e) {
           // Re-throw — a failed HSM sign must not mark this step complete.
           // Previously this only wrote an error string into result.SoftHSMv3

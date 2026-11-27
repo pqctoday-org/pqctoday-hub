@@ -212,8 +212,8 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip>-44/65/87 (
             <InlineTooltip term="FIPS 204">FIPS 204</InlineTooltip>), along with a new{' '}
             <code className="text-foreground/70">kty="AKP"</code> (Algorithm Key Pair) key type that
-            carries a 32-byte FIPS 204 seed as the private key. ML-DSA replaces ECDSA and RSA for
-            JWT signing. The rest of the JOSE PQC stack is still in draft: SLH-DSA (
+            carries a 32 B FIPS 204 seed as the private key. ML-DSA replaces ECDSA and RSA for JWT
+            signing. The rest of the JOSE PQC stack is still in draft: SLH-DSA (
             <code className="text-foreground/70">draft-ietf-cose-sphincs-plus-10</code>, two
             parameter sets), PQ/T composite signatures (
             <code className="text-foreground/70">draft-ietf-jose-pq-composite-sigs-06</code>), and
@@ -232,8 +232,8 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                 <p>
                   <InlineTooltip term="NIST">NIST</InlineTooltip> Level 2
                 </p>
-                <p>Public key: 1,312 bytes</p>
-                <p>Signature: 2,420 bytes</p>
+                <p>Public key: 1,312 B</p>
+                <p>Signature: 2,420 B</p>
                 <p className="text-foreground/70 italic">
                   Category 2: at least as hard as a SHA-256 collision search
                 </p>
@@ -243,8 +243,8 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
               <div className="text-xs font-bold text-primary mb-1">ML-DSA-65</div>
               <div className="text-xs text-muted-foreground space-y-1">
                 <p>NIST Level 3</p>
-                <p>Public key: 1,952 bytes</p>
-                <p>Signature: 3,309 bytes</p>
+                <p>Public key: 1,952 B</p>
+                <p>Signature: 3,309 B</p>
                 <p className="text-foreground/70 italic">
                   Category 3 (≈ AES-192); this module&apos;s default example, not a NIST
                   recommendation
@@ -255,8 +255,8 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
               <div className="text-xs font-bold text-primary mb-1">ML-DSA-87</div>
               <div className="text-xs text-muted-foreground space-y-1">
                 <p>NIST Level 5</p>
-                <p>Public key: 2,592 bytes</p>
-                <p>Signature: 4,627 bytes</p>
+                <p>Public key: 2,592 B</p>
+                <p>Signature: 4,627 B</p>
                 <p className="text-foreground/70 italic">
                   Category 5 (≈ AES-256); the level CNSA 2.0 requires
                 </p>
@@ -293,7 +293,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             <code className="text-foreground/70">HPKE-9</code> (ML-KEM-768 + X25519, the X-Wing
             hybrid) from <code className="text-foreground/70">draft-ietf-jose-hpke-pq-pqt</code>.
             There is no <code className="text-foreground/70">&quot;enc&quot;</code>, because HPKE
-            itself encrypts the payload. The JWE Encrypted Key holds the 1,088-byte (or 1,120-byte)
+            itself encrypts the payload. The JWE Encrypted Key holds the 1,088 B (or 1,120 B)
             encapsulated secret, and the IV and Authentication Tag segments are empty. A recipient
             must still check that <code className="text-foreground/70">&quot;alg&quot;</code> is one
             it expects for that key before decrypting.
@@ -457,14 +457,14 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             The most significant practical impact of PQC JWTs is <strong>token size</strong>.
-            ML-DSA-65 signatures are 3,309 bytes vs 64 bytes for ES256 &mdash; about 52 times as
-            many signature bytes. This has cascading effects on HTTP headers, cookies, bandwidth,
-            and storage.
+            ML-DSA-65 signatures are 3,309 B vs 64 B for ES256 &mdash; about 52 times as many
+            signature bytes. This has cascading effects on HTTP headers, cookies, bandwidth, and
+            storage.
           </p>
           <div className="space-y-3">
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="text-muted-foreground">ES256 JWT (~300 bytes)</span>
+                <span className="text-muted-foreground">ES256 JWT (~300 B)</span>
                 <span className="font-mono text-foreground">~300 B</span>
               </div>
               <div className="w-full bg-muted rounded-full h-3">
@@ -476,7 +476,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             </div>
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="text-muted-foreground">ML-DSA-65 JWT (~4,700 bytes)</span>
+                <span className="text-muted-foreground">ML-DSA-65 JWT (~4,700 B)</span>
                 <span className="font-mono text-foreground">~4.7 KB (4,412 + 300 B)</span>
               </div>
               <div className="w-full bg-muted rounded-full h-3">

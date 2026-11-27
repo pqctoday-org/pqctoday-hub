@@ -111,7 +111,7 @@ const FrequencyHistogram: React.FC<{
             <div
               key={i}
               className="flex-1 flex flex-col items-center justify-end h-full"
-              title={`${binLabel(i)}: ${count} bytes`}
+              title={`${binLabel(i)}: ${count} B`}
             >
               <div
                 className="w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
@@ -270,7 +270,7 @@ const SourceCard: React.FC<{
     ) : result ? (
       <>
         <div className="flex justify-between items-center mb-1">
-          <p className="text-xs text-muted-foreground">{result.data.length} bytes returned</p>
+          <p className="text-xs text-muted-foreground">{result.data.length} B returned</p>
           <CopyButton
             text={formatHex(result.data)}
             label="Copy hex"
@@ -321,7 +321,7 @@ export const RandomGenerationDemo: React.FC = () => {
 
   const byteCountItems = BYTE_COUNT_OPTIONS.map((n) => ({
     id: String(n),
-    label: `${n} bytes`,
+    label: `${n} B`,
   }))
 
   const toggleSource = useCallback((id: SourceId) => {
@@ -517,7 +517,7 @@ export const RandomGenerationDemo: React.FC = () => {
       <div className="glass-panel p-4 space-y-3" data-testid="appearance-prediction">
         <div className="text-xs font-bold text-primary uppercase tracking-wider">1 · Predict</div>
         <h3 className="text-sm font-semibold text-foreground">
-          Which 128-byte sample will look less random?
+          Which 128 B sample will look less random?
         </h3>
         <p className="text-xs text-muted-foreground">
           Commit to a prediction before generating. You will test whether appearance reveals
@@ -684,7 +684,7 @@ export const RandomGenerationDemo: React.FC = () => {
             The pictures may look alike. That is the result.
           </h3>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            A {byteCount}-byte snapshot is too small—and visual inspection is the wrong tool—to
+            A {byteCount} B snapshot is too small—and visual inspection is the wrong tool—to
             establish unpredictability. The timestamp LCG can resemble Web Crypto here even though
             its output can be reproduced from a small seed search.
           </p>

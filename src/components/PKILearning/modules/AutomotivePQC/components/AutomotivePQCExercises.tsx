@@ -20,7 +20,7 @@ function carKeyObservation(): string {
   const pqc = summarizeCarKeyFlow(flow, 'pqc')
   const publicFragments = fragmentCount('nfc', 1184)
   const returnFragments = fragmentCount('nfc', 1088)
-  return `This is a fictional sample, not the CCC wire format. Under the sample assumption of 256-byte NFC fragments, the ML-KEM-768 public value (1,184 bytes) takes ${publicFragments} fragments and the returned ciphertext (1,088 bytes) takes ${returnFragments} more: ${publicFragments} + ${returnFragments} = ${publicFragments + returnFragments} fragments for 2,272 bytes, because they are separate messages. The whole flow adds up to ${classical.totalBytes.toLocaleString()} payload bytes classical and ${pqc.totalBytes.toLocaleString()} bytes PQC, of which the carmaker network carries ${(classical.transports.network?.bytes ?? 0).toLocaleString()} and ${(pqc.transports.network?.bytes ?? 0).toLocaleString()} and the local NFC radio the rest. Local key derivation is not transmitted and radio discovery events are not counted. BLE uses larger fragments (512 bytes in this sample), and UWB ranging carries only a 16-byte ranging message. The page assumes no elapsed time: any time you see comes from the service times you type in.`
+  return `This is a fictional sample, not the CCC wire format. Under the sample assumption of 256 B NFC fragments, the ML-KEM-768 public value (1,184 B) takes ${publicFragments} fragments and the returned ciphertext (1,088 B) takes ${returnFragments} more: ${publicFragments} + ${returnFragments} = ${publicFragments + returnFragments} fragments for 2,272 B, because they are separate messages. The whole flow adds up to ${classical.totalBytes.toLocaleString()} payload bytes classical and ${pqc.totalBytes.toLocaleString()} B PQC, of which the carmaker network carries ${(classical.transports.network?.bytes ?? 0).toLocaleString()} and ${(pqc.transports.network?.bytes ?? 0).toLocaleString()} and the local NFC radio the rest. Local key derivation is not transmitted and radio discovery events are not counted. BLE uses larger fragments (512 B in this sample), and UWB ranging carries only a 16 B ranging message. The page assumes no elapsed time: any time you see comes from the service times you type in.`
 }
 
 export interface WorkshopConfig {
@@ -68,7 +68,7 @@ export const AutomotivePQCExercises: React.FC<ExercisesProps> = ({
       badge: 'Sensor',
       badgeColor: 'bg-secondary/10 text-secondary border-secondary/50',
       observe:
-        'The size trade is the one you can rely on: FN-DSA-512 signatures are 666 bytes against ML-DSA-44’s 2,420, which is what matters on CAN FD, while LiDAR on Ethernet can carry either. The speed trade runs the other way — ML-DSA-44 signs faster than FN-DSA-512 — but per-frame timings depend entirely on the target silicon and whether it has a hardware accelerator, so measure on YOUR ECU against your frame budget rather than trusting a figure from someone else’s board.',
+        'The size trade is the one you can rely on: FN-DSA-512 signatures are 666 B against ML-DSA-44’s 2,420, which is what matters on CAN FD, while LiDAR on Ethernet can carry either. The speed trade runs the other way — ML-DSA-44 signs faster than FN-DSA-512 — but per-frame timings depend entirely on the target silicon and whether it has a hardware accelerator, so measure on YOUR ECU against your frame budget rather than trusting a figure from someone else’s board.',
       config: { step: 1 },
     },
     {

@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { useOpenSSL } from './hooks/useOpenSSL'
 import { Button } from '@/components/ui/button'
-import { formatSessionTime } from '@/lib/format'
+import { formatBytes, formatSessionTime } from '@/lib/format'
 
 export const FileManager = () => {
   const { files, removeFile, addFile, editingFile, setEditingFile } = useOpenSSLStore()
@@ -67,10 +67,7 @@ export const FileManager = () => {
     }
   }
 
-  const formatSize = (bytes: number) => {
-    if (bytes < 1024) return bytes + ' B'
-    return (bytes / 1024).toFixed(1) + ' KB'
-  }
+  const formatSize = (bytes: number) => formatBytes(bytes, { kib: true })
 
   const handleDownload = (file: { name: string; content: string | Uint8Array }) => {
     const content = file.content

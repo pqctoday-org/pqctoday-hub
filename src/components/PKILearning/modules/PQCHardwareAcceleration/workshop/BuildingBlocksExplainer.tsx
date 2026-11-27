@@ -102,9 +102,9 @@ const BLOCKS: Block[] = [
     tagline: 'The same sponge, with a tap you can leave running.',
     layman: {
       analogy:
-        'SHAKE is SHA-3’s sponge with an open tap: after soaking up the input you can keep squeezing for as much output as you like — 32 bytes, or tens of kilobytes of random-looking data from one short seed.',
+        'SHAKE is SHA-3’s sponge with an open tap: after soaking up the input you can keep squeezing for as much output as you like — 32 B, or tens of kilobytes of random-looking data from one short seed.',
       whatsDifferent:
-        'That makes it a generator, not just a fingerprint. ML-DSA grows its whole public matrix from a 32-byte seed with SHAKE128, and SLH-DSA-SHAKE uses SHAKE256 for every hash in its trees.',
+        'That makes it a generator, not just a fingerprint. ML-DSA grows its whole public matrix from a 32 B seed with SHAKE128, and SLH-DSA-SHAKE uses SHAKE256 for every hash in its trees.',
       catch:
         'Post-quantum schemes call it a lot. One SLH-DSA-SHAKE-128s signature needs about two million Keccak permutations — which is why hash speed, not arithmetic, decides SLH-DSA performance.',
     },
@@ -496,7 +496,7 @@ const ShakeVisual: React.FC = () => (
     />
     <p className="text-xs text-muted-foreground italic">
       SHAKE256 uses the same 1,088 / 512 split as SHA3-256. ML-DSA-65 grows a 6 × 5 matrix of
-      256-coefficient polynomials from a 32-byte seed this way.
+      256-coefficient polynomials from a 32 B seed this way.
     </p>
   </div>
 )

@@ -66,7 +66,7 @@ describe('SignatureDemo current-input failures and sign-only recovery', () => {
     execute.mockResolvedValueOnce(result([key])).mockResolvedValueOnce(result([signature]))
     fireEvent.click(screen.getByRole('button', { name: 'Sign with Ed25519' }))
     await screen.findByText('ff007f')
-    expect(screen.getByText('3 bytes')).toBeInTheDocument()
+    expect(screen.getByText('3 B')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(complete).toHaveBeenCalledTimes(1)
     expect(execute.mock.calls.at(callCount)?.[0]).toBe(

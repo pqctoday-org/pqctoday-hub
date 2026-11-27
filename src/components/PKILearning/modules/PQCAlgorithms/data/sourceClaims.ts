@@ -240,28 +240,28 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-A10': {
     id: 'ALG-A10',
-    text: 'In FIPS 203, ML-KEM-512 uses an 800-byte encapsulation key, a 1632-byte decapsulation key, and a 768-byte ciphertext.',
+    text: 'In FIPS 203, ML-KEM-512 uses an 800 B encapsulation key, a 1632 B decapsulation key, and a 768 B ciphertext.',
     sourceId: 'FIPS 203',
     edition: 'Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM), 2024-08',
     locator: 'Table 3 (Section 8 Parameter Sets), PDF page 48',
   },
   'ALG-A11': {
     id: 'ALG-A11',
-    text: 'In FIPS 203, ML-KEM-768 uses an 1184-byte encapsulation key, a 2400-byte decapsulation key, and a 1088-byte ciphertext.',
+    text: 'In FIPS 203, ML-KEM-768 uses an 1184 B encapsulation key, a 2400 B decapsulation key, and a 1088 B ciphertext.',
     sourceId: 'FIPS 203',
     edition: 'Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM), 2024-08',
     locator: 'Table 3 (Section 8 Parameter Sets), PDF page 48',
   },
   'ALG-A12': {
     id: 'ALG-A12',
-    text: 'In FIPS 203, ML-KEM-1024 uses a 1568-byte encapsulation key, a 3168-byte decapsulation key, and a 1568-byte ciphertext.',
+    text: 'In FIPS 203, ML-KEM-1024 uses a 1568 B encapsulation key, a 3168 B decapsulation key, and a 1568 B ciphertext.',
     sourceId: 'FIPS 203',
     edition: 'Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM), 2024-08',
     locator: 'Table 3 (Section 8 Parameter Sets), PDF page 48',
   },
   'ALG-A13': {
     id: 'ALG-A13',
-    text: 'In FIPS 203, ML-KEM-512, ML-KEM-768, and ML-KEM-1024 all produce a shared secret key that is 32 bytes long.',
+    text: 'In FIPS 203, ML-KEM-512, ML-KEM-768, and ML-KEM-1024 all produce a shared secret key that is 32 B long.',
     sourceId: 'FIPS 203',
     edition: 'Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM), 2024-08',
     locator: 'Table 3 (Section 8 Parameter Sets), PDF page 48',
@@ -367,21 +367,21 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-B08': {
     id: 'ALG-B08',
-    text: 'In FIPS 204, ML-DSA-44 has a private key of 2560 bytes, a public key of 1312 bytes, and a signature size of 2420 bytes.',
+    text: 'In FIPS 204, ML-DSA-44 has a private key of 2560 B, a public key of 1312 B, and a signature size of 2420 B.',
     sourceId: 'FIPS 204',
     edition: 'Module-Lattice-Based Digital Signature Standard (ML-DSA), 2024-08',
     locator: 'Section 4, Table 2, PDF page 26',
   },
   'ALG-B09': {
     id: 'ALG-B09',
-    text: 'In FIPS 204, ML-DSA-65 has a private key of 4032 bytes, a public key of 1952 bytes, and a signature size of 3309 bytes.',
+    text: 'In FIPS 204, ML-DSA-65 has a private key of 4032 B, a public key of 1952 B, and a signature size of 3309 B.',
     sourceId: 'FIPS 204',
     edition: 'Module-Lattice-Based Digital Signature Standard (ML-DSA), 2024-08',
     locator: 'Section 4, Table 2, PDF page 26',
   },
   'ALG-B10': {
     id: 'ALG-B10',
-    text: 'In FIPS 204, ML-DSA-87 has a private key of 4896 bytes, a public key of 2592 bytes, and a signature size of 4627 bytes.',
+    text: 'In FIPS 204, ML-DSA-87 has a private key of 4896 B, a public key of 2592 B, and a signature size of 4627 B.',
     sourceId: 'FIPS 204',
     edition: 'Module-Lattice-Based Digital Signature Standard (ML-DSA), 2024-08',
     locator: 'Section 4, Table 2, PDF page 26',
@@ -459,7 +459,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-B19': {
     id: 'ALG-B19',
-    text: 'To reduce private-key storage space, FIPS 204 notes that an implementation can store only the 32-byte key-generation seed, which is sufficient to generate the other parts of the private key.',
+    text: 'To reduce private-key storage space, FIPS 204 notes that an implementation can store only the 32 B key-generation seed, which is sufficient to generate the other parts of the private key.',
     sourceId: 'FIPS 204',
     edition: 'Module-Lattice-Based Digital Signature Standard (ML-DSA), 2024-08',
     locator: 'Section 4 Parameter Sets, PDF pages 25-26',
@@ -536,7 +536,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-C07': {
     id: 'ALG-C07',
-    text: 'In FIPS 205 Table 2, the parameter set SLH-DSA-SHA2-128s has a 32-byte public key and a 7,856-byte signature.',
+    text: 'In FIPS 205 Table 2, the parameter set SLH-DSA-SHA2-128s has a 32 B public key and a 7,856 B signature.',
     sourceId: 'FIPS 205',
     edition: 'Stateless Hash-Based Digital Signature Standard (SLH-DSA), 2024-08',
     locator:
@@ -544,7 +544,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-C08': {
     id: 'ALG-C08',
-    text: 'In FIPS 205 Table 2, the parameter set SLH-DSA-SHA2-256f has a 64-byte public key and a 49,856-byte signature.',
+    text: 'In FIPS 205 Table 2, the parameter set SLH-DSA-SHA2-256f has a 64 B public key and a 49,856 B signature.',
     sourceId: 'FIPS 205',
     edition: 'Stateless Hash-Based Digital Signature Standard (SLH-DSA), 2024-08',
     locator:

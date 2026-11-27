@@ -81,7 +81,7 @@ export const useSymmetricOperations = ({
           addLog({
             keyLabel: selectedKey.name,
             operation: 'Symmetric Encrypt (AES-GCM)',
-            result: `Ciphertext: ${resultHex.length / 2} bytes (IV included)`,
+            result: `Ciphertext: ${resultHex.length / 2} B (IV included)`,
             executionTime: end - start,
           })
         } else if (type === 'symDecrypt') {
@@ -91,7 +91,7 @@ export const useSymmetricOperations = ({
           const inputBytes = hexToBytes(symOutput)
 
           if (inputBytes.length < 28)
-            throw new Error('AES-GCM needs a 12-byte nonce and a 16-byte authentication tag.')
+            throw new Error('AES-GCM needs a 12 B nonce and a 16 B authentication tag.')
           const iv = inputBytes.slice(0, 12)
           const ciphertext = inputBytes.slice(12)
 
@@ -104,7 +104,7 @@ export const useSymmetricOperations = ({
           addLog({
             keyLabel: selectedKey.name,
             operation: 'Symmetric Decrypt (AES-GCM)',
-            result: `Plaintext: ${plaintextHex.length / 2} bytes`,
+            result: `Plaintext: ${plaintextHex.length / 2} B`,
             executionTime: end - start,
           })
         }
@@ -146,7 +146,7 @@ export const useSymmetricOperations = ({
           addLog({
             keyLabel: 'Shared Secret',
             operation: 'AES-GCM Encrypt',
-            result: `Encrypted ${encodedMessage.length} bytes`,
+            result: `Encrypted ${encodedMessage.length} B`,
             executionTime: end - start,
           })
         } else if (type === 'decrypt') {

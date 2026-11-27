@@ -155,7 +155,7 @@ function toHexBytes(bytes: Uint8Array, maxLen = 64): string {
   for (let i = 0; i < slice.length; i++) {
     s += slice[i].toString(16).padStart(2, '0')
   }
-  return bytes.length > maxLen ? `${s}…(+${bytes.length - maxLen}B)` : s
+  return bytes.length > maxLen ? `${s}…(+${bytes.length - maxLen} B)` : s
 }
 
 function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {

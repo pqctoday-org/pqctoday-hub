@@ -108,7 +108,7 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
       'Browser WASM timing depends on host CPU/JIT and does not establish hardware throughput or side-channel fault immunity.',
     productionToolRequirements: [
       'CAVP-validated FIPS 205 `SLH-DSA` implementation supporting the SLH-DSA SHA2/SHAKE parameter sets your policy needs (`128s/f`, `192s/f`, `256s/f`) and RFC 9909 OIDs.',
-      'Context-string (`ctx`, 0–255 bytes, default empty) support per FIPS 205 §10.2.1 for domain separation.',
+      'Context-string (`ctx`, 0–255 B, default empty) support per FIPS 205 §10.2.1 for domain separation.',
       'Transport and storage buffers sized for 7,856 B (`128s`) up to 49,856 B (`256f`) signatures.',
     ],
   },
@@ -349,19 +349,19 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
     sandboxLimitation:
       'Browser-based derivation uses synthetic mnemonics; never enter real seed phrases into any browser tool.',
     productionToolRequirements: [
-      'Hardened HMAC-SHA512 / KMAC256 seed derivation generating deterministic 32/64-byte child seeds (`d`, `z` for ML-KEM; `xi` for ML-DSA) inside an air-gapped hardware wallet or HSM.',
+      'Hardened HMAC-SHA512 / KMAC256 seed derivation generating deterministic 32/64 B child seeds (`d`, `z` for ML-KEM; `xi` for ML-DSA) inside an air-gapped hardware wallet or HSM.',
       'Recognition that non-hardened public-key parent-to-child derivation (BIP-32 xpub) does not directly translate to NIST FIPS 203/204/205 key generation.',
       'FIPS 140-3 Level 3+ HSM seed backup and M-of-N Shamir/threshold recovery for institutional custody.',
     ],
   },
   'solana-flow': {
     whatCheckEstablishes:
-      'Analyses Ed25519 account-model transaction signing, 1,232-byte UDP packet constraints, and Winternitz / hash-based / ML-DSA vault migration patterns on high-throughput chains.',
+      'Analyses Ed25519 account-model transaction signing, 1,232 B UDP packet constraints, and Winternitz / hash-based / ML-DSA vault migration patterns on high-throughput chains.',
     sandboxLimitation:
       'Browser simulation of transaction layout and signature sizes; it does not submit transactions to a live validator cluster.',
     productionToolRequirements: [
       'Smart-contract / program-derived account (PDA) abstraction allowing authority rotation from Ed25519 keys to post-quantum verification keys.',
-      'Transaction chunking or pre-staged verification state to accommodate ML-DSA signatures of 2.4 KB and larger (ML-DSA-44 is 2,420 B) across 1,232-byte packet limits.',
+      'Transaction chunking or pre-staged verification state to accommodate ML-DSA signatures of 2.4 KB and larger (ML-DSA-44 is 2,420 B) across 1,232 B packet limits.',
       'Institutional custody HSM support for both Ed25519 and FIPS 204/205 post-quantum signing.',
     ],
   },

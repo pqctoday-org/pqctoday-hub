@@ -449,7 +449,7 @@ export async function runMlkemAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<voi
           status: ok ? 'pass' : 'fail',
           details:
             (ok
-              ? `ek[${ek.length}B] and dk[${dk.length}B] byte-equal to NIST expected`
+              ? `ek[${ek.length} B] and dk[${dk.length} B] byte-equal to NIST expected`
               : `mismatch — ${observed}`) +
             ' · seed supplied in the private-key template (§6.68.4 lists CKA_SEED as mechanism-contributed; accepting it as input is engine behaviour)' +
             ` · ${srcTag(KG)}`,
@@ -527,7 +527,7 @@ export async function runMlkemAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<voi
             status: ok ? 'pass' : 'fail',
             details:
               (ok
-                ? `C_DecapsulateKey → CKR_OK · shared secret [${k.length}B] equals NIST ${modified ? 'implicit-rejection value' : 'k'}`
+                ? `C_DecapsulateKey → CKR_OK · shared secret [${k.length} B] equals NIST ${modified ? 'implicit-rejection value' : 'k'}`
                 : `shared secret does not equal NIST k (${diff}; value not shown)`) +
               ` · ${srcTag(VAL)}`,
             caseMeta: { ...meta, observed },
@@ -536,8 +536,8 @@ export async function runMlkemAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<voi
           addLog(
             `[${eName}] [id:${id}] Public NIST test-vector comparison (hex; not production secrets)\n` +
               `  Source: ${srcTag(VAL)} · tg${g.tgId}/tc${t.tcId}\n` +
-              `  Expected k (${hexToBytes(t.k!).length} bytes): ${t.k!.toLowerCase()}\n` +
-              `  Computed k (${k.length} bytes): ${Array.from(k, (b) => b.toString(16).padStart(2, '0')).join('')}\n` +
+              `  Expected k (${hexToBytes(t.k!).length} B): ${t.k!.toLowerCase()}\n` +
+              `  Computed k (${k.length} B): ${Array.from(k, (b) => b.toString(16).padStart(2, '0')).join('')}\n` +
               `  Comparison: ${ok ? 'MATCH — byte for byte' : `MISMATCH — ${diff}`}\n` +
               `  Expected meaning: ${modified ? 'implicit-rejection fallback secret' : 'valid-ciphertext shared secret'}`
           )
@@ -751,12 +751,12 @@ export async function runMlkemAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<voi
   const probes: { key: string; label: string; run: () => ProbeOutcome }[] = [
     {
       key: 'decap-ct-short',
-      label: `C_DecapsulateKey with a ${ct512.length - 1}-byte ciphertext (1 short)`,
+      label: `C_DecapsulateKey with a ${ct512.length - 1} B ciphertext (1 short)`,
       run: () => decapWith(dk512, ct512.slice(0, ct512.length - 1)),
     },
     {
       key: 'decap-ct-long',
-      label: `C_DecapsulateKey with a ${ct512.length + 1}-byte ciphertext (1 long)`,
+      label: `C_DecapsulateKey with a ${ct512.length + 1} B ciphertext (1 long)`,
       run: () => {
         const c = new Uint8Array(ct512.length + 1)
         c.set(ct512)
@@ -765,7 +765,7 @@ export async function runMlkemAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<voi
     },
     {
       key: 'decap-ct-other-set',
-      label: `C_DecapsulateKey with a ${CT_LEN[768]}-byte (ML-KEM-768-length) ciphertext`,
+      label: `C_DecapsulateKey with a ${CT_LEN[768]} B (ML-KEM-768-length) ciphertext`,
       run: () => decapWith(dk512, new Uint8Array(CT_LEN[768]).fill(0x5a)),
     },
     {
@@ -789,7 +789,7 @@ export async function runMlkemAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<voi
     },
     {
       key: 'encap-short-buffer',
-      label: `C_EncapsulateKey with a ${CT_LEN[512] - 1}-byte output buffer`,
+      label: `C_EncapsulateKey with a ${CT_LEN[512] - 1} B output buffer`,
       run: () => {
         const pub = importPublic(M, hSession, 512, ek512)
         try {
@@ -808,7 +808,7 @@ export async function runMlkemAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<voi
     },
     {
       key: 'import-dk-short',
-      label: `C_CreateObject(ML-KEM-512 dk, ${dk512.length - 1} bytes — 1 short), then C_DecapsulateKey`,
+      label: `C_CreateObject(ML-KEM-512 dk, ${dk512.length - 1} B — 1 short), then C_DecapsulateKey`,
       run: () => {
         const imp = importPrivate(M, hSession, 512, dk512.slice(0, dk512.length - 1))
         if (imp.rv !== CKR_OK) return { observed: rvName(imp.rv), noKey: imp.handle === 0 }
@@ -826,7 +826,7 @@ export async function runMlkemAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<voi
     },
     {
       key: 'import-ek-short',
-      label: `C_CreateObject(ML-KEM-512 ek, ${ek512.length - 1} bytes — 1 short), then C_EncapsulateKey`,
+      label: `C_CreateObject(ML-KEM-512 ek, ${ek512.length - 1} B — 1 short), then C_EncapsulateKey`,
       run: () => {
         const imp = importPublic(M, hSession, 512, ek512.slice(0, ek512.length - 1))
         if (imp.rv !== CKR_OK) return { observed: rvName(imp.rv), noKey: imp.handle === 0 }

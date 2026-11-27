@@ -548,9 +548,9 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
           <p>
             That is why <strong>PQC stays out of the trip path</strong>. A{' '}
             {lmsH20Bytes.toLocaleString()}
-            -byte LMS or {mldsa87Bytes.toLocaleString()}-byte ML-DSA-87 signature on every GOOSE
-            frame is neither needed nor practical: the symmetric MAC is already quantum-safe. The
-            PQC work goes into key distribution, firmware and the boundary.
+            -byte LMS or {mldsa87Bytes.toLocaleString()} B ML-DSA-87 signature on every GOOSE frame
+            is neither needed nor practical: the symmetric MAC is already quantum-safe. The PQC work
+            goes into key distribution, firmware and the boundary.
           </p>
           <p>
             Time sync matters too. Substation PTP uses the IEC 61850-9-3 power profile, and its

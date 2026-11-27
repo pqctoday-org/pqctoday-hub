@@ -48,7 +48,7 @@ export const PKIExercises: React.FC<PKIExercisesProps> = ({
       badge: 'PQC',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        'ML-DSA-87 signatures are ~4,627 bytes vs ~512 bytes for RSA-4096. Public keys are ~2,592 bytes. Check the OID values in the parsed output — you will see ml-dsa-87 instead of rsaEncryption (not sourced in the Library).',
+        'ML-DSA-87 signatures are ~4,627 B vs ~512 B for RSA-4096. Public keys are ~2,592 B. Check the OID values in the parsed output — you will see ml-dsa-87 instead of rsaEncryption (not sourced in the Library).',
       workshopStep: 0,
     },
     {
@@ -59,7 +59,7 @@ export const PKIExercises: React.FC<PKIExercisesProps> = ({
       badge: 'Stateless Hash',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        'At the same category (5), SLH-DSA-SHA2-256s has a 29,792-byte signature and a 64-byte public key, against 4,627 bytes and 2,592 bytes for ML-DSA-87 (FIPS 205 and FIPS 204, Table 2 in each). The signature is more than six times larger while the public key is far smaller. SLH-DSA relies only on hash-function properties (BSI TR-02102-1 section 5.3.4; FIPS 205 section 1.1). Expect SLH-DSA-SHA2-256s signing to be noticeably slower than ML-DSA-87 (in one OpenSSL 3.6.3 run, about 0.2 s against too fast to measure); timings vary with the implementation and machine. The trade-off is conservative security assumptions versus size and signing cost. The 128-bit variants (for example SLH-DSA-SHA2-128s, 7,856-byte signatures) are not offered by this generator.',
+        'At the same category (5), SLH-DSA-SHA2-256s has a 29,792 B signature and a 64 B public key, against 4,627 B and 2,592 B for ML-DSA-87 (FIPS 205 and FIPS 204, Table 2 in each). The signature is more than six times larger while the public key is far smaller. SLH-DSA relies only on hash-function properties (BSI TR-02102-1 section 5.3.4; FIPS 205 section 1.1). Expect SLH-DSA-SHA2-256s signing to be noticeably slower than ML-DSA-87 (in one OpenSSL 3.6.3 run, about 0.2 s against too fast to measure); timings vary with the implementation and machine. The trade-off is conservative security assumptions versus size and signing cost. The 128-bit variants (for example SLH-DSA-SHA2-128s, 7,856 B signatures) are not offered by this generator.',
       workshopStep: 1,
     },
     {

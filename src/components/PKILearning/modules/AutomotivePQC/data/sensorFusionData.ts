@@ -98,7 +98,7 @@ export const SENSOR_PROFILES: SensorProfile[] = [
     latencyBudgetMs: 100,
     currentAuth: 'ECDSA P-256 (IEEE 1609.2)',
     description:
-      'Basic Safety Messages (BSM, ~300 bytes) broadcast 10 Hz per vehicle. Per-vehicle rate is ~3 KB/s; in dense traffic (100+ vehicles in range), aggregate received V2X traffic can reach 0.3–0.5 MB/s.',
+      'Basic Safety Messages (BSM, ~300 B) broadcast 10 Hz per vehicle. Per-vehicle rate is ~3 KB/s; in dense traffic (100+ vehicles in range), aggregate received V2X traffic can reach 0.3–0.5 MB/s.',
     quantumThreat:
       'Quantum forgery of V2X signatures enables fake safety alerts, ghost vehicles, or traffic manipulation.',
   },

@@ -448,7 +448,7 @@ describe('algorithm records: as-of dates', () => {
     render(<FipsAlgorithmRecords />)
     const qasm = screen.getByTestId('fips-records-module-5497')
     expect(qasm).toHaveTextContent('records as of 23 October 2026')
-    expect(qasm).toHaveTextContent('validation history 8/19/2026 Initial, 8/21/2026 Update')
+    expect(qasm).toHaveTextContent('validation history 19 Aug 2026 Initial, 21 Aug 2026 Update')
     expect(qasm).toHaveTextContent('PDF file date 13 Aug 2026')
     expect(qasm).toHaveTextContent('First Validated: 8/14/2024')
     expect(qasm).toHaveTextContent(

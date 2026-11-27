@@ -14,7 +14,7 @@ workshop_steps: 7
 - PQC key management fundamentals (algorithm separation, key size explosion)
 - NIST SP 800-227 KEM guidance for key wrapping
 - Envelope encryption with ML-KEM vs RSA-OAEP
-- Complete envelope sizes in the module's HKE1 project sample format (not a standard): 284 bytes for RSA-2048, 1,191 bytes for ML-KEM-768 and 1,218 bytes for X25519+ML-KEM-768, counted from one layout (18-byte header, key ID, salt, info, ephemeral key, KEM ciphertext, 40-byte AES-KW wrapped DEK); the older 1,088 + 40 = 1,128 and 32 + 1,088 = 1,120 figures count data fields only, not a complete envelope
+- Complete envelope sizes in the module's HKE1 project sample format (not a standard): 284 B for RSA-2048, 1,191 B for ML-KEM-768 and 1,218 B for X25519+ML-KEM-768, counted from one layout (18 B header, key ID, salt, info, ephemeral key, KEM ciphertext, 40 B AES-KW wrapped DEK); the older 1,088 + 40 = 1,128 and 32 + 1,088 = 1,120 figures count data fields only, not a complete envelope
 - Hybrid key wrapping (X25519+ML-KEM-768, ECDH P-256+ML-KEM-768, ECDH P-384+ML-KEM-1024, X-Wing); these KMS key-wrap combiners differ from the TLS hybrid groups of RFC 10024
 - KMS provider PQC landscape (AWS KMS, Google Cloud KMS, Azure Key Vault, OpenBao, Thales CipherTrust, Fortanix DSM)
 - PQC key rotation strategies and compliance deadlines (CNSA 2.0 FAQ v2.2 for NSS, NIST IR 8547 final Oct 2026, EO 14412 & OMB M-26-15 for US federal civilian, EU PQC Roadmap v1.1)

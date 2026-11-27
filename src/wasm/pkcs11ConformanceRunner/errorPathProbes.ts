@@ -1013,15 +1013,15 @@ function runKind(x: Sub, kindId: ErrorPathCase['kind']): string {
       if (spec.style === 'single') {
         const pre = prerequisite(x)
         const r = singleCall(x, key(), bad, pre, dataFor(x))
-        expectRv(r.rv, want, `${spec.call} with a 1-byte parameter`)
+        expectRv(r.rv, want, `${spec.call} with a 1 B parameter`)
       } else {
         expectRv(
           fnOf(x.M, spec.init!)(...initArgs(x, key(), bad)),
           want,
-          `${spec.init} with a 1-byte parameter`
+          `${spec.init} with a 1 B parameter`
         )
       }
-      return `1-byte mechanism parameter → ${rvName(want)}`
+      return `1 B mechanism parameter → ${rvName(want)}`
     }
     case 'null-handle-pointer': {
       const pre = prerequisite(x)
@@ -1065,7 +1065,7 @@ function bufferTooSmall(x: Sub, want: number): string {
     const q = singleCall(x, mainKey(x), paramFor(x), new Uint8Array(), dataFor(x), { outLen: null })
     setupRv(q.rv, `${spec.call} (length query + full buffer)`)
     const r = singleCall(x, mainKey(x), paramFor(x), new Uint8Array(), dataFor(x), { outLen: 1 })
-    expectRv(r.rv, want, `${spec.call} into a 1-byte buffer`)
+    expectRv(r.rv, want, `${spec.call} into a 1 B buffer`)
     if ((r.len ?? 0) < 2)
       throw new ProbeFail(
         `${spec.call} returned CKR_BUFFER_TOO_SMALL but *pulLen = ${r.len} (must be at least the bytes needed, §5.2)`
@@ -1103,11 +1103,11 @@ function bufferTooSmall(x: Sub, want: number): string {
   setupRv(q.rv, `${spec.call} length query`)
   if (q.len < 2)
     throw new ProbeFail(
-      `${spec.call} length query returned ${q.len} (< 2): cannot provoke CKR_BUFFER_TOO_SMALL with a 1-byte buffer`,
+      `${spec.call} length query returned ${q.len} (< 2): cannot provoke CKR_BUFFER_TOO_SMALL with a 1 B buffer`,
       true
     )
   const small = outCall(x, f, prefix, 1)
-  expectRv(small.rv, want, `${spec.call} into a 1-byte buffer`)
+  expectRv(small.rv, want, `${spec.call} into a 1 B buffer`)
   if (small.len < 2)
     throw new ProbeFail(
       `${spec.call} returned CKR_BUFFER_TOO_SMALL but *pulLen = ${small.len} (must be at least the bytes needed, §5.2)`
@@ -1119,7 +1119,7 @@ function bufferTooSmall(x: Sub, want: number): string {
     `${spec.call} with a full buffer after CKR_BUFFER_TOO_SMALL (operation must still be active)`
   )
   if (spec.final) fnOf(x.M, spec.final)(x.h)
-  return `1-byte buffer → ${rvName(want)} (needs ${small.len}); full buffer → CKR_OK`
+  return `1 B buffer → ${rvName(want)} (needs ${small.len}); full buffer → CKR_OK`
 }
 
 // ── Orchestrator ─────────────────────────────────────────────────────────────

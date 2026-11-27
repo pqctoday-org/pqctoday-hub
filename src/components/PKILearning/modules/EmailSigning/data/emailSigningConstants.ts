@@ -473,13 +473,13 @@ export const SIGNER_INFO_COMPARISON: SignerComparison[] = [
   },
   {
     field: 'Signature Size',
-    ecdsaValue: '~72 bytes (DER-encoded r, s)',
-    mlDsaValue: '3,309 bytes',
+    ecdsaValue: '~72 B (DER-encoded r, s)',
+    mlDsaValue: '3,309 B',
   },
   {
     field: 'Public Key Component',
-    ecdsaValue: '65 bytes (uncompressed P-256 point; SPKI excluded)',
-    mlDsaValue: '1,952 bytes (packed ML-DSA public key; SPKI excluded)',
+    ecdsaValue: '65 B (uncompressed P-256 point; SPKI excluded)',
+    mlDsaValue: '1,952 B (packed ML-DSA public key; SPKI excluded)',
   },
   {
     field: 'Security Level',

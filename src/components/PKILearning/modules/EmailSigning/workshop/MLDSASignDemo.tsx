@@ -167,7 +167,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
       setResult((prev) => ({ ...prev, certPem: c.certPem }))
       op.done()
 
-      op = beginOp(`Signing payload (${payload.length} bytes) with CMS…`)
+      op = beginOp(`Signing payload (${payload.length} B) with CMS…`)
       setStage('sign')
       const s = await svc.sign({
         keyId: KEY_ID,
@@ -177,7 +177,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
         alg,
       })
       setResult((prev) => ({ ...prev, signedP7m: s.signedP7m }))
-      op.done(`Signed payload — ${s.signedP7m.length} bytes (.p7m)`)
+      op.done(`Signed payload — ${s.signedP7m.length} B (.p7m)`)
 
       op = beginOp('Verifying CMS signature…')
       setStage('verify')
@@ -472,7 +472,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
             running={stage === 'sign'}
           >
             {result.signedP7m ? <KVRow label="Encoding" value="DER (binary)" /> : null}
-            {result.signedP7m ? <KVRow label="Size" value={`${sizes.sigBytes} bytes`} /> : null}
+            {result.signedP7m ? <KVRow label="Size" value={`${sizes.sigBytes} B`} /> : null}
             {result.signedP7m && compositeProfile && (
               <>
                 <KVRow label="Composite OID" value={compositeProfile.oid} />
@@ -489,7 +489,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
             {result.signedP7m && (
               <details className="mt-2">
                 <summary className="cursor-pointer text-[11px] text-primary">
-                  First 96 bytes (hex)
+                  First 96 B (hex)
                 </summary>
                 <pre className="mt-1 max-w-full overflow-auto whitespace-pre rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
                   {hexDump(result.signedP7m.slice(0, 96))}
@@ -556,10 +556,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
                     : 'Signature verifies against signer cert'}
                 </div>
                 <p>{trustScope}</p>
-                <KVRow
-                  label="Payload"
-                  value={`${result.verifyPayload?.length ?? 0} bytes recovered`}
-                />
+                <KVRow label="Payload" value={`${result.verifyPayload?.length ?? 0} B recovered`} />
                 {verifyPayloadText && (
                   <details className="mt-2">
                     <summary className="cursor-pointer text-[11px] text-primary">

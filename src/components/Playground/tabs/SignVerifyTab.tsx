@@ -436,7 +436,7 @@ const HsmSignPanel: React.FC<{ initialAlgo?: string; onAlgoChange?: (algo: strin
               <label
                 htmlFor="hsm-dsa-context"
                 className="text-muted-foreground"
-                title="FIPS 204 §5.2: 0–255 bytes. Used to domain-separate signatures across protocols or applications."
+                title="FIPS 204 §5.2: 0–255 B. Used to domain-separate signatures across protocols or applications."
               >
                 Context:
               </label>
@@ -980,7 +980,7 @@ const HsmSlhDsaSignPanel: React.FC<{ onAlgoChange?: (algo: string) => void }> = 
                 setVerifyResult(null)
               }}
               className="text-sm font-mono"
-              placeholder="Optional domain separator, max 255 bytes (e.g. myapp:codesign)"
+              placeholder="Optional domain separator, max 255 B (e.g. myapp:codesign)"
             />
             <p className="text-[10px] text-muted-foreground mt-1 leading-relaxed">
               Binds the signature to a specific protocol or application context (domain separation).
@@ -1087,7 +1087,7 @@ const HsmSlhDsaSignPanel: React.FC<{ onAlgoChange?: (algo: string) => void }> = 
                     "{contextStr.slice(0, 32)}
                     {contextStr.length > 32 ? '…' : ''}"
                   </span>{' '}
-                  ({new TextEncoder().encode(contextStr.slice(0, 255)).length}B).
+                  ({new TextEncoder().encode(contextStr.slice(0, 255)).length} B).
                 </>
               )}
             </>

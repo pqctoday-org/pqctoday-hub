@@ -32,8 +32,7 @@ export function serializeSampleImportedIdentity(
 
 /** RFC9258§5.1 uses the TLS HkdfLabel with "tls13 " prefix and no NUL. */
 export function sampleDerivedPskLabel(identityHash: Uint8Array): Uint8Array {
-  if (identityHash.length !== 32)
-    throw new Error('Selected sample identity hash must contain 32 bytes')
+  if (identityHash.length !== 32) throw new Error('Selected sample identity hash must contain 32 B')
   const label = new TextEncoder().encode('tls13 derived psk')
   const bytes = new Uint8Array(2 + 1 + label.length + 1 + identityHash.length)
   new DataView(bytes.buffer).setUint16(0, OUTPUT_LENGTH, false)
@@ -57,22 +56,20 @@ export async function deriveTlsImporterSample(
   externalIdentity: Uint8Array,
   context: Uint8Array
 ): Promise<TlsImporterSampleResult> {
-  if (epsk.length !== 32) throw new Error('Selected synthetic EPSK sample must contain 32 bytes')
+  if (epsk.length !== 32) throw new Error('Selected synthetic EPSK sample must contain 32 B')
   // Snapshot all inputs before the first native crypto await.
   const source = epsk.slice(),
     serializedIdentity = serializeSampleImportedIdentity(externalIdentity.slice(), context.slice())
   const zeroSalt = new Uint8Array(32)
   const epskx = await hkdfExtract(zeroSalt, source, 'SHA-256')
-  if (epskx.length !== 32)
-    throw new Error('EPSK extract did not produce the selected 32-byte result')
+  if (epskx.length !== 32) throw new Error('EPSK extract did not produce the selected 32 B result')
   const identityHash = await hash('SHA-256', serializedIdentity)
   const hkdfLabel = sampleDerivedPskLabel(identityHash)
   const ipsk = await hkdfExpand(epskx, hkdfLabel, OUTPUT_LENGTH, 'SHA-256')
-  if (ipsk.length !== 32)
-    throw new Error('IPSK expansion did not produce the selected 32-byte result')
+  if (ipsk.length !== 32) throw new Error('IPSK expansion did not produce the selected 32 B result')
   // Imported PSK is IKM, not the salt, at the existing TLS Early Secret step.
   const earlySecret = await hkdfExtract(zeroSalt, ipsk, 'SHA-256')
   if (earlySecret.length !== 32)
-    throw new Error('Early Secret extract did not produce the selected 32-byte result')
+    throw new Error('Early Secret extract did not produce the selected 32 B result')
   return { serializedIdentity, identityHash, epskx, hkdfLabel, ipsk, earlySecret }
 }

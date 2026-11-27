@@ -281,9 +281,7 @@ export const SignatureDemo: React.FC<SignatureDemoProps> = ({ onComplete }) => {
           {classicalSig.sigBytes !== null && (
             <div className="flex justify-between text-xs text-muted-foreground">
               <span>Signature size</span>
-              <span className="font-mono font-bold text-foreground">
-                {classicalSig.sigBytes} bytes
-              </span>
+              <span className="font-mono font-bold text-foreground">{classicalSig.sigBytes} B</span>
             </div>
           )}
         </div>
@@ -345,7 +343,7 @@ export const SignatureDemo: React.FC<SignatureDemoProps> = ({ onComplete }) => {
           {pqcSig.sigBytes !== null && (
             <div className="flex justify-between text-xs text-muted-foreground">
               <span>Signature size</span>
-              <span className="font-mono font-bold text-foreground">{pqcSig.sigBytes} bytes</span>
+              <span className="font-mono font-bold text-foreground">{pqcSig.sigBytes} B</span>
             </div>
           )}
         </div>

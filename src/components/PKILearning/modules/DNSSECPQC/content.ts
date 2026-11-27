@@ -46,11 +46,11 @@ export const content: ModuleContent = {
   ],
 
   narratives: {
-    mldsa44PublicKeyBytes: '1,312 bytes',
-    mldsa44SigBytes: '2,420 bytes',
-    ecdsaP256SigBytes: '64 bytes',
-    slhDsa128sSigBytes: '7,856 bytes',
-    dnsUdpPracticalLimit: '~1,232 bytes',
+    mldsa44PublicKeyBytes: '1,312 B',
+    mldsa44SigBytes: '2,420 B',
+    ecdsaP256SigBytes: '64 B',
+    slhDsa128sSigBytes: '7,856 B',
+    dnsUdpPracticalLimit: '~1,232 B',
     ianaAlgorithmNumber: '18',
     ianaMnemonic: 'MLDSA44',
     cloudflareBlogDate: '2026-09-10',

@@ -642,7 +642,7 @@ const authProbes = (): Omit<ConditionProbe, 'profile'>[] => [
         } finally {
           M._free(verifyMech)
         }
-        return `C_Sign → ${M.getValue(sigLenPtr, 'i32') >>> 0} bytes, engine C_Verify confirms it`
+        return `C_Sign → ${M.getValue(sigLenPtr, 'i32') >>> 0} B, engine C_Verify confirms it`
       } finally {
         M._free(dataPtr)
         M._free(sigLenPtr)
@@ -1068,7 +1068,7 @@ const hkdfTlsProbes = (): Omit<ConditionProbe, 'profile'>[] => [
           `C_DeriveKey(CKM_HKDF_DATA, pInfo=L1,L2,"tls iv",0x00) → rv=0x${rv.toString(16)} — a conformant provider SHALL NOT reject this`
         )
       ctx.M._C_DestroyObject(ctx.hSession, handle)
-      return `accepted the mandated literal pInfo (${pInfo.length}B: L1,L2,"tls iv",0x00)`
+      return `accepted the mandated literal pInfo (${pInfo.length} B: L1,L2,"tls iv",0x00)`
     },
   },
   {
@@ -1084,7 +1084,7 @@ const hkdfTlsProbes = (): Omit<ConditionProbe, 'profile'>[] => [
           `C_DeriveKey(CKM_HKDF_DATA, pInfo=L1,L2,"tls quic iv",0x00) → rv=0x${rv.toString(16)} — a conformant provider SHALL NOT reject this`
         )
       ctx.M._C_DestroyObject(ctx.hSession, handle)
-      return `accepted the mandated literal pInfo (${pInfo.length}B: L1,L2,"tls quic iv",0x00)`
+      return `accepted the mandated literal pInfo (${pInfo.length} B: L1,L2,"tls quic iv",0x00)`
     },
   },
 ]

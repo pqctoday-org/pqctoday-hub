@@ -60,7 +60,7 @@ export const KMS_PROVIDERS: KMSProvider[] = [
       ],
     },
     envelopeEncryptionModel:
-      'GenerateDataKey returns a plaintext DEK plus a copy encrypted under a symmetric KMS key (AES-256). Hybrid post-quantum TLS protects that API call in transit. ML-KEM keys do not wrap or encrypt your data: Encapsulate and Decapsulate establish a 32-byte shared secret, and your application derives its own keys from it.',
+      'GenerateDataKey returns a plaintext DEK plus a copy encrypted under a symmetric KMS key (AES-256). Hybrid post-quantum TLS protects that API call in transit. ML-KEM keys do not wrap or encrypt your data: Encapsulate and Decapsulate establish a 32 B shared secret, and your application derives its own keys from it.',
     autoRotation: true,
     autoRotationNote:
       'Automatic rotation applies to symmetric encryption KMS keys with KMS-generated key material only (yearly by default, with a custom rotation period allowed, plus on-demand rotation). ML-DSA and ML-KEM keys are not rotated automatically: create a new key and move the alias to it.',
@@ -88,7 +88,7 @@ aws kms create-key \\
 
 aws kms get-public-key --key-id alias/my-kem-key
 
-// Decapsulate returns the 32-byte shared secret in plaintext to the caller
+// Decapsulate returns the 32 B shared secret in plaintext to the caller
 aws kms decapsulate \\
   --key-id alias/my-kem-key \\
   --encapsulation-algorithm ML_KEM \\

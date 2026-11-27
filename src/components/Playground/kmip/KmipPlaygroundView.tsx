@@ -232,15 +232,15 @@ function narrate(r: OpResult): string {
     case 'Activate':
       return `Activated — the key is now ${str(s.state)} and usable.`
     case 'Sign':
-      return `Signed your message. Signature is ${Number(s.signatureLen) || 0} bytes.`
+      return `Signed your message. Signature is ${Number(s.signatureLen) || 0} B.`
     case 'SignatureVerify':
       return `Signature verification result: ${str(s.validity)}.`
     case 'Encapsulate':
-      return `Encapsulated a shared secret — ${Number(s.ciphertextLen) || 0}-byte ciphertext for the private-key holder.`
+      return `Encapsulated a shared secret — ${Number(s.ciphertextLen) || 0} B ciphertext for the private-key holder.`
     case 'Decapsulate':
       return `Decapsulated — the same shared secret is re-derived from the ciphertext.`
     case 'Encrypt':
-      return `Encrypted your message with AES-GCM — ${str(s.ciphertextHex).length / 2} bytes of ciphertext + a ${str(s.tagHex).length / 2}-byte authentication tag.`
+      return `Encrypted your message with AES-GCM — ${str(s.ciphertextHex).length / 2} B of ciphertext + a ${str(s.tagHex).length / 2} B authentication tag.`
     case 'Decrypt':
       return `Decrypted — recovered the original message.`
     case 'Query':

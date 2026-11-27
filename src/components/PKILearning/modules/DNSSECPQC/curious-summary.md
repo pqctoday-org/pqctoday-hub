@@ -4,7 +4,7 @@ DNSSEC signs DNS answers so resolvers can prove they weren't forged. IANA has as
 
 ### Why It Matters
 
-DNSSEC's PQC problem isn't cryptographic strength, it's size: an ML-DSA-44 signature is 2,420 bytes, about 38x larger than the ECDSA P-256 signatures DNSSEC mostly uses today, and exceeds a common conservative ~1,232-byte UDP payload limit. Responses that large need another transport, normally TCP — a real operational cost that's one of several reasons this remains an individual IETF draft rather than a working-group standard.
+DNSSEC's PQC problem isn't cryptographic strength, it's size: an ML-DSA-44 signature is 2,420 B, about 38x larger than the ECDSA P-256 signatures DNSSEC mostly uses today, and exceeds a common conservative ~1,232 B UDP payload limit. Responses that large need another transport, normally TCP — a real operational cost that's one of several reasons this remains an individual IETF draft rather than a working-group standard.
 
 ### The Key Takeaway
 

@@ -22,7 +22,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
           'Terminal reads card AID list and selects payment application. No cryptographic operations at this stage.',
         cryptoUsed: [],
         quantumVulnerable: false,
-        dataSize: '~256 bytes',
+        dataSize: '~256 B',
         latencyMs: 50,
       },
       {
@@ -51,7 +51,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
           'The card generates an ARQC using a derived symmetric key. If CDA is performed, the terminal checks a separate dynamic signature returned by the card. The issuer receives and verifies the ARQC.',
         cryptoUsed: ['3DES-CBC MAC (legacy)', 'AES-CMAC (newer cards)'],
         quantumVulnerable: false,
-        dataSize: '~64 bytes',
+        dataSize: '~64 B',
         latencyMs: 30,
       },
       {
@@ -68,7 +68,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         ],
         quantumVulnerable: true,
         pqcReplacement: 'Hybrid ML-KEM + X25519 TLS 1.3',
-        dataSize: '~512 bytes',
+        dataSize: '~512 B',
         latencyMs: 150,
       },
       {
@@ -102,7 +102,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         // The listed entry was the error, not the flag.
         cryptoUsed: ['3DES/AES ARQC verification (symmetric)'],
         quantumVulnerable: false,
-        dataSize: '~128 bytes',
+        dataSize: '~128 B',
         latencyMs: 300,
       },
       {
@@ -116,7 +116,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
           'Issuer sends approve/decline with ARPC back through the network and acquirer to the terminal. Card verifies ARPC to authenticate the issuer.',
         cryptoUsed: ['ARPC (3DES/AES symmetric MAC)'],
         quantumVulnerable: false,
-        dataSize: '~256 bytes',
+        dataSize: '~256 B',
         latencyMs: 390,
       },
     ],
@@ -140,7 +140,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         description: 'Terminal reads card AID and selects payment application.',
         cryptoUsed: [],
         quantumVulnerable: false,
-        dataSize: '~256 bytes',
+        dataSize: '~256 B',
         latencyMs: 50,
       },
       {
@@ -170,7 +170,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         cryptoUsed: ['RSA-2048 signature generation (ICC private key)'],
         quantumVulnerable: true,
         pqcReplacement: 'FN-DSA-512 signature',
-        dataSize: '~256 bytes (signature)',
+        dataSize: '~256 B (signature)',
         latencyMs: 120,
       },
       {
@@ -185,7 +185,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         cryptoUsed: ['RSA-2048 signature verification'],
         quantumVulnerable: true,
         pqcReplacement: 'FN-DSA-512 verification',
-        dataSize: '~0 bytes (local)',
+        dataSize: '~0 B (local)',
         latencyMs: 50,
       },
       {
@@ -199,7 +199,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
           'Terminal approves transaction based on offline floor limits and risk management. Transaction log stored for later batch upload.',
         cryptoUsed: [],
         quantumVulnerable: false,
-        dataSize: '~128 bytes',
+        dataSize: '~128 B',
         latencyMs: 50,
       },
     ],
@@ -223,7 +223,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         description: 'Terminal reads card AID and selects payment application.',
         cryptoUsed: [],
         quantumVulnerable: false,
-        dataSize: '~256 bytes',
+        dataSize: '~256 B',
         latencyMs: 50,
       },
       {
@@ -256,7 +256,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         ],
         quantumVulnerable: true,
         pqcReplacement: 'FN-DSA-512 combined signature',
-        dataSize: '~320 bytes',
+        dataSize: '~320 B',
         latencyMs: 150,
       },
       {
@@ -271,7 +271,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         cryptoUsed: ['RSA-2048 signature verification'],
         quantumVulnerable: true,
         pqcReplacement: 'FN-DSA-512 verification',
-        dataSize: '~0 bytes (local)',
+        dataSize: '~0 B (local)',
         latencyMs: 50,
       },
       {
@@ -285,7 +285,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
           'Terminal applies risk management rules and approves offline. The combined signature ensures both the card and transaction data are authentic.',
         cryptoUsed: [],
         quantumVulnerable: false,
-        dataSize: '~128 bytes',
+        dataSize: '~128 B',
         latencyMs: 70,
       },
     ],
@@ -310,7 +310,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
           'Terminal NFC reader powers the card and selects the contactless payment application via PPSE (Proximity Payment System Environment).',
         cryptoUsed: [],
         quantumVulnerable: false,
-        dataSize: '~128 bytes',
+        dataSize: '~128 B',
         latencyMs: 30,
       },
       {
@@ -325,7 +325,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         cryptoUsed: ['RSA-2048 or ECC P-256 signature (fDDA)'],
         quantumVulnerable: true,
         pqcReplacement: 'FN-DSA-512 fDDA signature',
-        dataSize: '~256 bytes',
+        dataSize: '~256 B',
         latencyMs: 70,
       },
       {
@@ -339,7 +339,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
           'Card generates AC using symmetric session key. For low-value transactions, terminal may accept TC (Transaction Certificate) offline.',
         cryptoUsed: ['AES-CMAC or 3DES-CBC MAC (symmetric)'],
         quantumVulnerable: false,
-        dataSize: '~64 bytes',
+        dataSize: '~64 B',
         latencyMs: 20,
       },
       {
@@ -357,7 +357,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         ],
         quantumVulnerable: true,
         pqcReplacement: 'Hybrid ML-KEM TLS 1.3',
-        dataSize: '~512 bytes',
+        dataSize: '~512 B',
         latencyMs: 380,
       },
     ],
@@ -382,7 +382,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
           'User authenticates with Face ID, fingerprint, or device passcode. Unlocks the payment credential in the Secure Element.',
         cryptoUsed: ['Local biometric comparison (no network crypto)'],
         quantumVulnerable: false,
-        dataSize: '~0 bytes',
+        dataSize: '~0 B',
         latencyMs: 30,
       },
       {
@@ -396,7 +396,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
           'Secure Element generates a per-transaction dynamic cryptogram using AES key bound to the token. The token (not PAN) and cryptogram are transmitted via NFC.',
         cryptoUsed: ['AES-256 cryptogram generation (symmetric, SE-bound)'],
         quantumVulnerable: false,
-        dataSize: '~128 bytes',
+        dataSize: '~128 B',
         latencyMs: 20,
       },
       {
@@ -410,7 +410,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
           'Phone transmits token + cryptogram to POS terminal over NFC (ISO 14443 / ISO 18092). Same interface as contactless card.',
         cryptoUsed: [],
         quantumVulnerable: false,
-        dataSize: '~256 bytes',
+        dataSize: '~256 B',
         latencyMs: 30,
       },
       {
@@ -425,7 +425,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         cryptoUsed: ['TLS 1.2/1.3 ((EC)DHE key exchange, RSA/ECDSA certificate signatures)'],
         quantumVulnerable: true,
         pqcReplacement: 'Hybrid ML-KEM + X25519 TLS 1.3',
-        dataSize: '~512 bytes',
+        dataSize: '~512 B',
         latencyMs: 200,
       },
       {
@@ -441,7 +441,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         quantumVulnerable: true,
         pqcReplacement:
           'ML-KEM-768 key establishment + KDF + authenticated key wrap in the HSM (conceptual) + PQC TLS',
-        dataSize: '~256 bytes',
+        dataSize: '~256 B',
         latencyMs: 80,
       },
       {
@@ -456,7 +456,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         cryptoUsed: ['AES cryptogram verification (symmetric)', 'ECDSA device attestation check'],
         quantumVulnerable: true,
         pqcReplacement: 'ML-DSA device attestation',
-        dataSize: '~256 bytes',
+        dataSize: '~256 B',
         latencyMs: 190,
       },
     ],

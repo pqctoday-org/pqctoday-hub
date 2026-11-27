@@ -69,7 +69,7 @@ export const SLHDSAExercises: React.FC<SLHDSAExercisesProps> = ({
       badge: 'FIPS 205 §10.2',
       badgeColor: 'bg-muted/40 text-foreground border-border',
       observe:
-        "HashSLH-DSA pre-hashes M before signing: M' = 0x01 || len(ctx) || ctx || OID_DER || H(M). The 0x01 prefix marks the pre-hash variant (Pure SLH-DSA uses 0x00); both variants still support an optional context string (up to 255 bytes).",
+        "HashSLH-DSA pre-hashes M before signing: M' = 0x01 || len(ctx) || ctx || OID_DER || H(M). The 0x01 prefix marks the pre-hash variant (Pure SLH-DSA uses 0x00); both variants still support an optional context string (up to 255 B).",
       config: { step: 1 },
     },
     {

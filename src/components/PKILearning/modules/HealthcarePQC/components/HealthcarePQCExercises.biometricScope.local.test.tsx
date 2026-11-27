@@ -11,7 +11,7 @@ describe('biometric exercise wording', () => {
         <HealthcarePQCExercises onNavigateToWorkshop={vi.fn()} />
       </MemoryRouter>
     )
-    const observation = screen.getByText(/DNA SNP profiles are 5 MB vs 512 bytes/)
+    const observation = screen.getByText(/DNA SNP profiles are 5 MB vs 512 B/)
     expect(observation).toHaveTextContent('neither can be reissued')
     expect(observation).toHaveTextContent(
       'depends on template protection, presentation attack detection and a second factor'

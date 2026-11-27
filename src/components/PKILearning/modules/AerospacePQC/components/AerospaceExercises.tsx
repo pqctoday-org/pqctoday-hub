@@ -34,11 +34,11 @@ export const AerospaceExercises: React.FC<ExercisesProps> = ({
       id: 'acars-signature-overhead',
       title: '1. ACARS Signature Overhead — Evaluate PQC feasibility for air-ground messaging',
       description:
-        'Select ACARS in the Avionics Protocol Impact Analyzer. Compare ML-DSA-65 and ML-DSA-44 signature sizes against the 220-byte ACARS block limit. Evaluate whether multi-block fragmentation is operationally acceptable.',
+        'Select ACARS in the Avionics Protocol Impact Analyzer. Compare ML-DSA-65 and ML-DSA-44 signature sizes against the 220 B ACARS block limit. Evaluate whether multi-block fragmentation is operationally acceptable.',
       badge: 'Protocol',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'At 220 bytes per block, the analyzer gives signature-byte lower bounds of 16 blocks for ML-DSA-65, 11 for ML-DSA-44 and 12 for LMS (H10/W4). These counts exclude message content and framing; they do not establish a 16x increase in channel occupancy. ML-DSA-44 is smaller than LMS in this comparison, but size alone does not establish operational suitability. Evaluate full-message fragmentation, transport overhead and verification requirements with production tools.',
+        'At 220 B per block, the analyzer gives signature-byte lower bounds of 16 blocks for ML-DSA-65, 11 for ML-DSA-44 and 12 for LMS (H10/W4). These counts exclude message content and framing; they do not establish a 16x increase in channel occupancy. ML-DSA-44 is smaller than LMS in this comparison, but size alone does not establish operational suitability. Evaluate full-message fragmentation, transport overhead and verification requirements with production tools.',
       config: { step: 0 },
     },
     {

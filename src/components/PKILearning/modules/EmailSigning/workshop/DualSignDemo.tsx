@@ -204,7 +204,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
       })
       if (!isCurrent()) return
       setResult((prev) => ({ ...prev, signedP7m: s.signedP7m }))
-      op.done(`Signed — ${s.signedP7m.length} bytes (.p7m)`)
+      op.done(`Signed — ${s.signedP7m.length} B (.p7m)`)
 
       op = beginOp('Verifying both SignerInfos…')
       setStage('verify')
@@ -451,7 +451,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
           >
             {result.signedP7m ? <KVRow label="Encoding" value="DER (binary)" /> : null}
             {result.signedP7m ? (
-              <KVRow label="Size" value={`${result.signedP7m.length} bytes`} />
+              <KVRow label="Size" value={`${result.signedP7m.length} B`} />
             ) : null}
             {result.signedP7m ? (
               <KVRow

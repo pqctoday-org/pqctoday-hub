@@ -16,7 +16,7 @@ describe('SLH-DSA topic summary', () => {
     expect(flat).toMatch(
       /pure mode and the pre-hash mode \(HashSLH-DSA\) accept an optional context/
     )
-    expect(flat).toMatch(/up to 255 bytes/)
+    expect(flat).toMatch(/up to 255 B/)
   })
 
   it('keeps SLH-DSA outside the CNSA 2.0 national-security scope', () => {

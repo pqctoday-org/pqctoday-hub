@@ -7,7 +7,7 @@ The VPN/IPsec and SSH PQC module explores how post-quantum key exchange is being
 ## Key Concepts
 
 - **IKEv2 handshake** (RFC 7296) — two-phase process: IKE_SA_INIT (Diffie-Hellman key exchange with KE payload, nonces, and SPIs) and IKE_AUTH (identity verification with encrypted auth payloads); derives SKEYSEED from shared secret
-- **ML-KEM in IKEv2** — draft-ietf-ipsecme-ikev2-mlkem uses the multiple key exchanges framework (RFC 9370) to add ML-KEM encapsulation in IKE_INTERMEDIATE with RFC 9370 limiting its changes to the exchanged messages and the IKEv2 state machine; encapsulation key is 1,184 bytes; combined SKEYSEED derived from both DH and KEM shared secrets via PRF
+- **ML-KEM in IKEv2** — draft-ietf-ipsecme-ikev2-mlkem uses the multiple key exchanges framework (RFC 9370) to add ML-KEM encapsulation in IKE_INTERMEDIATE with RFC 9370 limiting its changes to the exchanged messages and the IKEv2 state machine; encapsulation key is 1,184 B; combined SKEYSEED derived from both DH and KEM shared secrets via PRF
 - **ML-DSA in IKEv2** — draft-ietf-ipsecme-ikev2-pqc-auth updates IKE_AUTH to support ML-DSA (FIPS 204) for post-quantum certificate-based authentication
 - **SSH PQC evolution**: OpenSSH 8.5 (2021) added sntrup761x25519-sha512; OpenSSH 9.0 (2022) made it the default KEX; OpenSSH 9.9 (2024) added mlkem768x25519-sha256, OpenSSH's hybrid of ML-KEM-768 (FIPS 203, standardised by NIST) and X25519, in the default KexAlgorithms list; OpenSSH 10.0 (2025) made it the preferred default KEX
 - **SSH hybrid KEX** works by concatenating classical and PQC public keys in SSH_MSG_KEX_ECDH_INIT and combining shares in SSH_MSG_KEX_ECDH_REPLY

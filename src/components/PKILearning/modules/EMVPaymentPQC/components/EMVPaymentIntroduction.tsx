@@ -183,9 +183,9 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         <p className="text-sm text-muted-foreground border-l-2 border-border pl-3">
           <strong className="text-foreground">Scope of this model.</strong> The workshops use an RSA
           profile as a modelling simplification (the RSA-2048 sizes shown are round figures: Book 2
-          v4.3 limits the CA public key modulus to 248 bytes). EMVCo&rsquo;s public pages show that
-          EMV is not RSA-only everywhere: its quantum position statement discusses ephemeral keys in
-          C-8 contactless, and its EMV Contact Chip page lists a specification bulletin titled
+          v4.3 limits the CA public key modulus to 248 B). EMVCo&rsquo;s public pages show that EMV
+          is not RSA-only everywhere: its quantum position statement discusses ephemeral keys in C-8
+          contactless, and its EMV Contact Chip page lists a specification bulletin titled
           &ldquo;ECC ODE Key Derivation&rdquo;. So &ldquo;all offline authentication is RSA&rdquo;
           is not a safe general statement, and the prevalence figures on the cards below are this
           module&rsquo;s illustrative numbers, not deployment statistics. Check the current EMVCo
@@ -211,7 +211,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
                   Key: {spec.keySize} bits
                 </span>
                 <span className="px-2 py-0.5 rounded bg-muted text-muted-foreground">
-                  Sig: {spec.signatureBytes} bytes
+                  Sig: {spec.signatureBytes} B
                 </span>
                 {spec.quantumVulnerable && (
                   <span className="px-2 py-0.5 rounded bg-status-error/20 text-status-error border border-status-error/30">
@@ -846,8 +846,8 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1.5">
             <li>
               <strong className="text-foreground">FN-DSA (Falcon, FIPS 206 in development):</strong>{' '}
-              Compact signatures (666 bytes, a fixed padded size, vs ML-DSA&apos;s 2,420 bytes) make
-              it attractive for constrained card chips on size alone. In its March 2024 position
+              Compact signatures (666 B, a fixed padded size, vs ML-DSA&apos;s 2,420 B) make it
+              attractive for constrained card chips on size alone. In its March 2024 position
               statement, EMVCo names no post-quantum algorithm for EMV cards; the card-side evidence
               is research, such as a 2022 IDEMIA prototype that tried Falcon and Dilithium on a
               banking card

@@ -49,7 +49,7 @@ for (const width of [1280, 390]) {
     await input.fill('616263')
     await compute.press('Space')
     await expect(output).toHaveValue(digest('abc'))
-    await expect(page.getByText('Hash length: 32 bytes (64 hex chars)')).toBeVisible()
+    await expect(page.getByText('Hash length: 32 B (64 hex chars)')).toBeVisible()
 
     await operation(page, width, 'Data').press('Enter')
     await expect(page).toHaveURL(/tab=data/)

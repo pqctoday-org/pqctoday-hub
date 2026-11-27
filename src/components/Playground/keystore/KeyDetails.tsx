@@ -174,7 +174,7 @@ export const KeyDetails: React.FC<KeyDetailsProps> = ({ selectedKey }) => {
             <span>
               {selectedKey.data
                 ? selectedKey.data instanceof Uint8Array
-                  ? `${selectedKey.data.length} bytes`
+                  ? `${selectedKey.data.length} B`
                   : 'CryptoKey Object'
                 : 'Mock Data'}
             </span>

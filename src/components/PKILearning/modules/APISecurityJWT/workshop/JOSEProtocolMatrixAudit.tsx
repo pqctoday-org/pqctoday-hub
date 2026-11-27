@@ -312,7 +312,7 @@ async function runJwsFramingCompliance(): Promise<ComplianceCheck[]> {
     reference: 'https://datatracker.ietf.org/doc/html/rfc7515#appendix-A.1',
     description: 'Decoder reproduces the RFC payload (iss=joe)',
     passed: payloadDecodePass,
-    evidence: `Decoded payload first 64 bytes → ${JSON.stringify(payloadStr.slice(0, 64))}`,
+    evidence: `Decoded payload first 64 B → ${JSON.stringify(payloadStr.slice(0, 64))}`,
   })
 
   // ── 3. RFC 7515 §5.1 — signing input shape ──────────────────────────────
@@ -363,7 +363,7 @@ async function runJwsFramingCompliance(): Promise<ComplianceCheck[]> {
     id: 'fips-204-mldsa65-pk-size',
     spec: 'FIPS 204 Table 1',
     reference: 'https://csrc.nist.gov/pubs/fips/204/final',
-    description: 'ML-DSA-65 public key is exactly 1952 bytes',
+    description: 'ML-DSA-65 public key is exactly 1952 B',
     passed: kp.publicKey.length === 1952,
     evidence: `Observed publicKey.length = ${kp.publicKey.length}`,
   })
@@ -371,7 +371,7 @@ async function runJwsFramingCompliance(): Promise<ComplianceCheck[]> {
     id: 'fips-204-mldsa65-sig-size',
     spec: 'FIPS 204 Table 1',
     reference: 'https://csrc.nist.gov/pubs/fips/204/final',
-    description: 'ML-DSA-65 signature is exactly 3309 bytes',
+    description: 'ML-DSA-65 signature is exactly 3309 B',
     passed: signed.signature.length === 3309,
     evidence: `Observed signature.length = ${signed.signature.length}`,
   })

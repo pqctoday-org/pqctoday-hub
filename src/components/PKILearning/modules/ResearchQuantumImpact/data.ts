@@ -303,7 +303,7 @@ export const RESEARCH_GUIDE_DATA: RoleGuideData = {
     },
     {
       id: 'qw-data-audit',
-      label: 'List your data with >10yr confidentiality',
+      label: 'List your data with >10 yr confidentiality',
       description:
         'Genomic data, clinical results, and defense research are highest-priority targets.',
     },

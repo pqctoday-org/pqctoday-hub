@@ -80,7 +80,7 @@ export const AvionicsProtocolAnalyzer: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <div>
               <span className="text-muted-foreground">Max Payload:</span>{' '}
-              <span className="font-bold text-foreground">{protocol.maxPayloadBytes} bytes</span>
+              <span className="font-bold text-foreground">{protocol.maxPayloadBytes} B</span>
             </div>
             <div>
               <span className="text-muted-foreground">Data Rate:</span>{' '}

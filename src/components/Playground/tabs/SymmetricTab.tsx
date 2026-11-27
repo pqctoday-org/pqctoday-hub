@@ -56,9 +56,7 @@ export const SymmetricTab: React.FC = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">IV (Nonce):</span>
-                  <span className="text-foreground font-mono">
-                    12 bytes (Prepend to Ciphertext)
-                  </span>
+                  <span className="text-foreground font-mono">12 B (Prepend to Ciphertext)</span>
                 </div>
               </div>
             )

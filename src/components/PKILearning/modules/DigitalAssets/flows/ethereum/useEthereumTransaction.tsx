@@ -110,7 +110,7 @@ const digest = keccak_256(sampleBytes);`,
         {
           label: 'To',
           value: state.editableRecipientAddress || state.recipientAddress || '...',
-          description: 'The destination address (20 bytes).',
+          description: 'The destination address (20 B).',
         },
         {
           label: 'Value',
@@ -190,9 +190,9 @@ ${JSON.stringify(rlpStructure, null, 2)}
 ========================================
 JSON TEACHING PAYLOAD BYTES (Hex)
 ========================================
-These are the UTF-8 bytes of the JSON teaching object above. Their Keccak-256 digest is signed in step 8; no Ethereum wire transaction is encoded.
+These are the UTF-8 B of the JSON teaching object above. Their Keccak-256 digest is signed in step 8; no Ethereum wire transaction is encoded.
 
-JSON Payload Length: ${rlpBytes.length} bytes
+JSON Payload Length: ${rlpBytes.length} B
 
 Hex String:
 ${bytesToHex(rlpBytes)}

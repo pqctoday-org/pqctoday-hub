@@ -30,7 +30,7 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
       severity: 'critical',
       timeframe: 'Immediate lab & firmware impact',
       exampleScenario:
-        'A vendor exposes only randomized ML-DSA key generation through its PKCS#11 interface. When the CSTL runs ACVP AFT keyGen vectors, the harness cannot inject deterministic 32-byte seeds, forcing a firmware test-harness redesign and re-audit of the module boundary.',
+        'A vendor exposes only randomized ML-DSA key generation through its PKCS#11 interface. When the CSTL runs ACVP AFT keyGen vectors, the harness cannot inject deterministic 32 B seeds, forcing a firmware test-harness redesign and re-audit of the module boundary.',
     },
     {
       id: 'esv-entropy-validation',

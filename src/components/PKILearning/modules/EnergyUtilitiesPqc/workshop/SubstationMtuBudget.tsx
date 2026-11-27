@@ -33,7 +33,7 @@ export const SubstationMtuBudget: React.FC = () => {
         icon: <AlertTriangle size={17} className="shrink-0" />,
         guidance:
           link.id === 'goose-l2'
-            ? `${mech.label} adds ${mech.wirePayloadBytes.toLocaleString()} bytes on the wire (${totalFrameBytes.toLocaleString()} B total vs. ${link.mtuBytes.toLocaleString()} B L2 Ethernet MTU). Layer 2 GOOSE/SV frames cannot fragment and must meet <${link.latencyBudgetMs} ms. Use HMAC-SHA-256 (32 B) on the protection loop and move ML-KEM-768 / ML-DSA to out-of-band GDOI/TLS key distribution.`
+            ? `${mech.label} adds ${mech.wirePayloadBytes.toLocaleString()} B on the wire (${totalFrameBytes.toLocaleString()} B total vs. ${link.mtuBytes.toLocaleString()} B L2 Ethernet MTU). Layer 2 GOOSE/SV frames cannot fragment and must meet <${link.latencyBudgetMs} ms. Use HMAC-SHA-256 (32 B) on the protection loop and move ML-KEM-768 / ML-DSA to out-of-band GDOI/TLS key distribution.`
             : `Estimated ${estimatedLatencyMs} ms exceeds the ${link.latencyBudgetMs} ms budget on ${link.name}. Offload asymmetric operations to session setup and use symmetric MACs per message.`,
       }
     }
@@ -42,7 +42,7 @@ export const SubstationMtuBudget: React.FC = () => {
         status: 'LEGACY — Fits Link Budget, but Quantum-Vulnerable',
         tone: 'border-status-warning/50 bg-status-warning/10 text-status-warning',
         icon: <ShieldAlert size={17} className="shrink-0" />,
-        guidance: `${mech.label} fits within the ${link.mtuBytes.toLocaleString()}-byte MTU and ${link.latencyBudgetMs} ms budget, but is broken by Shor’s algorithm and deprecated by 2030 under NIST IR 8547.`,
+        guidance: `${mech.label} fits within the ${link.mtuBytes.toLocaleString()} B MTU and ${link.latencyBudgetMs} ms budget, but is broken by Shor’s algorithm and deprecated by 2030 under NIST IR 8547.`,
       }
     }
     if (exceedsMtu) {
@@ -57,7 +57,7 @@ export const SubstationMtuBudget: React.FC = () => {
       status: 'PASS — Quantum-Safe & Within Link Budget',
       tone: 'border-status-success/50 bg-status-success/10 text-status-success',
       icon: <CheckCircle2 size={17} className="shrink-0" />,
-      guidance: `${mech.label} fits in a single ${link.mtuBytes.toLocaleString()}-byte frame (${totalFrameBytes.toLocaleString()} B total) and completes in ~${estimatedLatencyMs} ms (within the ${link.latencyBudgetMs} ms budget). Pair symmetric MACs with PQC-protected key distribution.`,
+      guidance: `${mech.label} fits in a single ${link.mtuBytes.toLocaleString()} B frame (${totalFrameBytes.toLocaleString()} B total) and completes in ~${estimatedLatencyMs} ms (within the ${link.latencyBudgetMs} ms budget). Pair symmetric MACs with PQC-protected key distribution.`,
     }
   })()
 
@@ -147,7 +147,7 @@ export const SubstationMtuBudget: React.FC = () => {
             className="text-sm font-semibold text-foreground"
           >
             Application Payload Size (GOOSE APDU / DNP3 / DLMS payload):{' '}
-            <span className="text-primary font-mono">{appPayloadBytes} bytes</span>
+            <span className="text-primary font-mono">{appPayloadBytes} B</span>
           </label>
           <div className="flex items-center gap-2">
             <Button
@@ -217,7 +217,7 @@ export const SubstationMtuBudget: React.FC = () => {
             {fragmentsRequired}x
           </p>
           <p className="text-[11px] text-muted-foreground mt-1">
-            Link MTU: {link.mtuBytes.toLocaleString()} bytes
+            Link MTU: {link.mtuBytes.toLocaleString()} B
           </p>
         </div>
         <div className="glass-panel p-4">

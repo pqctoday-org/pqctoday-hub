@@ -442,7 +442,7 @@ export const ANALYSIS_CLAIMS = {
   'DA-20.2': {
     id: 'DA-20.2',
     kind: 'ANALYSIS',
-    text: 'Q2 (Full transaction or hash only?): Strong pattern — the signing boundary parses the full transaction it signs, or verifies a decoded form cryptographically bound to the raw transaction bytes. Acceptable alternatives — independent verifier devices decode the raw calldata before co-signing. Residual risk — blind-signing a 32-byte digest allows UI/proxy substitution.',
+    text: 'Q2 (Full transaction or hash only?): Strong pattern — the signing boundary parses the full transaction it signs, or verifies a decoded form cryptographically bound to the raw transaction bytes. Acceptable alternatives — independent verifier devices decode the raw calldata before co-signing. Residual risk — blind-signing a 32 B digest allows UI/proxy substitution.',
     premiseIds: ['Module A1 §5', 'DA-20.2-erc7730'],
     g1Authorities:
       'Rule G1 check: Who controls the transaction parser, ABI metadata, and clear-signing descriptor registry (e.g., ERC-7730 registry trust)?',

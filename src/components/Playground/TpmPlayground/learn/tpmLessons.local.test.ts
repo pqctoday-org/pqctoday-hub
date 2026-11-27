@@ -160,7 +160,7 @@ describe('TPM curriculum structure', () => {
     } as unknown as TpmLearnContext
     await expect(step.run(ctx, [])).rejects.toThrow('nonzero')
     ctx.chain.rsaCiphertext = undefined
-    await expect(step.run(ctx, [])).rejects.toThrow('Generate the 256-byte')
+    await expect(step.run(ctx, [])).rejects.toThrow('Generate the 256 B')
     expect(calls).toBe(0)
   })
 

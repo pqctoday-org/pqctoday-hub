@@ -3,15 +3,16 @@
  * CI lint for the one format module (UX grammar v2.1, section 2.4).
  *
  * Fails when text a reader can see uses an old notation (`32 bytes`, `32B`, `KB`, `[48ms]`,
- * `-$1`, `3yr`, `11/26/2026`, `NaN`, `undefined`) or when a date is built by hand
+ * `-$1`, `3yr`, `11/26/2026`, `NaN`, `undefined`) or when a date or time is built by hand
  * (`toLocaleDateString` and friends). Fix a failure with the function the message names.
  *
- * How the baseline works: the Hub already has authored lesson text in the old notations
- * (about a thousand sentences such as "the signature is 3,309 bytes"). Changing lesson text
- * means a search-index rebuild and re-signing, so those are counted per file in
- * formatLint.baseline.json and may only go down. A file may not gain a finding, and a file
- * that is not in the baseline may have none. Rewrite a lesson sentence, then lower its
- * count with `FORMAT_LINT_WRITE_BASELINE=1 npx vitest run src/lib/format/formatLint.test.ts`.
+ * The baseline (formatLint.baseline.json) lists only what is left on purpose, per file, rule
+ * and reason: text inside a quotation from a source document, a code listing, a test vector or
+ * encoded data; things that only look like a size (a standard's part number, a model size, a
+ * price in billions); developer error messages; tool registry entries (editing one needs a
+ * tool version bump); and sizes written as "KB" where the source does not say whether it means
+ * 1,000 or 1,024 bytes (listed, not guessed). A count may only go down. Edit the JSON by hand
+ * when you rewrite one of them.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -28,8 +29,40 @@ import {
 const ROOT = path.resolve(__dirname, '../../..')
 const BASELINE_PATH = path.join(__dirname, 'formatLint.baseline.json')
 
+/** { file: { rule: { reason: count } } } */
+type ReasonBaseline = Record<string, Partial<Record<RuleId, Record<string, number>>>>
+
+const REASONS = new Set([
+  'ambiguous unit (KB, decimal or binary not stated; listed, not guessed)',
+  'tool registry (changing it needs a tool version bump)',
+  'quotation from a source document',
+  'code listing',
+  'test vector',
+  'encoded data (base64 certificate)',
+  'developer error message',
+  'not bytes: model parameter count',
+  'not bytes: money or count in billions',
+  'not bytes: step or section label',
+  'not bytes: standard part number (SP 800-90B)',
+  'not bytes: colour code',
+  'file pinned by a hash test (console log lines)',
+])
+
+function loadReasons(): ReasonBaseline {
+  return JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8')) as ReasonBaseline
+}
+
+/** The allowed count per file and rule: the reasons added up. */
 function loadBaseline(): Baseline {
-  return JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8')) as Baseline
+  const out: Baseline = {}
+  for (const [file, rules] of Object.entries(loadReasons())) {
+    for (const [rule, reasons] of Object.entries(rules) as Array<
+      [RuleId, Record<string, number>]
+    >) {
+      ;(out[file] ??= {})[rule] = Object.values(reasons).reduce((a, b) => a + b, 0)
+    }
+  }
+  return out
 }
 
 function describeFindings(findings: Finding[]): string {
@@ -41,16 +74,17 @@ function describeFindings(findings: Finding[]): string {
 describe('format lint: the old notations stay out of rendered text', () => {
   const findings = scanSource({ root: ROOT })
 
-  it('writes the baseline when asked (FORMAT_LINT_WRITE_BASELINE=1)', () => {
-    if (process.env.FORMAT_LINT_WRITE_BASELINE !== '1') return
-    const sorted = Object.fromEntries(
-      Object.entries(countByFileAndRule(findings)).sort(([a], [b]) => a.localeCompare(b))
-    )
-    fs.writeFileSync(BASELINE_PATH, `${JSON.stringify(sorted, null, 2)}\n`)
+  it('every baseline entry has a known reason', () => {
+    for (const [file, rules] of Object.entries(loadReasons())) {
+      for (const [rule, reasons] of Object.entries(rules)) {
+        for (const reason of Object.keys(reasons ?? {})) {
+          expect(REASONS.has(reason), `${file} [${rule}]: unknown reason "${reason}"`).toBe(true)
+        }
+      }
+    }
   })
 
   it('no file gains a finding beyond its baseline', () => {
-    if (process.env.FORMAT_LINT_WRITE_BASELINE === '1') return
     const baseline = loadBaseline()
     const counts = countByFileAndRule(findings)
     const over: Finding[] = []

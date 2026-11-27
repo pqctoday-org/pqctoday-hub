@@ -245,12 +245,12 @@ const vectorLengthDefect = (t: SigVerCase, ps: string): string | null => {
   const want = SLH_DSA_SIG_BYTES[SLH_CKP[ps]]
   if (want === undefined) return null
   const got = nBytes(t.signature)
-  const tag = `vector integrity: upstream reason "${t.reason}" but the signature is ${got}B`
+  const tag = `vector integrity: upstream reason "${t.reason}" but the signature is ${got} B`
   if (/too small/.test(t.reason))
-    return got < want ? null : `${tag}, not shorter than the ${want}B FIPS 205 length`
+    return got < want ? null : `${tag}, not shorter than the ${want} B FIPS 205 length`
   if (/too large/.test(t.reason))
-    return got > want ? null : `${tag}, not longer than the ${want}B FIPS 205 length`
-  return got === want ? null : `${tag}, not the expected full ${want}B FIPS 205 length`
+    return got > want ? null : `${tag}, not longer than the ${want} B FIPS 205 length`
+  return got === want ? null : `${tag}, not the expected full ${want} B FIPS 205 length`
 }
 
 const mechFor = (preHash: string, hashAlg: string) =>
@@ -302,7 +302,7 @@ export async function runSlhdsaAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<vo
         const want = expectedRvFor(t)
         const id = `slhdsa-sigver-nist-${ps}-tg${g.tgId}-tc${t.tcId}-${eName}`
         const testCase =
-          `SigVer · NIST sigVer tg${g.tgId}/tc${t.tcId} · ${mode} · ctx ${ctxLen}B · ` +
+          `SigVer · NIST sigVer tg${g.tgId}/tc${t.tcId} · ${mode} · ctx ${ctxLen} B · ` +
           `expect ${t.testPassed ? 'valid' : `invalid (${t.reason})`}`
         const meta: AcvpCaseMeta = {
           origin: 'nist-acvp-server',
@@ -378,7 +378,7 @@ export async function runSlhdsaAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<vo
             testCase,
             referenceUrl,
             status: ok ? 'pass' : 'fail',
-            details: `${observed} (expected ${rvName(want)})${verdict} · msg ${nBytes(t.message)}B · sig ${nBytes(t.signature)}B${gp ? ` · ${gp.label}` : ''} · ${srcTag(f._provenance)}`,
+            details: `${observed} (expected ${rvName(want)})${verdict} · msg ${nBytes(t.message)} B · sig ${nBytes(t.signature)} B${gp ? ` · ${gp.label}` : ''} · ${srcTag(f._provenance)}`,
             caseMeta: { ...meta, observed },
           })
           addLog(`[${eName}] [id:${id}] ${ps} ${testCase}: ${ok ? 'PASS' : 'FAIL'} (${observed})`)
@@ -448,7 +448,7 @@ export async function runSlhdsaAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<vo
     const mode = modeLabel(c.preHash, c.hashAlg)
     const ctxBytes = hexToBytes(c.context)
     const id = `slhdsa-siggen-det-${c.ps}-tg${c.tgId}-tc${c.tcId}-${eName}`
-    const testCase = `SigGen deterministic · NIST sigGen tg${c.tgId}/tc${c.tcId} · ${mode} · ctx ${ctxBytes.length}B · byte-match`
+    const testCase = `SigGen deterministic · NIST sigGen tg${c.tgId}/tc${c.tcId} · ${mode} · ctx ${ctxBytes.length} B · byte-match`
     const meta: AcvpCaseMeta = {
       origin: 'nist-acvp-server',
       upstreamOperation: 'sigGen',
@@ -499,7 +499,7 @@ export async function runSlhdsaAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<vo
         status: ok ? 'pass' : 'fail',
         details:
           (ok
-            ? `sig[${s.sig.length}B] byte-equal to NIST expected (CKH_DETERMINISTIC_REQUIRED, sk via C_CreateObject)`
+            ? `sig[${s.sig.length} B] byte-equal to NIST expected (CKH_DETERMINISTIC_REQUIRED, sk via C_CreateObject)`
             : `signature mismatch: ${diff}`) + ` · ${srcTag(c.src)}`,
         caseMeta: { ...meta, observed: ok ? 'byte-equal' : diff },
       })
@@ -552,7 +552,7 @@ export async function runSlhdsaAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<vo
       },
       {
         key: 'ctx-bitflip',
-        label: `context bit flip (ctx[0]^=0x01 of ${nBytes(v.context)}B)`,
+        label: `context bit flip (ctx[0]^=0x01 of ${nBytes(v.context)} B)`,
         pk: hexToBytes(v.pk),
         msg: hexToBytes(v.message),
         sig: hexToBytes(v.signature),
@@ -665,7 +665,7 @@ export async function runSlhdsaAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<vo
       {
         const id = `slhdsa-probe-ctx256-${eName}`
         const testCase =
-          'Context boundary · product-authored probe · C_SignInit with a 256-byte context (FIPS 205 max 255) · expect refusal'
+          'Context boundary · product-authored probe · C_SignInit with a 256 B context (FIPS 205 max 255) · expect refusal'
         const s = signRv(
           M,
           hSession,

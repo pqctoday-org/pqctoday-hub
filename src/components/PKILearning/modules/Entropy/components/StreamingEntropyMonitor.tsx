@@ -227,7 +227,7 @@ export const StreamingEntropyMonitor: React.FC = () => {
 
         {sampleCount > 0 && (
           <span className="text-xs text-muted-foreground ml-auto">
-            {sampleCount} samples ({(sampleCount * BATCH_SIZE).toLocaleString()} bytes)
+            {sampleCount} samples ({(sampleCount * BATCH_SIZE).toLocaleString()} B)
           </span>
         )}
       </div>
@@ -291,10 +291,10 @@ export const StreamingEntropyMonitor: React.FC = () => {
           <strong className="text-foreground">Try this:</strong> Start with Web Crypto, then switch
           to &quot;All Zeros&quot; or &quot;Repeating 0xDEADBEEF&quot; mid-stream. All Zeros trips
           the Repetition Count health test in the first batch; the repeating pattern never repeats a
-          byte back-to-back, so the Adaptive Proportion test fires instead. Each batch is 64 bytes,
-          so Adaptive Proportion runs on a partial window (SP 800-90B §4.4.2 specifies 512 samples
-          for 8-bit data), and on browser output the health tests are a demonstration only — they
-          are defined on raw noise-source samples (§4.3 item 6).
+          byte back-to-back, so the Adaptive Proportion test fires instead. Each batch is 64 B, so
+          Adaptive Proportion runs on a partial window (SP 800-90B §4.4.2 specifies 512 samples for
+          8-bit data), and on browser output the health tests are a demonstration only — they are
+          defined on raw noise-source samples (§4.3 item 6).
         </p>
       </div>
     </div>

@@ -31,7 +31,7 @@ const ROWS: CombinerRow[] = [
     combines: 'SHA3-256(ss_M ‖ ss_X ‖ ct_X ‖ pk_X ‖ XWingLabel)',
     binding:
       'Hashes the X25519 ciphertext and public key. Leaves out the ML-KEM ciphertext and public key.',
-    scope: 'ML-KEM-768 + X25519 only. A 32-byte private seed.',
+    scope: 'ML-KEM-768 + X25519 only. A 32 B private seed.',
     refId: 'draft-connolly-cfrg-xwing-kem-11',
     refLabel: 'X-Wing draft -11',
   },
@@ -142,10 +142,10 @@ export const CombinerComparison: React.FC = () => (
         </li>
         <li>
           <strong className="text-foreground">One fixed KEM with a seed key.</strong> X-Wing pairs
-          only ML-KEM-768 with X25519. Its private key is a 32-byte seed that SHAKE256 expands into
-          both component keys; the public key is 1,216 bytes, the ciphertext 1,120 bytes and the
-          shared secret 32 bytes. That seed expansion is why the FIPS 140-3 guidance says X-Wing
-          cannot yet be an approved hybrid service (see Implementation &amp; Validation).
+          only ML-KEM-768 with X25519. Its private key is a 32 B seed that SHAKE256 expands into
+          both component keys; the public key is 1,216 B, the ciphertext 1,120 B and the shared
+          secret 32 B. That seed expansion is why the FIPS 140-3 guidance says X-Wing cannot yet be
+          an approved hybrid service (see Implementation &amp; Validation).
         </li>
         <li>
           <strong className="text-foreground">

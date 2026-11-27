@@ -40,7 +40,7 @@ export const POS_TERMINAL_PROFILES: POSTerminalProfile[] = [
     ],
     pqcConstraints: [
       'ML-DSA-44 signature verification feasible but slow (~500ms)',
-      'FN-DSA-512 produces smaller signatures (666 bytes vs ~2,420 for ML-DSA-44), reducing memory requirements on constrained devices',
+      'FN-DSA-512 produces smaller signatures (666 B vs ~2,420 for ML-DSA-44), reducing memory requirements on constrained devices',
       'Battery-powered: PQC computation cost affects battery life',
     ],
   },

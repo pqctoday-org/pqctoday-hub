@@ -284,7 +284,7 @@ export const LESSONS: Lesson[] = [
     notes: [
       "A quantum computer running Shor's algorithm breaks RSA's factoring assumption outright — not weakens it, breaks it. ML-DSA's lattice assumption isn't known to fall to any quantum algorithm.",
       'ML-DSA is randomized (hedged) by default; a policy can force the deterministic variant on every Sign — see the Agility tab\'s "Deterministic signing" policy.',
-      "FIPS 204/205's prehash variants (HashML-DSA / HashSLH-DSA — sign a hash of the message instead of the message itself, useful when the message is huge or hashing happens in a separate step) aren't separate KMIP algorithm names; they're CryptographicParameters on the SAME Sign call — Context String (binds which hash was used) and External Mu (the caller supplies the 64-byte message representative directly). Both are real, wired to the engine, just not exposed as their own Learn walkthrough; try them via the Commands tab's Sign form, which now exposes both fields alongside Deterministic/Internal/explicit Random.",
+      "FIPS 204/205's prehash variants (HashML-DSA / HashSLH-DSA — sign a hash of the message instead of the message itself, useful when the message is huge or hashing happens in a separate step) aren't separate KMIP algorithm names; they're CryptographicParameters on the SAME Sign call — Context String (binds which hash was used) and External Mu (the caller supplies the 64 B message representative directly). Both are real, wired to the engine, just not exposed as their own Learn walkthrough; try them via the Commands tab's Sign form, which now exposes both fields alongside Deterministic/Internal/explicit Random.",
     ],
     whyItMatters:
       'Verification code that only branches on ValidityIndicator never changes. The #1 thing to check in existing client code is hardcoded signature buffer sizes or fixed-width DB columns — they need to grow roughly 8–9×.',
@@ -376,7 +376,7 @@ export const LESSONS: Lesson[] = [
       },
     ],
     notes: [
-      "The shared secret comes out the same shape either way — 32 bytes, ready to feed an AES-256 key. That's deliberate: KEMs are designed to be a drop-in secret source for whatever symmetric layer already expects one.",
+      "The shared secret comes out the same shape either way — 32 B, ready to feed an AES-256 key. That's deliberate: KEMs are designed to be a drop-in secret source for whatever symmetric layer already expects one.",
       "KMIP 3.0's KEMAlgorithm enumeration (§11.26, Table 572) also names two classical members alongside MLKEM: DHKEM (ephemeral-static ECDH run through Encapsulate/Decapsulate) and RSASVE (RSA Secret-Value Encapsulation). DHKEM genuinely works here — Encapsulate against an ordinary ECDH key runs the real classical construction, no PQC involved — while RSASVE is honestly rejected (RSA keys aren't KEM-shaped in this design). Either way it's the target key's own algorithm that decides, not a client-supplied KemAlgorithm hint — that field round-trips on the wire but isn't behavior-determining here.",
     ],
     whyItMatters:

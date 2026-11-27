@@ -52,8 +52,8 @@ for (const width of [1280, 390]) {
     await generate.focus()
     await page.keyboard.press('Space')
     await expect(state).toContainText('reseed_counter: 2')
-    await expect(page.getByText('Last Generated Output (32 bytes)')).toBeVisible()
-    await expect(page.getByText(/Generated 32 bytes — reseed_counter now 2/)).toBeVisible()
+    await expect(page.getByText('Last Generated Output (32 B)')).toBeVisible()
+    await expect(page.getByText(/Generated 32 B — reseed_counter now 2/)).toBeVisible()
 
     await page.getByRole('button', { name: 'Reseed', exact: true }).click()
     await expect(state).toContainText('reseed_counter: 1')
@@ -63,7 +63,7 @@ for (const width of [1280, 390]) {
 
     await page.getByRole('button', { name: 'Reset DRBG', exact: true }).click()
     await expect(state).toContainText('reseed_counter: 0')
-    await expect(page.getByText('Last Generated Output (32 bytes)')).toHaveCount(0)
+    await expect(page.getByText('Last Generated Output (32 B)')).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeDisabled()
 
     await page.getByRole('button', { name: 'Run known-answer check', exact: true }).click()

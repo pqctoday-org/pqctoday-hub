@@ -633,7 +633,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                     : 'SHAKE128 XOF per the RFC 8391 XMSS-SHAKE_h_256 sets — same sizes as SHA-256. Note: SP 800-208’s SHAKE sets are the separate XMSS-SHAKE256_h_192/256 sets, which use SHAKE256.',
               },
               {
-                label: 'n = 32 bytes (fixed)',
+                label: 'n = 32 B (fixed)',
                 value: 'n=32 → 256-bit output',
                 body: 'SP 800-208 §5 approves only 256-bit (n=32) XMSS sets. RFC 8391 also defines n=64 (512-bit) variants (e.g. XMSS-SHA2_10_512), but these are NOT included in NIST SP 800-208 and are not implemented here. No m selector needed.',
               },
@@ -645,7 +645,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
               {
                 label: 'WOTS+ (w=16, fixed)',
                 value: '67 chains · ≤15 hash steps/chain',
-                body: 'XMSS fixes w=16 per RFC 8391 — the same as LMOTS W=4. Each WOTS+ chain can encode log₂(16)=4 bits of the message hash and requires at most 15 hash iterations to evaluate. 67 chains × n=32 bytes = 2,144 bytes of chain values per WOTS+ leaf.',
+                body: 'XMSS fixes w=16 per RFC 8391 — the same as LMOTS W=4. Each WOTS+ chain can encode log₂(16)=4 bits of the message hash and requires at most 15 hash iterations to evaluate. 67 chains × n=32 B = 2,144 B of chain values per WOTS+ leaf.',
               },
               {
                 label: 'Selected Parameter Set',
@@ -832,7 +832,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                 ...(isMulti ? [{ label: 'Layers', value: String(selectedContext.layers) }] : []),
                 {
                   label: 'n (output length)',
-                  value: '32 bytes (the sets in this demo; SP 800-208 also approves n = 24)',
+                  value: '32 B (the sets in this demo; SP 800-208 also approves n = 24)',
                 },
                 { label: 'w (Winternitz param)', value: '16 (fixed by RFC 8391)' },
                 { label: 'Generic collision bound', value: '2^128 (SP 800-208 §9.2)' },
@@ -1128,7 +1128,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                               <span>
                                 <span className="text-muted-foreground">Size:</span>{' '}
                                 <span className="text-foreground font-bold">
-                                  {entry.sigSize} B ({(entry.sigSize / 1024).toFixed(1)} KB)
+                                  {entry.sigSize} B ({(entry.sigSize / 1024).toFixed(1)} KiB)
                                 </span>
                               </span>
                               <span>
@@ -1183,7 +1183,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                             <div>
                               <div className="flex items-center justify-between mb-1">
                                 <span className="text-muted-foreground">
-                                  Hex — {entry.sigHex.length / 2} bytes
+                                  Hex — {entry.sigHex.length / 2} B
                                 </span>
                                 <Button
                                   variant="ghost"

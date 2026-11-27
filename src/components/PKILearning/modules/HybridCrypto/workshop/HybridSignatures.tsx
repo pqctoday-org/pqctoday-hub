@@ -187,7 +187,7 @@ function SizeBadge({ bytes, label }: { bytes: number; label: string }) {
   return (
     <span className="inline-flex items-center gap-1 text-xs font-mono bg-muted px-2 py-0.5 rounded animate-in fade-in zoom-in duration-300">
       <span className="text-muted-foreground">{label}</span>
-      <span className="text-primary font-semibold">{bytes}B</span>
+      <span className="text-primary font-semibold">{bytes} B</span>
     </span>
   )
 }
@@ -477,7 +477,7 @@ export const HybridSignatures: React.FC = () => {
         recombinationResult: null,
       })
       if (intervalRef.current) clearInterval(intervalRef.current)
-      setSignPhase('Computing EC-Schnorr component (65B)…')
+      setSignPhase('Computing EC-Schnorr component (65 B)…')
       intervalRef.current = setInterval(() => {
         setSignPhase((prev) =>
           prev?.includes('EC-Schnorr') ? 'Computing ML-DSA-65 component (3,309 B)…' : prev
@@ -1011,11 +1011,11 @@ export const HybridSignatures: React.FC = () => {
                 <span className="text-xs text-muted-foreground">
                   vs concatenation:{' '}
                   <span className="font-mono text-foreground">
-                    {current.sigResult.sizes.concatenationBytes}B
+                    {current.sigResult.sizes.concatenationBytes} B
                   </span>{' '}
                   (saves{' '}
                   <span className="text-status-success font-semibold">
-                    {current.sigResult.sizes.savedBytes}B
+                    {current.sigResult.sizes.savedBytes} B
                   </span>
                   )
                 </span>
@@ -1061,7 +1061,7 @@ export const HybridSignatures: React.FC = () => {
                   {current.sigResult.components.sharedChallenge}
                 </span>
                 <div className="text-muted-foreground mt-1 text-[11px]">
-                  Local model: H(R ‖ pk_ec ‖ pk_ml ‖ msg), expanded to a 64-byte input
+                  Local model: H(R ‖ pk_ec ‖ pk_ml ‖ msg), expanded to a 64 B input
                 </div>
                 <div className="text-muted-foreground mt-0.5 text-[10px] italic">
                   This model uses the provider’s internal externalMu extension. Its input and

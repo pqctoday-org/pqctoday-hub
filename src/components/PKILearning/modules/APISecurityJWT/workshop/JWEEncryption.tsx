@@ -33,7 +33,7 @@ const stepsFor = (alg: HpkeJweAlg): { id: JWEStep; label: string; description: s
     {
       id: 'keygen',
       label: `1. Generate ${s.kemName} Keypair`,
-      description: `The recipient generates a ${s.kemName} keypair and publishes the public key (${s.Npk.toLocaleString()} bytes) as an "AKP" JWK with "alg": "${alg}". The private key is a ${s.Nsk}-byte seed.${
+      description: `The recipient generates a ${s.kemName} keypair and publishes the public key (${s.Npk.toLocaleString()} B) as an "AKP" JWK with "alg": "${alg}". The private key is a ${s.Nsk} B seed.${
         s.kind === 'pq-t-hybrid'
           ? ' MLKEM768-X25519 is the X-Wing hybrid: an attacker has to break both ML-KEM-768 and X25519.'
           : ''
@@ -47,7 +47,7 @@ const stepsFor = (alg: HpkeJweAlg): { id: JWEStep; label: string; description: s
     {
       id: 'seal',
       label: '3. HPKE Seal',
-      description: `HPKE runs Encap(pk) to get a shared secret and a ${s.Nenc.toLocaleString()}-byte encapsulated secret, derives the AEAD key and nonce with the single-stage SHAKE256 KDF, and encrypts the payload with AES-256-GCM using AAD = ASCII(BASE64URL(protected header)). The 16-byte GCM tag is part of the HPKE ciphertext.`,
+      description: `HPKE runs Encap(pk) to get a shared secret and a ${s.Nenc.toLocaleString()} B encapsulated secret, derives the AEAD key and nonce with the single-stage SHAKE256 KDF, and encrypts the payload with AES-256-GCM using AAD = ASCII(BASE64URL(protected header)). The 16 B GCM tag is part of the HPKE ciphertext.`,
     },
     {
       id: 'assemble',
@@ -391,8 +391,8 @@ export const JWEEncryption: React.FC = () => {
         </div>
         <p className="text-[10px] text-muted-foreground mt-2">
           JWE keeps its 5 parts. In HPKE Integrated Encryption the Encrypted Key carries the HPKE
-          encapsulated secret ({suite.Nenc.toLocaleString()} bytes for {alg}), and the IV and Tag
-          stay empty because HPKE manages its own nonce and puts the GCM tag inside the ciphertext.
+          encapsulated secret ({suite.Nenc.toLocaleString()} B for {alg}), and the IV and Tag stay
+          empty because HPKE manages its own nonce and puts the GCM tag inside the ciphertext.
         </p>
       </div>
 
@@ -501,7 +501,7 @@ export const JWEEncryption: React.FC = () => {
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-[10px] font-bold text-primary mb-1">
               {HPKE_JWE_SUITES[keys.alg].kemName} public key ({keys.pubKey.length.toLocaleString()}{' '}
-              bytes) — JWK {'{'} &quot;kty&quot;: &quot;AKP&quot;, &quot;alg&quot;: &quot;{keys.alg}
+              B) — JWK {'{'} &quot;kty&quot;: &quot;AKP&quot;, &quot;alg&quot;: &quot;{keys.alg}
               &quot; {'}'}
               {keys.hsmKeys && (
                 <span className="ml-2 text-muted-foreground font-normal">
@@ -541,7 +541,7 @@ export const JWEEncryption: React.FC = () => {
                 bg: 'bg-muted',
               },
               {
-                label: `Ciphertext (HPKE / AES-256-GCM, ${result.ciphertextBytes} B incl. 16-byte tag)`,
+                label: `Ciphertext (HPKE / AES-256-GCM, ${result.ciphertextBytes} B incl. 16 B tag)`,
                 value: result.ciphertextB64,
                 color: 'text-destructive',
                 bg: 'bg-destructive/10',
@@ -571,7 +571,7 @@ export const JWEEncryption: React.FC = () => {
               <div className="text-[10px] font-bold text-foreground mb-1">Total JWE Size</div>
               <div className="text-sm font-mono font-bold text-foreground">
                 {result.fullToken.length.toLocaleString()} characters (
-                {(result.fullToken.length / 1024).toFixed(1)} KB)
+                {(result.fullToken.length / 1024).toFixed(1)} KiB)
               </div>
             </div>
           </div>
@@ -651,7 +651,7 @@ export const JWEEncryption: React.FC = () => {
           step, not the token format. HPKE packages &quot;encapsulate a key, derive a symmetric key,
           encrypt&quot; as one standard operation, so the same JWE layout works for classical ECDH
           suites (HPKE-0 to HPKE-7) and for ML-KEM. What does change is size: the{' '}
-          {suite.Nenc.toLocaleString()}-byte encapsulated secret makes every encrypted token roughly
+          {suite.Nenc.toLocaleString()} B encapsulated secret makes every encrypted token roughly
           1.5 KB larger than its plaintext.
         </p>
       </div>

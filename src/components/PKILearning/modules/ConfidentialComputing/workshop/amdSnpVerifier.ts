@@ -111,7 +111,7 @@ export interface VerificationResult {
 
 export function parseSnpReport(bytes: Uint8Array): SnpReport {
   if (bytes.length < SNP_REPORT_LENGTH) {
-    throw new Error(`SNP report must be at least ${SNP_REPORT_LENGTH} bytes, got ${bytes.length}`)
+    throw new Error(`SNP report must be at least ${SNP_REPORT_LENGTH} B, got ${bytes.length}`)
   }
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const version = dv.getUint32(0, true)
@@ -352,7 +352,7 @@ async function checkSignature(vcek: X509Certificate, report: SnpReport): Promise
     }
   }
   const sig = reportSignatureP1363(report)
-  if (!sig) return { ...base, passed: false, detail: 'r or s does not fit in 48 bytes' }
+  if (!sig) return { ...base, passed: false, detail: 'r or s does not fit in 48 B' }
   try {
     const key = await subtle().importKey(
       'spki',
@@ -388,7 +388,7 @@ function checkMeasurement(report: SnpReport, policy: SnpPolicy): CheckResult {
     ran: true,
     passed: ok,
     attributedTo:
-      'Byte comparison of the 48-byte measurement (report offset 0x90) with the pinned value',
+      'Byte comparison of the 48 B measurement (report offset 0x90) with the pinned value',
     detail: ok
       ? `measurement ${bytesToHex(report.measurement).slice(0, 24)}... equals the pinned value`
       : `measurement ${bytesToHex(report.measurement).slice(0, 24)}... differs from the pinned ${policy.expectedMeasurementHex.slice(0, 24)}...`,

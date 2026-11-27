@@ -62,7 +62,7 @@ function publicAkp(value: unknown, allowKid: boolean): AkpJwk {
     throw new Error('The named sample requires a minimal public-only ML-DSA-65 AKP JWK')
   const key = base64urlDecode(value.pub)
   if (key.length !== 1952 || base64urlEncode(key) !== value.pub)
-    throw new Error('The sample public key is not a canonical 1,952-byte ML-DSA-65 key')
+    throw new Error('The sample public key is not a canonical 1,952 B ML-DSA-65 key')
   return {
     kty: 'AKP',
     alg: 'ML-DSA-65',

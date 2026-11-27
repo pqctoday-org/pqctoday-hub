@@ -559,7 +559,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
         <div className="glass-panel p-6 text-center">
           <DollarSign size={24} className="mx-auto text-muted-foreground mb-2" />
           <p className="text-sm text-muted-foreground mb-1">
-            Total Cost ({assumptions.horizonYears}yr)
+            Total Cost ({assumptions.horizonYears} yr)
           </p>
           <p className="text-3xl font-bold text-foreground">
             {formatCurrency(financials.totalCost)}
@@ -572,7 +572,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
         <div className="glass-panel p-6 text-center">
           <TrendingDown size={24} className="mx-auto text-status-warning mb-2" />
           <p className="text-sm text-muted-foreground mb-1">
-            Cost of Inaction ({assumptions.horizonYears}yr)
+            Cost of Inaction ({assumptions.horizonYears} yr)
           </p>
           <p className="text-3xl font-bold text-status-warning">{formatCurrency(costOfInaction)}</p>
           <p className="text-xs text-muted-foreground mt-2">
@@ -598,7 +598,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
           <p className="text-sm text-muted-foreground mb-1">Payback Period</p>
           <p className="text-3xl font-bold text-primary">
             {isFinite(financials.paybackMonths)
-              ? `${Math.round(financials.paybackMonths)}mo`
+              ? `${Math.round(financials.paybackMonths)} mo`
               : 'N/A'}
           </p>
           <p className="text-xs text-muted-foreground mt-2">Capex recoup from net benefit</p>
@@ -685,7 +685,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
               <span className="text-primary font-bold">
                 {formatCurrency(financials.totalMigrationCost)}
               </span>{' '}
-              + Opex {formatCurrency(financials.annualOpex)}/yr × {assumptions.horizonYears}yr ={' '}
+              + Opex {formatCurrency(financials.annualOpex)}/yr × {assumptions.horizonYears} yr ={' '}
               <span className="text-primary font-bold">{formatCurrency(financials.totalCost)}</span>{' '}
               total
             </p>

@@ -18,7 +18,7 @@ it('obtains the complete MX answer before verifying; TCP cannot repair a corrupt
   query()
   retry()
   expect(status.textContent).toContain('SERVFAIL')
-  fireEvent.click(screen.getByRole('radio', { name: '4096 bytes' }))
+  fireEvent.click(screen.getByRole('radio', { name: '4096 B' }))
   query()
   expect(status.textContent).toContain('SERVFAIL')
   fireEvent.click(corrupt)

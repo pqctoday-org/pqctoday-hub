@@ -16,7 +16,7 @@ export const OPS_GUIDE_DATA: RoleGuideData = {
       id: 'cert-rotation',
       title: 'Certificate Rotation at Scale',
       description:
-        'PQC signatures and public keys are much larger than ECDSA ones: GSMA PQ.04 (Table 5) lists an ML-DSA-65 signature of 3,309 bytes and a public key of 1,952 bytes, against 64 bytes for both an ECDSA-256 signature and public key. The key and signature in one ML-DSA-65 certificate therefore add up to 5,261 bytes, against 128 bytes for ECDSA-256, before any other fields. The whole-certificate sizes in the example below (about 5.5 KB for ML-DSA-65, about 1.4 KB for ECDSA) are illustrative figures for that example. Chains, extensions and SLH-DSA change the sizes. Automated certificate management (ACME, cert-manager) needs testing with new sizes.',
+        'PQC signatures and public keys are much larger than ECDSA ones: GSMA PQ.04 (Table 5) lists an ML-DSA-65 signature of 3,309 B and a public key of 1,952 B, against 64 B for both an ECDSA-256 signature and public key. The key and signature in one ML-DSA-65 certificate therefore add up to 5,261 B, against 128 B for ECDSA-256, before any other fields. The whole-certificate sizes in the example below (about 5.5 KB for ML-DSA-65, about 1.4 KB for ECDSA) are illustrative figures for that example. Chains, extensions and SLH-DSA change the sizes. Automated certificate management (ACME, cert-manager) needs testing with new sizes.',
       severity: 'critical',
       timeframe: 'Planning window 2025-2028 (editorial estimate, not a regulatory date)',
       exampleScenario:
@@ -39,7 +39,7 @@ export const OPS_GUIDE_DATA: RoleGuideData = {
         'PQC operations have different performance profiles. Existing monitoring baselines, alerts, and SLAs need recalibration.',
       severity: 'high',
       timeframe: 'Planning window 2025-2028 (editorial estimate, not a regulatory date)',
-      exampleScenario: `In this module's illustration, your TLS handshake alerts were tuned for classical handshakes. Hybrid ML-KEM key exchange makes handshake messages larger (in the Hub's sample capture, ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.clientHelloBytes - MEASURED_HANDSHAKE_FACTS.classical.clientHelloBytes)} bytes more in the ClientHello for X25519MLKEM768 and ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.serverHelloBytes - MEASURED_HANDSHAKE_FACTS.classical.serverHelloBytes)} bytes more in the ServerHello), and for IKEv2 VPNs adds an extra IKE_INTERMEDIATE round trip. After PQC migration, size- and latency-based alerts fire false positives until thresholds are re-baselined from your own measurements. Meanwhile, real performance issues are lost in the noise.`,
+      exampleScenario: `In this module's illustration, your TLS handshake alerts were tuned for classical handshakes. Hybrid ML-KEM key exchange makes handshake messages larger (in the Hub's sample capture, ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.clientHelloBytes - MEASURED_HANDSHAKE_FACTS.classical.clientHelloBytes)} B more in the ClientHello for X25519MLKEM768 and ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.serverHelloBytes - MEASURED_HANDSHAKE_FACTS.classical.serverHelloBytes)} B more in the ServerHello), and for IKEv2 VPNs adds an extra IKE_INTERMEDIATE round trip. After PQC migration, size- and latency-based alerts fire false positives until thresholds are re-baselined from your own measurements. Meanwhile, real performance issues are lost in the noise.`,
     },
     {
       id: 'deployment-pipelines',

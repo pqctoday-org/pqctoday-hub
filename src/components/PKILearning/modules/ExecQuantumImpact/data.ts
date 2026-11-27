@@ -267,7 +267,7 @@ export const EXEC_GUIDE_DATA: RoleGuideData = {
       description: 'Initiate a formal quantum risk assessment across the organization.',
       checklist: [
         'Engage internal or external team for PQC risk assessment',
-        'Define scope: all systems handling sensitive data with >5yr confidentiality',
+        'Define scope: all systems handling sensitive data with >5 yr confidentiality',
         'Review HNDL exposure windows for top 20 data assets',
         'Assess current vendor PQC roadmaps and contract language',
       ],

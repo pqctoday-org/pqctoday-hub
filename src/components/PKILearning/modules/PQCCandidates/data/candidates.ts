@@ -50,7 +50,7 @@ export const CANDIDATES: Candidate[] = [
       'Security reduces to AES — the most studied symmetric cipher in existence. Most conservative MPCitH foundation.',
     status: 'stable',
     caveats:
-      'Size example: FAEST v3.0 FAEST-128f, with a 32-byte public key, a 32-byte serialized private key (16-byte x plus 16-byte k), and a 5,170-byte signature. Other parameter sets trade signature size against speed; these are versioned values, not universal family bounds.',
+      'Size example: FAEST v3.0 FAEST-128f, with a 32 B public key, a 32 B serialized private key (16 B x plus 16 B k), and a 5,170 B signature. Other parameter sets trade signature size against speed; these are versioned values, not universal family bounds.',
     referenceUrl: 'https://faest.info/faest-spec-v3.0.pdf',
   },
   {

@@ -25,10 +25,7 @@ for (const { route, width } of [
       timeout: 20_000,
     })
     await page.getByRole('button', { name: 'Fetch QKD Key', exact: true }).click()
-    const input = page
-      .getByText('QKD Secret (32 bytes)', { exact: true })
-      .locator('..')
-      .locator('code')
+    const input = page.getByText('QKD Secret (32 B)', { exact: true }).locator('..').locator('code')
     const secret = await input.innerText()
     expect(secret).toMatch(/^[\da-f]{64}$/)
     await page.getByRole('button', { name: 'Import into HSM', exact: true }).click()

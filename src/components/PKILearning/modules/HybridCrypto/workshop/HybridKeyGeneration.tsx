@@ -475,18 +475,18 @@ export const HybridKeyGeneration: React.FC<HybridKeyGenerationProps> = ({
         <p className="text-xs text-muted-foreground">
           {category === 'kem' ? (
             <>
-              <strong>Key observation:</strong> Hybrid keys (X25519MLKEM768) combine X25519 (32
-              bytes) + ML-KEM-768 (1,184 bytes) into a single key pair. The total size is roughly
-              the sum of both components. This provides quantum resistance via ML-KEM while
-              maintaining classical security through X25519 &mdash; even if one algorithm is broken,
-              the other provides protection.
+              <strong>Key observation:</strong> Hybrid keys (X25519MLKEM768) combine X25519 (32 B) +
+              ML-KEM-768 (1,184 B) into a single key pair. The total size is roughly the sum of both
+              components. This provides quantum resistance via ML-KEM while maintaining classical
+              security through X25519 &mdash; even if one algorithm is broken, the other provides
+              protection.
             </>
           ) : (
             <>
-              <strong>Key observation:</strong> ML-DSA-65 public keys (1,952 bytes) are ~30x larger
-              than ECDSA P-256 keys (65 bytes), and signatures (3,309 bytes) are ~46x larger. This
-              size increase is the main trade-off for quantum resistance. Composite signature
-              standards (RFC 10073) combine both.
+              <strong>Key observation:</strong> ML-DSA-65 public keys (1,952 B) are ~30x larger than
+              ECDSA P-256 keys (65 B), and signatures (3,309 B) are ~46x larger. This size increase
+              is the main trade-off for quantum resistance. Composite signature standards (RFC
+              10073) combine both.
             </>
           )}
         </p>

@@ -281,7 +281,7 @@ export const TDE_MIGRATION_STEPS: TDEMigrationStep[] = [
     step: 2,
     title: 'PQC-Capable External KMS Setup',
     description:
-      'Configure a PQC-capable KMS to generate ML-KEM-1024 key wrapping keys. AWS KMS Decapsulate returns the 32-byte ML-KEM shared secret in plaintext to the calling application. AWS KMS imports key material under an RSA wrapping key (RSA_2048, RSA_3072 or RSA_4096), or an SM2 wrapping key in the China Regions, and cannot import key material into ML-DSA or ML-KEM KMS keys. AWS KMS is reached through its own API rather than a KMIP endpoint, so establish KMIP v2 connectivity from the database server only to a KMS that offers a KMIP endpoint.',
+      'Configure a PQC-capable KMS to generate ML-KEM-1024 key wrapping keys. AWS KMS Decapsulate returns the 32 B ML-KEM shared secret in plaintext to the calling application. AWS KMS imports key material under an RSA wrapping key (RSA_2048, RSA_3072 or RSA_4096), or an SM2 wrapping key in the China Regions, and cannot import key material into ML-DSA or ML-KEM KMS keys. AWS KMS is reached through its own API rather than a KMIP endpoint, so establish KMIP v2 connectivity from the database server only to a KMS that offers a KMIP endpoint.',
     classicalApproach:
       'External KMS with RSA-2048/4096 TLS-wrapped KMIP connection. Key wrapping via RSA-OAEP or AES-WRAP.',
     pqcApproach:
@@ -304,7 +304,7 @@ export const TDE_MIGRATION_STEPS: TDEMigrationStep[] = [
     classicalApproach:
       'Oracle: ADMINISTER KEY MANAGEMENT SET KEY rotates the TDE master encryption key. SQL Server: ALTER DATABASE ENCRYPTION KEY ENCRYPTION BY SERVER CERTIFICATE or ASYMMETRIC KEY re-protects the same key under a different protector. pg_tde: pg_tde_set_key_using_database_key_provider rotates the principal key and re-encrypts the internal keys. MongoDB Enterprise with KMIP: security.kmip.rotateMasterKey rotates the master key and re-encrypts the internal keystore without changing database keys. MongoDB Queryable Encryption/CSFLE: KeyVault.rewrapManyDataKey() re-wraps field DEKs with a new CMK without changing the DEKs.',
     pqcApproach:
-      'Design target, not a documented engine command: generate an ML-KEM-1024 key pair in the HSM or key manager, use ML-KEM.Encaps to produce a shared secret, derive a key-encryption key from it (KDF), and wrap the DEK with that key; keep the KEM ciphertext (1,568 bytes) with the wrapped DEK during the transition. None of the commands above is shown here to accept an ML-KEM protector, so confirm engine and key-manager support before planning this step.',
+      'Design target, not a documented engine command: generate an ML-KEM-1024 key pair in the HSM or key manager, use ML-KEM.Encaps to produce a shared secret, derive a key-encryption key from it (KDF), and wrap the DEK with that key; keep the KEM ciphertext (1,568 B) with the wrapped DEK during the transition. None of the commands above is shown here to accept an ML-KEM protector, so confirm engine and key-manager support before planning this step.',
     downtime:
       'Sample assumption: a metadata-only update; measure on a representative copy before planning a window',
     risk: 'medium',

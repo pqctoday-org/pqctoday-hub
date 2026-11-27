@@ -311,7 +311,7 @@ export const D4_DATASETS: readonly D4DatasetSpec[] = [
       samples: SEQUENTIAL_SAMPLES,
       input: 'd4-stuck-8bit',
       inBlockBytes: 64,
-      construction: 'SHA-256(be64(counter) || 64-byte input block)',
+      construction: 'SHA-256(be64(counter) || 64 B input block)',
     },
     teachingNote:
       'SHA-256 over a STUCK input (zero entropy) plus a counter. The output passes the estimators at close to 8 bits/byte, yet it carries no entropy at all: conditioning cannot create entropy, and testing conditioned output is not an entropy assessment.',

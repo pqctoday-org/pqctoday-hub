@@ -40,7 +40,7 @@ export const KmsPqcExercises: React.FC<KmsPqcExercisesProps> = ({
       badge: 'Hierarchy',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'Switching from Classical to PQC-only at the Root KEK level increases the public key from 512 bytes (RSA-4096) to 1,568 bytes (ML-KEM-1024). The tree visualization shows how mode choices cascade through the hierarchy.',
+        'Switching from Classical to PQC-only at the Root KEK level increases the public key from 512 B (RSA-4096) to 1,568 B (ML-KEM-1024). The tree visualization shows how mode choices cascade through the hierarchy.',
       config: { step: 0 },
     },
     {
@@ -62,7 +62,7 @@ export const KmsPqcExercises: React.FC<KmsPqcExercisesProps> = ({
       badge: 'Hybrid',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        "X-Wing (offered by Google Cloud KMS) has the same 1,120 bytes of key-establishment ciphertext as X25519+ML-KEM-768 (those two fields only, not a complete envelope) but provides the single-construction hybrid KEM defined in draft-connolly-cfrg-xwing-kem-11. Whether a hybrid counts as FIPS-approved depends on the module's validated algorithms and the current CMVP implementation guidance; check both and the module's Security Policy.",
+        "X-Wing (offered by Google Cloud KMS) has the same 1,120 B of key-establishment ciphertext as X25519+ML-KEM-768 (those two fields only, not a complete envelope) but provides the single-construction hybrid KEM defined in draft-connolly-cfrg-xwing-kem-11. Whether a hybrid counts as FIPS-approved depends on the module's validated algorithms and the current CMVP implementation guidance; check both and the module's Security Policy.",
       config: { step: 2 },
     },
     {
@@ -117,7 +117,7 @@ export const KmsPqcExercises: React.FC<KmsPqcExercisesProps> = ({
       badge: 'Key exchange',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'AWS KMS imports key material under an RSA wrapping key (RSA_2048, RSA_3072 or RSA_4096), or an SM2 wrapping key in the China Regions, and cannot import key material into ML-DSA or ML-KEM KMS keys. The import wrap therefore stays classical even though the API call can ride hybrid post-quantum TLS. An ML-KEM exchange is quantum-safe, but AWS KMS Decapsulate returns the 32-byte ML-KEM shared secret in plaintext to the calling application, so deriving a wrapping key and wrapping the AES key happen outside the HSM. Google Cloud KMS quantum-safe key import is in Preview and covers software-protected keys only.',
+        'AWS KMS imports key material under an RSA wrapping key (RSA_2048, RSA_3072 or RSA_4096), or an SM2 wrapping key in the China Regions, and cannot import key material into ML-DSA or ML-KEM KMS keys. The import wrap therefore stays classical even though the API call can ride hybrid post-quantum TLS. An ML-KEM exchange is quantum-safe, but AWS KMS Decapsulate returns the 32 B ML-KEM shared secret in plaintext to the calling application, so deriving a wrapping key and wrapping the AES key happen outside the HSM. Google Cloud KMS quantum-safe key import is in Preview and covers software-protected keys only.',
       config: { step: 6 },
     },
   ]

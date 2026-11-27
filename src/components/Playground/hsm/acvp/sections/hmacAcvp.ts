@@ -128,7 +128,7 @@ export async function runHmacAcvpSection(ctx: ClassicalSectionCtx): Promise<void
       const id = `hmac-nist-${slug}-tc${t.tcId}-${eName}`
       const keyBytes = t.keyLen / 8
       const inRange = info ? keyBytes >= info.ulMinKeySize && keyBytes <= info.ulMaxKeySize : null
-      const testCase = `MAC generate + verify · NIST ${g.algorithm} tc${t.tcId} · key ${keyBytes}B · msg ${t.msgLen / 8}B · MAC ${t.macLen} bits (truncated) · expect byte-match`
+      const testCase = `MAC generate + verify · NIST ${g.algorithm} tc${t.tcId} · key ${keyBytes} B · msg ${t.msgLen / 8} B · MAC ${t.macLen} bits (truncated) · expect byte-match`
       const meta: AcvpCaseMeta = {
         origin: 'nist-acvp-server',
         upstreamOperation: 'mac-generate',
@@ -152,7 +152,7 @@ export async function runHmacAcvpSection(ctx: ClassicalSectionCtx): Promise<void
         continue
       }
       const range = info
-        ? `key ${keyBytes}B ${inRange ? 'inside' : 'OUTSIDE'} the advertised ulMinKeySize..ulMaxKeySize ${info.ulMinKeySize}..${info.ulMaxKeySize}`
+        ? `key ${keyBytes} B ${inRange ? 'inside' : 'OUTSIDE'} the advertised ulMinKeySize..ulMaxKeySize ${info.ulMinKeySize}..${info.ulMaxKeySize}`
         : 'C_GetMechanismInfo unavailable'
       await runRow(ctx, {
         id,
@@ -180,7 +180,7 @@ export async function runHmacAcvpSection(ctx: ClassicalSectionCtx): Promise<void
           return {
             ok: r.ok,
             observed: r.observed,
-            details: `${r.ok ? `MAC[${t.macLen / 8}B] byte-equal to NIST expected; C_Verify CKR_OK` : r.observed} · ${range}`,
+            details: `${r.ok ? `MAC[${t.macLen / 8} B] byte-equal to NIST expected; C_Verify CKR_OK` : r.observed} · ${range}`,
           }
         },
       })
@@ -204,7 +204,7 @@ export async function runHmacAcvpSection(ctx: ClassicalSectionCtx): Promise<void
       const testCase =
         kind === 'flip'
           ? `Invalid MAC · product-authored mutation of NIST tc${base.tcId} · last bit flipped (${base.macLen} bits) · expect CKR_SIGNATURE_INVALID`
-          : `Invalid MAC · product-authored mutation of NIST tc${base.tcId} · MAC ${base.macLen / 8 - 1}B against a ${base.macLen / 8}B CK_MAC_GENERAL_PARAMS length · expect length refusal`
+          : `Invalid MAC · product-authored mutation of NIST tc${base.tcId} · MAC ${base.macLen / 8 - 1} B against a ${base.macLen / 8} B CK_MAC_GENERAL_PARAMS length · expect length refusal`
       const pin = kind === 'short' ? HMAC_SHORT_MAC_PIN : null
       await runRow(ctx, {
         id,
@@ -215,7 +215,7 @@ export async function runHmacAcvpSection(ctx: ClassicalSectionCtx): Promise<void
           origin: 'product-authored-mutation',
           parameters: {
             macLen: base.macLen,
-            mutation: kind === 'flip' ? 'bit-flip' : 'truncated-by-1-byte',
+            mutation: kind === 'flip' ? 'bit-flip' : 'truncated-by-1 B',
           },
           expected: kind === 'flip' ? 'invalid' : 'return-code',
           expectedRv:

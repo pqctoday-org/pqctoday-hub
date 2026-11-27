@@ -64,8 +64,8 @@ function SizeBudget({
         {input && !hasBudget && 'Enter a whole number of bytes.'}
         {hasBudget &&
           (remainder < 0
-            ? `The raw ${reference.output} exceeds the buffer by ${-remainder} ${remainder === -1 ? 'byte' : 'bytes'}.`
-            : `The raw ${reference.output} fits. ${remainder} ${remainder === 1 ? 'byte remains' : 'bytes remain'}.`)}
+            ? `The raw ${reference.output} exceeds the buffer by ${-remainder} B.`
+            : `The raw ${reference.output} fits. ${remainder} B ${remainder === 1 ? 'remains' : 'remain'}.`)}
       </p>
       <a
         className="text-sm text-primary underline"

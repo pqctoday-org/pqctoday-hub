@@ -90,7 +90,7 @@ export const AIR_GAPPED_VAULT_SECTION: SourcedSectionData = {
       sentences: [
         {
           id: 'S0929-09',
-          text: 'FIPS 204 Table 2 lists ML-DSA key and signature sizes ranging from 2560-byte private keys, 1312-byte public keys, and 2420-byte signatures for ML-DSA-44 to 4896-byte private keys, 2592-byte public keys, and 4627-byte signatures for ML-DSA-87.',
+          text: 'FIPS 204 Table 2 lists ML-DSA key and signature sizes ranging from 2560 B private keys, 1312 B public keys, and 2420 B signatures for ML-DSA-44 to 4896 B private keys, 2592 B public keys, and 4627 B signatures for ML-DSA-87.',
           sourceId: 'FIPS 204',
           edition: 'Module-Lattice-Based Digital Signature Standard (ML-DSA), 2024-08',
           locator: 'Section 4 (Parameter Sets), Table 2, PDF page 26',

@@ -43,7 +43,7 @@ describe('Algorithm check size provenance', () => {
       await screen.findByText(/Serialized RSA key sizes not measured/)
       expect(screen.getByText(/modulus-derived/)).toHaveTextContent(`${bits / 8} B`)
       expect(screen.queryByText(/^pk:/)).not.toBeInTheDocument()
-      expect(screen.getByText(`sig:${bits / 8}B ✓`)).toBeInTheDocument()
+      expect(screen.getByText(`sig:${bits / 8} B ✓`)).toBeInTheDocument()
     }
   )
   it('does not infer measured provenance from legacy numeric RSA fields or an accidental catalogue match', async () => {
@@ -64,7 +64,7 @@ describe('Algorithm check size provenance', () => {
     [3072, 398, 1767],
     [4096, 526, 2349],
   ])(
-    'shows actual RSA-%s public/private PKCS#1 bytes without a guessed catalogue match',
+    'shows actual RSA-%s public/private PKCS#1 B without a guessed catalogue match',
     async (bits, publicBytes, privateBytes) => {
       runBenchmark.mockResolvedValue({
         ...timings,
@@ -83,7 +83,7 @@ describe('Algorithm check size provenance', () => {
       ).toBeInTheDocument()
       expect(screen.queryByText(/^pk:/)).not.toBeInTheDocument()
       expect(screen.queryByText(/Serialized RSA key sizes not measured/)).not.toBeInTheDocument()
-      expect(screen.getByText(`sig:${bits / 8}B ✓`)).toBeInTheDocument()
+      expect(screen.getByText(`sig:${bits / 8} B ✓`)).toBeInTheDocument()
     }
   )
   it('preserves the existing non-RSA output badge and timing display', async () => {
@@ -95,7 +95,7 @@ describe('Algorithm check size provenance', () => {
     })
     render(<AlgorithmCheckButton algorithm={algo('ML-DSA-65', 1952, 3309)} />)
     fireEvent.click(screen.getByRole('button'))
-    await screen.findByText('pk:1952B ✓')
+    await screen.findByText('pk:1952 B ✓')
     expect(screen.getByText('1.0ms')).toBeInTheDocument()
     expect(screen.queryByText(/Serialized RSA/)).not.toBeInTheDocument()
   })

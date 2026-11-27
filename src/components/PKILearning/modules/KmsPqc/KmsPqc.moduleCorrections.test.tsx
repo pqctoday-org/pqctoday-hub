@@ -224,7 +224,7 @@ describe('HybridKeyWrapping explorer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'PQC Only' }))
     const text = document.body.textContent ?? ''
     expect(text).toMatch(/aws kms decapsulate/)
-    expect(text).toMatch(/Decapsulate returns the 32-byte ML-KEM shared secret in plaintext/)
+    expect(text).toMatch(/Decapsulate returns the 32 B ML-KEM shared secret in plaintext/)
     fireEvent.click(screen.getByRole('button', { name: 'Classical Only' }))
     // AWS rejects an alias in GetParametersForImport, so the example must use a key ID.
     expect(document.body.textContent).toMatch(/aws kms get-parameters-for-import/)
@@ -253,7 +253,7 @@ describe('HybridKeyWrapping explorer', () => {
     const row = within(screen.getByRole('table', { name: 'Mode comparison' })).getByRole('row', {
       name: /^ECDH P-384/,
     })
-    expect(row).toHaveTextContent('97 + 1,568 = 1,665 bytes ciphertext')
+    expect(row).toHaveTextContent('97 + 1,568 = 1,665 B ciphertext')
   })
 })
 

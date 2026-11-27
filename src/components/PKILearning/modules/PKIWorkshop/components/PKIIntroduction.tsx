@@ -208,18 +208,18 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
             <div className="text-sm font-bold text-primary mb-1">Classical (RSA / ECDSA)</div>
             <p className="text-xs text-muted-foreground">
-              Proven, widely deployed. Small signatures and keys: an RSA-2048 signature is 256
-              bytes; an ECDSA P-256 signature is 64 bytes (raw r and s) with a 65-byte uncompressed
-              public key. Vulnerable to quantum computers running Shor&apos;s algorithm.
+              Proven, widely deployed. Small signatures and keys: an RSA-2048 signature is 256 B; an
+              ECDSA P-256 signature is 64 B (raw r and s) with a 65 B uncompressed public key.
+              Vulnerable to quantum computers running Shor&apos;s algorithm.
             </p>
           </div>
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">
             <div className="text-sm font-bold text-success mb-1">PQC (ML-DSA / SLH-DSA)</div>
             <p className="text-xs text-muted-foreground">
-              Quantum-resistant. ML-DSA-65: 3,309-byte signature and 1,952-byte public key (FIPS 204
-              Table 2). SLH-DSA-SHA2-128s: 7,856-byte signature and 32-byte public key (FIPS 205
-              Table 2). The rows are not at equal security levels, so compare the signature and the
-              public key together; both are larger than the classical sizes.
+              Quantum-resistant. ML-DSA-65: 3,309 B signature and 1,952 B public key (FIPS 204 Table
+              2). SLH-DSA-SHA2-128s: 7,856 B signature and 32 B public key (FIPS 205 Table 2). The
+              rows are not at equal security levels, so compare the signature and the public key
+              together; both are larger than the classical sizes.
             </p>
           </div>
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20">
@@ -260,7 +260,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
         </p>
         <p className="text-foreground/80 leading-relaxed mb-4">
           Key migration challenges include certificate size growth (ML-DSA-87 public keys are ~2,592
-          bytes), constrained device support, and maintaining cross-signed trust chains during the
+          B), constrained device support, and maintaining cross-signed trust chains during the
           transition period. NIST SP 800-131A Rev 2 provides guidance on algorithm deprecation
           timelines.
         </p>
@@ -281,14 +281,14 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
         <p className="text-foreground/80 leading-relaxed mb-3">
           Post-quantum signatures are dramatically larger than their classical counterparts:{' '}
           <InlineTooltip term="ML-DSA">ML-DSA-44</InlineTooltip> signatures are{' '}
-          <strong>2,420 bytes</strong> compared to just <strong>64 bytes</strong> for ECDSA P-256
-          &mdash; a <strong>37&times;</strong> increase. A TLS server using ML-DSA-44 throughout
-          sends its leaf and one intermediate certificate (two public keys and two certificate
-          signatures) and signs the handshake once more in CertificateVerify. That is{' '}
-          <strong>9,884 bytes (~9.9 KB)</strong> of keys and signatures in every full handshake,
-          which can break constrained clients and degrade performance. The figure grows with the
-          algorithm and the chain length: the same chain needs 13,831 B with ML-DSA-65 and 19,065 B
-          with ML-DSA-87.
+          <strong>2,420 B</strong> compared to just <strong>64 B</strong> for ECDSA P-256 &mdash; a{' '}
+          <strong>37&times;</strong> increase. A TLS server using ML-DSA-44 throughout sends its
+          leaf and one intermediate certificate (two public keys and two certificate signatures) and
+          signs the handshake once more in CertificateVerify. That is{' '}
+          <strong>9,884 B (~9.9 KB)</strong> of keys and signatures in every full handshake, which
+          can break constrained clients and degrade performance. The figure grows with the algorithm
+          and the chain length: the same chain needs 13,831 B with ML-DSA-65 and 19,065 B with
+          ML-DSA-87.
         </p>
         <p className="text-foreground/80 leading-relaxed mb-4">
           <strong>Merkle Tree Certificates (MTCs)</strong>, specified in{' '}
@@ -306,7 +306,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           of signing each certificate individually, a Merkle Tree CA (MTCA) batches thousands of
           certificates as leaves in a <InlineTooltip term="Merkle Tree">Merkle tree</InlineTooltip>,
           signs only the root hash, and distributes compact <strong>inclusion proofs</strong>{' '}
-          (384&ndash;736 bytes in the draft&apos;s estimates) that let any relying party verify a
+          (384&ndash;736 B in the draft&apos;s estimates) that let any relying party verify a
           certificate belongs to the signed batch. In landmark mode, the certificate carries no
           signatures at all: an inclusion proof to a landmark subtree, which the client already
           trusts through predistributed log information, takes their place. It is an optional size

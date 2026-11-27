@@ -132,7 +132,7 @@ const IKE_HEADER: IKEv2Payload = {
 const nonce = (abbreviation: 'Ni' | 'Nr'): IKEv2Payload => ({
   name: 'Nonce',
   abbreviation,
-  description: 'Random nonce (32 bytes)',
+  description: 'Random nonce (32 B)',
   sizeBytes: 36,
 })
 const sa = (description: string, sizeBytes: number): IKEv2Payload => ({
@@ -148,7 +148,7 @@ const ke = (description: string, dataBytes: number): IKEv2Payload => ({
   sizeBytes: dataBytes + KE_HEADER_BYTES,
 })
 const ecpKe = ke(
-  `ECP-256 public value (DH Group 19, ${ECP256_PUBLIC_BYTES} bytes)`,
+  `ECP-256 public value (DH Group 19, ${ECP256_PUBLIC_BYTES} B)`,
   ECP256_PUBLIC_BYTES
 )
 const ikeAuth = (): IKEv2ExchangeData['ikeAuth'] => ({
@@ -258,7 +258,7 @@ export function buildIkeV2Exchange(
           {
             name: 'Encrypted Payload',
             abbreviation: 'SK',
-            description: `KE: ML-KEM-${kemSize} encapsulation key (${ek.toLocaleString('en-US')} bytes), Additional Key Exchange 1`,
+            description: `KE: ML-KEM-${kemSize} encapsulation key (${ek.toLocaleString('en-US')} B), Additional Key Exchange 1`,
             sizeBytes: ek + KE_HEADER_BYTES + SK_OVERHEAD_BYTES,
           },
         ],
@@ -272,7 +272,7 @@ export function buildIkeV2Exchange(
           {
             name: 'Encrypted Payload',
             abbreviation: 'SK',
-            description: `KE: ML-KEM-${kemSize} ciphertext (${ct.toLocaleString('en-US')} bytes), Additional Key Exchange 1`,
+            description: `KE: ML-KEM-${kemSize} ciphertext (${ct.toLocaleString('en-US')} B), Additional Key Exchange 1`,
             sizeBytes: ct + KE_HEADER_BYTES + SK_OVERHEAD_BYTES,
           },
         ],
@@ -287,7 +287,7 @@ export function buildIkeV2Exchange(
         payloads: [
           IKE_HEADER,
           sa(`Proposed transforms (ML-KEM-${kemSize} as sole KE)`, 64),
-          ke(`ML-KEM-${kemSize} encapsulation key (${ek.toLocaleString('en-US')} bytes)`, ek),
+          ke(`ML-KEM-${kemSize} encapsulation key (${ek.toLocaleString('en-US')} B)`, ek),
           nonce('Ni'),
         ],
       },
@@ -298,7 +298,7 @@ export function buildIkeV2Exchange(
         payloads: [
           IKE_HEADER,
           sa('Selected transforms', 48),
-          ke(`ML-KEM-${kemSize} ciphertext (${ct.toLocaleString('en-US')} bytes)`, ct),
+          ke(`ML-KEM-${kemSize} ciphertext (${ct.toLocaleString('en-US')} B)`, ct),
           nonce('Nr'),
         ],
       },

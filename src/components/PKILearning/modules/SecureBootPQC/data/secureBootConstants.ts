@@ -83,10 +83,10 @@ export const UEFI_KEY_TYPES: UEFIKeyTypeInfo[] = [
     description:
       'Root of trust for UEFI Secure Boot. Owned by the platform manufacturer (OEM). Controls the key exchange keys (KEKs). Only one PK may be enrolled. Compromise of the PK invalidates the entire Secure Boot chain.',
     currentAlgorithm: 'RSA-2048 or RSA-4096',
-    typicalSize: '256–512 bytes public key',
+    typicalSize: '256–512 B public key',
     pqcAlgorithm: 'ML-DSA-65 (FIPS 204)',
     cnsaAlgorithm: 'ML-DSA-87; LMS or XMSS (SP 800-208) where the key signs firmware or software',
-    pqcSize: '1,952 bytes public key, 3,309 bytes signature',
+    pqcSize: '1,952 B public key, 3,309 B signature',
     quantumVulnerable: true,
     owner: 'OEM / Platform Manufacturer',
     migrationPriority: 'critical',
@@ -98,10 +98,10 @@ export const UEFI_KEY_TYPES: UEFIKeyTypeInfo[] = [
     description:
       'Authorizes updates to the Signature Database (db) and Forbidden Signatures Database (dbx): an update must be signed by an enrolled KEK (or by the PK). It is not what boot images are checked against; that is db. Each operating system (and some third-party applications) can enroll a KEK, and multiple KEKs may be enrolled. Compromise allows unauthorized db updates.',
     currentAlgorithm: 'RSA-2048',
-    typicalSize: '256 bytes public key',
+    typicalSize: '256 B public key',
     pqcAlgorithm: 'ML-DSA-65 (FIPS 204)',
     cnsaAlgorithm: 'ML-DSA-87; LMS or XMSS (SP 800-208) where the key signs firmware or software',
-    pqcSize: '1,952 bytes public key, 3,309 bytes signature',
+    pqcSize: '1,952 B public key, 3,309 B signature',
     quantumVulnerable: true,
     owner: 'OS Vendor / OEM',
     migrationPriority: 'critical',
@@ -113,12 +113,12 @@ export const UEFI_KEY_TYPES: UEFIKeyTypeInfo[] = [
     description:
       'Contains allowed signatures, certificate hashes, and image hashes. UEFI firmware checks bootloaders and drivers against db before executing. Larger with PQC certificates due to ML-DSA certificate size (a minimal self-signed ML-DSA-65 certificate is about 5.5 KB vs about 0.8 KB for RSA-2048, measured with OpenSSL 3.6.3).',
     currentAlgorithm: 'RSA-2048 certificates',
-    typicalSize: '0.8 KB per minimal certificate (809 bytes, measured)',
+    typicalSize: '0.8 KB per minimal certificate (809 B, measured)',
     pqcAlgorithm: 'ML-DSA-65 X.509 certificates',
     cnsaAlgorithm:
       'ML-DSA-87 certificates; LMS or XMSS (SP 800-208) for firmware or software signatures',
 
-    pqcSize: '5.5 KB per minimal certificate (5,538 bytes, measured)',
+    pqcSize: '5.5 KB per minimal certificate (5,538 B, measured)',
     quantumVulnerable: true,
     owner: 'OS Vendor / Software Publisher',
     migrationPriority: 'high',
@@ -146,11 +146,11 @@ export const UEFI_KEY_TYPES: UEFIKeyTypeInfo[] = [
     description:
       'User-managed Secure Boot extension maintained by shim (RHEL/Ubuntu). Allows enrollment of custom signing keys without modifying db. MOKManager runs before the OS. Used for kernel modules, custom bootloaders.',
     currentAlgorithm: 'RSA-2048 or RSA-4096',
-    typicalSize: '256–512 bytes',
+    typicalSize: '256–512 B',
     pqcAlgorithm: 'ML-DSA-65 (when shim supports FIPS 204)',
     cnsaAlgorithm: 'ML-DSA-87 (when shim supports FIPS 204)',
 
-    pqcSize: '1,952 bytes public key',
+    pqcSize: '1,952 B public key',
     quantumVulnerable: true,
     owner: 'Machine Owner / Admin',
     migrationPriority: 'medium',

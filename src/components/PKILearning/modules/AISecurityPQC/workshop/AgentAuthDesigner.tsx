@@ -159,13 +159,13 @@ export const AgentAuthDesigner: React.FC = () => {
           </div>
           <div>
             <p className="text-2xl font-bold text-foreground">
-              {(chainStats.totalClassical / 1024).toFixed(1)} KB
+              {(chainStats.totalClassical / 1024).toFixed(1)} KiB
             </p>
             <p className="text-xs text-muted-foreground">Classical Size</p>
           </div>
           <div>
             <p className="text-2xl font-bold text-primary">
-              {(chainStats.totalPQC / 1024).toFixed(1)} KB
+              {(chainStats.totalPQC / 1024).toFixed(1)} KiB
             </p>
             <p className="text-xs text-muted-foreground">PQC Size</p>
           </div>

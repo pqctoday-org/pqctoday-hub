@@ -71,20 +71,20 @@ export function TLSKeyShareBudget() {
       <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
         <div>
           <dt>Client field</dt>
-          <dd className="font-bold">{share.client.toLocaleString('en-US')} bytes</dd>
+          <dd className="font-bold">{share.client.toLocaleString('en-US')} B</dd>
         </div>
         <div>
           <dt>Server field</dt>
-          <dd className="font-bold">{share.server.toLocaleString('en-US')} bytes</dd>
+          <dd className="font-bold">{share.server.toLocaleString('en-US')} B</dd>
         </div>
         <div>
           <dt>Shared secret input to TLS HKDF</dt>
-          <dd className="font-bold">{share.scheduleInput} bytes</dd>
+          <dd className="font-bold">{share.scheduleInput} B</dd>
         </div>
       </dl>
       <p role="status" aria-label="TLS share capacity result" className="text-sm font-semibold">
         {!valid
-          ? 'Enter whole capacities from 0 to 65,535 bytes.'
+          ? 'Enter whole capacities from 0 to 65,535 B.'
           : clientFits && serverFits
             ? 'Both field sizes fit their sample buffers.'
             : `The ${clientFits ? 'server share' : serverFits ? 'client share' : 'client and server shares'} exceed${clientFits || serverFits ? 's' : ''} the selected capacity.`}

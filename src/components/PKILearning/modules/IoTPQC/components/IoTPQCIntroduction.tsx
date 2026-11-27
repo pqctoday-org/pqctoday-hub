@@ -132,20 +132,20 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           </table>
           <p className="text-[10px] text-muted-foreground mt-2">
             RFC 7228 defines Classes 0–2 only. Classes 3 and 4 come from draft-ietf-iotops-7228bis,
-            which also classifies link-layer frame sizes: an IEEE 802.15.4 frame is 127 bytes, with
-            about {F.radioFramePayload} bytes left for payload once link security is on (not sourced
-            in the Library).
+            which also classifies link-layer frame sizes: an IEEE 802.15.4 frame is 127 B, with
+            about {F.radioFramePayload} B left for payload once link security is on (not sourced in
+            the Library).
           </p>
         </div>
         <div className="space-y-2">
           {[
             {
               t: 'Memory',
-              d: `Class 1 is ~10 KiB of RAM for everything — application, network stack and crypto. A PQC key exchange on such a device must hold its key pair and the peer's ciphertext while it runs (ML-KEM-768: ${n(mlkem768.publicKeyBytes)} + ${n(mlkem768.secretKeyBytes)} + ${n(mlkem768.outputBytes)} bytes) on top of the algorithm's own stack.`,
+              d: `Class 1 is ~10 KiB of RAM for everything — application, network stack and crypto. A PQC key exchange on such a device must hold its key pair and the peer's ciphertext while it runs (ML-KEM-768: ${n(mlkem768.publicKeyBytes)} + ${n(mlkem768.secretKeyBytes)} + ${n(mlkem768.outputBytes)} B) on top of the algorithm's own stack.`,
             },
             {
               t: 'Radio',
-              d: `One ML-KEM-768 ciphertext is ${n(mlkem768.outputBytes)} bytes: about ${F.mlkem768CtFrames} IEEE 802.15.4 frames, or ${F.mlkem768CtNbIotSeconds} s of NB-IoT Cat-NB1 downlink at its ~26 kbit/s peak (model estimate).`,
+              d: `One ML-KEM-768 ciphertext is ${n(mlkem768.outputBytes)} B: about ${F.mlkem768CtFrames} IEEE 802.15.4 frames, or ${F.mlkem768CtNbIotSeconds} s of NB-IoT Cat-NB1 downlink at its ~26 kbit/s peak (model estimate).`,
             },
             {
               t: 'Reach and lifetime',
@@ -261,12 +261,12 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           <li>
             <InlineTooltip term="LMS/HSS">LMS</InlineTooltip> verification is hashing only (
             {n(F.lmsVerifyStack)} B of stack in the reference implementation measured by Campos et
-            al.), with a {n(lms.publicKeyBytes)}-byte public key.
+            al.), with a {n(lms.publicKeyBytes)} B public key.
           </li>
           <li>
             <InlineTooltip term="FrodoKEM">FrodoKEM-640</InlineTooltip> needs {n(F.frodoDecaps)} B
-            of stack to decapsulate and {n(frodo.publicKeyBytes)}-byte keys — out of reach below
-            Class 4.
+            of stack to decapsulate and {n(frodo.publicKeyBytes)} B keys — out of reach below Class
+            4.
           </li>
         </ul>
         <p className="text-xs">
@@ -411,8 +411,8 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
         </Callout>
         <ul className="list-disc pl-5 space-y-1 text-xs">
           <li>
-            <strong>MQTT 5</strong> runs over TCP and TLS; its maximum packet is 268,435,455 bytes,
-            so PQC there is a bandwidth cost, not a size limit.
+            <strong>MQTT 5</strong> runs over TCP and TLS; its maximum packet is 268,435,455 B, so
+            PQC there is a bandwidth cost, not a size limit.
           </li>
           <li>
             <strong>Matter</strong> commissions with PASE (SPAKE2+ over P-256), checks a DAC → PAI →
@@ -490,10 +490,10 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
             <p>
               draft-ietf-plants-merkle-tree-certs (still an Internet-Draft) logs what a CA issues.
               Its optional landmark-relative form carries only an inclusion proof of{' '}
-              {F.mtcHashBytes} bytes per tree level and no signatures, but it works only for a
-              relying party that holds up-to-date trusted landmark subtrees for that CA. The
-              standalone form carries cosignatures and works for anyone who trusts the CA and its
-              cosigners, so a device that has missed landmark updates needs the standalone form. See{' '}
+              {F.mtcHashBytes} B per tree level and no signatures, but it works only for a relying
+              party that holds up-to-date trusted landmark subtrees for that CA. The standalone form
+              carries cosignatures and works for anyone who trusts the CA and its cosigners, so a
+              device that has missed landmark updates needs the standalone form. See{' '}
               <L to="/learn/merkle-tree-certs">Merkle Tree Certificates</L>.
             </p>
           </Callout>
@@ -612,9 +612,9 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           August 2026) combines a classical and a PQC shared secret; the result stays secret as long
           as <strong>either</strong> component is unbroken. In this module's reading, on a device
           that already runs ML-KEM-768 the classical half costs little: X25519 adds{' '}
-          {F.hybridExtraBytes} bytes to each direction, and its ECC routine (at most{' '}
-          {n(F.ecdhStack)} B of stack in the benchmark) runs before or after ML-KEM rather than on
-          top of its peak. Hybrid does not double the cost; the PQC half dominates it.
+          {F.hybridExtraBytes} B to each direction, and its ECC routine (at most {n(F.ecdhStack)} B
+          of stack in the benchmark) runs before or after ML-KEM rather than on top of its peak.
+          Hybrid does not double the cost; the PQC half dominates it.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Callout title="Gateway-mediated (Class 0–1)">

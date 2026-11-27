@@ -30,7 +30,7 @@ for (const width of [1280, 390]) {
 
     // A sample-size change invalidates old samples/results, then a fresh run
     // must produce all three independent views and the bounded conclusion.
-    await page.getByRole('button', { name: '128 bytes', exact: true }).click()
+    await page.getByRole('button', { name: '128 B', exact: true }).click()
     await page.getByRole('button', { name: 'Generate CSPRNG', exact: true }).click()
     const run = page.getByRole('button', {
       name: 'Run the Checks on All Three Samples',

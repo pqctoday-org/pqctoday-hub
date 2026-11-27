@@ -39,9 +39,7 @@ for (const width of [1280, 390]) {
     await expect(page.getByText(/Signed via PKCS#11/)).toBeVisible()
     await verify.click()
     await expect(page.getByText('Signature verified', { exact: true })).toBeVisible()
-    await expect(
-      page.getByText('Signed via PKCS#11 v3.2 — 3,309 bytes', { exact: true })
-    ).toBeVisible()
+    await expect(page.getByText('Signed via PKCS#11 v3.2 — 3,309 B', { exact: true })).toBeVisible()
 
     await change.check()
     await expect(page.getByText('Signature verified', { exact: true })).toHaveCount(0)

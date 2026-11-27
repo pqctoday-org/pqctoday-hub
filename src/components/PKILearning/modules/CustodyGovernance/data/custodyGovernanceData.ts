@@ -47,7 +47,7 @@ export const EVALUATION_QUESTIONS: readonly EvaluationQuestion[] = [
     number: 'Q2',
     title: 'Does the signer see the full transaction or only a hash?',
     question:
-      'Can the signing boundary decode the full transaction calldata and recipient, or does it blind-sign a 32-byte digest supplied by a browser or backend?',
+      'Can the signing boundary decode the full transaction calldata and recipient, or does it blind-sign a 32 B digest supplied by a browser or backend?',
     strongPattern:
       'The signing boundary parses the full raw transaction it signs, or verifies a decoded form cryptographically bound to the exact bytes being signed.',
     acceptableAlternatives:

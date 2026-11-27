@@ -163,7 +163,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           <div>
             <span className="text-primary font-bold">TLS_AES_128_CCM_8_SHA256</span>
             <span className="text-muted-foreground ml-3 text-xs">
-              AES-128 in CCM mode with 8-byte auth tag + SHA-256 — for highly constrained devices
+              AES-128 in CCM mode with 8 B auth tag + SHA-256 — for highly constrained devices
             </span>
           </div>
         </div>
@@ -344,9 +344,9 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
         </p>
         <p className="text-foreground/80 leading-relaxed mb-3">
           The trade-off: PQC algorithms have larger keys and ciphertexts, increasing handshake
-          overhead. For example, ML-KEM-768 public keys are ~1,184 bytes vs 32 bytes for X25519. The
-          hybrid approach (e.g., X25519MLKEM768) provides quantum resistance while maintaining
-          classical security as a fallback.
+          overhead. For example, ML-KEM-768 public keys are ~1,184 B vs 32 B for X25519. The hybrid
+          approach (e.g., X25519MLKEM768) provides quantum resistance while maintaining classical
+          security as a fallback.
         </p>
         <div className="bg-muted/50 rounded-lg p-3 border border-border mb-4">
           <h3 className="text-xs font-bold text-foreground mb-1 flex items-center gap-1.5">

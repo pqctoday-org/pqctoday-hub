@@ -134,7 +134,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
       setK(res.state.K)
       setV(res.state.V)
       setReseedCounter(res.state.reseedCounter)
-      logAction(`Generated ${genBytesCount} bytes — reseed_counter now ${res.state.reseedCounter}.`)
+      logAction(`Generated ${genBytesCount} B — reseed_counter now ${res.state.reseedCounter}.`)
     } finally {
       operationInFlight.current = false
       setIsProcessing(false)
@@ -277,7 +277,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
             <div className="space-y-3">
               <div>
                 <span className="text-[10px] uppercase font-bold text-muted-foreground flex justify-between">
-                  <span>Entropy Input (32 bytes)</span>
+                  <span>Entropy Input (32 B)</span>
                   <Button
                     variant="ghost"
                     onClick={() => setEntropyInput(getRandomBytes(32))}
@@ -295,7 +295,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div>
                   <span className="text-[10px] uppercase font-bold text-muted-foreground flex justify-between">
-                    <span>Nonce — auto (16 bytes)</span>
+                    <span>Nonce — auto (16 B)</span>
                   </span>
                   <div className="font-mono text-[10px] bg-muted/40 p-2 rounded break-all mt-1 min-h-[32px] flex items-center overflow-hidden">
                     {formatHex(nonce, 0)}
@@ -500,7 +500,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
               {lastGenerated && (
                 <div className="space-y-1 mt-6 border-t border-border/50 pt-4">
                   <span className="text-[10px] uppercase font-bold text-foreground flex items-center gap-1">
-                    <ArrowRight size={12} /> Last Generated Output ({lastGenerated.length} bytes)
+                    <ArrowRight size={12} /> Last Generated Output ({lastGenerated.length} B)
                   </span>
                   <CopyableOutput
                     value={formatHex(lastGenerated)}

@@ -374,13 +374,13 @@ export const TLSNegotiationResults: React.FC = () => {
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground text-xs">Total Data:</span>
               <span className="font-mono bg-background/50 px-2 py-0.5 rounded border border-border/50 text-xs font-bold">
-                {(overhead.totalBytes / 1024).toFixed(2)} KB
+                {(overhead.totalBytes / 1024).toFixed(2)} KiB
               </span>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground text-xs">Handshake:</span>
               <span className="font-mono bg-background/50 px-2 py-0.5 rounded border border-border/50 text-xs">
-                {(overhead.handshakeBytes / 1024).toFixed(2)} KB
+                {(overhead.handshakeBytes / 1024).toFixed(2)} KiB
               </span>
             </div>
             <div className="flex items-center gap-2">

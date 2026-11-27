@@ -235,8 +235,8 @@ function buildProvisioningSteps(
         ? `${integration.pqcSigningAlgo ?? 'ML-DSA-65'} keypair generation`
         : `${integration.currentSigningAlgo} keypair generation`,
       dataSize: pqcMode
-        ? `${mlDsaBytes.publicKey.toLocaleString()}-byte ${mlDsaSet} public key (FIPS 204)`
-        : '~64 bytes (ECDSA public key)',
+        ? `${mlDsaBytes.publicKey.toLocaleString()} B ${mlDsaSet} public key (FIPS 204)`
+        : '~64 B (ECDSA public key)',
     },
     {
       title: 'TLS transport to enclave',
@@ -245,9 +245,7 @@ function buildProvisioningSteps(
         ? "ML-KEM replaces the ECDH key exchange vulnerable to Shor's algorithm. An adversary recording this TLS session today cannot retroactively decrypt it once a CRQC is available (harvest-now-decrypt-later is mitigated). Forward secrecy is preserved per TLS 1.3."
         : 'ECDH P-256 key exchange is quantum-vulnerable. An adversary recording this session can retroactively decrypt the wrapped key material when a cryptographically-relevant quantum computer (CRQC) is available — a harvest-now-decrypt-later (HNDL) attack.',
       crypto: `Key exchange: ${kem} | Auth: ${signingAlgo}`,
-      dataSize: pqcMode
-        ? '~1.5 KB (ML-KEM ciphertext + cert)'
-        : '~200 bytes (ECDH ephemeral + cert)',
+      dataSize: pqcMode ? '~1.5 KB (ML-KEM ciphertext + cert)' : '~200 B (ECDH ephemeral + cert)',
     },
     {
       title: 'Enclave receives wrapped key',
@@ -256,8 +254,8 @@ function buildProvisioningSteps(
         'Wrapping ensures the key is never in plaintext during transit — even if the TLS channel is compromised at the application layer. The wrapping key is derived from the session so only the intended receiver can unwrap it. Without this step, the key is exposed to any process that can intercept the TLS payload.',
       crypto: `AES-256-GCM key wrapping over ${kem} session`,
       dataSize: pqcMode
-        ? `${(mlDsaBytes.privateKey + GCM_WRAP_OVERHEAD_BYTES).toLocaleString()} bytes (${mlDsaBytes.privateKey.toLocaleString()}-byte ${mlDsaSet} private key, FIPS 204, plus ${GCM_WRAP_OVERHEAD_BYTES} bytes of AES-256-GCM wrapping)`
-        : '~100 bytes (wrapped ECDSA private key)',
+        ? `${(mlDsaBytes.privateKey + GCM_WRAP_OVERHEAD_BYTES).toLocaleString()} B (${mlDsaBytes.privateKey.toLocaleString()} B ${mlDsaSet} private key, FIPS 204, plus ${GCM_WRAP_OVERHEAD_BYTES} B of AES-256-GCM wrapping)`
+        : '~100 B (wrapped ECDSA private key)',
     },
     {
       title: 'Enclave unseals with sealing key',
@@ -266,8 +264,8 @@ function buildProvisioningSteps(
         "The sealing key is derived from the enclave identity (MRENCLAVE/MRSIGNER) and CPU secrets — it only exists inside the enclave and cannot be extracted. This ensures only the exact, unmodified enclave code can access the provisioned key. The key size depends on the platform (SGX's sgx_get_key returns a 128-bit key); a 128-bit key (NIST Category 1) is about 2^64 iterations in the idealized Grover model, a thinner model margin than AES-256 (Category 5) and not a demonstrated break.",
       crypto: 'AES-GCM sealing (hardware-derived key; key size per platform)',
       dataSize: pqcMode
-        ? `${mlDsaBytes.privateKey.toLocaleString()}-byte ${mlDsaSet} private key (FIPS 204)`
-        : '~32 bytes (unsealed ECDSA private key)',
+        ? `${mlDsaBytes.privateKey.toLocaleString()} B ${mlDsaSet} private key (FIPS 204)`
+        : '~32 B (unsealed ECDSA private key)',
     },
   ]
 }

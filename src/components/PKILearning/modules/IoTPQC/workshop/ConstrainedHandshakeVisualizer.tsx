@@ -183,7 +183,7 @@ function ProvisioningView({ kemId, sigId }: { kemId: string; sigId: string }) {
           the Transaction Start, {PBADV_CONT_SEGMENT} B in each Continuation, at most{' '}
           {PBADV_MAX_SEGMENTS} segments ({fmt(PBADV_MAX_TRANSACTION)} B) per transaction.
           {isClassical
-            ? ' Today both sides exchange a 64-byte P-256 public key (ECDH), authenticated out of band.'
+            ? ' Today both sides exchange a 64 B P-256 public key (ECDH), authenticated out of band.'
             : ` No PQC provisioning algorithm is defined in Mesh Protocol 1.1 — this shows what carrying a ${kem.name} key would cost.`}
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">

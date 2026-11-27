@@ -45,13 +45,13 @@ const ROLE_EXERCISES: GridRoleExercise[] = [
     scenario:
       'A transmission utility modernizing 40 IEC 61850 substations is asked by an auditor to replace all classical cryptography with ML-DSA-44 signatures, including on GOOSE protection-relay tripping messages.',
     decisionPrompt:
-      'Why does placing 2,420-byte ML-DSA-44 signatures directly on GOOSE frames fail engineering constraints, and what architecture achieves quantum-safe protection without breaking the <4 ms trip budget?',
+      'Why does placing 2,420 B ML-DSA-44 signatures directly on GOOSE frames fail engineering constraints, and what architecture achieves quantum-safe protection without breaking the <4 ms trip budget?',
     workshopStep: 1,
     workshopLabel: 'Open Step 2: Substation MTU & Latency Lab',
     icon: <Cpu size={18} className="text-primary" />,
     checklist: [
-      'Show that a 2,420-byte ML-DSA-44 signature exceeds a 1,500-byte Layer 2 Ethernet MTU and introduces unacceptable signing/verification jitter inside the <4 ms protection-relay loop.',
-      'Retain symmetric HMAC-SHA-256 (32-byte MAC tag, 256-bit key) or AES-256-GCM on the real-time GOOSE/SV data plane.',
+      'Show that a 2,420 B ML-DSA-44 signature exceeds a 1,500 B Layer 2 Ethernet MTU and introduces unacceptable signing/verification jitter inside the <4 ms protection-relay loop.',
+      'Retain symmetric HMAC-SHA-256 (32 B MAC tag, 256-bit key) or AES-256-GCM on the real-time GOOSE/SV data plane.',
       'Migrate out-of-band group key distribution (IEC 62351-9 / GDOI RFC 8052) and MMS supervisory TLS sessions to hybrid ML-KEM-768 (RFC 10024).',
       'Distinguish the substation protection/firmware-update service from protected assets (field IED root-of-trust keys and relay settings).',
     ],
@@ -75,7 +75,7 @@ const ROLE_EXERCISES: GridRoleExercise[] = [
     checklist: [
       'Map the SCADA telemetry/control service separately from protected assets (long-lived grid topology records and state-estimator models).',
       'Verify hybrid ML-KEM-768 negotiation (X25519MLKEM768 0x11EC for TLS 1.3; RFC 9370 additional KE payloads for IKEv2) on BOTH primary fiber and failover microwave/cellular gateways.',
-      'Test IKEv2 fragmentation (RFC 7383) and TCP MSS clamping on 1,400-byte WAN links so 1,184-byte ML-KEM-768 public keys do not stall failover re-keying.',
+      'Test IKEv2 fragmentation (RFC 7383) and TCP MSS clamping on 1,400 B WAN links so 1,184 B ML-KEM-768 public keys do not stall failover re-keying.',
       'Confirm DNP3-SA retains HMAC-SHA-256 per-message authentication while update-key distribution rides over PQC-protected tunnels.',
     ],
     evidenceToCollect:
@@ -89,7 +89,7 @@ const ROLE_EXERCISES: GridRoleExercise[] = [
     roleBadgeColor: 'bg-secondary/20 text-secondary-foreground border-secondary/40',
     title: '3. Plan a 20-Year AMI Smart-Meter Fleet Across Mosca Windows',
     scenario:
-      'A distribution utility operates 1.2 million DLMS/COSEM smart meters deployed in 2023 over a 127-byte IEEE 802.15.4g RF-mesh with an 18-year asset lifespan and 10-year customer metering history retention.',
+      'A distribution utility operates 1.2 million DLMS/COSEM smart meters deployed in 2023 over a 127 B IEEE 802.15.4g RF-mesh with an 18-year asset lifespan and 10-year customer metering history retention.',
     decisionPrompt:
       'Why can the utility neither wait for full meter replacement nor push ML-DSA certificate chains over the RF-mesh today, and what two-track strategy closes the Mosca gap?',
     workshopStep: 2,

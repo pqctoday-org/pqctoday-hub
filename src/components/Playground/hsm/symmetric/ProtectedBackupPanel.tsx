@@ -269,7 +269,7 @@ export function ProtectedBackupPanel() {
           </label>
           {packageBytes && (
             <p role="status" className="text-xs">
-              Protected package loaded: {packageBytes.length.toLocaleString()} bytes. Recovery uses
+              Protected package loaded: {packageBytes.length.toLocaleString()} B. Recovery uses
               authenticated engine metadata, not file labels.
             </p>
           )}

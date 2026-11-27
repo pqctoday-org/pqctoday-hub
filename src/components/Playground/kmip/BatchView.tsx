@@ -532,7 +532,7 @@ export function BatchView({
             </span>
             <span className="text-[10px] text-muted-foreground">
               {result.returned}/{result.requested} items returned · on-failure{' '}
-              {result.errorContinuation} · {result.responseWireLen} bytes on the wire
+              {result.errorContinuation} · {result.responseWireLen} B on the wire
             </span>
           </div>
 
@@ -601,7 +601,7 @@ export function BatchView({
           {expert && result.requestWireHex && (
             <details className="mt-3">
               <summary className="cursor-pointer text-[11px] font-semibold text-muted-foreground hover:text-foreground">
-                shared Request Message — {result.requestWireLen} bytes (hex) — every item above, ONE
+                shared Request Message — {result.requestWireLen} B (hex) — every item above, ONE
                 round trip
               </summary>
               <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all rounded border border-border bg-muted/40 p-2 font-mono text-[9.5px] text-muted-foreground">
@@ -612,7 +612,7 @@ export function BatchView({
           {expert && result.responseTree && (
             <details className="mt-2" open>
               <summary className="cursor-pointer text-[11px] font-semibold text-muted-foreground hover:text-foreground">
-                shared Response Message — {result.responseWireLen} bytes
+                shared Response Message — {result.responseWireLen} B
               </summary>
               <div className="mt-1.5">
                 <WireTreeView root={result.responseTree} annotated />
@@ -630,8 +630,8 @@ function summarize(summary: Record<string, unknown>): string {
   const s = summary as Record<string, string | number | undefined>
   if (s.privateKeyUid) return `key pair ${String(s.privateKeyUid).slice(0, 30)}…`
   if (s.uid && s.state) return `${String(s.uid).slice(0, 30)}… → ${s.state}`
-  if (s.signatureLen) return `${s.signatureLen}-byte signature`
-  if (s.ciphertextLen) return `${s.ciphertextLen}-byte ciphertext`
+  if (s.signatureLen) return `${s.signatureLen} B signature`
+  if (s.ciphertextLen) return `${s.ciphertextLen} B ciphertext`
   if (s.uid) return `${String(s.uid).slice(0, 36)}…`
   if (s.vendorIdentification) return `vendor "${s.vendorIdentification}"`
   if (Array.isArray((summary as { uids?: unknown[] }).uids))

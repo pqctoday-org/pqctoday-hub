@@ -312,7 +312,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
                     </tr>
                     <tr className="border-b border-border">
                       <td className="p-2 text-muted-foreground">Signature Size</td>
-                      <td className="p-2 text-foreground">{authSpec.signatureBytes} bytes</td>
+                      <td className="p-2 text-foreground">{authSpec.signatureBytes} B</td>
                     </tr>
                     <tr className="border-b border-border">
                       <td className="p-2 text-muted-foreground">Offline Capable</td>

@@ -32,7 +32,7 @@ const PARTS: WorkshopPart[] = [
     id: 'shamir-seed-backup',
     title: 'Step 3: Shamir Seed & Envelope Demo',
     description:
-      'Run an interactive GF(256) secret-sharing demo separating ideal Shamir t-1 uniformity from SLIP-39 4-byte digest validation, and compare RSA/ECDH share wrapping against a hybrid KEM-DEM envelope.',
+      'Run an interactive GF(256) secret-sharing demo separating ideal Shamir t-1 uniformity from SLIP-39 4 B digest validation, and compare RSA/ECDH share wrapping against a hybrid KEM-DEM envelope.',
     icon: KeyRound,
   },
   {

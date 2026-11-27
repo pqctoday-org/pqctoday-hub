@@ -41,7 +41,7 @@ export const BIOMETRIC_PROFILES: BiometricDataProfile[] = [
     id: 'iris',
     name: 'Iris Code',
     description:
-      'Binary template encoding iris texture patterns (256-byte IrisCode). Higher accuracy than fingerprints with false accept rate <1 in 1.2M.',
+      'Binary template encoding iris texture patterns (256 B IrisCode). Higher accuracy than fingerprints with false accept rate <1 in 1.2M.',
     templateSizeBytes: 256,
     storageLocations: ['Hospital DB', 'National ID Registry', 'Border Systems'],
     revocability: 'irreplaceable',

@@ -89,12 +89,12 @@ export const content: ModuleContent = {
 
   narratives: {
     // Keywords for accuracy checking script: ECDSA P-256, 1,312 bytes, 64 bytes, 3,309 bytes, 2,420 bytes, 7,856 bytes
-    mlDsa65Size: `${getAlgorithm('ML-DSA-65').signatureOrCiphertextBytes.toLocaleString()} bytes`,
-    mlDsa44Size: `${getAlgorithm('ML-DSA-44').signatureOrCiphertextBytes.toLocaleString()} bytes`,
-    mlDsa44PubKeySize: `${getAlgorithm('ML-DSA-44').publicKeyBytes.toLocaleString()} bytes`,
-    ecdsaP256PubKeySize: `${getAlgorithm('ECDSA P-256').publicKeyBytes.toLocaleString()} bytes`,
+    mlDsa65Size: `${getAlgorithm('ML-DSA-65').signatureOrCiphertextBytes.toLocaleString()} B`,
+    mlDsa44Size: `${getAlgorithm('ML-DSA-44').signatureOrCiphertextBytes.toLocaleString()} B`,
+    mlDsa44PubKeySize: `${getAlgorithm('ML-DSA-44').publicKeyBytes.toLocaleString()} B`,
+    ecdsaP256PubKeySize: `${getAlgorithm('ECDSA P-256').publicKeyBytes.toLocaleString()} B`,
     ecdsaName: 'ECDSA P-256',
-    slhDsa128sSize: `${getAlgorithm('SLH-DSA-SHA2-128s').signatureOrCiphertextBytes.toLocaleString()} bytes`,
+    slhDsa128sSize: `${getAlgorithm('SLH-DSA-SHA2-128s').signatureOrCiphertextBytes.toLocaleString()} B`,
     statefulAlgs: 'Stateful hash-based signatures',
   },
 }

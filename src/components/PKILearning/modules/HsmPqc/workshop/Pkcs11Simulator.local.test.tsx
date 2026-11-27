@@ -61,7 +61,7 @@ describe('HSM workshop step outcome gates', () => {
       .mockReturnValueOnce(new Uint8Array(32).fill(2))
     await expect(runStep(3, module, 1, state())).rejects.toThrow(/does not match/)
     engine.extract.mockReturnValue(new Uint8Array())
-    await expect(runStep(3, module, 1, state())).rejects.toThrow(/32-byte/)
+    await expect(runStep(3, module, 1, state())).rejects.toThrow(/32 B/)
   })
   it('rejects an invalid signature and retains operational errors as errors', async () => {
     engine.verify.mockReturnValue(false)

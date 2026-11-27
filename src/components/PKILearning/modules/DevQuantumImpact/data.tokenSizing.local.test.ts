@@ -49,7 +49,7 @@ describe('developer guide complete token sizing example', () => {
     )
     expect(example.exampleScenario).toContain('36 + 231 + 86 + 2 = 355')
     expect(example.exampleScenario).toContain('42 + 231 + 4,412 + 2 = 4,687')
-    expect(example.exampleScenario).toContain('4,711 bytes')
+    expect(example.exampleScenario).toContain('4,711 B')
     expect(pqc.authorizationLine).toBeLessThan(8 * 1024)
   })
 
@@ -62,7 +62,7 @@ describe('developer guide complete token sizing example', () => {
     expect(larger.authorizationLine).toBe(8726)
     expect(larger.authorizationLine).toBeGreaterThan(8 * 1024)
     expect(example.exampleScenario).toContain('3,000 ASCII x characters')
-    expect(example.exampleScenario).toContain('8,726 bytes')
+    expect(example.exampleScenario).toContain('8,726 B')
   })
 
   it('counts encoded UTF-8 claims and keeps sizing separate from verification and server limits', () => {

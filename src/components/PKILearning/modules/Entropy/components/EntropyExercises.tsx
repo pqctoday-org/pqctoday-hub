@@ -73,7 +73,7 @@ export const EntropyExercises: React.FC<EntropyExercisesProps> = ({
       borderColor: 'border-warning',
       icon: Eye,
       observe:
-        'Repetition Count signals nothing, because no byte repeats consecutively. Adaptive Proportion signals a failure: in each of the two 512-sample windows 0xDE recurs 128 times, against a cutoff of 13 (SP 800-90B Table 2: H = 8, W = 512, alpha = 2^-20). That is the split SP 800-90B describes — Repetition Count for a source stuck on one value (§4.4.1), Adaptive Proportion to detect "when some value begins to occur much more frequently than expected" (§4.4.2). This sample is 1,024 bytes, so the window is the full W = 512 that §4.4.2 specifies for 8-bit samples and the 1,024-sample startup minimum of §4.3 item 4 is met; the shorter 64-byte samples on this page only run a partial window.',
+        'Repetition Count signals nothing, because no byte repeats consecutively. Adaptive Proportion signals a failure: in each of the two 512-sample windows 0xDE recurs 128 times, against a cutoff of 13 (SP 800-90B Table 2: H = 8, W = 512, alpha = 2^-20). That is the split SP 800-90B describes — Repetition Count for a source stuck on one value (§4.4.1), Adaptive Proportion to detect "when some value begins to occur much more frequently than expected" (§4.4.2). This sample is 1,024 B, so the window is the full W = 512 that §4.4.2 specifies for 8-bit samples and the 1,024-sample startup minimum of §4.3 item 4 is met; the shorter 64 B samples on this page only run a partial window.',
       config: { step: 1, sampleType: 'bad-pattern' },
     },
     {
@@ -125,7 +125,7 @@ export const EntropyExercises: React.FC<EntropyExercisesProps> = ({
       borderColor: 'border-primary',
       icon: Grid3x3,
       observe:
-        'No byte repeats and no value recurs in the window, so Repetition Count and Adaptive Proportion signal nothing; the monobit and chi-squared checks and the straight line in the lag plot give the pattern away. Health tests are not an entropy assessment: SP 800-90B §4.2 says continuous tests "are usually designed so that only gross failures are likely to be detected". Whether a source is predictable is a question for the SP 800-90B entropy assessment of at least 1,000,000 raw noise-source samples (§3.1.1), not for any check on 64 bytes.',
+        'No byte repeats and no value recurs in the window, so Repetition Count and Adaptive Proportion signal nothing; the monobit and chi-squared checks and the straight line in the lag plot give the pattern away. Health tests are not an entropy assessment: SP 800-90B §4.2 says continuous tests "are usually designed so that only gross failures are likely to be detected". Whether a source is predictable is a question for the SP 800-90B entropy assessment of at least 1,000,000 raw noise-source samples (§3.1.1), not for any check on 64 B.',
       config: { step: 1, sampleType: 'bad-increment' },
     },
     {
@@ -164,7 +164,7 @@ export const EntropyExercises: React.FC<EntropyExercisesProps> = ({
       borderColor: 'border-secondary',
       icon: Activity,
       observe:
-        'All Zeros trips Repetition Count in the first batch — a stuck source is the failure it exists for (SP 800-90B §4.4.1). The repeating pattern never repeats a byte back-to-back, so Repetition Count stays quiet and Adaptive Proportion fires instead (§4.4.2, here on a 64-sample partial window). Continuous tests run on the noise-source output while it operates, to detect failures (§4.2), and SP 800-90B requires them (§4.3). These gauges run on 64-byte batches of browser output, so they demonstrate the idea; they are not an entropy-source health test.',
+        'All Zeros trips Repetition Count in the first batch — a stuck source is the failure it exists for (SP 800-90B §4.4.1). The repeating pattern never repeats a byte back-to-back, so Repetition Count stays quiet and Adaptive Proportion fires instead (§4.4.2, here on a 64-sample partial window). Continuous tests run on the noise-source output while it operates, to detect failures (§4.2), and SP 800-90B requires them (§4.3). These gauges run on 64 B batches of browser output, so they demonstrate the idea; they are not an entropy-source health test.',
       config: { step: 1 },
     },
     {

@@ -45,12 +45,12 @@ for (const route of routes) {
         button.click()
         button.click()
       })
-      await expect(page.getByText(/Generated 32 bytes — reseed_counter now 2\./)).toHaveCount(1)
+      await expect(page.getByText(/Generated 32 B — reseed_counter now 2\./)).toHaveCount(1)
 
       for (let counter = 3; counter <= 11; counter += 1) {
         await generate.click()
         await expect(
-          page.getByText(`Generated 32 bytes — reseed_counter now ${counter}.`, { exact: false })
+          page.getByText(`Generated 32 B — reseed_counter now ${counter}.`, { exact: false })
         ).toBeVisible()
       }
       await expect(generate).toBeDisabled()

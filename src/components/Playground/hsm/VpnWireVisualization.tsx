@@ -196,7 +196,7 @@ export const VpnWireVisualization: React.FC<VpnWireVisualizationProps> = ({
                 key={packet.seq}
                 onClick={() => selectPacket(idx)}
                 style={{ cursor: 'pointer' }}
-                aria-label={`Packet ${packet.seq}: ${status.label} ${packet.bytes.length} bytes`}
+                aria-label={`Packet ${packet.seq}: ${status.label} ${packet.bytes.length} B`}
               >
                 {/* arrow line */}
                 <line

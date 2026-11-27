@@ -270,13 +270,13 @@ export const JWTInspector: React.FC = () => {
                   <div className="bg-muted/50 rounded p-2 border border-border">
                     <div className="text-muted-foreground">Key Size</div>
                     <div className="font-medium text-foreground">
-                      {algorithmInfo.keyBytes.toLocaleString()} bytes
+                      {algorithmInfo.keyBytes.toLocaleString()} B
                     </div>
                   </div>
                   <div className="bg-muted/50 rounded p-2 border border-border">
                     <div className="text-muted-foreground">Signature</div>
                     <div className="font-medium text-foreground">
-                      {algorithmInfo.sigBytes?.toLocaleString() ?? 'N/A'} bytes
+                      {algorithmInfo.sigBytes?.toLocaleString() ?? 'N/A'} B
                     </div>
                   </div>
                   {algorithmInfo.nistLevel && (
@@ -299,7 +299,7 @@ export const JWTInspector: React.FC = () => {
               </div>
               <div className="text-xs text-muted-foreground mt-1">
                 <strong>Total token size:</strong> {jwtInput.length} characters (
-                {(jwtInput.length / 1024).toFixed(1)} KB)
+                {(jwtInput.length / 1024).toFixed(1)} KiB)
               </div>
             </div>
           )}

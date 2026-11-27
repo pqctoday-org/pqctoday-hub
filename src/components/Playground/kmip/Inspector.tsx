@@ -109,7 +109,7 @@ export function Inspector({
       : active === 'audit'
         ? `${audit.length} event(s)`
         : result && result.responseWireLen > 0
-          ? `${result.responseWireLen} bytes on the wire`
+          ? `${result.responseWireLen} B on the wire`
           : ''
 
   return (
@@ -398,7 +398,7 @@ function WirePanel({ result, lastSpec }: { result: OpResult | null; lastSpec: Op
       {result?.responseWireHex && (
         <details className="mt-2">
           <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground">
-            Raw bytes (hex) — the {result.responseWireLen} bytes exactly as they came off the wire
+            Raw bytes (hex) — the {result.responseWireLen} B exactly as they came off the wire
           </summary>
           <pre className="mt-1 max-h-40 overflow-auto rounded-md border border-border bg-muted/20 p-2 text-[10px] font-mono break-all whitespace-pre-wrap text-foreground">
             {result.responseWireHex}

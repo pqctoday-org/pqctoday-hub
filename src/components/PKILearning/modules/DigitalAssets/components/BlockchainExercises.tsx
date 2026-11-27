@@ -27,7 +27,7 @@ const scenarios: Scenario[] = [
     badge: 'secp256k1',
     badgeColor: 'bg-primary/20 text-primary border-primary/50',
     observe:
-      'Watch how a 256-bit private key becomes a 33-byte compressed public key, gets double-hashed into a 20-byte hash, and finally encodes into a human-readable "1..." address with a 4-byte checksum.',
+      'Watch how a 256-bit private key becomes a 33 B compressed public key, gets double-hashed into a 20 B hash, and finally encodes into a human-readable "1..." address with a 4 B checksum.',
     chain: 'bitcoin',
   },
   {
@@ -38,7 +38,7 @@ const scenarios: Scenario[] = [
     badge: 'Keccak-256',
     badgeColor: 'bg-warning/20 text-warning border-warning/50',
     observe:
-      "Ethereum uses the uncompressed public key (64 bytes, no prefix), hashes with Keccak-256 (NOT NIST SHA3-256), takes only the last 20 bytes, and applies EIP-55 mixed-case checksum. Compare with Bitcoin's double-hash approach.",
+      "Ethereum uses the uncompressed public key (64 B, no prefix), hashes with Keccak-256 (NOT NIST SHA3-256), takes only the last 20 B, and applies EIP-55 mixed-case checksum. Compare with Bitcoin's double-hash approach.",
     chain: 'ethereum',
   },
   {
@@ -49,7 +49,7 @@ const scenarios: Scenario[] = [
     badge: 'EdDSA',
     badgeColor: 'bg-success/20 text-success border-success/50',
     observe:
-      'Notice that EdDSA derives the nonce from the key and message (RFC 8032), so a weak RNG at signing cannot repeat a nonce, though implementations still need side-channel defences; ECDSA needs a unique, unpredictable nonce per signature (random, or derived per RFC 6979; reuse leaks the key). The address is simpler: just the Base58-encoded 32-byte public key. EdDSA signs the raw message (hashing is internal).',
+      'Notice that EdDSA derives the nonce from the key and message (RFC 8032), so a weak RNG at signing cannot repeat a nonce, though implementations still need side-channel defences; ECDSA needs a unique, unpredictable nonce per signature (random, or derived per RFC 6979; reuse leaks the key). The address is simpler: just the Base58-encoded 32 B public key. EdDSA signs the raw message (hashing is internal).',
     chain: 'solana',
   },
   {

@@ -32,7 +32,7 @@ const EXPECTED: Record<string, string> = {
   'AWS-KMS-Import-Wrapping-Keys':
     'AWS KMS imports key material under an RSA wrapping key (RSA_2048, RSA_3072 or RSA_4096), or an SM2 wrapping key in the China Regions, and cannot import key material into ML-DSA or ML-KEM KMS keys.',
   'AWS-KMS-API-Decapsulate':
-    'AWS KMS Decapsulate returns the 32-byte ML-KEM shared secret in plaintext to the calling application.',
+    'AWS KMS Decapsulate returns the 32 B ML-KEM shared secret in plaintext to the calling application.',
   'AWS-KMS-API-Encapsulate':
     'AWS KMS Encapsulate works only with the public key of a KMS ML-KEM key.',
   'AWS-KMS-API-GenerateDataKeyPair':

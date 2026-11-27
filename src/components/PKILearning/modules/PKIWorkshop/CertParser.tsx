@@ -478,7 +478,7 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
     },
     'hybrid-pure-pqc-slh.pem': {
       title: 'Pure PQC — SLH-DSA-SHA2-128s end entity (RFC 9909)',
-      note: 'An SLH-DSA end-entity certificate issued by an SLH-DSA workshop CA. Stateless hash-based signatures (7,856 bytes each) whose security rests only on hash-function properties (BSI TR-02102-1 section 5.3.4; FIPS 205 section 1.1). Algorithm OID 2.16.840.1.101.3.4.3.20.',
+      note: 'An SLH-DSA end-entity certificate issued by an SLH-DSA workshop CA. Stateless hash-based signatures (7,856 B each) whose security rests only on hash-function properties (BSI TR-02102-1 section 5.3.4; FIPS 205 section 1.1). Algorithm OID 2.16.840.1.101.3.4.3.20.',
     },
     'hybrid-composite.pem': {
       title: 'Composite signature (RFC 10073)',
@@ -498,7 +498,7 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
     },
     'hybrid-pure-pqc-kem.pem': {
       title: 'ML-KEM-768 end entity (RFC 9935)',
-      note: 'The subject key is ML-KEM-768 (1,184 bytes); it encapsulates and decapsulates but cannot sign, so the ML-DSA-65 workshop CA signs the certificate. Critical keyUsage keyEncipherment only (not sourced in the Library).',
+      note: 'The subject key is ML-KEM-768 (1,184 B); it encapsulates and decapsulates but cannot sign, so the ML-DSA-65 workshop CA signs the certificate. Critical keyUsage keyEncipherment only (not sourced in the Library).',
     },
     'hybrid-composite-kem.pem': {
       title: 'Composite ML-KEM (draft-ietf-lamps-pq-composite-kem-23)',

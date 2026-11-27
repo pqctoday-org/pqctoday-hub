@@ -53,7 +53,7 @@ export const TPM_QUIZZES: Record<string, QuizQuestion[]> = {
   ],
   'key-establishment': [
     {
-      q: 'Who chose the 32-byte secret in each half of the lesson?',
+      q: 'Who chose the 32 B secret in each half of the lesson?',
       options: [
         'The caller both times',
         'Classical RSA-OAEP: the caller supplied it; ML-KEM Encapsulate: the TPM generated it during the operation',
@@ -78,7 +78,7 @@ export const TPM_QUIZZES: Record<string, QuizQuestion[]> = {
       q: 'Why did ML-DSA signing use a NEW command (TPM2_SignDigest) instead of the classical TPM2_Sign?',
       options: [
         'Purely for naming clarity',
-        'V1.85 gave PQC signing its own command surface with its own layouts — e.g. the ML-DSA input is a 64-byte external µ, not a 32-byte scheme-hash digest, and the signature union has no embedded hash field',
+        'V1.85 gave PQC signing its own command surface with its own layouts — e.g. the ML-DSA input is a 64 B external µ, not a 32 B scheme-hash digest, and the signature union has no embedded hash field',
         'TPM2_Sign already accepts ML-DSA’s external µ and signature format',
       ],
       answer: 1,
@@ -114,7 +114,7 @@ export const TPM_QUIZZES: Record<string, QuizQuestion[]> = {
         'TPM2_SignSequenceComplete',
       ],
       answer: 1,
-      why: 'You fed 64 bytes into a hash sequence and into a verify sequence with the same TPM2_SequenceUpdate (§17.7). The Start/Complete commands differ per flow; the streaming middle is common machinery.',
+      why: 'You fed 64 B into a hash sequence and into a verify sequence with the same TPM2_SequenceUpdate (§17.7). The Start/Complete commands differ per flow; the streaming middle is common machinery.',
     },
   ],
   'v27-ek-certs': [

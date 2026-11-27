@@ -49,7 +49,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional cloud KMS ML-KEM-768 BYOK key-wrapping ciphertext',
     algorithmVariant: { operation: 'kem', variant: 768 },
     validCaseExplanation:
-      'ML-KEM-768 encapsulates the fictional cloud KMS wrapping key into a 1,088-byte ciphertext whose decapsulated shared secret passes AEAD key confirmation across the customer-to-cloud boundary.',
+      'ML-KEM-768 encapsulates the fictional cloud KMS wrapping key into a 1,088 B ciphertext whose decapsulated shared secret passes AEAD key confirmation across the customer-to-cloud boundary.',
     adverseFailureExplanation:
       'Flipping byte 0 of the ML-KEM-768 wrapping ciphertext triggers implicit rejection and fails AEAD confirmation; leaving the origin TLS leg classical exposes inter-tier traffic to HNDL despite an edge-hybrid badge.',
     recoveryActionExplanation:
@@ -72,7 +72,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional ML-KEM-768 FO implicit-rejection decapsulation ciphertext',
     algorithmVariant: { operation: 'kem', variant: 768 },
     validCaseExplanation:
-      'ML-KEM-768 decapsulates the unmodified 1,088-byte ciphertext into the expected 32-byte shared secret, confirming intact FO re-encryption match and AEAD key confirmation.',
+      'ML-KEM-768 decapsulates the unmodified 1,088 B ciphertext into the expected 32 B shared secret, confirming intact FO re-encryption match and AEAD key confirmation.',
     adverseFailureExplanation:
       'Corrupting byte 0 of the ML-KEM-768 ciphertext forces the FO re-encryption check to fail; a compliant FIPS 203 implementation must still execute constant-time implicit rejection (deriving pseudorandom K_bar from z || c) rather than returning an early timing-distinguishable error.',
     recoveryActionExplanation:
@@ -145,7 +145,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
       'Restore the intact ML-DSA-65 signed firmware manifest to pass verification, and keep real-time protection-relay traffic on symmetric IEC 62351-6 MACs with PQC-protected key distribution at the substation gateway.',
     transferQuestion: {
       prompt:
-        'What changes if an AMI smart-meter mesh operates over constrained 250-byte RF/PLC frames with 20-year field lifecycles?',
+        'What changes if an AMI smart-meter mesh operates over constrained 250 B RF/PLC frames with 20-year field lifecycles?',
       changedAssumptionOutcome:
         'Large ML-DSA certificates and signatures require fragmentation budgeting or pre-provisioned hash-based firmware roots (LMS/XMSS/SLH-DSA) plus gateway-terminated hybrid TLS rather than naive drop-in certificate replacement.',
     },
@@ -185,7 +185,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     validCaseExplanation:
       'A freshly generated ML-DSA-65 keypair signs and verifies the unmodified fictional manifest bytes deterministically, while ML-KEM-768 is reserved for key establishment.',
     adverseFailureExplanation:
-      'Flipping byte 0 of the 3,309-byte ML-DSA-65 signature causes FIPS 204 verification to return false; selecting ML-DSA-65 for key establishment is flagged as a primitive mismatch.',
+      'Flipping byte 0 of the 3,309 B ML-DSA-65 signature causes FIPS 204 verification to return false; selecting ML-DSA-65 for key establishment is flagged as a primitive mismatch.',
     recoveryActionExplanation:
       'Restore the original untampered signature bytes to recover valid verification, and pair ML-KEM-768 with key-establishment flows.',
     transferQuestion: {
@@ -205,11 +205,11 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional archival session ML-KEM-768 ciphertext & AEAD confirmation tag',
     algorithmVariant: { operation: 'kem', variant: 768 },
     validCaseExplanation:
-      'ML-KEM-768 encapsulates a 1,088-byte ciphertext and derives a shared secret that unlocks the AES-256-GCM confirmation message while resisting Shor-based passive key recovery.',
+      'ML-KEM-768 encapsulates a 1,088 B ciphertext and derives a shared secret that unlocks the AES-256-GCM confirmation message while resisting Shor-based passive key recovery.',
     adverseFailureExplanation:
       'Mutating byte 0 of the ML-KEM-768 ciphertext triggers FIPS 203 implicit rejection, deriving an unrelated key that causes the AES-256-GCM authentication tag check to fail.',
     recoveryActionExplanation:
-      'Restore the valid 1,088-byte ciphertext to recover matching shared secrets, and shorten migration duration or upgrade to ML-KEM-768 to close the Mosca X + Y > Z exposure gap.',
+      'Restore the valid 1,088 B ciphertext to recover matching shared secrets, and shorten migration duration or upgrade to ML-KEM-768 to close the Mosca X + Y > Z exposure gap.',
     transferQuestion: {
       prompt:
         'What changes if the protected data retention requirement increases from 3 years to 10 years while migration still takes 3 years against an 8-year horizon?',
@@ -250,9 +250,9 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional X25519MLKEM768 PQ component share (ML-KEM-768 ciphertext)',
     algorithmVariant: { operation: 'kem', variant: 768 },
     validCaseExplanation:
-      'When both the classical share and the 1,088-byte ML-KEM-768 share arrive intact, the KDF combiner derives the expected session key and passes authenticated key confirmation.',
+      'When both the classical share and the 1,088 B ML-KEM-768 share arrive intact, the KDF combiner derives the expected session key and passes authenticated key confirmation.',
     adverseFailureExplanation:
-      'A 1-byte mutation in the ML-KEM-768 ciphertext alters the decapsulated PQ secret fed into the hybrid combiner, causing the follow-on AEAD key confirmation to reject the handshake.',
+      'A 1 B mutation in the ML-KEM-768 ciphertext alters the decapsulated PQ secret fed into the hybrid combiner, causing the follow-on AEAD key confirmation to reject the handshake.',
     recoveryActionExplanation:
       'Restore the intact ML-KEM-768 key share so both component secrets match, and configure downgrade alerts so peers cannot silently strip the PQ share.',
     transferQuestion: {
@@ -272,19 +272,19 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional provider-abstracted ML-DSA-65 release manifest signature',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
-      'The cryptographic abstraction layer dispatches signing and verification to ML-DSA-65 via configuration, accepting the valid 3,309-byte signature.',
+      'The cryptographic abstraction layer dispatches signing and verification to ML-DSA-65 via configuration, accepting the valid 3,309 B signature.',
     adverseFailureExplanation:
       'Mutating byte 0 of the ML-DSA-65 signature is deterministically rejected by the provider verification call, proving that abstraction wrappers do not mask verification errors.',
     recoveryActionExplanation:
       'Restore the valid signature artifact and ensure configuration rollbacks or parameter-set upgrades (e.g., ML-DSA-65 to ML-DSA-87) invalidate stale cached verdicts.',
     transferQuestion: {
       prompt:
-        'What changes if an application database column or API header truncates signatures at 512 bytes when switching from ECDSA P-256 (64 B) to ML-DSA-65 (3,309 B)?',
+        'What changes if an application database column or API header truncates signatures at 512 B when switching from ECDSA P-256 (64 B) to ML-DSA-65 (3,309 B)?',
       changedAssumptionOutcome:
         'Every valid ML-DSA-65 signature will be corrupted in storage/transit and fail verification until schema and buffer limits are expanded for variable-length PQC artifacts.',
     },
     productionToolCheck:
-      'Execute a staging config-only swap in OpenSSL 3.5+ / JCA / PKCS#11 v3.2 and verify both positive signature acceptance and 1-byte negative tamper rejection.',
+      'Execute a staging config-only swap in OpenSSL 3.5+ / JCA / PKCS#11 v3.2 and verify both positive signature acceptance and 1 B negative tamper rejection.',
   },
   'talking-about-pqc': {
     moduleId: 'talking-about-pqc',
@@ -316,14 +316,14 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional TLS 1.3 ServerHello ML-KEM-768 KeyShare & Finished confirmation',
     algorithmVariant: { operation: 'kem', variant: 768 },
     validCaseExplanation:
-      'Decapsulating the intact 1,088-byte ML-KEM-768 `key_share` yields the exact shared secret needed to derive the TLS 1.3 handshake traffic keys and verify the `Finished` message.',
+      'Decapsulating the intact 1,088 B ML-KEM-768 `key_share` yields the exact shared secret needed to derive the TLS 1.3 handshake traffic keys and verify the `Finished` message.',
     adverseFailureExplanation:
       'Flipping byte 0 of the ML-KEM-768 `key_share` does not cause decapsulation itself to throw, but implicit rejection derives a mismatched handshake secret so `Finished` AEAD confirmation fails with `bad_record_mac` / `decrypt_error`.',
     recoveryActionExplanation:
       'Restore the unmodified `key_share` ciphertext so both peers derive identical TLS 1.3 handshake traffic secrets.',
     transferQuestion: {
       prompt:
-        'What changes if a middlebox drops fragmented TCP segments when the TLS 1.3 `ClientHello` grows beyond 1,500 bytes with `X25519MLKEM768`?',
+        'What changes if a middlebox drops fragmented TCP segments when the TLS 1.3 `ClientHello` grows beyond 1,500 B with `X25519MLKEM768`?',
       changedAssumptionOutcome:
         'Connections stall or fall back to classical groups; operators must fix middlebox TCP window/MTU handling and monitor classical downgrade counters rather than disabling PQC.',
     },
@@ -340,7 +340,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     validCaseExplanation:
       'An intact ML-KEM-768 `ADDKE` payload mixes into `SKEYSEED` so both VPN peers compute identical `SK_a`/`SK_e` keys and validate the `IKE_AUTH` payload.',
     adverseFailureExplanation:
-      'A 1-byte mutation in the fragmented IKEv2 ML-KEM-768 ciphertext produces a divergent `SKEYSEED` via implicit rejection, causing `IKE_AUTH` decryption and authentication to fail.',
+      'A 1 B mutation in the fragmented IKEv2 ML-KEM-768 ciphertext produces a divergent `SKEYSEED` via implicit rejection, causing `IKE_AUTH` decryption and authentication to fail.',
     recoveryActionExplanation:
       'For a message-size problem, confirm RFC 7383 IKEv2 fragmentation and intact reassembly. If the path blocks UDP, check that both peers are configured for RFC 9329 TCP encapsulation. Retest the authentic exchange and inspect the resulting associations.',
     transferQuestion: {
@@ -406,7 +406,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     validCaseExplanation:
       'Each certificate in the chain verifies against its issuer’s `ML-DSA` public key (`SubjectPublicKeyInfo`), establishing an unbroken trust path to the Root CA.',
     adverseFailureExplanation:
-      'Flipping 1 byte in the Issuing CA’s 3,309-byte `ML-DSA-65` signature causes X.509 path validation (`certificate signature failure`) to abort immediately.',
+      'Flipping 1 byte in the Issuing CA’s 3,309 B `ML-DSA-65` signature causes X.509 path validation (`certificate signature failure`) to abort immediately.',
     recoveryActionExplanation:
       'Serve the intact certificate chain from the CA repository/AIA endpoint and re-run `openssl verify` and OCSP/CRL revocation checks.',
     transferQuestion: {
@@ -426,9 +426,9 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional KMS ML-KEM-768 wrapped DEK ciphertext & AES-256-GCM tag',
     algorithmVariant: { operation: 'kem', variant: 768 },
     validCaseExplanation:
-      'KMS `Decapsulate` recovers the 32-byte shared secret from the intact `ML-KEM-768` ciphertext, unwrapping the `AES-256-GCM` DEK and decrypting the payload.',
+      'KMS `Decapsulate` recovers the 32 B shared secret from the intact `ML-KEM-768` ciphertext, unwrapping the `AES-256-GCM` DEK and decrypting the payload.',
     adverseFailureExplanation:
-      'A 1-byte mutation in the stored `ML-KEM-768` ciphertext causes `Decapsulate` to return a deterministic pseudo-random fallback key (implicit rejection), which immediately fails `AES-256-GCM` tag verification.',
+      'A 1 B mutation in the stored `ML-KEM-768` ciphertext causes `Decapsulate` to return a deterministic pseudo-random fallback key (implicit rejection), which immediately fails `AES-256-GCM` tag verification.',
     recoveryActionExplanation:
       'Restore the undamaged envelope ciphertext from redundant object storage and log the integrity failure in KMS/CloudTrail audit trails.',
     transferQuestion: {
@@ -472,7 +472,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     validCaseExplanation:
       'When the NTT polynomial multiplier and SHAKE sponge operate without fault injection, the hardware self-check confirms the generated `ML-DSA-65` signature is valid.',
     adverseFailureExplanation:
-      'A simulated 1-byte fault injected into the output signature causes the post-sign verification check to fail (`false`), blocking bus release of a corrupted signature.',
+      'A simulated 1 B fault injected into the output signature causes the post-sign verification check to fail (`false`), blocking bus release of a corrupted signature.',
     recoveryActionExplanation:
       'Zeroize the faulted internal SRAM buffers, clear the DMA output register, and re-run the constant-time signing pipeline.',
     transferQuestion: {
@@ -510,13 +510,13 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     moduleId: 'fips-140-3-certification',
     domainTitle: 'FIPS 140-3 Pre-Operational CAST & Pairwise Consistency Fault Injection',
     roleDecisionPrompt:
-      'Confirm that a FIPS 140-3 cryptographic module’s Conditional Algorithm Self-Test (CAST) detects a 1-byte corruption in `ML-DSA-65` signature verification and halts crypto output.',
+      'Confirm that a FIPS 140-3 cryptographic module’s Conditional Algorithm Self-Test (CAST) detects a 1 B corruption in `ML-DSA-65` signature verification and halts crypto output.',
     artifactLabel: 'Fictional FIPS 140-3 POST/CAST ML-DSA-65 self-test vector',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
       'During Power-On Self-Test (POST), the intact `ML-DSA-65` known-answer vector verifies true, allowing the module to transition to the operational state.',
     adverseFailureExplanation:
-      'Injecting a 1-byte fault into the `ML-DSA-65` signature vector causes verification to return false, forcing the FIPS 140-3 module into the soft/hard error state.',
+      'Injecting a 1 B fault into the `ML-DSA-65` signature vector causes verification to return false, forcing the FIPS 140-3 module into the soft/hard error state.',
     recoveryActionExplanation:
       'Clear the fault condition, restore the uncorrupted module image, and re-execute POST before enabling cryptographic services.',
     transferQuestion: {
@@ -582,7 +582,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     validCaseExplanation:
       'Protecting high-sensitivity data flows with `ML-KEM-768` ensures decapsulation derives the authentic key and neutralizes passive HNDL capture.',
     adverseFailureExplanation:
-      'A 1-byte mutation in the `ML-KEM-768` ciphertext causes decapsulation to derive a non-matching secret that fails AEAD confirmation.',
+      'A 1 B mutation in the `ML-KEM-768` ciphertext causes decapsulation to derive a non-matching secret that fails AEAD confirmation.',
     recoveryActionExplanation:
       'Restore the valid encapsulation ciphertext and prioritize 10-year+ retention datasets for immediate hybrid/PQC key-establishment rollout.',
     transferQuestion: {
@@ -598,7 +598,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     moduleId: 'stateful-signatures',
     domainTitle: 'SP 800-208 LMS/XMSS Monotonic State Discipline & Firmware Signature Verification',
     roleDecisionPrompt:
-      'Compare stateful hash-based signing (`LMS/HSS`, `XMSS` monotonic leaf index `q`) with stateless `ML-DSA-87` firmware verification, and test 1-byte signature tamper rejection.',
+      'Compare stateful hash-based signing (`LMS/HSS`, `XMSS` monotonic leaf index `q`) with stateless `ML-DSA-87` firmware verification, and test 1 B signature tamper rejection.',
     artifactLabel: 'Fictional high-assurance firmware manifest signature (ML-DSA-87 / SP 800-208)',
     algorithmVariant: { operation: 'signature', variant: 87 },
     validCaseExplanation:
@@ -624,7 +624,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional custody transfer authorization witness (ML-DSA-65)',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
-      'The intact 3,309-byte `ML-DSA-65` witness verifies against the custody vault’s registered post-quantum public key, authorizing settlement.',
+      'The intact 3,309 B `ML-DSA-65` witness verifies against the custody vault’s registered post-quantum public key, authorizing settlement.',
     adverseFailureExplanation:
       'Modifying 1 byte of the witness signature causes `ML-DSA-65` verification to return false, rejecting the transaction before broadcast or on-chain execution.',
     recoveryActionExplanation:
@@ -686,7 +686,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     moduleId: 'digital-id',
     domainTitle: 'ISO/IEC 18013-5 mDL & eIDAS 2.0 Wallet Attestation Signing (ML-DSA-65)',
     roleDecisionPrompt:
-      'Verify that a mobile driver’s license (mDL `MSO`) or eIDAS 2.0 PID verifiable credential signed with `ML-DSA-65` rejects 1-byte tampering during Relying Party verification.',
+      'Verify that a mobile driver’s license (mDL `MSO`) or eIDAS 2.0 PID verifiable credential signed with `ML-DSA-65` rejects 1 B tampering during Relying Party verification.',
     artifactLabel: 'Fictional ISO 18013-5 mDL COSE_Sign1 Mobile Security Object (ML-DSA-65)',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
@@ -824,7 +824,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     validCaseExplanation:
       'The canary wave establishes a valid `ML-KEM-768` shared secret and passes AEAD key confirmation before production traffic cutover.',
     adverseFailureExplanation:
-      'Injecting a 1-byte fault into the `ML-KEM-768` ciphertext triggers implicit rejection and AEAD confirmation failure, exercising the automated canary rollback gate.',
+      'Injecting a 1 B fault into the `ML-KEM-768` ciphertext triggers implicit rejection and AEAD confirmation failure, exercising the automated canary rollback gate.',
     recoveryActionExplanation:
       'Restore the valid configuration, verify telemetry health, and pull long-retention services into earlier migration waves to meet the 2030 deadline.',
     transferQuestion: {
@@ -846,7 +846,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     validCaseExplanation:
       'Migrating a key-establishment flow to `ML-KEM-768` produces a verified shared secret and mitigates HNDL exposure for new sessions.',
     adverseFailureExplanation:
-      'A 1-byte mutation in the `ML-KEM-768` ciphertext causes decapsulation secret mismatch and AEAD rejection; leaving quantum-vulnerable key exchange until 2031 creates 5 years of excess HNDL exposure.',
+      'A 1 B mutation in the `ML-KEM-768` ciphertext causes decapsulation secret mismatch and AEAD rejection; leaving quantum-vulnerable key exchange until 2031 creates 5 years of excess HNDL exposure.',
     recoveryActionExplanation:
       'Restore the valid `ML-KEM-768` control and accelerate migration of long-retention data flows so `X + Y <= Z`.',
     transferQuestion: {
@@ -862,29 +862,29 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     moduleId: 'pqc-testing-validation',
     domainTitle: 'CI/CD Negative Tamper-Rejection Harness & MTU Fragmentation Testing',
     roleDecisionPrompt:
-      'Design a staging test suite that proves both positive `ML-DSA-65` verification and deterministic rejection of 1-byte mutated signatures across vendor stacks.',
+      'Design a staging test suite that proves both positive `ML-DSA-65` verification and deterministic rejection of 1 B mutated signatures across vendor stacks.',
     artifactLabel: 'Fictional CI/CD negative-test ML-DSA-65 signature vector',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
-      'The positive control verifies the unmodified 3,309-byte `ML-DSA-65` signature first, establishing that the test harness is operational.',
+      'The positive control verifies the unmodified 3,309 B `ML-DSA-65` signature first, establishing that the test harness is operational.',
     adverseFailureExplanation:
       'Flipping byte 0 of the signature causes the negative control to return `false`, proving the verifier does not silently pass corrupted inputs.',
     recoveryActionExplanation:
       'Restore the original signature vector to confirm stateless recovery without side effects on subsequent test runs.',
     transferQuestion: {
       prompt:
-        'What changes if a QA suite only runs positive happy-path handshakes and never tests mutated signatures or 1,500-byte MTU boundaries?',
+        'What changes if a QA suite only runs positive happy-path handshakes and never tests mutated signatures or 1,500 B MTU boundaries?',
       changedAssumptionOutcome:
         'A stubbed or misconfigured verifier that always returns true (or a firewall that drops fragmented packets in production) would pass QA undetected.',
     },
     productionToolCheck:
-      'Integrate ACVP KAT vectors, 1-byte bit-flip negative tests, and constrained-MTU network tests into your CI/CD pipeline.',
+      'Integrate ACVP KAT vectors, 1 B bit-flip negative tests, and constrained-MTU network tests into your CI/CD pipeline.',
   },
   'acvp-lab-workflow': {
     moduleId: 'acvp-lab-workflow',
     domainTitle: 'NIST ACVP sigGen/sigVer Vector Harness & FIPS 204 §6.3 Rejection Rules',
     roleDecisionPrompt:
-      'Validate how an ACVP test harness processes `ML-DSA-65` `sigVer` vectors and deterministically rejects 1-byte mutated signatures for CSTL lab evidence.',
+      'Validate how an ACVP test harness processes `ML-DSA-65` `sigVer` vectors and deterministically rejects 1 B mutated signatures for CSTL lab evidence.',
     artifactLabel: 'Fictional ACVP sigVer test-group ML-DSA-65 signature vector',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
@@ -912,7 +912,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     validCaseExplanation:
       'Validating `ML-KEM-768` on existing or scheduled-refresh hardware confirms the target profile works before committing multi-year capital budgets.',
     adverseFailureExplanation:
-      'A 1-byte ciphertext mutation fails AEAD confirmation; deferring hardware refresh to 2031 breaches the 2030 policy milestone and incurs 5 years of HNDL exposure.',
+      'A 1 B ciphertext mutation fails AEAD confirmation; deferring hardware refresh to 2031 breaches the 2030 policy milestone and incurs 5 years of HNDL exposure.',
     recoveryActionExplanation:
       'Restore valid key establishment and align the procurement wave with the pre-2030 refresh cycle to avoid emergency retrofit premiums.',
     transferQuestion: {
@@ -944,17 +944,17 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
         'The policy gate marks the service `out-of-scope` for the portal clause, but the governance engine still surfaces the 5-year HNDL `scenario-risk` requiring CISO review.',
     },
     productionToolCheck:
-      'Test your OPA/Kyverno or CI policy linters with both a 1-byte tampered signature and an unapproved algorithm OID to confirm automated blocking.',
+      'Test your OPA/Kyverno or CI policy linters with both a 1 B tampered signature and an unapproved algorithm OID to confirm automated blocking.',
   },
   'code-signing': {
     moduleId: 'code-signing',
     domainTitle: 'Release Artifact Signing (ML-DSA-65), RFC 3161 Timestamps & Admission Control',
     roleDecisionPrompt:
-      'Verify that release binaries and container images signed with `ML-DSA-65` pass admission control when intact and are blocked on a 1-byte modification.',
+      'Verify that release binaries and container images signed with `ML-DSA-65` pass admission control when intact and are blocked on a 1 B modification.',
     artifactLabel: 'Fictional release binary ML-DSA-65 detached signature (3,309 B)',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
-      'The package verifier validates the intact 3,309-byte `ML-DSA-65` signature and PQC RFC 3161 timestamp before allowing execution.',
+      'The package verifier validates the intact 3,309 B `ML-DSA-65` signature and PQC RFC 3161 timestamp before allowing execution.',
     adverseFailureExplanation:
       'Flipping byte 0 of the `ML-DSA-65` signature causes verification to return `false`, blocking execution of the tampered release artifact.',
     recoveryActionExplanation:
@@ -978,7 +978,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     validCaseExplanation:
       'The TUF/SLSA verifier confirms the intact `ML-DSA-65` signature over the `targets`/`provenance` metadata before downloading the package.',
     adverseFailureExplanation:
-      'A 1-byte mutation in the DSSE signature invalidates `ML-DSA-65` verification (`false`), halting the supply-chain deployment pipeline.',
+      'A 1 B mutation in the DSSE signature invalidates `ML-DSA-65` verification (`false`), halting the supply-chain deployment pipeline.',
     recoveryActionExplanation:
       'Restore the valid signed metadata from the threshold-signed TUF repository and verify root-of-trust rotation metadata.',
     transferQuestion: {
@@ -994,7 +994,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     moduleId: 'api-security-jwt',
     domainTitle: 'Post-Quantum JOSE/JWS Bearer Token Verification (ML-DSA-65) & Header Budgets',
     roleDecisionPrompt:
-      'Evaluate how an API gateway validates `ML-DSA-65` JWS bearer tokens (~4.4 KB base64url signature) and rejects 1-byte tampered token signatures.',
+      'Evaluate how an API gateway validates `ML-DSA-65` JWS bearer tokens (~4.4 KB base64url signature) and rejects 1 B tampered token signatures.',
     artifactLabel: 'Fictional JWS bearer token ML-DSA-65 signature segment',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
@@ -1007,10 +1007,10 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
       prompt:
         'What changes if an upstream CDN or ingress proxy enforces a default 4 KB total HTTP header limit when clients send `ML-DSA-65` JWTs in `Authorization` headers?',
       changedAssumptionOutcome:
-        'Because an `ML-DSA-65` signature alone is 3,309 bytes (~4,412 base64url chars), the proxy truncates or rejects the request (`431 Request Header Fields Too Large`) unless header limits are raised or opaque reference tokens are used.',
+        'Because an `ML-DSA-65` signature alone is 3,309 B (~4,412 base64url chars), the proxy truncates or rejects the request (`431 Request Header Fields Too Large`) unless header limits are raised or opaque reference tokens are used.',
     },
     productionToolCheck:
-      'Send an `ML-DSA-65` signed JWS through your staging API gateway/CDN stack and test both header-size limits and 1-byte signature tamper rejection.',
+      'Send an `ML-DSA-65` signed JWS through your staging API gateway/CDN stack and test both header-size limits and 1 B signature tamper rejection.',
   },
   'iot-pqc': {
     moduleId: 'iot-pqc',
@@ -1020,11 +1020,11 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional DTLS 1.3 IoT sensor ML-KEM-512 key-share & AEAD confirmation',
     algorithmVariant: { operation: 'kem', variant: 512 },
     validCaseExplanation:
-      'The reassembled 768-byte `ML-KEM-512` ciphertext decapsulates to the matching shared secret and passes DTLS 1.3 `Finished` confirmation within MCU SRAM limits.',
+      'The reassembled 768 B `ML-KEM-512` ciphertext decapsulates to the matching shared secret and passes DTLS 1.3 `Finished` confirmation within MCU SRAM limits.',
     adverseFailureExplanation:
-      'A 1-byte corruption in a lossy 802.15.4/LoRaWAN fragment causes `ML-KEM-512` implicit rejection and fails DTLS AEAD confirmation.',
+      'A 1 B corruption in a lossy 802.15.4/LoRaWAN fragment causes `ML-KEM-512` implicit rejection and fails DTLS AEAD confirmation.',
     recoveryActionExplanation:
-      'Retransmit the corrupted DTLS 1.3 fragment (RFC 9147 ACK/reassembly) to restore the intact 768-byte `ML-KEM-512` ciphertext.',
+      'Retransmit the corrupted DTLS 1.3 fragment (RFC 9147 ACK/reassembly) to restore the intact 768 B `ML-KEM-512` ciphertext.',
     transferQuestion: {
       prompt:
         'What changes if an industrial IoT sensor fleet has a 15-year field lifespan without over-the-air crypto-agility and is deployed with classical ECDH?',
@@ -1108,7 +1108,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional EMV payment kernel ML-DSA-44 dynamic cryptogram signature',
     algorithmVariant: { operation: 'signature', variant: 44 },
     validCaseExplanation:
-      'The payment terminal verifies the intact 2,420-byte `ML-DSA-44` card/issuer signature and forwards the authorization over a PQC-protected acquirer link.',
+      'The payment terminal verifies the intact 2,420 B `ML-DSA-44` card/issuer signature and forwards the authorization over a PQC-protected acquirer link.',
     adverseFailureExplanation:
       'Flipping 1 byte of the `ML-DSA-44` cryptogram signature causes terminal ODA verification to return `false`, declining or flagging the tampered card transaction.',
     recoveryActionExplanation:
@@ -1126,11 +1126,11 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     moduleId: 'crypto-dev-apis',
     domainTitle: 'High-Level EVP_PKEY_encapsulate & One-Shot EVP_DigestSign API Contract',
     roleDecisionPrompt:
-      'Use modern one-shot `EVP_DigestSign`/`EVP_DigestVerify` (`ML-DSA-65` with `NULL` digest) and `EVP_PKEY_encapsulate` APIs, verifying that 1-byte tampered signatures are rejected.',
+      'Use modern one-shot `EVP_DigestSign`/`EVP_DigestVerify` (`ML-DSA-65` with `NULL` digest) and `EVP_PKEY_encapsulate` APIs, verifying that 1 B tampered signatures are rejected.',
     artifactLabel: 'Fictional OpenSSL 3.5+ EVP_DigestVerify ML-DSA-65 buffer',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
-      'Calling one-shot `EVP_DigestVerify` with `NULL` pre-hash on the intact 3,309-byte `ML-DSA-65` signature returns `1` (`true`).',
+      'Calling one-shot `EVP_DigestVerify` with `NULL` pre-hash on the intact 3,309 B `ML-DSA-65` signature returns `1` (`true`).',
     adverseFailureExplanation:
       'Mutating byte 0 of the signature buffer causes `EVP_DigestVerify` to return `0` (`false`); attempting to pass `ML-DSA-65` to `EVP_PKEY_encapsulate` fails as an invalid operation.',
     recoveryActionExplanation:
@@ -1142,7 +1142,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
         'OpenSSL returns negative values (e.g., `-1`) on parameter or allocation errors; checking `!= 0` treats an API error as a valid signature bypass!',
     },
     productionToolCheck:
-      'Run unit tests covering positive verification, 1-byte negative tamper rejection (`== 0`), and error return codes (`< 0`) under AddressSanitizer.',
+      'Run unit tests covering positive verification, 1 B negative tamper rejection (`== 0`), and error return codes (`< 0`) under AddressSanitizer.',
   },
   'platform-eng-pqc': {
     moduleId: 'platform-eng-pqc',
@@ -1175,14 +1175,14 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional substation IED firmware update manifest signature (ML-DSA-87)',
     algorithmVariant: { operation: 'signature', variant: 87 },
     validCaseExplanation:
-      'During maintenance-window staging, the IED verifies the intact 4,627-byte `ML-DSA-87` firmware signature before flashing.',
+      'During maintenance-window staging, the IED verifies the intact 4,627 B `ML-DSA-87` firmware signature before flashing.',
     adverseFailureExplanation:
-      'A 1-byte modification in the `ML-DSA-87` signature causes verification to return `false`, preventing malicious firmware from loading onto the PLC/IED.',
+      'A 1 B modification in the `ML-DSA-87` signature causes verification to return `false`, preventing malicious firmware from loading onto the PLC/IED.',
     recoveryActionExplanation:
       'Reload the verified golden firmware package from the engineering workstation and keep multi-kilobyte PQC handshakes off the `< 3 ms` GOOSE trip bus via bump-in-the-wire gateways.',
     transferQuestion: {
       prompt:
-        'What changes if an OT architect attempts to attach a 4,627-byte `ML-DSA-87` signature directly to every real-time IEC 61850 Type 1A GOOSE trip frame on a 100 Mbps substation LAN?',
+        'What changes if an OT architect attempts to attach a 4,627 B `ML-DSA-87` signature directly to every real-time IEC 61850 Type 1A GOOSE trip frame on a 100 Mbps substation LAN?',
       changedAssumptionOutcome:
         'Frame serialization and verification latency risk violating the `< 3 ms` TT6 protection-relay trip window; GOOSE frames require symmetric MACs keyed via out-of-band PQC session establishment.',
     },
@@ -1219,9 +1219,9 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional CCSDS SDLS telecommand ML-KEM-1024 encapsulation (1,568 B)',
     algorithmVariant: { operation: 'kem', variant: 1024 },
     validCaseExplanation:
-      'The spacecraft crypto unit decapsulates the intact 1,568-byte `ML-KEM-1024` telecommand ciphertext and passes AEAD command confirmation.',
+      'The spacecraft crypto unit decapsulates the intact 1,568 B `ML-KEM-1024` telecommand ciphertext and passes AEAD command confirmation.',
     adverseFailureExplanation:
-      'A 1-byte bit flip (from RF jamming or radiation SEU) in the `ML-KEM-1024` ciphertext triggers implicit rejection and fails AEAD confirmation, preventing execution of unauthenticated telecommands.',
+      'A 1 B bit flip (from RF jamming or radiation SEU) in the `ML-KEM-1024` ciphertext triggers implicit rejection and fails AEAD confirmation, preventing execution of unauthenticated telecommands.',
     recoveryActionExplanation:
       'Apply CCSDS forward error correction (LDPC/Reed-Solomon) or re-uplink the intact `ML-KEM-1024` frame before arming spacecraft actuators.',
     transferQuestion: {
@@ -1237,7 +1237,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     moduleId: 'automotive-pqc',
     domainTitle: 'UNECE R156 / Uptane OTA ECU Firmware Signing (ML-DSA-65) & ISO 15118-20 V2G',
     roleDecisionPrompt:
-      'Verify that automotive Zone/Domain ECUs authenticate Uptane OTA firmware manifests signed with `ML-DSA-65` and reject 1-byte corrupted update packages.',
+      'Verify that automotive Zone/Domain ECUs authenticate Uptane OTA firmware manifests signed with `ML-DSA-65` and reject 1 B corrupted update packages.',
     artifactLabel: 'Fictional Uptane Director ECU manifest signature (ML-DSA-65)',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
@@ -1281,11 +1281,11 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     moduleId: 'dev-quantum-impact',
     domainTitle: 'Developer Stack Refactoring: Buffer Sizing, KEM vs Sign APIs & CI Gates',
     roleDecisionPrompt:
-      'Refactor application code from legacy RSA/ECDSA calls to `ML-DSA-65` signatures and `ML-KEM-768` KEMs, verifying that 1-byte payload mutations are rejected in unit tests.',
+      'Refactor application code from legacy RSA/ECDSA calls to `ML-DSA-65` signatures and `ML-KEM-768` KEMs, verifying that 1 B payload mutations are rejected in unit tests.',
     artifactLabel: 'Fictional microservice webhook payload signature (ML-DSA-65)',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
-      'The microservice verifies the intact 3,309-byte `ML-DSA-65` webhook signature and processes the event payload.',
+      'The microservice verifies the intact 3,309 B `ML-DSA-65` webhook signature and processes the event payload.',
     adverseFailureExplanation:
       'Flipping byte 0 of the signature causes verification to return `false`, rejecting the forged or corrupted webhook event.',
     recoveryActionExplanation:
@@ -1307,9 +1307,9 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional cross-tier service-mesh ML-KEM-768 encapsulation sample',
     algorithmVariant: { operation: 'kem', variant: 768 },
     validCaseExplanation:
-      'The target architecture encapsulates a 1,088-byte `ML-KEM-768` ciphertext across the service boundary and confirms the derived AEAD key.',
+      'The target architecture encapsulates a 1,088 B `ML-KEM-768` ciphertext across the service boundary and confirms the derived AEAD key.',
     adverseFailureExplanation:
-      'A 1-byte mutation in the transit ciphertext causes implicit rejection and AEAD confirmation failure, isolating the corrupted connection.',
+      'A 1 B mutation in the transit ciphertext causes implicit rejection and AEAD confirmation failure, isolating the corrupted connection.',
     recoveryActionExplanation:
       'Restore the intact `ML-KEM-768` handshake and align PKI, KMS, and gateway tiers so no internal hop falls back to unmonitored classical key exchange.',
     transferQuestion: {
@@ -1331,7 +1331,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     validCaseExplanation:
       'The newly rotated `ML-DSA-65` leaf certificate verifies against the Issuing CA and passes post-deployment health probes.',
     adverseFailureExplanation:
-      'A 1-byte corruption in the deployed certificate signature causes health probes to fail verification (`false`), triggering a SIEM alert and automated rollback.',
+      'A 1 B corruption in the deployed certificate signature causes health probes to fail verification (`false`), triggering a SIEM alert and automated rollback.',
     recoveryActionExplanation:
       'Re-deploy the intact `ML-DSA-65` certificate bundle via the CLM pipeline and verify endpoint handshake recovery within target MTTR.',
     transferQuestion: {
@@ -1351,7 +1351,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional Category 5 ML-KEM-1024 FO-transform ciphertext (1,568 B)',
     algorithmVariant: { operation: 'kem', variant: 1024 },
     validCaseExplanation:
-      'During `ML-KEM-1024.Decaps`, re-encapsulating the decrypted message `m′` reproduces the exact 1,568-byte input ciphertext `c`, so the real shared secret `K` is returned.',
+      'During `ML-KEM-1024.Decaps`, re-encapsulating the decrypted message `m′` reproduces the exact 1,568 B input ciphertext `c`, so the real shared secret `K` is returned.',
     adverseFailureExplanation:
       'Flipping byte 0 of `c` causes the FO re-encapsulation check (`c′ != c`) to fail internally; `Decaps` returns `J(z || c)` instead of `K`, causing the AEAD key confirmation to fail without leaking failure timing.',
     recoveryActionExplanation:
@@ -1439,9 +1439,9 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional NGFW/ZTNA TLS 1.3 ML-KEM-768 key-share inspection sample',
     algorithmVariant: { operation: 'kem', variant: 768 },
     validCaseExplanation:
-      'The NGFW/ZTNA terminator decapsulates the intact 1,088-byte `ML-KEM-768` share and confirms the session via the TLS 1.3 `Finished` MAC.',
+      'The NGFW/ZTNA terminator decapsulates the intact 1,088 B `ML-KEM-768` share and confirms the session via the TLS 1.3 `Finished` MAC.',
     adverseFailureExplanation:
-      'A 1-byte corruption in the `ML-KEM-768` ciphertext causes implicit rejection and fails `Finished` confirmation, dropping the malformed session cleanly.',
+      'A 1 B corruption in the `ML-KEM-768` ciphertext causes implicit rejection and fails `Finished` confirmation, dropping the malformed session cleanly.',
     recoveryActionExplanation:
       'Restore intact packet delivery across firewall interfaces and update DPI signature engines to recognize RFC 8879 compressed PQC certificates.',
     transferQuestion: {
@@ -1479,11 +1479,11 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     moduleId: 'iam-pqc',
     domainTitle: 'Enterprise IdP (OIDC / SAML 2.0 / PIV) Assertion Signing with ML-DSA-65',
     roleDecisionPrompt:
-      'Validate that workforce Identity Providers (IdPs) and Relying Parties verify `ML-DSA-65` signed OIDC/SAML assertions and block 1-byte modified authentication tokens.',
+      'Validate that workforce Identity Providers (IdPs) and Relying Parties verify `ML-DSA-65` signed OIDC/SAML assertions and block 1 B modified authentication tokens.',
     artifactLabel: 'Fictional OIDC / SAML 2.0 IdP assertion signature (ML-DSA-65)',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
-      'The Relying Party verifies the intact 3,309-byte `ML-DSA-65` assertion signature against the IdP’s published federation metadata key.',
+      'The Relying Party verifies the intact 3,309 B `ML-DSA-65` assertion signature against the IdP’s published federation metadata key.',
     adverseFailureExplanation:
       'Mutating 1 byte of the assertion signature causes `ML-DSA-65` verification to return `false`, denying federated single sign-on (SSO) access.',
     recoveryActionExplanation:
@@ -1501,11 +1501,11 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     moduleId: 'secure-boot-pqc',
     domainTitle: 'Silicon Root-of-Trust / UEFI Secure Boot Verification (ML-DSA-87 / CNSA 2.0)',
     roleDecisionPrompt:
-      'Confirm that Boot ROM / UEFI Secure Boot verifies Category 5 `ML-DSA-87` stage-1 bootloader signatures against OTP fuse hashes and halts on a 1-byte modification.',
+      'Confirm that Boot ROM / UEFI Secure Boot verifies Category 5 `ML-DSA-87` stage-1 bootloader signatures against OTP fuse hashes and halts on a 1 B modification.',
     artifactLabel: 'Fictional stage-1 bootloader image signature (ML-DSA-87, 4,627 B)',
     algorithmVariant: { operation: 'signature', variant: 87 },
     validCaseExplanation:
-      'The immutable Boot ROM verifies the intact 4,627-byte `ML-DSA-87` signature against the OTP-fused root public key hash and transfers execution to the bootloader.',
+      'The immutable Boot ROM verifies the intact 4,627 B `ML-DSA-87` signature against the OTP-fused root public key hash and transfers execution to the bootloader.',
     adverseFailureExplanation:
       'Flipping byte 0 of the `ML-DSA-87` bootloader signature causes verification to return `false`, triggering an immediate hardware boot halt / recovery ROM fallback.',
     recoveryActionExplanation:
@@ -1517,7 +1517,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
         'An attacker with local flash access can re-flash the old classical-signed bootloader (downgrade attack) and bypass the PQC chain of trust.',
     },
     productionToolCheck:
-      'Test UART secure-boot verification on target hardware with both a valid PQC-signed image and a 1-byte flipped signature/image.',
+      'Test UART secure-boot verification on target hardware with both a valid PQC-signed image and a 1 B flipped signature/image.',
   },
   'os-pqc': {
     moduleId: 'os-pqc',
@@ -1545,7 +1545,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     moduleId: 'slh-dsa',
     domainTitle: 'FIPS 205 SLH-DSA (-s vs -f) Profile Selection & High-Assurance Signature Check',
     roleDecisionPrompt:
-      'Compare stateless hash-based `SLH-DSA` parameter sets (RFC 9909) with Category 5 `ML-DSA-87` for root CA and firmware signing, and verify 1-byte tamper rejection.',
+      'Compare stateless hash-based `SLH-DSA` parameter sets (RFC 9909) with Category 5 `ML-DSA-87` for root CA and firmware signing, and verify 1 B tamper rejection.',
     artifactLabel: 'Fictional root CA / firmware high-assurance signature sample (ML-DSA-87)',
     algorithmVariant: { operation: 'signature', variant: 87 },
     validCaseExplanation:
@@ -1573,7 +1573,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     validCaseExplanation:
       'Once onboarded to automated CLM/KMS management, the endpoint negotiates `ML-KEM-768` and passes AEAD key confirmation.',
     adverseFailureExplanation:
-      'A 1-byte mutation in the `ML-KEM-768` ciphertext causes implicit rejection and AEAD failure; unmanaged shadow endpoints completing migration in 2031 breach the 2030 policy.',
+      'A 1 B mutation in the `ML-KEM-768` ciphertext causes implicit rejection and AEAD failure; unmanaged shadow endpoints completing migration in 2031 breach the 2030 policy.',
     recoveryActionExplanation:
       'Restore intact `ML-KEM-768` configuration and onboard shadow endpoints into the central CLM/KMS plane before the 2030 deadline.',
     transferQuestion: {
@@ -1671,13 +1671,13 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
         'Reference notes do not prove deployed enforcement; closure must be withheld until all 5 technical verification receipts and policy/horizon checks pass.',
     },
     productionToolCheck:
-      'Re-run the linked pcap inspection, 1-byte negative tamper test, and `openssl verify` chain check before signing off on migration closure.',
+      'Re-run the linked pcap inspection, 1 B negative tamper test, and `openssl verify` chain check before signing off on migration closure.',
   },
   'media-drm-pqc': {
     moduleId: 'media-drm-pqc',
     domainTitle: 'C2PA Content Provenance Manifest Signing (ML-DSA-65) & DRM License Delivery',
     roleDecisionPrompt:
-      'Verify that C2PA media provenance manifests (`COSE_Sign1`) signed with `ML-DSA-65` detect 1-byte tampering and that DRM license servers protect key delivery.',
+      'Verify that C2PA media provenance manifests (`COSE_Sign1`) signed with `ML-DSA-65` detect 1 B tampering and that DRM license servers protect key delivery.',
     artifactLabel: 'Fictional C2PA media asset manifest COSE_Sign1 signature (ML-DSA-65)',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
@@ -1699,20 +1699,20 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     moduleId: 'pqc-algorithms',
     domainTitle: 'General-Purpose Key Establishment Parameter Selection (ML-KEM-768)',
     roleDecisionPrompt:
-      'Choose a standardized post-quantum key-encapsulation parameter set for general-purpose key establishment over a public channel, verify that ML-KEM-768 produces matching 32-byte shared secret keys, and confirm how decapsulation behaves when one byte of the ciphertext is changed.',
-    artifactLabel: 'Fictional ML-KEM-768 key-establishment ciphertext (1088 bytes)',
+      'Choose a standardized post-quantum key-encapsulation parameter set for general-purpose key establishment over a public channel, verify that ML-KEM-768 produces matching 32 B shared secret keys, and confirm how decapsulation behaves when one byte of the ciphertext is changed.',
+    artifactLabel: 'Fictional ML-KEM-768 key-establishment ciphertext (1088 B)',
     algorithmVariant: { operation: 'kem', variant: 768 },
     validCaseExplanation:
-      'With FIPS 203 ML-KEM-768 (security category 3, 1184-byte encapsulation key, 2400-byte decapsulation key, and 1088-byte ciphertext), KeyGen, Encaps, and Decaps produce identical 32-byte shared secret keys for both parties with high probability.',
+      'With FIPS 203 ML-KEM-768 (security category 3, 1184 B encapsulation key, 2400 B decapsulation key, and 1088 B ciphertext), KeyGen, Encaps, and Decaps produce identical 32 B shared secret keys for both parties with high probability.',
     adverseFailureExplanation:
-      'If changing one byte of the 1088-byte ML-KEM-768 ciphertext causes the re-encrypted ciphertext not to match during decapsulation, FIPS 203 performs implicit rejection, destroys the comparison flag without returning it, and outputs a hash of the ciphertext with a secret random value.',
+      'If changing one byte of the 1088 B ML-KEM-768 ciphertext causes the re-encrypted ciphertext not to match during decapsulation, FIPS 203 performs implicit rejection, destroys the comparison flag without returning it, and outputs a hash of the ciphertext with a secret random value.',
     recoveryActionExplanation:
       'Restore the unmodified ciphertext or re-establish the shared secret with a fresh ephemeral KEM key pair (destroying the used ephemeral key pair as soon as possible), and use key confirmation as recommended by NIST SP 800-227 to address transmission or decapsulation errors.',
     transferQuestion: {
       prompt:
         'What changes if this key-establishment deployment is for a National Security System subject to NSA CNSA 2.0 rather than a general-purpose deployment?',
       changedAssumptionOutcome:
-        'The NSA CNSA 2.0 FAQ lists ML-KEM-1024 (security category 5, with a 1568-byte encapsulation key, 3168-byte decapsulation key, and 1568-byte ciphertext, still producing a 32-byte shared secret key) for all classification levels, and any CRYSTALS-Kyber implementation that does not adhere to FIPS 203 is not CNSA 2.0 compliant.',
+        'The NSA CNSA 2.0 FAQ lists ML-KEM-1024 (security category 5, with a 1568 B encapsulation key, 3168 B decapsulation key, and 1568 B ciphertext, still producing a 32 B shared secret key) for all classification levels, and any CRYSTALS-Kyber implementation that does not adhere to FIPS 203 is not CNSA 2.0 compliant.',
     },
     productionToolCheck:
       'Test FIPS 203 ML-KEM-768 encapsulation-key and ciphertext input checks, implicit rejection when a modified ciphertext causes the re-encrypted ciphertext not to match, and key confirmation in your staging environment.',
@@ -1793,7 +1793,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional CNSA 2.0 Category 5 ML-KEM-1024 NSS key-establishment sample',
     algorithmVariant: { operation: 'kem', variant: 1024 },
     validCaseExplanation:
-      'The NSS endpoint encapsulates a 1,568-byte `ML-KEM-1024` ciphertext, derives the shared secret, and passes AEAD key confirmation under CNSA 2.0 rules.',
+      'The NSS endpoint encapsulates a 1,568 B `ML-KEM-1024` ciphertext, derives the shared secret, and passes AEAD key confirmation under CNSA 2.0 rules.',
     adverseFailureExplanation:
       'Mutating 1 byte of the `ML-KEM-1024` ciphertext triggers FIPS 203 implicit rejection and fails AEAD confirmation; slipping completion to 2031 breaches the 2030 phase-out milestone.',
     recoveryActionExplanation:
@@ -1816,7 +1816,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional QTSP RFC 3161 / CAdES-A archive timestamp signature (ML-DSA-87)',
     algorithmVariant: { operation: 'signature', variant: 87 },
     validCaseExplanation:
-      'The Long-Term Validation (LTV) verifier confirms the intact 4,627-byte `ML-DSA-87` archive timestamp signature over the historical document and validation material.',
+      'The Long-Term Validation (LTV) verifier confirms the intact 4,627 B `ML-DSA-87` archive timestamp signature over the historical document and validation material.',
     adverseFailureExplanation:
       'Flipping 1 byte of the `ML-DSA-87` archive timestamp signature causes LTV verification to return `false`, invalidating the archival proof of existence.',
     recoveryActionExplanation:
@@ -1886,7 +1886,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     validCaseExplanation:
       'The practitioner verifies the positive `ML-DSA-65` control and aligns role responsibilities across Architecture, DevSecOps, PKI Ops, and GRC.',
     adverseFailureExplanation:
-      'Injecting a 1-byte signature mutation (`alteredAccepted: false`) or a primitive/policy mismatch tests whether the team can diagnose root causes accurately.',
+      'Injecting a 1 B signature mutation (`alteredAccepted: false`) or a primitive/policy mismatch tests whether the team can diagnose root causes accurately.',
     recoveryActionExplanation:
       'Restore the valid signature artifact and remediate the policy/primitive configuration to demonstrate operational competency.',
     transferQuestion: {
@@ -1903,13 +1903,13 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     domainTitle:
       'Cross-Domain PQC Practitioner Verification Oracle (FIPS 203 / 204 / Policy Scope)',
     roleDecisionPrompt:
-      'Synthesize primitive selection (`ML-DSA-65` vs `ML-KEM-768`), 1-byte tamper/implicit-rejection mechanics, and Mosca horizon / policy-scope rules across all Hub domains.',
+      'Synthesize primitive selection (`ML-DSA-65` vs `ML-KEM-768`), 1 B tamper/implicit-rejection mechanics, and Mosca horizon / policy-scope rules across all Hub domains.',
     artifactLabel: 'Fictional cross-domain capstone verification artifact (ML-DSA-65)',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
       'The capstone control verifies an intact `ML-DSA-65` signature (`baselineValid: true`) and evaluates a compliant `ML-KEM-768` 2030 transition scenario (`No contradiction`).',
     adverseFailureExplanation:
-      'A 1-byte mutation in the `ML-DSA-65` signature is rejected (`alteredAccepted: false`), and mismatched primitives or post-2030 schedules produce explicit policy and scenario-risk findings.',
+      'A 1 B mutation in the `ML-DSA-65` signature is rejected (`alteredAccepted: false`), and mismatched primitives or post-2030 schedules produce explicit policy and scenario-risk findings.',
     recoveryActionExplanation:
       'Restore the original signature (`restoredValid: true`) and align algorithm selection, completion year, and retention horizon before moving to production staging.',
     transferQuestion: {

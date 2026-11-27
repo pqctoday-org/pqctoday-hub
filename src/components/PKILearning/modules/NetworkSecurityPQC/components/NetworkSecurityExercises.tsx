@@ -54,7 +54,7 @@ export const NetworkSecurityExercises: React.FC<NetworkSecurityExercisesProps> =
       badge: 'TLS Inspection',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'Hybrid ECDSA+ML-DSA-65 chains are at least about 11.9KB in the simulator (an IETF C509 draft example puts a two-certificate ML-DSA-65 chain at 11,869 bytes), and larger certificates may exceed the buffer sizes or parsing limits of devices that inspect TLS chains. The lab reports sizes only and simulates no handshake time; measure inspection latency on your own device. Pass-through mode avoids inspection work but loses Layer 7 visibility.',
+        'Hybrid ECDSA+ML-DSA-65 chains are at least about 11.9KB in the simulator (an IETF C509 draft example puts a two-certificate ML-DSA-65 chain at 11,869 B), and larger certificates may exceed the buffer sizes or parsing limits of devices that inspect TLS chains. The lab reports sizes only and simulates no handshake time; measure inspection latency on your own device. Pass-through mode avoids inspection work but loses Layer 7 visibility.',
       productionCheck:
         'Decision & evidence: Test every inline TLS-intercept proxy and middlebox with representative ML-KEM ClientHellos (RFC 10024, 0x11EC) and ML-DSA chains, recording handshake success, re-signing behavior, and added latency.',
       config: { step: 1 },
@@ -106,7 +106,7 @@ export const NetworkSecurityExercises: React.FC<NetworkSecurityExercisesProps> =
       badge: 'Telemetry',
       badgeColor: 'bg-accent/20 text-accent border-accent/50',
       observe:
-        'Once a server handshake flight exceeds the initial congestion window (~14.6 KB at 1,460-byte MSS), the connection requires an additional round trip. These profiles are illustrative payload models, not measurements of your network.',
+        'Once a server handshake flight exceeds the initial congestion window (~14.6 KB at 1,460 B MSS), the connection requires an additional round trip. These profiles are illustrative payload models, not measurements of your network.',
       productionCheck:
         'Decision & evidence: Capture actual TLS 1.3 handshake packet traces on high-RTT links in your staging environment to verify segment counts, middlebox fragmentation handling, and whether session resumption or certificate compression reduces added round trips.',
       config: { step: 5 },

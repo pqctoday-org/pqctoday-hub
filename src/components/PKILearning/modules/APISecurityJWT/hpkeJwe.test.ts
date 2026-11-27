@@ -173,7 +173,7 @@ describe('HPKE JWE — -22 rejection rules', () => {
     parts[1] = base64urlEncode(base64urlDecode(parts[1]).subarray(1))
     await expect(
       hpkeJweDecrypt({ token: parts.join('.'), alg: 'HPKE-12', privateKey: priv12 })
-    ).rejects.toThrow(/1088-byte encapsulated secret/)
+    ).rejects.toThrow(/1088 B encapsulated secret/)
   })
 
   it('rejects the wrong private key', async () => {

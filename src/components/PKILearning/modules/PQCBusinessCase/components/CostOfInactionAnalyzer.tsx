@@ -406,8 +406,8 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
     md += `**Generated:** ${formatDateStamp(new Date())}\n\n`
     md += `| Metric | Value |\n|--------|-------|\n`
     md += `| Migrate now (${inputs.horizonYears}-yr NPV) | ${fmt(nowResult.total)} |\n`
-    md += `| Delay ${delayYears}yr (${inputs.horizonYears}-yr NPV) | ${fmt(delayedResult.total)} |\n`
-    md += `| **Cost of inaction (delay ${delayYears}yr)** | **${fmt(costOfInaction)}** |\n`
+    md += `| Delay ${delayYears} yr (${inputs.horizonYears}-yr NPV) | ${fmt(delayedResult.total)} |\n`
+    md += `| **Cost of inaction (delay ${delayYears} yr)** | **${fmt(costOfInaction)}** |\n`
     md += `| Annual breach probability | ${annualBreachProbPct}% |\n`
     md += `| Probability input origin | ${probabilityRecord.originLabel} |\n`
     md += `| Migration duration | ${migrationDurationYears} yr |\n`
@@ -415,7 +415,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
     md += `| Mosca scenario threshold | ${Math.round(moscaVerdict.latestSafeStartYear)} (consensus median CRQC year ${moscaVerdict.crqcYear}; not a safe-date guarantee) |\n`
     md += `| Crossover year | ${crossover ?? `beyond the ${inputs.horizonYears}-year horizon`} |\n\n`
     md += probabilityProvenanceMarkdown(probabilityRecord)
-    md += `## Delay ${delayYears}yr breakdown (NPV)\n\n`
+    md += `## Delay ${delayYears} yr breakdown (NPV)\n\n`
     md += `| Component | Value |\n|-----------|-------|\n`
     md += `| Migration (with delay premium) | ${fmt(delayedResult.totalMigration)} |\n`
     md += `| Expected breach loss | ${fmt(delayedResult.totalBreach)} |\n`
@@ -438,7 +438,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
       md += `Assessment-profile migration estimate: ${fmt(migrationCostRecon.assessmentCost)} (${migrationCostRecon.recon.verdict} with the industry baseline).\n\n`
     }
     md += `## Year-by-year (cumulative NPV)\n\n`
-    md += `| Year | Migrate Now | Delay ${delayYears}yr | Δ |\n|---|---|---|---|\n`
+    md += `| Year | Migrate Now | Delay ${delayYears} yr | Δ |\n|---|---|---|---|\n`
     nowResult.rows.forEach((row, i) => {
       const delayed = delayedResult.rows[i]
       md += `| ${row.year} | ${fmt(row.cumulativeTotal)} | ${fmt(delayed.cumulativeTotal)} | ${fmt(delayed.cumulativeTotal - row.cumulativeTotal)} |\n`
@@ -899,7 +899,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
           <div className="flex items-center gap-2 mb-1">
             <TrendingDown size={14} className="text-status-warning" />
             <span className="text-xs text-muted-foreground">
-              Delay {delayYears}yr ({inputs.horizonYears}-yr NPV)
+              Delay {delayYears} yr ({inputs.horizonYears}-yr NPV)
             </span>
           </div>
           <div className="text-2xl font-bold text-status-warning">{fmt(delayedResult.total)}</div>
@@ -1024,7 +1024,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
                 <th className="text-left py-2 px-3 text-muted-foreground font-medium">Year</th>
                 <th className="text-right py-2 px-3 text-primary font-medium">Migrate Now</th>
                 <th className="text-right py-2 px-3 text-status-warning font-medium">
-                  Delay {delayYears}yr
+                  Delay {delayYears} yr
                 </th>
                 <th className="text-right py-2 px-3 text-status-error font-medium">Δ Cost</th>
               </tr>
@@ -1094,7 +1094,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
       {/* Cost breakdown for delayed scenario */}
       <div className="glass-panel p-4 border-l-4 border-l-status-warning space-y-3">
         <h2 className="text-sm font-semibold text-foreground">
-          Delay {delayYears}yr — Cost Breakdown ({inputs.horizonYears}-year NPV)
+          Delay {delayYears} yr — Cost Breakdown ({inputs.horizonYears}-year NPV)
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
           <div>

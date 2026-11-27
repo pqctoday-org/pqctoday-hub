@@ -51,13 +51,13 @@ aws kms create-key \\
 aws kms get-public-key --key-id alias/kem-key
 
 // The third party encapsulates with its own library (AWS-LC, OpenSSL,
-// Bouncy Castle): encapsulation key -> ciphertext + 32-byte shared secret.
+// Bouncy Castle): encapsulation key -> ciphertext + 32 B shared secret.
 aws kms decapsulate \\
   --key-id alias/kem-key \\
   --encapsulation-algorithm ML_KEM \\
   --shared-secret-ciphertext-blob fileb://ct.bin
 
-// Decapsulate returns the 32-byte secret in plaintext to your application.
+// Decapsulate returns the 32 B secret in plaintext to your application.
 // In the application: wrapping_key = HKDF-SHA-256(secret, salt, info)
 //                     wrapped_dek  = AES-256-KW(wrapping_key, DEK)`,
     hybrid: `// AWS KMS — Hybrid: two secrets combined in your application
@@ -169,7 +169,7 @@ const PROVIDER_WRAP_NOTES: Record<string, Partial<Record<WrapMode, string>>> = {
   'aws-kms': {
     classical:
       'The wrap is RSA, so it is not quantum-safe. Hybrid post-quantum TLS to the KMS endpoint protects the API call, not the wrap.',
-    pqc: 'Where the secret sits: Decapsulate returns the 32-byte ML-KEM shared secret in plaintext to the calling application, outside the HSM. The HKDF and AES-KW steps are the application’s job. AWS KMS ML-KEM and ML-DSA keys cannot receive imported key material.',
+    pqc: 'Where the secret sits: Decapsulate returns the 32 B ML-KEM shared secret in plaintext to the calling application, outside the HSM. The HKDF and AES-KW steps are the application’s job. AWS KMS ML-KEM and ML-DSA keys cannot receive imported key material.',
     hybrid:
       'Where the secret sits: both secrets, and the combined wrapping key, are in the application’s memory. AWS KMS has no hybrid key spec such as X-Wing, so the combiner runs outside the HSM.',
   },
@@ -371,7 +371,7 @@ export const HybridKeyWrapping: React.FC = () => {
                       Complete HKE1 envelope: {fmtBytes(activeHybrid.completeEnvelopeBytes)}
                     </span>{' '}
                     <span className="text-muted-foreground">
-                      (header, key ID, salt, info, ephemeral key, KEM ciphertext and the 40-byte
+                      (header, key ID, salt, info, ephemeral key, KEM ciphertext and the 40 B
                       wrapped DEK; {HKE1_FORMAT_LABEL.toLowerCase()}). The listed component bytes
                       above are only two of those fields.
                     </span>
@@ -426,11 +426,11 @@ export const HybridKeyWrapping: React.FC = () => {
         <p className="text-xs text-muted-foreground mb-3">
           HKE1 is this module&apos;s own binary layout. It is not HPKE, X-Wing, a TLS structure or
           any provider&apos;s wrapped-key format. It is the complete stored or transmitted object:
-          an {HKE1_HEADER_BYTES}-byte header (magic, mode, suite and six field lengths) followed by
-          the fields below. Recipient key provisioning, private keys, shared secrets, HTTP/TLS
-          framing and any hex or base64 text encoding are outside it, and a hex or base64 length is
-          a different number. A receiver parses these bytes alone and unwraps the DEK; the sizes
-          here are counted from the same layout it parses.
+          an {HKE1_HEADER_BYTES} B header (magic, mode, suite and six field lengths) followed by the
+          fields below. Recipient key provisioning, private keys, shared secrets, HTTP/TLS framing
+          and any hex or base64 text encoding are outside it, and a hex or base64 length is a
+          different number. A receiver parses these bytes alone and unwraps the DEK; the sizes here
+          are counted from the same layout it parses.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-xs" aria-label="HKE1 envelope layout">
@@ -467,9 +467,9 @@ export const HybridKeyWrapping: React.FC = () => {
           </table>
         </div>
         <p className="text-[10px] text-muted-foreground mt-3">
-          The 40-byte wrapped DEK is AES-256-KW (RFC 3394): the 32-byte key plus an 8-byte integrity
-          block, with no separate nonce or tag. The hybrid feeds ML-KEM secret first, then X25519,
-          into HKDF-SHA-256. Totals are added to the table below only where HKE1 defines the full
+          The 40 B wrapped DEK is AES-256-KW (RFC 3394): the 32 B key plus an 8 B integrity block,
+          with no separate nonce or tag. The hybrid feeds ML-KEM secret first, then X25519, into
+          HKDF-SHA-256. Totals are added to the table below only where HKE1 defines the full
           envelope; the other hybrid rows list component bytes whose complete envelopes this module
           does not specify.
         </p>

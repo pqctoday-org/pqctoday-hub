@@ -196,7 +196,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
                   {SIGNATURE_SIZE_DATA[
                     alg as keyof typeof SIGNATURE_SIZE_DATA
                   ].bytes.toLocaleString()}{' '}
-                  bytes
+                  B
                 </div>
               </div>
             )

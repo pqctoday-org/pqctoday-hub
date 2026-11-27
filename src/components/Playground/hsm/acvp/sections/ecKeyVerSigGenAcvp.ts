@@ -335,7 +335,7 @@ export async function runEcdsaSigGenAcvpSection(ctx: ClassicalSectionCtx): Promi
         tcId: t.tcId,
         source: srcOf(P),
       }
-      const tcBase = `SigGen verify-back · NIST ECDSA sigGen tg${g.tgId}/tc${t.tcId} key + message · ${g.curve} · ${g.hashAlg} · msg ${msg.length}B`
+      const tcBase = `SigGen verify-back · NIST ECDSA sigGen tg${g.tgId}/tc${t.tcId} key + message · ${g.curve} · ${g.hashAlg} · msg ${msg.length} B`
       // (1) NIST byte-match with NIST's own k. NIST sometimes drops a leading
       // zero byte (P-521 k of 65 bytes), so k, r and s are left-padded to n.
       const want = (leftPad(t.r, n) + leftPad(t.s, n)).toUpperCase()
@@ -345,7 +345,7 @@ export async function runEcdsaSigGenAcvpSection(ctx: ClassicalSectionCtx): Promi
         expected: 'byte-match',
         testInput: 'k',
       }
-      const katCase = `SigGen · NIST ECDSA sigGen tg${g.tgId}/tc${t.tcId} · ${g.curve} · ${g.hashAlg} · msg ${msg.length}B · C_Sign(CKM_ECDSA, NIST k) over the ${g.hashAlg} digest · expect NIST r || s byte-match · ${TEST_INPUT_LABEL}`
+      const katCase = `SigGen · NIST ECDSA sigGen tg${g.tgId}/tc${t.tcId} · ${g.curve} · ${g.hashAlg} · msg ${msg.length} B · C_Sign(CKM_ECDSA, NIST k) over the ${g.hashAlg} digest · expect NIST r || s byte-match · ${TEST_INPUT_LABEL}`
       if (kWhy) {
         await skipRow(ctx, {
           id: `${base}-kat-${eName}`,
@@ -385,7 +385,7 @@ export async function runEcdsaSigGenAcvpSection(ctx: ClassicalSectionCtx): Promi
                 ? {
                     ok: true,
                     observed: 'r || s byte-equal',
-                    details: `r || s [${out.out.length}B] byte-equal to NIST's (${sha256Tag(out.out)}) · ${TEST_INPUT_LABEL}: NIST's k as the CKM_ECDSA parameter`,
+                    details: `r || s [${out.out.length} B] byte-equal to NIST's (${sha256Tag(out.out)}) · ${TEST_INPUT_LABEL}: NIST's k as the CKM_ECDSA parameter`,
                   }
                 : {
                     ok: false,
@@ -446,7 +446,7 @@ export async function runEcdsaSigGenAcvpSection(ctx: ClassicalSectionCtx): Promi
             return {
               ok: rv === CKR_OK && s.out.length === 2 * n,
               observed: o,
-              details: `${o}; sig ${s.out.length}B (${sha256Tag(s.out)}) · functional round-trip: no external expected value`,
+              details: `${o}; sig ${s.out.length} B (${sha256Tag(s.out)}) · functional round-trip: no external expected value`,
             }
           } finally {
             m.free()
@@ -550,7 +550,7 @@ export async function runEddsaSigGenAcvpSection(ctx: ClassicalSectionCtx): Promi
       const ctxBytes = hexToBytes(t.context ?? '')
       const id = `eddsa-siggen-nist-${scheme}-tg${g.tgId}-tc${t.tcId}-${eName}`
       const algorithm = `${scheme} (${eName})`
-      const testCase = `SigGen · NIST EdDSA sigGen ${g.testType} tg${g.tgId}/tc${t.tcId} · ${scheme} (phFlag ${g.preHash}) · ctx ${ctxBytes.length}B · msg ${t.message.length / 2}B · byte-match (EdDSA is deterministic)`
+      const testCase = `SigGen · NIST EdDSA sigGen ${g.testType} tg${g.tgId}/tc${t.tcId} · ${scheme} (phFlag ${g.preHash}) · ctx ${ctxBytes.length} B · msg ${t.message.length / 2} B · byte-match (EdDSA is deterministic)`
       const meta: AcvpCaseMeta = {
         origin: 'nist-acvp-server',
         upstreamOperation: 'sigGen',
@@ -599,8 +599,8 @@ export async function runEddsaSigGenAcvpSection(ctx: ClassicalSectionCtx): Promi
               ok,
               observed: ok ? 'byte-equal' : 'differs',
               details: ok
-                ? `sig[${s.out.length}B] byte-equal to NIST expected`
-                : `sig[${s.out.length}B] differs from NIST expected${ctxBytes.length ? ` (context ${ctxBytes.length}B, phFlag ${g.preHash})` : ''}`,
+                ? `sig[${s.out.length} B] byte-equal to NIST expected`
+                : `sig[${s.out.length} B] differs from NIST expected${ctxBytes.length ? ` (context ${ctxBytes.length} B, phFlag ${g.preHash})` : ''}`,
             }
           } finally {
             m.free()

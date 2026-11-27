@@ -6,7 +6,7 @@ Keeping a digital-asset private key locked inside hardware does not stop theft i
 
 ## Why It Matters
 
-Standard hardware security module APIs such as PKCS#11 `C_Sign` sign whatever 32-byte digest an authorized session sends them — they do not read blockchain smart-contract calls or judge whether a payee is safe. Meanwhile, browser screens can be tampered with, pre-signed authorizations can stay valid long after an emergency shutdown, and AI agents can be tricked into spending funds unless limits sit inside the signing boundary.
+Standard hardware security module APIs such as PKCS#11 `C_Sign` sign whatever 32 B digest an authorized session sends them — they do not read blockchain smart-contract calls or judge whether a payee is safe. Meanwhile, browser screens can be tampered with, pre-signed authorizations can stay valid long after an emergency shutdown, and AI agents can be tricked into spending funds unless limits sit inside the signing boundary.
 
 ## The Key Takeaway
 

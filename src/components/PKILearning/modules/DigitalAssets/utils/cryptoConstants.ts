@@ -47,7 +47,7 @@ export const CRYPTO_TOOLTIPS = {
   base58check: {
     title: 'Base58Check',
     description:
-      'Base58 encoding with checksum. Adds 4-byte checksum to detect typos in Bitcoin addresses.',
+      'Base58 encoding with checksum. Adds 4 B checksum to detect typos in Bitcoin addresses.',
   },
   bech32: {
     title: 'Bech32',
@@ -74,7 +74,7 @@ export const CRYPTO_TOOLTIPS = {
   slip0010: {
     title: 'SLIP-0010',
     description:
-      "HD wallet key derivation standard for Ed25519 (and other curves). Unlike BIP-32 which was designed for secp256k1, SLIP-0010 supports Ed25519 by using HMAC-SHA512 with hardened derivation only (all path components must use hardened indices, e.g. m/44'/501'/0'/0'). Solana wallets use path m/44'/501'/0'/0' per SLIP-0044. The 64-byte HMAC output is split: left 32 bytes → Ed25519 seed (private scalar), right 32 bytes → chain code for further derivation.",
+      "HD wallet key derivation standard for Ed25519 (and other curves). Unlike BIP-32 which was designed for secp256k1, SLIP-0010 supports Ed25519 by using HMAC-SHA512 with hardened derivation only (all path components must use hardened indices, e.g. m/44'/501'/0'/0'). Solana wallets use path m/44'/501'/0'/0' per SLIP-0044. The 64 B HMAC output is split: left 32 B → Ed25519 seed (private scalar), right 32 B → chain code for further derivation.",
   },
 
   // Signatures
@@ -91,7 +91,7 @@ export const CRYPTO_TOOLTIPS = {
   derEncoding: {
     title: 'DER Encoding',
     description:
-      'Distinguished Encoding Rules (DER) — a strict ASN.1 subset. Bitcoin scripts carry ECDSA signatures in DER format: an 8-72 byte structure (typically 70-72) encoding r and s as signed big-endian integers. PKCS#11 CKM_ECDSA returns raw r||s (64 bytes, fixed-width) which is NOT DER; wallets must convert raw r||s to DER before broadcasting a transaction.',
+      'Distinguished Encoding Rules (DER) — a strict ASN.1 subset. Bitcoin scripts carry ECDSA signatures in DER format: an 8-72 byte structure (typically 70-72) encoding r and s as signed big-endian integers. PKCS#11 CKM_ECDSA returns raw r||s (64 B, fixed-width) which is NOT DER; wallets must convert raw r||s to DER before broadcasting a transaction.',
   },
   eddsa: {
     title: 'EdDSA',
@@ -150,12 +150,12 @@ export const CRYPTO_TOOLTIPS = {
   compactu16: {
     title: 'Compact-u16 Encoding',
     description:
-      "Solana's variable-length integer encoding for counts up to 65,535. Values 0–127 are encoded in 1 byte. Values 128–16,383 use 2 bytes with the MSB of the first byte set as a continuation flag. Values 16,384–65,535 use 3 bytes. This is distinct from standard LEB128 — Solana's variant is little-endian with a different bit layout. Used for account key counts, instruction counts, and data lengths in the wire format.",
+      "Solana's variable-length integer encoding for counts up to 65,535. Values 0–127 are encoded in 1 byte. Values 128–16,383 use 2 B with the MSB of the first byte set as a continuation flag. Values 16,384–65,535 use 3 B. This is distinct from standard LEB128 — Solana's variant is little-endian with a different bit layout. Used for account key counts, instruction counts, and data lengths in the wire format.",
   },
   anchorDiscriminator: {
     title: 'Anchor Discriminator',
     description:
-      'An 8-byte prefix prepended to instruction data by the Anchor framework (first 8 bytes of SHA-256("global:<instruction_name>")). Allows programs to route incoming instructions to the correct handler. This demo uses the legacy System Program format (4-byte little-endian type field) which predates Anchor — native programs have their own instruction schemas.',
+      'An 8 B prefix prepended to instruction data by the Anchor framework (first 8 B of SHA-256("global:<instruction_name>")). Allows programs to route incoming instructions to the correct handler. This demo uses the legacy System Program format (4 B little-endian type field) which predates Anchor — native programs have their own instruction schemas.',
   },
 
   // Ethereum Specific (additional to existing RLP, recoveryParam, eip55)
@@ -255,7 +255,7 @@ export const BITCOIN_FLOW_STEPS: FlowStep[] = [
     id: 'public-key',
     label: 'Public Key',
     icon: 'KeyRound',
-    description: 'Compressed (33 bytes)',
+    description: 'Compressed (33 B)',
     color: 'text-primary',
   },
   {
@@ -300,7 +300,7 @@ export const ETHEREUM_FLOW_STEPS: FlowStep[] = [
     id: 'public-key',
     label: 'Public Key',
     icon: 'KeyRound',
-    description: 'Uncompressed (64 bytes)',
+    description: 'Uncompressed (64 B)',
     color: 'text-primary',
   },
   {
@@ -345,7 +345,7 @@ export const SOLANA_FLOW_STEPS: FlowStep[] = [
     id: 'public-key',
     label: 'Public Key',
     icon: 'KeyRound',
-    description: '32 bytes',
+    description: '32 B',
     color: 'text-primary',
   },
   {

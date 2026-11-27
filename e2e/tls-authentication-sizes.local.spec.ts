@@ -43,13 +43,13 @@ for (const width of [1280, 390]) {
     await measure.getByText('Measure a public key buffer').click()
     await measure.getByRole('button', { name: 'Generate and measure RSA-2048' }).press('Space')
     const result = measure.getByRole('status')
-    await expect(result).toContainText('Measured DER SPKI: 294 bytes.')
-    await expect(result).toContainText('needs 38 more bytes')
+    await expect(result).toContainText('Measured DER SPKI: 294 B.')
+    await expect(result).toContainText('needs 38 more B')
     const budget = measure.getByRole('spinbutton', { name: 'Buffer capacity (bytes)' })
     await budget.fill('294')
-    await expect(result).toContainText('fits with 0 bytes to spare')
+    await expect(result).toContainText('fits with 0 B to spare')
     await budget.fill('293')
-    await expect(result).toContainText('needs 1 more byte')
+    await expect(result).toContainText('needs 1 more B')
   })
 
   for (const [module, correction] of [

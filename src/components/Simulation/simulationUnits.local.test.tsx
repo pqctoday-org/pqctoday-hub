@@ -158,7 +158,7 @@ describe('Specialist sample financial documents retain the shared models’ USD 
       )
       checkUsdMetric(
         delayDoc,
-        `Delay 3yr (${DELAY_MODEL_DEFAULTS.horizonYears}-yr NPV)`,
+        `Delay 3 yr (${DELAY_MODEL_DEFAULTS.horizonYears}-yr NPV)`,
         delayed.total
       )
       checkUsdMetric(delayDoc, 'Cost of inaction', delayed.total - now.total)

@@ -88,7 +88,7 @@ export function evaluateW1Policy(
       decoded,
       allowedToSign: true,
       reason:
-        'Blind sign mode: HSM C_Sign(CKM_ECDSA) receives only the 32-byte digest and signs whatever hash is submitted (PKCS#11 v3.2 has no transaction parser).',
+        'Blind sign mode: HSM C_Sign(CKM_ECDSA) receives only the 32 B digest and signs whatever hash is submitted (PKCS#11 v3.2 has no transaction parser).',
     }
   }
   if (mode === 'parse-only') {

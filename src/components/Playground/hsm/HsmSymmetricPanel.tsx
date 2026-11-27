@@ -426,7 +426,7 @@ const HmacPanel = () => {
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">
-          Output: {selectedAlgo.outBytes} bytes · mechanism:{' '}
+          Output: {selectedAlgo.outBytes} B · mechanism:{' '}
           <span className="font-mono">0x{selectedMech.toString(16).padStart(4, '0')}</span>
         </p>
       </div>
@@ -483,7 +483,7 @@ const HmacPanel = () => {
           </p>
           <HsmResultRow label="Algorithm" value={selectedAlgo.label} mono={false} />
           <HsmResultRow label="MAC (snippet)" value={hexSnippet(mac, 24)} />
-          <HsmResultRow label="Length" value={`${mac.length} bytes`} mono={false} />
+          <HsmResultRow label="Length" value={`${mac.length} B`} mono={false} />
           {verifyResult !== null && (
             <div
               className={`flex items-center gap-2 rounded px-3 py-2 text-xs font-mono ${
@@ -917,7 +917,7 @@ const AesCmacPanel = ({
           ))}
         </div>
         <p className="text-xs text-muted-foreground font-mono">
-          Output: 16 bytes (128 bits) · mechanism: 0x108a
+          Output: 16 B (128 bits) · mechanism: 0x108a
         </p>
       </div>
 
@@ -969,7 +969,7 @@ const AesCmacPanel = ({
             MAC Result
           </p>
           <HsmResultRow label="CMAC (snippet)" value={hexSnippet(mac, 24)} />
-          <HsmResultRow label="Length" value="16 bytes (128 bits)" mono={false} />
+          <HsmResultRow label="Length" value="16 B (128 bits)" mono={false} />
           {verified !== null && (
             <div
               className={`flex items-center gap-2 rounded px-3 py-2 text-xs font-mono ${verified ? 'bg-status-success/10 text-status-success' : 'bg-status-error/10 text-status-error'}`}
@@ -1030,7 +1030,7 @@ const RngPanel = () => {
       const bytes = new Uint8Array(seedHex.match(/.{1,2}/g)?.map((b) => parseInt(b, 16)) ?? [])
       if (bytes.length === 0) throw new Error('Enter hex seed data')
       hsm_seedRandom(M, hSessionRef.current, bytes)
-      setSeedResult(`Seeded ${bytes.length} bytes`)
+      setSeedResult(`Seeded ${bytes.length} B`)
       setTimeout(() => setSeedResult(null), 3000)
     })
 
@@ -1073,7 +1073,7 @@ const RngPanel = () => {
           </Button>
         </div>
         <p className="text-xs text-muted-foreground font-mono">
-          C_GenerateRandom(hSession, pRandom, {length}) → {length} bytes
+          C_GenerateRandom(hSession, pRandom, {length}) → {length} B
         </p>
       </div>
 
@@ -1082,7 +1082,7 @@ const RngPanel = () => {
           <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
             Result
           </p>
-          <HsmResultRow label="Length" value={`${randomBytes.length} bytes`} mono={false} />
+          <HsmResultRow label="Length" value={`${randomBytes.length} B`} mono={false} />
           <HsmResultRow label="Hex (snippet)" value={hexSnippet(randomBytes, 32)} />
           <div className="space-y-1">
             <p className="text-xs text-muted-foreground">Full hex output</p>
@@ -1238,7 +1238,7 @@ const ChaCha20Panel = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="space-y-1">
             <label htmlFor="nonceHexInput" className="text-[10px] text-muted-foreground">
-              Nonce (Hex, 12 bytes)
+              Nonce (Hex, 12 B)
             </label>
             <input
               id="nonceHexInput"

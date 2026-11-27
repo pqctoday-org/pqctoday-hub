@@ -150,14 +150,14 @@ export const QUIZZES: Record<string, QuizQuestion[]> = {
   ],
   'hash-based-signatures': [
     {
-      q: 'This lesson uses SLH-DSA-SHA2-128s: a 32-byte public key and a 7,856-byte signature. Why consider a hash-based signature alongside ML-DSA?',
+      q: 'This lesson uses SLH-DSA-SHA2-128s: a 32 B public key and a 7,856 B signature. Why consider a hash-based signature alongside ML-DSA?',
       options: [
         'They would never choose it — it is strictly worse',
         'Its hash-based construction offers a different cryptographic foundation from lattice-based ML-DSA, with a signature-size and performance trade-off to evaluate for the intended application',
         'SLH-DSA is actually faster than ML-DSA in every case',
       ],
       answer: 1,
-      why: 'Sizes depend on the parameter set: FIPS 205 Table 2 gives 7,856 bytes for SHA2-128s signatures and 17,088 for SHA2-128f; both public keys are 32 bytes. Compare the exact profile and application requirements rather than treating all SLH-DSA signatures as the same size.',
+      why: 'Sizes depend on the parameter set: FIPS 205 Table 2 gives 7,856 B for SHA2-128s signatures and 17,088 for SHA2-128f; both public keys are 32 B. Compare the exact profile and application requirements rather than treating all SLH-DSA signatures as the same size.',
     },
   ],
   'hedged-signing': [
@@ -336,7 +336,7 @@ export const QUIZZES: Record<string, QuizQuestion[]> = {
         'The ML-DSA µ value',
       ],
       answer: 1,
-      why: 'The caller hashes M itself. The mechanism is single-part only and refuses an input of the wrong length, as the 63-byte step showed.',
+      why: 'The caller hashes M itself. The mechanism is single-part only and refuses an input of the wrong length, as the 63 B step showed.',
     },
   ],
   'v33-composite-mlkem': [
@@ -354,7 +354,7 @@ export const QUIZZES: Record<string, QuizQuestion[]> = {
       q: 'What does C_DecapsulateKey(CKM_COMP_KEM) return?',
       options: [
         'The two component secrets',
-        'A handle to a generic secret key holding the 32-byte combined secret',
+        'A handle to a generic secret key holding the 32 B combined secret',
         'The classical ciphertext',
       ],
       answer: 1,

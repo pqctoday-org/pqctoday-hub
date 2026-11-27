@@ -144,7 +144,7 @@ export const DgstConfig: React.FC<DgstConfigProps> = ({
 
           <div className="space-y-1">
             <label htmlFor="manual-hash" className="text-xs text-muted-foreground block">
-              Manual Hash Hex (32 bytes)
+              Manual Hash Hex (32 B)
             </label>
             <textarea
               id="manual-hash"
@@ -182,7 +182,7 @@ export const DgstConfig: React.FC<DgstConfigProps> = ({
                 return <span className="text-status-warning">Invalid odd-length hex string</span>
               return (
                 <span>
-                  Binary Size: <span className="text-primary font-mono">{bytes} bytes</span> (fed as
+                  Binary Size: <span className="text-primary font-mono">{bytes} B</span> (fed as
                   manual_input.bin)
                 </span>
               )

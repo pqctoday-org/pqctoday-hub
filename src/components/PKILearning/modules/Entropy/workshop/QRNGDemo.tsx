@@ -39,7 +39,7 @@ const FrequencyHistogram: React.FC<{ data: Uint8Array }> = ({ data }) => {
             <div
               key={i}
               className="flex-1 flex flex-col items-center justify-end h-full"
-              title={`${binLabel(i)}: ${count} bytes`}
+              title={`${binLabel(i)}: ${count} B`}
             >
               <div
                 className="w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
@@ -257,7 +257,7 @@ export const QRNGDemo: React.FC = () => {
             <li>Anything about a real QRNG — no quantum device is involved.</li>
             <li>
               How much entropy any source has. SP 800-90B estimates entropy from at least 1,000,000
-              raw noise-source samples, not from 64 or 128 bytes of final output.
+              raw noise-source samples, not from 64 or 128 B of final output.
             </li>
             <li>That any source is validated or certified.</li>
           </ul>
@@ -298,7 +298,7 @@ export const QRNGDemo: React.FC = () => {
             aria-pressed={sampleSize === 64}
             onClick={() => handleSizeChange(64)}
           >
-            64 bytes
+            64 B
           </Button>
           <Button
             variant={sampleSize === 128 ? 'secondary' : 'outline'}
@@ -306,7 +306,7 @@ export const QRNGDemo: React.FC = () => {
             aria-pressed={sampleSize === 128}
             onClick={() => handleSizeChange(128)}
           >
-            128 bytes
+            128 B
           </Button>
         </div>
       </div>
@@ -529,8 +529,8 @@ export const QRNGDemo: React.FC = () => {
           <p className="mt-2 text-sm text-muted-foreground">
             <strong>Simulated QRNG</strong> and <strong>CSPRNG</strong> usually get the same results
             because they are the same kind of output &mdash; the simulated QRNG sample is CSPRNG
-            output. At 64 or 128 bytes a single check can land outside range for either by chance;
-            that is a small-sample effect, not a finding about the source.
+            output. At 64 or 128 B a single check can land outside range for either by chance; that
+            is a small-sample effect, not a finding about the source.
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
             Statistical tests measure <em>output patterns</em>, not <em>source security</em>. A

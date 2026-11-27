@@ -740,10 +740,10 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
             <p>
               Context is optional: leave empty for zero bytes. A space is not empty. The same
               context must be used for signing and verification, in pure and pre-hash modes. The
-              limit is 255 UTF-8 bytes, not characters; whitespace is preserved.
+              limit is 255 UTF-8 B, not characters; whitespace is preserved.
             </p>
             <label className="block" htmlFor="slhdsa-sign-context">
-              Signing context ({new TextEncoder().encode(signContext).length} bytes)
+              Signing context ({new TextEncoder().encode(signContext).length} B)
             </label>
             <Input
               id="slhdsa-sign-context"
@@ -751,7 +751,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
               onChange={(e) => setSignContext(e.target.value)}
             />
             <label className="block" htmlFor="slhdsa-verify-context">
-              Verification context ({new TextEncoder().encode(verifyContext).length} bytes)
+              Verification context ({new TextEncoder().encode(verifyContext).length} B)
             </label>
             <Input
               id="slhdsa-verify-context"
@@ -906,7 +906,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
                 }
               />
               <div className="text-[10px] text-muted-foreground">
-                {(pubKeyHex.length / 2).toLocaleString()} bytes — extracted via C_GetAttributeValue.
+                {(pubKeyHex.length / 2).toLocaleString()} B — extracted via C_GetAttributeValue.
                 Private key is HSM-protected (CKA_EXTRACTABLE=FALSE).
               </div>
             </div>
@@ -1015,7 +1015,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
           (public key 4 + 4 + 16 + m bytes; signature 12 + n(p + 1) + m·h bytes) with the SP 800-208
           SHA-256/192 parameters n = m = {COMPARED_LMS.n}, p = {COMPARED_LMS.p}, h ={' '}
           {COMPARED_LMS.h}. An HSS key with one level, which is what the PKCS#11 engine signs with,
-          adds 4 bytes to the public key and to each signature.
+          adds 4 B to the public key and to each signature.
         </p>
       </div>
 

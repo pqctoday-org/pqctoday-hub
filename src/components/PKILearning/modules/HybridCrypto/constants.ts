@@ -275,7 +275,7 @@ export const HYBRID_CERT_FORMATS: HybridCertFormat[] = [
         indent: 1,
       },
       {
-        text: 'signatureValue      BIT STRING (3309 bytes, by the CA)',
+        text: 'signatureValue      BIT STRING (3309 B, by the CA)',
         color: 'success',
         indent: 1,
       },
@@ -317,7 +317,7 @@ export const HYBRID_CERT_FORMATS: HybridCertFormat[] = [
         color: 'success',
         indent: 1,
       },
-      { text: 'signatureValue      BIT STRING (7856 bytes)', color: 'success', indent: 1 },
+      { text: 'signatureValue      BIT STRING (7856 B)', color: 'success', indent: 1 },
       { text: '}', color: 'foreground', indent: 0 },
     ],
     educationalNote:
@@ -350,16 +350,16 @@ export const HYBRID_CERT_FORMATS: HybridCertFormat[] = [
         indent: 3,
       },
       {
-        text: 'subjectPublicKey  BIT STRING (2017 bytes) — raw concatenation:',
+        text: 'subjectPublicKey  BIT STRING (2017 B) — raw concatenation:',
         color: 'primary',
         indent: 3,
       },
       {
-        text: 'mldsaPublicKey  ML-DSA-65 (1952 bytes)  ← ML-DSA FIRST',
+        text: 'mldsaPublicKey  ML-DSA-65 (1952 B)  ← ML-DSA FIRST',
         color: 'success',
         indent: 4,
       },
-      { text: 'ecPublicKey     EC P-256  (65 bytes, X9.62)', color: 'warning', indent: 4 },
+      { text: 'ecPublicKey     EC P-256  (65 B, X9.62)', color: 'warning', indent: 4 },
       { text: '}', color: 'muted', indent: 2 },
       { text: '}', color: 'muted', indent: 1 },
       {
@@ -368,16 +368,16 @@ export const HYBRID_CERT_FORMATS: HybridCertFormat[] = [
         indent: 1,
       },
       {
-        text: 'signatureValue      BIT STRING (~3,379 bytes = 3,309 + 64 + 6) — raw concatenation:',
+        text: 'signatureValue      BIT STRING (~3,379 B = 3,309 + 64 + 6) — raw concatenation:',
         color: 'primary',
         indent: 1,
       },
       {
-        text: 'mldsaSignature  ML-DSA-65 (3309 bytes)  ← ML-DSA FIRST',
+        text: 'mldsaSignature  ML-DSA-65 (3309 B)  ← ML-DSA FIRST',
         color: 'success',
         indent: 2,
       },
-      { text: 'ecdsaSignature  ECDSA (70-72 bytes, DER)', color: 'warning', indent: 2 },
+      { text: 'ecdsaSignature  ECDSA (70-72 B, DER)', color: 'warning', indent: 2 },
       { text: '}', color: 'foreground', indent: 0 },
       { text: '', color: 'muted', indent: 0 },
       {
@@ -558,8 +558,8 @@ export const HYBRID_CERT_FORMATS: HybridCertFormat[] = [
       { text: 'Certificate ::= SEQUENCE {', color: 'foreground', indent: 0 },
       { text: 'tbsCertificate {', color: 'muted', indent: 1 },
       { text: 'subjectPublicKeyInfo  CompositeKEMPublicKey {', color: 'primary', indent: 2 },
-      { text: 'mlkem768PublicKey   ML-KEM-768 (1184 bytes)', color: 'success', indent: 3 },
-      { text: 'x25519PublicKey     X25519 (32 bytes)', color: 'warning', indent: 3 },
+      { text: 'mlkem768PublicKey   ML-KEM-768 (1184 B)', color: 'success', indent: 3 },
+      { text: 'x25519PublicKey     X25519 (32 B)', color: 'warning', indent: 3 },
       { text: '}', color: 'primary', indent: 2 },
       {
         text: 'subjectPublicKeyOID  id-MLKEM768-X25519-SHA3-256 (1.3.6.1.5.5.7.6.58)',
@@ -669,7 +669,7 @@ export const HYBRID_CERT_FORMATS: HybridCertFormat[] = [
         color: 'warning',
         indent: 1,
       },
-      { text: 'signatureValue      BIT STRING (0 bytes)', color: 'warning', indent: 1 },
+      { text: 'signatureValue      BIT STRING (0 B)', color: 'warning', indent: 1 },
       { text: '}', color: 'foreground', indent: 0 },
     ],
     educationalNote:
@@ -729,15 +729,15 @@ export function compositeStructureLines(
     c.kind === 'ecdsa'
       ? {
           label: `EC ${c.curve}`,
-          pk: c.curve === 'P-384' ? '97 bytes, X9.62' : '65 bytes, X9.62',
-          sig: c.curve === 'P-384' ? 'ECDSA (~103 bytes, DER)' : 'ECDSA (70-72 bytes, DER)',
+          pk: c.curve === 'P-384' ? '97 B, X9.62' : '65 B, X9.62',
+          sig: c.curve === 'P-384' ? 'ECDSA (~103 B, DER)' : 'ECDSA (70-72 B, DER)',
         }
       : c.kind === 'ed25519'
-        ? { label: 'Ed25519', pk: '32 bytes', sig: 'Ed25519 (64 bytes)' }
+        ? { label: 'Ed25519', pk: '32 B', sig: 'Ed25519 (64 B)' }
         : {
             label: `RSA-${c.modulusBits}`,
             pk: 'RSAPublicKey, DER',
-            sig: `RSASSA-PSS (${c.modulusBits / 8} bytes)`,
+            sig: `RSASSA-PSS (${c.modulusBits / 8} B)`,
           }
   return [
     { text: 'Certificate ::= SEQUENCE {', color: 'foreground', indent: 0 },
@@ -746,7 +746,7 @@ export function compositeStructureLines(
     { text: `algorithm         ${name} (${profile.compositeOid})`, color: 'primary', indent: 3 },
     { text: 'subjectPublicKey  BIT STRING — raw concatenation:', color: 'primary', indent: 3 },
     {
-      text: `mldsaPublicKey  ${mldsa} (${profile.mldsaPubKeyBytes} bytes)  ← ML-DSA FIRST`,
+      text: `mldsaPublicKey  ${mldsa} (${profile.mldsaPubKeyBytes} B)  ← ML-DSA FIRST`,
       color: 'success',
       indent: 4,
     },
@@ -756,7 +756,7 @@ export function compositeStructureLines(
     { text: `signatureAlgorithm  ${name} (${profile.compositeOid}),`, color: 'primary', indent: 1 },
     { text: 'signatureValue      BIT STRING — raw concatenation:', color: 'primary', indent: 1 },
     {
-      text: `mldsaSignature  ${mldsa} (${profile.mldsaSigBytes} bytes)  ← ML-DSA FIRST`,
+      text: `mldsaSignature  ${mldsa} (${profile.mldsaSigBytes} B)  ← ML-DSA FIRST`,
       color: 'success',
       indent: 2,
     },

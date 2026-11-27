@@ -263,7 +263,7 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           methods. A JWK Thumbprint (RFC 7638) hashes a canonical JSON form of the key&apos;s
           required members with a hash function the user chooses, so it is not an SPKI hash. A KMIP
           Digest is computed over the key material in a stated key format type, not over the DER
-          SubjectPublicKeyInfo. A KCV (PKCS#11 <code>CKA_CHECK_VALUE</code>) is a 3-byte check value
+          SubjectPublicKeyInfo. A KCV (PKCS#11 <code>CKA_CHECK_VALUE</code>) is a 3 B check value
           for a symmetric key, and PKCS#11 states that two different keys can have the same value:
           with only 24 bits, about 4,800 random keys already give a 50% chance of at least one
           collision.

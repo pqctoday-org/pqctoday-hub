@@ -239,7 +239,7 @@ export function QuickRunCard({ engine, activePolicy, switchPolicy, onKeystoreCha
           </Button>
           {step1 && (
             <p className="mt-2 font-mono text-[11px]">
-              {step1.key.algorithm} · {step1.signatureBytes}-byte signature
+              {step1.key.algorithm} · {step1.signatureBytes} B signature
             </p>
           )}
         </li>

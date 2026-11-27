@@ -302,13 +302,13 @@ export const CAR_KEY_LOCAL_EVENTS: readonly CarKeyLocalEvent[] = [
     id: 'rf-discovery',
     label: 'Proximity detection (radio event)',
     description:
-      'The vehicle notices the phone through a BLE advertisement or an NFC field activation. A BLE advertisement is not the same event as NFC field activation. A 31-byte sample figure for the advertisement is not counted in the totals.',
+      'The vehicle notices the phone through a BLE advertisement or an NFC field activation. A BLE advertisement is not the same event as NFC field activation. A 31 B sample figure for the advertisement is not counted in the totals.',
   },
   {
     id: 'session-key-derivation',
     label: 'Session key derivation (local)',
     description:
-      'Each side derives the 32-byte AES session key locally with HKDF-SHA-256 from the shared secret. The derived key is never transmitted, so it adds 0 bytes to the totals.',
+      'Each side derives the 32 B AES session key locally with HKDF-SHA-256 from the shared secret. The derived key is never transmitted, so it adds 0 B to the totals.',
   },
 ]
 
@@ -333,7 +333,7 @@ export const TRANSPORT_PROFILES: TransportProfile[] = [
     rangeMeters: 0.04,
     pqcFeasibility: 'problematic',
     notes:
-      'The sample assumes short commands of about 256 bytes. Extended-length APDUs or chaining may change this.',
+      'The sample assumes short commands of about 256 B. Extended-length APDUs or chaining may change this.',
   },
   {
     id: 'ble',
@@ -342,7 +342,7 @@ export const TRANSPORT_PROFILES: TransportProfile[] = [
     rangeMeters: 10,
     pqcFeasibility: 'good',
     notes:
-      'The sample assumes 512-byte fragments. Real segmentation depends on the negotiated MTU and the profile in use.',
+      'The sample assumes 512 B fragments. Real segmentation depends on the negotiated MTU and the profile in use.',
   },
   {
     id: 'uwb',

@@ -34,7 +34,7 @@ const CLAIM_SENTENCES = [
   'AWS KMS offers ML-DSA signing keys (ML_DSA_44, ML_DSA_65, ML_DSA_87) and ML-KEM key-establishment keys (ML_KEM_512, ML_KEM_768, ML_KEM_1024).',
   'AWS added ML-KEM keys to AWS KMS on 26 October 2026; they are not available in the China, Middle East (UAE) and Middle East (Bahrain) Regions.',
   'AWS KMS imports key material under an RSA wrapping key (RSA_2048, RSA_3072 or RSA_4096), or an SM2 wrapping key in the China Regions, and cannot import key material into ML-DSA or ML-KEM KMS keys.',
-  'AWS KMS Decapsulate returns the 32-byte ML-KEM shared secret in plaintext to the calling application.',
+  'AWS KMS Decapsulate returns the 32 B ML-KEM shared secret in plaintext to the calling application.',
   'AWS KMS Encapsulate works only with the public key of a KMS ML-KEM key.',
   "Encapsulating to a partner's HSM key therefore happens in the caller's own library.",
   'AWS KMS GenerateDataKeyPair can return ML-KEM data key pairs, with the private key in seed format, encrypted under a symmetric KMS key.',

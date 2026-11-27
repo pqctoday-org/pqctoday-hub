@@ -34,7 +34,7 @@ for (const width of [1280, 390]) {
     await profile.click()
     await page.getByRole('option', { name: 'RFC 10073 ML-DSA-44 + ECDSA P-256' }).click()
     await expect(result).toContainText('does not establish renewal')
-    await expect(exercise.getByText(/1,377-byte/)).toContainText('up to 2,492 bytes')
+    await expect(exercise.getByText(/1,377 B/)).toContainText('up to 2,492 B')
     await expect(exercise.getByRole('link', { name: 'Composite encoding sizes' })).toHaveAttribute(
       'href',
       'https://www.rfc-editor.org/rfc/rfc10073.html#appendix-A'

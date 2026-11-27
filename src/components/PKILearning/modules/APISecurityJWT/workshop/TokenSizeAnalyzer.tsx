@@ -124,7 +124,7 @@ export const TokenSizeAnalyzer: React.FC = () => {
             const next = [...prev]
             next[next.length - 1] = {
               status: 'success',
-              message: `Measured ${a.jose} — ${r.signature.length} bytes`,
+              message: `Measured ${a.jose} — ${r.signature.length} B`,
               durationMs: Math.round(performance.now() - startedAt),
             }
             return next
@@ -263,9 +263,8 @@ export const TokenSizeAnalyzer: React.FC = () => {
           className="w-full sm:max-w-xs rounded-md border border-border bg-background px-3 py-2 text-sm font-mono"
         />
         <p className="mt-2 text-xs text-muted-foreground">
-          Each complete line adds the 22-byte prefix and 2-byte CRLF to the compact token. This
-          adjustable budget describes one fictional line, not a server default or proof of
-          acceptance.
+          Each complete line adds the 22 B prefix and 2 B CRLF to the compact token. This adjustable
+          budget describes one fictional line, not a server default or proof of acceptance.
         </p>
         {lineBudget === null && (
           <p className="mt-2 text-xs text-status-error">
@@ -485,9 +484,9 @@ export const TokenSizeAnalyzer: React.FC = () => {
       {/* Educational note */}
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
         <p className="text-xs text-muted-foreground">
-          <strong>Key takeaway:</strong> SLH-DSA-SHA2-128s has the smallest key (32 bytes) but the
-          largest signature (~7,856 bytes). ML-DSA-65 is the recommended balance for most API use
-          cases: NIST Level 3 security with a 3,309-byte signature. For APIs with strict header size
+          <strong>Key takeaway:</strong> SLH-DSA-SHA2-128s has the smallest key (32 B) but the
+          largest signature (~7,856 B). ML-DSA-65 is the recommended balance for most API use cases:
+          NIST Level 3 security with a 3,309 B signature. For APIs with strict header size
           constraints, consider reference tokens (opaque strings) with server-side introspection
           instead of self-contained JWTs.
         </p>

@@ -60,7 +60,7 @@ test.describe('API Security & JWT workshop — real crypto', () => {
     await page.getByRole('button', { name: 'Generate Keypair' }).click()
 
     // Public key panel renders with > 1000 bytes (ML-DSA-65 pk = 1952 bytes)
-    const pubKeyPanel = page.getByText(/Public Key \([0-9,]+ bytes\)/)
+    const pubKeyPanel = page.getByText(/Public Key \([0-9,]+ B\)/)
     await expect(pubKeyPanel).toBeVisible({ timeout: 25_000 })
     const pkText = (await pubKeyPanel.textContent()) ?? ''
     const pkBytes = parseInt(pkText.replace(/[^\d]/g, ''), 10)
@@ -72,7 +72,7 @@ test.describe('API Security & JWT workshop — real crypto', () => {
     // Token surfaces with real signature — should be > 4500 chars (3309-byte sig → ~4412 b64url)
     const signedHeader = page.getByText(/^Signed JWT$/)
     await expect(signedHeader).toBeVisible({ timeout: 25_000 })
-    const totalCell = page.getByText(/^[0-9,]+ chars \([0-9.]+ KB\)$/).first()
+    const totalCell = page.getByText(/^[0-9,]+ chars \([0-9.]+ KiB\)$/).first()
     await expect(totalCell).toBeVisible()
     const totalText = (await totalCell.textContent()) ?? ''
     const totalChars = parseInt(totalText.split(' ')[0].replace(/,/g, ''), 10)
@@ -109,7 +109,7 @@ test.describe('API Security & JWT workshop — real crypto', () => {
 
     // Same ML-DSA-65 public-key size as the noble path — the HSM must produce
     // a spec-conformant 1952-byte key, not a placeholder.
-    const pubKeyPanel = page.getByText(/Public Key \([0-9,]+ bytes\)/)
+    const pubKeyPanel = page.getByText(/Public Key \([0-9,]+ B\)/)
     await expect(pubKeyPanel).toBeVisible({ timeout: 40_000 })
     const pkText = (await pubKeyPanel.textContent()) ?? ''
     expect(parseInt(pkText.replace(/[^\d]/g, ''), 10)).toBe(1952)
@@ -119,7 +119,7 @@ test.describe('API Security & JWT workshop — real crypto', () => {
 
     // A real ML-DSA-65 signature is 3309 bytes → the whole token clears 4500
     // chars. A stubbed/empty signature would not.
-    const totalCell = page.getByText(/^[0-9,]+ chars \([0-9.]+ KB\)$/).first()
+    const totalCell = page.getByText(/^[0-9,]+ chars \([0-9.]+ KiB\)$/).first()
     await expect(totalCell).toBeVisible()
     const totalText = (await totalCell.textContent()) ?? ''
     expect(parseInt(totalText.split(' ')[0].replace(/,/g, ''), 10)).toBeGreaterThan(4500)

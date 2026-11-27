@@ -150,14 +150,14 @@ function nobleKem(info: HpkeJweSuiteInfo, kem: NobleKem): HPKE.KEMFactory {
       return (key as HpkeKey).bytes
     },
     async DeserializePublicKey(bytes: Uint8Array) {
-      if (bytes.length !== Npk) throw new Error(`${name} public key must be ${Npk} bytes`)
+      if (bytes.length !== Npk) throw new Error(`${name} public key must be ${Npk} B`)
       return makeKey(name, 'public', bytes)
     },
     async SerializePrivateKey(key: HPKE.Key) {
       return (key as HpkeKey).bytes
     },
     async DeserializePrivateKey(bytes: Uint8Array) {
-      if (bytes.length !== Nsk) throw new Error(`${name} private key must be ${Nsk} bytes`)
+      if (bytes.length !== Nsk) throw new Error(`${name} private key must be ${Nsk} B`)
       return fromSeed(bytes).privateKey
     },
     async Encap(pkR: HPKE.Key) {
@@ -355,7 +355,7 @@ function parseProtected(b64: string): ParsedHeader {
 function checkEncLength(alg: HpkeJweAlg, enc: Uint8Array) {
   if (enc.length !== HPKE_JWE_SUITES[alg].Nenc) {
     throw new HpkeJweError(
-      `Encrypted Key must be the ${HPKE_JWE_SUITES[alg].Nenc}-byte encapsulated secret for ${alg}`
+      `Encrypted Key must be the ${HPKE_JWE_SUITES[alg].Nenc} B encapsulated secret for ${alg}`
     )
   }
 }

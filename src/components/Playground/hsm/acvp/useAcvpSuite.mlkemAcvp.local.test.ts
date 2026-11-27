@@ -185,8 +185,8 @@ describe('ML-KEM reference samples — both engines, real vectors', () => {
         for (const t of g.tests) {
           const id = `mlkem-decap-val-${g.parameterSet}-tg${g.tgId}-tc${t.tcId}-${engine}`
           const log = comparisons.find((l) => l.includes(`[id:${id}]`))!
-          expect(log).toContain(`Expected k (32 bytes): ${t.k.toLowerCase()}`)
-          expect(log).toContain(`Computed k (32 bytes): ${t.k.toLowerCase()}`)
+          expect(log).toContain(`Expected k (32 B): ${t.k.toLowerCase()}`)
+          expect(log).toContain(`Computed k (32 B): ${t.k.toLowerCase()}`)
           expect(log).toContain('MATCH — byte for byte')
           expect(log).toContain('Source:')
           expect(log).toContain(
@@ -339,8 +339,8 @@ describe('ML-KEM reference samples — sabotaged expectations fail', () => {
         const comparison = lastRunLogs.find((l) =>
           l.includes(`[id:${d!.id}] Public NIST test-vector comparison`)
         )!
-        expect(comparison).toContain(`Expected k (32 bytes): ${modCase.k.toLowerCase()}`)
-        expect(comparison).toContain(`Computed k (32 bytes): ${originalK.toLowerCase()}`)
+        expect(comparison).toContain(`Expected k (32 B): ${modCase.k.toLowerCase()}`)
+        expect(comparison).toContain(`Computed k (32 B): ${originalK.toLowerCase()}`)
         expect(comparison).toContain('MISMATCH — first difference at byte 0')
         const c = row(
           `mlkem-keycheck-dk-${dkc.parameterSet}-tg${dkc.tgId}-tc${validKey.tcId}-${engine}`

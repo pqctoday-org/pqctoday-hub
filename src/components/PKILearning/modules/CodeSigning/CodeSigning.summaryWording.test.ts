@@ -19,7 +19,7 @@ describe('code signing summaries: signatures are forged in future, not harvested
   })
 
   it('scopes signature size ratios and requires workflow-specific measurement', () => {
-    expect(curiousSummary).toContain('64-byte raw ECDSA P-256 signature')
+    expect(curiousSummary).toContain('64 B raw ECDSA P-256 signature')
     expect(curiousSummary).toContain('measure storage, bandwidth, and verification costs')
     expect(curiousSummary).not.toContain('verified once per install')
   })

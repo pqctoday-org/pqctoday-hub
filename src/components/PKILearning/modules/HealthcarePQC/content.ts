@@ -68,7 +68,7 @@ export const content: ModuleContent = {
     overview:
       'Intermediate-level module (60 min, 5 workshop steps) covering post-quantum cryptography migration for the healthcare industry — a sector with the highest density of irreplaceable biometric data, long data retention requirements (PHI, genomic records), life-critical medical device security, and complex regulatory obligations under HIPAA, GDPR Article 9, and FDA cybersecurity guidance.',
     keyConcepts:
-      'Biometric data profiles and irreplaceability: Healthcare holds uniquely irreplaceable biometric data — unlike passwords, biometrics cannot be rotated when compromised. PQC protection priority is driven by replaceability and lifetime sensitivity: Fingerprint (512-byte template, irreplaceable — unique ridge patterns, recommend ML-KEM-768 + ML-DSA-65). Iris (256-byte template, irreplaceable — stable for life, unique per person, ML-KEM-768 + ML-DSA-65).',
+      'Biometric data profiles and irreplaceability: Healthcare holds uniquely irreplaceable biometric data — unlike passwords, biometrics cannot be rotated when compromised. PQC protection priority is driven by replaceability and lifetime sensitivity: Fingerprint (512 B template, irreplaceable — unique ridge patterns, recommend ML-KEM-768 + ML-DSA-65). Iris (256 B template, irreplaceable — stable for life, unique per person, ML-KEM-768 + ML-DSA-65).',
     workshopSummary:
       'BiometricVaultAssessor — Inventory biometric data types by replaceability tier, template size, and storage system; map each to recommended ML-KEM/ML-DSA variant; calculate vault re-keying scope and estimated data re-encryption time for a hospital network with 500K patient records.',
     relatedStandards:

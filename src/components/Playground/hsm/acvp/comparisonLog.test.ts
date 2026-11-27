@@ -11,8 +11,8 @@ describe('public ACVP comparison log', () => {
     expect(
       logByteComparison((l) => logs.push(l), 'case 42', bytes, hex.toUpperCase(), 'digest')
     ).toBe(true)
-    expect(logs[0]).toContain(`Expected digest (100 bytes): ${hex}`)
-    expect(logs[0]).toContain(`Computed digest (100 bytes): ${hex}`)
+    expect(logs[0]).toContain(`Expected digest (100 B): ${hex}`)
+    expect(logs[0]).toContain(`Computed digest (100 B): ${hex}`)
     expect(logs[0]).toContain('case 42')
     expect(logs[0]).toContain('MATCH — byte for byte')
   })
@@ -22,8 +22,8 @@ describe('public ACVP comparison log', () => {
     expect(logByteComparison((l) => logs.push(l), 'case', new Uint8Array([0, 2]), '0001')).toBe(
       false
     )
-    expect(logs[0]).toContain('Expected output (2 bytes): 0001')
-    expect(logs[0]).toContain('Computed output (2 bytes): 0002')
+    expect(logs[0]).toContain('Expected output (2 B): 0001')
+    expect(logs[0]).toContain('Computed output (2 B): 0002')
     expect(logs[0]).toContain('MISMATCH')
   })
 

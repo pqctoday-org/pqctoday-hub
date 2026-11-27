@@ -280,7 +280,7 @@ export function runPublishedKwpVectors(
             id: v.id,
             description: v.description,
             pass: true,
-            details: `wrap reproduces the published ${v.wrappedHex.length / 2}-byte ciphertext; unwrap recovers the published ${v.keyHex.length / 2}-byte key data`,
+            details: `wrap reproduces the published ${v.wrappedHex.length / 2} B ciphertext; unwrap recovers the published ${v.keyHex.length / 2} B key data`,
           }
         : {
             id: v.id,
@@ -357,7 +357,7 @@ export function describeDekComparison(c: DekComparison): string {
   const kcv =
     c.kcvMatch === null
       ? 'KCV not returned'
-      : `KCV ${c.kcvBefore} / ${c.kcvAfter} ${c.kcvMatch ? 'same' : 'different'} (3-byte diagnostic only)`
+      : `KCV ${c.kcvBefore} / ${c.kcvAfter} ${c.kcvMatch ? 'same' : 'different'} (3 B diagnostic only)`
   return c.fullMatch
     ? `DEK round-trip: ✓ recovered DEK is byte-identical to the original; ${kcv}`
     : `DEK round-trip: ✗ recovered DEK differs from the original; ${kcv}`
@@ -1029,23 +1029,23 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
     {
       classicalDescription: `Generate RSA-${rsaBits} key pair. Public key is used by clients to wrap DEKs.`,
       classicalArtifact: `RSA-${rsaBits} Public Key`,
-      classicalSize: `${rsaBits / 8} bytes`,
+      classicalSize: `${rsaBits / 8} B`,
       pqcDescription: isRSA
         ? `Generate RSA-${rsaBits} key pair. Public key is used by clients to wrap DEKs.`
         : `Generate ${kekAlgo.toUpperCase()} key pair. Public encapsulation key is distributed to clients.`,
       pqcArtifact: isRSA
         ? `RSA-${rsaBits} Public Key`
         : `${kekAlgo.toUpperCase()} Encapsulation Key`,
-      pqcSize: isRSA ? `${rsaBits / 8} bytes` : `${pqcRefSizes.pk.toLocaleString()} bytes`,
+      pqcSize: isRSA ? `${rsaBits / 8} B` : `${pqcRefSizes.pk.toLocaleString()} B`,
     },
     // Step 2 — Encapsulate / Wrap
     {
       pqcArtifact: isRSA
         ? 'RSA-OAEP Ciphertext (wrapped DEK)'
-        : `${kekAlgo.toUpperCase()} Ciphertext + 32-byte Shared Secret`,
+        : `${kekAlgo.toUpperCase()} Ciphertext + 32 B Shared Secret`,
       pqcSize: isRSA
-        ? `${rsaBits / 8} bytes ciphertext`
-        : `${pqcRefSizes.ct.toLocaleString()} bytes ciphertext + 32 bytes ss`,
+        ? `${rsaBits / 8} B ciphertext`
+        : `${pqcRefSizes.ct.toLocaleString()} B ciphertext + 32 B ss`,
     },
     // Step 3 — Derive Wrapping Key (no variant-sensitive fields)
     {},
@@ -1053,22 +1053,22 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
     {
       pqcDescription: isRSA
         ? '(DEK is already wrapped in step 2 via RSA-OAEP)'
-        : `Use ${mechLabel} (${mechStd}) to wrap the 32-byte DEK with the derived wrapping key. Store the KEM ciphertext alongside the wrapped DEK.`,
+        : `Use ${mechLabel} (${mechStd}) to wrap the 32 B DEK with the derived wrapping key. Store the KEM ciphertext alongside the wrapped DEK.`,
       pqcArtifact: isRSA
         ? 'Wrapped DEK (from step 2)'
-        : `${mechLabel} Wrapped DEK (${wrapOverheadBytes} bytes)`,
+        : `${mechLabel} Wrapped DEK (${wrapOverheadBytes} B)`,
       pqcSize: isRSA
         ? rsaBits === 2048
-          ? `${rsaBits / 8} bytes ciphertext; ${hke1TotalBytes(1)} bytes as a complete HKE1 envelope`
-          : `${rsaBits / 8} bytes ciphertext only`
+          ? `${rsaBits / 8} B ciphertext; ${hke1TotalBytes(1)} B as a complete HKE1 envelope`
+          : `${rsaBits / 8} B ciphertext only`
         : hke1Covers
-          ? `${pqcRefSizes.ct.toLocaleString()} + ${wrapOverheadBytes} = ${pqcRefSizes.ct + wrapOverheadBytes} bytes of data fields; ${hke1TotalBytes(2).toLocaleString('en-US')} bytes as a complete HKE1 envelope`
-          : `${pqcRefSizes.ct.toLocaleString()} + ${wrapOverheadBytes} = ${pqcRefSizes.ct + wrapOverheadBytes} bytes of data fields only`,
+          ? `${pqcRefSizes.ct.toLocaleString()} + ${wrapOverheadBytes} = ${pqcRefSizes.ct + wrapOverheadBytes} B of data fields; ${hke1TotalBytes(2).toLocaleString('en-US')} B as a complete HKE1 envelope`
+          : `${pqcRefSizes.ct.toLocaleString()} + ${wrapOverheadBytes} = ${pqcRefSizes.ct + wrapOverheadBytes} B of data fields only`,
     },
     // Step 5 — Decapsulate / Unwrap
     {
       pqcDescription: isRSA
-        ? 'Server uses RSA-OAEP private key to decrypt the ciphertext → recovers the 32-byte DEK directly.'
+        ? 'Server uses RSA-OAEP private key to decrypt the ciphertext → recovers the 32 B DEK directly.'
         : `Server runs ML-KEM.Decaps(dk, ct) → shared secret → HKDF → wrapping key → ${mechLabel} unwrap → DEK. Multi-step but all happens server-side.`,
     },
   ]
@@ -1241,7 +1241,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-muted-foreground w-52 shrink-0">
-                    3-byte KCV, before / after:
+                    3 B KCV, before / after:
                   </span>
                   <span className="text-foreground tracking-widest">
                     {kcvResult.comparison.kcvBefore} / {kcvResult.comparison.kcvAfter}
@@ -1256,7 +1256,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                 </div>
               </div>
               <p className="text-[10px] text-muted-foreground mt-1.5">
-                CKA_CHECK_VALUE for an AES key is the first 3 bytes of AES-ECB(key, 0x00…) (PKCS#11
+                CKA_CHECK_VALUE for an AES key is the first 3 B of AES-ECB(key, 0x00…) (PKCS#11
                 v3.2, AES secret key objects). It is a short fingerprint for cross-checking a key
                 between systems, and PKCS#11 notes that two different keys can have the same value,
                 so a matching KCV is a diagnostic, not proof of identical keys. The full comparison
@@ -1449,15 +1449,15 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                     : 'The shared secret from ML-KEM.Encaps() is a 256-bit value that can be used directly as a shared secret key for symmetric cryptography. This demo applies HKDF with info="kms-envelope-v1" to bind the wrapping key to this protocol and version. ' +
                       'HKDF binds it to a context string (info="kms-envelope-v1") so the derived key is bound to that context, which may prevent the same keying material from being derived for other contexts (RFC 5869 §3.2).')}
                 {displayStep.step === 4 &&
-                  `AES-KW (RFC 3394), AES-KWP (RFC 5649), or AES-GCM (SP 800-38D) wraps the 32-byte DEK. ` +
-                    `AES-KW: 40 B output — 8-byte A value (ICV, RFC 3394 §2.2.3, not a nonce) + 32 B; deterministic, no nonce management required; SP 800-38F §6.2 purpose-built for key wrapping. ` +
-                    `AES-KWP: 40 B for the 32-byte DEK — 8-byte AIV (RFC 5649 §3: constant 0xA65959A6 + 32-bit length) + plaintext padded with zero octets to a multiple of 8; handles key lengths that are not multiples of 8 octets. ` +
-                    `AES-GCM: 48 B output (32 B plaintext + 16 B auth tag embedded at the end) plus a 12-byte nonce stored separately (visible in the hex blobs above). ` +
-                    `The 12-byte nonce is the SP 800-38D §5.2.1.1 recommended IV length for GCM. The 16-byte tag provides authenticated integrity — the ciphertext blob already contains it. ` +
+                  `AES-KW (RFC 3394), AES-KWP (RFC 5649), or AES-GCM (SP 800-38D) wraps the 32 B DEK. ` +
+                    `AES-KW: 40 B output — 8 B A value (ICV, RFC 3394 §2.2.3, not a nonce) + 32 B; deterministic, no nonce management required; SP 800-38F §6.2 purpose-built for key wrapping. ` +
+                    `AES-KWP: 40 B for the 32 B DEK — 8 B AIV (RFC 5649 §3: constant 0xA65959A6 + 32-bit length) + plaintext padded with zero octets to a multiple of 8; handles key lengths that are not multiples of 8 octets. ` +
+                    `AES-GCM: 48 B output (32 B plaintext + 16 B auth tag embedded at the end) plus a 12 B nonce stored separately (visible in the hex blobs above). ` +
+                    `The 12 B nonce is the SP 800-38D §5.2.1.1 recommended IV length for GCM. The 16 B tag provides authenticated integrity — the ciphertext blob already contains it. ` +
                     `IV uniqueness is a requirement in GCM (SP 800-38D §8): if even one IV is ever repeated under a key, the implementation may be vulnerable to forgery attacks. Prefer AES-KW when nonce management is operationally risky. ` +
                     `Store the KEM ciphertext alongside the wrapped DEK.`}
                 {displayStep.step === 5 &&
-                  'Both paths recover the same 32-byte DEK. The byte-for-byte comparison of the DEK before wrapping and after unwrapping is the check that decides this result; the 3-byte KCV (CKA_CHECK_VALUE) is a separate diagnostic fingerprint, and two different keys can share one. ' +
+                  'Both paths recover the same 32 B DEK. The byte-for-byte comparison of the DEK before wrapping and after unwrapping is the check that decides this result; the 3 B KCV (CKA_CHECK_VALUE) is a separate diagnostic fingerprint, and two different keys can share one. ' +
                     'What rotation costs depends on what changes. Rotating the KEK means re-wrapping each existing DEK under the new KEK; the encrypted data blocks stay untouched. A new DEK protects only data written from then on: ciphertext already encrypted under the old DEK can be decrypted only with that DEK, so replacing the DEK that protects existing ciphertext means decrypting and re-encrypting that data. ' +
                     "That is envelope encryption's operational advantage at scale: KEK rotation touches small wrapped keys, not the data."}
               </p>

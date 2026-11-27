@@ -256,14 +256,14 @@ export const KeyGenWorkshop: React.FC<KeyGenWorkshopProps> = ({ onComplete }) =>
               <div className="flex justify-between">
                 <span>Decoded private-key container</span>
                 <span className="font-mono text-foreground">
-                  {classicalKey.privBytes.toLocaleString()} bytes
+                  {classicalKey.privBytes.toLocaleString()} B
                 </span>
               </div>
               {classicalKey.pubBytes !== null && (
                 <div className="flex justify-between">
                   <span>Decoded public-key container</span>
                   <span className="font-mono text-foreground">
-                    {classicalKey.pubBytes.toLocaleString()} bytes
+                    {classicalKey.pubBytes.toLocaleString()} B
                   </span>
                 </div>
               )}
@@ -329,14 +329,14 @@ export const KeyGenWorkshop: React.FC<KeyGenWorkshopProps> = ({ onComplete }) =>
               <div className="flex justify-between">
                 <span>Decoded private-key container</span>
                 <span className="font-mono text-foreground">
-                  {pqcKey.privBytes.toLocaleString()} bytes
+                  {pqcKey.privBytes.toLocaleString()} B
                 </span>
               </div>
               {pqcKey.pubBytes !== null && (
                 <div className="flex justify-between">
                   <span>Decoded public-key container</span>
                   <span className="font-mono text-foreground">
-                    {pqcKey.pubBytes.toLocaleString()} bytes
+                    {pqcKey.pubBytes.toLocaleString()} B
                   </span>
                 </div>
               )}

@@ -547,10 +547,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   How much randomness an operation needs is set per algorithm, not by a general rule
                   that PQC needs better randomness. FIPS 203 requires fresh bytes from an approved
                   RBG whose security strength is at least 128, 192 or 256 bits for ML-KEM-512, -768
-                  and -1024 (key generation draws two 32-byte strings, encapsulation one). FIPS 204
-                  draws a 32-byte seed for ML-DSA key generation from an RBG of at least 192 bits
-                  for ML-DSA-65 and 256 bits for ML-DSA-87. For ML-DSA-44 the minimum is 128 bits
-                  and 192 bits is advised; with less than 192 bits the claimed strength drops from
+                  and -1024 (key generation draws two 32 B strings, encapsulation one). FIPS 204
+                  draws a 32 B seed for ML-DSA key generation from an RBG of at least 192 bits for
+                  ML-DSA-65 and 256 bits for ML-DSA-87. For ML-DSA-44 the minimum is 128 bits and
+                  192 bits is advised; with less than 192 bits the claimed strength drops from
                   Category 2 to Category 1. The random value used in hedged signing should ideally
                   come from an approved RBG, but FIPS 204 allows other methods because its purpose
                   is to harden against side-channel and fault attacks.

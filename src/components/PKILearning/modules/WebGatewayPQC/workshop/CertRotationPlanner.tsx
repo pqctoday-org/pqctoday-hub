@@ -337,9 +337,9 @@ export const CertRotationPlanner: React.FC = () => {
           </p>
           {targetAlgo === 'hybrid-ecdsa-ml-dsa-44' && (
             <p className="text-xs text-muted-foreground">
-              RFC 10073 specifies a 1,377-byte composite public-key payload and a variable composite
-              signature up to 2,492 bytes for this profile. These payload sizes exclude the
-              surrounding X.509 encoding and chain.
+              RFC 10073 specifies a 1,377 B composite public-key payload and a variable composite
+              signature up to 2,492 B for this profile. These payload sizes exclude the surrounding
+              X.509 encoding and chain.
             </p>
           )}
           <p className="text-xs text-muted-foreground">

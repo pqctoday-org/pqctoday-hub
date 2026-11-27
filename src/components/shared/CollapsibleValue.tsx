@@ -49,7 +49,7 @@ export function CollapsibleValue({
           <span className="text-[9px] opacity-70">{expanded ? '▼' : '▶'}</span>
           {expanded ? 'Hide payload' : 'Show payload'}
           <span className="text-muted-foreground opacity-50 ml-1">
-            ({Math.floor(value.length / 2)} bytes)
+            ({Math.floor(value.length / 2)} B)
           </span>
         </div>
         {showModeToggle && expanded && (

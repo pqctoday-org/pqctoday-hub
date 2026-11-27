@@ -1000,7 +1000,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
         <MathModel
           defaultOpen={false}
           formula={`ROI = (total_benefit − total_cost) / total_cost × 100\nPayback = first year t where Σ (annual_benefit − annual_cost) ≥ 0\nNPV = Σ (annual_net_cashflow_t / (1 + r)^t)  for t = 1..horizon`}
-          explanation="ROI uses undiscounted horizon totals and is undefined when total cost is zero. Payback is the first year with nonnegative cumulative net cashflow; no crossover is reported if none occurs within the horizon. NPV discounts each year’s net cashflow, including the one-time stock benefit only at the horizon end."
+          explanation="ROI uses undiscounted horizon totals and cannot be calculated when total cost is zero. Payback is the first year with nonnegative cumulative net cashflow; no crossover is reported if none occurs within the horizon. NPV discounts each year’s net cashflow, including the one-time stock benefit only at the horizon end."
         >
           <p className="text-[11px] text-muted-foreground">
             Model limitations: recurring streams use constant annual inputs; the fixed M&A saving

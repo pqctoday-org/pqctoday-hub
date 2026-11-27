@@ -843,7 +843,7 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
         </p>
         <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
           <li>
-            Generate a 32-byte seed inside the HSM as a non-extractable key: ordinary key wrapping
+            Generate a 32 B seed inside the HSM as a non-extractable key: ordinary key wrapping
             refuses it
           </li>
           <li>
@@ -939,7 +939,7 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
       </h3>
       <p className="text-xs text-muted-foreground">
         A CKKS evaluation key is a set of polynomials in residue (RNS) form. One{' '}
-        <strong>limb</strong> is one residue polynomial: 2^16 coefficients of 8 bytes, 512 KB. A
+        <strong>limb</strong> is one residue polynomial: 2^16 coefficients of 8 B, 512 KB. A
         full-size key in Lattigo&apos;s default bootstrappable set has 5 digits of 30 limbs, so the
         51 keys hold 7,502 limbs of their <span className="font-mono">b</span> half (
         <EvidenceCite of="sizes">key-set sizes</EvidenceCite>). The other half,{' '}

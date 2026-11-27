@@ -362,7 +362,7 @@ async function runMLKEMDecapKAT(
   if (matches) {
     return {
       status: 'pass',
-      details: `Imported NIST private key → decapsulated ciphertext → shared secret matches ACVP expected value (${recoveredSs.length}B)`,
+      details: `Imported NIST private key → decapsulated ciphertext → shared secret matches ACVP expected value (${recoveredSs.length} B)`,
     }
   }
   return {
@@ -397,7 +397,7 @@ async function runMLKEMEncapRoundtripKAT(
   if (matches) {
     return {
       status: 'pass',
-      details: `Generated fresh keypair → encapsulated → decapsulated → both shared secrets match (${encapSs.length}B, ct ${ciphertextBytes.length}B)`,
+      details: `Generated fresh keypair → encapsulated → decapsulated → both shared secrets match (${encapSs.length} B, ct ${ciphertextBytes.length} B)`,
     }
   }
   const encapHex = toHex(encapSs, 8)
@@ -430,7 +430,7 @@ async function runMLDSASigVerKAT(
   if (isValid) {
     return {
       status: 'pass',
-      details: `Imported NIST public key → verified ACVP reference signature on NIST message (${sigBytes.length}B signature)`,
+      details: `Imported NIST public key → verified ACVP reference signature on NIST message (${sigBytes.length} B signature)`,
     }
   }
   return { status: 'fail', details: 'Signature verification failed against NIST vector' }
@@ -454,7 +454,7 @@ async function runMLDSAFunctionalKAT(
   if (isValid) {
     return {
       status: 'pass',
-      details: `Generated keypair → signed message → signature verified successfully (${sigBytes.length}B signature)`,
+      details: `Generated keypair → signed message → signature verified successfully (${sigBytes.length} B signature)`,
     }
   }
   return { status: 'fail', details: 'Functional sign+verify round-trip failed' }
@@ -481,7 +481,7 @@ async function runSLHDSAFunctionalKAT(
   if (isValid) {
     return {
       status: 'pass',
-      details: `Generated keypair → signed message → signature verified successfully (${sigBytes.length}B signature)`,
+      details: `Generated keypair → signed message → signature verified successfully (${sigBytes.length} B signature)`,
     }
   }
   return { status: 'fail', details: 'Functional sign+verify round-trip failed' }
@@ -522,7 +522,7 @@ async function runAESGCMDecryptKAT(
   if (matches) {
     return {
       status: 'pass',
-      details: `Imported key → decrypted NIST's CAVP ciphertext+tag → plaintext matches NIST's expected value (${recoveredPt.length}B)`,
+      details: `Imported key → decrypted NIST's CAVP ciphertext+tag → plaintext matches NIST's expected value (${recoveredPt.length} B)`,
     }
   }
   return {
@@ -560,7 +560,7 @@ async function runAESCBCDecryptKAT(
   if (matches) {
     return {
       status: 'pass',
-      details: `Imported NIST key → decrypted ACVP ciphertext → plaintext matches expected value (${recoveredPt.length}B)`,
+      details: `Imported NIST key → decrypted ACVP ciphertext → plaintext matches expected value (${recoveredPt.length} B)`,
     }
   }
   return {
@@ -605,7 +605,7 @@ async function runAESCTRRoundtripKAT(
   if (ptMatches) {
     return {
       status: 'pass',
-      details: `Imported SP 800-38A example key → ciphertext matches the published value → decrypted back to the original (${recovered.length}B)`,
+      details: `Imported SP 800-38A example key → ciphertext matches the published value → decrypted back to the original (${recovered.length} B)`,
     }
   }
   return { status: 'fail', details: `Decrypt mismatch after round-trip` }
@@ -637,7 +637,7 @@ async function runAESKWWrapKAT(
   if (matches) {
     return {
       status: 'pass',
-      details: `Imported wrapping key → wrapped RFC 3394 example key material → output matches the RFC's expected value (${wrapped.length}B)`,
+      details: `Imported wrapping key → wrapped RFC 3394 example key material → output matches the RFC's expected value (${wrapped.length} B)`,
     }
   }
   return {
@@ -668,7 +668,7 @@ async function runAESGCMFunctionalKAT(
   if (matches) {
     return {
       status: 'pass',
-      details: `Generated AES-256 key → encrypted message → decrypted → plaintext matches original (${recovered.length}B)`,
+      details: `Generated AES-256 key → encrypted message → decrypted → plaintext matches original (${recovered.length} B)`,
     }
   }
   return { status: 'fail', details: 'AES-GCM encrypt+decrypt round-trip failed' }
@@ -703,12 +703,12 @@ async function runHMACVerifyKAT(
   if (isValid) {
     return {
       status: 'pass',
-      details: `Imported NIST HMAC key → C_Verify(CKM_${hashAlg.replace('-', '')}_HMAC_GENERAL, ${macBytes.length}B) accepts the ACVP sample's truncated MAC (tcId ${test.tcId})`,
+      details: `Imported NIST HMAC key → C_Verify(CKM_${hashAlg.replace('-', '')}_HMAC_GENERAL, ${macBytes.length} B) accepts the ACVP sample's truncated MAC (tcId ${test.tcId})`,
     }
   }
   return {
     status: 'fail',
-    details: `HMAC-${hashAlg} _GENERAL verification rejected the ACVP sample's ${macBytes.length}B MAC (tcId ${test.tcId})`,
+    details: `HMAC-${hashAlg} _GENERAL verification rejected the ACVP sample's ${macBytes.length} B MAC (tcId ${test.tcId})`,
   }
 }
 
@@ -734,7 +734,7 @@ async function runSHA256HashKAT(
   if (matches) {
     return {
       status: 'pass',
-      details: `Hashed NIST test message → digest matches ACVP expected value (${computed.length}B)`,
+      details: `Hashed NIST test message → digest matches ACVP expected value (${computed.length} B)`,
     }
   }
   return {
@@ -991,7 +991,7 @@ async function runSHA384HashKAT(
   if (matches) {
     return {
       status: 'pass',
-      details: `Hashed test message → digest matches ACVP expected value (${computed.length}B)`,
+      details: `Hashed test message → digest matches ACVP expected value (${computed.length} B)`,
     }
   }
   return {
@@ -1022,7 +1022,7 @@ async function runSHA512HashKAT(
   if (matches) {
     return {
       status: 'pass',
-      details: `Hashed test message → digest matches ACVP expected value (${computed.length}B)`,
+      details: `Hashed test message → digest matches ACVP expected value (${computed.length} B)`,
     }
   }
   return {
@@ -1053,7 +1053,7 @@ async function runSHA3_256HashKAT(
   if (matches) {
     return {
       status: 'pass',
-      details: `Hashed test message → digest matches ACVP expected value (${computed.length}B)`,
+      details: `Hashed test message → digest matches ACVP expected value (${computed.length} B)`,
     }
   }
   return {
@@ -1084,7 +1084,7 @@ async function runSHA3_512HashKAT(
   if (matches) {
     return {
       status: 'pass',
-      details: `Hashed test message → digest matches ACVP expected value (${computed.length}B)`,
+      details: `Hashed test message → digest matches ACVP expected value (${computed.length} B)`,
     }
   }
   return {
@@ -1126,7 +1126,7 @@ async function runAESCMACVerifyKAT(
   if (matches) {
     return {
       status: 'pass',
-      details: `Imported key → computed AES-CMAC → matches the vector file's SP 800-38B expected value (${computed.length}B)`,
+      details: `Imported key → computed AES-CMAC → matches the vector file's SP 800-38B expected value (${computed.length} B)`,
     }
   }
   return {
@@ -1169,12 +1169,12 @@ async function runHMACGenerateKAT(
   if (matches) {
     return {
       status: 'pass',
-      details: `Imported key → C_Sign(CKM_${hashAlg.replace('-', '')}_HMAC_GENERAL, ${computed.length}B) → matches the ACVP sample's truncated MAC (tcId ${test.tcId})`,
+      details: `Imported key → C_Sign(CKM_${hashAlg.replace('-', '')}_HMAC_GENERAL, ${computed.length} B) → matches the ACVP sample's truncated MAC (tcId ${test.tcId})`,
     }
   }
   return {
     status: 'fail',
-    details: `HMAC-${hashAlg} generation mismatch: got ${computed.length}B ${toHex(computed, 8)} expected ${expectedMac.length}B ${toHex(expectedMac, 8)}`,
+    details: `HMAC-${hashAlg} generation mismatch: got ${computed.length} B ${toHex(computed, 8)} expected ${expectedMac.length} B ${toHex(expectedMac, 8)}`,
   }
 }
 
@@ -1216,7 +1216,7 @@ async function runDigestMultiPartKAT(
   if (matches) {
     return {
       status: 'pass',
-      details: `Multi-part digest (${chunks.length} chunks) → matches single-shot ACVP expected value (${computed.length}B)`,
+      details: `Multi-part digest (${chunks.length} chunks) → matches single-shot ACVP expected value (${computed.length} B)`,
     }
   }
   return {
@@ -1268,7 +1268,7 @@ async function runECDHDeriveKAT(
   if (matches) {
     return {
       status: 'pass',
-      details: `Generated two ${curve} keypairs → ECDH derive from both sides → shared secrets match (${secretAB.length}B)`,
+      details: `Generated two ${curve} keypairs → ECDH derive from both sides → shared secrets match (${secretAB.length} B)`,
     }
   }
   return {
@@ -1313,7 +1313,7 @@ async function runPBKDF2DeriveKAT(
   if (matches) {
     return {
       status: 'pass',
-      details: `PBKDF2-HMAC-${prf} (${test.iterations} iterations) → derived key matches ${prf === 'SHA-512' ? 'the OpenSSL-oracle value' : 'RFC 7914 §11'} (${derivedKey.length}B)`,
+      details: `PBKDF2-HMAC-${prf} (${test.iterations} iterations) → derived key matches ${prf === 'SHA-512' ? 'the OpenSSL-oracle value' : 'RFC 7914 §11'} (${derivedKey.length} B)`,
     }
   }
   return {
@@ -1359,7 +1359,7 @@ async function runHKDFDeriveKAT(
   if (matches) {
     return {
       status: 'pass',
-      details: `HKDF-SHA256 (extract+expand) → derived key matches RFC 5869 expected value (${derivedKey.length}B)`,
+      details: `HKDF-SHA256 (extract+expand) → derived key matches RFC 5869 expected value (${derivedKey.length} B)`,
     }
   }
   return {
@@ -1397,7 +1397,7 @@ async function runAESKWPWrapKAT(
   if (wrapped.length !== expectedLen) {
     return {
       status: 'fail',
-      details: `AES-KWP wrapped length ${wrapped.length}B, RFC 5649 §4.1 requires ${expectedLen}B for a ${keyData.length}B key`,
+      details: `AES-KWP wrapped length ${wrapped.length} B, RFC 5649 §4.1 requires ${expectedLen} B for a ${keyData.length} B key`,
     }
   }
 
@@ -1415,11 +1415,11 @@ async function runAESKWPWrapKAT(
   return matches
     ? {
         status: 'pass',
-        details: `AES-KWP round-trip: ${keyData.length}B secret → ${wrapped.length}B wrapped (AIV + padding) → unwrapped bytes match (no published expected value)`,
+        details: `AES-KWP round-trip: ${keyData.length} B secret → ${wrapped.length} B wrapped (AIV + padding) → unwrapped bytes match (no published expected value)`,
       }
     : {
         status: 'fail',
-        details: `AES-KWP round-trip mismatch: unwrapped ${recovered.length}B ${toHex(recovered, 8)} ≠ original ${toHex(keyData, 8)}`,
+        details: `AES-KWP round-trip mismatch: unwrapped ${recovered.length} B ${toHex(recovered, 8)} ≠ original ${toHex(keyData, 8)}`,
       }
 }
 
@@ -1462,7 +1462,7 @@ async function runSLHDSASigVerKAT(
   return isValid === tv.testPassed
     ? {
         status: 'pass',
-        details: `Verified the NIST sigGen output (tcId ${tv.tcId}, context ${tv.context.length / 2}B): verify=${isValid} matches testPassed=${tv.testPassed}`,
+        details: `Verified the NIST sigGen output (tcId ${tv.tcId}, context ${tv.context.length / 2} B): verify=${isValid} matches testPassed=${tv.testPassed}`,
       }
     : {
         status: 'fail',

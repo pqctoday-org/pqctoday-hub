@@ -83,7 +83,7 @@ export const AVIONICS_PROTOCOLS: AvionicsProtocol[] = [
       lmsBytes: 2512,
       feasibility: 'infeasible',
       notes:
-        '4-byte word size is far too small for any cryptographic overhead. Security must be provided at higher layers or via gateway appliances translating to/from secure channels.',
+        '4 B word size is far too small for any cryptographic overhead. Security must be provided at higher layers or via gateway appliances translating to/from secure channels.',
     },
   },
   {
@@ -125,7 +125,7 @@ export const AVIONICS_PROTOCOLS: AvionicsProtocol[] = [
       lmsBytes: 2512,
       feasibility: 'infeasible',
       notes:
-        '64-byte maximum message cannot carry PQC payloads. Gateway-mediated approach required: 1553 bus segment terminates at a PQC-capable gateway that bridges to secure Ethernet.',
+        '64 B maximum message cannot carry PQC payloads. Gateway-mediated approach required: 1553 bus segment terminates at a PQC-capable gateway that bridges to secure Ethernet.',
     },
   },
   {

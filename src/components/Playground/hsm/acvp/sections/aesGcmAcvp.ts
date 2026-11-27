@@ -146,7 +146,7 @@ export async function runAesGcmAcvpSection(ctx: ClassicalSectionCtx): Promise<vo
                 ok,
                 observed: ok ? 'byte-equal' : `ct||tag ${hexUp(r.out)}`,
                 details: ok
-                  ? `ct||tag [${r.out.length}B] byte-equal to NIST expected`
+                  ? `ct||tag [${r.out.length} B] byte-equal to NIST expected`
                   : `ct||tag mismatch: got ${hexUp(r.out)}, expected ${t.ct}${t.tag}`,
               }
             }
@@ -161,7 +161,7 @@ export async function runAesGcmAcvpSection(ctx: ClassicalSectionCtx): Promise<vo
                 ok,
                 observed: ok ? 'byte-equal' : `pt ${hexUp(r.out)}`,
                 details: ok
-                  ? `pt [${r.out.length}B] byte-equal to NIST expected`
+                  ? `pt [${r.out.length} B] byte-equal to NIST expected`
                   : `plaintext mismatch: got ${hexUp(r.out)}, expected ${t.pt}`,
               }
             }

@@ -252,62 +252,62 @@ const CKU_TABLE: Record<number, ConstEntry> = {
 export const CKP_ML_KEM: Record<number, ConstEntry> = {
   0x1: {
     name: 'CKP_ML_KEM_512',
-    description: 'NIST Level 1 — 768-byte ct, 800-byte ek, 1632-byte dk',
+    description: 'NIST Level 1 — 768 B ct, 800 B ek, 1632 B dk',
   },
   0x2: {
     name: 'CKP_ML_KEM_768',
-    description: 'NIST Level 3 — 1088-byte ct, 1184-byte ek, 2400-byte dk',
+    description: 'NIST Level 3 — 1088 B ct, 1184 B ek, 2400 B dk',
   },
   0x3: {
     name: 'CKP_ML_KEM_1024',
-    description: 'NIST Level 5 — 1568-byte ct, 1568-byte ek, 3168-byte dk',
+    description: 'NIST Level 5 — 1568 B ct, 1568 B ek, 3168 B dk',
   },
 }
 
 // CKP_ ML-DSA parameter sets
 export const CKP_ML_DSA: Record<number, ConstEntry> = {
-  0x1: { name: 'CKP_ML_DSA_44', description: 'NIST Level 2 — 2420-byte signature' },
-  0x2: { name: 'CKP_ML_DSA_65', description: 'NIST Level 3 — 3309-byte signature' },
-  0x3: { name: 'CKP_ML_DSA_87', description: 'NIST Level 5 — 4627-byte signature' },
+  0x1: { name: 'CKP_ML_DSA_44', description: 'NIST Level 2 — 2420 B signature' },
+  0x2: { name: 'CKP_ML_DSA_65', description: 'NIST Level 3 — 3309 B signature' },
+  0x3: { name: 'CKP_ML_DSA_87', description: 'NIST Level 5 — 4627 B signature' },
 }
 
 // CKP_ SLH-DSA parameter sets (pkcs11t.h ordering: interleaved SHA2/SHAKE per security level)
 export const CKP_SLH_DSA: Record<number, ConstEntry> = {
-  0x1: { name: 'CKP_SLH_DSA_SHA2_128S', description: 'NIST Level 1 — 7856-byte signature, SHA2' },
-  0x2: { name: 'CKP_SLH_DSA_SHAKE_128S', description: 'NIST Level 1 — 7856-byte signature, SHAKE' },
+  0x1: { name: 'CKP_SLH_DSA_SHA2_128S', description: 'NIST Level 1 — 7856 B signature, SHA2' },
+  0x2: { name: 'CKP_SLH_DSA_SHAKE_128S', description: 'NIST Level 1 — 7856 B signature, SHAKE' },
   0x3: {
     name: 'CKP_SLH_DSA_SHA2_128F',
-    description: 'NIST Level 1 — 17088-byte signature, SHA2 (fast)',
+    description: 'NIST Level 1 — 17088 B signature, SHA2 (fast)',
   },
   0x4: {
     name: 'CKP_SLH_DSA_SHAKE_128F',
-    description: 'NIST Level 1 — 17088-byte signature, SHAKE (fast)',
+    description: 'NIST Level 1 — 17088 B signature, SHAKE (fast)',
   },
-  0x5: { name: 'CKP_SLH_DSA_SHA2_192S', description: 'NIST Level 3 — 16224-byte signature, SHA2' },
+  0x5: { name: 'CKP_SLH_DSA_SHA2_192S', description: 'NIST Level 3 — 16224 B signature, SHA2' },
   0x6: {
     name: 'CKP_SLH_DSA_SHAKE_192S',
-    description: 'NIST Level 3 — 16224-byte signature, SHAKE',
+    description: 'NIST Level 3 — 16224 B signature, SHAKE',
   },
   0x7: {
     name: 'CKP_SLH_DSA_SHA2_192F',
-    description: 'NIST Level 3 — 35664-byte signature, SHA2 (fast)',
+    description: 'NIST Level 3 — 35664 B signature, SHA2 (fast)',
   },
   0x8: {
     name: 'CKP_SLH_DSA_SHAKE_192F',
-    description: 'NIST Level 3 — 35664-byte signature, SHAKE (fast)',
+    description: 'NIST Level 3 — 35664 B signature, SHAKE (fast)',
   },
-  0x9: { name: 'CKP_SLH_DSA_SHA2_256S', description: 'NIST Level 5 — 29792-byte signature, SHA2' },
+  0x9: { name: 'CKP_SLH_DSA_SHA2_256S', description: 'NIST Level 5 — 29792 B signature, SHA2' },
   0xa: {
     name: 'CKP_SLH_DSA_SHAKE_256S',
-    description: 'NIST Level 5 — 29792-byte signature, SHAKE',
+    description: 'NIST Level 5 — 29792 B signature, SHAKE',
   },
   0xb: {
     name: 'CKP_SLH_DSA_SHA2_256F',
-    description: 'NIST Level 5 — 49856-byte signature, SHA2 (fast)',
+    description: 'NIST Level 5 — 49856 B signature, SHA2 (fast)',
   },
   0xc: {
     name: 'CKP_SLH_DSA_SHAKE_256F',
-    description: 'NIST Level 5 — 49856-byte signature, SHAKE (fast)',
+    description: 'NIST Level 5 — 49856 B signature, SHAKE (fast)',
   },
 }
 
@@ -417,7 +417,7 @@ export const CKP_COMP_KEM: Record<number, ConstEntry> = Object.fromEntries(
     s.ckp,
     {
       name: s.ckpName,
-      description: `${s.ml} + ${s.trad} — ${s.draftName} (${s.oid}); ciphertext ${s.ciphertextBytes} B, 32-byte secret`,
+      description: `${s.ml} + ${s.trad} — ${s.draftName} (${s.oid}); ciphertext ${s.ciphertextBytes} B, 32 B secret`,
     },
   ])
 )
@@ -998,14 +998,13 @@ const readMuGenParams = (
   if (pTR && trLen)
     rows.push({
       name: 'pTR',
-      value: `precomputed tr (${trLen} bytes)`,
-      note: trLen === 64 ? 'tr = H(pk), 64 bytes (FIPS 204)' : 'FIPS 204 tr is 64 bytes',
+      value: `precomputed tr (${trLen} B)`,
+      note: trLen === 64 ? 'tr = H(pk), 64 B (FIPS 204)' : 'FIPS 204 tr is 64 B',
     })
   if (!hKey && !(pTR && trLen)) rows.push({ name: 'hKey / pTR', value: 'neither given' })
   rows.push({
     name: 'Context',
-    value:
-      ctxLen && pCtx ? `${ctxLen} bytes [${safeReadBytesAsHex(M, pCtx, ctxLen, 16)}]` : 'empty',
+    value: ctxLen && pCtx ? `${ctxLen} B [${safeReadBytesAsHex(M, pCtx, ctxLen, 16)}]` : 'empty',
   })
   return rows
 }
@@ -1138,7 +1137,7 @@ const readTemplate = (
         } catch {
           hexSnippet = '(unreadable)'
         }
-        value = { kind: 'bytes', display: `${valLen} bytes  [${hexSnippet}]` }
+        value = { kind: 'bytes', display: `${valLen} B  [${hexSnippet}]` }
       }
 
       result.push({
@@ -1230,7 +1229,7 @@ const decodeInitToken = (M: SoftHSMModule, args: number[]): Pkcs11LogInspect => 
         primitives: [
           { name: 'slotID', value: String(args[0] ?? '?') },
           { name: 'ulPinLen', value: String(args[2] ?? '?') },
-          { name: 'pLabel', value: label, note: '32-byte blank-padded UTF-8 field' },
+          { name: 'pLabel', value: label, note: '32 B blank-padded UTF-8 field' },
         ],
       },
     ],
@@ -1345,7 +1344,7 @@ const decodeEncapsulateKey = (M: SoftHSMModule, args: number[], rv: number): Pkc
   if (isOk && ctLenPtr) {
     const ctLen = safeRead32(M, ctLenPtr)
     if (ctLen !== null) {
-      outputs.push({ name: '*pulCiphertextLen', value: `${ctLen} bytes` })
+      outputs.push({ name: '*pulCiphertextLen', value: `${ctLen} B` })
       if (isCompKem) {
         const sp = splitCompositeCiphertext(ctLen, readKeyParamSet(M, args[0] ?? 0, hPublicKey))
         if (sp) outputs.push(...splitRows('Ciphertext', sp))
@@ -1396,7 +1395,7 @@ const decodeDecapsulateKey = (M: SoftHSMModule, args: number[], rv: number): Pkc
     label: 'Parameters',
     primitives: [
       { name: 'hPrivateKey', value: String(hPrivateKey) },
-      { name: 'ulCiphertextLen', value: `${ctLen} bytes` },
+      { name: 'ulCiphertextLen', value: `${ctLen} B` },
       ...(split ? splitRows('Ciphertext', split) : []),
     ],
   })
@@ -1500,7 +1499,7 @@ const decodeSignMessage = (M: SoftHSMModule, args: number[], rv: number): Pkcs11
     {
       label: 'Parameters',
       primitives: [
-        { name: 'ulDataLen', value: `${dataLen} bytes` },
+        { name: 'ulDataLen', value: `${dataLen} B` },
         { name: 'Data Payload', value: safeReadBytesAsHex(M, pData, dataLen) },
         {
           name: 'pSignature',
@@ -1518,7 +1517,7 @@ const decodeSignMessage = (M: SoftHSMModule, args: number[], rv: number): Pkcs11
   if ((rv === 0 || rv === 0x150) && sigLenPtr) {
     const sigLen = safeRead32(M, sigLenPtr)
     if (sigLen !== null) {
-      outputs.push({ name: '*pulSignatureLen', value: `${sigLen} bytes` })
+      outputs.push({ name: '*pulSignatureLen', value: `${sigLen} B` })
       if (pSignature !== 0 && rv === 0) {
         outputs.push({
           name: 'Signature Payload',
@@ -1547,9 +1546,9 @@ const decodeVerifyMessage = (M: SoftHSMModule, args: number[], rv: number): Pkcs
     {
       label: 'Parameters',
       primitives: [
-        { name: 'ulDataLen', value: `${dataLen} bytes` },
+        { name: 'ulDataLen', value: `${dataLen} B` },
         { name: 'Data Payload', value: safeReadBytesAsHex(M, pData, dataLen) },
-        { name: 'ulSignatureLen', value: `${sigLen} bytes` },
+        { name: 'ulSignatureLen', value: `${sigLen} B` },
         { name: 'Signature Payload', value: safeReadBytesAsHex(M, pSignature, sigLen) },
       ],
     },
@@ -1581,7 +1580,7 @@ const decodeSignFinal = (M: SoftHSMModule, args: number[], rv: number): Pkcs11Lo
   const outputs: Pkcs11LogInspect['outputs'] = []
   if ((rv === 0 || rv === 0x150) && sigLenPtr) {
     const sigLen = safeRead32(M, sigLenPtr)
-    if (sigLen !== null) outputs.push({ name: '*pulSignatureLen', value: `${sigLen} bytes` })
+    if (sigLen !== null) outputs.push({ name: '*pulSignatureLen', value: `${sigLen} B` })
   }
   return {
     inputs: [{ label: 'Parameters', primitives: [{ name: '(multi-part finalize)', value: '' }] }],
@@ -1780,7 +1779,7 @@ const decodeSign = (M: SoftHSMModule, args: number[], rv: number): Pkcs11LogInsp
     {
       label: 'Parameters',
       primitives: [
-        { name: 'ulDataLen', value: `${dataLen} bytes` },
+        { name: 'ulDataLen', value: `${dataLen} B` },
         { name: 'Data Payload', value: safeReadBytesAsHex(M, pData, dataLen) },
         {
           name: 'pSignature',
@@ -1796,7 +1795,7 @@ const decodeSign = (M: SoftHSMModule, args: number[], rv: number): Pkcs11LogInsp
   if ((rv === 0 || rv === 0x150) && sigLenPtr) {
     const sigLen = safeRead32(M, sigLenPtr)
     if (sigLen !== null) {
-      outputs.push({ name: '*pulSignatureLen', value: `${sigLen} bytes` })
+      outputs.push({ name: '*pulSignatureLen', value: `${sigLen} B` })
       if (pSignature !== 0 && rv === 0) {
         outputs.push({
           name: 'Signature Payload',
@@ -1841,9 +1840,9 @@ const decodeVerify = (M: SoftHSMModule, args: number[], rv: number): Pkcs11LogIn
       {
         label: 'Parameters',
         primitives: [
-          { name: 'ulDataLen', value: `${dataLen} bytes` },
+          { name: 'ulDataLen', value: `${dataLen} B` },
           { name: 'Data Payload', value: safeReadBytesAsHex(M, pData, dataLen) },
-          { name: 'ulSignatureLen', value: `${sigLen} bytes` },
+          { name: 'ulSignatureLen', value: `${sigLen} B` },
           { name: 'Signature Payload', value: safeReadBytesAsHex(M, pSignature, sigLen) },
           ...compositeSignatureRows('verify', args[0] ?? 0, sigLen),
         ],
@@ -1890,7 +1889,7 @@ const decodeEncrypt = (M: SoftHSMModule, args: number[], rv: number): Pkcs11LogI
     {
       label: 'Parameters',
       primitives: [
-        { name: 'ulDataLen', value: `${dataLen} bytes` },
+        { name: 'ulDataLen', value: `${dataLen} B` },
         { name: 'Plaintext Payload', value: safeReadBytesAsHex(M, pData, dataLen) },
         {
           name: 'pEncryptedData',
@@ -1905,7 +1904,7 @@ const decodeEncrypt = (M: SoftHSMModule, args: number[], rv: number): Pkcs11LogI
   if ((rv === 0 || rv === 0x150) && outLenPtr) {
     const outLen = safeRead32(M, outLenPtr)
     if (outLen !== null) {
-      outputs.push({ name: '*pulEncryptedDataLen', value: `${outLen} bytes` })
+      outputs.push({ name: '*pulEncryptedDataLen', value: `${outLen} B` })
       if (pOut !== 0 && rv === 0) {
         outputs.push({ name: 'Ciphertext Payload', value: safeReadBytesAsHex(M, pOut, outLen) })
       }
@@ -1944,7 +1943,7 @@ const decodeDecrypt = (M: SoftHSMModule, args: number[], rv: number): Pkcs11LogI
     {
       label: 'Parameters',
       primitives: [
-        { name: 'ulEncryptedDataLen', value: `${encDataLen} bytes` },
+        { name: 'ulEncryptedDataLen', value: `${encDataLen} B` },
         { name: 'Ciphertext Payload', value: safeReadBytesAsHex(M, pEncData, encDataLen) },
         {
           name: 'pData',
@@ -1959,7 +1958,7 @@ const decodeDecrypt = (M: SoftHSMModule, args: number[], rv: number): Pkcs11LogI
   if ((rv === 0 || rv === 0x150) && outLenPtr) {
     const outLen = safeRead32(M, outLenPtr)
     if (outLen !== null) {
-      outputs.push({ name: '*pulDataLen', value: `${outLen} bytes` })
+      outputs.push({ name: '*pulDataLen', value: `${outLen} B` })
       if (pOut !== 0 && rv === 0) {
         outputs.push({ name: 'Plaintext Payload', value: safeReadBytesAsHex(M, pOut, outLen) })
       }
@@ -2039,7 +2038,7 @@ const decodeDigest = (M: SoftHSMModule, args: number[], rv: number): Pkcs11LogIn
     {
       label: 'Parameters',
       primitives: [
-        { name: 'ulDataLen', value: `${dataLen} bytes` },
+        { name: 'ulDataLen', value: `${dataLen} B` },
         { name: 'Data Payload', value: safeReadBytesAsHex(M, pData, dataLen) },
         {
           name: 'pDigest',
@@ -2054,7 +2053,7 @@ const decodeDigest = (M: SoftHSMModule, args: number[], rv: number): Pkcs11LogIn
   if ((rv === 0 || rv === 0x150) && digestLenPtr) {
     const digestLen = safeRead32(M, digestLenPtr)
     if (digestLen !== null) {
-      outputs.push({ name: '*pulDigestLen', value: `${digestLen} bytes` })
+      outputs.push({ name: '*pulDigestLen', value: `${digestLen} B` })
       if (pDigest !== 0 && rv === 0) {
         outputs.push({ name: 'Digest Payload', value: safeReadBytesAsHex(M, pDigest, digestLen) })
       }
@@ -2095,7 +2094,7 @@ const decodeWrapKey = (M: SoftHSMModule, args: number[], rv: number): Pkcs11LogI
   if ((rv === 0 || rv === 0x150) && outLenPtr) {
     const outLen = safeRead32(M, outLenPtr)
     if (outLen !== null) {
-      outputs.push({ name: '*pulWrappedKeyLen', value: `${outLen} bytes` })
+      outputs.push({ name: '*pulWrappedKeyLen', value: `${outLen} B` })
       if (pOut !== 0 && rv === 0) {
         outputs.push({ name: 'Wrapped Key Payload', value: safeReadBytesAsHex(M, pOut, outLen) })
       }
@@ -2124,7 +2123,7 @@ const decodeUnwrapKey = (M: SoftHSMModule, args: number[], rv: number): Pkcs11Lo
     label: 'Parameters',
     primitives: [
       { name: 'hUnwrappingKey', value: String(hUnwrappingKey) },
-      { name: 'ulWrappedKeyLen', value: `${wrappedKeyLen} bytes` },
+      { name: 'ulWrappedKeyLen', value: `${wrappedKeyLen} B` },
       { name: 'Wrapped Key Payload', value: safeReadBytesAsHex(M, pWrappedKey, wrappedKeyLen) },
     ],
   })
@@ -2316,7 +2315,7 @@ const decodeDigestUpdate = (M: SoftHSMModule, args: number[]): Pkcs11LogInspect 
       {
         label: 'Parameters',
         primitives: [
-          { name: 'ulPartLen', value: `${partLen} bytes` },
+          { name: 'ulPartLen', value: `${partLen} B` },
           { name: 'Data Part', value: safeReadBytesAsHex(M, pPart, partLen) },
         ],
       },
@@ -2345,7 +2344,7 @@ const decodeDigestFinal = (M: SoftHSMModule, args: number[], rv: number): Pkcs11
   if ((rv === 0 || rv === 0x150) && digestLenPtr) {
     const digestLen = safeRead32(M, digestLenPtr)
     if (digestLen !== null) {
-      outputs.push({ name: '*pulDigestLen', value: `${digestLen} bytes` })
+      outputs.push({ name: '*pulDigestLen', value: `${digestLen} B` })
       if (pDigest !== 0 && rv === 0)
         outputs.push({ name: 'Digest Payload', value: safeReadBytesAsHex(M, pDigest, digestLen) })
     }
@@ -2368,7 +2367,7 @@ const decodeSignUpdate = (M: SoftHSMModule, args: number[]): Pkcs11LogInspect =>
       {
         label: 'Parameters',
         primitives: [
-          { name: 'ulPartLen', value: `${partLen} bytes` },
+          { name: 'ulPartLen', value: `${partLen} B` },
           { name: 'Data Part', value: safeReadBytesAsHex(M, pPart, partLen) },
         ],
       },
@@ -2398,7 +2397,7 @@ const decodeClassicSignFinal = (M: SoftHSMModule, args: number[], rv: number): P
   if ((rv === 0 || rv === 0x150) && sigLenPtr) {
     const sigLen = safeRead32(M, sigLenPtr)
     if (sigLen !== null) {
-      outputs.push({ name: '*pulSignatureLen', value: `${sigLen} bytes` })
+      outputs.push({ name: '*pulSignatureLen', value: `${sigLen} B` })
       if (pSignature !== 0 && rv === 0)
         outputs.push({
           name: 'Signature Payload',
@@ -2426,7 +2425,7 @@ const decodeSeedRandom = (M: SoftHSMModule, args: number[]): Pkcs11LogInspect =>
       {
         label: 'Parameters',
         primitives: [
-          { name: 'ulSeedLen', value: `${seedLen} bytes` },
+          { name: 'ulSeedLen', value: `${seedLen} B` },
           { name: 'Seed', value: safeReadBytesAsHex(M, pSeed, seedLen) },
         ],
       },
@@ -2477,7 +2476,7 @@ const decodeWrapKeyAuthenticated = (
   if ((rv === 0 || rv === 0x150) && outLenPtr) {
     const outLen = safeRead32(M, outLenPtr)
     if (outLen !== null) {
-      outputs.push({ name: '*pulWrappedKeyLen', value: `${outLen} bytes` })
+      outputs.push({ name: '*pulWrappedKeyLen', value: `${outLen} B` })
       if (pOut !== 0 && rv === 0)
         outputs.push({ name: 'Wrapped Key Payload', value: safeReadBytesAsHex(M, pOut, outLen) })
     }
@@ -2514,7 +2513,7 @@ const decodeUnwrapKeyAuthenticated = (
     label: 'Parameters',
     primitives: [
       { name: 'hUnwrappingKey', value: String(hUnwrappingKey) },
-      { name: 'ulWrappedKeyLen', value: `${wrappedKeyLen} bytes` },
+      { name: 'ulWrappedKeyLen', value: `${wrappedKeyLen} B` },
       { name: 'Wrapped Key Payload', value: safeReadBytesAsHex(M, pWrappedKey, wrappedKeyLen) },
       ...(aadLen > 0
         ? [{ name: 'AAD', value: safeReadBytesAsHex(M, pAad, aadLen) }]
@@ -2570,7 +2569,7 @@ const lenAndPayload = (
   if ((rv === 0 || rv === 0x150) && pulLen) {
     const n = safeRead32(M, pulLen)
     if (n !== null) {
-      rows.push({ name: lenName, value: `${n} bytes` })
+      rows.push({ name: lenName, value: `${n} B` })
       if (pOut !== 0 && rv === 0 && n > 0)
         rows.push({ name: payloadName, value: safeReadBytesAsHex(M, pOut, n) })
     }
@@ -2753,15 +2752,15 @@ const readHpkeParamsSection = (M: SoftHSMModule, mechPtr: number): InspectSectio
     { name: 'mode', value: idName(CKZ_HPKE_MODE_TABLE, w(3)) },
   ]
   if (w(4)) rows.push({ name: 'hPsk', value: String(w(4)) })
-  if (w(6)) rows.push({ name: 'pskId', value: `${w(6)} bytes` })
+  if (w(6)) rows.push({ name: 'pskId', value: `${w(6)} B` })
   rows.push({
     name: 'info',
-    value: w(8) ? `${w(8)} bytes  [${safeReadBytesAsHex(M, w(7), w(8), 16)}]` : 'empty',
+    value: w(8) ? `${w(8)} B  [${safeReadBytesAsHex(M, w(7), w(8), 16)}]` : 'empty',
   })
   if (w(9))
     rows.push({ name: 'hSenderStaticKey', value: String(w(9)), note: 'Auth mode sender key' })
   if (w(11))
-    rows.push({ name: 'senderPk', value: `${w(11)} bytes`, note: 'Auth mode sender public key' })
+    rows.push({ name: 'senderPk', value: `${w(11)} B`, note: 'Auth mode sender public key' })
   if (w(12) && w(13)) {
     const nonce = safeReadBytesAsHex(M, w(12), w(13))
     if (nonce && !/^0+$/.test(nonce))
@@ -2776,7 +2775,7 @@ const readHpkeParamsSection = (M: SoftHSMModule, mechPtr: number): InspectSectio
   if (w(16))
     rows.push({
       name: 'ephemeralSeed',
-      value: `${w(16)} bytes`,
+      value: `${w(16)} B`,
       note: 'Fixed encapsulation randomness — known-answer tests only',
     })
   return { label: 'CK_HPKE_PARAMS', primitives: rows }
@@ -2789,7 +2788,7 @@ const decodeGenerateRandom = (M: SoftHSMModule, args: number[], rv: number): Pkc
   const p = args[1] ?? 0
   const n = args[2] ?? 0
   return paramsOnly(
-    [{ name: 'ulRandomLen', value: `${n} bytes` }],
+    [{ name: 'ulRandomLen', value: `${n} B` }],
     'PKCS#11 v3.2 §5.19 (C_GenerateRandom)',
     rv === 0 && p && n ? [{ name: 'Random Data', value: safeReadBytesAsHex(M, p, n) }] : undefined
   )
@@ -2807,7 +2806,7 @@ const decodeUpdateWithOutput =
     const pOut = args[3] ?? 0
     return paramsOnly(
       [
-        { name: 'ulPartLen', value: `${inLen} bytes` },
+        { name: 'ulPartLen', value: `${inLen} B` },
         { name: inName, value: safeReadBytesAsHex(M, pIn, inLen) },
         outPtrRow('pOutPart', pOut),
       ],
@@ -2832,7 +2831,7 @@ const decodeFinalWithOutput =
 const decodeVerifyUpdate = (M: SoftHSMModule, args: number[]): Pkcs11LogInspect =>
   paramsOnly(
     [
-      { name: 'ulPartLen', value: `${args[2] ?? 0} bytes` },
+      { name: 'ulPartLen', value: `${args[2] ?? 0} B` },
       { name: 'Data Part', value: safeReadBytesAsHex(M, args[1] ?? 0, args[2] ?? 0) },
     ],
     'PKCS#11 v3.2 §5.19 (C_VerifyUpdate)'
@@ -2847,7 +2846,7 @@ const decodeClassicVerifyFinal = (
   const sigLen = args[2] ?? 0
   return paramsOnly(
     [
-      { name: 'ulSignatureLen', value: `${sigLen} bytes` },
+      { name: 'ulSignatureLen', value: `${sigLen} B` },
       { name: 'Signature Payload', value: safeReadBytesAsHex(M, args[1] ?? 0, sigLen) },
       ...compositeSignatureRows('verify', args[0] ?? 0, sigLen),
     ],
@@ -2867,7 +2866,7 @@ const decodeVerifySignatureInit = (M: SoftHSMModule, args: number[]): Pkcs11LogI
   const sigLen = args[4] ?? 0
   const rows: Row[] = [
     { name: 'hKey', value: String(hKey) },
-    { name: 'ulSignatureLen', value: `${sigLen} bytes` },
+    { name: 'ulSignatureLen', value: `${sigLen} B` },
     { name: 'Signature Payload', value: safeReadBytesAsHex(M, args[3] ?? 0, sigLen) },
   ]
   if (mechType !== null && isCompSigMech(mechType)) {
@@ -2887,7 +2886,7 @@ const decodeVerifySignatureInit = (M: SoftHSMModule, args: number[]): Pkcs11LogI
 const decodeVerifySignature = (M: SoftHSMModule, args: number[], rv: number): Pkcs11LogInspect =>
   paramsOnly(
     [
-      { name: 'ulDataLen', value: `${args[2] ?? 0} bytes` },
+      { name: 'ulDataLen', value: `${args[2] ?? 0} B` },
       { name: 'Data Payload', value: safeReadBytesAsHex(M, args[1] ?? 0, args[2] ?? 0) },
     ],
     'PKCS#11 v3.2 §5.20 (C_VerifySignature)',
@@ -2898,7 +2897,7 @@ const decodeVerifySignature = (M: SoftHSMModule, args: number[], rv: number): Pk
 const decodeVerifySignatureUpdate = (M: SoftHSMModule, args: number[]): Pkcs11LogInspect =>
   paramsOnly(
     [
-      { name: 'ulPartLen', value: `${args[2] ?? 0} bytes` },
+      { name: 'ulPartLen', value: `${args[2] ?? 0} B` },
       { name: 'Data Part', value: safeReadBytesAsHex(M, args[1] ?? 0, args[2] ?? 0) },
     ],
     'PKCS#11 v3.2 §5.20 (C_VerifySignatureUpdate)'
@@ -2932,7 +2931,7 @@ const decodeRecoverInit =
 const decodeSignRecover = (M: SoftHSMModule, args: number[], rv: number): Pkcs11LogInspect =>
   paramsOnly(
     [
-      { name: 'ulDataLen', value: `${args[2] ?? 0} bytes` },
+      { name: 'ulDataLen', value: `${args[2] ?? 0} B` },
       { name: 'Data Payload', value: safeReadBytesAsHex(M, args[1] ?? 0, args[2] ?? 0) },
       outPtrRow('pSignature', args[3] ?? 0),
     ],
@@ -2944,7 +2943,7 @@ const decodeSignRecover = (M: SoftHSMModule, args: number[], rv: number): Pkcs11
 const decodeVerifyRecover = (M: SoftHSMModule, args: number[], rv: number): Pkcs11LogInspect =>
   paramsOnly(
     [
-      { name: 'ulSignatureLen', value: `${args[2] ?? 0} bytes` },
+      { name: 'ulSignatureLen', value: `${args[2] ?? 0} B` },
       { name: 'Signature Payload', value: safeReadBytesAsHex(M, args[1] ?? 0, args[2] ?? 0) },
       outPtrRow('pData', args[3] ?? 0),
     ],
@@ -2964,9 +2963,9 @@ const messageParamRows = (M: SoftHSMModule, p: number, len: number): Row[] => {
   return sp
     ? [
         { name: 'hedgeVariant', value: sp.hedgeName, note: sp.hedgeDescription },
-        { name: 'ulContextLen', value: `${sp.contextLen} bytes`, note: sp.contextHex },
+        { name: 'ulContextLen', value: `${sp.contextLen} B`, note: sp.contextHex },
       ]
-    : [{ name: 'pParameter', value: `${len} bytes  [${safeReadBytesAsHex(M, p, len, 16)}]` }]
+    : [{ name: 'pParameter', value: `${len} B  [${safeReadBytesAsHex(M, p, len, 16)}]` }]
 }
 
 /** C_SignMessageBegin / C_VerifyMessageBegin (hSession, pParameter, ulParameterLen) */
@@ -2986,7 +2985,7 @@ const decodeSignMessageNext = (M: SoftHSMModule, args: number[], rv: number): Pk
   return paramsOnly(
     [
       ...messageParamRows(M, args[1] ?? 0, args[2] ?? 0),
-      { name: 'ulDataLen', value: `${args[4] ?? 0} bytes` },
+      { name: 'ulDataLen', value: `${args[4] ?? 0} B` },
       { name: 'Data Part', value: safeReadBytesAsHex(M, args[3] ?? 0, args[4] ?? 0) },
       {
         name: 'pulSignatureLen',
@@ -3010,11 +3009,11 @@ const decodeVerifyMessageNext = (
   const sigLen = args[6] ?? 0
   const rows: Row[] = [
     ...messageParamRows(M, args[1] ?? 0, args[2] ?? 0),
-    { name: 'ulDataLen', value: `${args[4] ?? 0} bytes` },
+    { name: 'ulDataLen', value: `${args[4] ?? 0} B` },
     { name: 'Data Part', value: safeReadBytesAsHex(M, args[3] ?? 0, args[4] ?? 0) },
   ]
   if (pSig) {
-    rows.push({ name: 'ulSignatureLen', value: `${sigLen} bytes`, note: 'Last part — checked now' })
+    rows.push({ name: 'ulSignatureLen', value: `${sigLen} B`, note: 'Last part — checked now' })
     rows.push({ name: 'Signature Payload', value: safeReadBytesAsHex(M, pSig, sigLen) })
   } else rows.push({ name: 'pSignature', value: 'NULL', note: 'More parts follow' })
   return paramsOnly(
@@ -3053,7 +3052,7 @@ const aeadMessageParamRows = (M: SoftHSMModule, p: number, len: number): Row[] =
   if (len === 24) {
     const tagBytes = Math.floor(w(5) / 8)
     return [
-      { name: 'IV', value: `${w(1)} bytes  [${safeReadBytesAsHex(M, w(0), w(1))}]` },
+      { name: 'IV', value: `${w(1)} B  [${safeReadBytesAsHex(M, w(0), w(1))}]` },
       { name: 'ulIvFixedBits', value: String(w(2)) },
       { name: 'ivGenerator', value: CKG_TABLE[w(3)] ?? `0x${w(3).toString(16)}` },
       { name: 'Tag', value: `${w(5)} bits  [${safeReadBytesAsHex(M, w(4), tagBytes)}]` },
@@ -3061,17 +3060,17 @@ const aeadMessageParamRows = (M: SoftHSMModule, p: number, len: number): Row[] =
   }
   if (len === 28)
     return [
-      { name: 'ulDataLen', value: `${w(0)} bytes` },
-      { name: 'Nonce', value: `${w(2)} bytes  [${safeReadBytesAsHex(M, w(1), w(2))}]` },
+      { name: 'ulDataLen', value: `${w(0)} B` },
+      { name: 'Nonce', value: `${w(2)} B  [${safeReadBytesAsHex(M, w(1), w(2))}]` },
       { name: 'nonceGenerator', value: CKG_TABLE[w(4)] ?? `0x${w(4).toString(16)}` },
-      { name: 'MAC', value: `${w(6)} bytes  [${safeReadBytesAsHex(M, w(5), w(6))}]` },
+      { name: 'MAC', value: `${w(6)} B  [${safeReadBytesAsHex(M, w(5), w(6))}]` },
     ]
   if (len === 12)
     return [
-      { name: 'Nonce', value: `${w(1)} bytes  [${safeReadBytesAsHex(M, w(0), w(1))}]` },
-      { name: 'Tag', value: `16 bytes  [${safeReadBytesAsHex(M, w(2), 16)}]` },
+      { name: 'Nonce', value: `${w(1)} B  [${safeReadBytesAsHex(M, w(0), w(1))}]` },
+      { name: 'Tag', value: `16 B  [${safeReadBytesAsHex(M, w(2), 16)}]` },
     ]
-  return [{ name: 'pParameter', value: `${len} bytes  [${safeReadBytesAsHex(M, p, len, 16)}]` }]
+  return [{ name: 'pParameter', value: `${len} B  [${safeReadBytesAsHex(M, p, len, 16)}]` }]
 }
 
 /** C_EncryptMessage(hSession, pParameter, ulParameterLen, pAssociatedData, ulAssociatedDataLen,
@@ -3091,9 +3090,9 @@ const decodeCipherMessage =
         {
           label: 'Parameters',
           primitives: [
-            { name: 'ulAssociatedDataLen', value: `${args[4] ?? 0} bytes` },
+            { name: 'ulAssociatedDataLen', value: `${args[4] ?? 0} B` },
             { name: 'Associated Data', value: safeReadBytesAsHex(M, args[3] ?? 0, args[4] ?? 0) },
-            { name: `ul${inName}Len`, value: `${args[6] ?? 0} bytes` },
+            { name: `ul${inName}Len`, value: `${args[6] ?? 0} B` },
             { name: `${inName} Payload`, value: safeReadBytesAsHex(M, args[5] ?? 0, args[6] ?? 0) },
             outPtrRow(isDecrypt ? 'pPlaintext' : 'pCiphertext', args[7] ?? 0),
           ],
@@ -3133,7 +3132,7 @@ const decodeCipherMessageBegin =
       {
         label: 'Parameters',
         primitives: [
-          { name: 'ulAssociatedDataLen', value: `${args[4] ?? 0} bytes` },
+          { name: 'ulAssociatedDataLen', value: `${args[4] ?? 0} B` },
           { name: 'Associated Data', value: safeReadBytesAsHex(M, args[3] ?? 0, args[4] ?? 0) },
         ],
       },
@@ -3156,7 +3155,7 @@ const decodeCipherMessageNext =
         {
           label: 'Parameters',
           primitives: [
-            { name: 'ulPartLen', value: `${args[4] ?? 0} bytes` },
+            { name: 'ulPartLen', value: `${args[4] ?? 0} B` },
             { name: 'Data Part', value: safeReadBytesAsHex(M, args[3] ?? 0, args[4] ?? 0) },
             {
               name: 'flags',
@@ -3418,7 +3417,7 @@ const decodeGetOperationState = (M: SoftHSMModule, args: number[], rv: number) =
 const decodeSetOperationState = (_M: SoftHSMModule, args: number[]) =>
   paramsOnly(
     [
-      { name: 'ulOperationStateLen', value: `${args[2] ?? 0} bytes` },
+      { name: 'ulOperationStateLen', value: `${args[2] ?? 0} B` },
       { name: 'hEncryptionKey', value: String(args[3] ?? 0) },
       { name: 'hAuthenticationKey', value: String(args[4] ?? 0) },
     ],
@@ -3453,7 +3452,7 @@ const decodeGetObjectSize = (M: SoftHSMModule, args: number[], rv: number) => {
       ? [
           {
             name: '*pulSize',
-            value: n === 0xffffffff ? 'CK_UNAVAILABLE_INFORMATION' : `${n} bytes`,
+            value: n === 0xffffffff ? 'CK_UNAVAILABLE_INFORMATION' : `${n} B`,
           },
         ]
       : undefined
@@ -3509,7 +3508,7 @@ const decodeAsync =
     }
     if (fn === 'C_AsyncJoin') {
       rows.push({ name: 'ulID', value: String(args[2] ?? 0) })
-      rows.push({ name: 'ulData', value: `${args[4] ?? 0} bytes` })
+      rows.push({ name: 'ulData', value: `${args[4] ?? 0} B` })
     }
     return paramsOnly(rows, `PKCS#11 v3.2 §5.23 (${fn})`, outputs)
   }

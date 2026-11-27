@@ -179,7 +179,7 @@ export const QUIZZES: Record<string, QuizQuestion[]> = {
         'It cannot be broken, because a KDF inside the KEM mixes the two secrets',
       ],
       answer: 1,
-      why: "RFC 10024 §4.3 defines the X25519MLKEM768 shared secret as the concatenation of the ML-KEM secret and the X25519 secret (64 bytes), which is what this engine returns: a raw secret, not a finished session key. In TLS 1.3 the key schedule (HKDF) then derives keys from it, and RFC 10024 §6 notes that the security analysis relies on the TLS 1.3 message transcript, so one cannot assume a similar hybridization is secure in other protocols. 'Secure while either algorithm survives' is therefore the goal for that construction, a hedge against ML-KEM being young AND X25519 being quantum-vulnerable, not a guarantee for every consumer of the raw secret.",
+      why: "RFC 10024 §4.3 defines the X25519MLKEM768 shared secret as the concatenation of the ML-KEM secret and the X25519 secret (64 B), which is what this engine returns: a raw secret, not a finished session key. In TLS 1.3 the key schedule (HKDF) then derives keys from it, and RFC 10024 §6 notes that the security analysis relies on the TLS 1.3 message transcript, so one cannot assume a similar hybridization is secure in other protocols. 'Secure while either algorithm survives' is therefore the goal for that construction, a hedge against ML-KEM being young AND X25519 being quantum-vulnerable, not a guarantee for every consumer of the raw secret.",
     },
     {
       q: 'How does your client code drive the hybrid — two algorithms, so two operations?',

@@ -15,6 +15,7 @@ import {
   type TrafficPattern,
 } from '../data/testingConstants'
 import { Button } from '@/components/ui/button'
+import { formatDuration } from '@/lib/format'
 
 // Retain the module's existing illustrative TCP payload-size assumption.
 const SAMPLE_MSS_BYTES = 1460
@@ -55,10 +56,9 @@ type MetricKey = (typeof METRICS)[number]['key']
 const ALG_SETS: AlgorithmSet[] = ['classical', 'hybrid', 'pure-pqc']
 
 const formatVal = (val: number, unit: string) => {
-  if (unit === 'ms' && val >= 1000) return `${(val / 1000).toFixed(1)}s`
-  if (unit === 'ms') return `${val}ms`
+  if (unit === 'ms') return formatDuration(val, 'ms')
   if (unit === 'KB') return `${val}KB`
-  return `${val}B`
+  return `${val} B`
 }
 
 const formatProductionVal = (val: number, unit: string) => {
@@ -71,7 +71,7 @@ const formatProductionVal = (val: number, unit: string) => {
 const barWidth = (val: number, maxVal: number) => Math.min(100, (val / maxVal) * 100)
 
 const formatRelativeChange = (classical: number, hybrid: number): string => {
-  if (classical === 0) return 'Relative change undefined: classical value is zero'
+  if (classical === 0) return 'Relative change cannot be calculated: classical value is zero'
   const change = ((hybrid - classical) / classical) * 100
   const direction = change > 0 ? 'increase' : change < 0 ? 'decrease' : 'change'
   return `${Math.abs(change).toFixed(2)}% ${direction} vs classical`
@@ -265,7 +265,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
             )}
             <Insight
               label="Large ClientHellos span several segments"
-              text={`A ClientHello of about 1,500 B spans two TCP segments at a 1,460-byte MSS, which is inside the initial window of up to 10 segments (14,600 B) that RFC 6928 applies in the first round-trip time. A flight larger than that window, such as a 17 KB composite certificate chain, takes more than one round trip. Some middleboxes assume the ClientHello fits in one packet, so measure with your own load balancers. One round trip on the selected network profile is ${NETWORK_PROFILE_LABELS[networkProfile].rttMs}ms.`}
+              text={`A ClientHello of about 1,500 B spans two TCP segments at a 1,460 B MSS, which is inside the initial window of up to 10 segments (14,600 B) that RFC 6928 applies in the first round-trip time. A flight larger than that window, such as a 17 KB composite certificate chain, takes more than one round trip. Some middleboxes assume the ClientHello fits in one packet, so measure with your own load balancers. One round trip on the selected network profile is ${NETWORK_PROFILE_LABELS[networkProfile].rttMs}ms.`}
             />
           </div>
         )}

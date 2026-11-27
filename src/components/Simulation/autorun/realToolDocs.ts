@@ -224,7 +224,7 @@ function initialScopingState(sector: DemoSector): { state: ScopingState; industr
           name: 'Core transaction database',
           priority: 'B',
           ownership: 'Internal',
-          notes: 'Long-lived secrecy data (>10yr)',
+          notes: 'Long-lived secrecy data (>10 yr)',
         },
         {
           name: 'Identity & access management',

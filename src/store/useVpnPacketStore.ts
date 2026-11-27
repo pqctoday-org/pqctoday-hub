@@ -55,7 +55,7 @@ export const useVpnPacketStore = create<VpnPacketState>()((set) => ({
           parseError = err instanceof Error ? err.message : String(err)
         }
       } else {
-        parseError = `Packet shorter than 28-byte ISAKMP header (${raw.bytes.length} bytes)`
+        parseError = `Packet shorter than 28 B ISAKMP header (${raw.bytes.length} B)`
       }
       const next: VpnPacket = {
         ...raw,

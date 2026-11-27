@@ -613,7 +613,7 @@ export const KEY_LIFECYCLE_IO: Record<LifecycleFlowId, StepIO[]> = {
     io(
       'Nothing from outside: the token’s entropy source.',
       'keygen',
-      'The DRBG draws a 32-byte seed and the secret is derived from it inside the mechanism, as for any FHE seed. The token records that it generated this seed.',
+      'The DRBG draws a 32 B seed and the secret is derived from it inside the mechanism, as for any FHE seed. The token records that it generated this seed.',
       'A new seed in the same parameter set, under a decryption policy at least as strict as the old seed’s. It never leaves the token.'
     ),
     io(

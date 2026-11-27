@@ -135,14 +135,14 @@ const JWT_PAYLOAD = `{
 const CHANGED_JWT_PAYLOAD = JWT_PAYLOAD.replace('"user-1234"', '"user-4321"')
 
 const MOCK_SIGNATURES: Record<SigningAlgorithm, string> = {
-  RS256: 'SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c...[RSA-2048 signature, 256 bytes total]',
-  ES256: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk...[ECDSA P-256 signature, 64 bytes total]',
+  RS256: 'SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c...[RSA-2048 signature, 256 B total]',
+  ES256: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk...[ECDSA P-256 signature, 64 B total]',
   'ML-DSA-44':
-    'zDtaWbLm8P3vK9nQeYfJcXsRuGhAiBoTkCdEmFgHjIlN...[ML-DSA-44 signature, 2420 bytes total — ~38x vs ES256]',
+    'zDtaWbLm8P3vK9nQeYfJcXsRuGhAiBoTkCdEmFgHjIlN...[ML-DSA-44 signature, 2420 B total — ~38x vs ES256]',
   'ML-DSA-65':
-    'pQ7rSvYwZnMuKoXlTbEcFdGhIjJkLmNoPqRsTuVwXyZa...[ML-DSA-65 signature, 3309 bytes total — ~13x vs RS256]',
+    'pQ7rSvYwZnMuKoXlTbEcFdGhIjJkLmNoPqRsTuVwXyZa...[ML-DSA-65 signature, 3309 B total — ~13x vs RS256]',
   'ML-DSA-87':
-    'aB3cD4eF5gH6iJ7kL8mN9oP0qR1sT2uV3wX4yZ5aB6cD7...[ML-DSA-87 signature, 4627 bytes total — ~18x vs RS256]',
+    'aB3cD4eF5gH6iJ7kL8mN9oP0qR1sT2uV3wX4yZ5aB6cD7...[ML-DSA-87 signature, 4627 B total — ~18x vs RS256]',
 }
 
 const ALGORITHM_NOTES: Record<SigningAlgorithm, string> = {
@@ -527,7 +527,7 @@ export const TokenMigrationLab: React.FC = () => {
           <div
             className={`text-xs font-bold mb-2 uppercase tracking-wide ${isQuantumSafe ? 'text-status-success' : 'text-status-error'}`}
           >
-            Signature ({displayedSigBytes.toLocaleString()} bytes)
+            Signature ({displayedSigBytes.toLocaleString()} B)
           </div>
           {signed && displayedSigHex ? (
             <>
@@ -540,7 +540,7 @@ export const TokenMigrationLab: React.FC = () => {
               </pre>
               <p className="mt-2 text-[10px] text-muted-foreground">
                 {liveSignatureHex
-                  ? `Signed via PKCS#11 v3.2 — ${displayedSigBytes.toLocaleString()} bytes`
+                  ? `Signed via PKCS#11 v3.2 — ${displayedSigBytes.toLocaleString()} B`
                   : 'Illustrative signature bytes'}
               </p>
             </>
@@ -603,7 +603,7 @@ export const TokenMigrationLab: React.FC = () => {
             >
               {sizeRatio}x
             </div>
-            <div className="text-[10px] text-muted-foreground">vs RS256 (256B)</div>
+            <div className="text-[10px] text-muted-foreground">vs RS256 (256 B)</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
             <div className="text-xl font-bold text-foreground">{algoData.timingMs}ms</div>
@@ -655,7 +655,7 @@ export const TokenMigrationLab: React.FC = () => {
                 <div
                   className={`text-[10px] w-14 shrink-0 font-mono ${isActive ? (id.startsWith('ML-DSA') ? 'text-status-success font-bold' : 'text-status-error font-bold') : 'text-muted-foreground'}`}
                 >
-                  {data.bytes.toLocaleString()}B
+                  {data.bytes.toLocaleString()} B
                 </div>
               </div>
             )

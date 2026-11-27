@@ -23,8 +23,8 @@ const SCENARIO_META: Record<
     badge: 'IND-CCA2 Compliant',
     tone: 'border-status-success/40 bg-status-success/10 text-status-success',
     summary:
-      'Received ciphertext c matches re-encrypted c′ across all 1,088 bytes. Constant-time cmov selects K′; K̄ = J(z || c) was still computed unconditionally so timing and power profiles match the tampered case.',
-    outcomeKey: "K' = 0x3b91...a02e (32-byte shared secret)",
+      'Received ciphertext c matches re-encrypted c′ across all 1,088 B. Constant-time cmov selects K′; K̄ = J(z || c) was still computed unconditionally so timing and power profiles match the tampered case.',
+    outcomeKey: "K' = 0x3b91...a02e (32 B shared secret)",
     apiStatus: 'OK (0x00)',
     timingProfile: 'Constant — 100% identical branch & memory trace',
   },
@@ -34,7 +34,7 @@ const SCENARIO_META: Record<
     tone: 'border-primary/40 bg-primary/10 text-primary',
     summary:
       'A single bit flipped in c causes K-PKE.Decrypt to yield corrupted m′, so re-encrypted c′ != c. Constant-time cmov silently selects pseudorandom K̄ = J(z || c) and returns OK — denying the attacker any validity oracle.',
-    outcomeKey: 'K̄ = J(z || c) = 0xc4a1...5b09 (32-byte pseudorandom key)',
+    outcomeKey: 'K̄ = J(z || c) = 0xc4a1...5b09 (32 B pseudorandom key)',
     apiStatus: 'OK (0x00 — no mismatch error returned)',
     timingProfile: 'Constant — indistinguishable from valid decapsulation',
   },

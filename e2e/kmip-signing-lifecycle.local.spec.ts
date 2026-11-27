@@ -42,7 +42,7 @@ for (const width of [1280, 390]) {
     const message = page.getByRole('textbox', { name: 'Sample message to sign' })
     await message.fill('KMIP sample for the lifecycle check')
     await sign.press('Enter')
-    await expect(result.getByText(/Signature is 3309 bytes/)).toBeVisible()
+    await expect(result.getByText(/Signature is 3309 B/)).toBeVisible()
     await verify.press('Enter')
     await expect(result.getByText(/Signature verification result: Valid\./i)).toBeVisible()
     await page.getByRole('button', { name: /Revoke, then try to Sign again/ }).press('Enter')
@@ -55,7 +55,7 @@ for (const width of [1280, 390]) {
     await activate.press('Enter')
     await expect(result.getByText(/the key is now Active/i)).toBeVisible()
     await sign.press('Enter')
-    await expect(result.getByText(/Signature is 3309 bytes/)).toBeVisible()
+    await expect(result.getByText(/Signature is 3309 B/)).toBeVisible()
 
     const algorithm = page.getByTestId('kmip-algo')
     await algorithm.getByRole('button', { name: 'Algorithm:' }).click()

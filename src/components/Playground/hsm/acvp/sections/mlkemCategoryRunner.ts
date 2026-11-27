@@ -76,7 +76,7 @@ export async function runMlkemCategory(ctx: MlkemCategoryRunnerCtx): Promise<voi
     }
     addLog(`[${eName}] Testing ${algo} Decapsulate KAT...`)
     addLog(
-      `  ACVP SK: ${test.sk.slice(0, 32)}… | CT[${test.ct.length / 2}B]: ${test.ct.slice(0, 32)}…`
+      `  ACVP SK: ${test.sk.slice(0, 32)}… | CT[${test.ct.length / 2} B]: ${test.ct.slice(0, 32)}…`
     )
     addLog(`  ACVP Expected SS: ${test.ss}`)
 
@@ -113,7 +113,7 @@ export async function runMlkemCategory(ctx: MlkemCategoryRunnerCtx): Promise<voi
           caseMeta: caseMeta7,
           referenceUrl,
           status: 'pass',
-          details: `SS[${recoveredSs.length}B]: ${ssHex} · ${lineage7}`,
+          details: `SS[${recoveredSs.length} B]: ${ssHex} · ${lineage7}`,
         })
         addLog(`[${eName}] [id:${id7}] ${algo} Decapsulate: PASS | SS: ${ssHex}`)
       } else {
@@ -251,7 +251,7 @@ export async function runMlkemCategory(ctx: MlkemCategoryRunnerCtx): Promise<voi
           testCase: 'Encap+Decap Round-Trip',
           referenceUrl,
           status: 'pass',
-          details: `SS[${encapSs.length}B]: ${ssHex} | ct=${ciphertextBytes.length}B`,
+          details: `SS[${encapSs.length} B]: ${ssHex} | ct=${ciphertextBytes.length} B`,
         })
         addLog(`[${eName}] [id:${id8}] ${kemAlgo} Round-Trip: PASS | SS: ${ssHex}`)
       } else {

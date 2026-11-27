@@ -336,7 +336,7 @@ export const CloudKmsKeyExchange: React.FC = () => {
               <li key={f.id} className="rounded-md border border-border/60 p-2 text-sm">
                 <p className="font-semibold">{f.title}</p>
                 <p className="text-xs text-muted-foreground">
-                  {r.sentBytes} bytes sent ({r.sentLabel})
+                  {r.sentBytes} B sent ({r.sentLabel})
                   {r.engineLabel ? `; engine: ${r.engineLabel}` : ''}; key recovered intact:{' '}
                   {r.verified ? 'yes' : 'no'}
                 </p>

@@ -76,7 +76,7 @@ export const OPENSSL_QUIZZES: Record<string, QuizQuestion[]> = {
   ],
   'key-establishment': [
     {
-      q: 'Who generated the 32-byte shared secret in this lesson — the caller (you) or the encapsulate operation?',
+      q: 'Who generated the 32 B shared secret in this lesson — the caller (you) or the encapsulate operation?',
       options: [
         'The caller chose it before running pkeyutl -encap',
         'pkeyutl -encap generated it as a side effect — you never supplied a secret, unlike RSA key transport where the caller picks the secret and encrypts it',

@@ -81,7 +81,7 @@ export function KeyKcvBadge({ k }: { k: Key }) {
   return (
     <span
       className="inline-flex items-center gap-1 rounded bg-muted/40 px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
-      title="Key Check Value — first 3 bytes of SHA-256 over the raw key bytes (matches the HSM key table for symmetric/raw keys)."
+      title="Key Check Value — first 3 B of SHA-256 over the raw key bytes (matches the HSM key table for symmetric/raw keys)."
     >
       KCV: {kcv}
     </span>

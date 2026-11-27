@@ -352,7 +352,7 @@ export const RootCAGenerator: React.FC<RootCAGeneratorProps> = ({ onComplete }) 
                 prev +
                 `\n[PKCS#11] ${algo.name} key pair generated in SoftHSM3 WASM:\n` +
                 `  C_GenerateKeyPair(${mechLabel})\n` +
-                `  pubHandle=0x${handles.pubHandle.toString(16).padStart(8, '0')} · ${pubKeyBytes.length} bytes (CKA_VALUE)\n` +
+                `  pubHandle=0x${handles.pubHandle.toString(16).padStart(8, '0')} · ${pubKeyBytes.length} B (CKA_VALUE)\n` +
                 `  privHandle=0x${handles.privHandle.toString(16).padStart(8, '0')} · CKA_EXTRACTABLE=FALSE\n`
             )
           }
@@ -756,7 +756,7 @@ x509_extensions = v3_ca
                 prev +
                 `\n[PKCS#11] CA certificate signing demonstrated via SoftHSM3:\n` +
                 `  SignInit(${mechLabel})\n` +
-                `  Sign("${cn}") → ${sigBytes.length} bytes\n` +
+                `  Sign("${cn}") → ${sigBytes.length} B\n` +
                 `  (In production: signs the DER-encoded TBSCertificate bytes)\n`
             )
           } catch {

@@ -50,7 +50,7 @@ for (const { route, width } of [
     await page.getByRole('button', { name: '.md', exact: true }).click()
     let markdown = ''
     for await (const chunk of await (await pending).createReadStream()) markdown += chunk.toString()
-    expect(markdown).toContain('10 systems · $5.0M IT budget · 0.5× complexity · 2yr')
+    expect(markdown).toContain('10 systems · $5.0M IT budget · 0.5× complexity · 2 yr')
     expect(markdown).toContain('| Parametric (budget-anchored) | $800K |')
     expect(markdown).toContain('| Bottom-up (activity-based) | $1.5M |')
     expect(markdown).toContain('| Analogical (illustrative anchor) | $1.5M |')

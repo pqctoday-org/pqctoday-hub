@@ -222,15 +222,15 @@ export const VAULT_TRANSIT_SCENARIOS: VaultTransitScenario[] = [
     name: 'Symmetric Encryption',
     classicalMechanism: 'AES-256-GCM',
     pqcMechanism: 'AES-256-GCM',
-    keySize: '32-byte symmetric key (unchanged)',
+    keySize: '32 B symmetric key (unchanged)',
     ciphertextExpansion:
-      'Sample 32-byte plaintext + 16-byte authentication tag = 48 bytes; nonce and Vault encoding are additional',
+      'Sample 32 B plaintext + 16 B authentication tag = 48 B; nonce and Vault encoding are additional',
     description:
       'Vault transit can encrypt using AES-256-GCM directly. This does not imply an RSA wrapping layer or a native ML-KEM transit key. For the separate application-side PQC envelope below, ML-KEM establishes a secret, HKDF derives a symmetric encryption key, and AEAD authenticates the data and metadata.',
     apiExample: `# On an isolated test Vault with transit enabled:
 vault write transit/keys/sample-aes type=aes256-gcm96
 vault write transit/encrypt/sample-aes plaintext=$(printf '0123456789abcdef0123456789abcdef' | base64 | tr -d '\n')
-# Vault returns its versioned ciphertext format, not a raw 48-byte object.
+# Vault returns its versioned ciphertext format, not a raw 48 B object.
 # Run the separate browser envelope exercise for ML-KEM + HKDF + AEAD.`,
   },
   {
@@ -259,8 +259,8 @@ vault kv get -format=json -mount=sample-secrets fictional-envelope
     name: 'Sign & Verify',
     classicalMechanism: 'ECDSA P-256',
     pqcMechanism: 'ML-DSA-65',
-    keySize: '1,952 bytes (ML-DSA-65 public key) vs 64 bytes (P-256)',
-    ciphertextExpansion: '3,309 bytes (ML-DSA-65 signature) vs 64 bytes (ECDSA signature)',
+    keySize: '1,952 B (ML-DSA-65 public key) vs 64 B (P-256)',
+    ciphertextExpansion: '3,309 B (ML-DSA-65 signature) vs 64 B (ECDSA signature)',
     description:
       'ML-DSA-65 signatures are 51.7x larger than ECDSA P-256 signatures. This has significant impact on JWTs, code signing payloads, TLS certificate sizes, and API response headers. Applications that embed signatures in URLs or HTTP headers require protocol changes.',
     apiExample: OPENBAO_SIGNING_RECIPE,
@@ -271,7 +271,7 @@ vault kv get -format=json -mount=sample-secrets fictional-envelope
     classicalMechanism: 'HMAC-SHA256',
     pqcMechanism: 'HMAC-SHA256 (already quantum-safe)',
     keySize: '256-bit HMAC key (unchanged)',
-    ciphertextExpansion: '0 bytes additional (HMAC already quantum-safe)',
+    ciphertextExpansion: '0 B additional (HMAC already quantum-safe)',
     description:
       "HMAC-SHA256 is based on symmetric cryptography and is not broken by Shor's algorithm.",
     apiExample: `# HMAC-SHA256 — no algorithm change needed
@@ -279,7 +279,7 @@ vault write transit/keys/hmac-key type=hmac
 vault write transit/hmac/hmac-key \\
   input=$(base64 <<< "message to authenticate") \\
   algorithm=sha2-256
-# Returns: 32-byte HMAC (256-bit, quantum-safe)
+# Returns: 32 B HMAC (256-bit, quantum-safe)
 
 # Evaluate the actual seal/key-protection and transport configuration.
 # A symmetric key hierarchy does not itself require an ML-KEM wrapping step.`,

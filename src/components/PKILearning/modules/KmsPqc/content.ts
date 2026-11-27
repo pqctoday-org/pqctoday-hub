@@ -155,8 +155,8 @@ export const content: ModuleContent = {
 
   narratives: {
     primaryHybridCombiner: 'X25519MLKEM768',
-    mlKemPrivateKeySize: '2,400 bytes',
-    hybridCertOverhead: '2,017 bytes',
+    mlKemPrivateKeySize: '2,400 B',
+    hybridCertOverhead: '2,017 B',
     workshopSummary:
       'Seven interactive steps: (1) Key Hierarchy Designer; (2) Envelope Encryption Demo (ML-KEM vs. RSA-OAEP); (3) Hybrid Key Wrapping; (4) KMS Rotation Planner; (5) KMIP Protocol Explorer and Migration Runbook; (6) AWS Policy Lab; (7) Cloud KMS Key Exchange (classical RSA vs. HPKE import simulation).',
     relatedStandards:

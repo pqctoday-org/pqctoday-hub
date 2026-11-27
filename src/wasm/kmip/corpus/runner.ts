@@ -179,7 +179,7 @@ function replayPairs(
       }
     }
     if (!responseBytes || responseBytes.length === 0) {
-      return { status: 'FAIL', detail: `msg #${pairIndex}: engine returned 0 bytes` }
+      return { status: 'FAIL', detail: `msg #${pairIndex}: engine returned 0 B` }
     }
 
     // `rawResponseTree` keeps raw hex tags (0x42xxxx) — the shape

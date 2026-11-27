@@ -122,7 +122,7 @@ describe('QKD sample HSM step outcomes and origins', () => {
     ).not.toBeInTheDocument()
     fixture.derived.mockReturnValueOnce(new Uint8Array(0))
     await click('Attempt Sample HSM Derivation', 400)
-    expect(screen.getByRole('alert')).toHaveTextContent('requested 32 bytes')
+    expect(screen.getByRole('alert')).toHaveTextContent('requested 32 B')
     await click('Attempt Sample HSM Derivation', 400)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('displayed in JavaScript')

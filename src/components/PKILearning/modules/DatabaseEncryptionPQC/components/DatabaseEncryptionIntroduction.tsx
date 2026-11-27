@@ -519,9 +519,9 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
           <p className="text-[10px] text-muted-foreground mt-2">
             Sizes are algorithm encodings, not complete serialized keys or certificates; ECDH
             produces a shared secret, not a ciphertext. Under this module&apos;s proposed per-DEK
-            ML-KEM wrapping design, each stored ML-KEM-1024 ciphertext is 1,568 bytes; total
-            metadata growth depends on the number of wrapped keys and the format. This is not a
-            current database-engine command or a measured storage estimate.
+            ML-KEM wrapping design, each stored ML-KEM-1024 ciphertext is 1,568 B; total metadata
+            growth depends on the number of wrapped keys and the format. This is not a current
+            database-engine command or a measured storage estimate.
           </p>
         </div>
 

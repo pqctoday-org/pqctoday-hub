@@ -82,7 +82,7 @@ describe('combinerVariants', () => {
   })
 
   it('rejects inputs of the wrong length', () => {
-    expect(() => xwingCombiner(ssM.slice(1), ssX, ctX, pkX)).toThrow(/ss_M must be 32 bytes/)
-    expect(() => concatenationOnly(ssM, ssX.slice(2))).toThrow(/ss_X must be 32 bytes/)
+    expect(() => xwingCombiner(ssM.slice(1), ssX, ctX, pkX)).toThrow(/ss_M must be 32 B/)
+    expect(() => concatenationOnly(ssM, ssX.slice(2))).toThrow(/ss_X must be 32 B/)
   })
 })
