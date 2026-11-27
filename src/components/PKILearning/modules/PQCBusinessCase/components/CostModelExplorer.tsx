@@ -22,7 +22,7 @@ import {
   formatMoney,
   formatMoney as formatCurrency,
 } from '@/lib/format'
-import { ChartPanel, FormulaLine, PairedSlider, SetupSheet, StatTiles } from '@/components/grammar'
+import { ChartPanel, PairedSlider, SetupSheet, StatTiles } from '@/components/grammar'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 
 const DRAWS = 1000
@@ -382,8 +382,6 @@ export const CostModelExplorer: React.FC = () => {
           ))}
         </div>
       </ChartPanel>
-
-      <FormulaLine>{analogicalExplanation}</FormulaLine>
 
       <div className="glass-panel p-4">
         <p className="text-xs text-foreground/90 mt-4 bg-muted/50 rounded-lg p-3">
