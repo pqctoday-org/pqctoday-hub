@@ -49,7 +49,7 @@ test('the guide closes, stays closed across a reload, and can be reopened', asyn
   const guide = page.getByTestId('navigate-guide')
   await expect(guide).toBeVisible()
 
-  await guide.getByRole('button', { name: 'Close guide' }).click()
+  await guide.getByRole('button', { name: 'Close' }).click()
   await expect(guide).toBeHidden()
 
   await page.reload()

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronDown, ExternalLink, X } from 'lucide-react'
 import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { Chip, RoleButton, verbLabel } from '@/components/grammar'
 import {
   isSymmetricRel,
   relHeading,
@@ -142,15 +142,9 @@ export function NavigateDetailPanel({
         <div className="flex items-center gap-1.5">
           <TypeDot type={node.type} />
           {onSelectCategory ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onSelectCategory(node.type)}
-              className="h-auto rounded px-1 py-0 text-xs font-medium uppercase tracking-wide text-muted-foreground hover:text-foreground hover:underline"
-            >
+            <RoleButton emphasis="quiet" dense onClick={() => onSelectCategory(node.type)}>
               {TYPE_LABEL[node.type]}
-            </Button>
+            </RoleButton>
           ) : (
             <span className="text-xs text-muted-foreground">{TYPE_LABEL[node.type]}</span>
           )}
@@ -160,24 +154,19 @@ export function NavigateDetailPanel({
                 ·
               </span>
               {onSelectSub ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onSelectSub(node.type, node.sub)}
-                  className="h-auto rounded px-1 py-0 text-xs font-medium uppercase tracking-wide text-muted-foreground hover:text-foreground hover:underline"
-                >
+                <RoleButton emphasis="quiet" dense onClick={() => onSelectSub(node.type, node.sub)}>
                   {node.sub}
-                </Button>
+                </RoleButton>
               ) : (
                 <span className="text-xs text-muted-foreground">{node.sub}</span>
               )}
             </>
           )}
         </div>
-        <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close details">
+        <RoleButton emphasis="quiet" dense onClick={onClose}>
           <X size={16} aria-hidden="true" />
-        </Button>
+          {verbLabel('close')}
+        </RoleButton>
       </div>
 
       <h2
@@ -254,12 +243,10 @@ export function NavigateDetailPanel({
               )
             )}
             {topLinks.length > CONNECTIONS_PER_GROUP_CAP && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
+              <RoleButton
+                emphasis="quiet"
+                dense
                 onClick={() => toggleGroup(TOP_LINKS_KEY)}
-                className="h-auto gap-1 px-2 py-1 text-xs font-normal text-muted-foreground hover:text-foreground"
                 aria-expanded={expanded}
               >
                 <ChevronDown
@@ -268,7 +255,7 @@ export function NavigateDetailPanel({
                   className={expanded ? 'rotate-180' : undefined}
                 />
                 {expanded ? 'Show less' : `Show ${hiddenCount} more`}
-              </Button>
+              </RoleButton>
             )}
           </div>
         )
@@ -288,7 +275,7 @@ export function NavigateDetailPanel({
           )
           return (
             <div key={key}>
-              <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <h3 className="type-eyebrow">
                 {key === PRODUCTS_CITING_SOURCE_KEY
                   ? PRODUCTS_CITING_SOURCE_HEADING
                   : relHeading(rel, direction === 'incoming' ? 'incoming' : 'outgoing')}{' '}
@@ -306,29 +293,30 @@ export function NavigateDetailPanel({
               <ul className="mt-1 space-y-1">
                 {visibleItems.map((c) => (
                   <li key={`${c.edge.from}-${c.edge.to}-${c.edge.rel}`}>
-                    <Button
-                      variant="ghost"
+                    <RoleButton
+                      emphasis="quiet"
+                      dense
                       onClick={() => onSelectNode(c.node.id)}
-                      className="h-auto w-full justify-start gap-2 px-2 py-1 text-left text-sm font-normal text-foreground"
+                      className="w-full justify-start gap-2 text-left no-underline"
                     >
                       <TypeDot type={c.node.type} />
                       <span className="truncate">{c.node.label}</span>
                       {c.edge.basis && (
-                        <span className="ml-auto shrink-0 rounded border border-border px-1 text-[10px] text-muted-foreground">
-                          {BASIS_BADGE[c.edge.basis].label}
-                        </span>
+                        <Chip
+                          family="category"
+                          word={BASIS_BADGE[c.edge.basis].label}
+                          className="ml-auto shrink-0"
+                        />
                       )}
-                    </Button>
+                    </RoleButton>
                   </li>
                 ))}
               </ul>
               {items.length > CONNECTIONS_PER_GROUP_CAP && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
+                <RoleButton
+                  emphasis="quiet"
+                  dense
                   onClick={() => toggleGroup(key)}
-                  className="mt-0.5 h-auto gap-1 px-2 py-1 text-xs font-normal text-muted-foreground hover:text-foreground"
                   aria-expanded={expanded}
                 >
                   <ChevronDown
@@ -337,7 +325,7 @@ export function NavigateDetailPanel({
                     className={expanded ? 'rotate-180' : undefined}
                   />
                   {expanded ? 'Show less' : `Show ${hiddenCount} more`}
-                </Button>
+                </RoleButton>
               )}
             </div>
           )
