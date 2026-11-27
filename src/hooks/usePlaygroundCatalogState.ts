@@ -2,7 +2,17 @@
 import { useLocation, useSearchParams } from 'react-router'
 import { useCatalogResultFocus } from './useCatalogResultFocus'
 
-const CATALOG_FILTERS = ['q', 'cat', 'group', 'verb', 'difficulty', 'runs', 'runtime'] as const
+const CATALOG_FILTERS = [
+  'q',
+  'cat',
+  'group',
+  'verb',
+  'difficulty',
+  'runs',
+  'runtime',
+  'kind',
+  'prefs',
+] as const
 type CatalogFilter = (typeof CATALOG_FILTERS)[number]
 
 function copyFilters(query: URLSearchParams): URLSearchParams {

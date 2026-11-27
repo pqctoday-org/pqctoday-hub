@@ -22,6 +22,8 @@ import { playgroundJourneyFor } from '@/data/playgroundRoleJourneys'
 // Tools shown in the grid exclude the marquee "environment" cards.
 const GRID_COUNT = WORKSHOP_TOOLS.filter((t) => !isEnvironmentTool(t.id)).length
 
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
 function LocationProbe() {
   const loc = useLocation()
   return <div data-testid="location">{loc.pathname + loc.search}</div>
@@ -58,13 +60,13 @@ describe('Crypto Lab Workbench', () => {
     renderWorkbench()
     expect(screen.getByText('Crypto Lab')).toBeInTheDocument()
     const docker = WORKSHOP_TOOLS.filter((t) => t.sandbox).length
-    // Docker sandbox scenarios are in the grid but are not counted as in-browser. The sidebar and the
-    // page header say it in the same words.
+    // Docker sandbox scenarios are in the grid but are not counted as in-browser. The filter column
+    // says it in one line; the page header carries the count pill.
     expect(
       screen.getAllByText(
         `${GRID_COUNT} tools: ${GRID_COUNT - docker} in-browser, ${docker} sandbox`
       )
-    ).toHaveLength(2)
+    ).toHaveLength(1)
     expect(
       screen.getByRole('heading', { name: /Explore cryptographic operations and models/i })
     ).toBeInTheDocument()
@@ -112,7 +114,8 @@ describe('Crypto Lab Workbench', () => {
     const fullPlaygrounds = FEATURE_PLAYGROUNDS.filter(
       (f) => !WORKSHOP_TOOLS.some((t) => !isEnvironmentTool(t.id) && f.to === `/playground/${t.id}`)
     ).length
-    expect(screen.getAllByText(new RegExp(`^${GRID_COUNT} tools: `))).toHaveLength(2)
+    expect(screen.getAllByText(new RegExp(`^${GRID_COUNT} tools: `))).toHaveLength(1)
+    expect(screen.getByText(`${GRID_COUNT} tools`, { exact: true })).toBeInTheDocument()
     expect(screen.getByRole('searchbox', { name: /search tools/i })).toHaveAttribute(
       'placeholder',
       expect.stringContaining(`Search ${GRID_COUNT} tools`)
@@ -447,47 +450,45 @@ describe('Crypto Lab Overview — role picks are not shown twice', () => {
   )
 })
 
-describe('Playground index: category cards and counts from the route table', () => {
-  it('shows one card per category, each with an Open action and the How it runs words of its tools', () => {
+describe('Playground index: category filter and counts from the route table', () => {
+  const categoryGroup = () => screen.getByRole('group', { name: 'Category' })
+
+  it('shows one filter chip per category in the category row, each with its count', () => {
     renderWorkbench()
-    const cards = document.querySelectorAll('[data-category-card]')
-    expect(cards).toHaveLength(SIDEBAR_CATEGORIES.length)
+    const row = categoryGroup()
     for (const cat of SIDEBAR_CATEGORIES) {
-      const card = Array.from(cards).find(
-        (el) => el.getAttribute('data-category-card') === cat
-      ) as HTMLElement
-      expect(card, cat).not.toBeNull()
       expect(
-        within(card).getByRole('button', { name: `Open ${indexCategoryName(cat)}` })
+        within(row).getByRole('button', { name: new RegExp(escapeRegExp(indexCategoryName(cat))) }),
+        cat
       ).toBeInTheDocument()
-      expect(card.querySelectorAll('[data-chip-family="howItRuns"]').length, cat).toBeGreaterThan(0)
     }
   })
 
-  it('has six cards: the Digital Identity tool joins Blockchain & Digital Assets', () => {
+  it('has six categories: the Digital Identity tool joins Blockchain & Digital Assets', () => {
     renderWorkbench()
     expect(INDEX_CATEGORIES).toHaveLength(6)
     expect(SIDEBAR_CATEGORIES).toEqual(INDEX_CATEGORIES)
-    const cards = Array.from(document.querySelectorAll('[data-category-card]'))
-    expect(cards.map((c) => c.getAttribute('data-category-card'))).not.toContain('Digital Identity')
-    const card = cards.find(
-      (c) => c.getAttribute('data-category-card') === 'Blockchain & Digital Assets'
-    ) as HTMLElement
+    expect(SIDEBAR_CATEGORIES).not.toContain('Digital Identity')
     const joined = WORKSHOP_TOOLS.filter(
       (t) =>
         !isEnvironmentTool(t.id) &&
         (t.category === 'Blockchain & Digital Assets' || t.category === 'Digital Identity')
     ).length
     expect(joined).toBe(4)
-    expect(card.querySelector('[data-category-count]')?.textContent).toMatch(
-      new RegExp(`^${joined} tools`)
-    )
+    const chip = within(categoryGroup()).getByRole('button', {
+      name: new RegExp(
+        `${escapeRegExp(indexCategoryName('Blockchain & Digital Assets'))}\\s*${joined}$`
+      ),
+    })
+    expect(chip).toBeInTheDocument()
   })
 
-  it('opens the merged category from its card and lists all four tools, each with its own category chip', () => {
+  it('opens the merged category from its chip and lists all four tools, each with its own category chip', () => {
     renderWorkbench()
     fireEvent.click(
-      screen.getByRole('button', { name: 'Open Digital identity and digital assets' })
+      within(categoryGroup()).getByRole('button', {
+        name: new RegExp(escapeRegExp(indexCategoryName('Blockchain & Digital Assets'))),
+      })
     )
     expect(
       screen.getByRole('heading', { name: 'Digital identity and digital assets', level: 1 })

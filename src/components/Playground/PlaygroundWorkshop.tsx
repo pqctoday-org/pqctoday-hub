@@ -21,9 +21,7 @@ import {
   X,
   ChevronDown,
   ArrowRight,
-  Star,
   Container,
-  FlaskConical,
   ExternalLink,
   RefreshCw,
   Zap,
@@ -40,7 +38,6 @@ import {
   type ToolDifficulty,
 } from './workshopRegistry'
 import {
-  CATEGORY_META,
   SIDEBAR_CATEGORIES,
   indexCategoryDescription,
   indexCategoryFromParam,
@@ -79,7 +76,7 @@ import {
 } from '@/hooks/useDeviceCapabilities'
 import { useIsBelowLgViewport } from '@/hooks/useIsBelowLgViewport'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { MobilePlaygroundView } from '@/components/Mobile/screens/MobilePlaygroundView'
+import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { useSandboxStore, isSandboxAvailable } from '@/store/useSandboxStore'
 import { logEvent, personaLabel } from '@/utils/analytics'
 import { SimplifiedViewNotice } from '../common/SimplifiedViewNotice'
@@ -88,19 +85,26 @@ import {
   CardGrid,
   Chip,
   EmptyState,
+  Expander,
+  FacetColumn,
+  type FacetColumnGroup,
   FacetPill,
   HowItRunsChip,
+  FilterRow,
+  LensBar,
+  ListFooter,
+  ListPage,
+  NoticeLine,
   PageHeader,
   RoleButton,
+  StatTiles,
+  type StatTile,
   verbLabel,
   type GridCard,
+  type ShapeSection,
 } from '@/components/grammar'
 import { playgroundToolMeta } from './toolFrame/toolMeta'
-import {
-  categoryCounts as categoryToolCounts,
-  howItRunsWordsOf,
-  playgroundIndexCounts,
-} from './indexCounts'
+import { playgroundIndexCounts } from './indexCounts'
 
 // ---------------------------------------------------------------------------
 // Constants & small style maps
@@ -179,47 +183,6 @@ type NavTarget = 'overview' | 'mytools' | (string & {})
 // Presentational atoms
 // ---------------------------------------------------------------------------
 
-const AlgoChips: React.FC<{ algorithms: string[]; locked?: boolean }> = ({
-  algorithms,
-  locked,
-}) => (
-  <div className="mt-2 flex flex-wrap items-center gap-1.5">
-    {algorithms.slice(0, 3).map((a) => (
-      <Chip key={a} family="category" word={a} />
-    ))}
-    {locked && <Chip family="category" word="Needs runtime" />}
-  </div>
-)
-
-// ---------------------------------------------------------------------------
-// Sidebar nav item
-// ---------------------------------------------------------------------------
-
-const NavItem: React.FC<{
-  label: React.ReactNode
-  count?: number
-  active: boolean
-  onClick: () => void
-}> = ({ label, count, active, onClick }) => (
-  <Button
-    variant="ghost"
-    onClick={onClick}
-    aria-current={active ? 'page' : undefined}
-    className={cn(
-      'w-full justify-between rounded-lg px-2.5 py-2 text-[12.5px] font-normal h-auto',
-      active ? 'bg-primary/10 text-primary font-semibold' : 'text-foreground/80 hover:bg-muted/40'
-    )}
-  >
-    <span className="flex min-w-0 items-center gap-2 truncate">{label}</span>
-    {count !== undefined && (
-      <span
-        className={cn('text-[11px] shrink-0', active ? 'text-primary' : 'text-muted-foreground')}
-      >
-        {count}
-      </span>
-    )}
-  </Button>
-)
 
 // ---------------------------------------------------------------------------
 // Sidebar Sandbox-runtime toggle
@@ -421,10 +384,10 @@ export const PlaygroundWorkshop = () => {
   // The Sandbox/All chips are one click away and `hiddenSandboxInCategory`
   // below keeps the hidden count visible, so breadth is never concealed.
   const runFilter =
-    RUN_CHIPS.find(({ value }) => value === searchParams.get('runtime'))?.value ?? 'browser'
-  const setRunFilter = (value: RunValue) => setFilter('runtime', value === 'browser' ? null : value)
+    RUN_CHIPS.find(({ value }) => value === searchParams.get('runtime'))?.value ?? 'all'
+  const setRunFilter = (value: RunValue) => setFilter('runtime', value === 'all' ? null : value)
   const [paletteOpen, setPaletteOpen] = useState(false)
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [listShown, setListShown] = useState(25)
 
   // Command palette shortcuts: ⌘K / Ctrl-K always toggles; `/` opens it only
   // when the user isn't typing in a field (so it never hijacks the search box).
@@ -690,9 +653,12 @@ export const PlaygroundWorkshop = () => {
   // click reveals them, so defaulting to the browser catalogue never hides the
   // breadth of what the sandbox offers.
   const hiddenSandboxInCategory = useMemo(() => {
-    if (runFilter !== 'browser' || activeNav === 'overview' || activeNav === 'mytools') return 0
+    if (runFilter !== 'browser' || activeNav === 'mytools') return 0
     return WORKSHOP_TOOLS.filter(
-      (t) => !isEnvironmentTool(t.id) && t.sandbox && indexCategoryOf(t.category) === activeNav
+      (t) =>
+        !isEnvironmentTool(t.id) &&
+        t.sandbox &&
+        (activeNav === 'overview' || indexCategoryOf(t.category) === activeNav)
     ).length
   }, [runFilter, activeNav])
 
@@ -701,12 +667,12 @@ export const PlaygroundWorkshop = () => {
   // mitigation as hiddenSandboxInCategory above, so defaulting the filter on
   // (mobile) never silently conceals the catalogue's breadth.
   const hiddenByDeviceInCategory = useMemo(() => {
-    if (!runsHereOnly || activeNav === 'overview' || activeNav === 'mytools') return 0
+    if (!runsHereOnly || activeNav === 'mytools') return 0
     return WORKSHOP_TOOLS.filter(
       (t) =>
         !isEnvironmentTool(t.id) &&
         !t.sandbox &&
-        indexCategoryOf(t.category) === activeNav &&
+        (activeNav === 'overview' || indexCategoryOf(t.category) === activeNav) &&
         toolFitness(t.requires, caps) !== 'runs'
     ).length
   }, [runsHereOnly, activeNav, caps])
@@ -733,23 +699,30 @@ export const PlaygroundWorkshop = () => {
         'data-playground-result': tool.id,
         ...(locked ? { 'data-locked': 'true' } : {}),
       },
+      // One chip shape on the card: the tool-type word. Difficulty, category and algorithms are the meta line.
       chips: (
         <div className="flex flex-wrap items-center gap-1.5">
-          <Chip family="category" word={DIFFICULTY_LABEL[tool.difficulty]} />
           {howItRuns && <HowItRunsChip word={howItRuns} />}
           {!tool.sandbox && unmet.length > 0 && (
             <span title={`Needs ${unmet.map((r) => REQUIREMENT_LABELS[r]).join(' and ')}`}>
               <Chip family="category" word="Needs a desktop" />
             </span>
           )}
+          {locked && <Chip family="category" word="Needs runtime" />}
           {isRecommended(tool) && <Chip family="category" word="For you" />}
-          {showCategory && <Chip family="category" word={tool.category} />}
         </div>
       ),
       body: (
         <>
-          <p>{tool.description}</p>
-          <AlgoChips algorithms={tool.algorithms} locked={locked} />
+          <p className="type-small text-muted-foreground">
+            {[showCategory ? tool.category : null, DIFFICULTY_LABEL[tool.difficulty]]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+          <p className="line-clamp-2">{tool.description}</p>
+          {tool.algorithms.length > 0 && (
+            <p className="type-small text-muted-foreground">{tool.algorithms.join(' · ')}</p>
+          )}
         </>
       ),
       action: {
@@ -776,14 +749,19 @@ export const PlaygroundWorkshop = () => {
     }
   }
 
-  const renderGrid = (tools: WorkshopTool[], showCategory?: boolean, title = 'Tools') => (
+  const renderGrid = (
+    tools: WorkshopTool[],
+    showCategory?: boolean,
+    title = 'Tools',
+    opts: { hideTitle?: boolean; aside?: React.ReactNode } = {}
+  ) => (
     <CardGrid
       title={title}
-      hideTitle
+      hideTitle={opts.hideTitle ?? true}
+      aside={opts.aside}
       cards={tools.map((tool) => toToolCard(tool, showCategory))}
       emptyThing="tools"
       onClearFilters={clearFilters}
-      className="mt-4"
     />
   )
 
@@ -810,185 +788,420 @@ export const PlaygroundWorkshop = () => {
   }
   const featureCards: GridCard[] = featurePlaygroundsFor(role).map(toFeatureCard)
 
-  /** One card per category: what it holds, how its tools run, how many there are. */
-  const categoryCards: GridCard[] = SIDEBAR_CATEGORIES.map((cat) => {
-    const counts = categoryToolCounts(cat)
-    return {
-      id: cat,
-      title: indexCategoryName(cat),
-      chips: (
-        <div className="flex flex-wrap items-center gap-1.5">
-          {howItRunsWordsOf(cat).map((word) => (
-            <HowItRunsChip key={word} word={word} />
-          ))}
-        </div>
-      ),
-      body: (
-        <>
-          <p>{indexCategoryDescription(cat)}</p>
-          <p className="type-small mt-2 text-muted-foreground" data-category-count>
-            {counts.tools} {counts.tools === 1 ? 'tool' : 'tools'}
-            {counts.sandbox > 0
-              ? `: ${counts.tools - counts.sandbox} in-browser, ${counts.sandbox} sandbox`
-              : ''}
-          </p>
-        </>
-      ),
-      action: {
-        label: verbLabel('open'),
-        ariaLabel: `${verbLabel('open')} ${indexCategoryName(cat)}`,
-        onClick: () => setActiveNav(cat),
-      },
-      dataAttrs: { 'data-category-card': cat },
+  const roleOn = !!role && searchParams.get('prefs') !== 'off'
+  // Tools already featured above the list (the full-playground cards and, with a role on, its
+  // picks) are not repeated in it: each link on the overview appears once.
+  const featuredIds = new Set<string>([
+    ...featureCards.map((card) => card.id.replace(/^\/playground\//, '')),
+    ...(roleOn ? rolePicks.map((t) => t.id) : []),
+  ])
+  // The full list of visible tools (sorted), paged 25 at a time.
+  const sortedVisible = sortTools(visibleTools).filter((t) => !featuredIds.has(t.id))
+  const featuredAbove = visibleTools.length - sortedVisible.length
+  const allVisibleCount = sortedVisible.length
+
+  // ── Filter column: one set of groups, a left column on desktop and a disclosure on phones ──
+  const nonEnvTools = WORKSHOP_TOOLS.filter((t) => !isEnvironmentTool(t.id))
+  const fullMode =
+    searchParams.get('kind') === 'full' && !searchActive && !activeVerb && activeNav === 'overview'
+  const activeCategory: WorkshopCategory | null =
+    activeNav !== 'overview' && activeNav !== 'mytools' ? (activeNav as WorkshopCategory) : null
+  // eslint-disable-next-line security/detect-object-injection -- `activeCategory` is a WorkshopCategory or null
+  const activeSubGroups = activeCategory ? SUBGROUPS[activeCategory] : undefined
+  const subGroupCounts = new Map<string, number>()
+  if (activeSubGroups) {
+    for (const t of categoryTools) {
+      const label = subGroupFor(t) ?? OTHER_GROUP
+      subGroupCounts.set(label, (subGroupCounts.get(label) ?? 0) + 1)
     }
-  })
+  }
+  const subGroupOrder = activeSubGroups ? [...activeSubGroups.map((g) => g.label), OTHER_GROUP] : []
+  const presentSubGroups = subGroupOrder.filter(
+    (label, i) => subGroupOrder.indexOf(label) === i && (subGroupCounts.get(label) ?? 0) > 0
+  )
+  const selectedSubGroup =
+    activeSubGroup && subGroupCounts.has(activeSubGroup) ? activeSubGroup : null
 
-  // ── Sidebar (reused on desktop + stacked on mobile) ───────────────────────
-  const sidebar = (
-    <aside
-      className={cn(
-        sidebarOpen ? 'flex' : 'hidden',
-        'lg:flex flex-col gap-1 lg:sticky lg:top-0 lg:h-screen lg:w-[264px] lg:flex-none lg:overflow-y-auto lg:border-r lg:border-border lg:py-5 lg:pr-4'
-      )}
-    >
-      {/* Brand */}
-      <div className="flex items-center gap-2.5 px-1">
-        <span className="flex w-8 h-8 items-center justify-center rounded-lg bg-primary/12">
-          <FlaskConical className="w-4 h-4 text-primary" aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-[15px] font-bold leading-tight text-foreground">Crypto Lab</p>
-          <p className="text-[10.5px] text-muted-foreground">
-            {GRID_TOOL_COUNT} tools: {BROWSER_TOOL_COUNT} in-browser, {SANDBOX_COUNT} sandbox
-          </p>
-        </div>
-      </div>
+  const difficultyCount = (d: ToolDifficulty) =>
+    nonEnvTools.filter((t) => t.difficulty === d).length
 
-      {/* Nav */}
-      <nav className="mt-4 flex flex-1 flex-col gap-0.5" aria-label="Crypto Lab categories">
-        <NavItem
-          label={<span>◇ Overview</span>}
-          active={activeNav === 'overview' && !searchActive}
-          onClick={() => {
-            setActiveNav('overview')
-          }}
-        />
-        <p className="mt-3 mb-1 px-1 text-[9.5px] font-bold uppercase tracking-wider text-muted-foreground">
-          Categories
+  const facetGroups: FacetColumnGroup[] = [
+    {
+      id: 'quick',
+      title: 'Quick views',
+      items: [
+        {
+          id: 'mytools',
+          label: 'My tools',
+          count: myPlaygroundTools.length,
+          pressed: activeNav === 'mytools',
+          onToggle: (next) => setActiveNav(next ? 'mytools' : 'overview'),
+        },
+        {
+          id: 'full',
+          label: 'Full playgrounds',
+          count: FULL_PLAYGROUND_COUNT,
+          pressed: fullMode,
+          onToggle: (next) => setFilter('kind', next ? 'full' : null),
+        },
+        {
+          id: 'device',
+          label: 'Runs on this device',
+          pressed: runsHereOnly,
+          onToggle: (next) => setRunsHereOnly(next),
+        },
+      ],
+    },
+    {
+      id: 'categories',
+      title: 'Categories',
+      items: SIDEBAR_CATEGORIES.map((cat) => ({
+        id: `cat-${cat}`,
+        label: indexCategoryName(cat),
+        // eslint-disable-next-line security/detect-object-injection -- `cat` is a known WorkshopCategory
+        count: categoryCounts[cat],
+        pressed: activeNav === cat && !searchActive,
+        onToggle: (next: boolean) => setActiveNav(next ? cat : 'overview'),
+      })),
+    },
+    ...(activeCategory && presentSubGroups.length > 0
+      ? [
+          {
+            id: 'subgroups',
+            title: `In ${indexCategoryName(activeCategory)}`,
+            items: presentSubGroups.map((label) => ({
+              id: `sub-${label}`,
+              label,
+              count: subGroupCounts.get(label) ?? 0,
+              pressed: selectedSubGroup === label,
+              onToggle: (next: boolean) => setActiveSubGroup(next ? label : null),
+            })),
+          },
+        ]
+      : []),
+    {
+      id: 'runs',
+      title: 'Runs',
+      items: RUN_CHIPS.map((chip) => ({
+        id: `run-${chip.value}`,
+        label: chip.label,
+        count:
+          chip.value === 'all'
+            ? nonEnvTools.length
+            : chip.value === 'browser'
+              ? BROWSER_TOOL_COUNT
+              : SANDBOX_COUNT,
+        pressed: runFilter === chip.value,
+        onToggle: (next: boolean) => setRunFilter(next ? chip.value : 'all'),
+      })),
+    },
+    {
+      id: 'intents',
+      title: 'I want to…',
+      items: VERBS.map((v) => ({
+        id: `verb-${v.id}`,
+        label: v.label,
+        count: verbCounts.get(v.id) ?? 0,
+        pressed: activeVerb === v.id,
+        onToggle: (next: boolean) => setActiveVerb(next ? v.id : null),
+      })),
+    },
+    {
+      id: 'sandbox',
+      title: 'Sandbox',
+      children: <SandboxRuntimeToggle />,
+    },
+  ]
+
+  const facetColumn = (
+    <div className="flex flex-col gap-4">
+      <div>
+        <p className="type-eyebrow">Crypto Lab</p>
+        <p className="type-small text-muted-foreground">
+          {GRID_TOOL_COUNT} tools: {BROWSER_TOOL_COUNT} in-browser, {SANDBOX_COUNT} sandbox
         </p>
-        {SIDEBAR_CATEGORIES.map((cat) => {
-          /* eslint-disable security/detect-object-injection -- `cat` is a known WorkshopCategory */
-          const Icon = CATEGORY_META[cat].icon
-          const count = categoryCounts[cat]
-          /* eslint-enable security/detect-object-injection */
-          return (
-            <NavItem
-              key={cat}
-              label={
-                <>
-                  <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{indexCategoryName(cat)}</span>
-                </>
-              }
-              count={count}
-              active={activeNav === cat && !searchActive}
-              onClick={() => {
-                setActiveNav(cat)
-                setSidebarOpen(false)
-              }}
-            />
-          )
-        })}
-      </nav>
-
-      {/* Footer: My tools + Sandbox runtime */}
-      <div className="mt-2 border-t border-border pt-2">
-        <NavItem
-          label={
-            <>
-              <Star className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>My tools</span>
-            </>
-          }
-          count={myPlaygroundTools.length}
-          active={activeNav === 'mytools' && !searchActive}
-          onClick={() => {
-            setActiveNav('mytools')
-            setSidebarOpen(false)
-          }}
-        />
-        <SandboxRuntimeToggle />
       </div>
-    </aside>
+      <FacetColumn groups={facetGroups} label="Filter the tools" />
+    </div>
   )
 
-  // ── Main pane content by mode ─────────────────────────────────────────────
-  let mainBody: React.ReactNode
-  if (searchActive) {
-    mainBody = (
-      <section>
-        <PageHeader
-          title={`Results for “${trimmedSearch}”`}
-          titleClassName="page-title"
-          count={{
-            value: searchResults.length,
-            unit:
-              searchResults.length === 1
-                ? 'tool across all categories'
-                : 'tools across all categories',
-          }}
+  // ── Filters: one row (lens, category pills, search) on a laptop; the Filters sheet and the search on a phone ──
+  const roleLensControl = role ? (
+    <FacetPill
+      label={`Role: ${roleLabel(role)}`}
+      pressed={roleOn}
+      onToggle={(next) => setFilter('prefs', next ? null : 'off')}
+    />
+  ) : (
+    <span className="type-small text-muted-foreground">Set your role in the top bar</span>
+  )
+
+  const lensBar = (
+    <LensBar
+      dimensions={[
+        {
+          dimension: 'Role',
+          available: true,
+          options: [],
+          value: null,
+          control: roleLensControl,
+        },
+        {
+          dimension: 'Proficiency',
+          available: true,
+          options: DIFFICULTY_CHIPS.filter((c) => c.value !== 'All').map((c) => c.label),
+          value: difficulty === 'All' ? null : DIFFICULTY_LABEL[difficulty],
+          notMappedPercent: 0,
+        },
+        { dimension: 'NICE area', available: false, options: [], value: null },
+        { dimension: 'Industry', available: false, options: [], value: null },
+        { dimension: 'Geography', available: false, options: [], value: null },
+      ]}
+      onChange={(dimension, value) => {
+        if (dimension !== 'Proficiency') return
+        const chosen = DIFFICULTY_CHIPS.find((c) => c.label === value)
+        setDifficulty(chosen?.value ?? 'All')
+      }}
+    />
+  )
+
+  const activeFilterChips: { id: string; label: string; onClear: () => void }[] = [
+    ...(activeNav !== 'overview' && activeNav !== 'mytools'
+      ? [
+          {
+            id: 'cat',
+            label: `Category: ${indexCategoryName(activeNav as WorkshopCategory)}`,
+            onClear: () => setActiveNav('overview'),
+          },
+        ]
+      : []),
+    ...(activeVerb
+      ? [{ id: 'verb', label: `I want to: ${activeVerb}`, onClear: () => setActiveVerb(null) }]
+      : []),
+    ...(difficulty !== 'All'
+      ? [
+          {
+            id: 'difficulty',
+            label: `Proficiency: ${DIFFICULTY_LABEL[difficulty]}`,
+            onClear: () => setDifficulty('All'),
+          },
+        ]
+      : []),
+    ...(runFilter !== 'all'
+      ? [
+          {
+            id: 'runs',
+            label: `Runs: ${RUN_CHIPS.find((c) => c.value === runFilter)?.label ?? runFilter}`,
+            onClear: () => setRunFilter('all'),
+          },
+        ]
+      : []),
+    ...(runsHereOnly
+      ? [{ id: 'device', label: 'Runs on this device', onClear: () => setRunsHereOnly(false) }]
+      : []),
+  ]
+
+  const searchProps = {
+    value: searchText,
+    onChange: setSearchText,
+    label: 'Search playground',
+    placeholder: `Search ${GRID_TOOL_COUNT} tools, algorithms or keywords…`,
+    dataAttrs: { 'data-playground-search': '' } as Record<`data-${string}`, string>,
+  }
+
+  const filters = isMobileShell ? (
+    <div data-filter-part className="flex items-center gap-1.5" data-playground-controls="phone">
+      <FilterDrawer
+        filterContent={
+          <div className="flex flex-col gap-4">
+            {lensBar}
+            {facetColumn}
+          </div>
+        }
+        activeFilterCount={activeFilterChips.length}
+        onClearAll={clearFilters}
+      />
+      <div className="min-w-0 flex-1">
+        <FilterRow
+          facetKey="q"
+          facets={[]}
+          value={null}
+          onFacetChange={() => {}}
+          search={searchProps}
         />
-        {renderGrid(searchResults, true, 'Search results')}
-      </section>
+      </div>
+    </div>
+  ) : (
+    <FilterRow
+      facetKey="cat"
+      label="Category"
+      lens={lensBar}
+      facets={SIDEBAR_CATEGORIES.map((cat) => ({
+        slug: cat,
+        label: indexCategoryName(cat),
+        // eslint-disable-next-line security/detect-object-injection -- `cat` is a known WorkshopCategory
+        count: categoryCounts[cat],
+      }))}
+      value={activeCategory}
+      onFacetChange={(slug) => setActiveNav(slug ? (slug as WorkshopCategory) : 'overview')}
+      search={searchProps}
+    />
+  )
+
+  // ── The notice band: the one educational line; every other note of the page folds into its More ──
+  const scopeNotes = (
+    <>
+      {lockedSandboxInCategory > 0 && (
+        <p className="flex flex-wrap items-center gap-2">
+          {lockedSandboxInCategory} Docker {lockedSandboxInCategory === 1 ? 'demo is' : 'demos are'}{' '}
+          locked below. Connect the sandbox runtime to unlock{' '}
+          {lockedSandboxInCategory === 1 ? 'it' : 'them'}.
+          <RoleButton
+            emphasis="primary"
+            dense
+            onClick={startRuntime}
+            disabled={sandboxStatus === 'checking'}
+          >
+            Connect runtime
+          </RoleButton>
+        </p>
+      )}
+      {hiddenSandboxInCategory > 0 && (
+        <p className="flex flex-wrap items-center gap-2">
+          Showing tools that run in your browser. {hiddenSandboxInCategory} Docker{' '}
+          {hiddenSandboxInCategory === 1 ? 'scenario' : 'scenarios'} in this category{' '}
+          {hiddenSandboxInCategory === 1 ? 'needs' : 'need'} an access-gated container.
+          <RoleButton emphasis="secondary" dense onClick={() => setRunFilter('all')}>
+            Show {hiddenSandboxInCategory === 1 ? 'it' : 'them'}
+          </RoleButton>
+        </p>
+      )}
+      {hiddenByDeviceInCategory > 0 && (
+        <p className="flex flex-wrap items-center gap-2">
+          Showing tools that run on this device. {hiddenByDeviceInCategory}{' '}
+          {hiddenByDeviceInCategory === 1 ? 'tool' : 'tools'} in this category{' '}
+          {hiddenByDeviceInCategory === 1 ? 'needs' : 'need'} a desktop browser.
+          <RoleButton emphasis="secondary" dense onClick={() => setRunsHereOnly(false)}>
+            Show {hiddenByDeviceInCategory === 1 ? 'it' : 'them'}
+          </RoleButton>
+        </p>
+      )}
+    </>
+  )
+  const hasScopeNotes =
+    lockedSandboxInCategory > 0 || hiddenSandboxInCategory > 0 || hiddenByDeviceInCategory > 0
+
+  const notice = (
+    <>
+      <NoticeLine
+        about="runs in your browser or a sandbox"
+        notA="production crypto"
+        more={
+          <div className="flex flex-col gap-2">
+            <p>
+              Execution badges distinguish real cryptography (sample operations on real
+              algorithms), protocol models, calculators, simulations, deterministic demonstrations
+              and sandbox-only scenarios. Docker sandbox scenarios use a separate access-gated
+              runtime. A model or calculator is not evidence of network interoperability.
+            </p>
+            {(role === 'executive' || role === 'grc') && (
+              <ExecutiveRedirectBanner
+                title="Crypto Lab is a hands-on engineering workbench."
+                subtitle="Crypto-agility — being able to swap algorithms on demand — is a board-level or governance cost and risk decision, not just an implementation detail. You can explore freely below, but for that context you may prefer:"
+                ctas={[
+                  { label: 'Compliance landscape →', to: '/compliance' },
+                  { label: 'Migration framework →', to: '/migrate' },
+                  { label: 'Algorithm comparison →', to: '/algorithms' },
+                ]}
+              />
+            )}
+            {hasScopeNotes && scopeNotes}
+          </div>
+        }
+      />
+      {/* Preview access (curious readers only): a note about the simplified view that is in effect. */}
+      <div data-notice className="empty:hidden">
+        <SimplifiedViewNotice
+          what="Some linked engineering workbenches hide advanced controls until you choose Show every control."
+          stillReal="Use each tool’s execution badges and scope notice to distinguish cryptographic operations, models, calculators and demonstrations."
+        />
+      </div>
+    </>
+  )
+
+  // ── The header, by what the list shows ──
+  const forYou = role
+    ? { role: roleLabel(role), content: <PersonaPageNote route="/playground" /> }
+    : undefined
+  let header: React.ReactNode
+  let main: React.ReactNode
+  let tiles: React.ReactNode
+  const sections: ShapeSection[] = []
+  const paletteButton = (
+    <RoleButton emphasis="quiet" dense onClick={() => setPaletteOpen(true)}>
+      Command palette ⌘K
+    </RoleButton>
+  )
+
+  if (searchActive) {
+    header = (
+      <PageHeader
+        eyebrow="Playground"
+        title={`Results for “${trimmedSearch}”`}
+        titleClassName="page-title"
+        count={{
+          value: searchResults.length,
+          unit: searchResults.length === 1 ? 'tool' : 'tools',
+        }}
+      />
     )
+    main = renderGrid(searchResults, true, 'Search results', { aside: paletteButton })
   } else if (activeVerb) {
     const verbName = VERBS.find((v) => v.id === activeVerb)?.label ?? activeVerb
-    mainBody = (
-      <section>
-        <PageHeader
-          title={`Tools to ${verbName.toLowerCase()}`}
-          titleClassName="page-title"
-          count={{
-            value: intentTools.length,
-            unit:
-              intentTools.length === 1
-                ? 'tool across all categories'
-                : 'tools across all categories',
-          }}
-          meta={
-            <div>
-              <RoleButton emphasis="quiet" dense onClick={() => setActiveVerb(null)}>
-                Clear
-              </RoleButton>
-            </div>
-          }
-        />
-        {renderGrid(intentTools, true)}
-      </section>
+    header = (
+      <PageHeader
+        eyebrow="Playground"
+        title={`Tools to ${verbName.toLowerCase()}`}
+        titleClassName="page-title"
+        count={{ value: intentTools.length, unit: intentTools.length === 1 ? 'tool' : 'tools' }}
+      />
     )
+    main = renderGrid(intentTools, true, 'Tools', { aside: paletteButton })
   } else if (activeNav === 'mytools') {
-    mainBody = (
-      <section>
-        <PageHeader
-          title="My tools"
-          titleClassName="page-title"
-          summary="Tools you’ve bookmarked for quick access"
-        />
-        {myTools.length > 0 ? (
-          renderGrid(myTools, true, 'My tools')
-        ) : (
-          <EmptyState thing="saved tools" reason="not-recorded" />
-        )}
-      </section>
+    header = (
+      <PageHeader
+        eyebrow="Playground"
+        title="My tools"
+        titleClassName="page-title"
+        summary="Tools you’ve bookmarked for quick access"
+        count={{ value: myTools.length, unit: myTools.length === 1 ? 'tool' : 'tools' }}
+      />
+    )
+    main =
+      myTools.length > 0 ? (
+        renderGrid(myTools, true, 'My tools', { aside: paletteButton })
+      ) : (
+        <EmptyState thing="saved tools" reason="not-recorded" />
+      )
+  } else if (fullMode) {
+    header = (
+      <PageHeader
+        eyebrow="Playground"
+        title="Full playgrounds"
+        titleClassName="page-title"
+        summary="Complete workbenches with their own pages. Each one is also reachable from the category it belongs to."
+        count={{ value: FULL_PLAYGROUND_COUNT, unit: 'full playgrounds' }}
+      />
+    )
+    main = (
+      <>
+        <CardGrid title="Full playgrounds" hideTitle cards={FEATURE_PLAYGROUNDS.map(toFeatureCard)} />
+        <PythonWorkbenchLink />
+      </>
     )
   } else if (activeNav !== 'overview') {
     const cat = activeNav as WorkshopCategory
     const recommendedInCat = role ? categoryTools.filter(isRecommended).length : 0
-
-    // Sub-theme grouping (only for categories listed in SUBGROUPS). Buckets the
-    // already-filtered+sorted tools; unfiled tools land in OTHER_GROUP so nothing
-    // can disappear (the taxonomy test keeps that bucket empty in practice).
-    // eslint-disable-next-line security/detect-object-injection -- `cat` is a WorkshopCategory
     const groups = SUBGROUPS[cat]
     const byGroup = new Map<string, WorkshopTool[]>()
     if (groups) {
@@ -999,69 +1212,46 @@ export const PlaygroundWorkshop = () => {
         else byGroup.set(label, [t])
       }
     }
-    const groupOrder = groups ? [...groups.map((g) => g.label), OTHER_GROUP] : []
-    const presentGroups = groupOrder.filter(
-      (label, i) => groupOrder.indexOf(label) === i && (byGroup.get(label)?.length ?? 0) > 0
+    header = (
+      <PageHeader
+        eyebrow="Playground"
+        title={indexCategoryName(cat)}
+        titleClassName="page-title"
+        summary={indexCategoryDescription(cat)}
+        count={{
+          value: categoryTools.length,
+          unit: categoryTools.length === 1 ? 'tool' : 'tools',
+          title:
+            recommendedInCat > 0 ? `${recommendedInCat} picked for ${roleLabel(role)}` : undefined,
+        }}
+        forYou={forYou}
+      />
     )
-    const selectedGroup = activeSubGroup && byGroup.has(activeSubGroup) ? activeSubGroup : null
-
     const categoryBody =
       categoryTools.length === 0 ? (
-        renderGrid([], false, cat)
-      ) : !groups ? (
-        renderGrid(categoryTools, false, cat)
+        renderGrid([], false, cat, { aside: paletteButton })
+      ) : !groups || selectedSubGroup ? (
+        renderGrid(
+          selectedSubGroup
+            ? (byGroup.get(selectedSubGroup) ?? [])
+            : categoryTools.slice(0, listShown),
+          false,
+          selectedSubGroup ?? indexCategoryName(cat),
+          { aside: paletteButton }
+        )
       ) : (
-        <>
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            <FacetPill
-              label="All"
-              count={categoryTools.length}
-              pressed={!selectedGroup}
-              onToggle={() => setActiveSubGroup(null)}
-            />
-            {presentGroups.map((label) => (
-              <FacetPill
-                key={label}
-                label={label}
-                count={byGroup.get(label)?.length ?? 0}
-                pressed={selectedGroup === label}
-                onToggle={() => setActiveSubGroup(label)}
-              />
-            ))}
-          </div>
-          {selectedGroup ? (
-            renderGrid(byGroup.get(selectedGroup) ?? [], false, selectedGroup)
-          ) : (
-            <div className="space-y-5">
-              {presentGroups.map((label) => (
-                <div key={label} className="mt-5 first:mt-4">
-                  {renderGrid(byGroup.get(label) ?? [], false, label)}
-                </div>
-              ))}
-            </div>
-          )}
-        </>
+        <div className="flex flex-col gap-4">
+          {presentSubGroups.map((label) => (
+            <React.Fragment key={label}>
+              {renderGrid(byGroup.get(label) ?? [], false, label, {
+                aside: `${byGroup.get(label)?.length ?? 0} tools`,
+              })}
+            </React.Fragment>
+          ))}
+        </div>
       )
-
-    mainBody = (
-      <section>
-        <PageHeader
-          title={indexCategoryName(cat)}
-          titleClassName="page-title"
-          summary={indexCategoryDescription(cat)}
-          count={{
-            value: categoryTools.length,
-            unit: categoryTools.length === 1 ? 'tool' : 'tools',
-          }}
-          meta={
-            recommendedInCat > 0 ? (
-              <p className="type-small font-semibold">
-                ★ {recommendedInCat} picked for {roleLabel(role)}
-              </p>
-            ) : undefined
-          }
-        />
-
+    main = (
+      <>
         {cat === 'HSM / PKCS#11' && (
           <CardGrid
             title="PKCS#11 HSM Playground"
@@ -1072,388 +1262,208 @@ export const PlaygroundWorkshop = () => {
             )}
           />
         )}
-
-        {lockedSandboxInCategory > 0 && (
-          <div className="mt-4 flex items-center gap-3 rounded-2xl border border-border bg-status-warning/5 p-3.5">
-            <span className="flex w-[30px] h-[30px] shrink-0 items-center justify-center rounded-lg bg-status-warning/12 text-status-warning">
-              <Container className="w-4 h-4" aria-hidden="true" />
-            </span>
-            <p className="flex-1 text-[12px] leading-snug text-foreground/80">
-              {lockedSandboxInCategory} Docker{' '}
-              {lockedSandboxInCategory === 1 ? 'demo is' : 'demos are'} locked below. Connect the
-              sandbox runtime to unlock {lockedSandboxInCategory === 1 ? 'it' : 'them'}.
-            </p>
-            <RoleButton
-              emphasis="primary"
-              dense
-              onClick={startRuntime}
-              disabled={sandboxStatus === 'checking'}
-              className="shrink-0"
-            >
-              Connect runtime
-            </RoleButton>
-          </div>
-        )}
-
-        {hiddenSandboxInCategory > 0 && (
-          <div className="mt-4 flex items-center gap-3 rounded-2xl border border-border bg-muted/40 p-3.5">
-            <span className="flex w-[30px] h-[30px] shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <Container className="w-4 h-4" aria-hidden="true" />
-            </span>
-            <p className="flex-1 text-[12px] leading-snug text-foreground/80">
-              Showing tools that run in your browser. {hiddenSandboxInCategory} Docker{' '}
-              {hiddenSandboxInCategory === 1 ? 'scenario' : 'scenarios'} in this category{' '}
-              {hiddenSandboxInCategory === 1 ? 'needs' : 'need'} an access-gated container.
-            </p>
-            <RoleButton
-              emphasis="secondary"
-              dense
-              onClick={() => setRunFilter('all')}
-              className="shrink-0"
-            >
-              Show {hiddenSandboxInCategory === 1 ? 'it' : 'them'}
-            </RoleButton>
-          </div>
-        )}
-
-        {hiddenByDeviceInCategory > 0 && (
-          <div className="mt-4 flex items-center gap-3 rounded-2xl border border-border bg-muted/40 p-3.5">
-            <span className="flex w-[30px] h-[30px] shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <Monitor className="w-4 h-4" aria-hidden="true" />
-            </span>
-            <p className="flex-1 text-[12px] leading-snug text-foreground/80">
-              Showing tools that run on this device. {hiddenByDeviceInCategory}{' '}
-              {hiddenByDeviceInCategory === 1 ? 'tool' : 'tools'} in this category{' '}
-              {hiddenByDeviceInCategory === 1 ? 'needs' : 'need'} a desktop browser.
-            </p>
-            <RoleButton
-              emphasis="secondary"
-              dense
-              onClick={() => setRunsHereOnly(false)}
-              className="shrink-0"
-            >
-              Show {hiddenByDeviceInCategory === 1 ? 'it' : 'them'}
-            </RoleButton>
-          </div>
-        )}
-
         {categoryBody}
-      </section>
+        {!groups && categoryTools.length > listShown && (
+          <ListFooter
+            shown={listShown}
+            total={categoryTools.length}
+            onShowMore={() => setListShown((n) => n + 25)}
+          />
+        )}
+      </>
     )
   } else {
-    // Overview
-    mainBody = (
-      <section className="flex flex-col gap-8">
-        {(role === 'executive' || role === 'grc') && (
-          <ExecutiveRedirectBanner
-            className="mb-6"
-            title="Crypto Lab is a hands-on engineering workbench."
-            subtitle="Crypto-agility — being able to swap algorithms on demand — is a board-level or governance cost and risk decision, not just an implementation detail. You can explore freely below, but for that context you may prefer:"
-            ctas={[
-              { label: 'Compliance landscape →', to: '/compliance' },
-              { label: 'Migration framework →', to: '/migrate' },
-              { label: 'Algorithm comparison →', to: '/algorithms' },
-            ]}
+    // Overview: header, one notice line, the one filter row, the difficulty doors, then the list of
+    // every visible tool (25 at a time). The full playgrounds and the role's picks follow in sections.
+    const door = (id: ToolDifficulty, label: string): StatTile => ({
+      id,
+      label,
+      value: String(difficultyCount(id)),
+      action: 'See the list ›',
+      pressed: difficulty === id,
+      onSelect: () => setDifficulty(difficulty === id ? 'All' : id),
+    })
+    tiles = (
+      <StatTiles
+        title="By difficulty"
+        hideTitle={false}
+        aside={`from ${GRID_TOOL_COUNT} playground tools`}
+        tiles={[
+          door('beginner', 'beginner'),
+          door('intermediate', 'intermediate'),
+          door('advanced', 'advanced'),
+          {
+            id: 'full',
+            label: 'full playgrounds',
+            value: String(FULL_PLAYGROUND_COUNT),
+            action: 'See the list ›',
+            onSelect: () => setFilter('kind', 'full'),
+          },
+        ]}
+      />
+    )
+    header = (
+      <PageHeader
+        eyebrow="Playground"
+        title="Explore cryptographic operations and models"
+        titleClassName="page-title"
+        summary="Pick a category, jump into a full playground, or start with what fits your role."
+        count={{ value: GRID_TOOL_COUNT, unit: 'tools' }}
+        forYou={forYou}
+      />
+    )
+    main = (
+      <>
+        {renderGrid(sortedVisible.slice(0, listShown), true, 'All tools', {
+          hideTitle: false,
+          aside: (
+            <span className="flex items-center gap-2">
+              <span>
+                {allVisibleCount} tools
+                {featuredAbove > 0 ? `, ${featuredAbove} featured below` : ''}
+              </span>
+              {paletteButton}
+            </span>
+          ),
+        })}
+        {allVisibleCount > 0 && (
+          <ListFooter
+            shown={Math.min(listShown, allVisibleCount)}
+            total={allVisibleCount}
+            onShowMore={() => setListShown((n) => n + 25)}
           />
         )}
-        <div>
-          <PageHeader
-            title="Explore cryptographic operations and models"
-            titleClassName="page-title"
-            summary="Pick a category on the left, jump into a full playground, or start with what fits your role. Execution badges distinguish sample cryptographic operations, protocol models, calculators and simulations. Docker sandbox scenarios use a separate access-gated runtime. A model or calculator is not evidence of network interoperability."
-            count={{
-              value: GRID_TOOL_COUNT,
-              unit: `tools: ${BROWSER_TOOL_COUNT} in-browser, ${SANDBOX_COUNT} sandbox`,
-            }}
-          />
-
-          <PythonWorkbenchLink />
-          <PersonaPageNote route="/playground" className="mt-4" />
-        </div>
-
-        <CardGrid title="Categories" cards={categoryCards} />
-
-        <div>
-          <p className="type-eyebrow mb-3">I want to…</p>
-          <div className="flex flex-wrap gap-2">
-            {VERBS.map((v) => (
-              <FacetPill
-                key={v.id}
-                label={v.label}
-                count={verbCounts.get(v.id) ?? 0}
-                pressed={false}
-                onToggle={() => setActiveVerb(v.id)}
-                className={
-                  (verbCounts.get(v.id) ?? 0) === 0 ? 'pointer-events-none opacity-40' : undefined
-                }
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Round 9, wave 1.5 (2026-09-19): the marquee is per persona — the four
-            full playgrounds, then the role's featured tools (cryptoLabMeta). */}
-        <CardGrid
-          title={
-            role
-              ? `${FULL_PLAYGROUND_COUNT} full playgrounds and picks for ${roleLabel(role)}`
-              : `${FULL_PLAYGROUND_COUNT} full playgrounds and picks`
-          }
-          cards={featureCards}
-        />
-
-        <div>
-          <div className="mb-3 flex items-end justify-between">
-            {/* No heading over an empty block: with the picks featured above and no other tagged
-                tools, nothing follows, so only the count line is left. */}
-            {!(picksFeaturedAbove && roleTaggedRest.length === 0) && (
-              <h3 className="type-eyebrow">
-                {role
-                  ? picksFeaturedAbove
-                    ? `More tools tagged for ${roleLabel(role)}`
-                    : `Recommended for ${roleLabel(role)}`
-                  : 'Good places to start'}
-              </h3>
-            )}
-            <p className="type-small ml-auto text-muted-foreground">
-              {role
-                ? playgroundCountsLine(
-                    GRID_TOOL_COUNT,
-                    playgroundToolsForRole(role).length,
-                    role,
-                    rolePicks.length,
-                    picksFeaturedAbove
-                  )
-                : 'Set your role for tailored picks'}
-            </p>
-          </div>
-          {recommendedPool.length > 0
-            ? renderGrid(recommendedPool, false, 'Recommended tools')
-            : rolePicks.length === 0
-              ? renderGrid([], false, 'Recommended tools')
-              : null}
-          {role && roleTaggedRest.length > 0 && (
-            <div className="mt-3">
-              <RoleButton
-                emphasis="quiet"
-                aria-expanded={showAllForRole}
-                onClick={() => setShowAllForRole((open) => !open)}
-              >
-                {showAllForRole
-                  ? 'Show fewer'
-                  : `Show the other ${roleTaggedRest.length} tools tagged for ${roleLabel(role)}`}
-                <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform ${showAllForRole ? 'rotate-180' : ''}`}
-                  aria-hidden="true"
-                />
-              </RoleButton>
-              {showAllForRole &&
-                renderGrid(roleTaggedRest, false, 'Other tools tagged for your role')}
-            </div>
-          )}
-          {roleJourney && (
-            <div className="glass-panel mt-3 flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-muted-foreground">{roleJourney.rationale}</p>
-              <Link
-                to={roleJourney.learnTo}
-                className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-              >
-                Continue in Learn <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-          )}
-        </div>
-      </section>
+      </>
     )
+    sections.push({
+      id: 'full-playgrounds',
+      title: role
+        ? `${FULL_PLAYGROUND_COUNT} full playgrounds and picks for ${roleLabel(role)}`
+        : `${FULL_PLAYGROUND_COUNT} full playgrounds and picks`,
+      summary: 'The complete workbenches, then the tools that fit your role',
+      count: featureCards.length,
+      content: <CardGrid title="Full playgrounds and picks" hideTitle cards={featureCards} />,
+    })
+    if (roleOn || !role) {
+      const recTitle = role
+        ? picksFeaturedAbove
+          ? `More tools tagged for ${roleLabel(role)}`
+          : `Recommended for ${roleLabel(role)}`
+        : 'Good places to start'
+      sections.push({
+        id: 'recommended',
+        title: recTitle,
+        summary: role
+          ? playgroundCountsLine(
+              GRID_TOOL_COUNT,
+              playgroundToolsForRole(role).length,
+              role,
+              rolePicks.length,
+              picksFeaturedAbove
+            )
+          : 'Set your role for tailored picks',
+        content: (
+          <div className="flex flex-col gap-3">
+            {recommendedPool.length > 0
+              ? renderGrid(recommendedPool, false, 'Recommended tools')
+              : rolePicks.length === 0
+                ? renderGrid([], false, 'Recommended tools')
+                : null}
+            {role && roleTaggedRest.length > 0 && (
+              <div className="flex flex-col gap-3">
+                <RoleButton
+                  emphasis="quiet"
+                  aria-expanded={showAllForRole}
+                  onClick={() => setShowAllForRole((open) => !open)}
+                >
+                  {showAllForRole
+                    ? 'Show fewer'
+                    : `Show the other ${roleTaggedRest.length} tools tagged for ${roleLabel(role)}`}
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${showAllForRole ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  />
+                </RoleButton>
+                {showAllForRole &&
+                  renderGrid(roleTaggedRest, false, 'Other tools tagged for your role')}
+              </div>
+            )}
+            {roleJourney && (
+              <p className="type-small flex flex-wrap items-center gap-2 text-muted-foreground">
+                {roleJourney.rationale}
+                <Link
+                  to={roleJourney.learnTo}
+                  className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-primary-legible underline underline-offset-2"
+                >
+                  Continue in Learn <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </p>
+            )}
+          </div>
+        ),
+      })
+    }
   }
-
-  // mobile-ux-layer Phase 9: placed after every hook above (React rules; the
-  // desktop-only ones just run and are discarded) but before the desktop
-  // JSX — a pure early return with zero risk to the flag-off path (Rule 1).
-  // PlaygroundWorkshop takes no simEmbed-style prop and is never rendered
-  // inside the simulation, so — like BusinessCenterView — this needs no
-  // second guard.
-  if (isMobileShell) {
-    return <MobilePlaygroundView />
-  }
+  sections.push({
+    id: 'all-pages',
+    title: `Browse all ${GRID_TOOL_COUNT} tools and ${FULL_PLAYGROUND_COUNT} full playgrounds`,
+    summary: 'Every Crypto Lab page by name',
+    count: ALL_PLAYGROUND_ROUTES.length,
+    content: (
+      <nav
+        aria-label="All Crypto Lab pages"
+        className="grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3"
+      >
+        {ALL_PLAYGROUND_ROUTES.map(({ to, title }) => (
+          <Link key={to} to={to} className="type-small text-primary-legible underline">
+            {title} page
+          </Link>
+        ))}
+      </nav>
+    ),
+  })
 
   return (
-    <div>
-      {/* B+ remediation 1.6 (2026-08-10), corrected after a rendered-UI probe:
-          the notice was first placed on InteractivePlayground, which serves
-          /playground/interactive — but /playground itself renders THIS grid,
-          so a curious reader met the simplified build and still saw nothing
-          saying so. The graded cell is this surface. */}
-      <SimplifiedViewNotice
-        className="mb-4"
-        what="Some linked engineering workbenches hide advanced controls until you choose Show every control."
-        stillReal="Use each tool’s execution badges and scope notice to distinguish cryptographic operations, models, calculators and demonstrations."
+    <>
+      <ListPage
+        className="animate-fade-in pb-24"
+        header={header}
+        notice={notice}
+        filters={filters}
+        activeFilters={{ filters: activeFilterChips, onClearAll: clearFilters }}
+        tiles={tiles}
+        facets={
+          isMobileShell ? undefined : (
+            <div className="flex flex-col gap-4">
+              <FacetColumn
+                groups={facetGroups.filter((g) => g.id !== 'categories')}
+                label="Filter the tools"
+              />
+            </div>
+          )
+        }
+        facetsLabel="Filter the tools"
+        main={main}
+        sections={sections}
       />
-      <div className="lg:flex lg:gap-6">
-        {/* Mobile sidebar toggle — hidden on desktop */}
-        <Button
-          type="button"
-          variant="ghost"
-          aria-expanded={sidebarOpen}
-          onClick={() => setSidebarOpen((o) => !o)}
-          className="lg:hidden mb-3 flex w-full min-h-[44px] items-center justify-between rounded-lg border border-border bg-muted/20 px-4 text-sm font-semibold"
-        >
-          <span className="flex items-center gap-2">
-            <FlaskConical size={16} aria-hidden="true" />
-            Browse &amp; filter
-          </span>
-          <ChevronDown
-            className={cn('h-4 w-4 transition-transform', sidebarOpen && 'rotate-180')}
-            aria-hidden="true"
-          />
-        </Button>
-        {sidebar}
-        <section aria-label="Playground tools" className="min-w-0 flex-1 lg:max-w-[1180px] lg:py-6">
-          {/* Control bar */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="relative min-w-[220px] flex-1">
-              <Search
-                size={15}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
-                type="search"
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                placeholder={`Search ${GRID_TOOL_COUNT} tools, algorithms or keywords…`}
-                aria-label="Search tools"
-                data-playground-search
-                className="h-[42px] rounded-lg pl-10 text-[13.5px]"
-              />
-              {searchActive ? (
-                <Button
-                  variant="ghost"
-                  onClick={() => setSearchText('')}
-                  aria-label="Clear search"
-                  className="absolute right-1.5 top-1/2 h-7 w-7 -translate-y-1/2 p-0 text-muted-foreground hover:text-foreground"
-                >
-                  <X className="w-3.5 h-3.5" aria-hidden="true" />
-                </Button>
-              ) : (
-                <Button
-                  variant="ghost"
-                  onClick={() => setPaletteOpen(true)}
-                  aria-label="Open command palette"
-                  className="absolute right-1.5 top-1/2 h-7 -translate-y-1/2 gap-1 rounded-md border border-border px-2 text-[10.5px] font-medium text-muted-foreground hover:text-foreground"
-                >
-                  <Command className="w-3 h-3" aria-hidden="true" />K
-                </Button>
-              )}
-            </div>
-            <div role="group" aria-label="Filter by runtime" className="flex gap-1.5">
-              {RUN_CHIPS.map((chip) => {
-                const active = runFilter === chip.value
-                const Icon = chip.icon
-                return (
-                  <Button
-                    key={chip.value}
-                    variant="ghost"
-                    onClick={() => setRunFilter(chip.value)}
-                    aria-pressed={active}
-                    className={cn(
-                      'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11.5px] h-auto font-medium',
-                      active
-                        ? 'bg-primary/15 text-primary font-semibold'
-                        : 'border border-border bg-muted/30 text-muted-foreground hover:border-primary/40'
-                    )}
-                  >
-                    {Icon && (
-                      <Icon
-                        className={cn(
-                          'w-3.5 h-3.5',
-                          chip.value === 'browser' && 'text-status-success',
-                          chip.value === 'sandbox' && 'text-status-warning'
-                        )}
-                        aria-hidden="true"
-                      />
-                    )}
-                    {chip.label}
-                  </Button>
-                )
-              })}
-            </div>
-            <div role="group" aria-label="Filter by difficulty" className="flex gap-1.5">
-              {DIFFICULTY_CHIPS.map((chip) => {
-                const active = difficulty === chip.value
-                return (
-                  <Button
-                    key={chip.value}
-                    variant="ghost"
-                    onClick={() => setDifficulty(chip.value)}
-                    aria-pressed={active}
-                    className={cn(
-                      'rounded-lg px-3 py-1.5 text-[11.5px] h-auto font-medium',
-                      active
-                        ? 'bg-primary text-primary-foreground hover:text-primary-foreground font-semibold hover:bg-primary/90'
-                        : 'border border-border bg-muted/30 text-muted-foreground hover:border-primary/40'
-                    )}
-                  >
-                    {chip.label}
-                  </Button>
-                )
-              })}
-            </div>
-            <div className="flex gap-1.5">
-              <Button
-                variant="ghost"
-                onClick={() => setRunsHereOnly(!runsHereOnly)}
-                aria-pressed={runsHereOnly}
-                className={cn(
-                  'rounded-lg px-3 py-1.5 text-[11.5px] h-auto font-medium',
-                  runsHereOnly
-                    ? 'bg-primary/15 text-primary font-semibold'
-                    : 'border border-border bg-muted/30 text-muted-foreground hover:border-primary/40'
-                )}
-              >
-                Runs on this device
-              </Button>
-            </div>
-          </div>
-
-          <div className="mt-6">{mainBody}</div>
-        </section>
-
-        {paletteOpen && (
-          <CommandPalette
-            tools={paletteUniverse}
-            onClose={() => setPaletteOpen(false)}
-            onPickTool={(tool) => {
-              setPaletteOpen(false)
-              openTool(tool)
-            }}
-            onPickVerb={(verb) => {
-              setPaletteOpen(false)
-              setActiveVerb(verb)
-            }}
-            onPickPlayground={(to) => {
-              setPaletteOpen(false)
-              navigate(to)
-            }}
-          />
-        )}
-      </div>
-
-      <details className="glass-panel mt-6 p-4">
-        <summary className="cursor-pointer text-sm font-semibold text-foreground">
-          Browse all {GRID_TOOL_COUNT} tools and {FULL_PLAYGROUND_COUNT} full playgrounds
-        </summary>
-        <nav
-          aria-label="All Crypto Lab pages"
-          className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {ALL_PLAYGROUND_ROUTES.map(({ to, title }) => (
-            <Link key={to} to={to} className="text-sm text-primary hover:underline">
-              {title} page
-            </Link>
-          ))}
-        </nav>
-      </details>
-    </div>
+      {paletteOpen && (
+        <CommandPalette
+          tools={paletteUniverse}
+          onClose={() => setPaletteOpen(false)}
+          onPickTool={(tool) => {
+            setPaletteOpen(false)
+            openTool(tool)
+          }}
+          onPickVerb={(verb) => {
+            setPaletteOpen(false)
+            setActiveVerb(verb)
+          }}
+          onPickPlayground={(to) => {
+            setPaletteOpen(false)
+            navigate(to)
+          }}
+        />
+      )}
+    </>
   )
 }
