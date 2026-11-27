@@ -680,6 +680,13 @@ export default defineConfig([
                 '!@/components/Playground/workshopRegistry',
                 '!@/components/Playground/cryptoLabMeta',
                 '!@/components/Playground/cryptoLabTaxonomy',
+                // toolMeta.ts (the one table of each route's How it runs word) and toolEvidence.ts
+                // (each tool's scope sentence): pure data, no JSX. The phone catalogue's cards and
+                // sheet read the same words as the desktop cards, so the two cannot disagree.
+                '!@/components/Playground/toolFrame',
+                '@/components/Playground/toolFrame/*',
+                '!@/components/Playground/toolFrame/toolMeta',
+                '!@/components/Playground/toolEvidence',
                 // simChrome.ts (Simulation) — isSimResumePending()/
                 // markSimExited() + the small style/label maps, pure
                 // sessionStorage helpers + data, no React, no store, no JSX

@@ -181,7 +181,7 @@ describe('mobile item sheets share their clean canonical link', () => {
     const dropped = new Set(['vpn-sim', 'mls-group-messaging', 'openssl-studio'])
     const tool = WORKSHOP_TOOLS.find((t) => !t.sandbox && !dropped.has(t.id))!
     renderAt('/playground', <MobilePlaygroundView />)
-    fireEvent.click(screen.getByText(tool.name).closest('button')!)
+    fireEvent.click(screen.getByRole('button', { name: `Open ${tool.name}` }))
     expect(await copyLinkFrom('playground-tool-detail-sheet')).toBe(
       abs(`/playground/${enc(tool.id)}`)
     )
