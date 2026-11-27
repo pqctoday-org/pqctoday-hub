@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { TAB_ORDER, recordTypeInfo, type ResourceTabKey } from '@/data/recordTypes'
 import { Chip } from './Chip'
 import { EmptyState } from './FixedLines'
+import { relationApproved, type RelationTable } from './relationPhrase'
 import { RoleButton } from './RoleButton'
 import { verbLabel } from './verbs'
 
@@ -16,12 +17,16 @@ export interface RelatedItem {
   title: string
   /** The record's `type`: it decides the group (recordTypes[type].tab) and the type chip. */
   type: string
-  /** The reviewed relation phrase, already filled in. Without an approved phrase the chip shows and no sentence (D12). */
+  /** The relation phrase, already filled in. It shows only when `relation` names a pair the owner approved (D12); otherwise the chip shows and no sentence. */
   phrase?: string
+  /** The relation's name in the knowledge file (`replaced_by`), so the panel can check that its wording pair is approved. */
+  relation?: string
 }
 
 export interface RelatedPanelProps {
   items: RelatedItem[]
+  /** The knowledge file's `relations` section. A phrase shows only for a relation with `approved: true` in it; without this prop no phrase shows. */
+  relations?: RelationTable
   onOpen: (tag: string) => void
   /** Shown as the section heading; defaults to "Related". */
   title?: string
@@ -40,7 +45,13 @@ export function groupRelated(
   return TAB_ORDER.filter((t) => byTab.has(t)).map((tab) => ({ tab, items: byTab.get(tab)! }))
 }
 
-export function RelatedPanel({ items, onOpen, title = 'Related', className }: RelatedPanelProps) {
+export function RelatedPanel({
+  items,
+  relations,
+  onOpen,
+  title = 'Related',
+  className,
+}: RelatedPanelProps) {
   const groups = groupRelated(items)
   return (
     <section data-page-part="I" aria-label={title} className={cn('flex flex-col gap-3', className)}>
@@ -56,7 +67,9 @@ export function RelatedPanel({ items, onOpen, title = 'Related', className }: Re
                 <RoleButton emphasis="quiet" dense onClick={() => onOpen(it.tag)}>
                   {it.title}
                 </RoleButton>
-                {it.phrase && <span className="type-small text-muted-foreground">{it.phrase}</span>}
+                {it.phrase && relationApproved(relations, it.relation) && (
+                  <span className="type-small text-muted-foreground">{it.phrase}</span>
+                )}
                 <span className="sr-only">{verbLabel('open')}</span>
               </li>
             ))}

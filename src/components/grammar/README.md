@@ -40,7 +40,7 @@ optional prop, listed in the change log at the end of this file.
 | F    | `RecordRow`    | `tag`, `title`, `titleFromSummary`, `meta`, `chips`, `onOpen`, `selected`; keeps `data-record-tag`                                     |
 | G    | `ListFooter`   | `shown`, `total`, `onShowMore`                                                                                                         |
 | H    | `RecordViewer` | `record` (`ViewerRecord`, null is closed), `onClose`, `onAskAssistant`, `onCopyLink`, `onSave`, `onOpenRelated`, `onEndorse`, `onFlag` |
-| I    | `RelatedPanel` | `items` (`tag`, `title`, `type`, `phrase`), `onOpen`, `title`                                                                          |
+| I    | `RelatedPanel` | `items` (`tag`, `title`, `type`, `phrase`, `relation`), `relations`, `onOpen`, `title`                                                 |
 
 ## Section blocks 1 to 12 (section 4.2)
 
@@ -92,3 +92,4 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
 
 - 4.229.0: first publication.
 - 4.229.0: `ProvenanceLine` with `draftedByAi` reads "✓ Reviewed by PQC Today" (no wording about how the draft was made). Props unchanged.
+- 4.229.0: `RelatedPanel` gains the optional `relations` prop (the knowledge file's `relations` section) and `RelatedItem` the optional `relation`. A phrase shows only for a relation with `approved: true`; without the prop no phrase shows. `RecordViewer` passes an optional `relations` prop through. New pure helpers `relationApproved` and `relationSentence` (`relationPhrase.ts`) build a relation sentence only for an approved pair.

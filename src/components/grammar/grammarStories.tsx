@@ -86,7 +86,13 @@ const viewerRecord: ViewerRecord = {
   ],
   sourceAndTrust: <p>Reviewed against its source.</p>,
   related: [
-    { tag: 'ALG:ML-KEM', title: 'ML-KEM', type: 'algorithm', phrase: 'is mitigated by' },
+    {
+      tag: 'ALG:ML-KEM',
+      title: 'ML-KEM',
+      type: 'algorithm',
+      phrase: 'is mitigated by',
+      relation: 'mitigated_by',
+    },
     { tag: 'LIB:FIPS-203', title: 'FIPS 203', type: 'standard' },
   ],
 }
@@ -249,6 +255,7 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
           onCopyLink={noop}
           onSave={noop}
           onOpenRelated={noop}
+          relations={{ mitigated_by: { approved: true } }}
           onEndorse={noop}
           onFlag={noop}
         />

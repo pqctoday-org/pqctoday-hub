@@ -14,6 +14,7 @@ import { StickerCard } from '@/components/storybook'
 import { labelFor } from '@/data/recordTypes'
 import { Chip, type ChipProps } from './Chip'
 import { ProvenanceLine, type ProvenanceLineProps } from './FixedLines'
+import type { RelationTable } from './relationPhrase'
 import { RelatedPanel, type RelatedItem } from './RelatedPanel'
 import { RoleButton } from './RoleButton'
 import { verbIcon, verbLabel } from './verbs'
@@ -60,6 +61,8 @@ export interface RecordViewerProps {
   onSave?: (tag: string) => void
   onCopyLink: (tag: string) => void
   onOpenRelated: (tag: string) => void
+  /** The knowledge file's `relations` section: a related record's phrase shows only for a pair with `approved: true` (D12). */
+  relations?: RelationTable
   /** The ⋯ menu: Endorse and Flag. */
   onEndorse?: (tag: string) => void
   onFlag?: (tag: string) => void
@@ -82,6 +85,7 @@ export function RecordViewer({
   onSave,
   onCopyLink,
   onOpenRelated,
+  relations,
   onEndorse,
   onFlag,
   className,
@@ -263,7 +267,7 @@ export function RecordViewer({
           </StickerCard>
         )}
         <div data-slot="V8">
-          <RelatedPanel items={R.related ?? []} onOpen={onOpenRelated} />
+          <RelatedPanel items={R.related ?? []} relations={relations} onOpen={onOpenRelated} />
         </div>
       </div>
     </aside>

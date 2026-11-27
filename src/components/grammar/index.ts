@@ -67,6 +67,12 @@ export {
   type ViewerRecord,
 } from './RecordViewer'
 export {
+  relationApproved,
+  relationSentence,
+  type RelationTable,
+  type RelationWording,
+} from './relationPhrase'
+export {
   RelatedPanel,
   groupRelated,
   type RelatedItem,
