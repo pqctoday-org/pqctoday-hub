@@ -10,13 +10,13 @@ import { useToolParam, useToolStepParam } from './toolAddress'
 function Probe() {
   const [alg, setAlg] = useToolParam('alg', { allowed: ['a', 'b'], initial: 'a' })
   const [tab, setTab] = useToolParam('tab', { allowed: ['one', 'two'], initial: 'one' })
-  const [step, setStep] = useToolStepParam(3)
+  const [step, setStep] = useToolStepParam(3, 1)
   const loc = useLocation()
   return (
     <div>
       <p data-testid="alg">{alg ?? 'none'}</p>
       <p data-testid="tab">{tab ?? 'none'}</p>
-      <p data-testid="step">{step === undefined ? 'none' : String(step)}</p>
+      <p data-testid="step">{String(step)}</p>
       <p data-testid="search">{loc.search}</p>
       <Button onClick={() => setAlg('b')}>alg b</Button>
       <Button onClick={() => setAlg('a')}>alg a</Button>
@@ -56,6 +56,13 @@ describe('tool address (P3)', () => {
     renderAt('/playground/x?alg=zzz&tab=nope&step=99')
     expect(screen.getByTestId('alg')).toHaveTextContent('none')
     expect(screen.getByTestId('tab')).toHaveTextContent('none')
+    expect(screen.getByTestId('step')).toHaveTextContent('2')
+  })
+
+  it('opens on the default step when the address has none, and that step has no parameter', () => {
+    renderAt('/playground/x')
+    expect(screen.getByTestId('step')).toHaveTextContent('1')
+    fireEvent.click(screen.getByText('step 3'))
     expect(screen.getByTestId('step')).toHaveTextContent('2')
   })
 

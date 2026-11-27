@@ -93,10 +93,16 @@ export function useToolParam(
   return [value, set]
 }
 
-/** `?step=` is 1-based in the address; the tool counts from 0. */
-export function useToolStepParam(count: number): [number | undefined, (index: number) => void] {
-  const [raw, set] = useToolParam('step', { initial: '1' })
+/**
+ * `?step=` is 1-based in the address; the tool counts from 0. The step a tool opens on has no
+ * parameter, so `[index, set]` always gives a step.
+ */
+export function useToolStepParam(
+  count: number,
+  defaultIndex = 0
+): [number, (index: number) => void] {
+  const clamp = (i: number) => Math.min(Math.max(i, 0), count - 1)
+  const [raw, set] = useToolParam('step', { initial: String(clamp(defaultIndex) + 1) })
   const parsed = raw !== undefined && /^\d+$/.test(raw) ? Number(raw) - 1 : undefined
-  const index = parsed === undefined ? undefined : Math.min(Math.max(parsed, 0), count - 1)
-  return [index, (i) => set(String(Math.min(Math.max(i, 0), count - 1) + 1))]
+  return [clamp(parsed ?? defaultIndex), (i) => set(String(clamp(i) + 1))]
 }

@@ -1,16 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useId, useState } from 'react'
+import React from 'react'
 import { Link } from 'react-router'
-import { ExternalLink, ChevronDown, ChevronRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ExternalLink } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { SMIMECertViewer } from './workshop/SMIMECertViewer'
 import { CMSSigningDemo } from './workshop/CMSSigningDemo'
 import { CMSEncryptionDemo } from './workshop/CMSEncryptionDemo'
 import { LiveHSMProvider } from './workshop/LiveHSMProvider'
-import { clampStep } from '@/utils/clampStep'
+import { StepSections, type SectionSpec } from '@/components/Playground/toolFrame/StepSections'
 
-const SECTIONS = [
+const SECTIONS: Omit<SectionSpec, 'render'>[] = [
   {
     id: 'smime-certs',
     title: 'Step 1 — S/MIME Certificates',
@@ -34,82 +33,40 @@ const SECTIONS = [
   },
 ]
 
-export const EmailSigningPlayground: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
-  const namespace = useId()
-  // A ?step=N link opens just that section; without one the usual sections open.
-  const [expanded, setExpanded] = useState<Record<string, boolean>>(() =>
-    initialStep === undefined
-      ? {
-          'smime-certs': false,
-          'cms-signing': false,
-          'cms-encryption': false,
-          'live-hsm': true,
-        }
-      : Object.fromEntries(
-          SECTIONS.map((s, i) => [s.id, i === clampStep(initialStep, SECTIONS.length)])
-        )
-  )
-
-  const toggle = (id: string) => setExpanded((prev) => ({ ...prev, [id]: !prev[id] }))
-
-  return (
-    <div className="space-y-4">
-      <div className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm text-foreground/80">
-        Full S/MIME &amp; CMS workshop — real OpenSSL 3.6 WASM sign+verify and encrypt+decrypt with
-        optional softhsmv3 PKCS#11 HSM routing.{' '}
-        <Link
-          to="/learn/email-signing?tab=workshop"
-          className="text-primary underline underline-offset-2"
-        >
-          Open the full learn module for guided walkthroughs and quizzes.
-        </Link>
-      </div>
-
-      <div className="space-y-3">
-        {SECTIONS.map(({ id, title, description }) => (
-          <div key={id} className="rounded-lg border border-border bg-card">
-            <Button
-              variant="ghost"
-              id={`${namespace}-${id}-trigger`}
-              aria-expanded={Boolean(expanded[id])}
-              aria-controls={`${namespace}-${id}-panel`}
-              onClick={() => toggle(id)}
-              className="flex w-full items-center justify-start gap-3 px-4 py-3 text-left hover:bg-muted/30 transition-colors rounded-lg h-auto whitespace-normal"
-            >
-              {expanded[id] ? (
-                <ChevronDown size={16} className="shrink-0 text-primary" />
-              ) : (
-                <ChevronRight size={16} className="shrink-0 text-muted-foreground" />
-              )}
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-foreground">{title}</p>
-                <p className="text-xs text-muted-foreground">{description}</p>
-              </div>
-            </Button>
-            <div
-              id={`${namespace}-${id}-panel`}
-              role="region"
-              aria-labelledby={`${namespace}-${id}-trigger`}
-              hidden={!expanded[id]}
-              className="border-t border-border px-4 pb-4 pt-3"
-            >
-              {expanded[id] && id === 'smime-certs' && <SMIMECertViewer />}
-              {expanded[id] && id === 'cms-signing' && <CMSSigningDemo />}
-              {expanded[id] && id === 'cms-encryption' && <CMSEncryptionDemo />}
-              {expanded[id] && id === 'live-hsm' && <LiveHSMProvider />}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="pt-2 border-t border-border">
-        <Link
-          to="/learn/email-signing"
-          className={buttonVariants({ variant: 'outline', className: 'gap-1' })}
-        >
-          Open full module <ExternalLink size={14} aria-hidden="true" />
-        </Link>
-      </div>
-    </div>
-  )
+const DEMOS: Record<string, () => React.ReactNode> = {
+  'smime-certs': () => <SMIMECertViewer />,
+  'cms-signing': () => <CMSSigningDemo />,
+  'cms-encryption': () => <CMSEncryptionDemo />,
+  'live-hsm': () => <LiveHSMProvider />,
 }
+
+export const EmailSigningPlayground: React.FC<{ initialStep?: number }> = ({ initialStep }) => (
+  <div className="space-y-4">
+    <div className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm text-foreground/80">
+      Full S/MIME &amp; CMS workshop — real OpenSSL 3.6 WASM sign+verify and encrypt+decrypt with
+      optional softhsmv3 PKCS#11 HSM routing.{' '}
+      <Link
+        to="/learn/email-signing?tab=workshop"
+        className="text-primary underline underline-offset-2"
+      >
+        Open the full learn module for guided walkthroughs and quizzes.
+      </Link>
+    </div>
+
+    <StepSections
+      label="S/MIME and CMS workshop steps"
+      sections={SECTIONS.map((s) => ({ ...s, render: DEMOS[s.id] }))}
+      defaultId="live-hsm"
+      initialStep={initialStep}
+    />
+
+    <div className="pt-2 border-t border-border">
+      <Link
+        to="/learn/email-signing"
+        className={buttonVariants({ variant: 'outline', className: 'gap-1' })}
+      >
+        Open full module <ExternalLink size={14} aria-hidden="true" />
+      </Link>
+    </div>
+  </div>
+)
