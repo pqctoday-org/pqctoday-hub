@@ -21,8 +21,15 @@ const AUTOMATIC_WIDE = 520
 
 const viewportWidth = (): number => (typeof window === 'undefined' ? 1440 : window.innerWidth)
 
-/** The width used when the learner has not chosen one. */
-export function automaticWidth(viewport: number = viewportWidth()): number {
+/** The window width below which a Workbench route gets the narrower drawer (owner decision D1). */
+const WORKBENCH_NARROW_BELOW_PX = 1440
+
+/**
+ * The width used when the learner has not chosen one: 520 px on a wide window, 400 px on a narrower one, and on a Workbench
+ * route 400 px below 1,440 px (the tool keeps its controls and instrument in view).
+ */
+export function automaticWidth(viewport: number = viewportWidth(), workbench = false): number {
+  if (workbench && viewport < WORKBENCH_NARROW_BELOW_PX) return ASSISTANT_WIDTH_MIN
   return viewport >= WIDE_WINDOW_PX ? AUTOMATIC_WIDE : ASSISTANT_WIDTH_MIN
 }
 

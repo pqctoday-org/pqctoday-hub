@@ -6,7 +6,7 @@
  *
  * Phone: setup collapses to one row and the next operation (or Save) is pinned at the bottom;
  * the PKCS#11 panel (T9) opens as a bottom sheet. Those behaviours are the tool lanes' to
- * add inside their slot content; the frame stacks the slots in one column below 1024 px.
+ * add inside their slot content; the frame stacks the slots in one column below 1024 px, and a full playground below 900 px of its own width.
  */
 import * as React from 'react'
 import { cn } from '@/lib/utils'
@@ -116,13 +116,22 @@ export function ToolFrame({ archetype, slots, className }: ToolFrameProps) {
   if (unused.length > 0 && import.meta.env.DEV)
     throw new Error(`Slots ${unused.join(', ')} are not used by the "${archetype}" archetype`)
   const main: ToolSlot[] = ['T5', 'T6', 'T7', 'T8', 'T10', 'T11', 'T12']
+  // A full playground (the Workbench) puts its side panel beside the main column only when its own content area is at least
+  // 900 px wide, whatever the window: with the Assistant open beside it, the area is narrower than the window (owner decision D1).
+  const workbench = archetype === 'fullPlayground'
   return (
-    <div data-tool-frame={archetype} className={cn('flex flex-col gap-4', className)}>
+    <div
+      data-tool-frame={archetype}
+      className={cn('flex flex-col gap-4', workbench && '@container', className)}
+    >
       {(['T1', 'B', 'S', 'T2', 'T3', 'T4'] as const).map((id) => slot(id, slots[id]))}
       <div
         className={cn(
           'grid grid-cols-1 gap-4',
-          slots.T9 && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]'
+          slots.T9 &&
+            (workbench
+              ? '@[900px]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]'
+              : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]')
         )}
       >
         <div className="flex min-w-0 flex-col gap-4">{main.map((id) => slot(id, slots[id]))}</div>

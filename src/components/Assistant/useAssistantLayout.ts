@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useContext, useEffect, useState, type CSSProperties } from 'react'
+import { UNSAFE_LocationContext } from 'react-router'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { useIsEmbedded } from '@/embed/EmbedProvider'
 import {
   ASSISTANT_WIDTH_MAX,
   ASSISTANT_WIDTH_MIN,
+  ASSISTANT_WIDTH_STEP,
   automaticWidth,
   clampWidth,
   maxWidthFor,
   useAssistantWidthStore,
 } from '@/store/useAssistantWidthStore'
 import type { RightPanelTab } from '@/types/HistoryTypes'
+import { isWorkbenchRoute } from './workbenchRoutes'
 
 /** Width below which the Hub itself gets the full-screen sheet (the `lg` breakpoint). */
 const SHEET_QUERY = '(max-width: 1023px)'
@@ -57,27 +60,34 @@ function useWindowWidth(): number {
   return width
 }
 
+/** The path of the page: the router's when there is one, else the address bar's. */
+function usePathname(): string {
+  const router = useContext(UNSAFE_LocationContext)
+  if (router) return router.location.pathname
+  return typeof window === 'undefined' ? '/' : window.location.pathname
+}
+
 /** What the width control needs: the width now, its limits in this window, and the ways to change it. */
 export function useAssistantWidth() {
   const viewport = useWindowWidth()
+  const workbench = isWorkbenchRoute(usePathname())
   const stored = useAssistantWidthStore((s) => s.width)
   const setWidth = useAssistantWidthStore((s) => s.setWidth)
-  const wider = useAssistantWidthStore((s) => s.wider)
-  const narrower = useAssistantWidthStore((s) => s.narrower)
   const reset = useAssistantWidthStore((s) => s.reset)
-  const width = stored === null ? automaticWidth(viewport) : clampWidth(stored, viewport)
+  const width = stored === null ? automaticWidth(viewport, workbench) : clampWidth(stored, viewport)
   return {
     width,
     min: ASSISTANT_WIDTH_MIN,
     max: Math.min(ASSISTANT_WIDTH_MAX, maxWidthFor(viewport)),
     setWidth,
-    wider,
-    narrower,
+    // one step from the width shown now (which on a Workbench route is the narrower automatic one)
+    wider: () => setWidth(width + ASSISTANT_WIDTH_STEP),
+    narrower: () => setWidth(width - ASSISTANT_WIDTH_STEP),
     reset,
   }
 }
 
-/** The docked drawer's width in pixels: the learner's choice, else 520 on a wide window and 400 on a narrower one. */
+/** The docked drawer's width in pixels: the learner's choice, else 520 on a wide window and 400 on a narrower one (400 below 1,440 px on a Workbench route). */
 export function useAssistantDrawerWidth(): number {
   return useAssistantWidth().width
 }
