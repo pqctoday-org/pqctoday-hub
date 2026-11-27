@@ -167,7 +167,7 @@ export function MobilePlaygroundView() {
             header's real NAV_PATH_LABELS title for this route — "Crypto Lab"
             was a second, disagreeing name for the same page. */}
         <PythonWorkbenchLink />
-        <h1 className="sr-only">Playground</h1>
+        <h1 className="page-title">Playground</h1>
         <p className="text-[11.5px] text-muted-foreground">
           {MOBILE_TOOLS.length} tools · runs in-browser
         </p>

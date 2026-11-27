@@ -42,7 +42,6 @@ import {
   type WorkshopTool,
   type WorkshopCategory,
   type ToolDifficulty,
-  type ToolRuntimeRequirement,
 } from './workshopRegistry'
 import {
   CATEGORY_META,
@@ -89,7 +88,8 @@ import { moduleIdFromToolLink } from '@/data/moduleToolLinks'
 import { logEvent, personaLabel } from '@/utils/analytics'
 import { SimplifiedViewNotice } from '../common/SimplifiedViewNotice'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
-import { ToolEvidenceBadges } from './ToolEvidenceNotice'
+import { Chip, HowItRunsChip, RoleButton } from '@/components/grammar'
+import { playgroundToolMeta } from './toolFrame/toolMeta'
 import { evidenceForTool } from './toolEvidence'
 
 // ---------------------------------------------------------------------------
@@ -155,11 +155,15 @@ const RUN_CHIPS: { value: RunValue; label: string; icon?: React.ElementType }[] 
   { value: 'sandbox', label: 'Sandbox', icon: Container },
 ]
 
-const DIFFICULTY_BADGE: Record<ToolDifficulty, string> = {
-  beginner: 'bg-status-success/15 text-status-success',
-  intermediate: 'bg-status-warning/15 text-status-warning',
-  advanced: 'bg-status-error/15 text-status-error',
+const DIFFICULTY_LABEL: Record<ToolDifficulty, string> = {
+  beginner: 'Beginner',
+  intermediate: 'Intermediate',
+  advanced: 'Advanced',
 }
+
+/** The How it runs word of a full playground, from its route. */
+const howItRunsOfRoute = (to: string) =>
+  playgroundToolMeta(to.replace(/^\/playground\//, ''))?.howItRuns
 
 const FEATURE_TILE: Record<FeatureAccent, string> = {
   primary: 'bg-primary/15 text-primary',
@@ -180,58 +184,6 @@ type NavTarget = 'overview' | 'mytools' | (string & {})
 // ---------------------------------------------------------------------------
 // Presentational atoms
 // ---------------------------------------------------------------------------
-
-const DifficultyBadge: React.FC<{ level: ToolDifficulty }> = ({ level }) => (
-  <span
-    className={cn(
-      'inline-block text-[10px] leading-none px-1.5 py-0.5 rounded font-semibold capitalize',
-      // eslint-disable-next-line security/detect-object-injection -- `level` is a ToolDifficulty union key
-      DIFFICULTY_BADGE[level]
-    )}
-  >
-    {level}
-  </span>
-)
-
-const SandboxBadge: React.FC = () => (
-  <span className="inline-flex items-center gap-1 text-[10px] leading-none px-1.5 py-0.5 rounded font-semibold bg-status-warning/15 text-status-warning">
-    <Container className="w-2.5 h-2.5" aria-hidden="true" />
-    Sandbox
-  </span>
-)
-
-const ForYouBadge: React.FC = () => (
-  <span className="inline-flex items-center gap-1 text-[10px] leading-none px-1.5 py-0.5 rounded font-semibold bg-secondary/15 text-secondary">
-    <Star className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
-    for you
-  </span>
-)
-
-/**
- * "Needs a desktop" (WS8c, 2026-08-02) — shown only when THIS device does not
- * meet what the tool declares in `requires`. Deliberately silent in the common
- * case: a badge on every runnable card would be noise, and the honest signal is
- * the exception. The `title` names the missing capability so the answer to "why
- * not?" is one hover away rather than a spinner that never resolves.
- *
- * Container scenarios are not badged here — they already carry SandboxBadge,
- * and they are not failing a capability check.
- */
-const DeviceUnmetBadge: React.FC<{ unmet: ToolRuntimeRequirement[] }> = ({ unmet }) => (
-  <span
-    className="inline-flex items-center gap-1 text-[10px] leading-none px-1.5 py-0.5 rounded font-semibold bg-muted text-muted-foreground border border-border"
-    title={`Needs ${unmet.map((r) => REQUIREMENT_LABELS[r]).join(' and ')}`}
-  >
-    <Monitor className="w-2.5 h-2.5" aria-hidden="true" />
-    Needs a desktop
-  </span>
-)
-
-const CategoryChip: React.FC<{ label: string }> = ({ label }) => (
-  <span className="inline-block text-[10px] leading-none px-1.5 py-0.5 rounded font-medium bg-muted text-muted-foreground">
-    {label}
-  </span>
-)
 
 // Sub-theme section header inside a grouped category view.
 const GroupHeader: React.FC<{ label: string; count: number }> = ({ label, count }) => (
@@ -273,21 +225,11 @@ const AlgoChips: React.FC<{ algorithms: string[]; locked?: boolean }> = ({
   algorithms,
   locked,
 }) => (
-  <div className="flex flex-wrap items-center gap-1.5 mt-2">
+  <div className="mt-2 flex flex-wrap items-center gap-1.5">
     {algorithms.slice(0, 3).map((a) => (
-      <span
-        key={a}
-        className="inline-block text-[10px] leading-none px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-mono"
-      >
-        {a}
-      </span>
+      <Chip key={a} family="category" word={a} />
     ))}
-    {locked && (
-      <span className="inline-flex items-center gap-1 text-[10px] text-status-warning">
-        <Container className="w-2.5 h-2.5" aria-hidden="true" />
-        needs runtime
-      </span>
-    )}
+    {locked && <Chip family="category" word="Needs runtime" />}
   </div>
 )
 
@@ -321,6 +263,7 @@ const ToolCardView: React.FC<ToolCardProps> = ({
   // Only compute this for tools that declare something — 26 of the 34 browser
   // tools declare nothing and can never be unmet.
   const unmet = tool.requires.length > 0 ? unmetRequirements(tool.requires, caps) : []
+  const howItRuns = playgroundToolMeta(tool.id)?.howItRuns
   return (
     <div className="relative">
       {/* The whole card opens the preview, as it always has. The tool name is a real link to the
@@ -351,27 +294,31 @@ const ToolCardView: React.FC<ToolCardProps> = ({
               >
                 {tool.name}
               </Link>
-              <DifficultyBadge level={tool.difficulty} />
-              {!tool.sandbox && <ToolEvidenceBadges toolId={tool.id} compact />}
-              {tool.sandbox && <SandboxBadge />}
-              {!tool.sandbox && unmet.length > 0 && <DeviceUnmetBadge unmet={unmet} />}
-              {recommended && <ForYouBadge />}
-              {showCategory && <CategoryChip label={tool.category} />}
+              <Chip family="category" word={DIFFICULTY_LABEL[tool.difficulty]} />
+              {howItRuns && <HowItRunsChip word={howItRuns} />}
+              {!tool.sandbox && unmet.length > 0 && (
+                <span title={`Needs ${unmet.map((r) => REQUIREMENT_LABELS[r]).join(' and ')}`}>
+                  <Chip family="category" word="Needs a desktop" />
+                </span>
+              )}
+              {recommended && <Chip family="category" word="For you" />}
+              {showCategory && <Chip family="category" word={tool.category} />}
             </div>
             <p className="text-[11.5px] text-muted-foreground mt-1 leading-snug line-clamp-2">
               {tool.description}
             </p>
             <AlgoChips algorithms={tool.algorithms} locked={locked} />
-            <Button
-              variant="ghost"
-              className="mt-2 h-7 px-2 text-[11px]"
+            <RoleButton
+              emphasis="quiet"
+              dense
+              className="mt-2"
               onClick={(e) => {
                 e.stopPropagation()
                 onOpen(tool)
               }}
             >
               Preview
-            </Button>
+            </RoleButton>
           </div>
         </div>
       </div>
@@ -450,7 +397,7 @@ const FeatureCard: React.FC<{ item: (typeof FEATURE_PLAYGROUNDS)[number] }> = ({
         <p className="font-semibold text-[14px] text-foreground group-hover:text-primary transition-colors">
           {item.title}
         </p>
-        {item.requiresLocalSandbox && <SandboxBadge />}
+        {howItRunsOfRoute(item.to) && <HowItRunsChip word={howItRunsOfRoute(item.to)!} />}
       </div>
       <p className="mt-2.5 text-[12.5px] text-muted-foreground leading-snug">{item.description}</p>
       <p className={cn('mt-2.5 text-[10px] font-semibold font-mono', FEATURE_TAG[item.accent])}>
@@ -540,19 +487,11 @@ const ToolDetailModal: React.FC<ToolModalProps> = ({
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-lg font-bold font-display text-heading">{tool.name}</h2>
-                <DifficultyBadge level={tool.difficulty} />
-                {!tool.sandbox && <ToolEvidenceBadges toolId={tool.id} compact />}
-                {tool.sandbox ? (
-                  <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold bg-status-warning/15 text-status-warning">
-                    <Container className="w-2.5 h-2.5" aria-hidden="true" />
-                    Sandbox
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold bg-status-success/15 text-status-success">
-                    <Zap className="w-2.5 h-2.5" aria-hidden="true" />
-                    In-browser
-                  </span>
+                <Chip family="category" word={DIFFICULTY_LABEL[tool.difficulty]} />
+                {playgroundToolMeta(tool.id) && (
+                  <HowItRunsChip word={playgroundToolMeta(tool.id)!.howItRuns} />
                 )}
+                <Chip family="category" word={tool.sandbox ? 'Sandbox' : 'In-browser'} />
               </div>
               <p className="mt-1 text-[11.5px] text-muted-foreground">{tool.category}</p>
             </div>
