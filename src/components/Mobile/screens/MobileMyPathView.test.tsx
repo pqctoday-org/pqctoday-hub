@@ -72,11 +72,11 @@ describe('MobileMyPathView — long module titles', () => {
 
   /** A title wraps in full: no clamp, no ellipsis, and its row grows instead of keeping 44 px. */
   function expectWrapsInFull(title: HTMLElement) {
-    expect(title).toHaveClass('whitespace-normal', 'break-words')
+    expect(title).toHaveClass('break-words')
     expect(title.className).not.toMatch(/line-clamp/)
     expect(title).not.toHaveClass('truncate')
-    const row = title.closest('button')!
-    expect(row).toHaveClass('h-auto', 'min-h-[44px]')
+    const row = title.closest('[role="button"]')!
+    expect(row).toHaveClass('min-h-[44px]')
     expect(row.className).not.toMatch(/(^|\s)h-11(\s|$)/)
   }
 
@@ -88,7 +88,7 @@ describe('MobileMyPathView — long module titles', () => {
   it('wraps every module title in full in the Full track list too, at any width', () => {
     renderPath('cert-engineer')
     fireEvent.click(screen.getByRole('tab', { name: /Full track/ }))
-    const titles = screen.getAllByText(/./, { selector: 'button span.whitespace-normal' })
+    const titles = screen.getAllByText(/./, { selector: '[role="button"] p.break-words' })
     expect(titles.length).toBeGreaterThan(0)
     for (const title of titles) expectWrapsInFull(title)
     expect(screen.getAllByText(LONG).length).toBeGreaterThan(0)

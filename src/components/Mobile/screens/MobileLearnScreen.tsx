@@ -77,8 +77,8 @@ export function MobileLearnScreen() {
     opening
   )
   const baseId = useId()
-  const tabId = (m: LearnMode) => `${baseId}-tab-${m}`
-  const panelId = (m: LearnMode) => `${baseId}-panel-${m}`
+  const tabId = (m: string) => `${baseId}-tab-${m}`
+  const panelId = (m: string) => `${baseId}-panel-${m}`
 
   const selectMode = (next: LearnMode) => {
     setParams(

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { CheckCircle2, Circle, ChevronDown, Lock, Trophy, CheckSquare } from 'lucide-react'
-import { PageTabBar, RoleButton } from '@/components/grammar'
-import { StoryRow } from '@/components/storybook'
+import { ChevronDown, Lock, Trophy, CheckSquare } from 'lucide-react'
+import { PageTabBar, RecordRow, RoleButton } from '@/components/grammar'
+import { StatusChip } from '@/components/storybook'
 import {
   PERSONAS,
   capstoneTitle,
@@ -23,41 +23,17 @@ import {
 import { MobileProgress } from '../primitives/Progress'
 import { cn } from '@/lib/utils'
 
-/** One module of the path: a shared row that opens the module (done mark, title, optional extra). */
-function PathModuleRow({
-  title,
-  done,
-  index,
-  duration,
-  onOpen,
-}: {
-  title: string
-  done: boolean
-  index?: number
-  duration?: string
-  onOpen: () => void
-}) {
+/** One module of the path: a shared record row that opens the module, with its duration and a Completed chip. */
+function ModuleRow({ id, done, onOpen }: { id: string; done: boolean; onOpen: () => void }) {
+  const mod = MODULE_CATALOG[id]
   return (
-    <StoryRow
-      as="button"
-      type="button"
-      padding="none"
-      onClick={onOpen}
-      className="flex h-auto min-h-[44px] w-full items-center gap-2.5 px-3 py-2 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-    >
-      {done ? (
-        <CheckCircle2 size={16} className="shrink-0 text-success-legible" aria-hidden="true" />
-      ) : (
-        <Circle size={16} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-      )}
-      {index !== undefined && (
-        <span className="type-small w-4 shrink-0 tabular-nums text-muted-foreground">{index}</span>
-      )}
-      <span className="type-body min-w-0 flex-1 whitespace-normal break-words text-left font-semibold">
-        {title}
-      </span>
-      {duration && <span className="type-small shrink-0 text-muted-foreground">{duration}</span>}
-    </StoryRow>
+    <RecordRow
+      tag={id}
+      title={mod?.title ?? id}
+      meta={mod?.duration ? [mod.duration] : undefined}
+      chips={done ? <StatusChip status="completed" /> : undefined}
+      onOpen={onOpen}
+    />
   )
 }
 
@@ -189,16 +165,14 @@ export function MobileMyPathView({ persona }: MobileMyPathViewProps) {
             </span>
           </div>
           <p className="type-small text-muted-foreground">Unlocks the capstone</p>
-          <ol className="mt-1 flex flex-col gap-1.5">
-            {personaData.essentials.map((id, i) => (
-              <li key={id}>
-                <PathModuleRow
-                  title={MODULE_CATALOG[id]?.title ?? id}
-                  done={statusById[id] === 'completed'}
-                  index={i + 1}
-                  onOpen={() => navigate(`/learn/${id}`)}
-                />
-              </li>
+          <ol className="mt-1 flex list-decimal flex-col gap-1.5 pl-6 marker:text-muted-foreground">
+            {personaData.essentials.map((id) => (
+              <ModuleRow
+                key={id}
+                id={id}
+                done={statusById[id] === 'completed'}
+                onOpen={() => navigate(`/learn/${id}`)}
+              />
             ))}
           </ol>
         </div>
@@ -244,15 +218,16 @@ export function MobileMyPathView({ persona }: MobileMyPathViewProps) {
                 </button>
                 {expanded && (
                   <div className="flex flex-col gap-1.5 px-3.5 pb-3.5">
-                    {phase.moduleIds.map((id) => (
-                      <PathModuleRow
-                        key={id}
-                        title={MODULE_CATALOG[id]?.title ?? id}
-                        done={statusById[id] === 'completed'}
-                        duration={MODULE_CATALOG[id]?.duration}
-                        onOpen={() => navigate(`/learn/${id}`)}
-                      />
-                    ))}
+                    <ul className="flex flex-col gap-1.5">
+                      {phase.moduleIds.map((id) => (
+                        <ModuleRow
+                          key={id}
+                          id={id}
+                          done={statusById[id] === 'completed'}
+                          onOpen={() => navigate(`/learn/${id}`)}
+                        />
+                      ))}
+                    </ul>
                     {phase.categories.length > 0 && (
                       <div
                         className={cn(
