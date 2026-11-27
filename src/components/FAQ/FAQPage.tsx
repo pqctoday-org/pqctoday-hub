@@ -6,7 +6,10 @@ import { FAQ_DATA, personaLeadItems, type FAQCategory, type FAQItem } from './fa
 import { PERSONAS } from '@/data/learningPersonas'
 import { logFaqSearch, logFaqExpand } from '@/utils/analytics'
 import { usePersonaStore } from '@/store/usePersonaStore'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { AskAssistantButton } from '@/components/ui/AskAssistantButton'
+import { cn } from '@/lib/utils'
 import { useUrlBackedText } from '@/hooks/useUrlBackedText'
 import { matchesAllWords } from '@/utils/searchMatch'
 import { UnresolvedEstimatesNotice } from '@/components/common/UnresolvedEstimatesNotice'
@@ -65,10 +68,11 @@ function FAQAnswer({ item, onCopyLink }: { item: FAQItem; onCopyLink: () => void
           ))}
         </ul>
       )}
-      <div className="mt-2">
+      <div className="mt-2 flex flex-wrap items-center gap-2">
         <RoleButton emphasis="quiet" onClick={onCopyLink}>
           {verbLabel('copyLink')}
         </RoleButton>
+        <AskAssistantButton variant="text" question={item.question} />
       </div>
     </div>
   )
@@ -112,6 +116,8 @@ function copyQuestionLink(slug: string) {
 
 export function FAQPage({ inDrawer = false }: { inDrawer?: boolean } = {}) {
   const [params, setParams] = useSearchParams()
+  const phoneGutter = usePhoneGutter(inDrawer)
+  const forYou = usePersonaForYou('/faq')
   const url = useGrammarUrl('category')
   // In the drawer the page is not an address: its choices stay in the drawer.
   const [drawer, setDrawer] = useState<{
@@ -232,37 +238,25 @@ export function FAQPage({ inDrawer = false }: { inDrawer?: boolean } = {}) {
     .join(' · ')
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-8">
+    <div className={cn('flex flex-col gap-5', inDrawer ? 'px-4 py-8' : phoneGutter)}>
       {/* JSON-LD structured data — always use full FAQ_DATA, not filtered */}
       <script type="application/ld+json">{JSON.stringify(schema)}</script>
 
       <PageHeader
+        eyebrow={inDrawer ? undefined : 'FAQ'}
         title="PQC Frequently Asked Questions"
         titleClassName={inDrawer ? 'type-section-title text-heading' : 'page-title'}
         headingLevel={inDrawer ? 2 : 1}
-        summary="Answers about post-quantum cryptography — algorithms, NIST standards, migration timelines, compliance, 8 role learning paths, interactive labs, and governance tools."
-        count={{ value: totalQuestions, unit: 'answers' }}
+        summary="Questions grouped by topic, with a starting set for your role."
+        count={{ value: totalQuestions, unit: 'questions' }}
+        forYou={inDrawer ? undefined : forYou}
       />
-
-      <PersonaPageNote route="/faq" />
 
       {answerKey && (
         <p role="status">
           This answer link could not be found. Browse or search the questions below.
         </p>
       )}
-
-      <FilterRow
-        facetKey="category"
-        facets={FAQ_DATA.map((cat) => ({
-          slug: cat.id,
-          label: cat.title,
-          count: cat.items.length,
-        }))}
-        value={category}
-        onFacetChange={setCategory}
-        search={{ value: search, onChange: setSearch, label: 'Search questions' }}
-      />
 
       {/* B+ remediation 4.1 (2026-08-10): lead with this role's own three
           questions. Below this block the page is unchanged — the same twelve
@@ -284,6 +278,20 @@ export function FAQPage({ inDrawer = false }: { inDrawer?: boolean } = {}) {
         </section>
       )}
 
+      {/* One row of topic chips with their counts, then the search (decision 108). */}
+      <FilterRow
+        facetKey="category"
+        scroll
+        facets={FAQ_DATA.map((cat) => ({
+          slug: cat.id,
+          label: cat.title,
+          count: cat.items.length,
+        }))}
+        value={category}
+        onFacetChange={setCategory}
+        search={{ value: search, onChange: setSearch, label: 'Search questions' }}
+      />
+
       {filteredData.length > 0 ? (
         filteredData.map((cat) => {
           // "Float, don't filter" (same pattern as /explore's tile sort): a persona-matching
@@ -299,6 +307,7 @@ export function FAQPage({ inDrawer = false }: { inDrawer?: boolean } = {}) {
             <section key={cat.id} id={cat.id} data-faq-category>
               <AccordionGroup
                 title={cat.title}
+                aside={`${ordered.length} questions shown`}
                 mountClosed={false}
                 openId={inThisCategory ? openSlug : null}
                 onOpenChange={(id) => {

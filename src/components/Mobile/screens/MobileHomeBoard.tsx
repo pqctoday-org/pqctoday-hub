@@ -14,9 +14,8 @@ import {
 } from '@/data/personaConfig'
 import { Button } from '@/components/ui/button'
 import { Chip, ChoiceChips, RoleButton } from '@/components/grammar'
-import { PROVENANCE_LABEL } from '@/components/PersonaJourney/PersonaBoardView'
+import { PersonaBoardView, PROVENANCE_LABEL } from '@/components/PersonaJourney/PersonaBoardView'
 import { boardRelatedLinks } from '@/data/boardRelatedLinks'
-import { DeveloperPythonEntry } from '@/components/PersonaJourney/DeveloperPythonEntry'
 import { logRoleBoardVariantSelected, logRoleBoardCtaClick } from '@/utils/analytics'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { REGION_LABELS } from '@/data/regionIndustryOptions'
@@ -479,59 +478,22 @@ export function MobileHomeBoard({
     )
   }
 
+  // The role's board is the one the desktop shows: the same parts, the same order. The phone adds
+  // its role row on top and the workshop entry under the board.
   return (
     <div className="px-4 pb-4 pt-4">
       {headerRow}
-      {variantChips}
-      {heroText}
-      {persona === 'developer' && <DeveloperPythonEntry />}
-      {ctaButtons}
-      {proofChips}
-      {sideCard}
+      <PersonaBoardView
+        personaId={persona}
+        variantId={variantId}
+        onSelectVariant={onSelectVariant}
+        customSideCard={showFieldWatch ? <ResearcherFieldWatchCard /> : undefined}
+      />
       {workshopEntry}
-      {supportingCards}
-      {relatedRow}
-
-      {/* Track strip */}
-      <div className="mt-5 border-t border-border pt-4">
-        <h2 className="type-block-title">{board.trackTitle}</h2>
-        {board.trackNote && (
-          <p className="type-small mt-1 text-muted-foreground">{board.trackNote}</p>
-        )}
-        <ul className="mt-2.5 flex flex-wrap gap-1.5">
-          {essentialsTrackChips(persona, board.trackChips).map((chip, i) => {
-            const moduleId = PERSONAS[persona].essentials[i]
-            return (
-              <li key={chip}>
-                <RoleButton dense onClick={() => navigate(`/learn/${moduleId}`)}>
-                  {chip}
-                </RoleButton>
-              </li>
-            )
-          })}
-          {board.capstoneChip && (
-            <li>
-              <Chip family="category" word={board.capstoneChip.label} />
-            </li>
-          )}
-        </ul>
-      </div>
     </div>
   )
 }
 
-/**
- * "Show me everything" (hasSkippedPersonalization, no persona) — deliberately
- * NOT a mobile port of LandingView's full desktop fallback (generic hero,
- * stats bar, AskAssistantButton with five persona-branched questions). The
- * handoff's own screen 1 spec assumes a persona is selected; for the rarer
- * skip case this stays minimal rather than inventing new mobile-only copy —
- * same eyebrow line RoleHomeView already uses, plus a way back into role
- * selection. No longer links to Explore (confirmed decision, 2026-08-23:
- * dropped from mobile entirely) — the bottom bar's Workflow/Practice/
- * Reference groups already cover "everything, unfiltered" for a no-persona
- * visitor via getUngatedGroupablePaths, so this stays a single CTA.
- */
 function MobileHomeSkipped({ onOpenRoleSwitch }: { onOpenRoleSwitch: () => void }) {
   return (
     <div className="flex flex-col items-center gap-4 px-4 pb-4 pt-16 text-center">

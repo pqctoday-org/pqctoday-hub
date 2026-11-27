@@ -207,10 +207,10 @@ describe('LandingView wired end-to-end under the real MainLayout', () => {
     usePersonaStore.setState({ selectedPersona: 'cert-engineer' })
     renderApp()
     const note = screen.getByTestId('persona-page-note')
-    // The strip and the board share one tight group, not two 96 px-apart sections.
-    const group = note.parentElement as HTMLElement
+    // The strip is the board's own header line, and the board sits in one tight group.
+    const board = note.closest('header')?.parentElement as HTMLElement
+    const group = board.parentElement as HTMLElement
     expect(group.className).toMatch(/\bspace-y-6\b/)
-    expect(group.children.length).toBeGreaterThanOrEqual(2)
     // The resume / "updated since" group renders nothing for a first-time reader, so it must be
     // hidden when empty: its 96 px section gap was a blank band above the board.
     const resumeGroup = (group.parentElement as HTMLElement).firstElementChild as HTMLElement

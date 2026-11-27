@@ -51,6 +51,7 @@ import {
   PageSection,
   PageTabBar,
   Pkcs11Panel,
+  ContentsNav,
   ProseBlock,
   ProvenanceLine,
   RecordExportBar,
@@ -545,7 +546,7 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
   },
   {
     id: 'blocks-flow',
-    covers: ['WizardStep', 'WizardOptions', 'Workbench', 'ProseBlock', 'StepStrip'],
+    covers: ['WizardStep', 'WizardOptions', 'Workbench', 'ProseBlock', 'ContentsNav', 'StepStrip'],
     render: () => (
       <div className="flex flex-col gap-4">
         <WizardStep
@@ -575,6 +576,14 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
             { id: 'scope', heading: 'Scope', body: <p>What the Hub covers.</p> },
             { id: 'use', heading: 'Use', body: <p>How to use it.</p> },
           ]}
+        />
+        <ContentsNav
+          label="Sections"
+          items={[
+            { id: 'scope', heading: 'Scope' },
+            { id: 'use', heading: 'Use' },
+          ]}
+          active="scope"
         />
         <StepStrip
           label="Plan"

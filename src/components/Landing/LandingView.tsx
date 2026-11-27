@@ -34,7 +34,6 @@ import { useIsBelowLgViewport } from '@/hooks/useIsBelowLgViewport'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { MobileHomeBoard } from '@/components/Mobile/screens/MobileHomeBoard'
 import { MobileRoleSelection } from '@/components/Mobile/shell/MobileRoleSelection'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import { BrandLogo } from '@/components/brand/BrandLogo'
 
 const fadeUp = {
@@ -444,7 +443,7 @@ export const LandingView = () => {
   //    persona-independent utility sections, unchanged from today.
   if (selectedPersona) {
     return (
-      <div className="w-full space-y-16 md:space-y-24">
+      <div className="w-full space-y-6 md:space-y-8">
         {/* The persona-journeys redesign (PersonaBoardView, above) replaced the
             old generic hero, which is where ResumeBanner used to live — the
             redesign dropped it by omission, not by decision. Restored at the
@@ -464,8 +463,6 @@ export const LandingView = () => {
         {/* The "What this means for you" strip belongs to the board under it: a
             small gap, not the 96 px gap between page sections. */}
         <div className="space-y-6">
-          <PersonaPageNote route="/" />
-
           <PersonaBoardView
             personaId={selectedPersona}
             variantId={activeVariantId}

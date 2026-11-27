@@ -79,9 +79,7 @@ describe('assessment report and closure board contract', () => {
           )}
         </MemoryRouter>
       )
-      if (shell === 'phone') {
-        fireEvent.click(screen.getByRole('button', { name: /Show 3/ }))
-      }
+      // The phone shows the same board as the desktop: the cards are on the page, with no toggle.
       const report = screen.getByText('Sample assessment report')
       expect(report).toBeInTheDocument()
       expect(

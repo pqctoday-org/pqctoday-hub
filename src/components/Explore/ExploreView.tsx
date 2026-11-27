@@ -6,13 +6,16 @@ import { PERSONA_RECOMMENDED_PATHS, roleLinkTo } from '@/data/personaConfig'
 import { PERSONAS } from '@/data/learningPersonas'
 import { TILES, type ExploreTile } from '@/data/exploreTiles'
 import { PYTHON_SIGNATURE_EXERCISE_PATH } from '@/data/pythonWorkbench'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
 import { StickerCard } from '@/components/storybook'
 import {
   CardGrid,
-  Chip,
   PageHeader,
+  PageSection,
   RoleButton,
+  type GridCard,
   roleButtonClass,
   verbLabel,
 } from '@/components/grammar'
@@ -28,6 +31,8 @@ export function ExploreView({
   onLeave?: () => void
 } = {}) {
   const navigate = useNavigate()
+  const phoneGutter = usePhoneGutter(simEmbed)
+  const forYou = usePersonaForYou('/explore')
   const { selectedPersona, experienceLevel, viewAccess, setViewAccess } = usePersonaStore()
   const isCurious = selectedPersona === 'curious' || experienceLevel === 'curious'
   const isGated = isCurious && viewAccess !== 'unlocked'
@@ -74,20 +79,72 @@ export function ExploreView({
     { to: '/compliance?tab=requirements', label: 'Look up a requirement and its source' },
   ]
 
+  const cardOf = (tile: ExploreTile): GridCard => {
+    const destination = roleLinkTo(
+      isGated && tile.gatedPath ? tile.gatedPath : tile.path,
+      selectedPersona
+    )
+    const Icon = tile.icon
+    return {
+      id: tile.path,
+      title: tile.title,
+      icon: <Icon size={18} />,
+      body: (
+        <>
+          <p>{tile.description}</p>
+          <p className="type-small mt-2 text-muted-foreground">
+            ~{tileMinutes(tile)} min {tileMinutesLabel(tile)}
+          </p>
+          {simEmbed && (
+            <p className="type-small text-muted-foreground">
+              opens the full page · leaves the simulation ↗
+            </p>
+          )}
+        </>
+      ),
+      action: {
+        label: verbLabel('open'),
+        ariaLabel: `${verbLabel('open')} ${tile.title}`,
+        onClick: () => {
+          logExploreTileClick(destination)
+          onLeave?.()
+          navigate(destination)
+        },
+      },
+    }
+  }
+  const forYouTiles = orderedTiles.filter(isTileRecommended)
+  const otherTiles = orderedTiles.filter((t) => !isTileRecommended(t))
+
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 px-2 py-4 md:py-8">
+    <div className={cn('flex flex-col gap-6 md:gap-8', phoneGutter)}>
       {!simEmbed && (
         <PageHeader
+          eyebrow="Explore"
           title="Explore PQC Today"
           titleClassName="page-title"
           summary="Post-quantum cryptography is changing how the world secures data. Pick a topic to start exploring — no background required."
           count={{ value: TILES.length, unit: 'topics' }}
+          forYou={forYou}
         />
       )}
+      {simEmbed && (
+        <p className="type-body text-muted-foreground" data-testid="explore-sim-note">
+          Each area below is its own hub page. Opening one leaves the simulation; your run is saved
+          and the simulation offers to resume when you come back.
+        </p>
+      )}
+
+      {/* The topic cards: one action each. The role's own topics first, under their own heading. */}
+      {forYouTiles.length > 0 && <CardGrid title="For you" cards={forYouTiles.map(cardOf)} />}
+      <CardGrid
+        title={forYouTiles.length > 0 ? 'Everything else' : 'Topics'}
+        hideTitle={forYouTiles.length === 0}
+        cards={otherTiles.map(cardOf)}
+      />
 
       {!simEmbed && (
-        <>
-          <PersonaPageNote route="/explore" className="text-left" />
+        <PageSection title="Try a specific task">
           <nav aria-label="Try a specific task" className="flex flex-wrap gap-3">
             {tasks.map((t) => (
               <Link
@@ -100,53 +157,8 @@ export function ExploreView({
               </Link>
             ))}
           </nav>
-        </>
+        </PageSection>
       )}
-      {simEmbed && (
-        <p className="type-body text-muted-foreground" data-testid="explore-sim-note">
-          Each area below is its own hub page. Opening one leaves the simulation; your run is saved
-          and the simulation offers to resume when you come back.
-        </p>
-      )}
-
-      {/* The topic cards: one action each */}
-      <CardGrid
-        title="Topics"
-        hideTitle
-        cards={orderedTiles.map((tile) => {
-          const destination = roleLinkTo(
-            isGated && tile.gatedPath ? tile.gatedPath : tile.path,
-            selectedPersona
-          )
-          return {
-            id: tile.path,
-            title: tile.title,
-            chips: isTileRecommended(tile) ? <Chip family="category" word="For you" /> : undefined,
-            body: (
-              <>
-                <p>{tile.description}</p>
-                <p className="type-small mt-2 text-muted-foreground">
-                  ~{tileMinutes(tile)} min {tileMinutesLabel(tile)}
-                </p>
-                {simEmbed && (
-                  <p className="type-small text-muted-foreground">
-                    opens the full page · leaves the simulation ↗
-                  </p>
-                )}
-              </>
-            ),
-            action: {
-              label: verbLabel('open'),
-              ariaLabel: `${verbLabel('open')} ${tile.title}`,
-              onClick: () => {
-                logExploreTileClick(destination)
-                onLeave?.()
-                navigate(destination)
-              },
-            },
-          }
-        })}
-      />
 
       {/* Advanced unlock prompt for curious persona */}
       {showUnlockPrompt && (

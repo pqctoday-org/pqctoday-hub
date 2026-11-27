@@ -31,14 +31,21 @@ import {
 } from '../../utils/changelogParser'
 import { sortCSVFiles } from '../../data/csvUtils'
 import { SPONSORS } from '@/data/sponsors'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
 import { useUrlBackedText } from '@/hooks/useUrlBackedText'
 import { formatDate } from '@/lib/format'
 import { StickerCard } from '@/components/storybook'
 import {
   BlockFrame,
   Chip,
+  ContentsNav,
   FacetPill,
+  PageSection,
+  RecordList,
+  useActiveSection,
+  useRouterHash,
   FilterRow,
   ListFooter,
   PageHeader,
@@ -94,6 +101,32 @@ const VIEW_LABELS: Record<string, string> = {
   '/learn/automotive-pqc': 'Automotive PQC',
   '/navigate': 'Navigate',
 }
+
+/** A page address as the words a reader knows it by; an address with no name of its own reads as its last segment. */
+const PAGE_WORDS: Record<string, string> = {
+  '/': 'Home',
+  '/terms': 'Terms',
+  '/about': 'About',
+  '/faq': 'FAQ',
+  '/sponsor': 'Sponsor',
+  '/revisions': 'Revisions',
+  '/changelog': 'Changelog',
+  '/editorial-independence': 'Editorial independence',
+  '/explore': 'Explore',
+  '/leaders': 'Community',
+  '/patents': 'Patents',
+  '/report': 'Report',
+}
+const pageWords = (path: string): string => {
+  if (Object.hasOwn(VIEW_LABELS, path)) return VIEW_LABELS[path]
+  if (Object.hasOwn(PAGE_WORDS, path)) return PAGE_WORDS[path]
+  const last = path.split('/').filter(Boolean).pop() ?? path
+  const words = last.replace(/-/g, ' ')
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+const monthOf = (date: string): string => date.slice(0, 7)
+const monthWords = (month: string): string => formatDate(`${month}-01`, 'month', { utc: true })
 
 // ── Data Freshness ───────────────────────────────────────────────────────────
 
@@ -234,6 +267,9 @@ const TYPE_FACETS: FacetOption[] = [
 
 export const ChangelogView = () => {
   const version = getCurrentVersion()
+  const phoneGutter = usePhoneGutter()
+  const forYou = usePersonaForYou('/changelog')
+  const hash = useRouterHash()
   const location = useLocation()
   const navigate = useNavigate()
   const params = new URLSearchParams(location.search)
@@ -339,6 +375,12 @@ export const ChangelogView = () => {
     : -1
   const shown = Math.max(baseShown, anchorIndex + 1)
   const visibleGroups = groupedByDate.slice(0, shown)
+  // The first date of each month carries the month's anchor; the rail lists the months shown.
+  const months = [...new Set(visibleGroups.map((g) => monthOf(g.date)))]
+  const activeMonth = useActiveSection(
+    months.map((m) => `month-${m}`),
+    hash
+  )
 
   const filtersOn = Boolean(typeFilter || release || personaOnly || normalizedQuery)
   const clearFilters = () => {
@@ -364,8 +406,10 @@ export const ChangelogView = () => {
   }, [location.hash, filteredVersions.length])
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6">
+    <div className={cn('flex flex-col gap-5', phoneGutter)}>
       <PageHeader
+        eyebrow="Changelog"
+        forYou={forYou}
         title="Changelog"
         titleClassName="page-title"
         summary={
@@ -376,8 +420,6 @@ export const ChangelogView = () => {
         }
         count={{ value: ALL_CHANGELOG_VERSIONS.length, unit: 'releases' }}
       />
-
-      <PersonaPageNote route="/changelog" />
 
       {/* Sponsor thanks — real, wired to src/data/sponsors.ts (the same
           registry that drives the /migrate "Sponsor" badge). Renders nothing
@@ -519,128 +561,145 @@ export const ChangelogView = () => {
         />
       )}
 
-      {/* The dated list: one card per date, 25 dates at a time */}
-      <ol className="flex flex-col gap-4">
-        {visibleGroups.map((group, idx) => {
-          const groupHighlighted = group.versions.some(
-            (v) => highlightedVersion === `v${v.version}`
-          )
-          const versionLabel =
-            group.versions.length === 1
-              ? `v${group.versions[0].version}`
-              : `v${group.versions[group.versions.length - 1].version}–v${group.versions[0].version}`
-          // Merge sections across same-date versions, preserving section order.
-          const mergedSections = mergeSections(group.versions)
-          const groupSummary = group.versions
-            .map((v) => v.summary)
-            .filter((s) => s && s.length > 0)
-            .join(' · ')
-          // Keyed by date+first-version, not just date: groupVersionsByDate only
-          // merges ADJACENT same-date entries (by design — a different-dated
-          // release sandwiched between two same-date releases, e.g.
-          // 3.17.2/3.17.1/3.17.0, correctly stays 3 separate visual groups).
-          // Two non-adjacent groups can therefore share a date, which made
-          // `key={group.date}` alone a real duplicate-key collision (confirmed:
-          // 2026-05-30 and 2026-03-13 each hit this) — found via a
-          // full-suite-only test failure in ChangelogView.sponsors.test.tsx.
-          return (
-            <li key={`${group.date}-${group.versions[0].version}`} className="relative">
-              {/* Per-version anchors so deep-links keep working */}
-              {group.versions.map((v) => (
-                <div
-                  key={v.version}
-                  id={`v${v.version}`}
-                  className="absolute -top-20"
-                  aria-hidden="true"
-                />
-              ))}
-
-              <StickerCard
-                as="section"
-                aria-labelledby={`cl-${idx}`}
-                tone={groupHighlighted ? 'highlight' : 'default'}
-                className="flex flex-col gap-4"
+      {/* The dated list: one card per date, 25 dates at a time, with a rail of the months */}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[17rem_minmax(0,1fr)]">
+        {months.length > 0 && (
+          <ContentsNav
+            items={months.map((m) => ({ id: `month-${m}`, heading: monthWords(m) }))}
+            active={activeMonth}
+          />
+        )}
+        <ol className="flex min-w-0 flex-col gap-4">
+          {visibleGroups.map((group, idx) => {
+            const groupHighlighted = group.versions.some(
+              (v) => highlightedVersion === `v${v.version}`
+            )
+            const versionLabel =
+              group.versions.length === 1
+                ? `v${group.versions[0].version}`
+                : `v${group.versions[group.versions.length - 1].version}–v${group.versions[0].version}`
+            // Merge sections across same-date versions, preserving section order.
+            const mergedSections = mergeSections(group.versions)
+            const groupSummary = group.versions
+              .map((v) => v.summary)
+              .filter((s) => s && s.length > 0)
+              .join(' · ')
+            // Keyed by date+first-version, not just date: groupVersionsByDate only
+            // merges ADJACENT same-date entries (by design — a different-dated
+            // release sandwiched between two same-date releases, e.g.
+            // 3.17.2/3.17.1/3.17.0, correctly stays 3 separate visual groups).
+            // Two non-adjacent groups can therefore share a date, which made
+            // `key={group.date}` alone a real duplicate-key collision (confirmed:
+            // 2026-05-30 and 2026-03-13 each hit this) — found via a
+            // full-suite-only test failure in ChangelogView.sponsors.test.tsx.
+            return (
+              <li
+                key={`${group.date}-${group.versions[0].version}`}
+                id={
+                  visibleGroups.findIndex((g) => monthOf(g.date) === monthOf(group.date)) === idx
+                    ? `month-${monthOf(group.date)}`
+                    : undefined
+                }
+                className="relative scroll-mt-20"
               >
-                {/* Date header */}
-                <div className="flex flex-col gap-1 border-b border-border pb-3">
-                  <div className="flex flex-wrap items-baseline gap-3">
-                    <h2 id={`cl-${idx}`} className="type-section-title">
-                      {formatChangelogDate(group.date)}
-                    </h2>
-                    <Chip family="category" word={versionLabel} />
-                    {group.versions.some((entry) => entry.version === version) && (
-                      <Chip family="lifecycle" word="Active" />
+                {/* Per-version anchors so deep-links keep working */}
+                {group.versions.map((v) => (
+                  <div
+                    key={v.version}
+                    id={`v${v.version}`}
+                    className="absolute -top-20"
+                    aria-hidden="true"
+                  />
+                ))}
+
+                <StickerCard
+                  as="section"
+                  aria-labelledby={`cl-${idx}`}
+                  tone={groupHighlighted ? 'highlight' : 'default'}
+                  className="flex flex-col gap-4"
+                >
+                  {/* Date header */}
+                  <div className="flex flex-col gap-1 border-b border-border pb-3">
+                    <div className="flex flex-wrap items-baseline gap-3">
+                      <h2 id={`cl-${idx}`} className="type-section-title">
+                        {formatChangelogDate(group.date)}
+                      </h2>
+                      <Chip family="category" word={versionLabel} />
+                      {group.versions.some((entry) => entry.version === version) && (
+                        <Chip family="lifecycle" word="Active" />
+                      )}
+                    </div>
+                    {groupSummary && (
+                      <p className="type-body text-muted-foreground">{groupSummary}</p>
                     )}
                   </div>
-                  {groupSummary && (
-                    <p className="type-body text-muted-foreground">{groupSummary}</p>
-                  )}
-                </div>
 
-                {/* Merged sections */}
-                {mergedSections.map((section) => {
-                  const { Icon, label } = SECTION_CONFIG[section.type]
-                  return (
-                    <div key={section.type} className="flex flex-col gap-2">
-                      <h3 className="type-block-title flex items-center gap-2">
-                        <Icon size={14} aria-hidden="true" />
-                        {label}
-                        <span className="type-small ml-auto tabular-nums text-muted-foreground">
-                          {section.entries.length}
-                        </span>
-                      </h3>
-                      <ul className="flex flex-col gap-2">
-                        {section.entries.map((entry, ei) => (
-                          <li key={ei} className="min-w-0 break-words">
-                            <span className="type-body font-semibold">
-                              {cleanTitle(entry.title)}
-                            </span>
-                            {/* Impact chips */}
-                            {(entry.meta.personas.length > 0 || entry.meta.views.length > 0) && (
-                              <div className="mt-1 flex flex-wrap gap-1.5">
-                                {entry.meta.personas.map((p) => {
-                                  const pConf = Object.hasOwn(PERSONA_CONFIG, p)
-                                    ? PERSONA_CONFIG[p]
-                                    : undefined
-                                  if (!pConf) return null
-                                  return <Chip key={p} family="category" word={pConf.label} />
-                                })}
-                                {entry.meta.views.map((viewPath) => {
-                                  const viewLabel = Object.hasOwn(VIEW_LABELS, viewPath)
-                                    ? VIEW_LABELS[viewPath]
-                                    : undefined
-                                  return viewLabel ? (
+                  {/* Merged sections */}
+                  {mergedSections.map((section) => {
+                    const { Icon, label } = SECTION_CONFIG[section.type]
+                    return (
+                      <div key={section.type} className="flex flex-col gap-2">
+                        <h3 className="type-block-title flex items-center gap-2">
+                          <Icon size={14} aria-hidden="true" />
+                          {label}
+                          <span className="type-small ml-auto tabular-nums text-muted-foreground">
+                            {section.entries.length}
+                          </span>
+                        </h3>
+                        <ul className="flex flex-col gap-2">
+                          {section.entries.map((entry, ei) => (
+                            <li key={ei} className="min-w-0 break-words">
+                              <span className="type-body font-semibold">
+                                {cleanTitle(entry.title)}
+                              </span>
+                              {/* Who it is for: "all roles" as words, role chips only when it narrows (decision 110) */}
+                              {(entry.meta.personas.length > 0 || entry.meta.views.length > 0) && (
+                                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                                  {entry.meta.personas.length > 0 &&
+                                    (new Set(entry.meta.personas).size >=
+                                    Object.keys(PERSONA_CONFIG).length ? (
+                                      <span className="type-small text-muted-foreground">
+                                        For: all roles
+                                      </span>
+                                    ) : (
+                                      entry.meta.personas.map((p) => {
+                                        const pConf = Object.hasOwn(PERSONA_CONFIG, p)
+                                          ? PERSONA_CONFIG[p]
+                                          : undefined
+                                        if (!pConf) return null
+                                        return <Chip key={p} family="category" word={pConf.label} />
+                                      })
+                                    ))}
+                                  {entry.meta.views.map((viewPath) => (
                                     <Link
                                       key={viewPath}
                                       to={viewPath}
                                       className="inline-flex min-h-[24px] items-center rounded-full"
                                     >
-                                      <Chip family="category" word={viewLabel} />
+                                      <Chip family="category" word={pageWords(viewPath)} />
                                     </Link>
-                                  ) : (
-                                    <Chip key={viewPath} family="category" word={viewPath} />
-                                  )
-                                })}
-                              </div>
-                            )}
-                            {showDetails && entry.body && (
-                              <div className="prose prose-sm prose-invert mt-1 max-w-none prose-p:my-0.5 prose-p:text-muted-foreground prose-li:text-muted-foreground prose-code:rounded prose-code:bg-muted/50 prose-code:px-1 prose-code:py-0.5 prose-code:text-primary prose-a:text-primary">
-                                <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                                  {entry.body}
-                                </ReactMarkdown>
-                              </div>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )
-                })}
-              </StickerCard>
-            </li>
-          )
-        })}
-      </ol>
+                                  ))}
+                                </div>
+                              )}
+                              {showDetails && entry.body && (
+                                <div className="prose prose-sm prose-invert mt-1 max-w-none prose-p:my-0.5 prose-p:text-muted-foreground prose-li:text-muted-foreground prose-code:rounded prose-code:bg-muted/50 prose-code:px-1 prose-code:py-0.5 prose-code:text-primary prose-a:text-primary">
+                                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                    {entry.body}
+                                  </ReactMarkdown>
+                                </div>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )
+                  })}
+                </StickerCard>
+              </li>
+            )
+          })}
+        </ol>
+      </div>
 
       {groupedByDate.length > 0 && (
         <ListFooter
@@ -649,6 +708,26 @@ export const ChangelogView = () => {
           onShowMore={() => setPaging({ scopeKey, shown: shown + PAGE_SIZE })}
         />
       )}
+
+      <PageSection title="Latest releases">
+        <RecordList
+          title="Latest releases"
+          hideTitle
+          rows={ALL_CHANGELOG_VERSIONS.slice(0, 5)}
+          pageSize={5}
+          toRow={(v) => ({
+            tag: v.version,
+            title: `PQC Today v${v.version}`,
+            before: <Chip family="category" word="Release" />,
+            meta: v.summary ? [cleanTitle(v.summary)] : undefined,
+            chips: <Chip family="category" word={formatChangelogDate(v.date)} />,
+          })}
+          onOpen={(v) => {
+            setFilterParam('release', '')
+            navigate({ search: location.search, hash: `#v${v}` }, { preventScrollReset: true })
+          }}
+        />
+      </PageSection>
     </div>
   )
 }

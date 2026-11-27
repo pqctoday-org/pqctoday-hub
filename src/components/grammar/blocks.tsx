@@ -9,7 +9,8 @@
  */
 import * as React from 'react'
 import { Bookmark, Check, SkipForward } from 'lucide-react'
-import { Link, useInRouterContext } from 'react-router'
+import { Link, useInRouterContext, useLocation } from 'react-router'
+import { useIsBelowMdViewport } from '@/hooks/useIsBelowMdViewport'
 import { cn } from '@/lib/utils'
 import { formatNumberOrMissing } from '@/lib/format'
 import { StickerCard } from '@/components/storybook'
@@ -18,7 +19,7 @@ import { Chip } from './Chip'
 import type { ChipWord } from './chipRegistry'
 import { Heading } from './headingLevel'
 import { RecordRow, ListFooter, type RecordRowProps } from './parts'
-import { RoleButton } from './RoleButton'
+import { RoleButton, roleButtonClass } from './RoleButton'
 import { verbLabel } from './verbs'
 
 type BlockBase = BlockStateProps & {
@@ -43,6 +44,8 @@ export interface RecordListProps<T> extends BlockBase {
   openTag?: string | null
   /** 25 at a time. */
   pageSize?: number
+  /** How many rows show first, when that is not a whole page (a short list that opens with 12). */
+  initialSize?: number
 }
 
 export function RecordList<T>({
@@ -52,9 +55,10 @@ export function RecordList<T>({
   onOpen,
   openTag,
   pageSize = 25,
+  initialSize,
   ...frame
 }: RecordListProps<T>) {
-  const [shown, setShown] = React.useState(pageSize)
+  const [shown, setShown] = React.useState(initialSize ?? pageSize)
   const visible = rows.slice(0, shown)
   return (
     <BlockFrame {...frame} status={frame.status ?? (rows.length === 0 ? 'empty' : 'ready')}>
@@ -625,6 +629,8 @@ export function ChartPanel({
 
 export interface GridCard {
   id: string
+  /** A small mark before the title (a topic's icon). Decorative: the title names the card. */
+  icon?: React.ReactNode
   /** The record's tag, when the card stands for one: kept as `data-record-tag` so focus and scrolling can find it. */
   tag?: string
   title: string
@@ -674,11 +680,29 @@ export interface CardGridProps extends BlockBase {
   columns?: 1
 }
 
+function CardTitle({ icon, children }: { icon?: React.ReactNode; children: React.ReactNode }) {
+  if (!icon) return <Heading className="type-block-title">{children}</Heading>
+  return (
+    <div className="flex items-center gap-2">
+      <span aria-hidden="true" className="shrink-0 text-heading">
+        {icon}
+      </span>
+      <Heading className="type-block-title">{children}</Heading>
+    </div>
+  )
+}
+
 /** StickerCard cards, one action each; one column on a phone. */
 export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
   const inRouter = useInRouterContext()
-  const linkClass =
-    'type-button text-primary-legible underline underline-offset-4 min-h-[44px] inline-flex items-center'
+  // A card's action is a pill button, link or not (decision 37); a link shows the same pill and the
+  // "›" that says it goes somewhere. A toggle (a picked card) has no "›".
+  const linkClass = roleButtonClass('secondary')
+  const goes = (
+    <span aria-hidden="true" className="ml-1">
+      ›
+    </span>
+  )
   const renderAction = (action: NonNullable<GridCard['action']>) =>
     action.href && inRouter && !action.external && /^[/#]/.test(action.href) ? (
       <Link
@@ -690,6 +714,7 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
         {...action.dataAttrs}
       >
         {action.label}
+        {goes}
       </Link>
     ) : action.href ? (
       <a
@@ -701,6 +726,7 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
         {...action.dataAttrs}
       >
         {action.label}
+        {goes}
       </a>
     ) : (
       <RoleButton
@@ -712,6 +738,7 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
         {...action.dataAttrs}
       >
         {action.label}
+        {action.pressed === undefined && goes}
       </RoleButton>
     )
   return (
@@ -736,7 +763,7 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
           >
             {c.bookmark ? (
               <div className="flex items-start justify-between gap-2">
-                <Heading className="type-block-title">{c.title}</Heading>
+                <CardTitle icon={c.icon}>{c.title}</CardTitle>
                 <RoleButton
                   emphasis="quiet"
                   dense
@@ -753,7 +780,7 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
                 </RoleButton>
               </div>
             ) : (
-              <Heading className="type-block-title">{c.title}</Heading>
+              <CardTitle icon={c.icon}>{c.title}</CardTitle>
             )}
             {c.chips}
             {c.body && <div className="type-body">{c.body}</div>}
@@ -1289,58 +1316,194 @@ export interface ProseSection {
   hideHeading?: boolean
   /** Extra data attributes for the section element (a workshop cue target). */
   dataAttrs?: Record<`data-${string}`, string>
+  /** The group the section belongs to. Sections that share a group are listed under its name in the rail, and a phone shows each group as one accordion item. */
+  group?: string
 }
 
 export interface ProseBlockProps extends BlockBase {
   sections: ProseSection[]
   /** No 72-character cap on the reading column, for sections that hold tables or feeds. */
   wide?: boolean
+  /** The phone's Contents button starts open. */
+  contentsOpenOnPhone?: boolean
 }
 
-/** A contents rail (a details sheet on phones), `#slug` anchors and a reading column. */
-export function ProseBlock({ sections, wide, ...frame }: ProseBlockProps) {
-  const toc = (
-    <ol className="flex flex-col gap-1 type-small">
-      {sections.map((s) => (
-        <li key={s.id}>
-          <a href={`#${s.id}`} className="underline underline-offset-2">
-            {s.heading}
-          </a>
-        </li>
-      ))}
-    </ol>
+export interface ContentsItem {
+  id: string
+  heading: string
+  /** Items that share a group are listed under its name. */
+  group?: string
+}
+
+/** The contents card of a long page (a Contents button on phones): the item the reader is in is filled. */
+export function ContentsNav({
+  items,
+  active,
+  grouped,
+  label = 'Contents',
+  startOpen,
+}: {
+  items: ContentsItem[]
+  active: string
+  grouped?: boolean
+  /** The name of the landmark, when a page holds two contents lists. */
+  label?: string
+  /** The Contents button on a phone starts open (a page of numbered sections the reader moves through). */
+  startOpen?: boolean
+}) {
+  const groups: { name: string; items: ContentsItem[] }[] = []
+  for (const s of items) {
+    const name = s.group ?? ''
+    const last = groups[groups.length - 1]
+    if (last && last.name === name) last.items.push(s)
+    else groups.push({ name, items: [s] })
+  }
+  const card = (
+    <div className="rounded-3xl border-2 border-ink bg-card p-3">
+      <p className="type-eyebrow px-3 pb-1.5 pt-1">Contents</p>
+      <div className="flex flex-col gap-2">
+        {groups.map((g) => (
+          <div key={g.name || 'all'} className="flex flex-col gap-0.5">
+            {grouped && g.name && (
+              <p className="type-eyebrow px-3 pt-1 text-muted-foreground">{g.name}</p>
+            )}
+            <ol className="flex flex-col gap-0.5">
+              {g.items.map((s) => (
+                <li key={s.id}>
+                  <a
+                    href={`#${s.id}`}
+                    aria-current={active === s.id ? 'location' : undefined}
+                    className="block rounded-full border-[1.5px] border-transparent px-3 py-1 type-small hover:bg-muted aria-[current=location]:border-chip-info-border aria-[current=location]:bg-chip-info-bg aria-[current=location]:font-bold aria-[current=location]:text-chip-info-fg max-md:py-2.5"
+                  >
+                    {s.heading}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+    </div>
   )
   return (
+    <nav aria-label={label} className="md:sticky md:top-4 md:self-start">
+      <details className="md:hidden" open={startOpen}>
+        <summary className="flex min-h-[44px] cursor-pointer list-none items-center rounded-full border-2 border-ink bg-card px-4 type-button [&::-webkit-details-marker]:hidden">
+          Contents
+        </summary>
+        <div className="pt-2">{card}</div>
+      </details>
+      <div className="max-md:hidden">{card}</div>
+    </nav>
+  )
+}
+
+/** The address's #fragment, or none outside a router (the context never changes while the block is mounted). */
+export function useRouterHash(): string {
+  const inRouter = useInRouterContext()
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- `inRouter` is fixed for the life of the block
+  return inRouter ? useLocation().hash : ''
+}
+
+/** The id of the section the reader is in: the last one whose top has passed the top of the screen, or the one the address names. */
+export function useActiveSection(ids: string[], hash: string): string {
+  const [active, setActive] = React.useState(ids[0] ?? '')
+  React.useEffect(() => {
+    if (hash && ids.includes(hash.slice(1))) setActive(hash.slice(1))
+  }, [hash, ids])
+  React.useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return
+    const seen = new Map<string, boolean>()
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) seen.set(e.target.id, e.isIntersecting)
+        const first = ids.find((id) => seen.get(id))
+        if (first) setActive(first)
+      },
+      { rootMargin: '0px 0px -60% 0px' }
+    )
+    for (const id of ids) {
+      const el = document.getElementById(id)
+      if (el) io.observe(el)
+    }
+    return () => io.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the ids are the sections' own, joined for a stable dependency
+  }, [ids.join('|')])
+  return active
+}
+
+/**
+ * A contents card (a Contents button on phones), `#slug` anchors and a reading column. The card
+ * marks the section the reader is in. Sections that carry a `group` are listed under the group's
+ * name, and a phone shows each group as one accordion item.
+ */
+export function ProseBlock({ sections, wide, contentsOpenOnPhone, ...frame }: ProseBlockProps) {
+  const hash = useRouterHash()
+  const below = useIsBelowMdViewport()
+  const ids = React.useMemo(() => sections.map((s) => s.id), [sections])
+  const active = useActiveSection(ids, hash)
+  const grouped = sections.some((s) => s.group)
+  const groups = React.useMemo(() => {
+    const out: { name: string; items: ProseSection[] }[] = []
+    for (const s of sections) {
+      const name = s.group ?? ''
+      const last = out[out.length - 1]
+      if (last && last.name === name) last.items.push(s)
+      else out.push({ name, items: [s] })
+    }
+    return out
+  }, [sections])
+  const [openGroup, setOpenGroup] = React.useState<string | null>(groups[0]?.name ?? null)
+  React.useEffect(() => {
+    const hit = groups.find((g) => g.items.some((s) => `#${s.id}` === hash))
+    if (hit) setOpenGroup(hit.name)
+  }, [hash, groups])
+
+  const renderSection = (s: ProseSection) => (
+    <section
+      key={s.id}
+      id={s.id}
+      aria-labelledby={s.hideHeading ? undefined : `${s.id}-h`}
+      aria-label={s.hideHeading ? s.heading : undefined}
+      tabIndex={-1}
+      className="mb-6 scroll-mt-20 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+      {...s.dataAttrs}
+    >
+      {!s.hideHeading && (
+        <Heading id={`${s.id}-h`} className="type-section-title mb-2">
+          {s.heading}
+        </Heading>
+      )}
+      <div className="type-body">{s.body}</div>
+    </section>
+  )
+  const phoneGroups = grouped && below
+  return (
     <BlockFrame {...frame}>
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
-        <nav aria-label="Contents" className="md:sticky md:top-4 md:self-start">
-          <details className="md:hidden">
-            <summary className="min-h-[44px] cursor-pointer type-body font-semibold">
-              Contents
-            </summary>
-            {toc}
-          </details>
-          <div className="max-md:hidden">{toc}</div>
-        </nav>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[17rem_minmax(0,1fr)]">
+        <ContentsNav
+          items={sections}
+          active={active}
+          grouped={grouped}
+          startOpen={contentsOpenOnPhone}
+        />
         <div className={cn(!wide && 'max-w-[72ch]', 'min-w-0')}>
-          {sections.map((s) => (
-            <section
-              key={s.id}
-              id={s.id}
-              aria-labelledby={s.hideHeading ? undefined : `${s.id}-h`}
-              aria-label={s.hideHeading ? s.heading : undefined}
-              tabIndex={-1}
-              className="mb-6 scroll-mt-20 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-              {...s.dataAttrs}
-            >
-              {!s.hideHeading && (
-                <Heading id={`${s.id}-h`} className="type-section-title mb-2">
-                  {s.heading}
-                </Heading>
-              )}
-              <div className="type-body">{s.body}</div>
-            </section>
-          ))}
+          {phoneGroups ? (
+            <AccordionGroup
+              title={frame.title}
+              hideTitle
+              mountClosed
+              openId={openGroup}
+              onOpenChange={setOpenGroup}
+              items={groups.map((g) => ({
+                id: g.name,
+                title: g.name,
+                content: <div className="pt-2">{g.items.map(renderSection)}</div>,
+              }))}
+            />
+          ) : (
+            sections.map(renderSection)
+          )}
         </div>
       </div>
     </BlockFrame>

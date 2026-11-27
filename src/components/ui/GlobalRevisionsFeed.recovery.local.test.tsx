@@ -54,7 +54,7 @@ describe('revision scope and recoverable loading', () => {
         <GlobalRevisionsFeed domainFilter="library" pageSize={1} />
       </MemoryRouter>
     )
-    expect(await screen.findAllByText('Fictional second library revision')).toHaveLength(2)
+    expect(await screen.findAllByText('Fictional second library revision')).toHaveLength(3)
     expect(screen.queryByText('Fictional tool revision')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Show 25 more' }))
     expect(screen.getAllByText('Fictional library revision')[0]).toBeInTheDocument()
@@ -63,7 +63,7 @@ describe('revision scope and recoverable loading', () => {
         <GlobalRevisionsFeed domainFilter="tool" pageSize={1} />
       </MemoryRouter>
     )
-    expect(await screen.findAllByText('Fictional second tool revision')).toHaveLength(2)
+    expect(await screen.findAllByText('Fictional second tool revision')).toHaveLength(3)
     expect(screen.queryByText('Fictional tool revision')).not.toBeInTheDocument()
     expect(screen.queryByText('Fictional library revision')).not.toBeInTheDocument()
     expect(fetch).toHaveBeenCalledTimes(1)
@@ -100,11 +100,14 @@ describe('revision scope and recoverable loading', () => {
     expect(screen.queryByText('No revision records yet.')).not.toBeInTheDocument()
     expect(fetch).toHaveBeenCalledTimes(1)
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
-    expect(await screen.findAllByText(library.scope_summary)).toHaveLength(2)
+    expect(await screen.findAllByText(library.scope_summary)).toHaveLength(3)
     expect(screen.queryByText(tool.scope_summary)).not.toBeInTheDocument()
     expect(screen.getByLabelText('Peer revision count')).toHaveTextContent('2')
     expect(fetch).toHaveBeenCalledTimes(2)
-    expect(screen.getByText(/Recorded reviewer: Sample Reviewer/)).toBeInTheDocument()
+    // The row holds a one-word status; the full sentence is in the record viewer (decision 111).
+    const row = screen.getAllByRole('row').find((r) => r.getAttribute('data-record-tag'))!
+    fireEvent.keyDown(row, { key: 'Enter' })
+    expect(await screen.findByText(/Recorded reviewer: Sample Reviewer/)).toBeInTheDocument()
   })
   it('keeps a successful empty feed distinct from a thrown network failure', async () => {
     vi.mocked(fetch)
@@ -150,7 +153,7 @@ describe('revision scope and recoverable loading', () => {
     await act(async () => {
       resolve(ok([library]))
     })
-    expect(await screen.findAllByText(library.scope_summary)).toHaveLength(2)
+    expect(await screen.findAllByText(library.scope_summary)).toHaveLength(3)
     expect(
       JSON.parse(screen.getByLabelText('Recorded revision data').textContent ?? 'null')
     ).toEqual([library])

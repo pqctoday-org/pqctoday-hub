@@ -12,6 +12,8 @@ export interface ChoiceChipOption {
   marker?: React.ReactNode
   /** `data-testid` of this chip, for a page's own checks. */
   testId?: string
+  /** A small muted word after the label (a phase: "P3"). Part of the chip's name. */
+  suffix?: string
 }
 
 export interface ChoiceChipsProps {
@@ -27,6 +29,8 @@ export interface ChoiceChipsProps {
   className?: string
   /** `data-testid` of the group. */
   testId?: string
+  /** An arrow between the chips, for choices that are steps in a path. The chips stay one single choice. */
+  arrows?: boolean
 }
 
 /**
@@ -45,6 +49,7 @@ export function ChoiceChips({
   disabled,
   className,
   testId,
+  arrows,
 }: ChoiceChipsProps) {
   const groupRef = React.useRef<HTMLDivElement>(null)
   const checkedIndex = options.findIndex((o) => o.value === value)
@@ -61,36 +66,48 @@ export function ChoiceChips({
       aria-labelledby={labelledBy}
       data-field="choice-chips"
       data-testid={testId}
-      className={cn('flex flex-wrap gap-2', className)}
+      className={cn('flex flex-wrap gap-2', arrows && 'items-center gap-x-1.5 gap-y-2', className)}
     >
       {options.map((o, i) => {
         const checked = i === checkedIndex
         return (
-          <ToggleChip
-            key={o.value}
-            role="radio"
-            aria-checked={checked}
-            tabIndex={checked || (checkedIndex === -1 && i === 0) ? 0 : -1}
-            title={o.title}
-            data-testid={o.testId}
-            className={cn(
-              'max-md:min-h-[44px] aria-checked:border-highlight-border aria-checked:bg-highlight aria-checked:text-heading',
-              disabled && 'opacity-60'
+          <React.Fragment key={o.value}>
+            {arrows && i > 0 && (
+              <span aria-hidden="true" className="font-extrabold text-muted-foreground">
+                →
+              </span>
             )}
-            onClick={() => onChange(o.value)}
-            onKeyDown={(e: React.KeyboardEvent) => {
-              if (e.key === 'ArrowRight' || e.key === 'ArrowDown') move(i + 1)
-              else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') move(i - 1)
-              else if (e.key === 'Home') move(0)
-              else if (e.key === 'End') move(options.length - 1)
-              else return
-              e.preventDefault()
-            }}
-            {...(disabled ? ({ disabled: true } as object) : {})}
-          >
-            {o.label}
-            {o.marker}
-          </ToggleChip>
+            <ToggleChip
+              role="radio"
+              aria-checked={checked}
+              tabIndex={checked || (checkedIndex === -1 && i === 0) ? 0 : -1}
+              title={o.title}
+              data-testid={o.testId}
+              className={cn(
+                'max-md:min-h-[44px] aria-checked:border-highlight-border aria-checked:bg-highlight aria-checked:text-heading',
+                disabled && 'opacity-60'
+              )}
+              onClick={() => onChange(o.value)}
+              onKeyDown={(e: React.KeyboardEvent) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') move(i + 1)
+                else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') move(i - 1)
+                else if (e.key === 'Home') move(0)
+                else if (e.key === 'End') move(options.length - 1)
+                else return
+                e.preventDefault()
+              }}
+              {...(disabled ? ({ disabled: true } as object) : {})}
+            >
+              {o.label}
+              {o.suffix && (
+                <>
+                  {' '}
+                  <span className="font-semibold text-muted-foreground">{o.suffix}</span>
+                </>
+              )}
+              {o.marker}
+            </ToggleChip>
+          </React.Fragment>
         )
       })}
     </div>
