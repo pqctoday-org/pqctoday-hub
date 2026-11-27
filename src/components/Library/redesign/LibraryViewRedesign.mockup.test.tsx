@@ -285,4 +285,26 @@ describe('LibraryViewRedesign (mockup layout)', { timeout: 60_000 }, () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     expect(document.querySelectorAll('tbody tr').length).toBeGreaterThan(before)
   })
+
+  it('Recently changed and Start here follow the Documents list, open, in that order', () => {
+    usePersonaStore.getState().setPersona('architect')
+    // make sure something is new, whatever the catalogue slice holds
+    const marked = libraryData.slice(0, 2).map((d) => [d, d.status] as const)
+    for (const [d] of marked) d.status = 'New'
+    const restore = () => {
+      for (const [d, was] of marked) d.status = was
+    }
+    renderAt('?prefs=off')
+    const documents = screen.getByRole('heading', { name: 'Documents' })
+    const strip = screen.getByRole('region', { name: 'Recently changed' })
+    const start = screen.getByRole('region', { name: /^Start here/ })
+    const after = (a: Element, b: Element) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(after(documents, strip)).toBe(true)
+    expect(after(strip, start)).toBe(true)
+    // not collapsed: their cards are there
+    expect(within(strip).getAllByRole('button', { name: /^Open / }).length).toBeGreaterThan(0)
+    expect(within(start).getAllByRole('button').length).toBeGreaterThan(0)
+    restore()
+  })
 })
