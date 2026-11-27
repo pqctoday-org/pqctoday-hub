@@ -38,7 +38,6 @@ import { Input } from '../ui/input'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import {
   WORKSHOP_TOOLS,
-  SANDBOX_TOOL_COUNT,
   type WorkshopTool,
   type WorkshopCategory,
   type ToolDifficulty,
@@ -50,9 +49,7 @@ import {
   PERSONA_CHIP_LABEL,
   FEATURE_PLAYGROUNDS,
   featurePlaygroundsFor,
-  KMIP_PLAYGROUND_ROUTE,
   SANDBOX_ACCESS_URL,
-  type FeatureAccent,
 } from './cryptoLabMeta'
 import { playgroundToolsForRole } from '@/data/roleTools'
 import { playgroundJourneyFor } from '@/data/playgroundRoleJourneys'
@@ -88,22 +85,38 @@ import { moduleIdFromToolLink } from '@/data/moduleToolLinks'
 import { logEvent, personaLabel } from '@/utils/analytics'
 import { SimplifiedViewNotice } from '../common/SimplifiedViewNotice'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
-import { Chip, HowItRunsChip, RoleButton } from '@/components/grammar'
+import {
+  BlockFrame,
+  CardGrid,
+  Chip,
+  EmptyState,
+  FacetPill,
+  HowItRunsChip,
+  PageHeader,
+  RoleButton,
+  verbLabel,
+  type GridCard,
+} from '@/components/grammar'
 import { playgroundToolMeta } from './toolFrame/toolMeta'
+import {
+  categoryCounts as categoryToolCounts,
+  howItRunsWordsOf,
+  playgroundIndexCounts,
+} from './indexCounts'
 import { evidenceForTool } from './toolEvidence'
 
 // ---------------------------------------------------------------------------
 // Constants & small style maps
 // ---------------------------------------------------------------------------
 
-// Tools that actually appear in the grid (environments are surfaced as their own
-// marquee cards, never as single-concept tools).
-const GRID_TOOL_COUNT = WORKSHOP_TOOLS.filter((t) => !isEnvironmentTool(t.id)).length
-// The grid includes the Docker sandbox scenarios; only the rest run in the tab.
-const BROWSER_TOOL_COUNT = GRID_TOOL_COUNT - SANDBOX_TOOL_COUNT
-// One tool count on the page: GRID_TOOL_COUNT. The header splits it into browser and Docker, the
-// overview line and the search box use it as is, and the directory lists these tools plus the
-// full playgrounds (the pages that are not single tools), counted apart below.
+// The counts on the page come from the route table and the registry (indexCounts.ts): one tool
+// count, split into browser and sandbox, and the full playgrounds counted beside it.
+const {
+  tools: GRID_TOOL_COUNT,
+  inBrowser: BROWSER_TOOL_COUNT,
+  sandbox: SANDBOX_COUNT,
+  fullPlaygrounds: FULL_PLAYGROUND_COUNT,
+} = playgroundIndexCounts()
 
 /**
  * One line explaining the three numbers a role sees on the overview: every
@@ -137,9 +150,6 @@ const ALL_PLAYGROUND_ROUTES = Array.from(
   ).values()
 )
 
-// The directory holds every tool once plus the full playgrounds that are not tools themselves.
-const FULL_PLAYGROUND_COUNT = ALL_PLAYGROUND_ROUTES.length - GRID_TOOL_COUNT
-
 type DifficultyValue = 'All' | ToolDifficulty
 const DIFFICULTY_CHIPS: { value: DifficultyValue; label: string }[] = [
   { value: 'All', label: 'All' },
@@ -165,61 +175,12 @@ const DIFFICULTY_LABEL: Record<ToolDifficulty, string> = {
 const howItRunsOfRoute = (to: string) =>
   playgroundToolMeta(to.replace(/^\/playground\//, ''))?.howItRuns
 
-const FEATURE_TILE: Record<FeatureAccent, string> = {
-  primary: 'bg-primary/15 text-primary',
-  secondary: 'bg-secondary/15 text-secondary',
-  success: 'bg-status-success/15 text-status-success',
-  warning: 'bg-status-warning/15 text-status-warning',
-}
-const FEATURE_TAG: Record<FeatureAccent, string> = {
-  primary: 'text-primary',
-  secondary: 'text-secondary',
-  success: 'text-status-success',
-  warning: 'text-status-warning',
-}
-
 // `mytools` and `overview` are pseudo-nav targets alongside the real categories.
 type NavTarget = 'overview' | 'mytools' | (string & {})
 
 // ---------------------------------------------------------------------------
 // Presentational atoms
 // ---------------------------------------------------------------------------
-
-// Sub-theme section header inside a grouped category view.
-const GroupHeader: React.FC<{ label: string; count: number }> = ({ label, count }) => (
-  <div className="mb-1 flex items-center gap-2">
-    <h2 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-      {label}
-    </h2>
-    <span className="text-[10.5px] text-muted-foreground">{count}</span>
-    <span className="h-px flex-1 bg-border" aria-hidden="true" />
-  </div>
-)
-
-// Sub-theme filter pill (the row above a grouped category grid).
-const SubGroupPill: React.FC<{
-  label: string
-  count: number
-  active: boolean
-  onClick: () => void
-}> = ({ label, count, active, onClick }) => (
-  <Button
-    variant="ghost"
-    onClick={onClick}
-    aria-pressed={active}
-    className={cn(
-      'inline-flex h-auto items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-medium',
-      active
-        ? 'bg-primary/15 text-primary font-semibold'
-        : 'border border-border bg-muted/30 text-muted-foreground hover:border-primary/40'
-    )}
-  >
-    {label}
-    <span className={cn('text-[10.5px]', active ? 'text-primary/80' : 'text-muted-foreground')}>
-      {count}
-    </span>
-  </Button>
-)
 
 const AlgoChips: React.FC<{ algorithms: string[]; locked?: boolean }> = ({
   algorithms,
@@ -273,10 +234,13 @@ const ToolCardView: React.FC<ToolCardProps> = ({
         role="presentation"
         data-tool-card={tool.id}
         data-playground-result={tool.id}
+        data-locked={locked ? 'true' : undefined}
         onClick={() => onOpen(tool)}
         className={cn(
           'glass-panel rounded-2xl p-3.5 cursor-pointer transition-colors hover:border-primary/50',
-          locked && 'opacity-60'
+          // A card that needs the sandbox runtime is marked by its dashed border and its
+          // "Needs runtime" chip, not by fading its text (faded text fails the contrast rule).
+          locked && 'border-dashed'
         )}
       >
         <div className="flex items-start gap-3">
@@ -304,7 +268,7 @@ const ToolCardView: React.FC<ToolCardProps> = ({
               {recommended && <Chip family="category" word="For you" />}
               {showCategory && <Chip family="category" word={tool.category} />}
             </div>
-            <p className="text-[11.5px] text-muted-foreground mt-1 leading-snug line-clamp-2">
+            <p className="text-[11.5px] text-muted-foreground mt-1 leading-snug">
               {tool.description}
             </p>
             <AlgoChips algorithms={tool.algorithms} locked={locked} />
@@ -372,40 +336,6 @@ const NavItem: React.FC<{
     )}
   </Button>
 )
-
-// ---------------------------------------------------------------------------
-// Feature playground card
-// ---------------------------------------------------------------------------
-
-const FeatureCard: React.FC<{ item: (typeof FEATURE_PLAYGROUNDS)[number] }> = ({ item }) => {
-  const Icon = item.icon
-  return (
-    <Link
-      to={item.to}
-      onClick={() => logEvent('Playground', 'Full Playground Open', item.title)}
-      className="glass-panel group flex flex-col p-4 transition-colors hover:border-primary/50"
-    >
-      <div className="flex items-center gap-2.5">
-        <span
-          className={cn(
-            'w-[30px] h-[30px] rounded-lg flex items-center justify-center',
-            FEATURE_TILE[item.accent]
-          )}
-        >
-          <Icon className="w-4 h-4" aria-hidden="true" />
-        </span>
-        <p className="font-semibold text-[14px] text-foreground group-hover:text-primary transition-colors">
-          {item.title}
-        </p>
-        {howItRunsOfRoute(item.to) && <HowItRunsChip word={howItRunsOfRoute(item.to)!} />}
-      </div>
-      <p className="mt-2.5 text-[12.5px] text-muted-foreground leading-snug">{item.description}</p>
-      <p className={cn('mt-2.5 text-[10px] font-semibold font-mono', FEATURE_TAG[item.accent])}>
-        {item.tag}
-      </p>
-    </Link>
-  )
-}
 
 // ---------------------------------------------------------------------------
 // Tool detail modal
@@ -657,20 +587,6 @@ const ToolDetailModal: React.FC<ToolModalProps> = ({
 }
 
 // ---------------------------------------------------------------------------
-// Empty state
-// ---------------------------------------------------------------------------
-
-const EmptyResults: React.FC<{ title: string; subtitle: string }> = ({ title, subtitle }) => (
-  <div className="glass-panel mt-6 p-10 text-center">
-    <span className="mx-auto flex w-[42px] h-[42px] items-center justify-center rounded-xl bg-muted text-muted-foreground">
-      <Search className="w-5 h-5" aria-hidden="true" />
-    </span>
-    <p className="mt-3.5 text-sm font-semibold text-foreground">{title}</p>
-    <p className="mt-1 text-[12.5px] text-muted-foreground">{subtitle}</p>
-  </div>
-)
-
-// ---------------------------------------------------------------------------
 // Sidebar Sandbox-runtime toggle
 // ---------------------------------------------------------------------------
 //
@@ -716,10 +632,10 @@ const SandboxRuntimeToggle: React.FC = () => {
   }
 
   const hint = runtimeOn
-    ? `Runtime active · ${SANDBOX_TOOL_COUNT} sandbox scenarios unlocked`
+    ? `Runtime active · ${SANDBOX_COUNT} sandbox scenarios unlocked`
     : status === 'checking'
       ? 'Checking sandbox…'
-      : `Off · ${SANDBOX_TOOL_COUNT} Docker scenarios locked`
+      : `Off · ${SANDBOX_COUNT} Docker scenarios locked`
 
   // Solid, contrasting switch (knob colour differs from the track in both themes).
   const trackClass = runtimeOn
@@ -965,7 +881,8 @@ export const PlaygroundWorkshop = () => {
     [setSearchParams]
   )
 
-  const searchActive = searchText.trim().length > 0
+  const trimmedSearch = searchText.trim()
+  const searchActive = trimmedSearch.length > 0
   const isLocked = useCallback((t: WorkshopTool) => !!t.sandbox && !runtimeOn, [runtimeOn])
   const isRecommended = useCallback(
     (t: WorkshopTool) => !!role && t.recommendedPersonas.includes(role),
@@ -1020,7 +937,7 @@ export const PlaygroundWorkshop = () => {
   // synonym lives here instead, where every tool gets it for free.
   const searchResults = useMemo(() => {
     if (!searchActive) return []
-    const q = searchText.trim().toLowerCase()
+    const q = trimmedSearch.toLowerCase()
     const queries = expandSearchQuery(q)
     const hit = (hay: string) => queries.some((term) => hay.includes(term))
     return sortTools(
@@ -1033,7 +950,7 @@ export const PlaygroundWorkshop = () => {
           hit(t.category.toLowerCase())
       )
     )
-  }, [searchActive, searchText, visibleTools, sortTools])
+  }, [searchActive, trimmedSearch, visibleTools, sortTools])
 
   const myTools = useMemo(
     () => sortTools(visibleTools.filter((t) => myPlaygroundTools.includes(t.id))),
@@ -1163,23 +1080,98 @@ export const PlaygroundWorkshop = () => {
     ).length
   }, [runsHereOnly, activeNav, caps])
 
-  const renderGrid = (tools: WorkshopTool[], showCategory?: boolean) => (
-    <div className="mt-4 grid grid-cols-1 gap-3 xl:grid-cols-2">
-      {tools.map((tool) => (
-        <ToolCardView
-          key={tool.id}
-          tool={tool}
-          locked={isLocked(tool)}
-          recommended={isRecommended(tool)}
-          bookmarked={myPlaygroundTools.includes(tool.id)}
-          showCategory={showCategory}
-          catalogueParams={searchParams}
-          onOpen={setSelectedTool}
-          onToggleBookmark={toggleBookmark}
-        />
-      ))}
-    </div>
+  /** Clears everything that narrows the list: the search, the difficulty and both run filters. */
+  const clearFilters = () => {
+    setFilter('q', '')
+    setDifficulty('All')
+    setRunFilter('all')
+    setRunsHereOnly(false)
+  }
+
+  const renderGrid = (tools: WorkshopTool[], showCategory?: boolean, title = 'Tools') => (
+    <BlockFrame
+      title={title}
+      hideTitle
+      status={tools.length === 0 ? 'empty' : 'ready'}
+      emptyThing="tools"
+      onClearFilters={clearFilters}
+      className="mt-4"
+    >
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+        {tools.map((tool) => (
+          <ToolCardView
+            key={tool.id}
+            tool={tool}
+            locked={isLocked(tool)}
+            recommended={isRecommended(tool)}
+            bookmarked={myPlaygroundTools.includes(tool.id)}
+            showCategory={showCategory}
+            catalogueParams={searchParams}
+            onOpen={setSelectedTool}
+            onToggleBookmark={toggleBookmark}
+          />
+        ))}
+      </div>
+    </BlockFrame>
   )
+
+  /** A full playground or a featured tool as one card with its How it runs chip. */
+  const toFeatureCard = (item: (typeof FEATURE_PLAYGROUNDS)[number]): GridCard => {
+    const word = howItRunsOfRoute(item.to)
+    return {
+      id: item.to,
+      title: item.title,
+      chips: word ? <HowItRunsChip word={word} /> : undefined,
+      body: (
+        <>
+          <p>{item.description}</p>
+          <p className="type-code mt-2 text-muted-foreground">{item.tag}</p>
+        </>
+      ),
+      action: {
+        label: verbLabel('open'),
+        ariaLabel: `${verbLabel('open')} ${item.title}`,
+        href: item.to,
+      },
+      dataAttrs: { 'data-feature-playground': item.to },
+    }
+  }
+  const featureCards: GridCard[] = featurePlaygroundsFor(role).map(toFeatureCard)
+
+  /** One card per category: what it holds, how its tools run, how many there are. */
+  const categoryCards: GridCard[] = SIDEBAR_CATEGORIES.map((cat) => {
+    // eslint-disable-next-line security/detect-object-injection -- `cat` is a known WorkshopCategory
+    const meta = CATEGORY_META[cat]
+    const counts = categoryToolCounts(cat)
+    return {
+      id: cat,
+      title: cat,
+      chips: (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {howItRunsWordsOf(cat).map((word) => (
+            <HowItRunsChip key={word} word={word} />
+          ))}
+        </div>
+      ),
+      body: (
+        <>
+          <p>{meta.description}</p>
+          <p className="type-small mt-2 text-muted-foreground" data-category-count>
+            {counts.tools} {counts.tools === 1 ? 'tool' : 'tools'}
+            {counts.sandbox > 0
+              ? `: ${counts.tools - counts.sandbox} in-browser, ${counts.sandbox} sandbox`
+              : ''}
+          </p>
+        </>
+      ),
+      action: {
+        label: verbLabel('open'),
+        ariaLabel: `${verbLabel('open')} ${cat}`,
+        onClick: () => setActiveNav(cat),
+      },
+      dataAttrs: { 'data-category-card': cat },
+    }
+  })
 
   // ── Sidebar (reused on desktop + stacked on mobile) ───────────────────────
   const sidebar = (
@@ -1197,8 +1189,7 @@ export const PlaygroundWorkshop = () => {
         <div className="min-w-0">
           <p className="text-[15px] font-bold leading-tight text-foreground">Crypto Lab</p>
           <p className="text-[10.5px] text-muted-foreground">
-            {GRID_TOOL_COUNT} tools: {BROWSER_TOOL_COUNT} in-browser, {SANDBOX_TOOL_COUNT} Docker
-            scenarios
+            {GRID_TOOL_COUNT} tools: {BROWSER_TOOL_COUNT} in-browser, {SANDBOX_COUNT} sandbox
           </p>
         </div>
       </div>
@@ -1266,62 +1257,57 @@ export const PlaygroundWorkshop = () => {
   if (searchActive) {
     mainBody = (
       <section>
-        <h1 className="page-title">Results for “{searchText.trim()}”</h1>
-        <p className="mt-1 text-[13px] text-muted-foreground">
-          {searchResults.length} {searchResults.length === 1 ? 'tool' : 'tools'} across all
-          categories
-        </p>
-        {searchResults.length > 0 ? (
-          renderGrid(searchResults, true)
-        ) : (
-          <EmptyResults
-            title="No tools match"
-            subtitle="Try a different keyword or clear the difficulty filter."
-          />
-        )}
+        <PageHeader
+          title={`Results for “${trimmedSearch}”`}
+          titleClassName="page-title"
+          count={{
+            value: searchResults.length,
+            unit:
+              searchResults.length === 1
+                ? 'tool across all categories'
+                : 'tools across all categories',
+          }}
+        />
+        {renderGrid(searchResults, true, 'Search results')}
       </section>
     )
   } else if (activeVerb) {
-    const verbLabel = VERBS.find((v) => v.id === activeVerb)?.label ?? activeVerb
+    const verbName = VERBS.find((v) => v.id === activeVerb)?.label ?? activeVerb
     mainBody = (
       <section>
-        <div className="flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="page-title">Tools to {verbLabel.toLowerCase()}</h1>
-            <p className="mt-1 text-[13px] text-muted-foreground">
-              {intentTools.length} {intentTools.length === 1 ? 'tool' : 'tools'} across all
-              categories
-            </p>
-          </div>
-          <Button
-            variant="ghost"
-            onClick={() => setActiveVerb(null)}
-            className="shrink-0 rounded-lg px-3 py-1.5 text-[11.5px] text-muted-foreground hover:text-foreground"
-          >
-            Clear
-          </Button>
-        </div>
-        {intentTools.length > 0 ? (
-          renderGrid(intentTools, true)
-        ) : (
-          <EmptyResults
-            title="Nothing here"
-            subtitle="Try a different task or clear the filters."
-          />
-        )}
+        <PageHeader
+          title={`Tools to ${verbName.toLowerCase()}`}
+          titleClassName="page-title"
+          count={{
+            value: intentTools.length,
+            unit:
+              intentTools.length === 1
+                ? 'tool across all categories'
+                : 'tools across all categories',
+          }}
+          meta={
+            <div>
+              <RoleButton emphasis="quiet" dense onClick={() => setActiveVerb(null)}>
+                Clear
+              </RoleButton>
+            </div>
+          }
+        />
+        {renderGrid(intentTools, true)}
       </section>
     )
   } else if (activeNav === 'mytools') {
     mainBody = (
       <section>
-        <h1 className="page-title">My tools</h1>
-        <p className="mt-1 text-[13px] text-muted-foreground">
-          Tools you’ve bookmarked for quick access
-        </p>
+        <PageHeader
+          title="My tools"
+          titleClassName="page-title"
+          summary="Tools you’ve bookmarked for quick access"
+        />
         {myTools.length > 0 ? (
-          renderGrid(myTools, true)
+          renderGrid(myTools, true, 'My tools')
         ) : (
-          <EmptyResults title="No bookmarks yet" subtitle="Tap the ☆ on any tool to pin it here." />
+          <EmptyState thing="saved tools" reason="not-recorded" />
         )}
       </section>
     )
@@ -1329,7 +1315,6 @@ export const PlaygroundWorkshop = () => {
     const cat = activeNav as WorkshopCategory
     // eslint-disable-next-line security/detect-object-injection -- `cat` is a WorkshopCategory
     const meta = CATEGORY_META[cat]
-    const HsmIcon = CATEGORY_META['HSM / PKCS#11'].icon
     const recommendedInCat = role ? categoryTools.filter(isRecommended).length : 0
 
     // Sub-theme grouping (only for categories listed in SUBGROUPS). Buckets the
@@ -1354,39 +1339,35 @@ export const PlaygroundWorkshop = () => {
 
     const categoryBody =
       categoryTools.length === 0 ? (
-        <EmptyResults
-          title="Nothing here"
-          subtitle="Try clearing the difficulty or run-context filter."
-        />
+        renderGrid([], false, cat)
       ) : !groups ? (
-        renderGrid(categoryTools)
+        renderGrid(categoryTools, false, cat)
       ) : (
         <>
           <div className="mt-4 flex flex-wrap gap-1.5">
-            <SubGroupPill
+            <FacetPill
               label="All"
               count={categoryTools.length}
-              active={!selectedGroup}
-              onClick={() => setActiveSubGroup(null)}
+              pressed={!selectedGroup}
+              onToggle={() => setActiveSubGroup(null)}
             />
             {presentGroups.map((label) => (
-              <SubGroupPill
+              <FacetPill
                 key={label}
                 label={label}
                 count={byGroup.get(label)?.length ?? 0}
-                active={selectedGroup === label}
-                onClick={() => setActiveSubGroup(label)}
+                pressed={selectedGroup === label}
+                onToggle={() => setActiveSubGroup(label)}
               />
             ))}
           </div>
           {selectedGroup ? (
-            renderGrid(byGroup.get(selectedGroup) ?? [])
+            renderGrid(byGroup.get(selectedGroup) ?? [], false, selectedGroup)
           ) : (
             <div className="space-y-5">
               {presentGroups.map((label) => (
                 <div key={label} className="mt-5 first:mt-4">
-                  <GroupHeader label={label} count={byGroup.get(label)?.length ?? 0} />
-                  {renderGrid(byGroup.get(label) ?? [])}
+                  {renderGrid(byGroup.get(label) ?? [], false, label)}
                 </div>
               ))}
             </div>
@@ -1396,36 +1377,32 @@ export const PlaygroundWorkshop = () => {
 
     mainBody = (
       <section>
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="page-title">{cat}</h1>
-            <p className="mt-1 max-w-xl text-[13px] text-muted-foreground">{meta.description}</p>
-          </div>
-          {recommendedInCat > 0 && (
-            <span className="shrink-0 rounded-lg bg-secondary/12 px-3 py-1.5 text-[11px] font-semibold text-secondary">
-              ★ {recommendedInCat} picked for {roleLabel(role)}
-            </span>
-          )}
-        </div>
+        <PageHeader
+          title={cat}
+          titleClassName="page-title"
+          summary={meta.description}
+          count={{
+            value: categoryTools.length,
+            unit: categoryTools.length === 1 ? 'tool' : 'tools',
+          }}
+          meta={
+            recommendedInCat > 0 ? (
+              <p className="type-small font-semibold">
+                ★ {recommendedInCat} picked for {roleLabel(role)}
+              </p>
+            ) : undefined
+          }
+        />
 
         {cat === 'HSM / PKCS#11' && (
-          <Link
-            to="/playground/hsm"
-            className="glass-panel mt-4 flex items-center gap-3.5 p-4 transition-colors hover:border-primary/50"
-          >
-            <span className="flex w-[38px] h-[38px] items-center justify-center rounded-lg bg-secondary/15 text-secondary">
-              <HsmIcon className="w-4 h-4" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[14px] font-bold text-foreground">PKCS#11 HSM Playground</p>
-              <p className="mt-0.5 text-[12px] text-muted-foreground">
-                Full PKCS#11 v3.2 surface · dual C++/Rust engine cross-validation · ACVP vectors.
-              </p>
-            </div>
-            <span className="shrink-0 rounded-lg bg-primary px-3.5 py-1.5 text-[12px] font-semibold text-primary-foreground">
-              Open
-            </span>
-          </Link>
+          <CardGrid
+            title="PKCS#11 HSM Playground"
+            hideTitle
+            columns={1}
+            cards={FEATURE_PLAYGROUNDS.filter((item) => item.to === '/playground/hsm').map(
+              toFeatureCard
+            )}
+          />
         )}
 
         {lockedSandboxInCategory > 0 && (
@@ -1438,14 +1415,15 @@ export const PlaygroundWorkshop = () => {
               {lockedSandboxInCategory === 1 ? 'demo is' : 'demos are'} locked below. Connect the
               sandbox runtime to unlock {lockedSandboxInCategory === 1 ? 'it' : 'them'}.
             </p>
-            <Button
-              variant="gradient"
+            <RoleButton
+              emphasis="primary"
+              dense
               onClick={startRuntime}
               disabled={sandboxStatus === 'checking'}
-              className="shrink-0 rounded-lg px-3 py-1.5 text-[11.5px] font-semibold"
+              className="shrink-0"
             >
               Connect runtime
-            </Button>
+            </RoleButton>
           </div>
         )}
 
@@ -1459,13 +1437,14 @@ export const PlaygroundWorkshop = () => {
               {hiddenSandboxInCategory === 1 ? 'scenario' : 'scenarios'} in this category{' '}
               {hiddenSandboxInCategory === 1 ? 'needs' : 'need'} an access-gated container.
             </p>
-            <Button
-              variant="outline"
+            <RoleButton
+              emphasis="secondary"
+              dense
               onClick={() => setRunFilter('all')}
-              className="shrink-0 rounded-lg px-3 py-1.5 text-[11.5px] font-semibold"
+              className="shrink-0"
             >
               Show {hiddenSandboxInCategory === 1 ? 'it' : 'them'}
-            </Button>
+            </RoleButton>
           </div>
         )}
 
@@ -1479,13 +1458,14 @@ export const PlaygroundWorkshop = () => {
               {hiddenByDeviceInCategory === 1 ? 'tool' : 'tools'} in this category{' '}
               {hiddenByDeviceInCategory === 1 ? 'needs' : 'need'} a desktop browser.
             </p>
-            <Button
-              variant="outline"
+            <RoleButton
+              emphasis="secondary"
+              dense
               onClick={() => setRunsHereOnly(false)}
-              className="shrink-0 rounded-lg px-3 py-1.5 text-[11.5px] font-semibold"
+              className="shrink-0"
             >
               Show {hiddenByDeviceInCategory === 1 ? 'it' : 'them'}
-            </Button>
+            </RoleButton>
           </div>
         )}
 
@@ -1495,7 +1475,7 @@ export const PlaygroundWorkshop = () => {
   } else {
     // Overview
     mainBody = (
-      <section>
+      <section className="flex flex-col gap-8">
         {(role === 'executive' || role === 'grc') && (
           <ExecutiveRedirectBanner
             className="mb-6"
@@ -1508,139 +1488,113 @@ export const PlaygroundWorkshop = () => {
             ]}
           />
         )}
-        <h1 className="page-title">Explore cryptographic operations and models</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground leading-relaxed">
-          Pick a category on the left, jump into a full playground, or start with what fits your
-          role. Execution badges distinguish sample cryptographic operations, protocol models,
-          calculators and simulations. Docker sandbox scenarios use a separate access-gated runtime.
-          A model or calculator is not evidence of network interoperability.
-        </p>
+        <div>
+          <PageHeader
+            title="Explore cryptographic operations and models"
+            titleClassName="page-title"
+            summary="Pick a category on the left, jump into a full playground, or start with what fits your role. Execution badges distinguish sample cryptographic operations, protocol models, calculators and simulations. Docker sandbox scenarios use a separate access-gated runtime. A model or calculator is not evidence of network interoperability."
+            count={{
+              value: GRID_TOOL_COUNT,
+              unit: `tools: ${BROWSER_TOOL_COUNT} in-browser, ${SANDBOX_COUNT} sandbox`,
+            }}
+          />
 
-        <PythonWorkbenchLink />
-        <PersonaPageNote route="/playground" className="mt-4" />
-
-        <p className="mt-6 mb-3 text-[10.5px] font-bold uppercase tracking-wider text-muted-foreground">
-          I want to…
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {VERBS.map((v) => {
-            const Icon = v.icon
-            const count = verbCounts.get(v.id) ?? 0
-            return (
-              <Button
-                key={v.id}
-                variant="ghost"
-                onClick={() => setActiveVerb(v.id)}
-                disabled={count === 0}
-                className="inline-flex h-auto items-center gap-2 rounded-xl border border-border bg-muted/30 px-3 py-2 text-[12.5px] font-medium text-foreground hover:border-primary/40 disabled:opacity-40"
-              >
-                <Icon className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-                {v.label}
-                <span className="text-[10.5px] text-muted-foreground">{count}</span>
-              </Button>
-            )
-          })}
+          <PythonWorkbenchLink />
+          <PersonaPageNote route="/playground" className="mt-4" />
         </div>
 
-        <p className="mt-8 mb-3 text-[10.5px] font-bold uppercase tracking-wider text-muted-foreground">
-          {role
-            ? `Full playgrounds and picks for ${roleLabel(role)}`
-            : 'Full playgrounds and picks'}
-        </p>
+        <CardGrid title="Categories" cards={categoryCards} />
+
+        <div>
+          <p className="type-eyebrow mb-3">I want to…</p>
+          <div className="flex flex-wrap gap-2">
+            {VERBS.map((v) => (
+              <FacetPill
+                key={v.id}
+                label={v.label}
+                count={verbCounts.get(v.id) ?? 0}
+                pressed={false}
+                onToggle={() => setActiveVerb(v.id)}
+                className={
+                  (verbCounts.get(v.id) ?? 0) === 0 ? 'pointer-events-none opacity-40' : undefined
+                }
+              />
+            ))}
+          </div>
+        </div>
+
         {/* Round 9, wave 1.5 (2026-09-19): the marquee is per persona — the four
             full playgrounds, then the role's featured tools (cryptoLabMeta). */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {featurePlaygroundsFor(role).map((item) => (
-            <FeatureCard key={item.to} item={item} />
-          ))}
-        </div>
+        <CardGrid
+          title={
+            role
+              ? `${FULL_PLAYGROUND_COUNT} full playgrounds and picks for ${roleLabel(role)}`
+              : `${FULL_PLAYGROUND_COUNT} full playgrounds and picks`
+          }
+          cards={featureCards}
+        />
 
-        <div className="mt-8 mb-3 flex items-end justify-between">
-          {/* No heading over an empty block: with the picks featured above and no other tagged
-              tools, nothing follows, so only the count line is left. */}
-          {!(picksFeaturedAbove && roleTaggedRest.length === 0) && (
-            <p className="text-[10.5px] font-bold uppercase tracking-wider text-muted-foreground">
+        <div>
+          <div className="mb-3 flex items-end justify-between">
+            {/* No heading over an empty block: with the picks featured above and no other tagged
+                tools, nothing follows, so only the count line is left. */}
+            {!(picksFeaturedAbove && roleTaggedRest.length === 0) && (
+              <h3 className="type-eyebrow">
+                {role
+                  ? picksFeaturedAbove
+                    ? `More tools tagged for ${roleLabel(role)}`
+                    : `Recommended for ${roleLabel(role)}`
+                  : 'Good places to start'}
+              </h3>
+            )}
+            <p className="type-small ml-auto text-muted-foreground">
               {role
-                ? picksFeaturedAbove
-                  ? `More tools tagged for ${roleLabel(role)}`
-                  : `Recommended for ${roleLabel(role)}`
-                : 'Good places to start'}
+                ? playgroundCountsLine(
+                    GRID_TOOL_COUNT,
+                    playgroundToolsForRole(role).length,
+                    role,
+                    rolePicks.length,
+                    picksFeaturedAbove
+                  )
+                : 'Set your role for tailored picks'}
             </p>
+          </div>
+          {recommendedPool.length > 0
+            ? renderGrid(recommendedPool, false, 'Recommended tools')
+            : rolePicks.length === 0
+              ? renderGrid([], false, 'Recommended tools')
+              : null}
+          {role && roleTaggedRest.length > 0 && (
+            <div className="mt-3">
+              <RoleButton
+                emphasis="quiet"
+                aria-expanded={showAllForRole}
+                onClick={() => setShowAllForRole((open) => !open)}
+              >
+                {showAllForRole
+                  ? 'Show fewer'
+                  : `Show the other ${roleTaggedRest.length} tools tagged for ${roleLabel(role)}`}
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform ${showAllForRole ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+              </RoleButton>
+              {showAllForRole &&
+                renderGrid(roleTaggedRest, false, 'Other tools tagged for your role')}
+            </div>
           )}
-          <p className="ml-auto text-[11.5px] text-muted-foreground">
-            {role
-              ? playgroundCountsLine(
-                  GRID_TOOL_COUNT,
-                  playgroundToolsForRole(role).length,
-                  role,
-                  rolePicks.length,
-                  picksFeaturedAbove
-                )
-              : 'Set your role for tailored picks'}
-          </p>
+          {roleJourney && (
+            <div className="glass-panel mt-3 flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-muted-foreground">{roleJourney.rationale}</p>
+              <Link
+                to={roleJourney.learnTo}
+                className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+              >
+                Continue in Learn <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          )}
         </div>
-        {recommendedPool.length > 0 ? (
-          renderGrid(recommendedPool)
-        ) : rolePicks.length === 0 ? (
-          <EmptyResults
-            title="Nothing at this difficulty"
-            subtitle="Switch the difficulty filter back to All."
-          />
-        ) : null}
-        {role && roleTaggedRest.length > 0 && (
-          <div className="mt-3">
-            <Button
-              type="button"
-              variant="ghost"
-              aria-expanded={showAllForRole}
-              onClick={() => setShowAllForRole((open) => !open)}
-              className="h-auto gap-1.5 px-2 py-1 text-[12.5px] font-semibold text-primary"
-            >
-              {showAllForRole
-                ? 'Show fewer'
-                : `Show the other ${roleTaggedRest.length} tools tagged for ${roleLabel(role)}`}
-              <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform ${showAllForRole ? 'rotate-180' : ''}`}
-                aria-hidden="true"
-              />
-            </Button>
-            {showAllForRole && renderGrid(roleTaggedRest)}
-          </div>
-        )}
-        {roleJourney && (
-          <div className="glass-panel mt-3 flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-muted-foreground">{roleJourney.rationale}</p>
-            <Link
-              to={roleJourney.learnTo}
-              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-            >
-              Continue in Learn <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          </div>
-        )}
-
-        <Link
-          to={KMIP_PLAYGROUND_ROUTE}
-          onClick={() => logEvent('Playground', 'Full Playground Open', 'KMIP Banner')}
-          className="glass-panel mt-5 flex items-center gap-4 p-5 transition-colors hover:border-primary/50"
-        >
-          <span className="flex w-[42px] h-[42px] shrink-0 items-center justify-center rounded-xl bg-primary/14 text-primary">
-            <Container className="w-5 h-5" aria-hidden="true" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-bold text-foreground">
-              KMIP Control Plane
-              <span className="ml-1.5 rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary align-middle">
-                Featured
-              </span>
-            </p>
-            <p className="mt-1 text-[12.5px] text-muted-foreground leading-snug">
-              {evidenceForTool('cacp-kmip')?.summary} Explore how a crypto-agility policy changes
-              the modelled workflow.
-            </p>
-          </div>
-          <ArrowRight className="w-5 h-5 shrink-0 text-primary" aria-hidden="true" />
-        </Link>
       </section>
     )
   }
