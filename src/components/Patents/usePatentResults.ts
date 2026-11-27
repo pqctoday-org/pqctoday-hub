@@ -10,7 +10,7 @@
  */
 import { useMemo } from 'react'
 import type { PatentItem } from '@/types/PatentTypes'
-import type { SortKey, SortDir } from './PatentsTable'
+import type { SortKey, SortDir } from './patentColumns'
 import { filterPatents } from '@/data/patentFilters'
 
 // Moved verbatim to the pure data/patentFilters module (shared with the phone

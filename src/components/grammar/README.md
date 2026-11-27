@@ -93,3 +93,6 @@ is block 12.
 - 4.229.0 (catalog pages, fixes): `RecordRow` is an `li` that holds the `role="button"` row (a list
   may only hold list items); the facet count no longer uses `opacity-80` (contrast on the
   selected fill).
+- 4.229.0 (catalog pages): `DataTable` takes `sort`, `onSort` and `DataColumn.sortable` (a sortable
+  header is a button with `aria-sort`); `ChartPanel` takes `onSelectBar` (each bar is a button).
+- 4.229.0 (catalog pages, fixes): the record viewer sits at the panel layer (`z-panel`), above the top bar.

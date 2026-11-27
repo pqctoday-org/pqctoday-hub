@@ -134,9 +134,9 @@ export function RecordViewer({
       className={cn(
         'flex flex-col bg-card text-card-foreground',
         // Desktop: the right-hand drawer, one width.
-        'md:fixed md:inset-y-0 md:right-0 md:z-40 md:w-[min(520px,100vw)] md:border-l-2 md:border-ink',
+        'md:fixed md:inset-y-0 md:right-0 md:z-panel md:w-[min(520px,100vw)] md:border-l-2 md:border-ink',
         // Phone: a bottom sheet, capped, or the whole screen once expanded.
-        'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:rounded-t-3xl max-md:border-t-2 max-md:border-ink',
+        'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-panel max-md:rounded-t-3xl max-md:border-t-2 max-md:border-ink',
         expanded ? 'max-md:top-0 max-md:rounded-none' : 'max-md:max-h-[var(--viewer-cap)]',
         className
       )}

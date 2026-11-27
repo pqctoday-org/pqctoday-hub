@@ -173,3 +173,6 @@ export const COLUMN_WIDTH_PX: Record<Exclude<ColumnId, 'title'>, number> = {
 
 /** Title never gets narrower than this; below it the table scrolls sideways. */
 export const TITLE_MIN_PX = 240
+
+export type SortKey = 'issueDate' | 'impactScore' | 'title' | 'priorityDate'
+export type SortDir = 'asc' | 'desc'
