@@ -6,6 +6,7 @@ import { AlgorithmsTabFrame, LensOnlyRow, type AlgorithmsShell } from './Algorit
 import { ATTACK_PROFILES } from '@/data/implementationAttackProfiles'
 import { ALL_KAT_TILES } from './katTileConfig'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { ImplementationAttacksView } from './ImplementationAttacksView'
 import { KATView } from './KATView'
 import { getAlgorithmDefaults, type AlgorithmSectionId } from '@/data/personaConfig'
@@ -59,6 +60,7 @@ export function AlgorithmValidationView({
   onUpdateParams,
   shell,
 }: AlgorithmValidationViewProps = {}) {
+  const isPhone = useIsMobileShell()
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const attackProfile = matchAttackProfile(attackParam)
   // Params that live inside one section open it, as ?attack opens attacks.
@@ -198,7 +200,7 @@ export function AlgorithmValidationView({
   return (
     <AlgorithmsTabFrame
       shell={shell}
-      filters={<LensOnlyRow />}
+      filters={isPhone ? undefined : <LensOnlyRow />}
       tiles={
         <StatTiles
           title="At a glance"

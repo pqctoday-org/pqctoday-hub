@@ -1380,18 +1380,23 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
       onFacetChange={(slug) => pickIndustry(slug)}
     />
   )
-  const filters =
-    isPhone && facetColumn ? (
-      <div data-filter-part className="flex items-center gap-1.5">
-        <FilterDrawer
-          filterContent={facetColumn}
-          activeFilterCount={mechanismDef || constructionDef ? 1 : 0}
-          onClearAll={() => update({ mechanism: null, construction: null })}
-        />
-      </div>
-    ) : (
-      industryRow
-    )
+  // Phone: one row, the Filters sheet (the lens, the industry pills and the facet groups).
+  const filters = isPhone ? (
+    <div data-filter-part className="flex items-center gap-1.5">
+      <FilterDrawer
+        filterContent={
+          <>
+            {industryRow}
+            {facetColumn}
+          </>
+        }
+        activeFilterCount={selectedIndustry || mechanismDef || constructionDef ? 1 : 0}
+        onClearAll={() => update({ industry: null, mechanism: null, construction: null })}
+      />
+    </div>
+  ) : (
+    industryRow
+  )
 
   // ── The three deep-link notes ──
   const notices = (
@@ -1816,7 +1821,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
       useCases.filter((u) => u.migrationStatus === k).length
     tiles = tilesBlock(
       'Where industries stand',
-      `migration status of ${useCases.length} industry use cases`,
+      `${useCases.length} use cases`,
       (['production', 'pilot', 'draft', 'none'] as const).map((k) =>
         plainTile(k, STATUS_LABEL[k], statusCount(k))
       )

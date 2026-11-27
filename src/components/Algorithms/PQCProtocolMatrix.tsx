@@ -22,7 +22,16 @@ import {
 } from '../../data/pqcProtocolMatrix'
 import { usePersonaStore } from '../../store/usePersonaStore'
 import { StageCollapseToggle } from './StageCollapseToggle'
-import { FlaskConical, AlertTriangle, FileText, GitBranch, Rocket, Globe2 } from 'lucide-react'
+import {
+  FlaskConical,
+  AlertTriangle,
+  FileText,
+  GitBranch,
+  Rocket,
+  Globe2,
+  ArrowUp,
+  ArrowDown,
+} from 'lucide-react'
 import {
   AccordionGroup,
   CardGrid,
@@ -909,6 +918,7 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
     {
       key: 'playground',
       header: 'Playground',
+      className: 'w-[11rem]',
       render: (p) => <PlaygroundCell tools={p.playgrounds} compact />,
     },
   ]
@@ -1106,7 +1116,7 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
     <StatTiles
       title="At a glance"
       hideTitle={false}
-      aside={`from ${PROTOCOL_MATRIX.length} protocol records · last updated ${PROTOCOL_MATRIX_LAST_UPDATED}`}
+      aside={`from ${PROTOCOL_MATRIX.length} protocol records`}
       tiles={tiles}
     />
   )
@@ -1136,14 +1146,20 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
       />
       <ViewToggle
         label={sortDirection === 'asc' ? 'Ascending' : 'Descending'}
+        icon={
+          sortDirection === 'asc' ? (
+            <ArrowUp size={13} aria-hidden="true" />
+          ) : (
+            <ArrowDown size={13} aria-hidden="true" />
+          )
+        }
         pressed={false}
         onToggle={() => handleToggleSortDirection()}
         iconOnlyOnPhone
       />
     </>
   )
-  const intro =
-    'Standardization status (4 PQC dimensions) and availability of open-source and commercial implementations across protocol families. Open a protocol for its latest release and draft, deployments, playground tools and sources.'
+  const intro = `Standardization status (4 PQC dimensions) and availability of open-source and commercial implementations across protocol families. Open a protocol for its latest release and draft, deployments, playground tools and sources. Last updated ${PROTOCOL_MATRIX_LAST_UPDATED} (the last manual update to the matrix data file).`
 
   const heatmap = (
     <DataTable
