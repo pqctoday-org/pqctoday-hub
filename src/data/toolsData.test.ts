@@ -357,6 +357,9 @@ describe('the move changed nothing a page shows', () => {
   //  - 25 Nov 2026 ("Link it to Crypto Agility"): the KMIP control plane tool opens the Crypto Agility
   //    lesson from its card (its own page stays /playground/cacp), so that lesson now offers it back.
   //  - 25 Nov 2026 ("Crypto Developer APIs"): OpenSSL Studio likewise opens the Crypto Developer APIs lesson.
+  //  - 26 Nov 2026 (release 4.229.0, the UX grammar): every Business tool record gains its output kind
+  //    and its layout, and the KPI worked examples take their numbers from the live calculation (a
+  //    token filled when the page is drawn) instead of typed digits.
   const intended = (key: string): unknown => {
     const snapshot = structuredClone(before[key])
     if (key === 'workshopTools') {
@@ -370,6 +373,32 @@ describe('the move changed nothing a page shows', () => {
           tool.moduleLink = '/learn/crypto-dev-apis'
           tool.version = '1.0.8'
         }
+      }
+    }
+    if (key === 'businessTools') {
+      const live = new Map(
+        (now.businessTools as { id: string; outputKind: string; archetype: string }[]).map(
+          (tool) => [tool.id, tool]
+        )
+      )
+      for (const tool of snapshot as {
+        id: string
+        outputKind?: string
+        archetype?: string
+        workedExample?: string
+      }[]) {
+        tool.outputKind = live.get(tool.id)?.outputKind
+        tool.archetype = live.get(tool.id)?.archetype
+        if (tool.id === 'kpi-dashboard' && tool.workedExample)
+          tool.workedExample = tool.workedExample
+            .replace('(48/100 under', '({{kpi-score:executive}}/100 under')
+            .replace('re-weight to 37/100.', 're-weight to {{kpi-score:architect}}/100.')
+            .replace('needs 70% scored', 'needs {{kpi-min-coverage}}% scored')
+        if (tool.id === 'kpi-tracker' && tool.workedExample)
+          tool.workedExample = tool.workedExample.replace(
+            'requires 70% scored',
+            'requires {{kpi-min-coverage}}% scored'
+          )
       }
     }
     if (key === 'toolNice') {

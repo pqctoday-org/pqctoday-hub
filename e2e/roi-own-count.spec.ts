@@ -2,6 +2,7 @@
 import { expect, type Page } from '@playwright/test'
 import { injectAxe, checkA11y } from 'axe-playwright'
 import { test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 /**
  * ROI calculator: the learner enters their own count of systems or products.
@@ -67,7 +68,7 @@ async function checkOwnCount(page: Page) {
 
   // The markdown download carries the count, its unit and its source.
   const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: '.md', exact: true }).click()
+  await chooseDownload(page, 'md')
   const file = await download
   const stream = await file.createReadStream()
   let text = ''
@@ -124,7 +125,7 @@ test('zero breach probability removes breach savings and the export identifies t
   page,
 }) => {
   await page.goto(ROUTE)
-  const slider = page.getByLabel('Annual Breach Probability', { exact: true })
+  const slider = page.getByRole('slider', { name: 'Annual Breach Probability', exact: true })
   const risk = page.locator('details').filter({ has: slider })
   const baseline = await slider.inputValue()
   expect(Number(baseline)).toBeGreaterThan(0)
@@ -145,13 +146,13 @@ test('zero breach probability removes breach savings and the export identifies t
   await expect(comparison.getByRole('status')).toContainText('The report changed')
   await expect(comparison.locator('pre').last()).toContainText('Annual savings: $0')
   const downloaded = page.waitForEvent('download')
-  await page.getByRole('button', { name: '.md', exact: true }).click()
+  await chooseDownload(page, 'md')
   const stream = await (await downloaded).createReadStream()
   let markdown = ''
   for await (const chunk of stream) markdown += chunk.toString()
   expect(markdown).toContain('Annual breach probability: 0% (learner scenario assumption')
   expect(markdown).toContain('**Annual savings: $0**')
-  await risk.getByRole('button', { name: /Average org/ }).click()
+  await risk.getByRole('radio', { name: /Average org/ }).click()
   await expect(slider).toHaveValue(baseline)
   await expect(risk.getByText(/\/year/).last()).toHaveText(baselineOutput)
   await expect(comparison.getByRole('status')).toContainText('matches your baseline')

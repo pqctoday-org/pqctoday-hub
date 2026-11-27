@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const route of [
   '/business/tools/cost-of-inaction',
@@ -30,7 +31,7 @@ for (const route of [
       const download = async () => {
         const [file] = await Promise.all([
           page.waitForEvent('download'),
-          page.getByRole('button', { name: '.md', exact: true }).click(),
+          chooseDownload(page, 'md'),
         ])
         return text(await file.createReadStream())
       }
@@ -55,7 +56,7 @@ for (const route of [
       await include.press('Space')
       await expect(panel.getByRole('status')).toContainText('Included for Finance & Banking')
       const included = await download()
-      expect(included).toContain('| Learner-verified annual consequence | $2.0M |')
+      expect(included).toContain('| Learner-verified annual consequence | $2M |')
       expect(included).toContain('| Learner-verified one-time consequence | $250K |')
       expect(included).toContain('| Verified consequence scope | Finance & Banking /')
       expect(included).toContain('| Verified consequence source | SAMPLE-LEGAL-042 |')

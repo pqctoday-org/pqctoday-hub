@@ -43,7 +43,7 @@ test('draft, review and restore contract clauses at desktop and phone widths', a
     const penalty = page.getByRole('textbox', { name: 'Non-Compliance Penalty' })
     await penalty.fill(revisedPenalty)
     await page.getByRole('button', { name: 'Save', exact: true }).click()
-    await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible()
+    await expect(page.getByText(/Saved to Command Center/)).toBeVisible()
     await page.getByRole('button', { name: 'Preview', exact: true }).click()
     await expect(page.getByText(/Draft.*For Legal Review/)).toBeVisible()
     await expect(page.getByText(/2030/).last()).toBeVisible()

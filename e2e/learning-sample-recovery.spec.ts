@@ -79,13 +79,17 @@ for (const width of [1280, 390]) {
     test('policy input errors recover and changed applicability changes the decision', async ({
       page,
     }) => {
-      await page.goto('/business/tools/policy-generator')
-      const sample = page.locator('details').filter({
-        has: page.getByText('Practice: policy scope, algorithm use and retention risk', {
-          exact: true,
-        }),
-      })
-      await sample.locator('summary').click()
+      // The practice box lives in the Learn module; the Business tool page no longer carries it.
+      await page.goto('/learn/secrets-management-pqc?tab=workshop&step=1')
+      const sample = page
+        .locator('details')
+        .filter({
+          has: page.getByText('Practice: policy scope, algorithm use and retention risk', {
+            exact: true,
+          }),
+        })
+        .last()
+      await sample.locator('summary').first().click()
       await sample.getByLabel('Migration completion year').fill('')
       await sample.getByRole('button', { name: 'Evaluate the fictional scenario' }).click()
       await expect(sample.getByRole('alert')).toContainText('whole completion year')

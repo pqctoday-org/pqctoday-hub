@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const width of [1280, 390]) {
   test(`storage operator records a captured-backup decision and handoff at ${width}px`, async ({
@@ -37,11 +38,11 @@ for (const width of [1280, 390]) {
     const ownerNote = 'Storage platform team: validate restore from retained copies before rollout.'
     await archive.getByRole('textbox', { name: 'Note (optional)' }).fill(ownerNote)
     await page.getByRole('button', { name: /^Save/ }).click()
-    await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible()
+    await expect(page.getByText(/Saved to Command Center/)).toBeVisible()
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: '.md', exact: true }).click(),
+      chooseDownload(page, 'md'),
     ])
     const markdown = await text(await download.createReadStream())
     const archiveRow = markdown

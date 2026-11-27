@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { useResolvedWorkedExample } from '@/data/workedExamples'
 import { useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { useCatalogResultFocus } from '@/hooks/useCatalogResultFocus'
@@ -333,7 +334,7 @@ function ToolDetailSheetBody({
         <div className="rounded-2xl border border-border p-3">
           <p className="text-[12px] leading-relaxed text-foreground/90">
             <span className="font-semibold text-foreground">Worked example:</span>{' '}
-            {tool.workedExample}
+            <MobileWorkedExample text={tool.workedExample} />
           </p>
         </div>
       )}
@@ -401,4 +402,9 @@ function MobileBusinessToolEvidenceNotice({
       </div>
     </aside>
   )
+}
+
+/** The worked example with its numbers taken from the live calculation. */
+function MobileWorkedExample({ text }: { text: string }) {
+  return <>{useResolvedWorkedExample(text)}</>
 }

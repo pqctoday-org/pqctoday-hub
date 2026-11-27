@@ -511,6 +511,11 @@ export const DOWNLOAD_FORMAT_LABELS = {
 } as const
 export type DownloadFormat = keyof typeof DOWNLOAD_FORMAT_LABELS
 
+/** The Download menu of a blank tool: the core formats, with nothing to write yet (the bar is disabled). */
+export const BLANK_DOWNLOADS: { id: string; label: string; onSelect: () => void }[] = (
+  ['markdown', 'pdf', 'docx'] as const
+).map((id) => ({ id, label: DOWNLOAD_FORMAT_LABELS[id], onSelect: () => {} }))
+
 export interface RecordExportBarProps {
   onSave?: () => void
   /** After saving: the real store the code wrote to, the time, and what Open does. */
@@ -527,6 +532,8 @@ export interface RecordExportBarProps {
   /** The formats in the Download menu: "Markdown", "PDF", "Word", "CSV". */
   downloads?: { id: string; label: string; onSelect: () => void }[]
   onPrint?: () => void
+  /** Nothing to keep or export yet (a blank tool): every control is drawn and disabled. */
+  disabled?: boolean
   className?: string
 }
 
@@ -541,6 +548,7 @@ export function RecordExportBar({
   copied,
   downloads = [],
   onPrint,
+  disabled,
   className,
 }: RecordExportBarProps) {
   const [menu, setMenu] = React.useState(false)
@@ -568,13 +576,22 @@ export function RecordExportBar({
   return (
     <div data-slot-part="export-bar" className={cn('flex flex-wrap items-center gap-2', className)}>
       {onSave && (
-        <RoleButton emphasis="primary" onClick={onSave} data-workshop-target={saveTarget}>
+        <RoleButton
+          emphasis="primary"
+          onClick={onSave}
+          disabled={disabled}
+          data-workshop-target={saveTarget}
+        >
           {verbLabel('save')}
         </RoleButton>
       )}
-      {onCopy && <RoleButton onClick={onCopy}>{copied ? 'Copied' : verbLabel('copy')}</RoleButton>}
+      {onCopy && (
+        <RoleButton onClick={onCopy} disabled={disabled}>
+          {copied ? 'Copied' : verbLabel('copy')}
+        </RoleButton>
+      )}
       {onCopySummary && (
-        <RoleButton onClick={onCopySummary}>
+        <RoleButton onClick={onCopySummary} disabled={disabled}>
           {copied ? 'Copied' : verbLabel('copySummary')}
         </RoleButton>
       )}
@@ -584,6 +601,7 @@ export function RecordExportBar({
             ref={trigger}
             aria-haspopup="menu"
             aria-expanded={menu}
+            disabled={disabled}
             onClick={() => setMenu((v) => !v)}
           >
             {verbLabel('download')}
@@ -611,7 +629,7 @@ export function RecordExportBar({
         </div>
       )}
       {onPrint && (
-        <RoleButton emphasis="quiet" onClick={onPrint}>
+        <RoleButton emphasis="quiet" onClick={onPrint} disabled={disabled}>
           Print
         </RoleButton>
       )}

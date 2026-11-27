@@ -49,7 +49,7 @@ const diagramSource = () => screen.getByTestId('mermaid-source').textContent ?? 
 async function copiedMarkdown(): Promise<string> {
   const writeText = vi.fn().mockResolvedValue(undefined)
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
-  fireEvent.click(screen.getByRole('button', { name: /Copy markdown/i }))
+  fireEvent.click(screen.getByRole('button', { name: /^Copy$/ }))
   await waitFor(() => expect(writeText).toHaveBeenCalled())
   return String(writeText.mock.calls[0][0])
 }

@@ -682,10 +682,10 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
             </span>
           </p>
           <p className="text-xs font-mono text-muted-foreground">
-            Sample corpus {yearsOfData}yr, shelf-life preset {shelfLifeYears}yr, decryption gap 0:
-            freshness-weighted years E ={' '}
+            Sample corpus {formatDuration(yearsOfData, 'yr')}, shelf-life preset{' '}
+            {formatDuration(shelfLifeYears, 'yr')}, decryption gap 0: freshness-weighted years E ={' '}
             <span className="text-foreground font-semibold">
-              {costs.range.central.effYears.toFixed(2)}yr
+              {formatDuration(Number(costs.range.central.effYears.toFixed(2)), 'yr')}
             </span>
           </p>
           <p className="text-xs font-mono text-muted-foreground">
@@ -701,7 +701,8 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
             <span className="text-status-error font-bold">{formatCurrency(costs.quantumSLE)}</span>
           </p>
           <p className="text-xs font-mono text-muted-foreground">
-            CRQC probability within {planningHorizonYears}yr horizon (consensus):{' '}
+            CRQC probability within {formatDuration(planningHorizonYears, 'yr')} horizon
+            (consensus):{' '}
             <span className="text-foreground font-semibold">{Math.round(costs.pCrqc * 100)}%</span>
           </p>
           <p className="text-xs font-mono text-muted-foreground">

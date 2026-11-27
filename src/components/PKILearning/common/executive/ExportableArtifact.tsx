@@ -95,6 +95,8 @@ interface ExportableArtifactProps {
    *  — otherwise the button would save the markdown body with a `.csv`
    *  extension, which opens as one column of pipe text. Audit C5. */
   csvData?: string
+  /** Extra entries of the Download menu the tool owns (e.g. a CycloneDX CBOM). */
+  extraDownloads?: { id: string; label: string; onSelect: () => void }[]
 }
 
 interface ArtifactRevision {
@@ -115,6 +117,7 @@ export const ExportableArtifact: React.FC<ExportableArtifactProps> = ({
   onExport,
   wideTable = false,
   csvData,
+  extraDownloads = [],
 }) => {
   const revision = useMemo(() => ({ markdown: exportData, csv: csvData }), [exportData, csvData])
   const committed = useRef({ revision, onExport })
@@ -284,10 +287,13 @@ export const ExportableArtifact: React.FC<ExportableArtifactProps> = ({
           editedSinceSave={editedSince}
           onCopy={handleCopy}
           copied={copied}
-          downloads={downloadMenuFormats(formats, { csv: revision.csv }).map((d) => ({
-            ...d,
-            onSelect: () => handleDownload(d.id),
-          }))}
+          downloads={[
+            ...downloadMenuFormats(formats, { csv: revision.csv }).map((d) => ({
+              ...d,
+              onSelect: () => handleDownload(d.id),
+            })),
+            ...extraDownloads,
+          ]}
           onPrint={handlePrint}
         />
       </div>

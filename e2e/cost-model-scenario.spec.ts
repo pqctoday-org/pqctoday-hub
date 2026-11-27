@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const { route, width } of [
   { route: '/business/tools/cost-model-explorer', width: 1280 },
@@ -47,10 +48,10 @@ for (const { route, width } of [
     }
 
     const pending = page.waitForEvent('download')
-    await page.getByRole('button', { name: '.md', exact: true }).click()
+    await chooseDownload(page, 'md')
     let markdown = ''
     for await (const chunk of await (await pending).createReadStream()) markdown += chunk.toString()
-    expect(markdown).toContain('10 systems · $5.0M IT budget · 0.5× complexity · 2yr')
+    expect(markdown).toContain('10 systems · $5M IT budget · 0.5× complexity · 2 yr')
     expect(markdown).toContain('| Parametric (budget-anchored) | $800K |')
     expect(markdown).toContain('| Bottom-up (activity-based) | $1.5M |')
     expect(markdown).toContain('| Analogical (illustrative anchor) | $1.5M |')

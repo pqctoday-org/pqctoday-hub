@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
+import { BLANK_DOWNLOADS, RecordExportBar } from '@/components/grammar'
 import React, { useId, useMemo, useState, useCallback } from 'react'
 import {
   AlertTriangle,
@@ -693,6 +694,8 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
           Select your operating jurisdictions above (or in Step 1 of the workshop) to see the
           regulatory timeline and build your sample migration plan.
         </p>
+        {/* Blank: the record bar is there, and waits for something to keep. */}
+        <RecordExportBar disabled className="mt-4 justify-center" downloads={BLANK_DOWNLOADS} />
       </div>
     )
   }
@@ -1117,22 +1120,20 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
       )}
 
       {/* Export */}
-      {(milestones.length > 0 || ganttRows.length > 0 || externalDeadlines.length > 0) && (
-        <ExportableArtifact
-          title="Timeline Export"
-          exportData={exportMarkdown}
-          filename="compliance-timeline"
-          formats={['markdown', 'csv', 'pdf']}
-          csvData={exportCsv}
-          wideTable
-          onExport={handleSaveToDocuments}
-        >
-          <p className="text-sm text-muted-foreground">
-            Export your planning timeline, explicit activity links, recorded sample dates, and
-            obligation review.
-          </p>
-        </ExportableArtifact>
-      )}
+      <ExportableArtifact
+        title="Timeline Export"
+        exportData={exportMarkdown}
+        filename="compliance-timeline"
+        formats={['markdown', 'csv', 'pdf']}
+        csvData={exportCsv}
+        wideTable
+        onExport={handleSaveToDocuments}
+      >
+        <p className="text-sm text-muted-foreground">
+          Export your planning timeline, explicit activity links, recorded sample dates, and
+          obligation review.
+        </p>
+      </ExportableArtifact>
 
       {/* Detail Popover */}
       <GanttDetailPopover

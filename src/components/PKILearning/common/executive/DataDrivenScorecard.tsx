@@ -160,7 +160,10 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
     withoutNeverEnteredReportingScores(dimensions, initialScores, initialValueOrigins)
   )
   const [scores, setScores] = useState<Record<string, number>>(() => {
-    const initial: Record<string, number> = {}
+    // Values saved for a KPI the current lens does not show stay with the worksheet, so switching
+    // the lens brings them back (the sample baseline fills every lens, and a KPI that appears
+    // after a switch must not start from 0 while its origin still says "sample").
+    const initial: Record<string, number> = { ...loadedSavedScores }
     for (const d of dimensions) {
       if (!d.reportingOnly || loadedSavedScores?.[d.id] !== undefined) {
         initial[d.id] = loadedSavedScores?.[d.id] ?? d.autoScore ?? 0

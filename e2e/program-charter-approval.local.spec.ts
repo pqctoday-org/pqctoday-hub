@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const width of [1280, 390]) {
   test(`the charter distinguishes a draft from a recorded approval at ${width}px`, async ({
@@ -41,10 +42,7 @@ for (const width of [1280, 390]) {
     await expect(status).toContainText('covers this charter revision')
 
     const download = async () => {
-      const [file] = await Promise.all([
-        page.waitForEvent('download'),
-        page.getByRole('button', { name: '.md', exact: true }).click(),
-      ])
+      const [file] = await Promise.all([page.waitForEvent('download'), chooseDownload(page, 'md')])
       return text(await file.createReadStream())
     }
     const recorded = await download()

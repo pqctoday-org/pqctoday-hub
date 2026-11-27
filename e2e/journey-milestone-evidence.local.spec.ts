@@ -2,6 +2,7 @@
 import { text } from 'node:stream/consumers'
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 const milestones = [
   { label: 'Scope a Compliance Checklist', route: 'compliance-checklist' },
@@ -13,7 +14,7 @@ const milestones = [
 async function downloadMarkdown(page: Page) {
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: '.md', exact: true }).last().click(),
+    chooseDownload(page, 'md', { last: true }),
   ])
   return text(await download.createReadStream())
 }

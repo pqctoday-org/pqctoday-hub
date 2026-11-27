@@ -59,7 +59,7 @@ describe('components-shaped teaching input scope', () => {
     edit(text)
     expect(screen.getByRole('alert')).toHaveTextContent(message)
     expect(screen.getByRole('textbox', { name: 'Paste components-shaped JSON' })).toHaveValue(text)
-    expect(screen.getByRole('button', { name: 'Download CycloneDX 1.7' })).toBeDisabled()
+    // No download is offered while the supplied SBOM is invalid, CycloneDX included.
     expect(screen.queryByRole('button', { name: /^Save/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Download ▾' })).not.toBeInTheDocument()
     expect(publish).not.toHaveBeenCalled()
@@ -78,7 +78,7 @@ describe('components-shaped teaching input scope', () => {
     edit('{"components":[]}')
     expect(visibleStatus()).toHaveTextContent('Supported empty components sample')
     expect(publish).toHaveBeenLastCalledWith([])
-    expect(screen.getByRole('button', { name: 'Download CycloneDX 1.7' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Download ▾' })).toBeEnabled()
     edit('{"components":[{"name":"Unknown Ω","version":"01.00"}]}')
     expect(visibleStatus()).toHaveTextContent('1 mapped sample rows; 1 without a catalogue match')
     expect(publish.mock.lastCall![0][0]).toMatchObject({ name: 'Unknown Ω', version: '01.00' })
@@ -110,7 +110,8 @@ describe('components-shaped teaching input scope', () => {
     edit('{')
     publish.mockClear()
     fireEvent.click(screen.getByRole('button', { name: 'Library posture' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Download CycloneDX 1.7' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'CycloneDX 1.7' }))
     const doc = JSON.parse(vi.mocked(downloadCbomJson).mock.lastCall![0])
     expect(
       doc.components.filter((c: { type: string }) => c.type === 'library').length

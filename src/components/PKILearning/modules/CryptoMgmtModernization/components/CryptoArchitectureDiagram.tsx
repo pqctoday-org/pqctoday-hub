@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { ScenarioComparison } from '@/components/PKILearning/common/executive/ScenarioComparison'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
-import { downloadCsv } from '@/utils/csvExport'
-import { withEducationNoticeCsv } from '@/data/educationNotice'
 /**
  * Crypto Architecture Diagram builder — CSWP.39 §5.4.
  *
@@ -16,8 +14,15 @@ import { withEducationNoticeCsv } from '@/data/educationNotice'
  * the same flow as RiskRegisterBuilder etc.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Plus, Trash2, Copy, Check, Network, FileType2 } from 'lucide-react'
-import { CompleteStepAction } from '../../../common/CompleteStepAction'
+import { Plus, Trash2, Network } from 'lucide-react'
+import { RecordExportBar } from '@/components/grammar'
+import {
+  ARTIFACT_STORE_NAME,
+  downloadArtifact,
+  downloadMenuFormats,
+  useOpenCommandCenter,
+  type ExportFormat,
+} from '@/components/PKILearning/common/executive/artifactDownload'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -304,6 +309,7 @@ export const CryptoArchitectureDiagram: React.FC = () => {
     !hasSavedComponents && !hasAssessmentSeed
   )
   const [savedAt, setSavedAt] = useState<number | null>(null)
+  const openCommandCenter = useOpenCommandCenter()
   const [lastSavedMarkdown, setLastSavedMarkdown] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
 
@@ -406,6 +412,23 @@ export const CryptoArchitectureDiagram: React.FC = () => {
       // Clipboard API unavailable or permission denied
     }
   }, [markdown])
+
+  const exportCsv = useMemo(
+    () => decisionModelToCsv({ components, diagram: mermaidSource, decisionBrief: markdown }),
+    [components, mermaidSource, markdown]
+  )
+
+  const handleDownload = useCallback(
+    (format: ExportFormat) =>
+      downloadArtifact(format, {
+        markdown,
+        csv: exportCsv,
+        filename: 'crypto-architecture',
+        title: 'Crypto Architecture (CSWP.39 §5.4)',
+        wideTable: true,
+      }),
+    [markdown, exportCsv]
+  )
 
   const handleDownloadPdf = useCallback(async () => {
     const title = 'Crypto Architecture (CSWP.39 §5.4)'
@@ -615,45 +638,22 @@ export const CryptoArchitectureDiagram: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <CompleteStepAction
-          recordsArtifact
-          saved={savedAt !== null}
-          editedSinceSave={editedSinceSave}
-          onClick={handleSave}
-          dataWorkshopTarget="crypto-architecture-save"
-        />
-        <Button variant="outline" onClick={handleCopy}>
-          {copied ? (
-            <>
-              <Check size={14} className="mr-1.5 text-status-success" />
-              Copied
-            </>
-          ) : (
-            <>
-              <Copy size={14} className="mr-1.5" />
-              Copy markdown
-            </>
-          )}
-        </Button>
-        <Button
-          variant="outline"
-          onClick={() =>
-            downloadCsv(
-              withEducationNoticeCsv(
-                decisionModelToCsv({ components, diagram: mermaidSource, decisionBrief: markdown })
-              ),
-              'crypto-architecture.csv'
-            )
-          }
-        >
-          Download CSV
-        </Button>
-        <Button variant="outline" onClick={handleDownloadPdf}>
-          <FileType2 size={14} className="mr-1.5" />
-          Download PDF
-        </Button>
-      </div>
+      <RecordExportBar
+        onSave={handleSave}
+        saveTarget="crypto-architecture-save"
+        saved={
+          savedAt !== null
+            ? { store: ARTIFACT_STORE_NAME, at: savedAt, onOpen: openCommandCenter }
+            : undefined
+        }
+        editedSinceSave={editedSinceSave}
+        onCopy={handleCopy}
+        copied={copied}
+        downloads={downloadMenuFormats(['csv'], { csv: exportCsv }).map((d) => ({
+          ...d,
+          onSelect: () => (d.id === 'pdf' ? handleDownloadPdf() : handleDownload(d.id)),
+        }))}
+      />
     </div>
   )
 }

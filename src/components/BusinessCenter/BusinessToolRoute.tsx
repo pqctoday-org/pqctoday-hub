@@ -38,6 +38,7 @@ import { BusinessCapabilityFooter } from './common/BusinessCapabilityFooter'
 import { businessToolsBackHref } from './lib/businessToolsBackLink'
 import { businessCheckQuestions } from './lib/businessCheckQuestions'
 import { ToolSeedContext, useToolSeedStore } from './lib/toolSeedContext'
+import { WorkedExampleText } from './lib/workedExampleText'
 
 const AUDIENCE_WORD = {
   business: 'Business',
@@ -206,7 +207,7 @@ export const BusinessToolRoute = () => {
             {tool.workedExample && (
               <p>
                 <span className="font-semibold text-foreground">Worked example:</span>{' '}
-                {tool.workedExample}
+                <WorkedExampleText text={tool.workedExample} />
               </p>
             )}
             <p>
@@ -266,6 +267,7 @@ export const BusinessToolRoute = () => {
                 <Suspense
                   fallback={
                     <div
+                      role="status"
                       className="space-y-4 p-4"
                       aria-busy="true"
                       aria-label={`Loading ${tool.name}`}

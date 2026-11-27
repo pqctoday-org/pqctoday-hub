@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 const nistSource = 'https://csrc.nist.gov/pubs/ir/8547/final'
 
@@ -70,10 +71,7 @@ for (const surface of ['learn', 'business']) {
       await associations.getByRole('checkbox', { name: disallowName }).check()
       await expect(disallow).toContainText('planned by the reference year')
 
-      const [file] = await Promise.all([
-        page.waitForEvent('download'),
-        page.getByRole('button', { name: '.md', exact: true }).click(),
-      ])
+      const [file] = await Promise.all([page.waitForEvent('download'), chooseDownload(page, 'md')])
       const report = await text(await file.createReadStream())
       expect(report).toMatch(
         /NIST IR 8547 \(deprecate\) \| 2030 \| Late plan\/record \|.*official target/

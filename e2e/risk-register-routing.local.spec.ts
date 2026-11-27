@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const width of [1280, 390]) {
   test(`review ownership changes the risk summary and CSV at ${width}px`, async ({ page }) => {
@@ -47,7 +48,7 @@ for (const width of [1280, 390]) {
     await expect(summary).toContainText('Notes, not yet risks: 0')
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: 'Download CSV' }).click(),
+      chooseDownload(page, 'csv'),
     ])
     const stream = await download.createReadStream()
     const chunks: Buffer[] = []

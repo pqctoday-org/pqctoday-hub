@@ -142,6 +142,20 @@ describe('RecordExportBar additions', () => {
     expect(onSelect).toHaveBeenCalledTimes(1)
   })
 
+  it('draws every control disabled for a blank tool', () => {
+    render(
+      <RecordExportBar
+        disabled
+        onSave={() => {}}
+        onCopy={() => {}}
+        downloads={[{ id: 'md', label: 'Markdown', onSelect: () => {} }]}
+        onPrint={() => {}}
+      />
+    )
+    for (const name of ['Save', 'Copy', 'Download ▾', 'Print'])
+      expect(screen.getByRole('button', { name })).toBeDisabled()
+  })
+
   it('keeps the tour anchor on Save', () => {
     render(<RecordExportBar onSave={() => {}} saveTarget="artifact-builder-save" />)
     expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute(

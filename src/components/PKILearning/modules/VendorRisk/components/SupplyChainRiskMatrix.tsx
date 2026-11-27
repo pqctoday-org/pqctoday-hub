@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { StatTiles } from '@/components/grammar'
+import { DOWNLOAD_FORMAT_LABELS, StatTiles } from '@/components/grammar'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
@@ -33,7 +33,6 @@ import {
   CheckSquare,
   Package,
   GitMerge,
-  Download,
   Link2,
   ChevronDown,
   Lock,
@@ -1648,12 +1647,6 @@ export const SupplyChainRiskMatrix: React.FC<{
             })
           )}
         />
-        <div className="mt-3">
-          <Button variant="outline" size="sm" onClick={handleDownloadCbomJson}>
-            <Download size={14} className="mr-1" />
-            Download CBOM JSON (CycloneDX 1.7)
-          </Button>
-        </div>
       </div>
 
       {/* CSWP.39 §5.3 — Pipeline + Refresh + CMDB metadata. Collapsed by default
@@ -1737,6 +1730,9 @@ export const SupplyChainRiskMatrix: React.FC<{
         exportData={exportMarkdown}
         filename="supply-chain-risk-matrix"
         formats={['markdown', 'pdf', 'csv']}
+        extraDownloads={[
+          { id: 'cbom', label: DOWNLOAD_FORMAT_LABELS.cbom, onSelect: handleDownloadCbomJson },
+        ]}
         csvData={decisionModelToCsv({
           inputs: { industry, country, pipelineSources, refreshCadence, cmdbMapping },
           result: {

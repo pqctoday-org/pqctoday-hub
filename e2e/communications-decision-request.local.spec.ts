@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const width of [1280, 390]) {
   test(`the communication draft requests a decision the recipient can make at ${width}px`, async ({
@@ -33,10 +34,7 @@ for (const width of [1280, 390]) {
     await expect(page.getByText(partnerDecision, { exact: true })).toBeVisible()
     await expect(page.getByText(boardDecision, { exact: true })).toHaveCount(0)
 
-    const [file] = await Promise.all([
-      page.waitForEvent('download'),
-      page.getByRole('button', { name: '.md', exact: true }).click(),
-    ])
+    const [file] = await Promise.all([page.waitForEvent('download'), chooseDownload(page, 'md')])
     const markdown = await text(await file.createReadStream())
     expect(markdown).toContain('### Decision request for External partners')
     expect(markdown).toContain(partnerDecision)

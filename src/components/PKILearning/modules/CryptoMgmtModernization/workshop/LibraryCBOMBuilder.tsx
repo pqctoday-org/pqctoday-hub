@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { DOWNLOAD_FORMAT_LABELS } from '@/components/grammar'
 import { HsmCapabilityEvidence } from '@/components/PKILearning/common/HsmCapabilityEvidence'
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Download, FlaskConical } from 'lucide-react'
+import { FlaskConical } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
@@ -940,22 +941,13 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
       {/* Machine-readable CycloneDX 1.7 export */}
       <div className="glass-panel p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          Download a schema-valid{' '}
+          The Download menu offers a schema-valid{' '}
           <span className="font-medium text-foreground">CycloneDX 1.7 (ECMA-424)</span> CBOM of the
           current view — a machine-readable sample artifact for Dependency-Track, scanners, or
           auditors (PQC and classical algorithms emit as <code>cryptographic-asset</code>{' '}
           components; align production schemas with CISA minimum CBOM elements due 19 March 2027
           under EO 14412).
         </p>
-        <Button
-          onClick={handleDownloadCycloneDx}
-          disabled={mode === 'sbom' && !parsedSbom.valid}
-          variant="outline"
-          className="shrink-0"
-        >
-          <Download className="w-4 h-4 mr-2" />
-          Download CycloneDX 1.7
-        </Button>
       </div>
 
       {/* Save to Command Center / export */}
@@ -966,6 +958,9 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
           filename="crypto-bom"
           formats={['markdown', 'pdf', 'docx']}
           wideTable
+          extraDownloads={[
+            { id: 'cbom', label: DOWNLOAD_FORMAT_LABELS.cbom, onSelect: handleDownloadCycloneDx },
+          ]}
           onExport={() => {
             if (mode === 'sbom' && !latestSbomValidity.current) return
             addExecutiveDocument({

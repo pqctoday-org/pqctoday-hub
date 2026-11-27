@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const width of [1280, 390]) {
   test(`the transition worksheet separates a shared hybrid group from approved fallback at ${width}px`, async ({
@@ -40,10 +41,7 @@ for (const width of [1280, 390]) {
       'Separate X25519 exchange is allowed by the sample policy. It remains classical.'
     await expect(page.getByText(allowed, { exact: true })).toBeVisible()
 
-    const [file] = await Promise.all([
-      page.waitForEvent('download'),
-      page.getByRole('button', { name: '.md', exact: true }).click(),
-    ])
+    const [file] = await Promise.all([page.waitForEvent('download'), chooseDownload(page, 'md')])
     const markdown = await text(await file.createReadStream())
     expect(markdown).toContain(allowed)
     expect(markdown).toContain('Classical group only')

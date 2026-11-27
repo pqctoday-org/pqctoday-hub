@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const width of [1280, 390]) {
   test(`MTI preview and export check exact sample peer groups at ${width}px`, async ({ page }) => {
@@ -53,10 +54,7 @@ for (const width of [1280, 390]) {
     await expect(
       page.getByText('Common groups allowed by policy: X25519', { exact: true })
     ).toBeVisible()
-    const [md] = await Promise.all([
-      page.waitForEvent('download'),
-      page.getByRole('button', { name: '.md', exact: true }).click(),
-    ])
+    const [md] = await Promise.all([page.waitForEvent('download'), chooseDownload(page, 'md')])
     expect(await text(await md.createReadStream())).toContain(
       'Common groups allowed by policy: X25519\n'
     )

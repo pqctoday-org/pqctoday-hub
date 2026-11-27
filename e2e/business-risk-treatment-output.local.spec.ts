@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const width of [1280, 390]) {
   test(`Risk treatment connects a sample decision to its plan at ${width}px`, async ({ page }) => {
@@ -40,7 +41,7 @@ for (const width of [1280, 390]) {
       page.getByText('Includes draft strategy choices, baseline and hypothetical sample scores')
     ).toBeVisible()
     const download = page.waitForEvent('download')
-    await page.getByRole('button', { name: '.md' }).click()
+    await chooseDownload(page, 'md')
     const file = await download
     expect(file.suggestedFilename()).toContain('quantum-risk-treatment-plan')
     const stream = await file.createReadStream()

@@ -4,7 +4,7 @@ import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 import React, { useCallback, useMemo } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { RecordExportBar, RoleButton, verbLabel } from '@/components/grammar'
+import { RecordExportBar, RoleButton, StatTiles, verbLabel } from '@/components/grammar'
 import {
   ARTIFACT_STORE_NAME,
   downloadArtifact,
@@ -526,18 +526,16 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
       {riskEntries.length > 0 && (
         <div className="glass-panel p-6">
           <h2 className="text-base font-semibold text-foreground mb-3">Risk Summary</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {(Object.keys(RISK_LEVELS) as (keyof typeof RISK_LEVELS)[]).map((label) => {
+          <StatTiles
+            title="Risks by level"
+            tiles={(Object.keys(RISK_LEVELS) as (keyof typeof RISK_LEVELS)[]).map((label) => ({
+              id: label,
+              label,
               // eslint-disable-next-line security/detect-object-injection -- label comes from RISK_LEVELS
-              const { color, bg } = RISK_LEVELS[label]
-              return (
-                <div key={label} className={`rounded-lg p-3 ${bg} text-center`}>
-                  <div className={`text-2xl font-bold ${color}`}>{summary[label]}</div>
-                  <div className="text-xs text-muted-foreground">{label}</div>
-                </div>
-              )
-            })}
-          </div>
+              value: String(summary[label]),
+              origin: { word: 'Yours' as const },
+            }))}
+          />
           <p className="mt-3 text-xs text-muted-foreground">
             <span className="font-medium text-foreground">
               Notes, not yet risks: {summary.notes}

@@ -86,9 +86,10 @@ describe('KPIDashboardBuilder', () => {
     expect(overall()).toMatch(/coverage: 100%/)
     expect(screen.getAllByText(/Hub sample baseline value/).length).toBeGreaterThan(0)
 
-    // The same sample values re-weighted by another lens give another score.
+    // The same sample values re-weighted by another lens give another score, and a KPI that
+    // only the other lens shows (CBOM completeness) keeps its sample value instead of starting at 0.
     fireEvent.click(screen.getByTestId('persona-tab-architect'))
-    expect(overall()).toMatch(/Overall Score37\/100/)
+    expect(overall()).toMatch(/Overall Score42\/100/)
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear sample baseline' }))
     expect(overall()).toMatch(/Not yet available/)

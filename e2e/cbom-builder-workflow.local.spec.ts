@@ -2,6 +2,7 @@
 import { expect, test } from './fixtures/blockAnalytics'
 import { getViolations, injectAxe } from 'axe-playwright'
 import { text } from 'node:stream/consumers'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const width of [1280, 390]) {
   test(`CBOM Builder validates, recovers and exports the selected SBOM at ${width}px`, async ({
@@ -27,12 +28,13 @@ for (const width of [1280, 390]) {
     const source = page.getByLabel('Paste components-shaped JSON')
     await source.fill('{broken')
     await expect(page.getByRole('alert')).toContainText('Malformed JSON')
-    await expect(page.getByRole('button', { name: 'Download CycloneDX 1.7' })).toBeDisabled()
+    // No download is offered while the supplied SBOM is invalid, CycloneDX included.
+    await expect(page.getByRole('button', { name: 'Download ▾' })).toHaveCount(0)
     await source.fill('')
     await expect(page.getByText(/mapped sample rows/)).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Download CycloneDX 1.7' })).toBeEnabled()
+    await expect(page.getByRole('button', { name: 'Download ▾' })).toBeEnabled()
     const download = page.waitForEvent('download')
-    await page.getByRole('button', { name: 'Download CycloneDX 1.7' }).click()
+    await chooseDownload(page, 'cbom')
     const artifact = await download
     expect(artifact.suggestedFilename()).toMatch(/\.json$/)
     const bom = JSON.parse(await text(await artifact.createReadStream())) as {

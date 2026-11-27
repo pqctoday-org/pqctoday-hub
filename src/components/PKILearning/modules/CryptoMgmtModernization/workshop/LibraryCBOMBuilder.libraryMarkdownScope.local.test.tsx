@@ -43,7 +43,8 @@ const markdown = () => {
   return save.mock.lastCall![0].data as string
 }
 const download = () => {
-  fireEvent.click(screen.getByRole('button', { name: 'Download CycloneDX 1.7' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'CycloneDX 1.7' }))
   return JSON.parse(vi.mocked(downloadCbomJson).mock.lastCall![0])
 }
 beforeEach(() => {
