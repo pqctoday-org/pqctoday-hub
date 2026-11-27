@@ -27,6 +27,7 @@ export {
   type RoleButtonProps,
 } from './RoleButton'
 export { FacetPill, type FacetPillProps } from './FacetPill'
+export { ChoiceChips, type ChoiceChipOption, type ChoiceChipsProps } from './ChoiceChips'
 export { VERBS, VERB_ICONS, verbIcon, verbLabel, type VerbKey, type VerbIconName } from './verbs'
 export {
   DataSourceLine,
@@ -264,7 +265,9 @@ export {
   PickerField,
   SEGMENTED_MAX,
   SwitchField,
+  pickerKind,
   type PairedSliderProps,
+  type PickerKind,
   type PickerFieldProps,
   type PickerOption,
   type SwitchFieldProps,

@@ -8,7 +8,7 @@
  *  7 AccordionGroup  8 TimelineLanes  9 WizardStep  10 Workbench   11 ProseBlock  12 StepStrip
  */
 import * as React from 'react'
-import { Check, SkipForward } from 'lucide-react'
+import { Bookmark, Check, SkipForward } from 'lucide-react'
 import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { formatNumberOrMissing } from '@/lib/format'
@@ -624,6 +624,16 @@ export interface GridCard {
     /** `data-workshop-target` of the action, for the guided cues that point at it. */
     targetId?: string
   }
+  /**
+   * A small bookmark toggle in the card's top corner (Save): `aria-pressed`, filled when on. The
+   * card's one action still opens the thing; Save only keeps it.
+   */
+  bookmark?: { label: string; pressed: boolean; onToggle: () => void }
+  /**
+   * A second, primary button for a card whose thing has to be started before it opens (a sandbox
+   * scenario's runtime). It follows the card's action.
+   */
+  startAction?: { label: string; onClick: () => void; ariaLabel?: string; disabled?: boolean }
   /** Marks the card the page has picked: highlighted and `aria-current`. */
   selected?: boolean
   /** Gives the card the highlight tone without marking it picked (no `aria-current`): a card the page puts forward. */
@@ -643,6 +653,41 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
   const inRouter = useInRouterContext()
   const linkClass =
     'type-button text-primary-legible underline underline-offset-4 min-h-[44px] inline-flex items-center'
+  const renderAction = (action: NonNullable<GridCard['action']>) =>
+    action.href && inRouter && !action.external && /^[/#]/.test(action.href) ? (
+      <Link
+        to={action.href}
+        state={action.state}
+        aria-label={action.ariaLabel}
+        className={linkClass}
+        onClick={action.onNavigate}
+        {...action.dataAttrs}
+      >
+        {action.label}
+      </Link>
+    ) : action.href ? (
+      <a
+        href={action.href}
+        aria-label={action.ariaLabel}
+        {...(action.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        className={linkClass}
+        onClick={action.onNavigate}
+        {...action.dataAttrs}
+      >
+        {action.label}
+      </a>
+    ) : (
+      <RoleButton
+        emphasis={action.pressed ? 'primary' : 'secondary'}
+        onClick={action.onClick}
+        aria-label={action.ariaLabel}
+        aria-pressed={action.pressed}
+        data-workshop-target={action.targetId}
+        {...action.dataAttrs}
+      >
+        {action.label}
+      </RoleButton>
+    )
   return (
     <BlockFrame
       {...frame}
@@ -663,43 +708,41 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
             {...c.dataAttrs}
             {...Object.fromEntries(Object.entries(c.data ?? {}).map(([k, v]) => [`data-${k}`, v]))}
           >
-            <Heading className="type-block-title">{c.title}</Heading>
+            {c.bookmark ? (
+              <div className="flex items-start justify-between gap-2">
+                <Heading className="type-block-title">{c.title}</Heading>
+                <RoleButton
+                  emphasis="quiet"
+                  dense
+                  aria-label={c.bookmark.label}
+                  aria-pressed={c.bookmark.pressed}
+                  onClick={c.bookmark.onToggle}
+                  data-card-bookmark
+                  className="-mr-1 -mt-1 shrink-0 px-2 max-md:min-h-[44px] max-md:min-w-[44px]"
+                >
+                  <Bookmark
+                    className={cn('h-4 w-4', c.bookmark.pressed && 'fill-current')}
+                    aria-hidden="true"
+                  />
+                </RoleButton>
+              </div>
+            ) : (
+              <Heading className="type-block-title">{c.title}</Heading>
+            )}
             {c.chips}
             {c.body && <div className="type-body">{c.body}</div>}
-            {c.action && (
-              <div className="mt-auto pt-2">
-                {c.action.href && inRouter && !c.action.external && /^[/#]/.test(c.action.href) ? (
-                  <Link
-                    to={c.action.href}
-                    state={c.action.state}
-                    aria-label={c.action.ariaLabel}
-                    className={linkClass}
-                    onClick={c.action.onNavigate}
-                    {...c.action.dataAttrs}
-                  >
-                    {c.action.label}
-                  </Link>
-                ) : c.action.href ? (
-                  <a
-                    href={c.action.href}
-                    aria-label={c.action.ariaLabel}
-                    {...(c.action.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    className={linkClass}
-                    onClick={c.action.onNavigate}
-                    {...c.action.dataAttrs}
-                  >
-                    {c.action.label}
-                  </a>
-                ) : (
+            {(c.action || c.startAction) && (
+              <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
+                {c.action && renderAction(c.action)}
+                {c.startAction && (
                   <RoleButton
-                    emphasis={c.action.pressed ? 'primary' : 'secondary'}
-                    onClick={c.action.onClick}
-                    aria-label={c.action.ariaLabel}
-                    aria-pressed={c.action.pressed}
-                    data-workshop-target={c.action.targetId}
-                    {...c.action.dataAttrs}
+                    emphasis="primary"
+                    onClick={c.startAction.onClick}
+                    aria-label={c.startAction.ariaLabel}
+                    disabled={c.startAction.disabled}
+                    data-card-start
                   >
-                    {c.action.label}
+                    {c.startAction.label}
                   </RoleButton>
                 )}
               </div>

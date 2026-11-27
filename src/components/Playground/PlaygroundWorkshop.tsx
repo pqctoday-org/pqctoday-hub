@@ -14,7 +14,6 @@ import { PythonWorkbenchLink } from '@/components/ui/PythonWorkbenchLink'
 // carry a "Sandbox" badge, and render locked (dimmed) until the runtime probe
 // reports the container reachable. Access is gated via useSandboxStore.
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import FocusLock from 'react-focus-lock'
 import { Link, useNavigate } from 'react-router'
 import { playgroundReturnState, usePlaygroundCatalogState } from '@/hooks/usePlaygroundCatalogState'
 import {
@@ -30,12 +29,10 @@ import {
   Zap,
   Command,
   Monitor,
-  GraduationCap,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
-import { usePageActionsStore } from '@/store/usePageActionsStore'
 import {
   WORKSHOP_TOOLS,
   type WorkshopTool,
@@ -45,6 +42,9 @@ import {
 import {
   CATEGORY_META,
   SIDEBAR_CATEGORIES,
+  indexCategoryDescription,
+  indexCategoryFromParam,
+  indexCategoryOf,
   roleLabel,
   PERSONA_CHIP_LABEL,
   FEATURE_PLAYGROUNDS,
@@ -80,13 +80,10 @@ import { useIsBelowLgViewport } from '@/hooks/useIsBelowLgViewport'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { MobilePlaygroundView } from '@/components/Mobile/screens/MobilePlaygroundView'
 import { useSandboxStore, isSandboxAvailable } from '@/store/useSandboxStore'
-import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
-import { moduleIdFromToolLink } from '@/data/moduleToolLinks'
 import { logEvent, personaLabel } from '@/utils/analytics'
 import { SimplifiedViewNotice } from '../common/SimplifiedViewNotice'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import {
-  BlockFrame,
   CardGrid,
   Chip,
   EmptyState,
@@ -103,7 +100,6 @@ import {
   howItRunsWordsOf,
   playgroundIndexCounts,
 } from './indexCounts'
-import { evidenceForTool } from './toolEvidence'
 
 // ---------------------------------------------------------------------------
 // Constants & small style maps
@@ -195,119 +191,6 @@ const AlgoChips: React.FC<{ algorithms: string[]; locked?: boolean }> = ({
 )
 
 // ---------------------------------------------------------------------------
-// Tool card
-// ---------------------------------------------------------------------------
-
-interface ToolCardProps {
-  tool: WorkshopTool
-  locked: boolean
-  recommended: boolean
-  bookmarked: boolean
-  showCategory?: boolean
-  catalogueParams: URLSearchParams
-  onOpen: (_tool: WorkshopTool) => void
-  onToggleBookmark: (_id: string) => void
-}
-
-const ToolCardView: React.FC<ToolCardProps> = ({
-  tool,
-  locked,
-  recommended,
-  bookmarked,
-  showCategory,
-  catalogueParams,
-  onOpen,
-  onToggleBookmark,
-}) => {
-  const Icon = tool.icon
-  const caps = useDeviceCapabilities()
-  // Only compute this for tools that declare something — 26 of the 34 browser
-  // tools declare nothing and can never be unmet.
-  const unmet = tool.requires.length > 0 ? unmetRequirements(tool.requires, caps) : []
-  const howItRuns = playgroundToolMeta(tool.id)?.howItRuns
-  return (
-    <div className="relative">
-      {/* The whole card opens the preview, as it always has. The tool name is a real link to the
-          tool's own page (so crawlers can follow it) and the Preview button is the keyboard route,
-          so this container is a pointer convenience, not a control of its own. */}
-      <div
-        role="presentation"
-        data-tool-card={tool.id}
-        data-playground-result={tool.id}
-        data-locked={locked ? 'true' : undefined}
-        onClick={() => onOpen(tool)}
-        className={cn(
-          'glass-panel rounded-2xl p-3.5 cursor-pointer transition-colors hover:border-primary/50',
-          // A card that needs the sandbox runtime is marked by its dashed border and its
-          // "Needs runtime" chip, not by fading its text (faded text fails the contrast rule).
-          locked && 'border-dashed'
-        )}
-      >
-        <div className="flex items-start gap-3">
-          <span className="shrink-0 w-[30px] h-[30px] rounded-lg bg-primary/10 flex items-center justify-center">
-            <Icon className="w-4 h-4 text-primary" aria-hidden="true" />
-          </span>
-          <div className="min-w-0 flex-1 pr-6">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <Link
-                to={`/playground/${tool.id}`}
-                state={playgroundReturnState(catalogueParams, tool.id)}
-                data-playground-open
-                onClick={(e) => e.stopPropagation()}
-                className="font-semibold text-[13px] text-foreground underline-offset-2 hover:text-primary hover:underline"
-              >
-                {tool.name}
-              </Link>
-              <Chip family="category" word={DIFFICULTY_LABEL[tool.difficulty]} />
-              {howItRuns && <HowItRunsChip word={howItRuns} />}
-              {!tool.sandbox && unmet.length > 0 && (
-                <span title={`Needs ${unmet.map((r) => REQUIREMENT_LABELS[r]).join(' and ')}`}>
-                  <Chip family="category" word="Needs a desktop" />
-                </span>
-              )}
-              {recommended && <Chip family="category" word="For you" />}
-              {showCategory && <Chip family="category" word={tool.category} />}
-            </div>
-            <p className="text-[11.5px] text-muted-foreground mt-1 leading-snug">
-              {tool.description}
-            </p>
-            <AlgoChips algorithms={tool.algorithms} locked={locked} />
-            <RoleButton
-              emphasis="quiet"
-              dense
-              className="mt-2"
-              onClick={(e) => {
-                e.stopPropagation()
-                onOpen(tool)
-              }}
-            >
-              Preview
-            </RoleButton>
-          </div>
-        </div>
-      </div>
-      <Button
-        variant="ghost"
-        onClick={(e) => {
-          e.stopPropagation()
-          onToggleBookmark(tool.id)
-        }}
-        aria-label={bookmarked ? 'Remove from My tools' : 'Add to My tools'}
-        aria-pressed={bookmarked}
-        className={cn(
-          'absolute top-2.5 right-2.5 h-7 w-7 p-0 hover:bg-transparent',
-          bookmarked
-            ? 'text-primary hover:text-primary/80'
-            : 'text-muted-foreground/50 hover:text-primary'
-        )}
-      >
-        <Star className={cn('w-4 h-4', bookmarked && 'fill-current')} aria-hidden="true" />
-      </Button>
-    </div>
-  )
-}
-
-// ---------------------------------------------------------------------------
 // Sidebar nav item
 // ---------------------------------------------------------------------------
 
@@ -336,255 +219,6 @@ const NavItem: React.FC<{
     )}
   </Button>
 )
-
-// ---------------------------------------------------------------------------
-// Tool detail modal
-// ---------------------------------------------------------------------------
-
-interface ToolModalProps {
-  tool: WorkshopTool
-  locked: boolean
-  bookmarked: boolean
-  onClose: () => void
-  onOpenTool: (_tool: WorkshopTool) => void
-  onStartRuntime: () => void
-  onToggleBookmark: (_id: string) => void
-}
-
-const ToolDetailModal: React.FC<ToolModalProps> = ({
-  tool,
-  locked,
-  bookmarked,
-  onClose,
-  onOpenTool,
-  onStartRuntime,
-  onToggleBookmark,
-}) => {
-  const caps = useDeviceCapabilities()
-  const modalUnmet = tool.requires.length > 0 ? unmetRequirements(tool.requires, caps) : []
-  // WS6d: the reverse of ModuleShell's existing "Related tool" link. Every
-  // non-sandbox WorkshopTool already carries a populated moduleLink (verified
-  // against workshopRegistry.tsx) — it was just never rendered anywhere. No
-  // new data, only surfacing what's already there.
-  const relatedModuleId = moduleIdFromToolLink(tool.moduleLink)
-  // eslint-disable-next-line security/detect-object-injection -- relatedModuleId is derived from the tool's own registry-declared moduleLink, not user input
-  const relatedModuleTitle = relatedModuleId ? MODULE_CATALOG[relatedModuleId]?.title : undefined
-
-  // Share lives ONLY in the top bar (2026-08-27 remediation). This modal
-  // previews a DIFFERENT page (`/playground/${tool.id}`) than the one behind
-  // it, so the top bar's default `window.location.href` fallback can't share
-  // it — register the modal's own url/title/text for as long as it's open,
-  // same escape hatch MigrationWorkbench.tsx uses for its selection state.
-  useEffect(() => {
-    const { setPageActions, clearPageActions } = usePageActionsStore.getState()
-    setPageActions({
-      shareTitle: `${tool.name} — PQC Playground`,
-      shareText: `Try the ${tool.name} tool in the PQC Today Playground`,
-      url: `${window.location.origin}/playground/${tool.id}`,
-    })
-    return () => clearPageActions()
-  }, [tool])
-
-  useEffect(() => {
-    const onEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onEsc)
-    return () => document.removeEventListener('keydown', onEsc)
-  }, [onClose])
-
-  const Icon = tool.icon
-  return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-scrim/60 p-6">
-      {/* Click-outside backdrop as a real, labelled close affordance. */}
-      <Button
-        variant="ghost"
-        onClick={onClose}
-        aria-label="Close dialog"
-        className="absolute inset-0 h-full w-full cursor-default rounded-none bg-transparent hover:bg-transparent"
-      />
-      <FocusLock returnFocus className="max-lg:contents">
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={tool.name}
-          className="glass-panel relative w-[480px] max-w-full p-6"
-        >
-          <div className="flex items-start gap-3">
-            <span className="shrink-0 w-[42px] h-[42px] rounded-xl bg-primary/12 flex items-center justify-center">
-              <Icon className="w-5 h-5 text-primary" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-lg font-bold font-display text-heading">{tool.name}</h2>
-                <Chip family="category" word={DIFFICULTY_LABEL[tool.difficulty]} />
-                {playgroundToolMeta(tool.id) && (
-                  <HowItRunsChip word={playgroundToolMeta(tool.id)!.howItRuns} />
-                )}
-                <Chip family="category" word={tool.sandbox ? 'Sandbox' : 'In-browser'} />
-              </div>
-              <p className="mt-1 text-[11.5px] text-muted-foreground">{tool.category}</p>
-            </div>
-            <Button
-              variant="ghost"
-              onClick={onClose}
-              aria-label="Close"
-              className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
-            >
-              <X className="w-4 h-4" aria-hidden="true" />
-            </Button>
-          </div>
-
-          <p className="mt-4 text-[13px] text-foreground/80 leading-relaxed">{tool.description}</p>
-
-          {/* Run-context explainer: where & how this tool actually executes. */}
-          <div
-            className={cn(
-              'mt-4 flex items-start gap-2.5 rounded-xl border p-3',
-              tool.sandbox
-                ? 'border-status-warning/30 bg-status-warning/5'
-                : 'border-border bg-muted/20'
-            )}
-          >
-            {tool.sandbox ? (
-              <Container
-                className="mt-0.5 w-4 h-4 shrink-0 text-status-warning"
-                aria-hidden="true"
-              />
-            ) : (
-              <Zap className="mt-0.5 w-4 h-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            )}
-            <p className="text-[11.5px] leading-snug text-foreground/80">
-              {tool.sandbox
-                ? 'Runs in an access-gated Docker container. Connect the sandbox runtime to launch it.'
-                : (evidenceForTool(tool.id)?.summary ??
-                  'Inspect the tool’s execution notice and results to see what it demonstrates.')}
-            </p>
-          </div>
-
-          <p className="mt-5 mb-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Algorithms
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {tool.algorithms.map((a) => (
-              <span
-                key={a}
-                className="text-[11px] px-2 py-1 rounded-md bg-muted text-muted-foreground font-mono"
-              >
-                {a}
-              </span>
-            ))}
-          </div>
-
-          {relatedModuleId && relatedModuleTitle && (
-            <Link
-              to={tool.moduleLink}
-              onClick={onClose}
-              className="mt-5 flex items-center gap-2.5 rounded-xl border border-border p-3 transition-colors hover:border-primary/40 hover:bg-primary/5"
-            >
-              <GraduationCap className="w-4 h-4 shrink-0 text-primary" aria-hidden="true" />
-              <span className="min-w-0">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Related module
-                </span>
-                <span className="block truncate text-[12.5px] font-medium text-foreground">
-                  Learn the concepts in {relatedModuleTitle}
-                </span>
-              </span>
-            </Link>
-          )}
-
-          {tool.recommendedPersonas.length > 0 && (
-            <>
-              <p className="mt-5 mb-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                Recommended for
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {tool.recommendedPersonas.map((p) => {
-                  // eslint-disable-next-line security/detect-object-injection -- `p` is a PersonaId
-                  const label = PERSONA_CHIP_LABEL[p]
-                  return (
-                    <span
-                      key={p}
-                      className="text-[11px] px-2 py-1 rounded-md bg-secondary/10 text-secondary"
-                    >
-                      {label}
-                    </span>
-                  )
-                })}
-              </div>
-            </>
-          )}
-
-          {/* WS8c — explain WHY, before the visitor clicks Open and waits on a
-              spinner that cannot resolve. Only for browser tools whose declared
-              requirements this device does not meet; container scenarios have
-              their own runtime messaging below. */}
-          {!tool.sandbox && modalUnmet.length > 0 && (
-            <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-border bg-muted/40 p-3.5">
-              <span className="mt-0.5 flex w-[26px] h-[26px] shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                <Monitor className="w-3.5 h-3.5" aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[12px] font-semibold text-foreground">
-                  This tool will not run on this device
-                </p>
-                <p className="mt-0.5 text-[11.5px] leading-snug text-muted-foreground">
-                  It needs {modalUnmet.map((r) => REQUIREMENT_LABELS[r]).join(' and ')}. The rest of
-                  the page still works — the live crypto steps are what require it.
-                </p>
-              </div>
-            </div>
-          )}
-
-          <div className="mt-6 flex gap-2.5">
-            {locked ? (
-              <Button
-                variant="gradient"
-                onClick={onStartRuntime}
-                data-autofocus
-                className="flex-1 rounded-lg py-2.5 font-bold"
-              >
-                Start sandbox runtime
-              </Button>
-            ) : (
-              <Button
-                variant="gradient"
-                onClick={() => onOpenTool(tool)}
-                data-autofocus
-                className="flex-1 rounded-lg py-2.5 font-bold"
-              >
-                Open tool
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Button>
-            )}
-            <Button
-              variant="outline"
-              onClick={() => onToggleBookmark(tool.id)}
-              aria-pressed={bookmarked}
-              className={cn('rounded-lg px-4 py-2.5 font-semibold', bookmarked && 'text-primary')}
-            >
-              <Star className={cn('w-4 h-4', bookmarked && 'fill-current')} aria-hidden="true" />
-              {bookmarked ? 'Saved' : 'Save'}
-            </Button>
-          </div>
-
-          {locked && (
-            <a
-              href={SANDBOX_ACCESS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground"
-            >
-              <ExternalLink className="w-3 h-3" aria-hidden="true" />
-              Container access required — request access
-            </a>
-          )}
-        </div>
-      </FocusLock>
-    </div>
-  )
-}
 
 // ---------------------------------------------------------------------------
 // Sidebar Sandbox-runtime toggle
@@ -788,7 +422,6 @@ export const PlaygroundWorkshop = () => {
   const runFilter =
     RUN_CHIPS.find(({ value }) => value === searchParams.get('runtime'))?.value ?? 'browser'
   const setRunFilter = (value: RunValue) => setFilter('runtime', value === 'browser' ? null : value)
-  const [selectedTool, setSelectedTool] = useState<WorkshopTool | null>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
@@ -816,12 +449,10 @@ export const PlaygroundWorkshop = () => {
   }, [paletteOpen])
 
   // Active nav target lives in the URL (?cat=) so it is shareable.
+  // An older `?cat=Digital Identity` link lands on the category that now holds that tool.
   const navParam = searchParams.get('cat')
   const activeNav: NavTarget =
-    navParam &&
-    (navParam === 'mytools' || (SIDEBAR_CATEGORIES as readonly string[]).includes(navParam))
-      ? navParam
-      : 'overview'
+    navParam === 'mytools' ? navParam : (indexCategoryFromParam(navParam) ?? 'overview')
   const setActiveNav = useCallback(
     (target: NavTarget) => {
       setSearchParams(
@@ -921,7 +552,7 @@ export const PlaygroundWorkshop = () => {
     const counts: Record<string, number> = {}
     for (const cat of SIDEBAR_CATEGORIES) {
       // eslint-disable-next-line security/detect-object-injection -- `cat` is a known WorkshopCategory
-      counts[cat] = visibleTools.filter((t) => t.category === cat).length
+      counts[cat] = visibleTools.filter((t) => indexCategoryOf(t.category) === cat).length
     }
     return counts
   }, [visibleTools])
@@ -959,7 +590,7 @@ export const PlaygroundWorkshop = () => {
 
   const categoryTools = useMemo(() => {
     if (activeNav === 'overview' || activeNav === 'mytools') return []
-    return sortTools(visibleTools.filter((t) => t.category === activeNav))
+    return sortTools(visibleTools.filter((t) => indexCategoryOf(t.category) === activeNav))
   }, [activeNav, visibleTools, sortTools])
 
   // Intent view: every visible tool tagged with the active verb.
@@ -1030,10 +661,9 @@ export const PlaygroundWorkshop = () => {
   const openTool = useCallback(
     (tool: WorkshopTool) => {
       logEvent('Playground', 'Tool Open', personaLabel(tool.id))
-      setSelectedTool(null)
       navigate(`/playground/${tool.id}`, { state: playgroundReturnState(searchParams, tool.id) })
     },
-    [navigate, searchParams, setSelectedTool]
+    [navigate, searchParams]
   )
 
   const startRuntime = useCallback(() => {
@@ -1050,7 +680,7 @@ export const PlaygroundWorkshop = () => {
     // owns the messaging instead.
     if (runFilter === 'browser') return 0
     return WORKSHOP_TOOLS.filter(
-      (t) => !isEnvironmentTool(t.id) && t.sandbox && t.category === activeNav
+      (t) => !isEnvironmentTool(t.id) && t.sandbox && indexCategoryOf(t.category) === activeNav
     ).length
   }, [runtimeOn, activeNav, runFilter])
 
@@ -1061,7 +691,7 @@ export const PlaygroundWorkshop = () => {
   const hiddenSandboxInCategory = useMemo(() => {
     if (runFilter !== 'browser' || activeNav === 'overview' || activeNav === 'mytools') return 0
     return WORKSHOP_TOOLS.filter(
-      (t) => !isEnvironmentTool(t.id) && t.sandbox && t.category === activeNav
+      (t) => !isEnvironmentTool(t.id) && t.sandbox && indexCategoryOf(t.category) === activeNav
     ).length
   }, [runFilter, activeNav])
 
@@ -1075,7 +705,7 @@ export const PlaygroundWorkshop = () => {
       (t) =>
         !isEnvironmentTool(t.id) &&
         !t.sandbox &&
-        t.category === activeNav &&
+        indexCategoryOf(t.category) === activeNav &&
         toolFitness(t.requires, caps) !== 'runs'
     ).length
   }, [runsHereOnly, activeNav, caps])
@@ -1088,31 +718,72 @@ export const PlaygroundWorkshop = () => {
     setRunsHereOnly(false)
   }
 
+  /** One tool as one card: the card opens the tool, Save keeps it, a locked sandbox scenario also starts the runtime. */
+  const toToolCard = (tool: WorkshopTool, showCategory?: boolean): GridCard => {
+    const locked = isLocked(tool)
+    const unmet = tool.requires.length > 0 ? unmetRequirements(tool.requires, caps) : []
+    const howItRuns = playgroundToolMeta(tool.id)?.howItRuns
+    const bookmarked = myPlaygroundTools.includes(tool.id)
+    return {
+      id: tool.id,
+      title: tool.name,
+      dataAttrs: {
+        'data-tool-card': tool.id,
+        'data-playground-result': tool.id,
+        ...(locked ? { 'data-locked': 'true' } : {}),
+      },
+      chips: (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Chip family="category" word={DIFFICULTY_LABEL[tool.difficulty]} />
+          {howItRuns && <HowItRunsChip word={howItRuns} />}
+          {!tool.sandbox && unmet.length > 0 && (
+            <span title={`Needs ${unmet.map((r) => REQUIREMENT_LABELS[r]).join(' and ')}`}>
+              <Chip family="category" word="Needs a desktop" />
+            </span>
+          )}
+          {isRecommended(tool) && <Chip family="category" word="For you" />}
+          {showCategory && <Chip family="category" word={tool.category} />}
+        </div>
+      ),
+      body: (
+        <>
+          <p>{tool.description}</p>
+          <AlgoChips algorithms={tool.algorithms} locked={locked} />
+        </>
+      ),
+      action: {
+        label: verbLabel('open'),
+        ariaLabel: `${verbLabel('open')} ${tool.name}`,
+        href: `/playground/${tool.id}`,
+        state: playgroundReturnState(searchParams, tool.id),
+        onNavigate: () => logEvent('Playground', 'Tool Open', personaLabel(tool.id)),
+        dataAttrs: { 'data-playground-open': '' },
+      },
+      startAction: locked
+        ? {
+            label: 'Start sandbox runtime',
+            onClick: startRuntime,
+            disabled: sandboxStatus === 'checking',
+            ariaLabel: `Start sandbox runtime for ${tool.name}`,
+          }
+        : undefined,
+      bookmark: {
+        label: bookmarked ? 'Remove from My tools' : 'Add to My tools',
+        pressed: bookmarked,
+        onToggle: () => toggleBookmark(tool.id),
+      },
+    }
+  }
+
   const renderGrid = (tools: WorkshopTool[], showCategory?: boolean, title = 'Tools') => (
-    <BlockFrame
+    <CardGrid
       title={title}
       hideTitle
-      status={tools.length === 0 ? 'empty' : 'ready'}
+      cards={tools.map((tool) => toToolCard(tool, showCategory))}
       emptyThing="tools"
       onClearFilters={clearFilters}
       className="mt-4"
-    >
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-        {tools.map((tool) => (
-          <ToolCardView
-            key={tool.id}
-            tool={tool}
-            locked={isLocked(tool)}
-            recommended={isRecommended(tool)}
-            bookmarked={myPlaygroundTools.includes(tool.id)}
-            showCategory={showCategory}
-            catalogueParams={searchParams}
-            onOpen={setSelectedTool}
-            onToggleBookmark={toggleBookmark}
-          />
-        ))}
-      </div>
-    </BlockFrame>
+    />
   )
 
   /** A full playground or a featured tool as one card with its How it runs chip. */
@@ -1140,8 +811,6 @@ export const PlaygroundWorkshop = () => {
 
   /** One card per category: what it holds, how its tools run, how many there are. */
   const categoryCards: GridCard[] = SIDEBAR_CATEGORIES.map((cat) => {
-    // eslint-disable-next-line security/detect-object-injection -- `cat` is a known WorkshopCategory
-    const meta = CATEGORY_META[cat]
     const counts = categoryToolCounts(cat)
     return {
       id: cat,
@@ -1155,7 +824,7 @@ export const PlaygroundWorkshop = () => {
       ),
       body: (
         <>
-          <p>{meta.description}</p>
+          <p>{indexCategoryDescription(cat)}</p>
           <p className="type-small mt-2 text-muted-foreground" data-category-count>
             {counts.tools} {counts.tools === 1 ? 'tool' : 'tools'}
             {counts.sandbox > 0
@@ -1313,8 +982,6 @@ export const PlaygroundWorkshop = () => {
     )
   } else if (activeNav !== 'overview') {
     const cat = activeNav as WorkshopCategory
-    // eslint-disable-next-line security/detect-object-injection -- `cat` is a WorkshopCategory
-    const meta = CATEGORY_META[cat]
     const recommendedInCat = role ? categoryTools.filter(isRecommended).length : 0
 
     // Sub-theme grouping (only for categories listed in SUBGROUPS). Buckets the
@@ -1380,7 +1047,7 @@ export const PlaygroundWorkshop = () => {
         <PageHeader
           title={cat}
           titleClassName="page-title"
-          summary={meta.description}
+          summary={indexCategoryDescription(cat)}
           count={{
             value: categoryTools.length,
             unit: categoryTools.length === 1 ? 'tool' : 'tools',
@@ -1751,25 +1418,13 @@ export const PlaygroundWorkshop = () => {
           <div className="mt-6">{mainBody}</div>
         </section>
 
-        {selectedTool && (
-          <ToolDetailModal
-            tool={selectedTool}
-            locked={isLocked(selectedTool)}
-            bookmarked={myPlaygroundTools.includes(selectedTool.id)}
-            onClose={() => setSelectedTool(null)}
-            onOpenTool={openTool}
-            onStartRuntime={startRuntime}
-            onToggleBookmark={toggleBookmark}
-          />
-        )}
-
         {paletteOpen && (
           <CommandPalette
             tools={paletteUniverse}
             onClose={() => setPaletteOpen(false)}
             onPickTool={(tool) => {
               setPaletteOpen(false)
-              setSelectedTool(tool)
+              openTool(tool)
             }}
             onPickVerb={(verb) => {
               setPaletteOpen(false)

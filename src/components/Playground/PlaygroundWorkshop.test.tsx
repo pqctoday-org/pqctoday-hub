@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation } from 'react-router'
 import { PlaygroundWorkshop, playgroundCountsLine } from './PlaygroundWorkshop'
-import { evidenceForTool } from './toolEvidence'
 import { WORKSHOP_TOOLS } from './workshopRegistry'
 import { isEnvironmentTool } from './cryptoLabTaxonomy'
-import { FEATURE_PLAYGROUNDS, SIDEBAR_CATEGORIES, featurePlaygroundsFor } from './cryptoLabMeta'
+import {
+  FEATURE_PLAYGROUNDS,
+  INDEX_CATEGORIES,
+  SIDEBAR_CATEGORIES,
+  featurePlaygroundsFor,
+} from './cryptoLabMeta'
 import { playgroundIndexCounts } from './indexCounts'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
@@ -17,10 +21,16 @@ import { playgroundJourneyFor } from '@/data/playgroundRoleJourneys'
 // Tools shown in the grid exclude the marquee "environment" cards.
 const GRID_COUNT = WORKSHOP_TOOLS.filter((t) => !isEnvironmentTool(t.id)).length
 
+function LocationProbe() {
+  const loc = useLocation()
+  return <div data-testid="location">{loc.pathname + loc.search}</div>
+}
+
 const renderWorkbench = (path = '/playground') =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <PlaygroundWorkshop />
+      <LocationProbe />
     </MemoryRouter>
   )
 
@@ -168,40 +178,50 @@ describe('Crypto Lab Workbench', () => {
     expect(screen.getByText('Bitcoin Transaction')).toBeInTheDocument()
   })
 
-  it('opens the tool-detail modal with an "Open tool" action and run-context explainer', () => {
+  it('a tool card opens the tool: one Open link, no preview dialog', () => {
     renderWorkbench('/playground?cat=Blockchain%20%26%20Digital%20Assets')
     const card = screen.getByText('Bitcoin Transaction').closest('[data-tool-card]') as HTMLElement
-    fireEvent.click(within(card).getByRole('button', { name: 'Preview' }))
-    const dialog = screen.getByRole('dialog', { name: 'Bitcoin Transaction' })
-    expect(within(dialog).getByRole('button', { name: /Open tool/i })).toBeInTheDocument()
-    expect(within(dialog).getByText('Algorithms')).toBeInTheDocument()
-    // Execution scope comes from the existing per-tool evidence profile.
-    expect(within(dialog).getByText(evidenceForTool('bitcoin-flow')!.summary)).toBeInTheDocument()
+    const open = within(card).getByRole('link', { name: 'Open Bitcoin Transaction' })
+    expect(open).toHaveAttribute('href', '/playground/bitcoin-flow')
+    expect(within(card).queryByRole('button', { name: 'Preview' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Preview' })).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   describe('card interactions', () => {
     const renderBlockchainTools = () =>
       renderWorkbench('/playground?cat=Blockchain%20%26%20Digital%20Assets')
 
-    it('opens the preview when any part of the card is clicked, as it always has', () => {
+    it('follows the Open link to the tool page and never opens a dialog', () => {
       renderBlockchainTools()
-      const description = WORKSHOP_TOOLS.find((t) => t.id === 'bitcoin-flow')!.description
-      fireEvent.click(screen.getByText(description))
-      expect(screen.getByRole('dialog', { name: 'Bitcoin Transaction' })).toBeInTheDocument()
-    })
-
-    it('keeps the tool name a real link to the tool page, and following it does not open the preview', () => {
-      renderBlockchainTools()
-      const link = screen.getByRole('link', { name: 'Bitcoin Transaction' })
-      expect(link).toHaveAttribute('href', '/playground/bitcoin-flow')
-      fireEvent.click(link)
+      fireEvent.click(screen.getByRole('link', { name: 'Open Bitcoin Transaction' }))
+      expect(screen.getByTestId('location')).toHaveTextContent('/playground/bitcoin-flow')
       expect(screen.queryByRole('dialog')).toBeNull()
     })
 
-    it('opens one preview, not two, when the Preview button is used', () => {
+    it('Save is a small bookmark toggle with aria-pressed, and it does not open the tool', () => {
       renderBlockchainTools()
-      fireEvent.click(screen.getAllByRole('button', { name: 'Preview' })[0])
-      expect(screen.getAllByRole('dialog')).toHaveLength(1)
+      const card = screen
+        .getByText('Bitcoin Transaction')
+        .closest('[data-tool-card]') as HTMLElement
+      const save = within(card).getByRole('button', { name: 'Add to My tools' })
+      expect(save).toHaveAttribute('aria-pressed', 'false')
+      fireEvent.click(save)
+      expect(useBookmarkStore.getState().myPlaygroundTools).toContain('bitcoin-flow')
+      expect(within(card).getByRole('button', { name: 'Remove from My tools' })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      )
+      expect(screen.getByTestId('location')).not.toHaveTextContent('/playground/bitcoin-flow')
+    })
+
+    it('has one action link per card and a Save button beside it, nothing else to press', () => {
+      renderBlockchainTools()
+      const card = screen
+        .getByText('Bitcoin Transaction')
+        .closest('[data-tool-card]') as HTMLElement
+      expect(within(card).getAllByRole('link')).toHaveLength(1)
+      expect(within(card).getAllByRole('button')).toHaveLength(1)
     })
   })
 
@@ -232,14 +252,16 @@ describe('Crypto Lab Workbench', () => {
     // The category also surfaces a hint with a Connect-runtime CTA.
     expect(screen.getByRole('button', { name: /Connect runtime/i })).toBeInTheDocument()
 
-    // Clicking the locked card opens the detail modal but gates it behind
-    // "Start sandbox runtime" rather than navigating into a broken tool.
-    fireEvent.click(within(card as HTMLElement).getByRole('button', { name: 'Preview' }))
-    const dialog = screen.getByRole('dialog')
+    // The locked card keeps its start button, and the tool's own page is one Open link away.
     expect(
-      within(dialog).getByRole('button', { name: /Start sandbox runtime/i })
+      within(card as HTMLElement).getByRole('button', { name: /Start sandbox runtime/i })
     ).toBeInTheDocument()
-    expect(within(dialog).queryByRole('button', { name: /^Open tool/i })).toBeNull()
+    expect(
+      within(card as HTMLElement).getByRole('link', {
+        name: 'Open OpenSSL TLS 1.3 + Composite Cert',
+      })
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('shows Docker-sandbox scenarios with a Sandbox badge when the runtime is online', () => {
@@ -250,10 +272,11 @@ describe('Crypto Lab Workbench', () => {
     expect(card).not.toBeNull()
     expect(within(card as HTMLElement).getByText('Sandbox only')).toBeInTheDocument()
 
-    // Online → opening it offers "Open tool", not a runtime prompt.
-    fireEvent.click(within(card as HTMLElement).getByRole('button', { name: 'Preview' }))
-    const dialog = screen.getByRole('dialog')
-    expect(within(dialog).getByRole('button', { name: /Open tool/i })).toBeInTheDocument()
+    // Online: the card offers the tool, not a runtime prompt.
+    expect(
+      within(card as HTMLElement).queryByRole('button', { name: /Start sandbox runtime/i })
+    ).toBeNull()
+    expect(within(card as HTMLElement).getByRole('link', { name: /^Open / })).toBeInTheDocument()
   })
 
   it('opens the command palette with ⌘/Ctrl-K and runs a tool from it', () => {
@@ -264,8 +287,9 @@ describe('Crypto Lab Workbench', () => {
       target: { value: 'bitcoin' },
     })
     fireEvent.click(within(palette).getByText('Bitcoin Transaction'))
-    // Picking a tool closes the palette and opens its detail modal.
-    expect(screen.getByRole('dialog', { name: 'Bitcoin Transaction' })).toBeInTheDocument()
+    // Picking a tool closes the palette and opens the tool's own page.
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByTestId('location')).toHaveTextContent('/playground/bitcoin-flow')
   })
 
   it('navigates from an overview "I want to…" verb chip into the intent view', () => {
@@ -283,8 +307,7 @@ describe('Crypto Lab Workbench', () => {
 
   it('toggles a bookmark into the My tools view', () => {
     renderWorkbench('/playground?cat=Blockchain%20%26%20Digital%20Assets')
-    const card = screen.getByText('Bitcoin Transaction').closest('[data-tool-card]')
-      ?.parentElement as HTMLElement
+    const card = screen.getByText('Bitcoin Transaction').closest('[data-tool-card]') as HTMLElement
     fireEvent.click(within(card).getByRole('button', { name: /Add to My tools/i }))
     expect(useBookmarkStore.getState().myPlaygroundTools).toContain('bitcoin-flow')
   })
@@ -357,25 +380,6 @@ describe('WS8c — device fitness badge', () => {
     const card = screen.getByText('OpenSSL TLS 1.3 + Composite Cert').closest('[data-tool-card]')
     expect(within(card as HTMLElement).queryByText('Needs a desktop')).toBeNull()
     expect(within(card as HTMLElement).getByText('Sandbox only')).toBeInTheDocument()
-  })
-})
-
-describe('WS8c — the modal explains why a tool cannot run', () => {
-  it('names the missing capability instead of offering a spinner that cannot resolve', () => {
-    renderWorkbench('/playground?cat=Protocol%20Simulations')
-    const card = screen.getByText('PQC VPN Simulator').closest('[data-tool-card]') as HTMLElement
-    fireEvent.click(within(card).getByRole('button', { name: 'Preview' }))
-    const dialog = screen.getByRole('dialog')
-    expect(within(dialog).getByText(/will not run on this device/i)).toBeInTheDocument()
-    expect(within(dialog).getByText(/SharedArrayBuffer/i)).toBeInTheDocument()
-  })
-
-  it('stays silent for a tool this device can run', () => {
-    renderWorkbench('/playground?cat=Entropy%20%26%20Random')
-    const card = screen.getByText('Random Generation').closest('[data-tool-card]') as HTMLElement
-    fireEvent.click(within(card).getByRole('button', { name: 'Preview' }))
-    const dialog = screen.getByRole('dialog')
-    expect(within(dialog).queryByText(/will not run on this device/i)).toBeNull()
   })
 })
 
@@ -457,10 +461,42 @@ describe('Playground index: category cards and counts from the route table', () 
     }
   })
 
-  it('opens a category from its card', () => {
+  it('has six cards: the Digital Identity tool joins Blockchain & Digital Assets', () => {
     renderWorkbench()
-    fireEvent.click(screen.getByRole('button', { name: 'Open Digital Identity' }))
-    expect(screen.getByRole('heading', { name: 'Digital Identity', level: 1 })).toBeInTheDocument()
+    expect(INDEX_CATEGORIES).toHaveLength(6)
+    expect(SIDEBAR_CATEGORIES).toEqual(INDEX_CATEGORIES)
+    const cards = Array.from(document.querySelectorAll('[data-category-card]'))
+    expect(cards.map((c) => c.getAttribute('data-category-card'))).not.toContain('Digital Identity')
+    const card = cards.find(
+      (c) => c.getAttribute('data-category-card') === 'Blockchain & Digital Assets'
+    ) as HTMLElement
+    const joined = WORKSHOP_TOOLS.filter(
+      (t) =>
+        !isEnvironmentTool(t.id) &&
+        (t.category === 'Blockchain & Digital Assets' || t.category === 'Digital Identity')
+    ).length
+    expect(joined).toBe(4)
+    expect(card.querySelector('[data-category-count]')?.textContent).toMatch(
+      new RegExp(`^${joined} tools`)
+    )
+  })
+
+  it('opens the merged category from its card and lists all four tools, each with its own category chip', () => {
+    renderWorkbench()
+    fireEvent.click(screen.getByRole('button', { name: 'Open Blockchain & Digital Assets' }))
+    expect(
+      screen.getByRole('heading', { name: 'Blockchain & Digital Assets', level: 1 })
+    ).toBeInTheDocument()
+    expect(screen.getByText('Bitcoin Transaction')).toBeInTheDocument()
+    expect(screen.getByText('EUDI Wallet Architecture')).toBeInTheDocument()
+  })
+
+  it('an older ?cat=Digital Identity link lands on the merged category', () => {
+    renderWorkbench('/playground?cat=Digital%20Identity')
+    expect(
+      screen.getByRole('heading', { name: 'Blockchain & Digital Assets', level: 1 })
+    ).toBeInTheDocument()
+    expect(screen.getByText('EUDI Wallet Architecture')).toBeInTheDocument()
   })
 
   it('counts the tools, the browser tools, the sandbox scenarios and the full playgrounds from the route table', () => {

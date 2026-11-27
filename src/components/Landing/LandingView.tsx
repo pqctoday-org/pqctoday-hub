@@ -64,7 +64,7 @@ const PERSONA_HERO_CTA: Record<
   },
   researcher: {
     primary: { label: 'Start the Journey', path: '/learn' },
-    secondary: { label: 'Jump to Algorithms', path: '/algorithms' },
+    secondary: { label: 'Jump to Algorithms', path: '/algorithms?tab=detailed-comparison' },
   },
   'cert-engineer': {
     primary: { label: 'Start the Journey', path: '/learn' },

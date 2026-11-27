@@ -18,7 +18,8 @@ import {
   resolveCountryParam,
   readGanttViewParams,
   GANTT_VIEW_PARAM_KEYS,
-  GANTT_PHASE_TYPES,
+  TIMELINE_PHASE_LANES,
+  timelineLaneOfPhase,
 } from '../../data/timelineData'
 import { filterGanttView, eventsInView } from '@/data/timelineViewFilter'
 import {
@@ -61,6 +62,7 @@ import {
   type LaneItem,
   type StatTile,
   type TimelineLane,
+  type ViewerExtra,
 } from '@/components/grammar'
 
 export const TIMELINE_PERSONA_HINTS: Record<string, string> = {
@@ -95,7 +97,6 @@ const KIND_FACETS = [
 const KIND_KEY = 'kind'
 /** `?country=` stays a filter on this page, so it is not rewritten to `?open=`. */
 const KEEP_KEYS = ['country'] as const
-const TAB_ORDER_PHASES: readonly string[] = GANTT_PHASE_TYPES
 const EVENT_NOT_FOUND = (key: string) =>
   `The timeline event "${key}" linked here was not found — it may have been retired or renamed.`
 
@@ -105,6 +106,13 @@ const eventTag = (e: TimelineEvent) => (e.eventId ? `TL:${e.eventId}` : undefine
 function readKind(sp: URLSearchParams): string {
   const raw = (sp.get(KIND_KEY) ?? sp.get('etype') ?? '').toLowerCase()
   return KIND_FACETS.find((f) => f.slug === raw)?.label ?? 'All'
+}
+
+/** The event's own phase, shown in its details (a lane can hold more than one phase). */
+function phaseFact(rec: { id: string }): ViewerExtra | undefined {
+  const key = rec.id.startsWith('TL:') ? rec.id.slice(3) : rec.id
+  const event = findTimelineEvent(timelineData ?? [], key)
+  return event ? { facts: [{ key: 'phase', label: 'Phase', value: event.phase }] } : undefined
 }
 
 export const TimelineView = () => {
@@ -395,22 +403,24 @@ export const TimelineView = () => {
     ]
   }, [ganttData, baseFilter, regionFilter, setRegion])
 
-  // Lanes: one per phase that has records in view, in the order of the Gantt phases.
+  // Lanes: eight (Testing and proof of concept share one, Regulation joins Policy); each lane that
+  // has records in view, in the order of the Gantt phases. An event keeps its own phase in its details.
   const lanes = useMemo<TimelineLane[]>(() => {
-    const byPhase = new Map<string, LaneItem[]>()
+    const byLane = new Map<string, LaneItem[]>()
     for (const e of events) {
+      const laneId = timelineLaneOfPhase(e.phase)?.id ?? e.phase
       const item: LaneItem = {
         id: `${e.countryName}:${eventLinkKey(e)}`,
         label: e.title,
         date: String(e.startYear),
         tag: eventTag(e),
       }
-      byPhase.set(e.phase, [...(byPhase.get(e.phase) ?? []), item])
+      byLane.set(laneId, [...(byLane.get(laneId) ?? []), item])
     }
-    return TAB_ORDER_PHASES.filter((p) => byPhase.has(p)).map((p) => ({
-      id: p,
-      label: `${p} (${byPhase.get(p)!.length})`,
-      items: byPhase.get(p)!,
+    return TIMELINE_PHASE_LANES.filter((l) => byLane.has(l.id)).map((l) => ({
+      id: l.id,
+      label: l.label,
+      items: byLane.get(l.id)!,
     }))
   }, [events])
 
@@ -460,7 +470,9 @@ export const TimelineView = () => {
       body: (
         <ul className="flex flex-col gap-1">
           {lanes.map((l) => (
-            <li key={l.id}>{l.label}</li>
+            <li key={l.id}>
+              {l.label}: {l.items.length}
+            </li>
           ))}
         </ul>
       ),
@@ -594,6 +606,7 @@ export const TimelineView = () => {
         onClose={() => grammar.setOpen(null)}
         feedbackCategory="timeline-endorsement"
         pagePath="/timeline"
+        extra={phaseFact}
         onNotFound={(tag) =>
           setNotice({ kind: 'not-found', message: EVENT_NOT_FOUND(tag.replace(/^TL:/, '')) })
         }

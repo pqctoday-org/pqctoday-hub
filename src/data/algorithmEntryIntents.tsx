@@ -98,8 +98,8 @@ export const PERSONA_INTENTS: Partial<Record<PersonaId, Intent>> = {
     icon: <FlaskConical size={15} />,
     params: { tab: 'validation', section: 'kat' },
   },
-  // cert-engineer already lands on the Validation tab (ALGORITHM_PERSONA_DEFAULTS),
-  // so its entry intent is the other Validation section.
+  // cert-engineer's own links open the Validation tab (ALGORITHM_ROLE_TAB), so its entry intent
+  // is the other Validation section.
   'cert-engineer': {
     label: 'Review implementation attacks',
     description: 'Side-channel and fault-injection notes for each algorithm family',

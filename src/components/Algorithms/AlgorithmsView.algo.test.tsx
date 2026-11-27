@@ -216,11 +216,32 @@ describe('AlgorithmsView — tab written for tab-bound params', () => {
     expect(urlSearch()).toContain('compare=ML-KEM-768')
   })
 
-  it('a reader who lands on another tab keeps the first tab key, or the link would open theirs', async () => {
+  it('a researcher who goes back to the Transition Guide drops the tab key: a plain link opens it for every role', async () => {
     usePersonaStore.setState({ selectedPersona: 'researcher', viewAccess: 'unlocked' })
     renderAt('/algorithms?tab=detailed-comparison')
     fireEvent.click(await screen.findByText('Transition Guide'))
-    await waitFor(() => expect(urlSearch()).toContain('tab=transition-guide'))
+    await waitFor(() => expect(urlSearch()).not.toContain('tab='))
+  })
+
+  it('a plain /algorithms opens the Transition Guide for a researcher and for a cert engineer', async () => {
+    for (const persona of ['researcher', 'cert-engineer'] as const) {
+      usePersonaStore.setState({ selectedPersona: persona, viewAccess: 'unlocked' })
+      const { unmount } = renderAt('/algorithms')
+      expect(await screen.findByRole('tab', { name: 'Transition Guide' })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      )
+      unmount()
+    }
+  })
+
+  it('a link that names the role tab opens it', async () => {
+    usePersonaStore.setState({ selectedPersona: 'cert-engineer', viewAccess: 'unlocked' })
+    renderAt('/algorithms?tab=validation')
+    expect(await screen.findByRole('tab', { name: 'Validation' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
   })
 
   it('still drops a persona-default tab when no tab-bound param is set', async () => {

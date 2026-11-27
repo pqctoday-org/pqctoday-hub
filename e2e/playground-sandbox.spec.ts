@@ -28,8 +28,8 @@ async function stubSandbox(page: import('@playwright/test').Page) {
 // A sandbox scenario re-homed into the Protocol Simulations domain category.
 const SANDBOX_TILE = 'OpenSSL TLS 1.3 + Composite Cert'
 const PROTOCOL_SIMS_URL = '/playground?cat=Protocol%20Simulations'
-// A Crypto Lab card is presentational (its name is a real link and it has a Preview button), so the
-// specs below find it by its data-tool-card marker, not by role="button".
+// A Crypto Lab card is one card with one Open link and a small Save toggle (a locked sandbox
+// scenario also has its Start button), so the specs below find it by its data-tool-card marker.
 
 // bplus-programme WS9 test triage (2026-08-07): the Crypto Lab grid now
 // defaults to `runFilter: 'browser'` (WS6a-bis, shipped before this file was
@@ -48,7 +48,7 @@ async function showSandboxScenarios(page: import('@playwright/test').Page) {
 // needs the runtime online asks for it the way a learner does, then waits for the
 // stubbed probe to settle online.
 async function connectSandboxRuntime(page: import('@playwright/test').Page) {
-  await page.getByRole('button', { name: 'Sandbox runtime' }).click()
+  await page.getByRole('button', { name: 'Sandbox runtime', exact: true }).click()
   await expect(page.getByText(/Runtime active/i)).toBeVisible({ timeout: 10000 })
 }
 
@@ -95,7 +95,7 @@ test.describe('Crypto Lab Workbench — Sandbox facet', () => {
 
     const card = page.locator('[data-tool-card]', { hasText: SANDBOX_TILE }).first()
     await expect(card).toBeVisible({ timeout: 10000 })
-    await expect(card.getByText('Sandbox only', { exact: true })).toBeVisible()
+    await expect(card.getByText(/Sandbox only/)).toBeVisible()
     // Online → not locked.
     await expect(card.getByText('Needs runtime')).toHaveCount(0)
   })
@@ -115,24 +115,18 @@ test.describe('Crypto Lab Workbench — Sandbox facet', () => {
     // The scenario card stays in the grid, dimmed.
     const card = page.locator('[data-tool-card]', { hasText: SANDBOX_TILE }).first()
     await expect(card).toBeVisible({ timeout: 10000 })
-    await expect(card.getByText('Sandbox only', { exact: true })).toBeVisible()
+    await expect(card.getByText(/Sandbox only/)).toBeVisible()
     await expect(card.getByText('Needs runtime')).toBeVisible()
-    await expect(card).toHaveClass(/opacity-60/)
+    await expect(card).toHaveAttribute('data-locked', 'true')
 
-    // Clicking it opens the detail modal gated behind "Start sandbox runtime",
-    // not a direct navigation into a broken tool.
-    await card.click()
-    const dialog = page.getByRole('dialog')
-    await expect(dialog).toBeVisible()
-    await expect(dialog.getByRole('button', { name: /Start sandbox runtime/i })).toBeVisible()
-    await expect(dialog.getByRole('button', { name: /^Open tool/i })).toHaveCount(0)
-    await dialog.getByRole('button', { name: 'Close' }).click()
+    // The locked card keeps its Start button; there is no preview dialog to open first.
+    await expect(card.getByRole('button', { name: /Start sandbox runtime/i })).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
 
     // The runtime toggle is present and reports the off state.
-    await expect(page.getByRole('button', { name: 'Sandbox runtime' })).toHaveAttribute(
-      'aria-pressed',
-      'false'
-    )
+    await expect(
+      page.getByRole('button', { name: 'Sandbox runtime', exact: true })
+    ).toHaveAttribute('aria-pressed', 'false')
   })
 
   test('opening an unlocked sandbox scenario routes to its embedded iframe', async ({ page }) => {
@@ -141,12 +135,9 @@ test.describe('Crypto Lab Workbench — Sandbox facet', () => {
     await showSandboxScenarios(page)
 
     const card = page.locator('[data-tool-card]', { hasText: SANDBOX_TILE }).first()
-    await card.click()
-
-    // The detail modal opens with an "Open tool" action (not "Start runtime").
-    const dialog = page.getByRole('dialog')
-    await expect(dialog).toBeVisible()
-    await dialog.getByRole('button', { name: /Open tool/i }).click()
+    // An unlocked card offers the tool itself, not a runtime prompt.
+    await expect(card.getByRole('button', { name: /Start sandbox runtime/i })).toHaveCount(0)
+    await card.getByRole('link', { name: /^Open / }).click()
 
     await expect(page).toHaveURL(/\/playground\/sbx-tls$/)
     const iframe = page.locator('iframe[data-scenario-id]')

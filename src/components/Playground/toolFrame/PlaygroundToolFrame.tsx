@@ -49,6 +49,7 @@ import { useOptionalHsmContext } from '../hsm/HsmContext'
 import { evidenceForTool } from '../toolEvidence'
 import { WORKSHOP_TOOLS } from '../workshopRegistry'
 import { PlaygroundCapabilityBanner } from '../common/PlaygroundCapabilityBanner'
+import { ToolRunContext } from './ToolRunContext'
 import { toolCheckQuestions } from './toolChecks'
 import { playgroundToolMeta, routeKeyOfTool, type PlaygroundToolMeta } from './toolMeta'
 import { buildToolRunManifest } from './toolRunRecord'
@@ -449,6 +450,7 @@ export function PlaygroundToolFrame({
   slots.T2 = (
     <div className="flex flex-col gap-3">
       <ToolBrief brief={brief} evidenceSummary={evidenceForTool(toolId)?.summary} />
+      <ToolRunContext toolId={toolId} />
       <PersonaBlock route={`/playground/${routeKey}`} />
       {meta.archetype === 'sandboxScenario' && children}
     </div>

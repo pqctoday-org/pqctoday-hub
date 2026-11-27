@@ -44,17 +44,12 @@ for (const width of [1280, 390]) {
       const search = page.getByRole('searchbox', { name: 'Search tools' })
       await search.fill(query)
       const card = page.locator(`[data-playground-result="${id}"]`)
-      const opener =
-        width === 390
-          ? card.getByRole('button', {
-              name: new RegExp(title.replace(/[.*+?^$${}()|[\]\\]/g, '\\$&')),
-            })
-          : card.getByRole('link', { name: title, exact: true })
+      // One card, one Open link to the tool's own page, on a phone as well as on a desktop.
+      // On a phone the start-here row can still hold the same card for a moment after the search is
+      // typed; the grid's card is the last one.
+      const opener = card.getByRole('link', { name: `Open ${title}`, exact: true }).last()
       await expect(opener).toBeVisible()
       await opener.press('Enter')
-      if (width === 390) {
-        await page.getByRole('dialog').getByRole('link', { name: 'Open tool' }).press('Enter')
-      }
       const expectedTool = id === 'cacp-kmip' ? 'cacp' : id
       await expect(page).toHaveURL(new RegExp(`/playground/${expectedTool}$`))
       await page.reload()

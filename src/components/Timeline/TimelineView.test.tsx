@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+/* eslint-disable testing-library/no-container -- the lanes are marked by data-lane, not by a role */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
@@ -97,6 +98,32 @@ describe('TimelineView', () => {
     expect(
       new URLSearchParams(screen.getByTestId('location-search').textContent ?? '').get('kind')
     ).toBe('phase')
+  })
+
+  it('shows 8 phase lanes and every active event once', () => {
+    const { container } = renderAt()
+    const lanes = Array.from(container.querySelectorAll('[data-lane]'))
+    expect(lanes.map((l) => l.getAttribute('data-lane'))).toEqual([
+      'Discovery',
+      'Testing',
+      'Migration',
+      'Standardization',
+      'Guidance',
+      'Policy',
+      'Research',
+      'Deadline',
+    ])
+    expect(lanes.map((l) => l.querySelector('.type-eyebrow')?.textContent)).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/^Testing and proof of concept/),
+        expect.stringMatching(/^Policy and regulation/),
+      ])
+    )
+    const ids = Array.from(container.querySelectorAll('[data-lane] ol > li button')).map((b) =>
+      b.textContent?.trim()
+    )
+    const undated = container.querySelectorAll('[data-undated] li').length
+    expect(ids.length + undated).toBe(TOTAL)
   })
 
   it('a search that matches nothing shows the empty state with Clear filters', () => {

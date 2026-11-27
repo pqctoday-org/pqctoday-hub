@@ -9,7 +9,7 @@
  */
 import type { ChipWord } from '@/components/grammar'
 import { WORKSHOP_TOOLS, type WorkshopCategory, type WorkshopTool } from './workshopRegistry'
-import { FEATURE_PLAYGROUNDS } from './cryptoLabMeta'
+import { FEATURE_PLAYGROUNDS, indexCategoryOf } from './cryptoLabMeta'
 import { isEnvironmentTool } from './cryptoLabTaxonomy'
 import { playgroundToolMeta } from './toolFrame/toolMeta'
 
@@ -64,11 +64,11 @@ export function playgroundIndexCounts(): PlaygroundIndexCounts {
   }
 }
 
-/** The "How it runs" words the tools of one category carry, in registry order. */
+/** The "How it runs" words the tools of one index category carry, in registry order. */
 export function howItRunsWordsOf(category: WorkshopCategory): HowItRunsWord[] {
   const found = new Set<HowItRunsWord>()
   for (const tool of INDEX_TOOLS) {
-    if (tool.category !== category) continue
+    if (indexCategoryOf(tool.category) !== category) continue
     const word = playgroundToolMeta(tool.id)?.howItRuns
     if (word) found.add(word)
   }
@@ -77,6 +77,6 @@ export function howItRunsWordsOf(category: WorkshopCategory): HowItRunsWord[] {
 
 /** How many index tools sit in a category, and how many of those are sandbox scenarios. */
 export function categoryCounts(category: WorkshopCategory): { tools: number; sandbox: number } {
-  const inCategory = INDEX_TOOLS.filter((t) => t.category === category)
+  const inCategory = INDEX_TOOLS.filter((t) => indexCategoryOf(t.category) === category)
   return { tools: inCategory.length, sandbox: inCategory.filter(isSandboxRoute).length }
 }

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import {
   CardGrid,
   Chip,
+  ChoiceChips,
   RoleButton,
   roleButtonClass,
   verbLabel,
@@ -187,40 +188,22 @@ export function PersonaBoardView({
       migration. Rendered as a real radio group rather than styled buttons
       so the relationship (one of three, one selected) is announced, not
       just implied by colour. */}
-      <div
-        className="mb-6 flex flex-wrap gap-2"
-        role="radiogroup"
-        aria-label="Choose what you want to do"
-        data-testid="board-variant-chips"
-      >
-        {variants.map((v) => {
-          const selected = v.id === active.id
-          return (
-            <Button
-              key={v.id}
-              type="button"
-              variant="ghost"
-              size="sm"
-              role="radio"
-              aria-checked={selected}
-              title={v.chipDescription}
-              data-testid={`board-variant-chip-${v.id}`}
-              onClick={() => {
-                logRoleBoardVariantSelected(personaId, v.id)
-                onSelectVariant?.(v.id)
-              }}
-              className={cn(
-                'h-auto rounded-full border-2 border-ink px-4 py-1.5 text-xs font-bold transition-colors',
-                selected
-                  ? 'bg-highlight text-heading'
-                  : 'bg-chip text-chip-foreground hover:bg-highlight hover:text-heading'
-              )}
-            >
-              {v.chipLabel}
-            </Button>
-          )
-        })}
-      </div>
+      <ChoiceChips
+        className="mb-6"
+        label="Choose what you want to do"
+        testId="board-variant-chips"
+        value={active.id}
+        options={variants.map((v) => ({
+          value: v.id,
+          label: v.chipLabel,
+          title: v.chipDescription,
+          testId: `board-variant-chip-${v.id}`,
+        }))}
+        onChange={(id) => {
+          logRoleBoardVariantSelected(personaId, id)
+          onSelectVariant?.(id)
+        }}
+      />
     </>
   )
 

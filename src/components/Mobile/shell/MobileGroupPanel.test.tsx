@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation } from 'react-router'
 import { MobileGroupPanel } from './MobileGroupPanel'
 
 function renderPanel(props: Partial<React.ComponentProps<typeof MobileGroupPanel>> = {}) {
@@ -70,5 +70,24 @@ describe('MobileGroupPanel', () => {
       .closest('div') as HTMLElement
     fireEvent.click(within(absenceRow).getByRole('button', { name: 'Algorithms' }))
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['researcher', '/algorithms?tab=detailed-comparison'],
+    ['cert-engineer', '/algorithms?tab=validation'],
+    ['developer', '/algorithms'],
+  ] as const)('%s: the Algorithms tile opens %s', (persona, to) => {
+    function Where() {
+      const l = useLocation()
+      return <output data-testid="where">{l.pathname + l.search}</output>
+    }
+    render(
+      <MemoryRouter>
+        <MobileGroupPanel groupId="reference" open onClose={vi.fn()} persona={persona} />
+        <Where />
+      </MemoryRouter>
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Algorithms' }))
+    expect(screen.getByTestId('where')).toHaveTextContent(to)
   })
 })

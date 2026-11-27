@@ -2,7 +2,7 @@
 import { Link, useNavigate } from 'react-router'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { logExploreTileClick, logExploreUnlock } from '@/utils/analytics'
-import { PERSONA_RECOMMENDED_PATHS } from '@/data/personaConfig'
+import { PERSONA_RECOMMENDED_PATHS, roleLinkTo } from '@/data/personaConfig'
 import { PERSONAS } from '@/data/learningPersonas'
 import { TILES, type ExploreTile } from '@/data/exploreTiles'
 import { PYTHON_SIGNATURE_EXERCISE_PATH } from '@/data/pythonWorkbench'
@@ -114,7 +114,10 @@ export function ExploreView({
         title="Topics"
         hideTitle
         cards={orderedTiles.map((tile) => {
-          const destination = isGated && tile.gatedPath ? tile.gatedPath : tile.path
+          const destination = roleLinkTo(
+            isGated && tile.gatedPath ? tile.gatedPath : tile.path,
+            selectedPersona
+          )
           return {
             id: tile.path,
             title: tile.title,

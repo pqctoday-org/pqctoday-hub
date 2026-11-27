@@ -9,6 +9,8 @@ import { SimplifiedViewNotice } from '@/components/common/SimplifiedViewNotice'
 import { MobilePlaygroundView as MobileInfo } from './MobilePlaygroundView'
 import { InteractiveExecutionNotice } from './InteractiveExecutionNotice'
 import { PlaygroundWorkshop } from './PlaygroundWorkshop'
+import { RegistryToolFrame } from './PlaygroundToolRoute'
+import { playgroundToolMeta } from './toolFrame/toolMeta'
 import { WORKSHOP_TOOLS } from './workshopRegistry'
 import { EVIDENCE_CLASS_LABEL, evidenceForTool } from './toolEvidence'
 import { CATEGORY_META } from './cryptoLabMeta'
@@ -72,21 +74,32 @@ describe('Playground execution claims', () => {
     expect(CATEGORY_META['Protocol Simulations'].description).not.toMatch(/live.*handshakes/i)
   })
   it.each(['tls-simulator', 'hsm-capacity', 'qrng-demo'])(
-    'desktop %s preview uses its existing evidence scope',
+    'desktop %s card carries its How it runs word and its own page keeps its existing evidence scope',
     (id) => {
       const tool = WORKSHOP_TOOLS.find((tool) => tool.id === id)!
       const profile = evidenceForTool(id)!
-      render(
+      const howItRuns = playgroundToolMeta(id)!.howItRuns
+      const { unmount } = render(
         <MemoryRouter initialEntries={['/playground?cat=' + encodeURIComponent(tool.category)]}>
           <PlaygroundWorkshop />
         </MemoryRouter>
       )
       const card = screen.getByText(tool.name).closest('[data-tool-card]') as HTMLElement
-      fireEvent.click(within(card).getByRole('button', { name: 'Preview' }))
-      const dialog = screen.getByRole('dialog', { name: tool.name })
-      expect(within(dialog).getByText(profile.summary)).toBeInTheDocument()
-      expect(within(dialog).getByText(EVIDENCE_CLASS_LABEL[profile.primary])).toBeInTheDocument()
-      expect(within(dialog).queryByText(/Runs instantly.*WebAssembly/)).not.toBeInTheDocument()
+      expect(within(card).getByText(howItRuns)).toBeInTheDocument()
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      unmount()
+      // The scope the preview used to show is on the tool's own page.
+      render(
+        <MemoryRouter initialEntries={[`/playground/${id}`]}>
+          <RegistryToolFrame tool={tool}>
+            <p>tool body</p>
+          </RegistryToolFrame>
+        </MemoryRouter>
+      )
+      expect(screen.getByText(profile.summary)).toBeInTheDocument()
+      expect(screen.getAllByText(howItRuns).length).toBeGreaterThan(0)
+      expect(screen.getByText(EVIDENCE_CLASS_LABEL[profile.primary])).toBeInTheDocument()
+      expect(screen.queryByText(/Runs instantly.*WebAssembly/)).not.toBeInTheDocument()
     }
   )
 })

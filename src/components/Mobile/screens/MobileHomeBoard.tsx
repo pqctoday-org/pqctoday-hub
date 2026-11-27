@@ -13,7 +13,7 @@ import {
   type PersonaJourneyBoard,
 } from '@/data/personaConfig'
 import { Button } from '@/components/ui/button'
-import { Chip, RoleButton } from '@/components/grammar'
+import { Chip, ChoiceChips, RoleButton } from '@/components/grammar'
 import { PROVENANCE_LABEL } from '@/components/PersonaJourney/PersonaBoardView'
 import { boardRelatedLinks } from '@/data/boardRelatedLinks'
 import { DeveloperPythonEntry } from '@/components/PersonaJourney/DeveloperPythonEntry'
@@ -149,36 +149,22 @@ export function MobileHomeBoard({
       {/* Scenario chip row — horizontal scroll, snap, matching the handoff and
         CuriousMobileBoard's own precedent ("six chips wrapping at 390px
         would push the headline below the fold"). */}
-      <div
-        className="-mx-4 mb-5 flex snap-x gap-1.5 overflow-x-auto px-4 pb-1"
-        role="radiogroup"
-        aria-label="Choose what you want to do"
-        data-testid="mobile-board-variant-chips"
-      >
-        {variants.map((v) => {
-          const selected = v.id === active.id
-          return (
-            <Button
-              key={v.id}
-              type="button"
-              variant="ghost"
-              role="radio"
-              aria-checked={selected}
-              title={v.chipDescription}
-              onClick={() => {
-                logRoleBoardVariantSelected(persona, v.id)
-                onSelectVariant?.(v.id)
-              }}
-              className={cn(
-                'h-11 shrink-0 snap-start rounded-full border-2 border-ink px-4 text-[11.5px] font-bold',
-                selected ? 'bg-highlight text-heading' : 'bg-chip text-chip-foreground'
-              )}
-            >
-              {v.chipLabel}
-            </Button>
-          )
-        })}
-      </div>
+      <ChoiceChips
+        className="mb-5"
+        label="Choose what you want to do"
+        testId="mobile-board-variant-chips"
+        value={active.id}
+        options={variants.map((v) => ({
+          value: v.id,
+          label: v.chipLabel,
+          title: v.chipDescription,
+          testId: `board-variant-chip-${v.id}`,
+        }))}
+        onChange={(id) => {
+          logRoleBoardVariantSelected(persona, id)
+          onSelectVariant?.(id)
+        }}
+      />
     </>
   )
 
