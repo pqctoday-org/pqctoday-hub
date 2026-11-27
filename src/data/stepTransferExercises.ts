@@ -180,14 +180,14 @@ export const STEP_TRANSFER_EXERCISES: Partial<Record<string, StepExercise>> = {
   },
   'platform-eng-pqc/crypto-posture-monitor': {
     prompt:
-      'The largest valid signature in a new rollout is 7,856 bytes. Its encoded envelope adds 700 bytes, and the receiver accepts up to 8,192 bytes. What happens at the gate?',
+      'The largest valid signature in a new rollout is 7,856 B. Its encoded envelope adds 700 B, and the receiver accepts up to 8,192 B. What happens at the gate?',
     options: [
-      'The envelope exceeds the receiver limit by 364 bytes. Test an agreed change before rollout',
-      'The signature fits with 336 bytes free, so the envelope passes',
+      'The envelope exceeds the receiver limit by 364 B. Test an agreed change before rollout',
+      'The signature fits with 336 B free, so the envelope passes',
       'The envelope is accepted automatically once verification is enabled',
     ],
     answer: 0,
-    why: 'The receiver sees 8,556 bytes. Compare the encoded object actually sent to the limit on the production path, then exercise both sides of the chosen limit.',
+    why: 'The receiver sees 8,556 B. Compare the encoded object actually sent to the limit on the production path, then exercise both sides of the chosen limit.',
   },
   'soc-implementation-pqc/self-assessment': {
     prompt:

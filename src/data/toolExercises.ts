@@ -40,7 +40,7 @@ export const TOOL_EXERCISES: Record<string, StepExercise[]> = {
     {
       prompt: 'In the six steps, where do the X25519 secret and the ML-KEM-768 secret meet?',
       options: [
-        'In the HKDF-SHA-256 combiner that derives the 32-byte session key',
+        'In the HKDF-SHA-256 combiner that derives the 32 B session key',
         'They are XORed on the wire',
         'Only the ML-KEM secret is used; X25519 is a fallback',
       ],
@@ -200,7 +200,7 @@ export const TOOL_EXERCISES: Record<string, StepExercise[]> = {
         'Signing needs a second key',
       ],
       answer: 0,
-      why: 'A pure (non-pre-hash) signature is computed over the message itself, so the TPM has to be fed the message in a sequence rather than a 32-byte digest.',
+      why: 'A pure (non-pre-hash) signature is computed over the message itself, so the TPM has to be fed the message in a sequence rather than a 32 B digest.',
     },
   ],
   'mls-group-messaging': [
@@ -229,7 +229,7 @@ export const TOOL_EXERCISES: Record<string, StepExercise[]> = {
   ],
   'rng-demo': [
     {
-      prompt: 'Generate 64 bytes from Timestamp LCG. Why can the next output be predicted?',
+      prompt: 'Generate 64 B from Timestamp LCG. Why can the next output be predicted?',
       options: [
         'An LCG is a deterministic recurrence seeded from the clock',
         'The bytes are all zero',
@@ -252,7 +252,7 @@ export const TOOL_EXERCISES: Record<string, StepExercise[]> = {
         'Neither — health tests only look at the bit balance',
       ],
       answer: 0,
-      why: 'No byte of 0xDEADBEEF repeats consecutively, so Repetition Count (built for a stuck source, SP 800-90B §4.4.1) stays quiet. Adaptive Proportion counts how often a value recurs within a window (§4.4.2) and signals it: the 1,024-byte sample fills two full 512-sample windows, and 0xDE recurs 128 times in each against the cutoff of 13 in SP 800-90B Table 2 (H = 8).',
+      why: 'No byte of 0xDEADBEEF repeats consecutively, so Repetition Count (built for a stuck source, SP 800-90B §4.4.1) stays quiet. Adaptive Proportion counts how often a value recurs within a window (§4.4.2) and signals it: the 1,024 B sample fills two full 512-sample windows, and 0xDE recurs 128 times in each against the cutoff of 13 in SP 800-90B Table 2 (H = 8).',
     },
   ],
   'qrng-demo': [

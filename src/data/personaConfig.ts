@@ -2117,11 +2117,7 @@ export const OPS_SIDECARD_THROUGHPUT_ROW = `${CLASSICAL_HSM_DEFAULT.opsPerSec['m
   CLASSICAL_HSM_DEFAULT.opsPerSec['ecdsa-p256'] / CLASSICAL_HSM_DEFAULT.opsPerSec['ml-dsa-65']
 )}× slower than ECDSA`
 
-const OCSP_CRL_SIGNATURE_ONLY_KB = (ML_DSA_65.signatureOrCiphertextBytes / 1000).toFixed(1)
-const OCSP_CRL_WITH_KEY_KB = Math.round(
-  (ML_DSA_65.signatureOrCiphertextBytes + ML_DSA_65.publicKeyBytes) / 1000
-)
-export const OPS_SIDECARD_OCSP_ROW = `+${OCSP_CRL_SIGNATURE_ONLY_KB} KB · ~${OCSP_CRL_WITH_KEY_KB} KB with key`
+export const OPS_SIDECARD_OCSP_ROW = `+${formatBytes(ML_DSA_65.signatureOrCiphertextBytes, { kib: true })} · ${formatBytes(ML_DSA_65.signatureOrCiphertextBytes + ML_DSA_65.publicKeyBytes, { kib: true })} with key`
 
 /** HSM Capacity Calculator's real workflow count — "ten enterprise use cases". */
 export const HSM_CAPACITY_USE_CASE_COUNT = USE_CASES.length

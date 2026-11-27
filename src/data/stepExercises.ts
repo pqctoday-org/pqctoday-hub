@@ -633,7 +633,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
       "You click 'Load 8 sample certs' and then 'Build Merkle Tree'. What Inclusion Proof size do the Tree Statistics show?",
     options: ['64 B', '96 B', '256 B'],
     answer: 1,
-    why: 'Eight leaves give a tree of height 3, and an inclusion proof carries one 32-byte sibling hash per level, so the proof is 3 × 32 = 96 bytes. Doubling the leaves to 16 would add only one more hash.',
+    why: 'Eight leaves give a tree of height 3, and an inclusion proof carries one 32 B sibling hash per level, so the proof is 3 × 32 = 96 B. Doubling the leaves to 16 would add only one more hash.',
   },
   'merkle-tree-certs/verify-proof': {
     prompt:
@@ -650,12 +650,12 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     prompt:
       "You move the 'Standalone subtree' slider one step right, doubling the batch from ~2.5K to ~5K certs. How much does the standalone proof grow?",
     options: [
-      'By 32 bytes — one extra sibling hash',
+      'By 32 B — one extra sibling hash',
       'It doubles, from 384 B to 768 B',
       'It depends on which signature algorithm is selected',
     ],
     answer: 0,
-    why: 'Proof size scales logarithmically with subtree size: each doubling adds one more level to the tree and hence one more 32-byte hash to the authentication path. The signature algorithm never enters into it, which is why the two MTC columns differ only by their subtree depth.',
+    why: 'Proof size scales logarithmically with subtree size: each doubling adds one more level to the tree and hence one more 32 B hash to the authentication path. The signature algorithm never enters into it, which is why the two MTC columns differ only by their subtree depth.',
   },
   'merkle-tree-certs/ct-log': {
     prompt:
@@ -678,7 +678,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
       '1,216 B combined (ML-KEM-768 1,184 + X25519 32)',
     ],
     answer: 2,
-    why: 'A hybrid key share concatenates both components in the ClientHello, so the client sends the 1,184-byte ML-KEM-768 encapsulation key plus the 32-byte X25519 point. That combined 1,216 bytes is the handshake cost of hedging classical and post-quantum key exchange together.',
+    why: 'A hybrid key share concatenates both components in the ClientHello, so the client sends the 1,184 B ML-KEM-768 encapsulation key plus the 32 B X25519 point. That combined 1,216 B is the handshake cost of hedging classical and post-quantum key exchange together.',
   },
   // mls-group-messaging
   'mls-group-messaging/treekem': {
@@ -705,23 +705,23 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     prompt:
       'You switch the sample token from ES256 to ML-DSA-44. What changes in the Algorithm Analysis?',
     options: [
-      'Only the badge changes; the signature stays 64 bytes',
+      'Only the badge changes; the signature stays 64 B',
       'The decoder now needs a public key before it can show the payload',
-      'The badge flips from Quantum Vulnerable to Quantum Safe and the signature grows from 64 to 2,420 bytes',
+      'The badge flips from Quantum Vulnerable to Quantum Safe and the signature grows from 64 to 2,420 B',
     ],
     answer: 2,
-    why: "ES256 is classical elliptic-curve signing, which Shor's algorithm breaks, so it is flagged quantum-vulnerable with a 64-byte signature. ML-DSA-44 is lattice-based and quantum-safe at NIST level 2, but its signature is 2,420 bytes, roughly 38 times larger, which is the size cost the inspector is showing you.",
+    why: "ES256 is classical elliptic-curve signing, which Shor's algorithm breaks, so it is flagged quantum-vulnerable with a 64 B signature. ML-DSA-44 is lattice-based and quantum-safe at NIST level 2, but its signature is 2,420 B, roughly 38 times larger, which is the size cost the inspector is showing you.",
   },
   'api-security-jwt/pqc-signing': {
     prompt:
       'You sign the payload with ML-DSA-65 and open the Size Comparison panel. How much larger is the ML-DSA-65 signature than the ES256 signature it is compared against?',
     options: [
-      'About 52 times — 3,309 bytes versus 64 bytes',
+      'About 52 times — 3,309 B versus 64 B',
       'About 4 times — the base64url encoding is what grows',
-      'About 12 times — 3,309 bytes versus 256 bytes',
+      'About 12 times — 3,309 B versus 256 B',
     ],
     answer: 0,
-    why: 'ML-DSA-65 is a lattice signature of 3,309 bytes, while an ES256 (ECDSA P-256) signature is just 64 bytes, so the ratio the panel prints rounds to 52. The header and payload segments are unchanged; the signature segment alone drives the token growth.',
+    why: 'ML-DSA-65 is a lattice signature of 3,309 B, while an ES256 (ECDSA P-256) signature is just 64 B, so the ratio the panel prints rounds to 52. The header and payload segments are unchanged; the signature segment alone drives the token growth.',
   },
   // hsm-pqc
   'hsm-pqc/pkcs11-simulator': {
@@ -729,7 +729,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
       'In Step 3 (Encapsulate: Derive Session Key), the detail contrasts the new v3.2 encapsulate call with the classic wrap-key call. After the call returns, what leaves the HSM and what stays inside?',
     options: [
       'The derived AES key is exported so the peer can use it; the ciphertext stays inside',
-      'Only the 1,088-byte KEM ciphertext leaves; the derived AES session key is created as a new key object on the token (CKA_EXTRACTABLE follows the template)',
+      'Only the 1,088 B KEM ciphertext leaves; the derived AES session key is created as a new key object on the token (CKA_EXTRACTABLE follows the template)',
       'Both the ciphertext and the AES key are returned, like a classic RSA-OAEP wrap',
     ],
     answer: 1,
@@ -745,7 +745,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
       'About 99x (3,168 B vs 32 B) — KMIP message buffers, TLS record sizes and database columns',
     ],
     answer: 2,
-    why: 'Lattice key material is orders of magnitude bigger than elliptic-curve material: an ML-KEM-1024 secret key is 3,168 bytes against 32 bytes for a P-256 key. Every hop that stores or transports the key — protocol buffers, TLS records and database columns — must be sized for that before PQC keys are created.',
+    why: 'Lattice key material is orders of magnitude bigger than elliptic-curve material: an ML-KEM-1024 secret key is 3,168 B against 32 B for a P-256 key. Every hop that stores or transports the key — protocol buffers, TLS records and database columns — must be sized for that before PQC keys are created.',
   },
   'kms-pqc/aws-policy-lab': {
     prompt:
@@ -791,7 +791,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
       'The NIST level rises from 1 to 3, which is why the signature is larger',
     ],
     answer: 0,
-    why: "The small and fast variants of a parameter set share the same security level, hash function and 32-byte public key; they differ in how the hypertree is shaped. The 'f' layout signs faster but must include a longer authentication path, so its signature is more than twice the size of the 's' layout's.",
+    why: "The small and fast variants of a parameter set share the same security level, hash function and 32 B public key; they differ in how the hypertree is shaped. The 'f' layout signs faster but must include a longer authentication path, so its signature is more than twice the size of the 's' layout's.",
   },
   'slh-dsa/sign-verify': {
     prompt:
@@ -905,7 +905,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
       'Because ML-KEM-768 needs one fewer round trip, which cancels out its larger messages',
     ],
     answer: 1,
-    why: 'Over a satellite link, latency is dominated by propagation delay times the number of round trips, and a KEM-based handshake needs the same number of rounds as the classical key exchange. The PQC cost shows up as payload instead: 1,184 B key + 1,088 B ciphertext = 2,272 bytes per round (FIPS 203) against 64 against 64, which is the 35.5x overhead ratio, and matters most where every handshake is repeated for SEU-driven key refresh.',
+    why: 'Over a satellite link, latency is dominated by propagation delay times the number of round trips, and a KEM-based handshake needs the same number of rounds as the classical key exchange. The PQC cost shows up as payload instead: 1,184 B key + 1,088 B ciphertext = 2,272 B per round (FIPS 203) against 64 against 64, which is the 35.5x overhead ratio, and matters most where every handshake is repeated for SEU-driven key refresh.',
   },
   'aerospace-pqc/fleet-interoperability-matrix': {
     prompt:
@@ -1003,14 +1003,14 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
   },
   'iot-pqc/cert-chain': {
     prompt:
-      'Set the root to ML-DSA-87 and the intermediate to ML-DSA-44. Why is the intermediate certificate 6,239 bytes?',
+      'Set the root to ML-DSA-87 and the intermediate to ML-DSA-44. Why is the intermediate certificate 6,239 B?',
     options: [
       'Its own public key is counted twice',
-      "It carries the root's 4,627-byte ML-DSA-87 signature",
+      "It carries the root's 4,627 B ML-DSA-87 signature",
       'The root certificate is embedded inside it',
     ],
     answer: 1,
-    why: "A certificate holds its issuer's signature (RFC 5280 signatureValue), so the intermediate carries ML-DSA-87's 4,627 bytes next to its own 1,312-byte ML-DSA-44 key.",
+    why: "A certificate holds its issuer's signature (RFC 5280 signatureValue), so the intermediate carries ML-DSA-87's 4,627 B next to its own 1,312 B ML-DSA-44 key.",
   },
   'ot-pqc/zone-conduit-planner': {
     prompt: 'At the defaults, what drives the score of the Basic control zone?',
@@ -1044,7 +1044,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     prompt:
       'At the defaults (2 MB/s SPI flash, 120 MHz), which algorithm has the longest Verify time in the comparison table?',
     options: [
-      'ML-DSA-44 — its 2,420-byte signature makes it the slowest',
+      'ML-DSA-44 — its 2,420 B signature makes it the slowest',
       'LMS H10/W4 — hash-based verification needs thousands of hash calls',
       'RSA-3072 — about 25 M cycles in software, roughly 211 ms at 120 MHz',
     ],
@@ -1056,7 +1056,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
       'In the V2X Channel Load panel, at roughly how many vehicles do ML-DSA-44 signatures alone fill the 6 Mbps channel?',
     options: ['About 30', 'About 112', 'About 1,171'],
     answer: 0,
-    why: 'Each vehicle sends 10 BSMs per second, so ML-DSA-44 adds 10 × 2,420 bytes × 8 = 193.6 kbps per vehicle; 6 Mbps divided by that is about 31, so ~30 vehicles saturate the channel on signature bytes alone. 112 is the FN-DSA-512 figure and 1,171 the ECDSA P-256 one; the model ignores payload, headers, certificates and MAC overhead, so real congestion comes sooner.',
+    why: 'Each vehicle sends 10 BSMs per second, so ML-DSA-44 adds 10 × 2,420 B × 8 = 193.6 kbps per vehicle; 6 Mbps divided by that is about 31, so ~30 vehicles saturate the channel on signature bytes alone. 112 is the FN-DSA-512 figure and 1,171 the ECDSA P-256 one; the model ignores payload, headers, certificates and MAC overhead, so real congestion comes sooner.',
   },
   // ai-security-pqc
   'ai-security-pqc/agentic-commerce-simulator': {

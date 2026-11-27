@@ -615,7 +615,7 @@ export const PERSONA_STEP_HINTS: Record<PersonaId, Record<string, PersonaStepHin
       hintBeginner:
         'Certificates and signing keys have different lifetimes throughout your system. Root CAs can last 20+ years; leaf certs are typically 1-2 years.',
       hintExpert:
-        'Map the full chain: root CA (10-30yr), intermediate CAs (5-10yr), leaf TLS (90d-2yr), code signing (3-5yr), firmware signing (device lifetime), mTLS client certs.',
+        'Map the full chain: root CA (10-30 yr), intermediate CAs (5-10 yr), leaf TLS (90d-2 yr), code signing (3-5 yr), firmware signing (device lifetime), mTLS client certs.',
     },
     scale: {
       hint: 'Include systems that consume cryptographic services indirectly (e.g., microservices calling an internal CA or KMS).',
@@ -826,7 +826,7 @@ export const PERSONA_STEP_HINTS: Record<PersonaId, Record<string, PersonaStepHin
       hintBeginner:
         'How long are your certificates valid? Check your TLS certs, SSH keys, and any CA certificates you manage.',
       hintExpert:
-        'Map all credential lifetimes: root CA (10-30yr), intermediate CA (3-10yr), TLS leaf (publicly trusted certificates issued from 15 March 2026 are capped at 200 days by the CA/Browser Forum Baseline Requirements; private PKI follows your own policy), SSH host keys (rotation schedule), code signing (3-5yr).',
+        'Map all credential lifetimes: root CA (10-30 yr), intermediate CA (3-10 yr), TLS leaf (publicly trusted certificates issued from 15 March 2026 are capped at 200 days by the CA/Browser Forum Baseline Requirements; private PKI follows your own policy), SSH host keys (rotation schedule), code signing (3-5 yr).',
     },
     scale: {
       hint: 'Count production systems: servers, containers, IoT devices, network appliances, and HSMs that use crypto operations.',
