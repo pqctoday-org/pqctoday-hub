@@ -49,14 +49,13 @@ describe('LibraryViewRedesign (grammar)', { timeout: 60_000 }, () => {
     ).toBeInTheDocument()
   })
 
-  it('the type facet writes ?type=<slug> and the cards/table switch (in the Filters sheet) writes ?view=table', () => {
+  it('the type facet writes ?type=<slug> and the Rows/Cards/Table switch writes ?view=table', () => {
     renderAt('')
     const filter = within(screen.getByRole('group', { name: 'Filter' }))
     // The first pill is All; the next is the document type with most documents.
     expect(filter.getAllByRole('button')[0]).toHaveTextContent('All')
     fireEvent.click(filter.getAllByRole('button')[1])
     expect(params().get('type')).toMatch(/^[a-z0-9-]+$/)
-    fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Table' }))
     expect(params().get('view')).toBe('table')
     expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(

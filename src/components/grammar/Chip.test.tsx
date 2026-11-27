@@ -9,7 +9,8 @@ import { loadTokens } from '@/styles/tokenContrast'
 const HANDOFF_WORDS: Record<Exclude<ChipFamily, 'category'>, string[]> = {
   severity: ['Critical', 'High', 'Medium', 'Low'],
   lifecycle: ['Final', 'Active', 'Draft', 'Pilot', 'Superseded', 'Expired'],
-  source: ['Authoritative source', 'Reviewed', 'Not yet reviewed', 'Confidence'],
+  // Trust is the Library's word for its trust score (4.229 design round): "Trust 84".
+  source: ['Authoritative source', 'Reviewed', 'Not yet reviewed', 'Confidence', 'Trust'],
   freshness: ['New', 'Updated', 'Verified'],
   howItRuns: ['Real cryptography', 'Protocol model', 'Calculator', 'Simulation', 'Sandbox only'],
   outputKind: [
@@ -86,6 +87,7 @@ describe('Chip', () => {
 
   it('writes Confidence with its number and Verified with a date in the shared form', () => {
     expect(chipLabel({ family: 'source', word: 'Confidence', value: 84 })).toBe('Confidence 84')
+    expect(chipLabel({ family: 'source', word: 'Trust', value: 84 })).toBe('Trust 84')
     expect(chipLabel({ family: 'freshness', word: 'Verified', date: '2026-11-18' })).toBe(
       'Verified 18 Nov 2026'
     )

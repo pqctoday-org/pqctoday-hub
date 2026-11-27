@@ -144,7 +144,6 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'sector',
       'tier',
       'algo',
-      'status',
       'nice',
       'prof',
     ],

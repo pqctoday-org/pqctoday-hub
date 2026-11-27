@@ -83,6 +83,7 @@ describe('shared parts, mockup look', () => {
         facets={[{ slug: 'rfc', label: 'RFC' }]}
         value={null}
         onFacetChange={() => {}}
+        // eslint-disable-next-line no-restricted-syntax -- a stand-in control for the slot
         extra={<button type="button">New & updated</button>}
       />
     )

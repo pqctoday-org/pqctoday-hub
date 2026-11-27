@@ -67,6 +67,8 @@ describe('every grammar key is classified (resource vs view/filter)', () => {
       'sector',
       'tier',
       'algo',
+      'nice',
+      'prof',
     ],
     '/patents': [
       'tab',

@@ -136,7 +136,6 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'sector',
     'tier',
     'algo',
-    'status',
     'nice',
     'prof',
   ],

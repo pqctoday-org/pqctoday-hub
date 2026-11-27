@@ -26,6 +26,7 @@ import {
   EngineBar,
   EvidenceChip,
   Expander,
+  FacetColumn,
   FacetPill,
   FormulaLine,
   FilterRow,
@@ -230,7 +231,7 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
   },
   {
     id: 'buttons',
-    covers: ['RoleButton', 'FacetPill'],
+    covers: ['RoleButton', 'FacetPill', 'FacetColumn'],
     render: () => (
       <div className="flex flex-wrap items-center gap-2">
         <RoleButton emphasis="primary">Try it</RoleButton>
@@ -239,6 +240,19 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
         <RoleButton dense>Dense</RoleButton>
         <RoleButton className="max-w-40">A long label that wraps onto more lines</RoleButton>
         <FacetPill label="High" pressed onToggle={noop} count={12} />
+        <FacetColumn
+          groups={[
+            {
+              id: 'quick',
+              title: 'Quick views',
+              items: [
+                { id: 'all', label: 'All documents', count: 75, pressed: true, onToggle: noop },
+                { id: 'new', label: 'New & updated', count: 4, pressed: false, onToggle: noop },
+              ],
+            },
+            { id: 'org', title: 'Organization', defaultOpen: false, children: <p>Choices</p> },
+          ]}
+        />
         <FacetPill label="Low" pressed={false} onToggle={noop} />
       </div>
     ),
@@ -325,6 +339,19 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
             title="Archive exposure"
             meta={['Issued by PQC Today', 'Published 18 Nov 2026']}
             chips={<Chip family="severity" word="High" />}
+            onOpen={noop}
+          />
+          <RecordRow
+            tag="THR:B"
+            title="A rich row"
+            before={<Chip family="category" word="Standard" />}
+            meta={['FIPS 203', 'NIST', '13 Aug 2024', 'PDF · 1.2 MB · a long read']}
+            metaLimit={4}
+            summary="One line of what the record is."
+            topics={['KEM', '2 revs']}
+            chips={<Chip family="source" word="Trust" value={84} />}
+            // eslint-disable-next-line no-restricted-syntax -- a stand-in control for the slot
+            actions={<button type="button">Open source</button>}
             onOpen={noop}
           />
         </ul>

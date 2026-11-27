@@ -466,6 +466,20 @@ export interface RecordRowProps {
   chips?: React.ReactNode
   /** A chip before the title (the record's type: "Standard"). */
   before?: React.ReactNode
+  /** More than two meta fields ("NIST · 13 Aug 2024 · 2.5 MB"): how many to show (default 2). */
+  metaLimit?: number
+  /** One line of what the record is, under the meta line (a rich row). */
+  summary?: string
+  /** Extra lines under the summary: a source note, a scope warning. */
+  details?: React.ReactNode
+  /** Topic labels under the summary, as small chips. */
+  topics?: string[]
+  /**
+   * Controls that belong to the row but not to the whole-row button (a bookmark, an Open source
+   * link, a review badge), drawn at the right inside the row's own box. A row that has them takes
+   * its box from the row, not from the button, so a control is never inside another control.
+   */
+  actions?: React.ReactNode
   /** Show the whole title, wrapping onto more lines, instead of one line cut with an ellipsis (a title the reader must see in full). */
   wrap?: boolean
   /** Opens the viewer. The whole row is the control. */
@@ -492,6 +506,11 @@ export function RecordRow({
   chips,
   before,
   wrap,
+  metaLimit = 2,
+  summary,
+  details,
+  topics,
+  actions,
   onOpen,
   selected,
   className,
@@ -500,8 +519,18 @@ export function RecordRow({
   trailing,
   hint,
 }: RecordRowProps) {
+  const own = !!actions
   return (
-    <li className={leading || trailing ? 'flex items-center gap-2' : undefined}>
+    <li
+      className={cn(
+        (leading || trailing) && 'flex items-center gap-2',
+        own &&
+          cn(
+            'flex flex-wrap items-center rounded-2xl border bg-card text-card-foreground md:flex-nowrap',
+            selected ? 'border-2 border-highlight-border bg-highlight' : 'border-border'
+          )
+      )}
+    >
       {leading}
       <StoryRow
         as="div"
@@ -520,22 +549,23 @@ export function RecordRow({
             onOpen(tag)
           }
         }}
-        tone={selected ? 'highlight' : 'default'}
+        tone={selected && !own ? 'highlight' : 'default'}
         padding="none"
         className={cn(
           'flex min-h-[44px] cursor-pointer items-center gap-2.5 px-3 py-2',
-          selected && 'border-2',
+          selected && !own && 'border-2',
+          own && 'min-w-0 flex-1 border-0 bg-transparent max-md:flex-wrap',
           (leading || trailing) && 'min-w-0 flex-1',
           'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
           className
         )}
       >
-        {before && <div className="shrink-0">{before}</div>}
+        {before && <div className="shrink-0 self-start pt-0.5">{before}</div>}
         <div className="min-w-0 flex-1">
           <p
             className={cn(
               'text-[13.5px] font-extrabold leading-[1.1] text-card-foreground',
-              wrap ? 'break-words' : 'line-clamp-1'
+              wrap ? 'break-words' : own ? 'line-clamp-2' : 'line-clamp-1'
             )}
           >
             {title}
@@ -548,15 +578,62 @@ export function RecordRow({
           </p>
           {meta && meta.length > 0 && (
             <p className="line-clamp-1 text-xs leading-[1.2] text-muted-foreground">
-              {meta.slice(0, 2).join(' · ')}
+              {meta.slice(0, metaLimit).join(' · ')}
             </p>
           )}
+          {summary && (
+            <p className="mt-1 line-clamp-1 text-xs leading-snug text-muted-foreground">
+              {summary}
+            </p>
+          )}
+          {((topics && topics.length > 0) || details) && (
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+              {topics && topics.length > 0 && (
+                <ul className="flex flex-wrap gap-1" aria-label="Topics">
+                  {topics.map((t) => (
+                    <li
+                      key={t}
+                      className="rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground"
+                    >
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {details}
+            </div>
+          )}
         </div>
-        <div className="flex shrink-0 items-center gap-2.5">
-          {chips}
-          <ChevronRight size={16} strokeWidth={3} aria-hidden="true" className="text-primary" />
-        </div>
+        {chips && (
+          <div
+            className={cn(
+              'flex shrink-0 items-center gap-2',
+              own && 'max-md:w-full max-md:flex-wrap'
+            )}
+          >
+            {chips}
+          </div>
+        )}
+        {!own && (
+          <ChevronRight
+            size={16}
+            strokeWidth={3}
+            aria-hidden="true"
+            className="shrink-0 text-primary"
+          />
+        )}
       </StoryRow>
+      {actions && (
+        <div className="flex shrink-0 items-center gap-1 pr-2 max-md:w-full max-md:justify-end max-md:pb-1">
+          {actions}
+          <ChevronRight
+            size={16}
+            strokeWidth={3}
+            aria-hidden="true"
+            className="shrink-0 text-primary max-md:hidden"
+          />
+        </div>
+      )}
       {trailing}
     </li>
   )

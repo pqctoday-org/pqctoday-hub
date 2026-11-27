@@ -1,13 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
 import { libraryData } from '@/data/libraryData'
-import {
-  documentTypeCounts,
-  lensIdsOf,
-  lensOptions,
-  pageFilterMisses,
-  statusTileOf,
-} from './libraryLens'
+import { documentTypeCounts, lensIdsOf, lensOptions, pageFilterMisses } from './libraryLens'
 
 const NO_LENS = { nice: null, prof: null }
 
@@ -20,32 +14,21 @@ describe('libraryLens', () => {
     expect(counts.reduce((n, c) => n + c.count, 0)).toBe(typed)
   })
 
-  it('sorts a document under one status tile, or none', () => {
-    expect(statusTileOf({ documentStatus: 'Published' })).toBe('published')
-    expect(statusTileOf({ documentStatus: 'Active' })).toBe('active')
-    expect(statusTileOf({ documentStatus: 'Unverified — needs review' })).toBe('unreviewed')
-    expect(statusTileOf({ documentStatus: 'Final' })).toBeNull()
-  })
-
   it('offers only lens values that at least one document has, and leaves out documents with no lesson', () => {
     const areas = lensOptions(libraryData, 'nice')
     expect(areas.length).toBeGreaterThan(0)
     const withLesson = libraryData.find((d) => lensIdsOf(d, 'nice').length > 0)!
     const nice = lensIdsOf(withLesson, 'nice')[0]
-    expect(
-      pageFilterMisses(withLesson, { docType: null, status: null, lens: { ...NO_LENS, nice } })
-    ).toEqual([])
+    expect(pageFilterMisses(withLesson, { docType: null, lens: { ...NO_LENS, nice } })).toEqual([])
     const noLesson = libraryData.find((d) => lensIdsOf(d, 'nice').length === 0)
     if (noLesson)
-      expect(
-        pageFilterMisses(noLesson, { docType: null, status: null, lens: { ...NO_LENS, nice } })
-      ).toEqual(['nice'])
+      expect(pageFilterMisses(noLesson, { docType: null, lens: { ...NO_LENS, nice } })).toEqual([
+        'nice',
+      ])
   })
 
   it('names the URL keys that exclude a document', () => {
     const d = libraryData.find((x) => x.documentType === 'Standard')!
-    expect(pageFilterMisses(d, { docType: 'RFC', status: 'active', lens: NO_LENS })).toEqual(
-      statusTileOf(d) === 'active' ? ['type'] : ['type', 'status']
-    )
+    expect(pageFilterMisses(d, { docType: 'RFC', lens: NO_LENS })).toEqual(['type'])
   })
 })

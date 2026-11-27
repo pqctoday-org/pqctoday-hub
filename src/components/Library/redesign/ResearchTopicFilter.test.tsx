@@ -146,9 +146,10 @@ describe('Library page — research topic facet', { timeout: 90_000 }, () => {
 
     renderPage('?topic=cryptanalysis&prefs=off')
     expect(shownCount()).toBe(expected)
-    // The facet is shown in the Filters sheet.
-    fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
-    expect(screen.getByRole('button', { name: 'Research topic' })).toBeInTheDocument()
+    // The facet is shown in the left column (its group opens by itself while a topic is set).
+    expect(screen.getAllByRole('button', { name: 'Research topic' }).length).toBeGreaterThanOrEqual(
+      2
+    )
 
     fireEvent.click(
       within(screen.getByRole('group', { name: 'Active filters' })).getByRole('button', {
