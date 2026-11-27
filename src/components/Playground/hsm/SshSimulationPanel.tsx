@@ -26,7 +26,12 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router'
 import { Chip, RoleButton, verbLabel } from '@/components/grammar'
-import { readAlgAddress, useAlgAddress } from '../toolFrame/useToolAddress'
+import {
+  readAlgAddress,
+  readTabAddress,
+  useAlgAddress,
+  useTabAddress,
+} from '../toolFrame/useToolAddress'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 
@@ -69,6 +74,9 @@ function ts() {
   return new Date().toISOString().slice(11, 23)
 }
 
+const SSH_OUTPUT_TABS = ['run-log', 'pkcs11-calls', 'wire-packets', 'config'] as const
+type SshOutputTab = (typeof SSH_OUTPUT_TABS)[number]
+
 export function SshSimulationPanel() {
   const { moduleRef, hSessionRef, isReady, autoInit, hsmKeys, removeHsmKey, clearHsmKeys } =
     useHsmContext()
@@ -84,6 +92,11 @@ export function SshSimulationPanel() {
       'mlkem768-curve25519-sha256'
   )
   useAlgAddress(pqcKex)
+  // The output tabs are in the address too (?tab=, the slug of the visible label; Run Log, the first, leaves it).
+  const [outputTab, setOutputTab] = useState<SshOutputTab>(
+    () => readTabAddress(SSH_OUTPUT_TABS) ?? 'run-log'
+  )
+  useTabAddress(outputTab, 'run-log')
   const [pqcHostKey, setPqcHostKey] = useState<SshHostKeyAlg>('ssh-mldsa-65')
   const [classicalResult, setClassicalResult] = useState<SshHandshakeResult | undefined>()
   const [pqcResult, setPqcResult] = useState<SshHandshakeResult | undefined>()
@@ -484,17 +497,17 @@ export function SshSimulationPanel() {
       <SshComparisonPanel classical={classicalResult} pqc={pqcResult} />
 
       {/* Tabs: logs + PKCS#11 + wire packets */}
-      <Tabs defaultValue="logs">
+      <Tabs value={outputTab} onValueChange={(v) => setOutputTab(v as SshOutputTab)}>
         <TabsList>
-          <TabsTrigger value="logs">Run Log</TabsTrigger>
-          <TabsTrigger value="pkcs11">PKCS#11 Calls</TabsTrigger>
-          <TabsTrigger value="wire">
+          <TabsTrigger value="run-log">Run Log</TabsTrigger>
+          <TabsTrigger value="pkcs11-calls">PKCS#11 Calls</TabsTrigger>
+          <TabsTrigger value="wire-packets">
             Wire Packets{allWirePackets.length > 0 ? ` (${allWirePackets.length})` : ''}
           </TabsTrigger>
           <TabsTrigger value="config">Config</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="logs">
+        <TabsContent value="run-log">
           <div className="glass-panel p-3 h-48 overflow-y-auto font-mono text-xs space-y-0.5">
             {logs.length === 0 ? (
               <p className="text-muted-foreground italic">
@@ -516,7 +529,7 @@ export function SshSimulationPanel() {
           </div>
         </TabsContent>
 
-        <TabsContent value="pkcs11">
+        <TabsContent value="pkcs11-calls">
           <div className="flex items-center justify-between px-3 py-2 border-b border-border mb-2">
             <span className="text-xs font-medium text-muted-foreground">PKCS#11 CALLS</span>
             <Button
@@ -558,7 +571,7 @@ export function SshSimulationPanel() {
           />
         </TabsContent>
 
-        <TabsContent value="wire" className="flex flex-col gap-2">
+        <TabsContent value="wire-packets" className="flex flex-col gap-2">
           <p className="text-[10px] text-muted-foreground px-2 pt-1">
             Real runs: the message sequence is the genuine RFC 4253/4252 flow and the KEX-share /
             signature sizes are the handshake&apos;s actual values; framing bytes are nominal (the

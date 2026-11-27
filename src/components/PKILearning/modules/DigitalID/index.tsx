@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo, useCallback } from 'react'
+import { useStepAddress } from '@/components/Playground/toolFrame/useToolAddress'
 import { Shield, FileText, PenTool, Building2, CheckSquare } from 'lucide-react'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useHSM } from '@/hooks/useHSM'
@@ -80,6 +81,7 @@ export const DigitalIDModule: React.FC<{ onBack?: () => void }> = ({ onBack }) =
   const [currentStep, setCurrentStep] = useState(
     () => getModuleDeepLink({ maxStep: WORKSHOP_STEPS.length - 1 }).initialStep
   )
+  useStepAddress(currentStep)
   const [wallet, setWallet] = useState<WalletInstance>(INITIAL_WALLET)
   // One PKCS#11 session for the whole workshop: the wallet is a single physical
   // device, so a key generated in one actor's step (e.g. PID Issuer) must still

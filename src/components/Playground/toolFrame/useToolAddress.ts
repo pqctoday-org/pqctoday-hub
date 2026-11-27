@@ -45,3 +45,18 @@ export function readAlgAddress<T extends string>(allowed: readonly T[]): T | nul
   if (v === null) return null
   return allowed.find((a) => a.toLowerCase() === v.toLowerCase()) ?? null
 }
+
+/**
+ * Write the tab a tool shows to `?tab=` (the slug of the tab's visible label). The first tab, the
+ * tool's default, leaves the address.
+ */
+export function useTabAddress(slug: string, defaultSlug: string): void {
+  useWriteParam('tab', slug === defaultSlug ? null : slug)
+}
+
+/** The tab `?tab=` names, when it is one of the tool's own tabs; otherwise null. */
+export function readTabAddress<T extends string>(allowed: readonly T[]): T | null {
+  if (typeof window === 'undefined') return null
+  const v = new URLSearchParams(window.location.search).get('tab')
+  return v === null ? null : (allowed.find((a) => a === v) ?? null)
+}

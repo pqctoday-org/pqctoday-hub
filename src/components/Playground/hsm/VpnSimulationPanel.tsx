@@ -18,7 +18,12 @@ import {
   Loader2,
 } from 'lucide-react'
 import { Link } from 'react-router'
-import { readAlgAddress, useAlgAddress } from '../toolFrame/useToolAddress'
+import {
+  readAlgAddress,
+  readTabAddress,
+  useAlgAddress,
+  useTabAddress,
+} from '../toolFrame/useToolAddress'
 import { RoleButton, verbLabel } from '@/components/grammar'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -585,6 +590,11 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
     )
   })
   useAlgAddress(selectedMode)
+  // The Form or Config view is in the address too (?tab=config; Form, the first, leaves it).
+  const [lens, setLens] = useState<'form' | 'config'>(
+    () => readTabAddress(['form', 'config'] as const) ?? 'form'
+  )
+  useTabAddress(lens, 'form')
   const selectedModeRef = React.useRef<IKEv2Mode>(selectedMode)
   React.useEffect(() => {
     selectedModeRef.current = selectedMode
@@ -3633,13 +3643,17 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           </div>
         </div>
       )}
-      <Tabs defaultValue="ui" className="w-full">
+      <Tabs
+        value={lens}
+        onValueChange={(v) => setLens(v === 'config' ? 'config' : 'form')}
+        className="w-full"
+      >
         <TabsList className="mb-4">
-          <TabsTrigger value="ui">Form</TabsTrigger>
-          <TabsTrigger value="raw">Config</TabsTrigger>
+          <TabsTrigger value="form">Form</TabsTrigger>
+          <TabsTrigger value="config">Config</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="ui" className="animate-fade-in mt-0">
+        <TabsContent value="form" className="animate-fade-in mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-card border border-border p-4 rounded-xl">
             <div className="space-y-3">
               <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
@@ -3768,7 +3782,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           </div>
         </TabsContent>
 
-        <TabsContent value="raw" className="animate-fade-in mt-0">
+        <TabsContent value="config" className="animate-fade-in mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-wider">
