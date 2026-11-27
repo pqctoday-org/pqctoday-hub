@@ -15,7 +15,8 @@ import { verbLabel } from './verbs'
 export interface ProvenanceLineProps {
   /** A person at PQC Today has reviewed the record. */
   reviewed: boolean
-  /** The text was drafted by AI before review. */
+  /** The text was drafted before review. The line then reads "Reviewed by PQC Today"
+   *  and does not say how the draft was made (owner decision). */
   draftedByAi?: boolean
   /** When the record was last verified. Without it the line reads "Not yet reviewed". */
   verified?: DateInput | null
@@ -24,13 +25,12 @@ export interface ProvenanceLineProps {
   className?: string
 }
 
-/** "✓ Reviewed · Drafted by AI · reviewed by PQC Today · verified 11 Aug 2026 · Source ›" */
+/** "✓ Reviewed · verified 11 Aug 2026 · Source ›"; drafted text: "✓ Reviewed by PQC Today · verified …" */
 export function provenanceText(
   p: Pick<ProvenanceLineProps, 'reviewed' | 'draftedByAi' | 'verified'>
 ): string {
   if (!p.reviewed || p.verified === null || p.verified === undefined) return 'Not yet reviewed'
-  const parts = ['✓ Reviewed']
-  if (p.draftedByAi) parts.push('Drafted by AI', 'reviewed by PQC Today')
+  const parts = [p.draftedByAi ? '✓ Reviewed by PQC Today' : '✓ Reviewed']
   parts.push(`verified ${formatDate(p.verified, 'day')}`)
   return parts.join(' · ')
 }

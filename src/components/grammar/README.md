@@ -91,3 +91,4 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
 ## Change log of published props
 
 - 4.229.0: first publication.
+- 4.229.0: `ProvenanceLine` with `draftedByAi` reads "✓ Reviewed by PQC Today" (no wording about how the draft was made). Props unchanged.

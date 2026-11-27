@@ -38,7 +38,7 @@ describe('verb dictionary', () => {
 describe('fixed lines', () => {
   it('provenance line: reviewed with a date, or "Not yet reviewed"', () => {
     expect(provenanceText({ reviewed: true, draftedByAi: true, verified: '2026-08-11' })).toBe(
-      '✓ Reviewed · Drafted by AI · reviewed by PQC Today · verified 11 Aug 2026'
+      '✓ Reviewed by PQC Today · verified 11 Aug 2026'
     )
     expect(provenanceText({ reviewed: true, verified: null })).toBe('Not yet reviewed')
     render(<ProvenanceLine reviewed verified="2026-08-11" sourceHref="https://example.org" />)
