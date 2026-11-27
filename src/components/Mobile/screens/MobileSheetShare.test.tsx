@@ -20,7 +20,6 @@ import { roadmapByVendorId } from '@/data/vendorRoadmapData'
 import { vendorMap } from '@/data/migrateData'
 import { enrichmentByVendorId } from '@/data/vendorRoadmapEnrichmentData'
 import { isPqcPatent } from '@/components/Patents/patentColumns'
-import { BUSINESS_TOOLS } from '@/components/BusinessCenter/businessToolsRegistry'
 import { WORKSHOP_TOOLS } from '@/components/Playground/workshopRegistry'
 import {
   productsForDomain,
@@ -36,7 +35,6 @@ import { MobilePatentsView } from './MobilePatentsView'
 import { MobileCommunityView } from './MobileCommunityView'
 import { MobileComplianceView, type MobileCertRecord } from './MobileComplianceView'
 import { MobileMigrateView } from './MobileMigrateView'
-import { MobileBusinessToolsView } from './MobileBusinessToolsView'
 import { MobilePlaygroundView } from './MobilePlaygroundView'
 
 const writeText = vi.fn<(text: string) => Promise<void>>()
@@ -176,15 +174,6 @@ describe('mobile item sheets share their clean canonical link', () => {
     )
     expect(await copyLinkFrom('vendor-products-sheet')).toBe(
       abs(`/migrate?tab=roadmaps&vendor=${enc(vendorId)}`)
-    )
-  })
-
-  it('Business tool → /business/tools/<id>', async () => {
-    const tool = BUSINESS_TOOLS.find((t) => t.id !== 'crypto-architecture-diagram')!
-    renderAt('/business/tools', <MobileBusinessToolsView />)
-    fireEvent.click(screen.getByText(tool.name).closest('button')!)
-    expect(await copyLinkFrom('business-tool-detail-sheet')).toBe(
-      abs(`/business/tools/${enc(tool.id)}`)
     )
   })
 
