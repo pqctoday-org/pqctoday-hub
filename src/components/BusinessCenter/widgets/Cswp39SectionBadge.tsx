@@ -9,6 +9,7 @@
  * the surrounding ArtifactPlaceholder's create-on-click handler.
  */
 import { useState, useRef } from 'react'
+import { Chip } from '@/components/grammar'
 import { CSWP39_SECTIONS, type CSWP39Section } from '@/components/Compliance/cswp39Data'
 
 export interface Cswp39SectionBadgeProps {
@@ -73,9 +74,9 @@ export function Cswp39SectionBadge({ sectionRef, subSection }: Cswp39SectionBadg
             setOpen((o) => !o)
           }
         }}
-        className="text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0 bg-muted text-muted-foreground border border-border cursor-help hover:bg-muted/80"
+        className="inline-flex shrink-0 cursor-help rounded-full focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
       >
-        {sectionRef}
+        <Chip family="category" word={sectionRef} />
       </span>
       {open && parent && (
         <span

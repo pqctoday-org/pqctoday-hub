@@ -3,21 +3,12 @@
 // Educational catalog evidence cues. These statistics describe the tracked
 // rows only; they are not an estate, vendor-risk or compliance assessment.
 import { useMemo, useState } from 'react'
-import { AlertTriangle, Users, ShieldOff, Globe2 } from 'lucide-react'
+import { StatTiles } from '@/components/grammar'
 import { useSelectedProductIds } from '@/store/useMigrateSelectionStore'
 import { classifyProductDomain } from '@/data/migrationAssets'
 import { DeepLinkNotice } from '../../common/DeepLinkNotice'
-import { useVendorConcentrationRisks, type RiskCard } from './vendorConcentrationRisk'
+import { useVendorConcentrationRisks } from './vendorConcentrationRisk'
 import { resolveDomainRef, resolveProductRef } from './workbenchCatalog'
-
-// Icons are this panel's own presentational concern (the shared hook only
-// knows about numbers), keyed by the same `key` the hook emits.
-const RISK_ICON: Record<RiskCard['key'], typeof Users> = {
-  'single-source': AlertTriangle,
-  'vendor-concentration': Users,
-  'cert-gap': ShieldOff,
-  geographic: Globe2,
-}
 
 export function VendorConcentrationRiskPanel({ openRef }: { openRef?: string } = {}) {
   const risks = useVendorConcentrationRisks()
@@ -51,42 +42,22 @@ export function VendorConcentrationRiskPanel({ openRef }: { openRef?: string } =
           evidence on the Replace tab.
         </p>
       )}
-      <div>
-        <h3 className="text-sm font-semibold font-display text-heading">
-          Catalog concentration &amp; evidence signals
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          {selectedCount > 0
-            ? `Describes the ${selectedCount} catalog example${selectedCount !== 1 ? 's' : ''} you selected; it is not an assessment of your estate or suppliers.`
-            : 'Describes the full tracked catalog. These review cues are not likelihood, vendor-risk, suitability or compliance scores.'}
-        </p>
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {risks.map((risk) => {
-          const Icon = RISK_ICON[risk.key]
-          return (
-            <div
-              key={risk.key}
-              className={`rounded-xl border p-4 ${
-                risk.severe
-                  ? 'border-status-warning/40 bg-status-warning/5'
-                  : 'border-border bg-card/30'
-              }`}
-            >
-              <div
-                className={`flex items-center gap-2 text-xs font-semibold ${
-                  risk.severe ? 'text-status-warning' : 'text-muted-foreground'
-                }`}
-              >
-                <Icon size={14} aria-hidden />
-                {risk.title}
-              </div>
-              <p className="mt-1.5 text-xl font-bold text-foreground">{risk.headline}</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{risk.detail}</p>
-            </div>
-          )
-        })}
-      </div>
+      <StatTiles
+        title="Catalog concentration & evidence signals"
+        hideTitle={false}
+        tiles={risks.map((risk) => ({
+          id: risk.key,
+          label: risk.title,
+          value: risk.headline,
+          hint: risk.detail,
+          origin: { word: 'Catalogue' as const },
+        }))}
+      />
+      <p className="type-small text-muted-foreground">
+        {selectedCount > 0
+          ? `Describes the ${selectedCount} catalog example${selectedCount !== 1 ? 's' : ''} you selected; it is not an assessment of your estate or suppliers.`
+          : 'Describes the full tracked catalog. These review cues are not likelihood, vendor-risk, suitability or compliance scores.'}
+      </p>
     </div>
   )
 }

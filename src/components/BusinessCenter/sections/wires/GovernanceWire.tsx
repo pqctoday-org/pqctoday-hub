@@ -10,7 +10,8 @@
 import React, { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ArrowRight, Briefcase, Calendar, ShieldAlert } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Chip, RoleButton } from '@/components/grammar'
+import { severityChipProps } from '@/components/Threats/threatGrammar'
 import type { BusinessMetrics } from '../../hooks/useBusinessMetrics'
 import { selectApplicableFrameworks } from '../../hooks/useBusinessMetrics'
 import { FrameworkDeadlineList } from '../../widgets/FrameworkDeadlineList'
@@ -32,15 +33,6 @@ const CRITICALITY_RANK: Record<ThreatData['criticality'], number> = {
   Medium: 2,
   Low: 1,
   Unrated: 0,
-}
-
-const CRITICALITY_STYLE: Record<ThreatData['criticality'], string> = {
-  Critical: 'bg-destructive/15 text-destructive border-destructive/30',
-  High: 'bg-status-error/15 text-status-error border-status-error/30',
-  'Medium-High': 'bg-status-warning/15 text-status-warning border-status-warning/30',
-  Medium: 'bg-status-warning/10 text-status-warning border-status-warning/20',
-  Low: 'bg-muted text-muted-foreground border-border',
-  Unrated: 'bg-muted/40 text-muted-foreground border-border',
 }
 
 function complianceUrl(industry?: string, country?: string): string {
@@ -68,14 +60,13 @@ function FrameworksBlock({ metrics }: { metrics: BusinessMetrics }) {
             Standards &amp; Regulations · {visible.length} tracked
           </span>
         </div>
-        <Button
-          variant="link"
-          size="sm"
+        <RoleButton
+          emphasis="quiet"
+          dense
           onClick={() => navigate(complianceUrl(metrics.industry, metrics.country))}
-          className="h-auto p-0 text-xs"
         >
           Manage on Compliance <ArrowRight size={12} className="ml-0.5" />
-        </Button>
+        </RoleButton>
       </div>
       {visible.length === 0 ? (
         <p className="text-xs text-muted-foreground py-2">
@@ -91,14 +82,13 @@ function FrameworksBlock({ metrics }: { metrics: BusinessMetrics }) {
             hidden={hidden}
             jurisdictionLabel={metrics.country || metrics.industry}
           />
-          <Button
-            variant="link"
-            size="sm"
+          <RoleButton
+            emphasis="quiet"
+            dense
             onClick={() => navigate(complianceUrl(metrics.industry, metrics.country))}
-            className="h-auto p-0 text-[11px] self-start"
           >
             Review on Compliance
-          </Button>
+          </RoleButton>
         </div>
       )}
     </div>
@@ -130,14 +120,10 @@ function ThreatRows({ rows }: { rows: ThreatData[] }) {
       {rows.map((t) => (
         <Link
           key={t.threatId}
-          to={`/threats?id=${encodeURIComponent(t.threatId)}`}
+          to={`/threats?open=${encodeURIComponent(t.threatId)}`}
           className="flex items-start gap-2 p-2 rounded border border-border bg-card/50 hover:border-primary/40 transition-colors"
         >
-          <span
-            className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border shrink-0 ${CRITICALITY_STYLE[t.criticality]}`}
-          >
-            {t.criticality}
-          </span>
+          <Chip {...severityChipProps(t.criticality)} className="shrink-0" />
           <p className="text-xs text-foreground/85 leading-relaxed flex-1 min-w-0">
             {t.description}
           </p>
@@ -187,16 +173,15 @@ function ThreatsBlock({ metrics }: { metrics: BusinessMetrics }) {
                 Threats · {industry} · top {own.length}
               </span>
             </div>
-            <Button
-              variant="link"
-              size="sm"
+            <RoleButton
+              emphasis="quiet"
+              dense
               onClick={() =>
                 navigate(threatsIndustryHref(labels.join(','), threatsData) ?? '/threats')
               }
-              className="h-auto p-0 text-xs"
             >
               Open Threats <ArrowRight size={12} className="ml-0.5" />
-            </Button>
+            </RoleButton>
           </div>
           <ThreatRows rows={own} />
         </div>
@@ -210,16 +195,15 @@ function ThreatsBlock({ metrics }: { metrics: BusinessMetrics }) {
                 Applies to every sector
               </span>
             </div>
-            <Button
-              variant="link"
-              size="sm"
+            <RoleButton
+              emphasis="quiet"
+              dense
               onClick={() =>
                 navigate(threatsIndustryHref('Cross-Industry', threatsData) ?? '/threats')
               }
-              className="h-auto p-0 text-xs"
             >
               Open Threats <ArrowRight size={12} className="ml-0.5" />
-            </Button>
+            </RoleButton>
           </div>
           <ThreatRows rows={crossIndustry} />
         </div>
@@ -239,14 +223,9 @@ function ContextChipsBlock({ metrics }: { metrics: BusinessMetrics }) {
           <p className="text-xs text-muted-foreground inline-flex items-center gap-1 flex-wrap">
             Business context not yet set — complete the assessment to populate industry +
             jurisdiction.
-            <Button
-              variant="link"
-              size="sm"
-              onClick={() => navigate('/assess')}
-              className="h-auto p-0 text-xs"
-            >
+            <RoleButton emphasis="quiet" dense onClick={() => navigate('/assess')}>
               Open Assess
-            </Button>
+            </RoleButton>
           </p>
         </div>
       </div>
@@ -258,24 +237,11 @@ function ContextChipsBlock({ metrics }: { metrics: BusinessMetrics }) {
       <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
         Business Requirements
       </span>
-      {metrics.industry && (
-        <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-primary/10 text-primary">
-          {metrics.industry}
-        </span>
-      )}
-      {metrics.country && (
-        <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-accent/10 text-accent">
-          {metrics.country}
-        </span>
-      )}
-      <Button
-        variant="link"
-        size="sm"
-        onClick={() => navigate('/assess')}
-        className="h-auto p-0 text-xs"
-      >
+      {metrics.industry && <Chip family="category" word={metrics.industry} />}
+      {metrics.country && <Chip family="category" word={metrics.country} />}
+      <RoleButton emphasis="quiet" dense onClick={() => navigate('/assess')}>
         Edit
-      </Button>
+      </RoleButton>
     </div>
   )
 }

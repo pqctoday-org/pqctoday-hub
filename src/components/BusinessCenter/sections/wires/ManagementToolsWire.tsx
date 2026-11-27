@@ -16,8 +16,8 @@
  */
 import React from 'react'
 import { useNavigate } from 'react-router'
-import { ArrowRight, Wrench, Boxes, ShieldCheck, Layers } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ArrowRight } from 'lucide-react'
+import { RoleButton, StatTiles } from '@/components/grammar'
 import type { BusinessMetrics } from '../../hooks/useBusinessMetrics'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
 
@@ -29,7 +29,6 @@ interface StatTile {
   label: string
   value: string | number
   hint: string
-  icon: React.ComponentType<{ size?: number; className?: string }>
   href: string
 }
 
@@ -47,7 +46,6 @@ export const ManagementToolsWire: React.FC<ManagementToolsWireProps> = ({ metric
         metrics.bookmarkedProducts.length === 0
           ? 'Bookmark products on /migrate to track their crypto'
           : 'Bookmarked on /migrate',
-      icon: Boxes,
       href: '/migrate',
     },
     {
@@ -57,7 +55,6 @@ export const ManagementToolsWire: React.FC<ManagementToolsWireProps> = ({ metric
         myPlaygroundTools.length === 0
           ? 'Bookmark prototype tools on /playground'
           : 'Bookmarked on /playground',
-      icon: Wrench,
       href: '/playground',
     },
     {
@@ -67,39 +64,28 @@ export const ManagementToolsWire: React.FC<ManagementToolsWireProps> = ({ metric
         assessedLayers === 0
           ? 'Complete the assessment to enumerate layers'
           : 'From your assessment',
-      icon: Layers,
       href: '/assess',
     },
     {
       label: 'FIPS-validated products',
       value: metrics.fipsBreakdown.validated,
       hint: 'From the migrate catalog (validated CMVP)',
-      icon: ShieldCheck,
       href: '/migrate',
     },
   ]
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-        {tiles.map((tile) => (
-          <Button
-            key={tile.label}
-            variant="ghost"
-            onClick={() => navigate(tile.href)}
-            className="h-auto rounded-md border border-border bg-card hover:border-primary/30 hover:bg-muted/30 transition-colors p-3 text-left flex flex-col items-start gap-0"
-          >
-            <div className="flex items-center gap-1.5 mb-1">
-              <tile.icon size={12} className="text-muted-foreground" />
-              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">
-                {tile.label}
-              </span>
-            </div>
-            <div className="text-lg font-bold text-foreground">{tile.value}</div>
-            <p className="text-[10px] text-muted-foreground mt-0.5 line-clamp-2">{tile.hint}</p>
-          </Button>
-        ))}
-      </div>
+      <StatTiles
+        title="Management tools signals"
+        tiles={tiles.map((tile) => ({
+          id: tile.label,
+          label: tile.label,
+          value: String(tile.value),
+          hint: tile.hint,
+          onSelect: () => navigate(tile.href),
+        }))}
+      />
 
       <p className="text-[11px] text-muted-foreground italic">
         Per NIST CSWP.39 §4.3 + §5.2, the management-tools layer automates discovery and enforcement
@@ -109,22 +95,12 @@ export const ManagementToolsWire: React.FC<ManagementToolsWireProps> = ({ metric
       </p>
 
       <div className="flex flex-wrap gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => navigate('/migrate')}
-          className="h-7 text-xs gap-1"
-        >
+        <RoleButton dense onClick={() => navigate('/migrate')}>
           Open Migrate <ArrowRight size={12} />
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => navigate('/playground')}
-          className="h-7 text-xs gap-1"
-        >
+        </RoleButton>
+        <RoleButton dense onClick={() => navigate('/playground')}>
           Open Playground <ArrowRight size={12} />
-        </Button>
+        </RoleButton>
       </div>
     </div>
   )

@@ -20,7 +20,7 @@ import { useModuleStore } from '../../store/useModuleStore'
 import { useWorkflowPhaseTracker } from '@/hooks/useWorkflowPhaseTracker'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { MobileReportView } from '@/components/Mobile/screens/MobileReportView'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import {
   useResolvedSharedReportState,
   sampleReportView,
@@ -83,6 +83,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // (breadcrumb + PageHeader) is hidden so the sim's own header stays on top.
   // ReportView only reads searchParams (no writes), so no URL isolation is needed.
   const isMobileShell = useIsMobileShell()
+  const forYou = usePersonaForYou('/report')
   // Print page widths can satisfy the phone breakpoint; keep the full report
   // for print instead of replacing it with the phone highlights/index.
   const [isPrinting, setIsPrinting] = useState(() =>
@@ -465,11 +466,10 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
           title="PQC Assessment Report"
           summary="An educational PQC prioritization report derived from your self-reported answers and model assumptions."
           titleClassName="page-title"
+          forYou={forYou}
           className="mb-3"
         />
       )}
-
-      {!simEmbed && <PersonaPageNote route="/report" className="mb-4" />}
 
       {!simEmbed && (
         <>

@@ -9,8 +9,8 @@
  */
 import React from 'react'
 import { useNavigate } from 'react-router'
-import { ArrowRight, Check, Circle, Route } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ArrowRight, Route } from 'lucide-react'
+import { RoleButton, StepStrip } from '@/components/grammar'
 import type { BusinessMetrics } from '../../hooks/useBusinessMetrics'
 import { WORKFLOW_PHASES } from '@/store/useMigrationWorkflowStore'
 
@@ -37,9 +37,9 @@ export const MigrationWire: React.FC<MigrationWireProps> = ({ metrics }) => {
             progress. Open the Migrate page to begin.
           </p>
         </div>
-        <Button variant="gradient" size="sm" onClick={() => navigate('/migrate')} className="gap-1">
+        <RoleButton emphasis="primary" onClick={() => navigate('/migrate')}>
           Open Migrate <ArrowRight size={12} />
-        </Button>
+        </RoleButton>
       </div>
     )
   }
@@ -53,44 +53,22 @@ export const MigrationWire: React.FC<MigrationWireProps> = ({ metrics }) => {
             Migration workflow · {done}/{total} phases complete
           </span>
         </div>
-        <Button
-          variant="link"
-          size="sm"
-          onClick={() => navigate('/migrate')}
-          className="h-auto p-0 text-xs"
-        >
+        <RoleButton emphasis="quiet" dense onClick={() => navigate('/migrate')}>
           Open Migrate <ArrowRight size={12} className="ml-0.5" />
-        </Button>
+        </RoleButton>
       </div>
-      <div className="flex items-center gap-1.5 flex-wrap">
-        {WORKFLOW_PHASES.map((phase, idx) => {
-          const isDone = completed.has(phase.id)
-          return (
-            <React.Fragment key={phase.id}>
-              <Button
-                variant="ghost"
-                onClick={() => navigate(phase.route)}
-                className={`h-auto px-2 py-1 gap-1.5 text-xs rounded border ${
-                  isDone
-                    ? 'border-status-success/30 bg-status-success/10 text-status-success'
-                    : 'border-border bg-muted/20 text-muted-foreground'
-                }`}
-                title={phase.description}
-              >
-                {isDone ? (
-                  <Check size={12} />
-                ) : (
-                  <Circle size={12} className="text-muted-foreground" />
-                )}
-                <span>{phase.label}</span>
-              </Button>
-              {idx < WORKFLOW_PHASES.length - 1 && (
-                <ArrowRight size={10} className="text-muted-foreground/40 shrink-0" />
-              )}
-            </React.Fragment>
-          )
-        })}
-      </div>
+      <StepStrip
+        label="Migration workflow phases"
+        steps={WORKFLOW_PHASES.map((phase) => ({ id: phase.id, label: phase.label }))}
+        currentId={WORKFLOW_PHASES.find((phase) => !completed.has(phase.id))?.id ?? ''}
+        doneIds={WORKFLOW_PHASES.filter((phase) => completed.has(phase.id)).map(
+          (phase) => phase.id
+        )}
+        onSelect={(id) => {
+          const phase = WORKFLOW_PHASES.find((ph) => ph.id === id)
+          if (phase) navigate(phase.route)
+        }}
+      />
     </div>
   )
 }

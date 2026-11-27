@@ -10,9 +10,9 @@
 import React, { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { ArrowRight, Boxes, Package } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Chip, RoleButton } from '@/components/grammar'
 import type { SoftwareItem } from '@/types/MigrateTypes'
-import { productFipsBadge, type FipsBadge } from '@/components/Migrate/Workbench/productStatus'
+import { productFipsBadge, productSupportWord } from '@/components/Migrate/Workbench/productStatus'
 import type { BusinessMetrics } from '../../hooks/useBusinessMetrics'
 import { INFRA_LAYERS } from '../../hooks/useBusinessMetrics'
 
@@ -22,12 +22,6 @@ export interface AssetsWireProps {
 
 interface ProductRowProps {
   product: SoftwareItem
-}
-
-const FIPS_TONE_CLASS: Record<FipsBadge['tone'], string> = {
-  success: 'bg-status-success/10 text-status-success',
-  warning: 'bg-status-warning/10 text-status-warning',
-  info: 'bg-primary/10 text-primary',
 }
 
 /** Compact product chip-row used in the layer groups. */
@@ -43,21 +37,13 @@ function ProductRow({ product }: ProductRowProps) {
         {product.softwareName}
       </span>
       {fips && (
-        <span
-          className={`text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0 ${FIPS_TONE_CLASS[fips.tone]}`}
-          title={`FIPS: ${product.fipsValidated}`}
-        >
-          {fips.label}
-        </span>
+        <Chip family="category" word={fips.label} title={`FIPS: ${product.fipsValidated}`} />
       )}
-      {product.pqcSupport && product.pqcSupport.toLowerCase() !== 'no' && (
-        <span
-          className="text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0 bg-primary/10 text-primary"
-          title={product.pqcSupport}
-        >
-          PQC
-        </span>
-      )}
+      <Chip
+        family="support"
+        word={productSupportWord(product)}
+        title={product.pqcSupport || undefined}
+      />
     </div>
   )
 }
@@ -106,15 +92,10 @@ export const AssetsWire: React.FC<AssetsWireProps> = ({ metrics }) => {
             </p>
           </div>
         </div>
-        <Button
-          variant="gradient"
-          size="sm"
-          onClick={() => navigate('/migrate')}
-          className="gap-1.5"
-        >
+        <RoleButton emphasis="primary" onClick={() => navigate('/migrate')}>
           Open Migrate page
           <ArrowRight size={14} />
-        </Button>
+        </RoleButton>
       </div>
     )
   }
@@ -125,15 +106,10 @@ export const AssetsWire: React.FC<AssetsWireProps> = ({ metrics }) => {
         <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
           Your infrastructure ({products.length} component{products.length !== 1 ? 's' : ''})
         </div>
-        <Button
-          variant="link"
-          size="sm"
-          onClick={() => navigate('/migrate')}
-          className="h-auto p-0 text-xs"
-        >
+        <RoleButton emphasis="quiet" dense onClick={() => navigate('/migrate')}>
           Edit on Migrate
           <ArrowRight size={12} className="ml-0.5" />
-        </Button>
+        </RoleButton>
       </div>
       <div className="space-y-3">
         {groups.map(({ layer, items }) => (

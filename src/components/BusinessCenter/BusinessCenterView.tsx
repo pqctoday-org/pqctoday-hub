@@ -15,7 +15,7 @@ import { artifactArchive } from './lib/artifactArchive'
 import { PageHeader, StatTiles, StepStrip } from '@/components/grammar'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { MobileCommandCenterView } from '@/components/Mobile/screens/MobileCommandCenterView'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { PreviewBanner } from '@/components/common/PreviewBanner'
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
@@ -310,6 +310,7 @@ function PhaseToolsView({ onClearPhase }: { onClearPhase: () => void }) {
 
 export function BusinessCenterView() {
   const isMobileShell = useIsMobileShell()
+  const forYou = usePersonaForYou('/business')
   useSeedFrameworksFromCountry()
   const metrics = useBusinessMetrics()
   const deleteExecutiveDocument = useModuleStore((s) => s.deleteExecutiveDocument)
@@ -581,10 +582,9 @@ export function BusinessCenterView() {
           'Your PQC readiness command center, organised around the NIST CSWP.39 Fig 3 Crypto Agility Strategic Plan (Considerations for Achieving Crypto Agility, Dec 2025, updated June 2026).'
         }
         titleClassName="page-title"
+        forYou={forYou}
         className="mb-4"
       />
-
-      <PersonaPageNote route="/business" className="mb-4" />
 
       {/* LearningFrame — names what kind of artifact this page is. The
            Command Center is a worked example of a PQC program (NIST CSWP.39

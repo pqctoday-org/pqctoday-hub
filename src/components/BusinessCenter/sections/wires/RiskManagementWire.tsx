@@ -32,7 +32,7 @@ const CATEGORY_TREND_ROWS: {
   { key: 'organizationalReadiness', label: 'Org. Readiness', lowerIsBetter: false },
 ]
 import { useMemo } from 'react'
-import { Button } from '@/components/ui/button'
+import { Chip, RoleButton } from '@/components/grammar'
 import type { BusinessMetrics } from '../../hooks/useBusinessMetrics'
 import { selectApplicableFrameworks } from '../../hooks/useBusinessMetrics'
 import { FrameworkDeadlineList } from '../../widgets/FrameworkDeadlineList'
@@ -44,12 +44,13 @@ export interface RiskManagementWireProps {
   metrics: BusinessMetrics
 }
 
-const RISK_LEVEL_STYLES: Record<string, string> = {
-  low: 'bg-status-success/10 text-status-success border-status-success/30',
-  medium: 'bg-status-warning/10 text-status-warning border-status-warning/30',
-  high: 'bg-status-error/10 text-status-error border-status-error/30',
-  critical: 'bg-destructive/10 text-destructive border-destructive/30',
-}
+/** The severity chip word (grammar family 1) of each stored risk level. */
+const RISK_LEVEL_WORD = {
+  low: 'Low',
+  medium: 'Medium',
+  high: 'High',
+  critical: 'Critical',
+} as const
 
 function HealthTile({ metrics }: { metrics: BusinessMetrics }) {
   const navigate = useNavigate()
@@ -67,9 +68,9 @@ function HealthTile({ metrics }: { metrics: BusinessMetrics }) {
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">{frameworkReviewText}</p>
         </div>
-        <Button variant="gradient" size="sm" onClick={() => navigate('/assess')} className="gap-1">
+        <RoleButton emphasis="primary" onClick={() => navigate('/assess')}>
           Start <ArrowRight size={12} />
-        </Button>
+        </RoleButton>
       </div>
     )
   }
@@ -87,17 +88,14 @@ function HealthTile({ metrics }: { metrics: BusinessMetrics }) {
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">{frameworkReviewText}</p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => navigate('/assess')} className="gap-1">
+        <RoleButton dense onClick={() => navigate('/assess')}>
           Resume <ArrowRight size={12} />
-        </Button>
+        </RoleButton>
       </div>
     )
   }
 
   // complete
-  const levelStyle =
-    (metrics.riskLevel && RISK_LEVEL_STYLES[metrics.riskLevel]) ?? RISK_LEVEL_STYLES.medium
-
   const delta =
     metrics.riskScore !== null && metrics.previousRiskScore !== null
       ? metrics.riskScore - metrics.previousRiskScore
@@ -110,11 +108,10 @@ function HealthTile({ metrics }: { metrics: BusinessMetrics }) {
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-sm font-semibold text-foreground">Assessment health</span>
           {metrics.riskLevel && (
-            <span
-              className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${levelStyle}`}
-            >
-              {metrics.riskLevel}
-            </span>
+            <Chip
+              family="severity"
+              word={RISK_LEVEL_WORD[metrics.riskLevel as keyof typeof RISK_LEVEL_WORD] ?? 'Medium'}
+            />
           )}
           {metrics.riskScore !== null && (
             <span className="text-[10px] font-mono text-muted-foreground">
@@ -176,9 +173,9 @@ function HealthTile({ metrics }: { metrics: BusinessMetrics }) {
           </div>
         )}
       </div>
-      <Button variant="link" size="sm" onClick={() => navigate('/assess')} className="h-auto p-0">
+      <RoleButton emphasis="quiet" dense onClick={() => navigate('/assess')}>
         View assessment <ArrowRight size={12} className="ml-0.5" />
-      </Button>
+      </RoleButton>
     </div>
   )
 }
@@ -204,14 +201,9 @@ function FrameworkBlock({ metrics }: { metrics: BusinessMetrics }) {
           <Calendar size={16} className="text-muted-foreground shrink-0 mt-0.5" />
           <p className="text-xs text-muted-foreground inline-flex items-center gap-1 flex-wrap">
             No frameworks tracked yet — frameworks are seeded from your country selection on
-            <Button
-              variant="link"
-              size="sm"
-              onClick={() => navigate('/assess')}
-              className="h-auto p-0 text-xs"
-            >
+            <RoleButton emphasis="quiet" dense onClick={() => navigate('/assess')}>
               /assess
-            </Button>
+            </RoleButton>
             .
           </p>
         </div>
@@ -228,14 +220,13 @@ function FrameworkBlock({ metrics }: { metrics: BusinessMetrics }) {
             Tracked frameworks ({visible.length})
           </span>
         </div>
-        <Button
-          variant="link"
-          size="sm"
+        <RoleButton
+          emphasis="quiet"
+          dense
           onClick={() => navigate(complianceUrl(metrics.industry, metrics.country))}
-          className="h-auto p-0 text-xs"
         >
           Open Compliance <ArrowRight size={12} className="ml-0.5" />
-        </Button>
+        </RoleButton>
       </div>
       {visible.length === 0 ? (
         <p className="text-xs text-muted-foreground py-2">
@@ -251,14 +242,13 @@ function FrameworkBlock({ metrics }: { metrics: BusinessMetrics }) {
             hidden={hidden}
             jurisdictionLabel={metrics.country || metrics.industry}
           />
-          <Button
-            variant="link"
-            size="sm"
+          <RoleButton
+            emphasis="quiet"
+            dense
             onClick={() => navigate(complianceUrl(metrics.industry, metrics.country))}
-            className="h-auto p-0 text-[11px] self-start"
           >
             Review on Compliance
-          </Button>
+          </RoleButton>
         </div>
       )}
     </div>
@@ -280,24 +270,19 @@ function TrackedThreatsBlock() {
             Tracked threats from /threats ({tracked.length})
           </span>
         </div>
-        <Button
-          variant="link"
-          size="sm"
-          onClick={() => navigate('/threats')}
-          className="h-auto p-0 text-xs"
-        >
+        <RoleButton emphasis="quiet" dense onClick={() => navigate('/threats')}>
           Manage <ArrowRight size={12} className="ml-0.5" />
-        </Button>
+        </RoleButton>
       </div>
       <div className="flex flex-wrap gap-1.5">
         {tracked.slice(0, 8).map((t) => (
           <Link
             key={t.threatId}
-            to={`/threats?id=${encodeURIComponent(t.threatId)}`}
-            className="text-[10px] px-2 py-0.5 rounded bg-muted text-foreground border border-border hover:border-primary/40 transition-colors"
+            to={`/threats?open=${encodeURIComponent(t.threatId)}`}
+            className="rounded-full focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
             title={t.description}
           >
-            {t.threatId}
+            <Chip family="category" word={t.threatId} />
           </Link>
         ))}
         {tracked.length > 8 && (

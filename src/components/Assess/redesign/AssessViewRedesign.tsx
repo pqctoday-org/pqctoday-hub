@@ -23,7 +23,7 @@ import { isSimResumePending } from '../../Simulation/simChrome'
 import { metadata } from '../../../data/industryAssessConfig'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { MobileAssessView } from '@/components/Mobile/screens/MobileAssessView'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { usePhaseFilter } from '../../../hooks/usePhaseFilter'
 import { FRAMEWORK_PHASES } from '../../../data/frameworkPhases'
 import { ASSESS_STEP_MAPPINGS } from '../../../data/assessStepToCswp39'
@@ -82,6 +82,7 @@ export const AssessViewRedesign: React.FC<{
   onComplete?: () => void
 }> = ({ simEmbed = false, onComplete }) => {
   const isMobileShell = useIsMobileShell()
+  const forYou = usePersonaForYou('/assess')
   const navigate = useNavigate()
   // In the sim embed, back the deep-link params with LOCAL state so the wizard
   // never reads/writes the /simulation route (it can't nest its own Router).
@@ -450,6 +451,7 @@ export const AssessViewRedesign: React.FC<{
             title="PQC Risk Assessment"
             summary="Explore how self-reported inputs can shape PQC priorities, migration questions, and next learning steps."
             titleClassName="page-title"
+            forYou={forYou}
             className="mb-3"
           />
           <NoticeLine
@@ -465,7 +467,6 @@ export const AssessViewRedesign: React.FC<{
               when a cryptographically relevant quantum computer will arrive.
             </div>
           )}
-          <PersonaPageNote route="/assess" className="mb-6" />
         </>
       )}
 
