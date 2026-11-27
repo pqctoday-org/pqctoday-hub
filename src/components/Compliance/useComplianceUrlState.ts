@@ -107,30 +107,54 @@ const LEGACY_TAB_ALIASES = new Map<string, MobileSection>([
 ])
 
 /**
- * The tab keys are the slug of the visible tab label (handoff 3.2). The old keys (`obligations`,
- * `requirements`, `standards`, `records`, `cswp39`, `foryou` and the pillar names) keep working
- * as aliases: `normalizeTab` reads both, `urlTabFor` writes only the slug.
+ * The tab keys are the slug of the visible tab label (handoff 3.2). The page has six tabs (decision
+ * 70): Rules & standards, Sources & practices, Certified products, Progress & landscape, For you
+ * and CSWP.39 agility. The old keys (`obligations`, `requirements`, `progress`, `products`,
+ * `standards`, `records`, `cswp39`, `foryou` and the pillar names) keep working as aliases:
+ * `normalizeTab` reads both, `urlTabFor` writes only the slug.
  */
 const SLUG_TO_SECTION = new Map<string, MobileSection>([
   ['rules-standards', 'obligations'],
   ['sources-practices', 'requirements'],
   ['for-you', 'foryou'],
+  ['cswp-39-agility', 'cswp39'],
 ])
+
+/** `?list=certificates` on the Certified products tab: the certificate register instead of the products. */
+export const CERTIFICATES_LIST = 'certificates'
 
 /**
  * `?tab=` as a real tab — slugs and old keys mapped, unknown values → null. `landscape` is the
- * Landscape tab; `pillar` (`certify` / `comply`, else standardize) says which of its three views.
+ * Landscape view; `pillar` (`certify` / `comply`, else standardize) says which of its three views.
+ * `progress-landscape` opens the progress view unless `pillar` names a Landscape view;
+ * `certified-products` opens the products unless `list` is `certificates` (an old `?tab=records`
+ * link opens the certificates).
  */
-export function normalizeTab(raw: string | null, pillar?: string | null): MobileSection | null {
+export function normalizeTab(
+  raw: string | null,
+  pillar?: string | null,
+  list?: string | null
+): MobileSection | null {
   if (!raw) return null
+  const byPillar = (): MobileSection =>
+    pillar === 'certify'
+      ? 'certification'
+      : pillar === 'comply'
+        ? 'compliance'
+        : pillar === 'standardize'
+          ? 'standards'
+          : 'progress'
   if (raw === 'landscape')
     return pillar === 'certify' ? 'certification' : pillar === 'comply' ? 'compliance' : 'standards'
+  if (raw === 'progress-landscape') return byPillar()
+  if (raw === 'certified-products') return list === CERTIFICATES_LIST ? 'records' : 'products'
   return SLUG_TO_SECTION.get(raw) ?? LEGACY_TAB_ALIASES.get(raw) ?? parseTabFromHash(raw)
 }
 
 /**
- * The tab key the address carries for a section: the slug of its visible tab. Product Records sit
- * in the Products tab, and the CSWP.39 explorer and the three Landscape views in the Landscape tab.
+ * The tab key the address carries for a section: the slug of its visible tab. Products and the
+ * certificate register sit in Certified products; the progress view and the three Landscape views
+ * in Progress & landscape.
  */
 export function urlTabFor(tab: MobileSection): string {
   switch (tab) {
@@ -138,14 +162,17 @@ export function urlTabFor(tab: MobileSection): string {
       return 'rules-standards'
     case 'requirements':
       return 'sources-practices'
+    case 'products':
     case 'records':
-      return 'products'
+      return 'certified-products'
+    case 'progress':
     case 'standards':
     case 'technical':
     case 'certification':
     case 'compliance':
+      return 'progress-landscape'
     case 'cswp39':
-      return 'landscape'
+      return 'cswp-39-agility'
     case 'foryou':
       return 'for-you'
     default:
@@ -153,9 +180,15 @@ export function urlTabFor(tab: MobileSection): string {
   }
 }
 
-/** The `?pillar=` value of a Landscape view that is not the default one; null otherwise. */
+/** The `?pillar=` value of a Landscape view (the progress view has none); null otherwise. */
 export function pillarParamFor(tab: MobileSection): string | null {
-  return tab === 'certification' ? 'certify' : tab === 'compliance' ? 'comply' : null
+  return tab === 'certification'
+    ? 'certify'
+    : tab === 'compliance'
+      ? 'comply'
+      : tab === 'standards' || tab === 'technical'
+        ? 'standardize'
+        : null
 }
 
 const LANDSCAPE_SORTS: readonly FrameworkSortOption[] = ['name', 'deadline', 'finish']
@@ -253,7 +286,11 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
   // ── Tab state ──────────────────────────────────────────────────────────
 
   const [activeTab, setActiveTab] = useState<MobileSection>(() => {
-    const tab = normalizeTab(searchParams.get('tab'), searchParams.get('pillar'))
+    const tab = normalizeTab(
+      searchParams.get('tab'),
+      searchParams.get('pillar'),
+      searchParams.get('list')
+    )
     if (tab) return tab
     const hashTab = typeof window !== 'undefined' ? parseTabFromHash(window.location.hash) : null
     if (hashTab) return hashTab
@@ -571,6 +608,9 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
           next.delete('pillar')
           const pillarParam = pillarParamFor(tab)
           if (pillarParam) next.set('pillar', pillarParam)
+          // The certificate register is a view of Certified products, named by `?list=`.
+          next.delete('list')
+          if (tab === 'records') next.set('list', CERTIFICATES_LIST)
 
           // Item params scoped to one tab go when that tab is left — the
           // component that read them unmounts and its state resets.
@@ -580,9 +620,8 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
             // A framework or certificate named by `?open=` is not scoped to a tab.
             if (resolveOpenParam(next.get('open'))?.kind === 'product') next.delete('open')
           }
-          // The CSWP.39 explorer sits in the Landscape tab, so its params stay on every view of it.
-          if (tab !== 'cswp39' && !isLandscapeTab(tab))
-            for (const key of CSWP39_PARAM_KEYS) next.delete(key)
+          // The CSWP.39 explorer is its own tab (decision 70): its params go when the tab is left.
+          if (tab !== 'cswp39') for (const key of CSWP39_PARAM_KEYS) next.delete(key)
 
           for (const key of [
             'org',
@@ -701,7 +740,11 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
 
   useEffect(() => {
     const tab =
-      normalizeTab(searchParams.get('tab'), searchParams.get('pillar')) ??
+      normalizeTab(
+        searchParams.get('tab'),
+        searchParams.get('pillar'),
+        searchParams.get('list')
+      ) ??
       defaultTabFor(certParam ?? openCertTag, selectedPersona, evref, impliedTabFor(searchParams))
     setActiveTab((prev) => (prev !== tab ? tab : prev))
 

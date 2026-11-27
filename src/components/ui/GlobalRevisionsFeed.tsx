@@ -55,7 +55,7 @@ function getEntityLabels(): Map<string, string> {
 // chip with no matching revisions, so listing every domain the data model
 // supports costs nothing and just stops future entries from being silently
 // invisible again.
-const ALL_DOMAINS = [
+export const ALL_DOMAINS = [
   'module',
   'tool',
   'library',
@@ -92,15 +92,15 @@ interface GlobalRevisionsFeedProps {
 const RevisionArtifactLinks = lazy(() => import('./RevisionArtifactLinks'))
 
 /** The calendar day the author recorded, whatever the reader's time zone. */
-const dayOf = (timestamp: string): string => /^\d{4}-\d{2}-\d{2}/.exec(timestamp)?.[0] ?? ''
+export const dayOf = (timestamp: string): string => /^\d{4}-\d{2}-\d{2}/.exec(timestamp)?.[0] ?? ''
 
 /** An area slug in words: "trusted-sources" reads "Trusted sources". */
-const domainWords = (slug: string): string => {
+export const domainWords = (slug: string): string => {
   const words = slug.replace(/-/g, ' ')
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-const changeWords = (r: RevisionEntry) => r.change_type.replace(/_/g, ' ')
+export const changeWords = (r: RevisionEntry) => r.change_type.replace(/_/g, ' ')
 
 /** Who wrote the change: the icon the reader and a screen reader get beside the review word. */
 function AuthorshipMark({ r }: { r: RevisionEntry }) {
@@ -117,7 +117,7 @@ function AuthorshipMark({ r }: { r: RevisionEntry }) {
   )
 }
 
-function ReviewCell({ r }: { r: RevisionEntry }) {
+export function ReviewCell({ r }: { r: RevisionEntry }) {
   const offline =
     r.approval_method === 'offline' && r.approved_via ? ` · via ${r.approved_via}` : ''
   return (
@@ -131,7 +131,7 @@ function ReviewCell({ r }: { r: RevisionEntry }) {
   )
 }
 
-function ReferenceCell({ r }: { r: RevisionEntry }) {
+export function ReferenceCell({ r }: { r: RevisionEntry }) {
   const link =
     'text-primary-legible underline underline-offset-2 inline-flex min-h-[24px] items-center'
   if (r.pr_number > 0)
@@ -162,14 +162,21 @@ function ReferenceCell({ r }: { r: RevisionEntry }) {
   return <span className="[overflow-wrap:anywhere]">{nonCommitReferenceLabel(r.merge_sha)}</span>
 }
 
-export function GlobalRevisionsFeed({
+/**
+ * The revision log's state, shared by the feed (inside other pages) and the Revisions page: the
+ * filtered and paged rows, the area facet, the persona ordering, the table columns and the record the
+ * viewer holds.
+ */
+export function useRevisionLog({
   domains,
   pageSize = 25,
-  className = '',
   entityFilter,
   domainFilter,
   urlState = false,
-}: GlobalRevisionsFeedProps) {
+}: Pick<
+  GlobalRevisionsFeedProps,
+  'domains' | 'pageSize' | 'entityFilter' | 'domainFilter' | 'urlState'
+>) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const { revisions, isLoading, error, retry } = useRevisions()
@@ -266,6 +273,7 @@ export function GlobalRevisionsFeed({
       key: 'item',
       header: 'Item',
       phone: 'meta',
+      className: 'min-w-[10rem]',
       render: (r) =>
         r.record_ids && r.record_ids.length > 0 ? (
           <span className="type-code [overflow-wrap:anywhere]">
@@ -286,7 +294,12 @@ export function GlobalRevisionsFeed({
         </span>
       ),
     },
-    { key: 'reference', header: 'Reference', render: (r) => <ReferenceCell r={r} /> },
+    {
+      key: 'reference',
+      header: 'Reference',
+      className: 'min-w-[7rem]',
+      render: (r) => <ReferenceCell r={r} />,
+    },
   ]
 
   const openRevision =
@@ -347,6 +360,63 @@ export function GlobalRevisionsFeed({
         }
       })()
     : null
+
+  return {
+    revisions,
+    isLoading,
+    error,
+    retry,
+    chipDomains,
+    domainCounts,
+    activeDomain,
+    setDomain,
+    selectedPersona,
+    personaSortActive,
+    setPersonaSortActive,
+    personaDomains,
+    filtered,
+    visible,
+    showMore: () => setPagination({ scopeKey, page: page + 1 }),
+    tagOf,
+    openTag,
+    setOpenTag,
+    columns,
+    viewerRecord,
+    navigate,
+  }
+}
+
+export function GlobalRevisionsFeed({
+  domains,
+  pageSize = 25,
+  className = '',
+  entityFilter,
+  domainFilter,
+  urlState = false,
+}: GlobalRevisionsFeedProps) {
+  const {
+    revisions,
+    isLoading,
+    error,
+    retry,
+    chipDomains,
+    domainCounts,
+    activeDomain,
+    setDomain,
+    selectedPersona,
+    personaSortActive,
+    setPersonaSortActive,
+    personaDomains,
+    filtered,
+    visible,
+    showMore,
+    tagOf,
+    openTag,
+    setOpenTag,
+    columns,
+    viewerRecord,
+    navigate,
+  } = useRevisionLog({ domains, pageSize, entityFilter, domainFilter, urlState })
 
   if (isLoading) {
     return (
@@ -442,7 +512,7 @@ export function GlobalRevisionsFeed({
           <ListFooter
             shown={visible.length}
             total={filtered.length}
-            onShowMore={() => setPagination({ scopeKey, page: page + 1 })}
+            onShowMore={showMore}
           />
         </>
       )}

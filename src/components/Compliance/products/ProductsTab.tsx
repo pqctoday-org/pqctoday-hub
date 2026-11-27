@@ -9,19 +9,25 @@
  * Inventory comes from `useMigrateSelectionStore.myProducts` — the list
  * /migrate already maintains. This page does not mint a second one.
  *
- * One table (block 2): Product, Vendor, Certification, Status, Verified. A row opens the one
- * record viewer (`?open=<product>`), whose detail slot lists the certificates behind the row.
+ * The Products view of Certified products, as the list shape: one table (block 2), Product, Vendor,
+ * Certification, Status, Verified. A row opens the one record viewer (`?open=<product>`), whose
+ * detail slot lists the certificates behind the row. The At a glance tiles are the four coverage
+ * classes (each filters the table), the Inventory group is the facet column, and what the evidence
+ * proves is a closed section. `CertifiedProductsTab` holds the Products | Certificates switch.
  */
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import {
   Chip,
   DataTable,
-  FacetPill,
-  ListFooter,
   RecordViewer,
+  StatTiles,
+  ViewSwitch,
   goPath,
+  type ActiveFilter,
   type DataColumn,
+  type FacetColumnGroup,
+  type ShapeSection,
   type ViewerRecord,
 } from '@/components/grammar'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
@@ -48,8 +54,28 @@ import {
   type ProductCertification,
 } from './productsModel'
 import { EvidenceClassLegend } from '../EvidenceClassLegend'
+import { ComplianceTabFrame, type ComplianceChrome } from '../ComplianceTabFrame'
+import { RECORD_TYPE_TABS, matchesCertType } from '../recordSemantics'
+import { CertificatesView } from '../certificates/CertificatesView'
+
+type CoverageClass = 'pqc' | 'mixed' | 'claim' | 'classical'
+
+const COVERAGE_CLASSES: { id: CoverageClass; label: string }[] = [
+  { id: 'pqc', label: 'PQC validation evidence' },
+  { id: 'mixed', label: 'Mixed coverage' },
+  { id: 'claim', label: 'Evaluated claim' },
+  { id: 'classical', label: 'Classical only' },
+]
+
+const inClass = (r: ProductCertification, c: CoverageClass) =>
+  c === 'claim' ? r.evaluatedClaimCount > 0 : r.coverage === c
 
 interface ProductsTabProps {
+  chrome: ComplianceChrome
+  /** The Products | Certificates switch, drawn with the register pills. */
+  switcher?: ReactNode
+  certType: string
+  onCertTypeChange: (type: string) => void
   /**
    * `?open=<productId>` (the old `?prod=` is still accepted): the product the viewer shows.
    * Opening a row pushes it (`onOpenProduct`); closing the viewer replaces it away
@@ -98,15 +124,22 @@ function StatusChips({ row, item }: { row: ProductCertification; item: SoftwareI
 }
 
 export function ProductsTab({
+  chrome,
+  switcher,
+  certType,
+  onCertTypeChange,
   openProductId = null,
   onOpenProduct,
   onCloseProduct,
-}: ProductsTabProps = {}) {
+}: ProductsTabProps) {
   const myProducts = useMigrateSelectionStore((s) => s.myProducts)
   const toggleMyProduct = useMigrateSelectionStore((s) => s.toggleMyProduct)
   const askAssistant = useAskAssistant()
   const [showAll, setShowAll] = useState(false)
   const [pqcOnly, setPqcOnly] = useState(false)
+  const [coverage, setCoverage] = useState<CoverageClass | null>(null)
+  const [query, setQuery] = useState('')
+  const [searchFocus, setSearchFocus] = useState(0)
 
   const owned = useMemo(() => new Set(myProducts), [myProducts])
   const hasInventory = owned.size > 0
@@ -115,9 +148,19 @@ export function ProductsTab({
     () => buildProductRows(certsByProduct, showAll || !hasInventory ? undefined : owned),
     [showAll, hasInventory, owned]
   )
+  const needle = query.trim().toLowerCase()
+  const matches = (r: ProductCertification, skip?: 'coverage' | 'register') =>
+    (!pqcOnly || r.pqcCount > 0 || r.evaluatedClaimCount > 0) &&
+    (skip === 'coverage' || !coverage || inClass(r, coverage)) &&
+    (skip === 'register' ||
+      certType === 'all' ||
+      r.schemes.some((sc) => matchesCertType({ type: sc.scheme }, certType))) &&
+    (!needle ||
+      `${r.softwareName} ${productVendors(r).join(' ')}`.toLowerCase().includes(needle))
   const visible = useMemo(
-    () => (pqcOnly ? rows.filter((r) => r.pqcCount > 0 || r.evaluatedClaimCount > 0) : rows),
-    [rows, pqcOnly]
+    () => rows.filter((r) => matches(r)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- matches reads exactly these
+    [rows, pqcOnly, coverage, certType, needle]
   )
   const totals = useMemo(() => summarizeCoverage(rows), [rows])
 
@@ -166,6 +209,8 @@ export function ProductsTab({
         } else {
           setNotice(null)
         }
+        // A coverage or register choice that hides the product is relaxed too.
+        if (coverage && !inClass(target, coverage)) setCoverage(null)
         if (openProductId !== selfOpened) setScrollTarget(openProductId)
       }
     }
@@ -178,6 +223,7 @@ export function ProductsTab({
   const openRow = openProductId
     ? (allRows.find((r) => productKey(r) === openProductId) ?? null)
     : null
+  const openIndex = scrollTarget ? visible.findIndex((r) => productKey(r) === scrollTarget) : -1
 
   const open = (key: string) => {
     setSelfOpened(key)
@@ -244,87 +290,193 @@ export function ProductsTab({
 
   const viewerRecord: ViewerRecord | null = openRow ? productViewerRecord(openRow) : null
 
+  const registerCount = (id: string) =>
+    rows.filter((r) => matches(r, 'register') && (id === 'all' || r.schemes.some((sc) => matchesCertType({ type: sc.scheme }, id)))).length
+  const classCount = (c: CoverageClass) =>
+    rows.filter((r) => matches(r, 'coverage') && inClass(r, c)).length
+
+  const clearAll = () => {
+    setPqcOnly(false)
+    setCoverage(null)
+    setQuery('')
+    onCertTypeChange('all')
+    setSearchFocus((n) => n + 1)
+  }
+  const activeFilters: ActiveFilter[] = [
+    ...(pqcOnly
+      ? [{ id: 'pqc', label: 'Inventory: PQC evidence only', onClear: () => setPqcOnly(false) }]
+      : []),
+    ...(coverage
+      ? [
+          {
+            id: 'coverage',
+            label: `Coverage: ${COVERAGE_CLASSES.find((c) => c.id === coverage)?.label}`,
+            onClear: () => setCoverage(null),
+          },
+        ]
+      : []),
+  ]
+
+  const facets: FacetColumnGroup[] = [
+    {
+      id: 'inventory',
+      title: 'Inventory',
+      active: pqcOnly || (hasInventory && !showAll),
+      items: [
+        {
+          id: 'catalogue',
+          label: 'All catalogue',
+          count: allRows.length,
+          pressed: showAll || !hasInventory,
+          onToggle: () => setShowAll(true),
+        },
+        ...(hasInventory
+          ? [
+              {
+                id: 'mine',
+                label: 'My products',
+                count: owned.size,
+                pressed: !showAll,
+                onToggle: () => setShowAll(false),
+              },
+            ]
+          : []),
+        {
+          id: 'pqc-only',
+          label: 'PQC evidence only',
+          pressed: pqcOnly,
+          onToggle: setPqcOnly,
+        },
+      ],
+    },
+    ...(hasInventory
+      ? []
+      : [
+          {
+            id: 'inventory-note',
+            title: 'Your products',
+            children: (
+              <p className="type-small text-muted-foreground">
+                You haven&apos;t marked anything as yours yet, so this shows the whole catalogue.
+                Pick your products on{' '}
+                <Link to="/migrate" className="text-primary-legible underline underline-offset-2">
+                  Migrate
+                </Link>{' '}
+                and this narrows to them.
+              </p>
+            ),
+          },
+        ]),
+  ]
+
+  const tiles = (
+    <StatTiles
+      title="At a glance"
+      hideTitle={false}
+      aside={`${totals.products} products with ${totals.certificates} certificates`}
+      tiles={COVERAGE_CLASSES.map((c) => ({
+        id: c.id,
+        label: c.label,
+        value: classCount(c.id).toLocaleString('en-GB'),
+        action: 'See the list ›',
+        pressed: coverage === c.id,
+        onSelect: () => setCoverage(coverage === c.id ? null : c.id),
+      }))}
+    />
+  )
+
+  const main = (
+    <DataTable
+      key={scrollTarget ?? 'products'}
+      title="Products"
+      hideTitle={false}
+      columns={columns}
+      rows={visible}
+      getTag={productKey}
+      onOpen={open}
+      openTag={openProductId}
+      pageSize={openIndex >= 25 ? Math.ceil((openIndex + 1) / 25) * 25 : 25}
+      emptyThing="products"
+      activeFilter={
+        activeFilters.length > 0 || certType !== 'all' || query ? 'These filters' : undefined
+      }
+      onClearFilters={activeFilters.length > 0 || certType !== 'all' || query ? clearAll : undefined}
+    />
+  )
+
+  const sections: ShapeSection[] = [
+    {
+      id: 'evidence',
+      title: 'What the evidence proves',
+      summary: 'Algorithm validation, module validation, evaluated claim, no reviewed evidence',
+      count: 4,
+      content: <EvidenceClassLegend />,
+    },
+  ]
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="type-eyebrow">Inventory</span>
-          {hasInventory && (
-            <FacetPill
-              label={`My products (${owned.size})`}
-              pressed={!showAll}
-              onToggle={(on) => setShowAll(!on)}
+    <ComplianceTabFrame
+      chrome={chrome}
+      notice={
+        notice ? (
+          <div data-notice>
+            <DeepLinkNotice
+              kind={notice.kind}
+              message={notice.message}
+              onUndo={
+                notice.kind === 'widened'
+                  ? () => {
+                      setShowAll(notice.before.showAll)
+                      setPqcOnly(notice.before.pqcOnly)
+                      setNotice(null)
+                    }
+                  : undefined
+              }
+              onDismiss={() => {
+                if (notice.kind === 'not-found') onCloseProduct?.()
+                setNotice(null)
+              }}
             />
-          )}
-          <FacetPill label="PQC evidence only" pressed={pqcOnly} onToggle={setPqcOnly} />
-        </div>
-
-        <p className="text-xs text-muted-foreground">
-          <span className="font-semibold text-foreground">{totals.products}</span> product
-          {totals.products === 1 ? '' : 's'} with{' '}
-          <span className="font-semibold text-foreground">{totals.certificates}</span> certificate
-          {totals.certificates === 1 ? '' : 's'} — {totals.byCoverage.pqc} with PQC validation
-          evidence, {totals.byCoverage.mixed} mixed, {totals.evaluatedClaims} evaluation record
-          {totals.evaluatedClaims === 1 ? '' : 's'} naming PQC, and {totals.byCoverage.classical}{' '}
-          classical only.
-        </p>
-
-        {!hasInventory && (
-          <p className="text-[11px] text-muted-foreground">
-            You haven&apos;t marked anything as yours yet, so this shows the whole catalogue. Pick
-            your products on{' '}
-            <Link to="/migrate" className="text-primary hover:underline">
-              Migrate
-            </Link>{' '}
-            and this narrows to them.
-          </p>
-        )}
-      </div>
-
-      <EvidenceClassLegend />
-
-      {notice && (
-        <DeepLinkNotice
-          kind={notice.kind}
-          message={notice.message}
-          onUndo={
-            notice.kind === 'widened'
-              ? () => {
-                  setShowAll(notice.before.showAll)
-                  setPqcOnly(notice.before.pqcOnly)
-                  setNotice(null)
-                }
-              : undefined
-          }
-          onDismiss={() => {
-            if (notice.kind === 'not-found') onCloseProduct?.()
-            setNotice(null)
-          }}
+          </div>
+        ) : undefined
+      }
+      pills={{
+        facetKey: 'register',
+        label: 'Register',
+        allLabel: 'All Records',
+        facets: RECORD_TYPE_TABS.filter((t) => t.id !== 'all').map((t) => ({
+          slug: t.id,
+          label: t.label,
+          count: registerCount(t.id),
+        })),
+        value: certType === 'all' ? null : certType,
+        onChange: (slug) => onCertTypeChange(slug ?? 'all'),
+        maxVisible: 4,
+        extra: switcher,
+      }}
+      search={{
+        value: query,
+        onChange: setQuery,
+        label: 'Search products',
+        focusToken: searchFocus,
+      }}
+      activeFilters={{ filters: activeFilters, onClearAll: clearAll }}
+      tiles={tiles}
+      facets={facets}
+      facetsLabel="Filter the products"
+      main={main}
+      sections={sections}
+      viewer={
+        <RecordViewer
+          record={viewerRecord}
+          onClose={() => onCloseProduct?.()}
+          onAskAssistant={() => openRow && askAssistant(openRow.softwareName)}
+          onCopyLink={onCopyLink}
+          onSave={toggleMyProduct}
+          onOpenRelated={() => undefined}
         />
-      )}
-
-      <DataTable
-        title="Products"
-        columns={columns}
-        rows={visible}
-        getTag={productKey}
-        onOpen={open}
-        openTag={openProductId}
-        emptyThing="products"
-        activeFilter={pqcOnly ? 'PQC evidence only' : undefined}
-        onClearFilters={pqcOnly ? () => setPqcOnly(false) : undefined}
-      />
-      <ListFooter shown={visible.length} total={visible.length} />
-
-      <RecordViewer
-        record={viewerRecord}
-        onClose={() => onCloseProduct?.()}
-        onAskAssistant={() => openRow && askAssistant(openRow.softwareName)}
-        onCopyLink={onCopyLink}
-        onSave={toggleMyProduct}
-        onOpenRelated={() => undefined}
-      />
-    </div>
+      }
+    />
   )
 }
 
@@ -403,3 +555,39 @@ function CertificateRow({ cert }: { cert: CertificationXref }) {
     </li>
   )
 }
+
+type CertifiedList = 'products' | 'certificates'
+
+/**
+ * Certified products (decision 71): the Products view, or the certificate register behind a
+ * Products | Certificates switch (`?list=certificates`; an old `?tab=records` link opens it).
+ */
+export function CertifiedProductsTab({
+  list,
+  onListChange,
+  products,
+  certificates,
+}: {
+  list: CertifiedList
+  onListChange: (list: CertifiedList) => void
+  products: Omit<ProductsTabProps, 'switcher'>
+  certificates: Omit<React.ComponentProps<typeof CertificatesView>, 'switcher'>
+}) {
+  const switcher = (
+    <ViewSwitch
+      label="List"
+      options={[
+        { value: 'products', label: 'Products' },
+        { value: 'certificates', label: 'Certificates' },
+      ]}
+      value={list}
+      onChange={onListChange}
+    />
+  )
+  return list === 'certificates' ? (
+    <CertificatesView {...certificates} switcher={switcher} />
+  ) : (
+    <ProductsTab {...products} switcher={switcher} />
+  )
+}
+

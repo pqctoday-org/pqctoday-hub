@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { lazy, Suspense, useState, useCallback, useMemo, useEffect, useRef } from 'react'
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorAlert } from '@/components/ui/error-alert'
-import { useNavigate, useSearchParams } from 'react-router'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
+import { useNavigate } from 'react-router'
 import { downloadCsv } from '@/utils/csvExport'
 import { buildTabCsv, exportTabFor, forYouRowsFor, tabExportFileName } from './tabExport'
 import { applyRoleOrder } from './obligations/roleLens'
 import { useApplicabilityWithPaths } from '@/hooks/useApplicabilityWithPaths'
-import { buildObligations, groupObligations } from './obligations/obligationsModel'
+import { buildRegister, groupObligations, sectorOptions } from './obligations/obligationsModel'
 import { buildProgress } from './progress/progressModel'
 import type { ComplianceRecord } from './types'
-import { ComplianceTable } from './ComplianceTable'
 import { ComplianceLandscape } from './ComplianceLandscape'
 import { type FrameworkSortOption } from './landscapeModel'
 import { useComplianceRefresh } from './services'
@@ -19,51 +19,23 @@ import { Info, Workflow, ArrowLeft, X } from 'lucide-react'
 import type { StableTab } from '@/data/complianceStableTabs'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { ALL_JURISDICTIONS } from '@/data/jurisdictionsData'
 // TrustTierFilter (the control) is no longer rendered here — see the note at
 // its old render site. The hook and matcher stay: `?tier=` deep links still
 // filter the page, they just have no second on-screen control.
 import { useTrustTierFilter, matchesTrustTierFilter } from '../common/TrustTierFilter'
-import { ApplicabilityPanel } from '../applicability/ApplicabilityPanel'
-import { ExecutiveTimelineView } from './views/ExecutiveTimelineView'
-import { GrcApplicabilityView } from './views/GrcApplicabilityView'
-import { ArchitectStandardsView } from './views/ArchitectStandardsView'
-import { ResearcherEvidenceView } from './views/ResearcherEvidenceView'
-import { CertEngineerSchemesView } from './views/CertEngineerSchemesView'
-import { DeveloperImplementationView } from './views/DeveloperImplementationView'
-import { OpsRotationView } from './views/OpsRotationView'
-import { CuriousOrientationView } from './views/CuriousOrientationView'
-import { LibraryRecordViewer } from '@/components/Library/LibraryRecordViewer'
-import { useBookmarkStore } from '@/store/useBookmarkStore'
-// Lazy: keeps the viewer's implementation-attack data out of the Compliance
-// route chunk until a user opens a threat detail.
-const ThreatViewerHost = lazy(() =>
-  import('@/components/Threats/ThreatViewerHost').then((m) => ({
-    default: m.ThreatViewerHost,
-  }))
-)
-import { findLibraryItemByRef, type LibraryItem } from '@/data/libraryData'
-import type { ThreatData } from '@/data/threatsData'
-import type { TimelineEvent } from '@/types/timeline'
 import type { ComplianceFramework } from '@/data/complianceData'
 import { useApplicability } from '@/hooks/useApplicability'
 import { logComplianceFilter, logComplianceSearch } from '../../utils/analytics'
-import {
-  HeadingLevelProvider,
-  KnowledgeRecordViewer,
-  PageHeader,
-  PageTabBar,
-  goPath,
-  type PageTab,
-} from '@/components/grammar'
+import { LensBar, PageHeader, PageTabBar, type PageTab } from '@/components/grammar'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
-import { applyRecordScope } from './recordSemantics'
 import { certificateTag } from './certRecordLinks'
 import { resolveOpenParam } from './openParam'
 import { usePersonaStore } from '../../store/usePersonaStore'
 import { PERSONAS } from '@/data/learningPersonas'
-import type { PersonaId } from '@/data/personaIds'
 import { useWorkflowPhaseTracker } from '@/hooks/useWorkflowPhaseTracker'
 import {
   allComplianceFrameworks,
@@ -81,20 +53,19 @@ import {
 } from './recordFilters'
 import { useComplianceSelectionStore } from '@/store/useComplianceSelectionStore'
 import { useHistoryStore } from '@/store/useHistoryStore'
-import { normalizeCountry } from '@/utils/applicabilityEngine'
-import { useAssessmentFormStore } from '@/store/useAssessmentFormStore'
 import { useComplianceUrlState, isLandscapeTab, type MobileSection } from './useComplianceUrlState'
 // ── Redesign components ────────────────────────────────────────────────────
 import { FrameworkViewerHost } from './redesign/FrameworkViewerHost'
 import { CSWP39AgilityExplorer } from './redesign/CSWP39AgilityExplorer'
-import { RecordsGlossaryStrip } from './redesign/RecordsGlossaryStrip'
-import { PqcCertificationTrendChart } from './PqcCertificationTrendChart'
 import { type PillarId, pillarForBodyType } from './redesign/pillarModel'
 import { ObligationsTab } from './obligations/ObligationsTab'
 import { ProgressTab } from './progress/ProgressTab'
 import { RequirementsTab } from './requirements/RequirementsTab'
-import { ProductsTab } from './products/ProductsTab'
 import { LearningFrameBanner } from './LearningFrameBanner'
+import { ComplianceTabFrame, type ComplianceChrome } from './ComplianceTabFrame'
+import { CertifiedProductsTab } from './products/ProductsTab'
+import { ForYouTab } from './views/ForYouTab'
+import { complianceFrameworks as catalogueFrameworks } from '@/data/complianceData'
 import { formatDataSourceLine } from '@/lib/format'
 
 // ── Stable tab model ───────────────────────────────────────────────────────
@@ -116,37 +87,26 @@ function stableTabFor(activeTab: MobileSection): StableTab {
   return 'landscape'
 }
 
-// ── The six tabs of the page (handoff 4.1, part C: at most six) ─────────────────────────────
-// The eight views group into six tabs. Product Records sit under Products and the CSWP.39
-// explorer under Landscape; each tab stacks its views in order. The tab keys are the slug of the
+// ── The six tabs of the page (decision 70; handoff 4.1, part C: at most six) ─────────────────
+// The eight views group into six tabs: Certified products holds the Products view and the
+// certificate register (a switch), Progress & landscape holds the progress view and the three
+// Landscape views, and the CSWP.39 explorer is its own tab. The tab keys are the slug of the
 // visible label; the old keys keep working as aliases (see useComplianceUrlState).
 type PageTabSlug =
-  'rules-standards' | 'sources-practices' | 'progress' | 'products' | 'landscape' | 'for-you'
-
-/** One line per role for the For you strip under the page title. */
-const FOR_YOU_LINE: Record<PersonaId, string> = {
-  executive:
-    'Groups scoped instruments as Binding, Relevant / recognized, Cross-border, and Advisory above Deadline timeline, Sector threats, and Industry events.',
-  grc: 'Filters standards, threats, library docs, and milestones for your role, country, and industry; see Rules & Standards for binding basis.',
-  developer:
-    'Provides an inventory-policy CI example with Copy CI gate YAML, Algorithm coverage, and an Implementation jump bar.',
-  architect:
-    'Shows a Crypto-Agility Maturity panel, Jurisdiction map, and Standards to read for your scope.',
-  researcher:
-    'Sorts frameworks by data confidence alongside a Source library and Cited timeline events.',
-  'cert-engineer': 'Lists the certification schemes that expect PQC and the tests to run first.',
-  ops: 'Shows a Rotation clock grouped by when frameworks bind, Toolchain quick jumps, and Framework deadlines.',
-  curious:
-    'Opens with "Does this affect me?" to show which standards, threats, and milestones apply to your profile.',
-}
+  | 'rules-standards'
+  | 'sources-practices'
+  | 'certified-products'
+  | 'progress-landscape'
+  | 'for-you'
+  | 'cswp-39-agility'
 
 const PAGE_TABS: (PageTab & { slug: PageTabSlug })[] = [
-  { slug: 'rules-standards', label: 'Rules & Standards' },
-  { slug: 'sources-practices', label: 'Sources & Practices' },
-  { slug: 'progress', label: 'Progress' },
-  { slug: 'products', label: 'Products' },
-  { slug: 'landscape', label: 'Landscape' },
-  { slug: 'for-you', label: 'For You', workshopTarget: 'compliance-tab-foryou' },
+  { slug: 'rules-standards', label: 'Rules & standards' },
+  { slug: 'sources-practices', label: 'Sources & practices' },
+  { slug: 'certified-products', label: 'Certified products' },
+  { slug: 'progress-landscape', label: 'Progress & landscape' },
+  { slug: 'for-you', label: 'For you', workshopTarget: 'compliance-tab-foryou' },
+  { slug: 'cswp-39-agility', label: 'CSWP.39 agility' },
 ]
 
 function pageTabFor(stable: StableTab): PageTabSlug {
@@ -155,28 +115,34 @@ function pageTabFor(stable: StableTab): PageTabSlug {
       return 'rules-standards'
     case 'requirements':
       return 'sources-practices'
+    case 'products':
     case 'records':
-      return 'products'
+      return 'certified-products'
+    case 'progress':
+    case 'landscape':
+      return 'progress-landscape'
     case 'cswp39':
-      return 'landscape'
+      return 'cswp-39-agility'
     case 'foryou':
       return 'for-you'
-    default:
-      return stable
   }
 }
 
-/** The view a tab opens on: Landscape opens on the pillar the reader was last on. */
+/** The view a tab opens on: Progress & landscape opens on the pillar the reader was last on. */
 function stableForSlug(slug: PageTabSlug): StableTab {
   switch (slug) {
     case 'rules-standards':
       return 'obligations'
     case 'sources-practices':
       return 'requirements'
+    case 'certified-products':
+      return 'products'
+    case 'progress-landscape':
+      return 'progress'
     case 'for-you':
       return 'foryou'
-    default:
-      return slug
+    case 'cswp-39-agility':
+      return 'cswp39'
   }
 }
 
@@ -191,142 +157,6 @@ function pillarToTab(pillar: PillarId): MobileSection {
   if (pillar === 'certify') return 'certification'
   if (pillar === 'comply') return 'compliance'
   return 'standards'
-}
-
-// ── Section header ─────────────────────────────────────────────────────
-
-interface SectionHeaderProps {
-  title: string
-  description: string
-}
-
-function SectionHeader({ title, description }: SectionHeaderProps) {
-  return (
-    <div className="flex flex-col gap-1">
-      <h2 className="type-section-title">{title}</h2>
-      <p className="type-small text-muted-foreground">{description}</p>
-    </div>
-  )
-}
-
-/**
- * Resolves the For-You tab content per persona. The persona is the shared lens
- * (driven by the control deck); each branch consumes the same `useApplicability`
- * output and only the rendering differs.
- */
-function ForYouSection({
-  onOpenFramework,
-}: {
-  /** Opens the full side panel for a framework (the same panel every other tab uses). */
-  onOpenFramework: (fw: ComplianceFramework) => void
-}) {
-  const persona = usePersonaStore((s) => s.selectedPersona)
-  const selectedIndustries = usePersonaStore((s) => s.selectedIndustries)
-  const storeCountry = useAssessmentFormStore((s) => s.country)
-  const storeIndustry = useAssessmentFormStore((s) => s.industry)
-  const setCountry = useAssessmentFormStore((s) => s.setCountry)
-  const setIndustry = useAssessmentFormStore((s) => s.setIndustry)
-  const [searchParams] = useSearchParams()
-
-  // Backwards compat for workshop / Landscape deep-links: on first mount, mirror
-  // them into the assessment store if it's empty.
-  const didSyncRef = useRef(false)
-  useEffect(() => {
-    if (didSyncRef.current) return
-    didSyncRef.current = true
-    if (!storeCountry) {
-      const urlCountry = searchParams.get('country') ?? searchParams.get('geo')
-      const country = urlCountry ? normalizeCountry(urlCountry)[0] : null
-      if (country && country !== 'All') setCountry(country)
-    }
-    if (!storeIndustry) {
-      const urlIndustry =
-        searchParams.get('industry') ?? searchParams.get('ind') ?? searchParams.get('sector')
-      if (urlIndustry && urlIndustry !== 'All') {
-        setIndustry(urlIndustry)
-      } else if (selectedIndustries.length === 1) {
-        setIndustry(selectedIndustries[0])
-      }
-    }
-  }, [storeCountry, storeIndustry, searchParams, selectedIndustries, setCountry, setIndustry])
-
-  // The pop-ups the persona views open are the one record viewer: a library document or a
-  // timeline event by its tag, a threat in the threat host. The framework side panel is
-  // `?framework=` (CHANGED 2026-09-29, deep-link PR 2): opening pushes it, closing replaces it
-  // away, so a For You framework view is shareable and Back closes it.
-  const [openTag, setOpenTag] = useState<string | null>(null)
-  const [selectedThreat, setSelectedThreat] = useState<ThreatData | null>(null)
-  const navigate = useNavigate()
-  const callbacks = {
-    onSelectLibrary: (item: LibraryItem) => setOpenTag(`LIB:${item.referenceId}`),
-    onSelectThreat: setSelectedThreat,
-    // An event with no id has no record to open: its country's timeline is the nearest page.
-    onSelectTimeline: (ev: TimelineEvent) =>
-      ev.eventId
-        ? setOpenTag(`TL:${ev.eventId}`)
-        : navigate(`/timeline?country=${encodeURIComponent(ev.countryName)}`),
-    onSelectFramework: onOpenFramework,
-  }
-  // A library document opens in the Library's own viewer (the fuller one); a timeline event, and a
-  // library tag the Library does not hold, in the knowledge viewer.
-  const libraryBookmarks = useBookmarkStore((s) => s.libraryBookmarks)
-  const toggleLibraryBookmark = useBookmarkStore((s) => s.toggleLibraryBookmark)
-  const libraryItem = openTag?.startsWith('LIB:')
-    ? (findLibraryItemByRef(openTag.slice('LIB:'.length)) ?? null)
-    : null
-  const openRelated = (tag: string) => {
-    if (tag.startsWith('LIB:') || tag.startsWith('TL:')) setOpenTag(tag)
-    else navigate(goPath(tag))
-  }
-
-  return (
-    <>
-      {/* The For You heading above is the section's H2, so the blocks below it are H3. */}
-      <HeadingLevelProvider level={3}>
-        {persona === 'executive' ? (
-          <ExecutiveTimelineView {...callbacks} />
-        ) : persona === 'grc' ? (
-          <GrcApplicabilityView {...callbacks} />
-        ) : persona === 'architect' ? (
-          <ArchitectStandardsView {...callbacks} />
-        ) : persona === 'researcher' ? (
-          <ResearcherEvidenceView {...callbacks} />
-        ) : persona === 'cert-engineer' ? (
-          <CertEngineerSchemesView {...callbacks} />
-        ) : persona === 'developer' ? (
-          <DeveloperImplementationView {...callbacks} />
-        ) : persona === 'ops' ? (
-          <OpsRotationView {...callbacks} />
-        ) : persona === 'curious' ? (
-          <CuriousOrientationView {...callbacks} />
-        ) : (
-          <ApplicabilityPanel variant="tab" {...callbacks} />
-        )}
-      </HeadingLevelProvider>
-      <LibraryRecordViewer
-        item={libraryItem}
-        onClose={() => setOpenTag(null)}
-        onOpenRef={(referenceId) => setOpenTag(`LIB:${referenceId}`)}
-        onOpenOtherRecord={openRelated}
-        onToggleBookmark={toggleLibraryBookmark}
-        bookmarked={libraryItem ? libraryBookmarks.includes(libraryItem.referenceId) : undefined}
-      />
-      <KnowledgeRecordViewer
-        tag={libraryItem ? null : openTag}
-        onClose={() => setOpenTag(null)}
-        onOpenRelated={openRelated}
-        feedbackCategory={
-          openTag?.startsWith('LIB:') ? 'library-resource-endorsement' : 'timeline-endorsement'
-        }
-        pagePath={openTag?.startsWith('LIB:') ? '/library' : '/timeline'}
-      />
-      {selectedThreat && (
-        <Suspense fallback={null}>
-          <ThreatViewerHost threat={selectedThreat} onClose={() => setSelectedThreat(null)} />
-        </Suspense>
-      )}
-    </>
-  )
 }
 
 // ── Main view ──────────────────────────────────────────────────────────
@@ -434,7 +264,6 @@ export const ComplianceView = ({
     recMcat,
     recSortCol,
     recSortDir,
-    recPage,
     recScope,
     syncFiltersToUrl,
     handleLsOrgChange,
@@ -454,14 +283,8 @@ export const ComplianceView = ({
     handleRecMcatChange,
     handleRecSortColChange,
     handleRecSortDirChange,
-    handleRecPageChange,
     handleRecScopeChange,
   } = useComplianceUrlState(simEmbed, initialTab, initialCert)
-
-  // Records the reader chose to see: current only (Active + Validated) by
-  // default, or everything incl. historical / archived / revoked. The trend
-  // chart and every export follow the same scope as the table.
-  const scopedRecords = useMemo(() => applyRecordScope(data, recScope), [data, recScope])
 
   // Active pillar — derived from the landscape tab, kept in local state so the
   // pipeline can drive it independently.
@@ -476,6 +299,18 @@ export const ComplianceView = ({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (isLandscapeTab(activeTab)) setPillar(tabToPillar(activeTab))
   }, [activeTab])
+
+  // The Landscape is a closed section of Progress & landscape; a pillar choice or a CSWP.39
+  // cross-walk jump (a Landscape view in the address) opens it.
+  const [landscapeOpenByReader, setLandscapeOpenByReader] = useState(false)
+  const landscapeOpen = landscapeOpenByReader || isLandscapeTab(activeTab)
+  const handleLandscapeOpenChange = (open: boolean) => {
+    setLandscapeOpenByReader(open)
+    if (!open && isLandscapeTab(activeTab)) {
+      setActiveTab('progress')
+      syncFiltersToUrl({ tab: 'progress' })
+    }
+  }
 
   // ── Framework drawer (`?framework=`) ─────────────────────────────────
   // The drawer IS the URL param (CHANGED 2026-09-28): opening pushes
@@ -580,7 +415,7 @@ export const ComplianceView = ({
       handledCertRef.current = null
       return
     }
-    if (pageTabFor(stableTabFor(activeTab)) !== 'products' || data.length === 0) return
+    if (pageTabFor(stableTabFor(activeTab)) !== 'certified-products' || data.length === 0) return
     if (handledCertRef.current === certParam) return
     handledCertRef.current = certParam
     const record = data.find((r) => r.id === certParam)
@@ -676,7 +511,7 @@ export const ComplianceView = ({
     () => forYouRowsFor(personaForLens, forYouPaths.frameworks, forYouPaths.derivedFrameworks),
     [forYouPaths.frameworks, forYouPaths.derivedFrameworks, personaForLens]
   )
-  const obligationRows = useMemo(() => buildObligations(forYouProfile), [forYouProfile])
+  const obligationRows = useMemo(() => buildRegister(forYouProfile), [forYouProfile])
   // Rules & Standards lists its rows by tier, then in role order within each tier; the export keeps that order.
   const obligationRowsInTabOrder = useMemo(
     () =>
@@ -826,8 +661,8 @@ export const ComplianceView = ({
 
   const activeStableTab = stableTabFor(activeTab)
   const activePageTab = pageTabFor(activeStableTab)
-  // Product Records sit in the Products tab, so that tab exports them.
-  const exportStableTab: StableTab = activePageTab === 'products' ? 'records' : activeStableTab
+  // The certificate register is a view of Certified products: its tab exports the certificates.
+  const exportStableTab: StableTab = activeStableTab
 
   const exportTab = exportTabFor(exportStableTab)
   // The error belongs to the tab it came from: leaving that tab clears it, so it does not reappear later.
@@ -905,61 +740,146 @@ export const ComplianceView = ({
     return () => clearPageActions()
   }, [simEmbed, exportTab, handleTabExport])
 
-  return (
-    <div className={cn('animate-fade-in space-y-6', phoneGutter)}>
-      {!simEmbed && (
-        <PageHeader
-          title="Standardization, Certification & Compliance"
-          titleClassName="page-title"
-          summary="Learn who defines algorithms, how products are validated or evaluated, and how to investigate which regulatory sources may matter in a real engagement."
-          forYou={
-            personaForLens
-              ? {
-                  // eslint-disable-next-line security/detect-object-injection -- the typed PersonaId union
-                  role: PERSONAS[personaForLens].label,
-                  // eslint-disable-next-line security/detect-object-injection -- the typed PersonaId union
-                  content: <p>{FOR_YOU_LINE[personaForLens]}</p>,
-                }
-              : undefined
-          }
-        />
-      )}
+  // ── The page's shared slots (decisions 114, 115) ─────────────────────────────────────
+  const isPhone = useIsMobileShell()
+  const forYou = usePersonaForYou('/compliance')
+  const roleOrdered = !!personaForLens && searchParams.get('prefs') !== 'off'
+  const setRoleOrdered = useCallback(
+    (on: boolean) =>
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+          if (on) next.delete('prefs')
+          else next.set('prefs', 'off')
+          return next
+        },
+        { replace: true }
+      ),
+    [setSearchParams]
+  )
+  const sectors = useMemo(() => {
+    const list = sectorOptions(catalogueFrameworks)
+    return lsIndustry !== 'All' && !list.includes(lsIndustry) ? [lsIndustry, ...list] : list
+  }, [lsIndustry])
+  const countries = useMemo(
+    () => ['All', ...ALL_JURISDICTIONS.map((j) => j.name).sort((a, b) => a.localeCompare(b))],
+    []
+  )
+  const lensFor = (roleNarrows: boolean) => (
+    <LensBar
+      groupNotMapped
+      order={['Industry', 'Geography', 'Role']}
+      dimensions={[
+        { dimension: 'NICE area', available: false, options: [], value: null },
+        {
+          dimension: 'Role',
+          available: roleNarrows && !!personaForLens,
+          options: [],
+          value: null,
+          // The reader's chosen role orders the list and annotates its rows; the pill shows it and
+          // "All roles" returns to the default order (decision 47: never hidden).
+          control:
+            roleNarrows && personaForLens ? (
+              <FilterDropdown
+                pill="Role"
+                items={[
+                  { id: 'All', label: 'All roles' },
+                  { id: personaForLens, label: PERSONAS[personaForLens].label },
+                ]}
+                selectedId={roleOrdered ? personaForLens : 'All'}
+                onSelect={(id) => setRoleOrdered(id !== 'All')}
+                defaultLabel="All roles"
+                ariaLabel="Role"
+              />
+            ) : undefined,
+        },
+        {
+          dimension: 'Industry',
+          available: true,
+          options: [],
+          value: null,
+          control: (
+            <FilterDropdown
+              pill="Industry"
+              items={['All', ...sectors]}
+              selectedId={lsIndustry}
+              onSelect={handleLsIndustryChange}
+              defaultLabel="All"
+              ariaLabel="Industry"
+              searchable
+            />
+          ),
+        },
+        {
+          dimension: 'Geography',
+          available: true,
+          options: [],
+          value: null,
+          control: (
+            <FilterDropdown
+              pill="Geography"
+              items={countries}
+              selectedId={lsCountry}
+              onSelect={handleLsCountryChange}
+              defaultLabel="All"
+              ariaLabel="Geography"
+              searchable
+            />
+          ),
+        },
+        { dimension: 'Proficiency', available: false, options: [], value: null },
+      ]}
+      onChange={() => undefined}
+    />
+  )
 
-      {!simEmbed && <PersonaPageNote route="/compliance" />}
+  const recordCount = catalogueFrameworks.length + data.length
+  const header = simEmbed ? null : (
+    <PageHeader
+      eyebrow="Compliance"
+      title="Standardization, Certification & Compliance"
+      titleClassName="page-title"
+      summary="Learn who defines algorithms, how products are validated or evaluated, and how to investigate which regulatory sources may matter in a real engagement."
+      count={
+        recordCount > 0
+          ? {
+              value: recordCount,
+              unit: 'records',
+              title: `${catalogueFrameworks.length.toLocaleString('en-GB')} rules and standards · ${data.length.toLocaleString('en-GB')} certification records`,
+            }
+          : undefined
+      }
+      forYou={forYou}
+    />
+  )
 
+  // The page's notices: the notice band (its More holds the educational-reference text, the density
+  // and the catalogue coverage), then a deep-link or export note when one applies.
+  const notice = simEmbed ? null : (
+    <>
+      <LearningFrameBanner />
       {frameworkNotFoundMessage && (
-        <DeepLinkNotice
-          kind="not-found"
-          message={frameworkNotFoundMessage}
-          onDismiss={clearFrameworkParam}
-        />
+        <div data-notice>
+          <DeepLinkNotice
+            kind="not-found"
+            message={frameworkNotFoundMessage}
+            onDismiss={clearFrameworkParam}
+          />
+        </div>
       )}
       {certNotice && (
-        <DeepLinkNotice
-          kind={certNotice.kind}
-          message={certNotice.message}
-          onUndo={certNotice.kind === 'widened' ? handleUndoCertWiden : undefined}
-          onDismiss={handleDismissCertNotice}
-        />
+        <div data-notice>
+          <DeepLinkNotice
+            kind={certNotice.kind}
+            message={certNotice.message}
+            onUndo={certNotice.kind === 'widened' ? handleUndoCertWiden : undefined}
+            onDismiss={handleDismissCertNotice}
+          />
+        </div>
       )}
-
-      {/* The learning frame, glossary strip, revisions feed, persona hint,
-          control deck and deadline dot-plot used to stack here — five blocks
-          before the visitor reached the tab bar, which is why "which rules bind
-          me" cost a scroll and a guess. The register answers that on arrival;
-          the glossary lives in the page header, the deadlines now have their own
-          tab, and the trust-tier filter used to sit inline below.
-
-          REMOVED 2026-08-11: the trust-tier control was the third filter area on
-          this page, floating on its own above the tabs with no visual relation
-          to the scope it sat beside. Scope now comes from one place — the top
-          bar, plus the single Country picker the tier engine needs and the top
-          bar cannot supply. `?tier=` deep links still resolve, because
-          useTrustTierFilter reads the URL; what is gone is the second on-screen
-          place to change it. The other four pages that use it are untouched. */}
-
       {exportError && exportError.tab === exportStableTab && (
         <div
+          data-notice
           role="alert"
           className="flex items-start gap-3 rounded-lg border border-status-error/40 bg-status-error/5 p-3 text-sm"
         >
@@ -980,10 +900,12 @@ export const ComplianceView = ({
           </Button>
         </div>
       )}
-
-      {/* Jump-back banner after a CSWP.39 cross-walk navigation. */}
+      {/* Jump-back note after a CSWP.39 cross-walk navigation. */}
       {cswp39JumpActive && activeTab !== 'cswp39' && (
-        <div className="flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 p-2.5 text-sm">
+        <div
+          data-notice
+          className="flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 p-2.5 text-sm"
+        >
           <Workflow size={16} className="shrink-0 text-primary" />
           <span className="min-w-0 flex-1 truncate text-xs text-foreground/80">
             {cswp39JumpQuery ? (
@@ -1016,213 +938,185 @@ export const ComplianceView = ({
           </Button>
         </div>
       )}
+    </>
+  )
 
-      {/* ── Stable tab bar — same order for every persona ──
-          overflow-x-auto already existed here, but with no fade/hint that
-          more tabs (e.g. CSWP.39 Agility) are reachable off-screen on a
-          phone — ScrollFadeContainer adds that cue without changing the
-          scroll behavior itself. */}
-      <div id="compliance-tabs">
-        {!simEmbed && (
-          <div className="mb-3">
-            <LearningFrameBanner />
-          </div>
-        )}
-        <PageTabBar
-          label="Compliance views"
-          tabs={PAGE_TABS}
-          value={activePageTab}
-          onChange={(slug) => handleStableTabSelect(stableForSlug(slug as PageTabSlug))}
-          className="mb-4"
-        />
+  const tabs = (
+    <div id="compliance-tabs">
+      <PageTabBar
+        label="Compliance views"
+        tabs={PAGE_TABS}
+        value={activePageTab}
+        onChange={(slug) => handleStableTabSelect(stableForSlug(slug as PageTabSlug))}
+      />
+    </div>
+  )
 
-        {error && (
-          <div className="mt-4">
+  // The drill-down traceability drawer: the framework's side panel, on every tab (For You included).
+  const frameworkViewer = (
+    <FrameworkViewerHost
+      framework={drawerFramework}
+      pillar={drawerPillar}
+      onClose={clearFrameworkParam}
+      onOpenCswp39={handleNavigateToCswp39}
+      onTrack={(fw) => toggleMyFramework(fw.id)}
+      isTracked={drawerFramework ? myFrameworks.includes(drawerFramework.id) : false}
+      onSelectRelated={(target) => {
+        if (target.kind === 'framework') {
+          const match = getFrameworkById(target.id)
+          if (match) openDrawer(match)
+        } else {
+          navigate(`/library?ref=${encodeURIComponent(target.ref)}`)
+        }
+      }}
+    />
+  )
+
+  const chrome: ComplianceChrome = {
+    header,
+    notice,
+    tabs,
+    lensFor,
+    isPhone,
+    className: cn('animate-fade-in', phoneGutter),
+    viewer: frameworkViewer,
+  }
+
+  // The page-wide load and error states: the header, notice and tabs stay, the main block says why it is empty.
+  if (error || showComplianceSkeleton) {
+    return (
+      <ComplianceTabFrame
+        chrome={chrome}
+        main={
+          error ? (
             <ErrorAlert message={error} onRetry={refresh} />
-          </div>
-        )}
-
-        {!error && showComplianceSkeleton && (
-          <div className="mt-4 space-y-3" aria-busy="true" role="status">
-            <span className="sr-only">Loading compliance data</span>
-            <Skeleton className="h-8 w-2/3" />
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-12 w-5/6" />
-          </div>
-        )}
-
-        {/* ── Obligations — the register ── */}
-        {activePageTab === 'rules-standards' && !error && !showComplianceSkeleton && (
-          <div className="mt-0 space-y-4">
-            <SectionHeader
-              title="Rules & Standards"
-              description="Explore instruments associated with the selected country and sector, why the catalogue included them, and what their sources say about post-quantum cryptography. Inclusion is not an applicability determination."
-            />
-            <ObligationsTab
-              profile={forYouProfile}
-              countryValue={lsCountry}
-              onCountryChange={handleLsCountryChange}
-              sectorValue={lsIndustry}
-              persona={personaForLens}
-              onOpenDetail={(fw) => openDrawer(fw)}
-            />
-          </div>
-        )}
-
-        {/* ── Requirements — the reading room ── */}
-        {activePageTab === 'sources-practices' && !error && !showComplianceSkeleton && (
-          <div className="mt-0 space-y-4">
-            <SectionHeader
-              title="Sources & Practices"
-              description="Study machine-extracted passages from cited documents, where they appear, and which model extracted them. Verify the primary source; this is a reading exercise, not a legal checklist."
-            />
-            <RequirementsTab
-              profile={forYouProfile}
-              selectedId={reqfwParam}
-              onSelect={setReqfwParam}
-              onOpenDetail={(fw) => openDrawer(fw)}
-            />
-          </div>
-        )}
-
-        {/* ── Progress — the scoped deadline slice ── */}
-        {activePageTab === 'progress' && !error && !showComplianceSkeleton && (
-          <div className="mt-0 space-y-4">
-            <SectionHeader
-              title="Progress"
-              description="Compare dates stated by sources associated with the selected profile. A past or upcoming date does not determine your organisation's implementation status."
-            />
-            <ProgressTab profile={forYouProfile} onOpenDetail={(fw) => openDrawer(fw)} />
-          </div>
-        )}
-
-        {/* ── Products — inventory to certificate ── */}
-        {activePageTab === 'products' && !error && !showComplianceSkeleton && (
-          <div className="mt-0 space-y-4">
-            <SectionHeader
-              title="Products"
-              description="Learn to distinguish algorithm validation, module validation, and evaluated-product claims using products selected in Migrate. A record does not prove that a deployment is compliant."
-            />
-            <ProductsTab
-              openProductId={prodParam}
-              onOpenProduct={openProdParam}
-              onCloseProduct={clearProdParam}
-            />
-          </div>
-        )}
-
-        {/* ── Product Records ── */}
-        {activePageTab === 'products' && !error && !showComplianceSkeleton && (
-          <div className="mt-0 space-y-4">
-            <SectionHeader
-              title="Product Certification Records"
-              description="Certification records snapshot from NIST CMVP (FIPS 140-3 and entropy source validations), NIST CAVP and Common Criteria sources (CC Portal, ANSSI, ENISA EUCC) — searchable FIPS 140-3 module validations, NIST CAVP algorithm validations, NIST entropy source validations, Common Criteria / EUCC certificates and ANSSI CSPN certificates."
-            />
-            <ComplianceTable
-              data={data}
-              onVisibleRecordsChange={setRecordsVisible}
-              onRefresh={refresh}
-              isRefreshing={loading}
-              lastUpdated={lastUpdated}
-              meta={meta}
-              recordScope={recScope}
-              onRecordScopeChange={handleRecScopeChange}
-              certType={rtab}
-              onCertTypeChange={handleRtabChange}
-              filterText={recSearchInput}
-              pqcFilters={recPqc}
-              categoryFilters={recCat}
-              sourceFilters={recSrc}
-              tierFilters={tierFilter}
-              vendorFilters={recVendor}
-              sortColumn={recSortCol}
-              sortDirection={recSortDir}
-              currentPage={recPage}
-              selectedRecordId={certParam}
-              onSelectRecord={handleSelectRecord}
-              onCloseRecord={handleCloseRecord}
-              onFilterTextChange={handleRecSearchChange}
-              onPqcFiltersChange={handleRecPqcChange}
-              onCategoryFiltersChange={handleRecCatChange}
-              onSourceFiltersChange={handleRecSrcChange}
-              onVendorFiltersChange={handleRecVendorChange}
-              migrateCatFilters={recMcat}
-              onMigrateCatFiltersChange={handleRecMcatChange}
-              onSortColumnChange={handleRecSortColChange}
-              onSortDirectionChange={handleRecSortDirChange}
-              onCurrentPageChange={handleRecPageChange}
-            />
-            {/* Reading aids sit BELOW the search and table: the Records tab opens on the
-                search, not on three screens of context (owner request U-5, 22 Oct 2026). */}
-            <div className="space-y-4" data-testid="records-reading-aids">
-              <RecordsGlossaryStrip />
-              <PqcCertificationTrendChart
-                data={scopedRecords}
-                asOf={lastUpdated}
-                recordScope={recScope}
-              />
+          ) : (
+            <div className="space-y-3" aria-busy="true" role="status">
+              <span className="sr-only">Loading compliance data</span>
+              <Skeleton className="h-8 w-2/3" />
+              <Skeleton className="h-24 w-full" />
+              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-12 w-5/6" />
             </div>
-          </div>
-        )}
+          )
+        }
+      />
+    )
+  }
 
-        {/* ── Landscape — three-pillar pipeline ── */}
-        {activePageTab === 'landscape' && !error && !showComplianceSkeleton && (
-          <div className="mt-0 space-y-4">
+  const openFrameworkId = frameworkParam
+  switch (activePageTab) {
+    case 'rules-standards':
+      return (
+        <ObligationsTab
+          chrome={chrome}
+          rows={obligationRows}
+          persona={personaForLens}
+          roleOrdered={roleOrdered}
+          onOpenDetail={(fw) => openDrawer(fw)}
+          openFrameworkId={openFrameworkId}
+        />
+      )
+    case 'sources-practices':
+      return (
+        <RequirementsTab
+          chrome={chrome}
+          rows={obligationRows}
+          selectedId={reqfwParam}
+          onSelect={setReqfwParam}
+          onOpenDetail={(fw) => openDrawer(fw)}
+          openFrameworkId={openFrameworkId}
+        />
+      )
+    case 'certified-products':
+      return (
+        <CertifiedProductsTab
+          list={activeTab === 'records' ? 'certificates' : 'products'}
+          onListChange={(list) => handleTabChange(list === 'certificates' ? 'records' : 'products')}
+          products={{
+            chrome,
+            certType: rtab,
+            onCertTypeChange: handleRtabChange,
+            openProductId: prodParam,
+            onOpenProduct: openProdParam,
+            onCloseProduct: clearProdParam,
+          }}
+          certificates={{
+            chrome,
+            data,
+            meta,
+            lastUpdated,
+            loading,
+            onRefresh: refresh,
+            onVisibleRecordsChange: setRecordsVisible,
+            recordScope: recScope,
+            onRecordScopeChange: handleRecScopeChange,
+            certType: rtab,
+            onCertTypeChange: handleRtabChange,
+            filterText: recSearchInput,
+            onFilterTextChange: handleRecSearchChange,
+            pqcFilters: recPqc,
+            onPqcFiltersChange: handleRecPqcChange,
+            categoryFilters: recCat,
+            onCategoryFiltersChange: handleRecCatChange,
+            sourceFilters: recSrc,
+            onSourceFiltersChange: handleRecSrcChange,
+            vendorFilters: recVendor,
+            onVendorFiltersChange: handleRecVendorChange,
+            migrateCatFilters: recMcat,
+            onMigrateCatFiltersChange: handleRecMcatChange,
+            tierFilters: tierFilter,
+            sortColumn: recSortCol,
+            sortDirection: recSortDir,
+            onSortColumnChange: handleRecSortColChange,
+            onSortDirectionChange: handleRecSortDirChange,
+            selectedRecordId: certParam,
+            onSelectRecord: handleSelectRecord,
+            onCloseRecord: handleCloseRecord,
+          }}
+        />
+      )
+    case 'progress-landscape':
+      return (
+        <ProgressTab
+          chrome={chrome}
+          rows={obligationRows}
+          onOpenDetail={(fw) => openDrawer(fw)}
+          landscapeOpen={landscapeOpen}
+          onLandscapeOpenChange={handleLandscapeOpenChange}
+          landscape={
             <ComplianceLandscape
               frameworks={tierFilteredFrameworks}
               activePillar={pillar}
               onPillarChange={handlePillarChange}
               {...landscapeProps}
             />
-          </div>
-        )}
-
-        {/* ── CSWP.39 Agility ── */}
-        {activePageTab === 'landscape' && !error && !showComplianceSkeleton && (
-          <div className="mt-0 space-y-4">
-            <CSWP39AgilityExplorer
-              onNavigateToFramework={handleCswp39Jump}
-              onOpenFramework={(id) => {
-                if (id !== frameworkParam) openFrameworkParam(id)
-              }}
-              evref={evref}
-              onClearEvref={handleClearEvref}
-              params={cswp39Params}
-              onParamsChange={setCswp39Params}
-            />
-          </div>
-        )}
-        {/* ── For You — stable skeleton, tuned per persona via the shared lens ── */}
-        {activePageTab === 'for-you' && !error && !showComplianceSkeleton && (
-          <div className="mt-0 space-y-4">
-            <SectionHeader
-              title="For You"
-              description="Standards, threats, library docs, and timeline milestones that apply to your industry, country, and region — tuned by your role (top bar) and your assessment profile."
-            />
-            <ForYouSection onOpenFramework={openDrawer} />
-          </div>
-        )}
-      </div>
-
-      {/* Drill-down traceability drawer: the framework's side panel, on every tab (For You included). */}
-      <FrameworkViewerHost
-        framework={drawerFramework}
-        pillar={drawerPillar}
-        onClose={clearFrameworkParam}
-        onOpenCswp39={handleNavigateToCswp39}
-        onTrack={(fw) => toggleMyFramework(fw.id)}
-        isTracked={drawerFramework ? myFrameworks.includes(drawerFramework.id) : false}
-        onSelectRelated={(target) => {
-          if (target.kind === 'framework') {
-            const match = getFrameworkById(target.id)
-            if (match) openDrawer(match)
-          } else {
-            navigate(`/library?ref=${encodeURIComponent(target.ref)}`)
           }
-        }}
-      />
-    </div>
-  )
+        />
+      )
+    case 'for-you':
+      return (
+        <ForYouTab
+          chrome={chrome}
+          onOpenFramework={(fw: ComplianceFramework) => openDrawer(fw)}
+          openFrameworkId={openFrameworkId}
+          roleOrdered={roleOrdered}
+        />
+      )
+    case 'cswp-39-agility':
+      return (
+        <CSWP39AgilityExplorer
+          chrome={chrome}
+          onNavigateToFramework={handleCswp39Jump}
+          onOpenFramework={(id) => {
+            if (id !== frameworkParam) openFrameworkParam(id)
+          }}
+          evref={evref}
+          onClearEvref={handleClearEvref}
+          params={cswp39Params}
+          onParamsChange={setCswp39Params}
+        />
+      )
+  }
 }
