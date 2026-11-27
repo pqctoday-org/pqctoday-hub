@@ -26,6 +26,7 @@ import {
   EngineBar,
   EvidenceChip,
   Expander,
+  ChoiceChips,
   FacetPill,
   FormulaLine,
   FilterRow,
@@ -241,6 +242,21 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
         <FacetPill label="High" pressed onToggle={noop} count={12} />
         <FacetPill label="Low" pressed={false} onToggle={noop} />
       </div>
+    ),
+  },
+  {
+    id: 'choice-chips',
+    covers: ['ChoiceChips'],
+    render: () => (
+      <ChoiceChips
+        label="Choose what you want to do"
+        value="b"
+        onChange={noop}
+        options={['a', 'b', 'c', 'd', 'e', 'f'].map((v) => ({
+          value: v,
+          label: `Option ${v.toUpperCase()}`,
+        }))}
+      />
     ),
   },
   {

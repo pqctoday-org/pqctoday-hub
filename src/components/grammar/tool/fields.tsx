@@ -4,7 +4,8 @@
  *
  *   PairedSlider  every slider has a number field with the same accessible name; units sit in
  *                 the field; the label never repeats the value.
- *   PickerField   five or fewer options are a segmented control, six or more are a select, and
+ *   PickerField   five or fewer options are a segmented control, six or more are a select (or,
+ *                 when a part asks for its options to stay visible, wrapping choice chips), and
  *                 a multi-select is a row of check chips. A picker opens on its live value and
  *                 never uses "Select ..." as its label.
  *   SwitchField   a yes/no choice is a switch.
@@ -13,6 +14,7 @@ import * as React from 'react'
 import { cn } from '@/lib/utils'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { FacetPill } from '../FacetPill'
+import { ChoiceChips } from '../ChoiceChips'
 import { RoleButton } from '../RoleButton'
 
 /** What a picker shows while nothing is chosen. A state word, never "Select ...". */
@@ -171,6 +173,28 @@ interface PickerBase {
   options: PickerOption[]
   disabled?: boolean
   className?: string
+  /**
+   * The part asks for its options to stay visible. A single choice over five options is then
+   * wrapping choice chips (`ChoiceChips`) instead of a select.
+   */
+  visibleOptions?: boolean
+}
+
+/** What the picker rule gives a field. */
+export type PickerKind = 'segmented' | 'select' | 'choice-chips' | 'check-chips'
+
+/**
+ * The picker rule in one place. A multi-select is check chips; a single choice of five or fewer is
+ * a segmented control; a single choice over five is a select, or wrapping choice chips when the
+ * part asks for its options to stay visible.
+ */
+export function pickerKind(
+  optionCount: number,
+  opts: { multi?: boolean; visibleOptions?: boolean } = {}
+): PickerKind {
+  if (opts.multi) return 'check-chips'
+  if (optionCount <= SEGMENTED_MAX) return 'segmented'
+  return opts.visibleOptions ? 'choice-chips' : 'select'
 }
 
 export type PickerFieldProps =
@@ -215,7 +239,21 @@ export function PickerField(props: PickerFieldProps) {
       </div>
     )
   }
-  if (options.length <= SEGMENTED_MAX) return <Segmented {...props} head={head} labelId={labelId} />
+  const kind = pickerKind(options.length, props)
+  if (kind === 'segmented') return <Segmented {...props} head={head} labelId={labelId} />
+  if (kind === 'choice-chips')
+    return (
+      <div data-field="picker-choice-chips" className={cn('flex flex-col gap-1', className)}>
+        {head}
+        <ChoiceChips
+          options={options}
+          value={props.value}
+          onChange={props.onChange}
+          labelledBy={labelId}
+          disabled={disabled}
+        />
+      </div>
+    )
   const selected = options.some((o) => o.value === props.value) ? props.value : ''
   return (
     <div data-field="picker-select" className={cn('flex flex-col gap-1', className)}>
