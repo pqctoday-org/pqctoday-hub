@@ -338,7 +338,10 @@ describe('WS8c — device fitness badge', () => {
     const card = screen.getByText('PQC VPN Simulator').closest('[data-tool-card]')
     const badge = within(card as HTMLElement).getByText('Needs a desktop')
     // the chip sits in a span that names the missing capability
-    expect(badge.parentElement).toHaveAttribute('title', expect.stringContaining('SharedArrayBuffer'))
+    expect(badge.parentElement).toHaveAttribute(
+      'title',
+      expect.stringContaining('SharedArrayBuffer')
+    )
   })
 
   it('stays silent for a tool that declares no requirements', () => {
