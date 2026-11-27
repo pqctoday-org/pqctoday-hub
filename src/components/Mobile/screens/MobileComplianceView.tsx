@@ -136,6 +136,12 @@ const LANDSCAPE_TAB_VALUES = new Set([
  * blank section. Without a `tab`, a `cert` or `evref` link picks its own
  * section, the same way desktop's defaultTabFor() does.
  */
+const TAB_SLUG_SECTIONS: Record<string, Section | undefined> = {
+  'rules-standards': 'obligations',
+  'sources-practices': 'requirements',
+  'for-you': 'foryou',
+}
+
 function sectionFromTabParam(
   tab: string | null,
   cert?: string | null,
@@ -144,6 +150,9 @@ function sectionFromTabParam(
   cswp?: string | null
 ): Section | null {
   if (tab) {
+    // Desktop writes the slug of its tab label (rules-standards, sources-practices, for-you).
+    const section = TAB_SLUG_SECTIONS[tab]
+    if (section) return section
     if (SECTION_IDS.has(tab)) return tab as Section
     if (LANDSCAPE_TAB_VALUES.has(tab)) return 'landscape'
     return null

@@ -8,52 +8,92 @@
  *
  * Inventory comes from `useMigrateSelectionStore.myProducts` — the list
  * /migrate already maintains. This page does not mint a second one.
+ *
+ * One table (block 2): Product, Vendor, Certification, Status, Verified. A row opens the one
+ * record viewer (`?open=<product>`), whose detail slot lists the certificates behind the row.
  */
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { ChevronDown, ChevronRight, ExternalLink, PackageSearch } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import {
+  Chip,
+  DataTable,
+  FacetPill,
+  ListFooter,
+  RecordViewer,
+  goPath,
+  type DataColumn,
+  type ViewerRecord,
+} from '@/components/grammar'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
-import { deepLinkSelector, useScrollToDeepLinkTarget } from '@/hooks/useScrollToDeepLinkTarget'
+import { useScrollToDeepLinkTarget } from '@/hooks/useScrollToDeepLinkTarget'
+import { useAskAssistant } from '@/hooks/useAskAssistant'
+import { formatDate } from '@/lib/format'
 import { certsByProduct } from '@/data/certificationXrefData'
+import { softwareData } from '@/data/migrateData'
 import { useMigrateSelectionStore } from '@/store/useMigrateSelectionStore'
-import type { CertificationXref } from '@/types/MigrateTypes'
+import type { CertificationXref, SoftwareItem } from '@/types/MigrateTypes'
 import { recordTypeLabel } from '../recordSemantics'
 import {
+  COVERAGE_LABEL,
   buildProductRows,
   isPqcCertificate,
+  latestCertDate,
   pqcEvidenceKind,
   pqcEvidenceLabel,
   productKey,
+  productLifecycle,
+  productVendors,
   summarizeCoverage,
-  type Coverage,
   type ProductCertification,
 } from './productsModel'
 import { EvidenceClassLegend } from '../EvidenceClassLegend'
 
-const COVERAGE_LABEL: Record<Coverage, string> = {
-  pqc: 'PQC validation evidence',
-  mixed: 'Mixed coverage',
-  classical: 'Classical only',
-  none: 'No PQC validation',
-}
-
-const COVERAGE_TONE: Record<Coverage, string> = {
-  pqc: 'text-status-success',
-  mixed: 'text-status-warning',
-  classical: 'text-status-error',
-  none: 'text-muted-foreground',
-}
-
 interface ProductsTabProps {
   /**
-   * `?prod=<productId>` (ADDED 2026-09-29, deep-link PR 2): the product row a
-   * link expands. Expanding a row pushes it (`onOpenProduct`); collapsing
-   * that row replaces it away (`onCloseProduct`).
+   * `?open=<productId>` (the old `?prod=` is still accepted): the product the viewer shows.
+   * Opening a row pushes it (`onOpenProduct`); closing the viewer replaces it away
+   * (`onCloseProduct`).
    */
   openProductId?: string | null
   onOpenProduct?: (id: string) => void
   onCloseProduct?: () => void
+}
+
+/** The catalogue item behind a row, by product id then by name (the catalogue is the source of the Verified date and FIPS status). */
+const catalogueById = new Map(softwareData.map((s) => [s.productId, s]))
+const catalogueByName = new Map(softwareData.map((s) => [s.softwareName, s]))
+const catalogueItem = (row: ProductCertification): SoftwareItem | undefined =>
+  catalogueById.get(row.productId) ?? catalogueByName.get(row.softwareName)
+
+const schemeText = (row: ProductCertification) =>
+  row.schemes
+    .map((s) => `${recordTypeLabel(s.scheme)}${s.count > 1 ? ` ×${s.count}` : ''}`)
+    .join(', ')
+
+const vendorText = (row: ProductCertification) => {
+  const v = productVendors(row)
+  return v.length > 2 ? `${v.slice(0, 2).join(', ')} +${v.length - 2}` : v.join(', ')
+}
+
+/** The Verified cell: the catalogue's verified date, or "Not yet reviewed" when it has none. */
+function VerifiedChip({ item }: { item: SoftwareItem | undefined }) {
+  const date = item?.lastVerifiedDate?.trim()
+  return date ? (
+    <Chip family="freshness" word="Verified" date={date} />
+  ) : (
+    <Chip family="source" word="Not yet reviewed" />
+  )
+}
+
+/** Status: the lifecycle word (family 2), and the FIPS status when the catalogue holds one. */
+function StatusChips({ row, item }: { row: ProductCertification; item: SoftwareItem | undefined }) {
+  const lifecycle = productLifecycle(row)
+  return (
+    <span className="flex flex-wrap gap-1">
+      {lifecycle && <Chip family="lifecycle" word={lifecycle} />}
+      {item?.fipsStatus && <Chip family="category" word={`FIPS: ${item.fipsStatus}`} />}
+    </span>
+  )
 }
 
 export function ProductsTab({
@@ -62,8 +102,9 @@ export function ProductsTab({
   onCloseProduct,
 }: ProductsTabProps = {}) {
   const myProducts = useMigrateSelectionStore((s) => s.myProducts)
+  const toggleMyProduct = useMigrateSelectionStore((s) => s.toggleMyProduct)
+  const askAssistant = useAskAssistant()
   const [showAll, setShowAll] = useState(false)
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({})
   const [pqcOnly, setPqcOnly] = useState(false)
 
   const owned = useMemo(() => new Set(myProducts), [myProducts])
@@ -79,7 +120,7 @@ export function ProductsTab({
   )
   const totals = useMemo(() => summarizeCoverage(rows), [rows])
 
-  // ── `?prod=` ──────────────────────────────────────────────────────────
+  // ── `?open=` ──────────────────────────────────────────────────────────
   // Every catalogue row, unfiltered — to tell "hidden by the inventory or
   // PQC-only view" (widen it) from "no such product" (say so).
   const allRows = useMemo(() => buildProductRows(certsByProduct), [])
@@ -88,7 +129,7 @@ export function ProductsTab({
     | { kind: 'not-found'; message: string }
     | null
   >(null)
-  // The row the reader expanded by hand is already on screen — no scroll.
+  // The row the reader opened by hand is already on screen — no scroll.
   const [selfOpened, setSelfOpened] = useState<string | null>(null)
   const [scrollTarget, setScrollTarget] = useState<string | null>(null)
   // React to each NEW param value during render (the same pattern
@@ -97,11 +138,6 @@ export function ProductsTab({
   const [lastProd, setLastProd] = useState<string | null>(null)
   if (openProductId !== lastProd) {
     setLastProd(openProductId)
-    // Back / Forward (not a click on this page) moved off a row: collapse it,
-    // so Back closes what the link or the click opened.
-    if (lastProd && (!openProductId || openProductId !== selfOpened)) {
-      setExpanded((prev) => ({ ...prev, [lastProd]: false }))
-    }
     if (openProductId) {
       const target = allRows.find((r) => productKey(r) === openProductId)
       if (!target) {
@@ -110,7 +146,6 @@ export function ProductsTab({
           message: `No product with the ID “${openProductId}” has certification records here — it may have been renamed or removed from the catalogue.`,
         })
       } else {
-        setExpanded((prev) => ({ ...prev, [openProductId]: true }))
         const hiddenByInventory = !rows.some((r) => productKey(r) === openProductId)
         const hiddenByPqc = pqcOnly && target.pqcCount === 0 && target.evaluatedClaimCount === 0
         if (hiddenByInventory || hiddenByPqc) {
@@ -134,48 +169,96 @@ export function ProductsTab({
       }
     }
   }
-  useScrollToDeepLinkTarget(scrollTarget, scrollTarget ? deepLinkSelector(scrollTarget) : null)
+  useScrollToDeepLinkTarget(
+    scrollTarget,
+    scrollTarget ? `[data-record-tag="${CSS.escape(scrollTarget)}"]` : null
+  )
 
-  const toggleRow = (key: string, wasOpen: boolean) => {
-    const open = !wasOpen
-    setExpanded((prev) => ({ ...prev, [key]: open }))
-    if (open) {
-      setSelfOpened(key)
-      onOpenProduct?.(key)
-    } else if (key === openProductId) {
-      onCloseProduct?.()
-    }
+  const openRow = openProductId
+    ? (allRows.find((r) => productKey(r) === openProductId) ?? null)
+    : null
+
+  const open = (key: string) => {
+    setSelfOpened(key)
+    onOpenProduct?.(key)
   }
+
+  const columns: DataColumn<ProductCertification>[] = [
+    {
+      key: 'product',
+      header: 'Product',
+      render: (r) => <span className="type-body font-semibold">{r.softwareName}</span>,
+      phone: 'title',
+      phoneText: (r) => r.softwareName,
+    },
+    {
+      key: 'vendor',
+      header: 'Vendor',
+      render: (r) => vendorText(r),
+      phone: 'meta',
+      phoneText: vendorText,
+    },
+    {
+      key: 'certification',
+      header: 'Certification',
+      render: (r) => (
+        <span className="flex flex-wrap items-center gap-1">
+          {r.schemes.map((s) => (
+            <Chip
+              key={s.scheme}
+              family="category"
+              word={`${recordTypeLabel(s.scheme)}${s.count > 1 ? ` ×${s.count}` : ''}`}
+            />
+          ))}
+          <span className="type-small text-muted-foreground">
+            {r.coverage === 'mixed'
+              ? `${r.pqcCount} PQC · ${r.classicalCount} classical`
+              : COVERAGE_LABEL[r.coverage]}
+          </span>
+        </span>
+      ),
+      phone: 'meta',
+      phoneText: schemeText,
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (r) => <StatusChips row={r} item={catalogueItem(r)} />,
+      phone: 'status',
+    },
+    {
+      key: 'verified',
+      header: 'Verified',
+      render: (r) => <VerifiedChip item={catalogueItem(r)} />,
+    },
+  ]
+
+  const onCopyLink = useCallback((tag: string) => {
+    try {
+      void navigator.clipboard?.writeText(`${window.location.origin}${goPath(tag)}`)
+    } catch {
+      /* the clipboard can be blocked; the address bar still holds the link */
+    }
+  }, [])
+
+  const viewerRecord: ViewerRecord | null = openRow ? productViewerRecord(openRow) : null
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-            Inventory
-          </span>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => setShowAll((v) => !v)}
-            className="h-auto rounded-full border border-border px-2.5 py-1 text-[11.5px] font-semibold"
-          >
-            {hasInventory && !showAll ? `My products (${owned.size})` : 'All catalogue products'}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            aria-pressed={pqcOnly}
-            onClick={() => setPqcOnly((v) => !v)}
-            className={`h-auto rounded-full border px-2.5 py-1 text-[11.5px] font-semibold ${
-              pqcOnly ? 'border-primary/45 bg-primary/5 text-primary' : 'border-border'
-            }`}
-          >
-            PQC evidence only
-          </Button>
+          <span className="type-eyebrow">Inventory</span>
+          {hasInventory && (
+            <FacetPill
+              label={`My products (${owned.size})`}
+              pressed={!showAll}
+              onToggle={(on) => setShowAll(!on)}
+            />
+          )}
+          <FacetPill label="PQC evidence only" pressed={pqcOnly} onToggle={setPqcOnly} />
         </div>
 
-        <p className="mt-3 text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           <span className="font-semibold text-foreground">{totals.products}</span> product
           {totals.products === 1 ? '' : 's'} with{' '}
           <span className="font-semibold text-foreground">{totals.certificates}</span> certificate
@@ -186,7 +269,7 @@ export function ProductsTab({
         </p>
 
         {!hasInventory && (
-          <p className="mt-1.5 text-[11px] text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             You haven&apos;t marked anything as yours yet, so this shows the whole catalogue. Pick
             your products on{' '}
             <Link to="/migrate" className="text-primary hover:underline">
@@ -219,87 +302,68 @@ export function ProductsTab({
         />
       )}
 
-      {visible.length === 0 ? (
-        <div className="glass-panel p-6 text-center">
-          <PackageSearch size={24} className="mx-auto text-muted-foreground" />
-          <p className="mt-2 text-sm font-semibold text-foreground">Nothing matches</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {pqcOnly
-              ? 'None of these products holds a certificate naming a PQC algorithm.'
-              : 'No certification records for this selection.'}
-          </p>
-        </div>
-      ) : (
-        <ul className="overflow-hidden rounded-xl border border-border bg-card divide-y divide-border">
-          {visible.map((row) => (
-            <ProductRow
-              key={productKey(row)}
-              row={row}
-              open={!!expanded[productKey(row)]}
-              onToggle={() => toggleRow(productKey(row), !!expanded[productKey(row)])}
-            />
-          ))}
-        </ul>
-      )}
+      <DataTable
+        title="Products"
+        columns={columns}
+        rows={visible}
+        getTag={productKey}
+        onOpen={open}
+        openTag={openProductId}
+        emptyThing="products"
+        activeFilter={pqcOnly ? 'PQC evidence only' : undefined}
+        onClearFilters={pqcOnly ? () => setPqcOnly(false) : undefined}
+      />
+      <ListFooter shown={visible.length} total={visible.length} />
+
+      <RecordViewer
+        record={viewerRecord}
+        onClose={() => onCloseProduct?.()}
+        onAskAssistant={() => openRow && askAssistant(openRow.softwareName)}
+        onCopyLink={onCopyLink}
+        onSave={toggleMyProduct}
+        onOpenRelated={() => undefined}
+      />
     </div>
   )
 }
 
-function ProductRow({
-  row,
-  open,
-  onToggle,
-}: {
-  row: ProductCertification
-  open: boolean
-  onToggle: () => void
-}) {
-  return (
-    <li data-deeplink-id={productKey(row)}>
-      {/* The caret owns expand/collapse — the row is not a second button, which
-          is the nested-interactive pattern FrameworkCard was refactored away
-          from (see ComplianceLandscape.tsx:476). */}
-      <Button
-        type="button"
-        variant="ghost"
-        aria-expanded={open}
-        onClick={onToggle}
-        className="h-auto w-full justify-start gap-2 rounded-none px-4 py-3 text-left"
+/** The record the one viewer opens for a product: the certificates behind the row go in its detail slot (V6). */
+function productViewerRecord(row: ProductCertification): ViewerRecord {
+  const item = catalogueItem(row)
+  const lifecycle = productLifecycle(row)
+  const verified = item?.lastVerifiedDate?.trim() || null
+  const vendors = vendorText(row)
+  return {
+    tag: productKey(row),
+    typeLabel: 'Product',
+    status: lifecycle ? { family: 'lifecycle', word: lifecycle } : undefined,
+    title: row.softwareName,
+    issuedBy: vendors || undefined,
+    date: latestCertDate(row) ? formatDate(latestCertDate(row)!, 'day') : undefined,
+    summary: item?.productBrief?.trim() || undefined,
+    provenance: {
+      reviewed: verified !== null,
+      verified,
+      sourceHref: item?.authoritativeSource?.startsWith('http')
+        ? item.authoritativeSource
+        : undefined,
+    },
+    facts: [
+      { key: 'certification', value: schemeText(row) },
+      { key: 'coverage', value: COVERAGE_LABEL[row.coverage] },
+      ...(item?.fipsStatus ? [{ key: 'fips_status', value: item.fipsStatus }] : []),
+    ],
+    detail: (
+      <ul
+        data-testid="product-certificates"
+        className="rounded-xl border border-border bg-card divide-y divide-border"
       >
-        {open ? (
-          <ChevronDown size={15} className="shrink-0 text-muted-foreground" />
-        ) : (
-          <ChevronRight size={15} className="shrink-0 text-muted-foreground" />
-        )}
-        <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-semibold text-foreground">
-            {row.softwareName}
-          </span>
-          <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] font-normal text-muted-foreground">
-            {row.schemes.map((s) => (
-              <span key={s.scheme} className="rounded bg-muted px-1.5 py-0.5">
-                {recordTypeLabel(s.scheme)}
-                {s.count > 1 ? ` ×${s.count}` : ''}
-              </span>
-            ))}
-          </span>
-        </span>
-        <span className={`shrink-0 text-[11.5px] font-semibold ${COVERAGE_TONE[row.coverage]}`}>
-          {row.coverage === 'mixed'
-            ? `${row.pqcCount} PQC · ${row.classicalCount} classical`
-            : COVERAGE_LABEL[row.coverage]}
-        </span>
-      </Button>
-
-      {open && (
-        <ul className="border-t border-border bg-muted/20">
-          {row.certificates.map((cert) => (
-            <CertificateRow key={cert.certId} cert={cert} />
-          ))}
-        </ul>
-      )}
-    </li>
-  )
+        {row.certificates.map((cert) => (
+          <CertificateRow key={cert.certId} cert={cert} />
+        ))}
+      </ul>
+    ),
+  }
 }
 
 function CertificateRow({ cert }: { cert: CertificationXref }) {
@@ -313,31 +377,25 @@ function CertificateRow({ cert }: { cert: CertificationXref }) {
       }`}
     >
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-        <span className="text-[11.5px] font-semibold text-foreground">
-          {recordTypeLabel(cert.certType)}
-        </span>
-        <span className="font-mono text-[10.5px] text-muted-foreground">{cert.certId}</span>
+        <Chip family="category" word={recordTypeLabel(cert.certType)} />
+        <code className="type-code text-muted-foreground">{cert.certId}</code>
         {cert.certLink && (
           <a
             href={cert.certLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-0.5 text-[10.5px] text-primary hover:underline"
+            className="type-small text-primary-legible underline underline-offset-2"
           >
-            Record <ExternalLink size={9} />
+            Source ›
           </a>
         )}
       </div>
-      <p className="mt-0.5 text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         {cert.certProduct}
         {cert.certVendor ? ` · ${cert.certVendor}` : ''}
-        {cert.certDate ? ` · ${cert.certDate}` : ''}
+        {cert.certDate ? ` · ${formatDate(cert.certDate, 'day')}` : ''}
       </p>
-      <p
-        className={`mt-0.5 text-[10.5px] font-medium ${
-          pqc ? 'text-status-success' : namesPqc ? 'text-status-warning' : 'text-muted-foreground'
-        }`}
-      >
+      <p className="type-small font-semibold">
         {namesPqc ? `${pqcEvidenceLabel(cert)}: ${cert.pqcAlgorithms}` : pqcEvidenceLabel(cert)}
       </p>
     </li>

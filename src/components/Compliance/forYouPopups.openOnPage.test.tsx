@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Compliance For-You opens the Library / Threat / Timeline pop-ups as local
+// Compliance For-You opens the Library / Timeline pop-ups as local (a threat opens in the one
+// record viewer, which copies its universal address)
 // state, so /compliance never names the item. Each pop-up therefore carries
 // Share (clean canonical link) AND an "Open on its page" link to that same
 // restorable URL — hidden on the item's own page.
@@ -8,9 +9,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { libraryData } from '@/data/libraryData'
-import type { ThreatItem } from '@/data/threatsData'
 import { LibraryDetailPopover } from '@/components/Library/LibraryDetailPopover'
-import { ThreatDetailDialog } from '@/components/Threats/ThreatDetailDialog'
 import { TimelineDocumentDetailPopover } from '@/components/Timeline/TimelineDocumentDetailPopover'
 import { OpenOnPageLink } from '@/components/common/OpenOnPageLink'
 
@@ -21,18 +20,6 @@ vi.mock('@/components/ui/AskAssistantButton', () => ({ AskAssistantButton: () =>
 const FOR_YOU = '/compliance?tab=foryou&industry=Finance'
 
 const libItem = libraryData[0]!
-const threat: ThreatItem = {
-  industry: 'Finance & Banking',
-  threatId: 'FIN 001',
-  description: 'A test threat.',
-  criticality: 'High',
-  cryptoAtRisk: 'TLS',
-  pqcReplacement: 'ML-KEM-768',
-  mainSource: 'Test Source',
-  sourceUrl: '',
-  relatedModules: [],
-  threatClass: 'hndl',
-}
 const row = {
   countryName: 'Testland',
   org: 'Agency',
@@ -51,12 +38,6 @@ const cases = [
     home: '/library',
     href: `/library?ref=${encodeURIComponent(libItem.referenceId)}`,
     ui: (onClose: () => void) => <LibraryDetailPopover isOpen onClose={onClose} item={libItem} />,
-  },
-  {
-    name: 'Threats',
-    home: '/threats',
-    href: '/threats?id=FIN%20001',
-    ui: (onClose: () => void) => <ThreatDetailDialog threat={threat} onClose={onClose} />,
   },
   {
     name: 'Timeline',

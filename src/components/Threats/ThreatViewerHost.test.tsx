@@ -6,7 +6,7 @@ import '@testing-library/jest-dom'
 import type { ThreatItem } from '@/data/threatsData'
 import { MANIFESTS } from '@/components/PKILearning/manifest/registry'
 import { SOC_LEARN_MODULE_HREF, SOC_LEARN_MODULE_ID } from '@/data/socQuantumPlaybook'
-import { ThreatDetailDialog } from './ThreatDetailDialog'
+import { ThreatViewerHost } from './ThreatViewerHost'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 
 // Claim-ledger fixture: CAV-UND undeterminable, CAV-CON contradicted, CAV-SUP supported;
@@ -68,26 +68,15 @@ function threat(partial: Partial<ThreatItem>): ThreatItem {
   }
 }
 
-function renderDialog(t: ThreatItem, onClose = vi.fn()) {
+function renderDialog(t: ThreatItem, onClose = vi.fn(), onJumpToHorizon = vi.fn()) {
   return render(
     <MemoryRouter>
-      <ThreatDetailDialog threat={t} onClose={onClose} />
+      <ThreatViewerHost threat={t} onClose={onClose} onJumpToHorizon={onJumpToHorizon} />
     </MemoryRouter>
   )
 }
 
-describe('ThreatDetailDialog — readable title (UX grammar D2)', () => {
-  it('shows the title under the tag once the data file carries one, and nothing extra before', () => {
-    const { unmount } = renderDialog(threat({}))
-    expect(screen.queryByText('Exposed ciphertext in archives')).not.toBeInTheDocument()
-    unmount()
-    renderDialog(threat({ title: 'Exposed ciphertext in archives' }))
-    expect(screen.getByText('Exposed ciphertext in archives')).toBeInTheDocument()
-    expect(screen.getByRole('dialog')).toHaveTextContent('TEST-001')
-  })
-})
-
-describe('ThreatDetailDialog — Detection & Response (UX-1 / UX-2)', () => {
+describe('ThreatViewerHost — Detection & Response (UX-1 / UX-2)', () => {
   it('explains site priority and distinguishes component maturity from deployment maturity', () => {
     renderDialog(threat({}))
     expect(screen.getByText(/Why this site priority:/i)).toBeInTheDocument()
@@ -118,12 +107,12 @@ describe('ThreatDetailDialog — Detection & Response (UX-1 / UX-2)', () => {
   })
 
   it('points CRQC tracking at the Horizon section instead of listing it as a use case', () => {
-    const onClose = vi.fn()
-    renderDialog(threat({}), onClose)
+    const onJumpToHorizon = vi.fn()
+    renderDialog(threat({}), vi.fn(), onJumpToHorizon)
     const link = screen.getByRole('link', { name: 'CRQC Threat Horizon' })
     expect(link).toHaveAttribute('href', '#crqc-threat-horizon')
     fireEvent.click(link)
-    expect(onClose).toHaveBeenCalled()
+    expect(onJumpToHorizon).toHaveBeenCalled()
   })
 
   it('follows the reviewed class — never "could not be determined" (ruling R1)', () => {
@@ -170,11 +159,11 @@ describe('ThreatDetailDialog — Detection & Response (UX-1 / UX-2)', () => {
   })
 })
 
-describe('ThreatDetailDialog — blank fields and internal notes (UX-5 / UX-6 / UX-12)', () => {
+describe('ThreatViewerHost — blank fields and internal notes (UX-5 / UX-6 / UX-12)', () => {
   it('shows "Not yet specified" for blank at-risk and PQC fields, and Unrated criticality', () => {
     renderDialog(threat({ criticality: 'Unrated', cryptoAtRisk: '', pqcReplacement: '' }))
     expect(screen.getAllByText('Not yet specified')).toHaveLength(2)
-    expect(screen.getByText('Unrated')).toBeInTheDocument()
+    expect(screen.getAllByText('Unrated').length).toBeGreaterThan(0)
   })
 
   it('never renders the internal data_quality_notes maintenance log', () => {
@@ -182,30 +171,46 @@ describe('ThreatDetailDialog — blank fields and internal notes (UX-5 / UX-6 / 
       threat({
         peerReviewed: 'yes',
         dataQualityNotes:
-          'Added via intake queue Phase 2 (add_row.py). LLM rewrite merged inline via qwen3.6:27b.',
+          'Maintenance note: merged from the intake queue; wording revised by the data team.',
       })
     )
     expect(screen.queryByText(/Data quality notes/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/add_row\.py/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/qwen/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Maintenance note/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/intake queue/)).not.toBeInTheDocument()
     // The rest of the evidence panel still renders.
     expect(screen.getByText('Evidence')).toBeInTheDocument()
   })
 })
 
-describe('ThreatDetailDialog — shareable links (UX-3)', () => {
-  it('Endorse and Flag link back with ?id=, the parameter the page reads', () => {
+describe('ThreatViewerHost — shareable links (UX-3)', () => {
+  it('Endorse and Flag (in the more-actions menu) link back with ?open=, the parameter the page reads', () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
     renderDialog(threat({ threatId: 'FIN-007' }))
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Endorse' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Flag' }))
+    expect(open).toHaveBeenCalledTimes(2)
     const pageUrls = [
       ...vi.mocked(buildEndorsementUrl).mock.calls,
       ...vi.mocked(buildFlagUrl).mock.calls,
     ].map(([opts]) => opts.pageUrl)
     expect(pageUrls.length).toBeGreaterThanOrEqual(2)
-    for (const url of pageUrls) expect(url).toBe('/threats?id=FIN-007')
+    for (const url of pageUrls) expect(url).toBe('/threats?open=FIN-007')
+    open.mockRestore()
+  })
+
+  it('Copy link copies the universal address of the record', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    renderDialog(threat({ threatId: 'FIN-007' }))
+    fireEvent.click(screen.getByRole('button', { name: /Copy link/ }))
+    await vi.waitFor(() =>
+      expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/go/FIN-007`)
+    )
   })
 })
 
-describe('ThreatDetailDialog — source caveat (claim ledger)', () => {
+describe('ThreatViewerHost — source caveat (claim ledger)', () => {
   const caveat =
     /doesn't itself state the quantum-specific points above — those are our analysis\. \(checked 2026-09-16\)/
 
@@ -231,7 +236,7 @@ describe('ThreatDetailDialog — source caveat (claim ledger)', () => {
   })
 })
 
-describe('ThreatDetailDialog — Evidence panel shows lineage, not scores (ruling R2 / UX-4)', () => {
+describe('ThreatViewerHost — Evidence panel shows lineage, not scores (ruling R2 / UX-4)', () => {
   it('shows source identity and the claims checked — never confidence or accuracy', () => {
     renderDialog(
       threat({
@@ -293,31 +298,38 @@ describe('ThreatDetailDialog — Evidence panel shows lineage, not scores (rulin
   })
 })
 
-describe('ThreatDetailDialog — footer and CTA (UX-19)', () => {
-  it('Endorse, Flag and Ask Assistant carry visible text labels, not icons alone', () => {
+describe('ThreatViewerHost — actions and CTA (UX-19)', () => {
+  it('Ask Assistant, Copy link and Close carry visible text labels, not icons alone', () => {
     renderDialog(threat({}))
-    for (const label of ['Endorse', 'Flag', 'Ask Assistant']) {
+    for (const label of ['Ask Assistant', 'Copy link', 'Close']) {
       expect(screen.getByRole('button', { name: new RegExp(label) })).toHaveTextContent(label)
     }
   })
 
-  it('Run Assessment is one link inside the scrolling content, not a block pinned over it', () => {
+  it('shows the severity chip with its word, and the title taken from the summary says so', () => {
+    renderDialog(threat({ criticality: 'High' }))
+    expect(screen.getAllByText('High').length).toBeGreaterThan(0)
+    expect(screen.getByText('Title taken from the summary.')).toBeInTheDocument()
+  })
+
+  it('uses the title field when the record has one', () => {
+    renderDialog(threat({ title: 'Harvested bank archives' }))
+    expect(screen.getByRole('heading', { name: 'Harvested bank archives' })).toBeInTheDocument()
+    expect(screen.queryByText('Title taken from the summary.')).not.toBeInTheDocument()
+  })
+
+  it('Try it is one button inside the scrolling content that opens the assessment', () => {
     renderDialog(threat({}))
-    const links = screen.getAllByRole('link', { name: /Run Assessment/ })
-    expect(links).toHaveLength(1)
-    expect(links[0]).toHaveAttribute('href', '/assess')
-    // It scrolls with the dialog body — the element that holds the Description.
-    const body = screen.getByText('Description').closest('div.overflow-y-auto')
-    expect(body).toContainElement(links[0])
+    expect(screen.getAllByRole('button', { name: 'Try it' })).toHaveLength(1)
   })
 })
 
-describe('ThreatDetailDialog — controlled Detection / Response tab (?threattab=)', () => {
+describe('ThreatViewerHost — controlled Detection / Response tab (?threattab=)', () => {
   it('opens on the tab it is given and reports tab clicks', () => {
     const onDetailTabChange = vi.fn()
     render(
       <MemoryRouter>
-        <ThreatDetailDialog
+        <ThreatViewerHost
           threat={threat({})}
           onClose={vi.fn()}
           detailTab="response"

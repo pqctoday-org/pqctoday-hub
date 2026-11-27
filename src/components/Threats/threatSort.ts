@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { evidenceStrength, type ThreatItem } from '@/data/threatsData'
 import { criticalityRank } from '@/data/threatRowRules'
-import type { SortDirection, SortField } from './ThreatsTable'
+
+// Ordering of the evidence field: since ruling R2 (2026-09-24) it is lineage only — source
+// confirmed, claims the cited document states, trusted-source id (see `evidenceStrength`).
+export type SortField = 'industry' | 'threatId' | 'criticality' | 'evidence'
+export type SortDirection = 'asc' | 'desc'
 
 const SORT_FIELDS: readonly SortField[] = ['industry', 'threatId', 'criticality', 'evidence']
 

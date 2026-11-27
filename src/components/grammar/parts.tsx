@@ -294,17 +294,19 @@ export function FilterRow({
       data-facet-key={facetKey}
       className={cn('flex flex-wrap items-center gap-2', className)}
     >
-      <div role="group" aria-label="Filter" className="flex flex-wrap items-center gap-2">
-        {facets.map((f) => (
-          <FacetPill
-            key={f.slug}
-            label={f.label}
-            count={f.count}
-            pressed={value === f.slug}
-            onToggle={(next) => onFacetChange(next ? f.slug : null)}
-          />
-        ))}
-      </div>
+      {facets.length > 0 && (
+        <div role="group" aria-label="Filter" className="flex flex-wrap items-center gap-2">
+          {facets.map((f) => (
+            <FacetPill
+              key={f.slug}
+              label={f.label}
+              count={f.count}
+              pressed={value === f.slug}
+              onToggle={(next) => onFacetChange(next ? f.slug : null)}
+            />
+          ))}
+        </div>
+      )}
       {search && (
         <input
           ref={searchBox}

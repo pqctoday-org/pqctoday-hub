@@ -31,8 +31,8 @@ vi.mock('@/data/personaConfig', async (importOriginal) => {
   }
 })
 
-vi.mock('./ThreatDetailDialog', () => ({
-  ThreatDetailDialog: ({
+vi.mock('./ThreatViewerHost', () => ({
+  ThreatViewerHost: ({
     threat,
     onClose,
   }: {
@@ -108,10 +108,10 @@ describe('ThreatsDashboard ?id= deep links', () => {
     expect(await screen.findByTestId('deeplink-notice-widened')).toHaveTextContent(t.threatId)
     await waitFor(() => expect(param('q')).toBeNull())
     expect(param('criticality')).toBeNull()
-    expect(param('id')).toBe(t.threatId)
+    expect(param('open')).toBe(t.threatId)
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     await waitFor(() => expect(param('q')).toBe('zzzzzz'))
-    expect(param('id')).toBeNull()
+    expect(param('open')).toBeNull()
   })
 
   // The override is per-visit (same model as Timeline's "My countries only"):
@@ -139,7 +139,7 @@ describe('ThreatsDashboard ?id= deep links', () => {
     renderAt(`?id=${t.threatId}`)
     await screen.findByTestId('deeplink-notice-widened')
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
-    await waitFor(() => expect(param('id')).toBeNull())
+    await waitFor(() => expect(param('open')).toBeNull())
     expect(screen.getByRole('button', { name: /My \(1\)/ })).toHaveAttribute('aria-pressed', 'true')
     expect(useBookmarkStore.getState().showOnlyThreats).toBe(true)
   })
@@ -174,7 +174,7 @@ describe('ThreatsDashboard ?id= deep links', () => {
     await waitFor(() =>
       expect(
         (scrollIntoView.mock.contexts as HTMLElement[]).some(
-          (el) => el.getAttribute('data-deeplink-id') === t.threatId
+          (el) => el.getAttribute('data-record-tag') === t.threatId
         )
       ).toBe(true)
     )

@@ -193,3 +193,54 @@ export function summarizeCoverage(rows: ProductCertification[]): {
 export function productKey(row: Pick<ProductCertification, 'productId' | 'softwareName'>): string {
   return row.productId || row.softwareName
 }
+
+// ── Grammar mappings (UX grammar v2.1: Products table and viewer) ──────────────────────────
+
+export const COVERAGE_LABEL: Record<Coverage, string> = {
+  pqc: 'PQC validation evidence',
+  mixed: 'Mixed coverage',
+  classical: 'Classical only',
+  none: 'No PQC validation',
+}
+
+/** The lifecycle words (chip family 2) a certificate's own status can mean. */
+export type CertLifecycleWord = 'Active' | 'Superseded' | 'Expired'
+
+/**
+ * A certificate status as a lifecycle word: Active stays Active; Historical (moved to the
+ * register's historical list) is Expired; a record the source no longer lists (deprecated) is
+ * Superseded. Any other word is not mapped, never guessed.
+ */
+export function certLifecycleWord(status: string): CertLifecycleWord | null {
+  switch (status.trim().toLowerCase()) {
+    case 'active':
+      return 'Active'
+    case 'historical':
+      return 'Expired'
+    case 'deprecated':
+      return 'Superseded'
+    default:
+      return null
+  }
+}
+
+/** A product's lifecycle word: Active when any of its certificates is, else the first mapped word. */
+export function productLifecycle(
+  row: Pick<ProductCertification, 'certificates'>
+): CertLifecycleWord | null {
+  const words = row.certificates
+    .map((c) => certLifecycleWord(c.status))
+    .filter((w): w is CertLifecycleWord => w !== null)
+  return words.includes('Active') ? 'Active' : (words[0] ?? null)
+}
+
+/** The distinct certificate holders of a product, in the order they appear. */
+export function productVendors(row: Pick<ProductCertification, 'certificates'>): string[] {
+  return [...new Set(row.certificates.map((c) => c.certVendor.trim()).filter(Boolean))]
+}
+
+/** The newest certificate date of a product (YYYY-MM-DD strings sort as text), or null. */
+export function latestCertDate(row: Pick<ProductCertification, 'certificates'>): string | null {
+  const dates = row.certificates.map((c) => c.certDate.trim()).filter(Boolean)
+  return dates.length > 0 ? dates.reduce((a, b) => (a > b ? a : b)) : null
+}

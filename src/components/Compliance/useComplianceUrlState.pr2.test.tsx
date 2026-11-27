@@ -7,7 +7,12 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
 import { MemoryRouter, useLocation, useNavigate, useNavigationType } from 'react-router'
 import type { ReactNode } from 'react'
-import { impliedTabFor, normalizeTab, useComplianceUrlState } from './useComplianceUrlState'
+import {
+  impliedTabFor,
+  normalizeTab,
+  urlTabFor,
+  useComplianceUrlState,
+} from './useComplianceUrlState'
 import { usePersonaStore } from '@/store/usePersonaStore'
 
 function at(url: string) {
@@ -45,6 +50,14 @@ describe('impliedTabFor / normalizeTab', () => {
 
   it('maps legacy tab names to the Landscape pillar and drops unknown ones', () => {
     expect(normalizeTab('landscape')).toBe('standards')
+    expect(normalizeTab('landscape', 'certify')).toBe('certification')
+    expect(normalizeTab('landscape', 'comply')).toBe('compliance')
+    expect(normalizeTab('rules-standards')).toBe('obligations')
+    expect(normalizeTab('sources-practices')).toBe('requirements')
+    expect(normalizeTab('for-you')).toBe('foryou')
+    expect(urlTabFor('obligations')).toBe('rules-standards')
+    expect(urlTabFor('records')).toBe('products')
+    expect(urlTabFor('cswp39')).toBe('landscape')
     expect(normalizeTab('frameworks')).toBe('standards')
     expect(normalizeTab('records')).toBe('records')
     expect(normalizeTab('bogus')).toBeNull()
@@ -68,7 +81,7 @@ describe('?reqfw=', () => {
     const { result } = at('/compliance?tab=requirements')
     act(() => result.current.state.setReqfwParam('ANSSI'))
     expect(url(result).get('reqfw')).toBe('ANSSI')
-    expect(url(result).get('tab')).toBe('requirements')
+    expect(url(result).get('tab')).toBe('sources-practices')
     expect(result.current.navType).toBe('REPLACE')
     act(() => result.current.state.setReqfwParam(null))
     expect(url(result).get('reqfw')).toBeNull()
@@ -95,15 +108,20 @@ describe('?prod=', () => {
   it('opening pushes, closing replaces, leaving the tab drops it', () => {
     const { result } = at('/compliance?tab=products')
     act(() => result.current.state.openProdParam('p1'))
-    expect(url(result).get('prod')).toBe('p1')
+    // The open product is `?open=` (the old `?prod=` is accepted and never written).
+    expect(url(result).get('open')).toBe('p1')
+    expect(url(result).get('prod')).toBeNull()
     expect(result.current.navType).toBe('PUSH')
     act(() => result.current.state.clearProdParam())
-    expect(url(result).get('prod')).toBeNull()
+    expect(url(result).get('open')).toBeNull()
     expect(result.current.navType).toBe('REPLACE')
 
+    // Product Records sit in the Products tab, so moving there keeps it; another tab drops it.
     act(() => result.current.state.openProdParam('p1'))
     act(() => result.current.state.syncFiltersToUrl({ tab: 'records' }))
-    expect(url(result).get('prod')).toBeNull()
+    expect(url(result).get('open')).toBe('p1')
+    act(() => result.current.state.syncFiltersToUrl({ tab: 'progress' }))
+    expect(url(result).get('open')).toBeNull()
   })
 })
 
@@ -139,11 +157,14 @@ describe('CSWP.39 sub-view params', () => {
     expect(url(result).get('mtier')).toBe('4')
   })
 
-  it('leaving the tab drops all four', () => {
+  it('keeps all four on the Landscape tab, which holds the explorer, and leaving it drops them', () => {
     const { result } = at(
       '/compliance?tab=cswp39&cswpview=maturity&step=govern&mtier=3&dossier=pci'
     )
     act(() => result.current.state.syncFiltersToUrl({ tab: 'standards' }))
+    for (const k of ['cswpview', 'step', 'mtier', 'dossier'])
+      expect(url(result).get(k)).not.toBeNull()
+    act(() => result.current.state.syncFiltersToUrl({ tab: 'progress' }))
     for (const k of ['cswpview', 'step', 'mtier', 'dossier']) expect(url(result).get(k)).toBeNull()
   })
 
@@ -225,7 +246,7 @@ describe('legacy / unknown ?tab=', () => {
     expect(result.current.state.lsOrg).toBe('NIST')
     // A later write treats it as Landscape (not the Records branch).
     act(() => result.current.state.handleLsDeadlineChange('All'))
-    expect(url(result).get('tab')).toBe('standards')
+    expect(url(result).get('tab')).toBe('landscape')
     expect(url(result).get('org')).toBe('NIST')
   })
 

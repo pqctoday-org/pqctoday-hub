@@ -14,7 +14,7 @@ import { usePersonaStore } from '@/store/usePersonaStore'
 import { INDUSTRY_TO_THREATS_MAP } from '@/data/personaConfig'
 import { ThreatsDashboard } from './ThreatsDashboard'
 
-vi.mock('./ThreatDetailDialog', () => ({ ThreatDetailDialog: () => null }))
+vi.mock('./ThreatViewerHost', () => ({ ThreatViewerHost: () => null }))
 vi.mock('@/hooks/useIsMobileShell', () => ({ useIsMobileShell: () => false }))
 vi.mock('@/services/search/useSemanticSearch', () => ({
   useSemanticSearch: vi.fn(() => ({ hits: [], mode: 'idle' as const, loading: false })),
@@ -29,9 +29,10 @@ function Probe() {
   return null
 }
 
+// The list footer (part G) states the true total: "Showing 1–N of N".
 const shownCount = () => {
-  const el = screen.getByText(/^Showing/, { selector: 'span' })
-  return Number(el.querySelector('span')?.textContent)
+  const el = screen.getByText(/^Showing/)
+  return Number(/of ([\d,]+)$/.exec(el.textContent ?? '')?.[1]?.replace(/,/g, '') ?? NaN)
 }
 
 describe('ThreatsDashboard ?industry= sync (NAV-1)', () => {

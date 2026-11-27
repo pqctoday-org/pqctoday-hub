@@ -203,10 +203,10 @@ const {
 )
 
 // Compute status map
-// (`recordType` is left out: a snapshot made before the column existed has none,
+// (`recordType` and `title` are left out: a snapshot made before the column existed has none,
 // and adding the column must not mark every row Updated.)
 const withoutRecordType = (items: ThreatData[]) =>
-  items.map((item) => ({ ...item, recordType: undefined }))
+  items.map((item) => ({ ...item, recordType: undefined, title: undefined }))
 const statusMap = previousItems
   ? compareDatasets(withoutRecordType(currentItems), withoutRecordType(previousItems), 'threatId')
   : new Map<string, ItemStatus>()

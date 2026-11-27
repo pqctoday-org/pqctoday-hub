@@ -207,8 +207,8 @@ describe('CrqcCapabilityStrip, the notice and the headline', () => {
     expect(button).toHaveFocus()
     fireEvent.click(button)
     expect(button).toHaveAttribute('aria-expanded', 'true')
-    expect(button).toHaveAttribute('aria-controls', 'crqc-strip-body')
-    expect(document.getElementById('crqc-strip-body')).toContainElement(
+    // The shared Expander owns the button's aria-controls; the body it opens is the strip body.
+    expect(document.getElementById(button.getAttribute('aria-controls')!)).toContainElement(
       screen.getAllByTestId('claim-card')[0]
     )
   })

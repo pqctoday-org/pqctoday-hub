@@ -220,7 +220,9 @@ describe('ComplianceView', () => {
       </MemoryRouter>
     )
     const selected = screen.getAllByRole('tab', { selected: true })
-    expect(selected[0]).toHaveTextContent(/Product Records/i)
+    // Product Records sit in the Products tab, which opens with the record on screen.
+    expect(selected[0]).toHaveTextContent('Products')
+    expect(screen.getByTestId('compliance-table')).toBeInTheDocument()
   }, 15000)
 
   it('no longer stacks onboarding chrome above the tab bar', () => {
@@ -240,7 +242,7 @@ describe('ComplianceView', () => {
     )
   }, 15000)
 
-  it('shows cert records table when Records tab is clicked', () => {
+  it('shows the cert records table when the Products tab is clicked', () => {
     // 15s timeout: mounting ComplianceView pulls in maturityGovernanceData +
     // complianceData + the RAG-corpus init chain, which routinely exceeds
     // Vitest's 5s default on GitHub-hosted runners (Ubuntu 2 CPU). Kept this
@@ -251,8 +253,8 @@ describe('ComplianceView', () => {
         <ComplianceView />
       </MemoryRouter>
     )
-    // The stable tab bar exposes a "Product Records" tab (role="tab").
-    const recordsTabs = screen.getAllByRole('tab', { name: /Product Records/i })
+    // Product Records sit in the Products tab (six tabs in all).
+    const recordsTabs = screen.getAllByRole('tab', { name: 'Products' })
     fireEvent.click(recordsTabs[0])
     expect(recordsTabs[0]).toBeInTheDocument()
     expect(screen.getByTestId('compliance-table')).toBeInTheDocument()

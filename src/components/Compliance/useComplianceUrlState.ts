@@ -88,7 +88,7 @@ export type Cswp39Params = Partial<Record<Cswp39ParamKey, string | null>>
  */
 export function impliedTabFor(params: URLSearchParams): MobileSection | null {
   if (params.get('reqfw')) return 'requirements'
-  if (params.get('prod')) return 'products'
+  if (params.get('open') || params.get('prod')) return 'products'
   if (CSWP39_PARAM_KEYS.some((k) => params.get(k))) return 'cswp39'
   return null
 }
@@ -104,10 +104,56 @@ const LEGACY_TAB_ALIASES = new Map<string, MobileSection>([
   ['frameworks', 'standards'],
 ])
 
-/** `?tab=` as a real tab — legacy aliases mapped, unknown values → null. */
-export function normalizeTab(raw: string | null): MobileSection | null {
+/**
+ * The tab keys are the slug of the visible tab label (handoff 3.2). The old keys (`obligations`,
+ * `requirements`, `standards`, `records`, `cswp39`, `foryou` and the pillar names) keep working
+ * as aliases: `normalizeTab` reads both, `urlTabFor` writes only the slug.
+ */
+const SLUG_TO_SECTION = new Map<string, MobileSection>([
+  ['rules-standards', 'obligations'],
+  ['sources-practices', 'requirements'],
+  ['for-you', 'foryou'],
+])
+
+/**
+ * `?tab=` as a real tab — slugs and old keys mapped, unknown values → null. `landscape` is the
+ * Landscape tab; `pillar` (`certify` / `comply`, else standardize) says which of its three views.
+ */
+export function normalizeTab(raw: string | null, pillar?: string | null): MobileSection | null {
   if (!raw) return null
-  return LEGACY_TAB_ALIASES.get(raw) ?? parseTabFromHash(raw)
+  if (raw === 'landscape')
+    return pillar === 'certify' ? 'certification' : pillar === 'comply' ? 'compliance' : 'standards'
+  return SLUG_TO_SECTION.get(raw) ?? LEGACY_TAB_ALIASES.get(raw) ?? parseTabFromHash(raw)
+}
+
+/**
+ * The tab key the address carries for a section: the slug of its visible tab. Product Records sit
+ * in the Products tab, and the CSWP.39 explorer and the three Landscape views in the Landscape tab.
+ */
+export function urlTabFor(tab: MobileSection): string {
+  switch (tab) {
+    case 'obligations':
+      return 'rules-standards'
+    case 'requirements':
+      return 'sources-practices'
+    case 'records':
+      return 'products'
+    case 'standards':
+    case 'technical':
+    case 'certification':
+    case 'compliance':
+    case 'cswp39':
+      return 'landscape'
+    case 'foryou':
+      return 'for-you'
+    default:
+      return tab
+  }
+}
+
+/** The `?pillar=` value of a Landscape view that is not the default one; null otherwise. */
+export function pillarParamFor(tab: MobileSection): string | null {
+  return tab === 'certification' ? 'certify' : tab === 'compliance' ? 'comply' : null
 }
 
 const LANDSCAPE_SORTS: readonly FrameworkSortOption[] = ['name', 'deadline', 'finish']
@@ -200,7 +246,7 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
   // ── Tab state ──────────────────────────────────────────────────────────
 
   const [activeTab, setActiveTab] = useState<MobileSection>(() => {
-    const tab = normalizeTab(searchParams.get('tab'))
+    const tab = normalizeTab(searchParams.get('tab'), searchParams.get('pillar'))
     if (tab) return tab
     const hashTab = typeof window !== 'undefined' ? parseTabFromHash(window.location.hash) : null
     if (hashTab) return hashTab
@@ -298,7 +344,8 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
   // `?framework=`, so a second link on the same mounted route is honoured.
   // `syncFiltersToUrl` drops each one when the tab it belongs to is left.
   const reqfwParam = searchParams.get('reqfw')
-  const prodParam = searchParams.get('prod')
+  // The open product is `?open=` (the URL contract's record key); the old `?prod=` still opens it.
+  const prodParam = searchParams.get('open') ?? searchParams.get('prod')
   const cswpView = searchParams.get('cswpview')
   const cswpStep = searchParams.get('step')
   const cswpTier = searchParams.get('mtier')
@@ -317,7 +364,7 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev)
-          next.set('tab', tab)
+          next.set('tab', urlTabFor(tab))
           for (const [key, value] of Object.entries(patch)) {
             if (value === null) next.delete(key)
             else next.set(key, value)
@@ -334,11 +381,11 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
     [setTabParams]
   )
   const openProdParam = useCallback(
-    (id: string) => setTabParams('products', { prod: id }, false),
+    (id: string) => setTabParams('products', { open: id, prod: null }, false),
     [setTabParams]
   )
   const clearProdParam = useCallback(
-    () => setTabParams('products', { prod: null }, true),
+    () => setTabParams('products', { open: null, prod: null }, true),
     [setTabParams]
   )
   const setCswp39Params = useCallback(
@@ -504,13 +551,21 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
           // bounced every Landscape / Standardize-pillar selection — and every
           // change to its filters — back off the tab. Old links without `tab`
           // still resolve through defaultTabFor().
-          next.set('tab', tab)
+          next.set('tab', urlTabFor(tab))
+          next.delete('pillar')
+          const pillarParam = pillarParamFor(tab)
+          if (pillarParam) next.set('pillar', pillarParam)
 
           // Item params scoped to one tab go when that tab is left — the
           // component that read them unmounts and its state resets.
           if (tab !== 'requirements') next.delete('reqfw')
-          if (tab !== 'products') next.delete('prod')
-          if (tab !== 'cswp39') for (const key of CSWP39_PARAM_KEYS) next.delete(key)
+          if (tab !== 'products' && tab !== 'records') {
+            next.delete('prod')
+            next.delete('open')
+          }
+          // The CSWP.39 explorer sits in the Landscape tab, so its params stay on every view of it.
+          if (tab !== 'cswp39' && !isLandscapeTab(tab))
+            for (const key of CSWP39_PARAM_KEYS) next.delete(key)
 
           for (const key of [
             'org',
@@ -629,7 +684,7 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
 
   useEffect(() => {
     const tab =
-      normalizeTab(searchParams.get('tab')) ??
+      normalizeTab(searchParams.get('tab'), searchParams.get('pillar')) ??
       defaultTabFor(certParam, selectedPersona, evref, impliedTabFor(searchParams))
     setActiveTab((prev) => (prev !== tab ? tab : prev))
 

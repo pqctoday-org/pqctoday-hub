@@ -76,6 +76,8 @@ export interface DataColumn<T> {
   phone?: 'title' | 'meta' | 'status'
   /** The header becomes a button that sorts by this column (needs `sort` and `onSort` on the table). */
   sortable?: boolean
+  /** The text a `title` or `meta` column shows on a phone, when `render` returns more than text. */
+  phoneText?: (row: T) => string
 }
 
 export interface DataTableProps<T> extends BlockBase {
@@ -97,6 +99,9 @@ const cell = <T,>(col: DataColumn<T>, row: T): React.ReactNode => {
   const v = (row as Record<string, unknown>)[col.key]
   return col.numeric ? formatNumberOrMissing(v) : v === null || v === undefined ? '' : String(v)
 }
+
+const phoneText = <T,>(col: DataColumn<T>, row: T): string =>
+  col.phoneText ? col.phoneText(row) : String(cell(col, row) ?? '')
 
 /** Sticky header; every row focusable and opens the viewer; below 768 px the rows are record cards. */
 export function DataTable<T>({
@@ -180,12 +185,12 @@ export function DataTable<T>({
               tag={tag}
               title={
                 phone('title')
-                  .map((c) => String(cell(c, r) ?? ''))
+                  .map((c) => phoneText(c, r))
                   .join(' ') || tag
               }
               meta={phone('meta')
                 .slice(0, 2)
-                .map((c) => `${c.header} ${String(cell(c, r) ?? '')}`)}
+                .map((c) => `${c.header} ${phoneText(c, r)}`)}
               chips={phone('status').map((c) => (
                 <span key={c.key}>{cell(c, r)}</span>
               ))}
@@ -285,6 +290,8 @@ export interface StatTile {
   /** A tile that filters is a button linking to the list it counts. */
   onSelect?: () => void
   pressed?: boolean
+  /** More lines under the hint, for a tile whose value needs its caveats or a short list beside it. */
+  extra?: React.ReactNode
 }
 
 export interface StatTilesProps extends BlockBase {
@@ -302,6 +309,7 @@ export function StatTiles({ tiles, ...frame }: StatTilesProps) {
               <span className="type-eyebrow">{t.label}</span>
               <span className="type-section-title">{t.value}</span>
               {t.hint && <span className="type-small text-muted-foreground">{t.hint}</span>}
+              {t.extra}
             </>
           )
           return (
@@ -432,6 +440,8 @@ export function ChartPanel({
 
 export interface GridCard {
   id: string
+  /** The record's tag, when the card stands for one: kept as `data-record-tag` so focus and scrolling can find it. */
+  tag?: string
   title: string
   body?: React.ReactNode
   chips?: React.ReactNode
@@ -468,7 +478,13 @@ export function CardGrid({ cards, ...frame }: CardGridProps) {
     >
       <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {cards.map((c) => (
-          <StickerCard as="li" key={c.id} className="flex flex-col gap-2" {...c.dataAttrs}>
+          <StickerCard
+            as="li"
+            key={c.id}
+            data-record-tag={c.tag}
+            className="flex flex-col gap-2"
+            {...c.dataAttrs}
+          >
             <h4 className="type-block-title">{c.title}</h4>
             {c.chips}
             {c.body && <div className="type-body">{c.body}</div>}
@@ -528,6 +544,8 @@ export interface AccordionGroupProps extends BlockBase {
   openId?: string | null
   /** Called with the id that was opened, or null when the open item was closed. */
   onOpenChange?: (id: string | null) => void
+  /** Keep the content of closed items in the page (hidden). Default true; false mounts an item's content only while it is open, for long lists. */
+  mountClosed?: boolean
 }
 
 /** Header buttons with aria-expanded; one open at a time. */
@@ -536,6 +554,7 @@ export function AccordionGroup({
   defaultOpenId = null,
   openId: controlledOpenId,
   onOpenChange,
+  mountClosed = true,
   ...frame
 }: AccordionGroupProps) {
   const [ownOpenId, setOwnOpenId] = React.useState<string | null>(defaultOpenId)
@@ -570,7 +589,7 @@ export function AccordionGroup({
                 </button>
               </h4>
               <div id={`${base}-${it.id}`} role="region" hidden={!open} className="pb-3">
-                {it.content}
+                {(open || mountClosed) && it.content}
               </div>
             </div>
           )
@@ -588,6 +607,8 @@ export interface LaneItem {
   /** YYYY or YYYY-MM from the record; null when the record holds no structured date. */
   date: string | null
   tag?: string
+  /** Chips shown after the label (a status, a binding word). */
+  chips?: React.ReactNode
 }
 
 export interface TimelineLane {
@@ -607,11 +628,16 @@ export function TimelineLanes({ lanes, onOpen, ...frame }: TimelineLanesProps) {
   const undated = all.filter((i) => i.date === null)
   const item = (i: LaneItem) =>
     i.tag && onOpen ? (
-      <RoleButton key={i.id} emphasis="quiet" dense onClick={() => onOpen(i.tag!)}>
-        {i.label}
-      </RoleButton>
+      <span key={i.id} className="inline-flex flex-wrap items-center gap-1">
+        <RoleButton emphasis="quiet" dense onClick={() => onOpen(i.tag!)}>
+          {i.label}
+        </RoleButton>
+        {i.chips}
+      </span>
     ) : (
-      <span key={i.id}>{i.label}</span>
+      <span key={i.id}>
+        {i.label} {i.chips}
+      </span>
     )
   return (
     <BlockFrame
