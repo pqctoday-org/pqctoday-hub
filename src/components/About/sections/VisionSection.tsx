@@ -7,25 +7,19 @@ import { Button } from '@/components/ui/button'
 import { getCurrentVersion } from '@/store/useVersionStore'
 import { buildMissionTags, PRINCIPLES, NOT_ITEMS } from '../aboutData'
 import { CareerJourneyModal } from '../CareerJourneyModal'
-import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import { STEP_COMPONENTS } from '@/components/Assess/redesign/stepRegistry'
-import { BUSINESS_TOOLS } from '@/components/BusinessCenter/businessToolsRegistry'
-import { patentsData } from '@/data/patentsData'
-import { softwareData } from '@/data/migrateData'
+import { MODULE_COUNT, TOOL_COUNT, CATALOG_COUNT, PATENT_COUNT } from '../aboutCounts'
 
-// Excludes the synthetic 'quiz' entry — matches the count Landing already shows.
-const MODULE_COUNT = Object.keys(MODULE_CATALOG).filter((k) => k !== 'quiz').length
 // The Assess step registry, not the raw file count under steps/ — a step file
 // that isn't wired into STEP_COMPONENTS isn't part of the real flow a user sees.
 const STEP_COUNT = Object.keys(STEP_COMPONENTS).length
-const TOOL_COUNT = BUSINESS_TOOLS.length
 
 const MISSION_TAGS = buildMissionTags({
   moduleCount: MODULE_COUNT,
   toolCount: TOOL_COUNT,
   stepCount: STEP_COUNT,
-  catalogCount: softwareData.length,
-  patentCount: patentsData.length,
+  catalogCount: CATALOG_COUNT,
+  patentCount: PATENT_COUNT,
 })
 
 export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: boolean }) {
@@ -55,9 +49,6 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
         <p className="text-[11px] tracking-widest uppercase text-muted-foreground mb-3">
           PQCToday &mdash; Public Vision
         </p>
-        <h3 className="text-lg font-medium leading-snug mb-4 font-display text-heading">
-          Preparing the world for the quantum cryptographic transition
-        </h3>
         <p className="text-sm text-muted-foreground leading-relaxed border-l-2 border-primary/40 pl-4 mb-4">
           The public-key cryptography that protects your data today &mdash; RSA and elliptic-curve
           algorithms, behind the key exchange and the RSA and ECDSA signatures in TLS and SSH

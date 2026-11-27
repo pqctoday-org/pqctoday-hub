@@ -673,14 +673,20 @@ export interface ProseSection {
   id: string
   heading: string
   body: React.ReactNode
+  /** The body brings its own heading (an existing section component): the contents rail still lists `heading`, the block adds no second one. */
+  hideHeading?: boolean
+  /** Extra data attributes for the section element (a workshop cue target). */
+  dataAttrs?: Record<`data-${string}`, string>
 }
 
 export interface ProseBlockProps extends BlockBase {
   sections: ProseSection[]
+  /** No 72-character cap on the reading column, for sections that hold tables or feeds. */
+  wide?: boolean
 }
 
 /** A contents rail (a details sheet on phones), `#slug` anchors and a reading column. */
-export function ProseBlock({ sections, ...frame }: ProseBlockProps) {
+export function ProseBlock({ sections, wide, ...frame }: ProseBlockProps) {
   const toc = (
     <ol className="flex flex-col gap-1 type-small">
       {sections.map((s) => (
@@ -704,12 +710,21 @@ export function ProseBlock({ sections, ...frame }: ProseBlockProps) {
           </details>
           <div className="max-md:hidden">{toc}</div>
         </nav>
-        <div className="max-w-[72ch]">
+        <div className={cn(!wide && 'max-w-[72ch]', 'min-w-0')}>
           {sections.map((s) => (
-            <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="mb-6">
-              <h4 id={`${s.id}-h`} className="type-section-title mb-2">
-                {s.heading}
-              </h4>
+            <section
+              key={s.id}
+              id={s.id}
+              aria-labelledby={s.hideHeading ? undefined : `${s.id}-h`}
+              aria-label={s.hideHeading ? s.heading : undefined}
+              className="mb-6 scroll-mt-20"
+              {...s.dataAttrs}
+            >
+              {!s.hideHeading && (
+                <h4 id={`${s.id}-h`} className="type-section-title mb-2">
+                  {s.heading}
+                </h4>
+              )}
               <div className="type-body">{s.body}</div>
             </section>
           ))}

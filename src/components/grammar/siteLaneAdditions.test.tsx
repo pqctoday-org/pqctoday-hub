@@ -3,7 +3,7 @@
 // for pages shown in a drawer, the role-button class for links, and an empty state that names its thing.
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { AccordionGroup, CardGrid, PageHeader, roleButtonClass } from './index'
+import { AccordionGroup, CardGrid, PageHeader, ProseBlock, roleButtonClass } from './index'
 
 const items = [
   { id: 'a', title: 'First', content: <p>Alpha</p> },
@@ -65,5 +65,34 @@ describe('roleButtonClass', () => {
     expect(roleButtonClass('primary')).toContain('bg-primary')
     expect(roleButtonClass()).toContain('border-ink')
     expect(roleButtonClass('quiet', true)).toContain('min-h-[36px]')
+  })
+})
+
+describe('ProseBlock options', () => {
+  it('lists a section whose body brings its own heading without adding a second heading', () => {
+    render(
+      <ProseBlock
+        title="Prose"
+        hideTitle
+        wide
+        sections={[
+          {
+            id: 'about-sbom',
+            heading: 'Software Bill of Materials',
+            hideHeading: true,
+            dataAttrs: { 'data-workshop-target': 'section-sbom' },
+            body: <h2>Software Bill of Materials</h2>,
+          },
+        ]}
+      />
+    )
+    expect(screen.getAllByRole('heading', { name: 'Software Bill of Materials' })).toHaveLength(1)
+    expect(screen.getByRole('link', { name: 'Software Bill of Materials' })).toHaveAttribute(
+      'href',
+      '#about-sbom'
+    )
+    const section = document.getElementById('about-sbom')!
+    expect(section).toHaveAttribute('data-workshop-target', 'section-sbom')
+    expect(section).toHaveAttribute('aria-label', 'Software Bill of Materials')
   })
 })
