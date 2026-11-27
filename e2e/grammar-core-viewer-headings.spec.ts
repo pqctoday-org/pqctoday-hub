@@ -55,11 +55,9 @@ for (const scheme of ['light', 'dark'] as const) {
         })
       }
 
-      // The phone shows /threats in its own mobile view (not the grammar viewer), so the viewer checks run on desktop.
       test('/threats: an open record keeps a valid heading order and sits above the top bar', async ({
         page,
       }) => {
-        test.skip(vp.name === 'phone', 'the phone has its own mobile threats view')
         await page.goto('/threats?open=FIN-001')
         const viewer = page.locator('aside[data-record-viewer]')
         await expect(viewer).toBeVisible({ timeout: 30_000 })

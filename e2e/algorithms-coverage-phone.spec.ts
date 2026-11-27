@@ -3,9 +3,9 @@ import { test, expect, devices, type Page } from '@playwright/test'
 
 // A 390 x 844 phone, emulated the way a phone behaves: a mobile browser widens its layout viewport
 // to fit overflowing content, so a leak shows up as window.innerWidth / scrollWidth above 390
-// (a plain 390 px desktop window would hide it). The Validation coverage view has no distilled
-// phone screen: on a phone ?section=coverage shows the full view, whose wide tables scroll inside
-// their own boxes. Nothing in it may widen the page itself.
+// (a plain 390 px desktop window would hide it). The phone shows the Validation tab of the page
+// itself: ?section=coverage shows the full coverage view, whose wide tables scroll inside their
+// own boxes. Nothing in it may widen the page itself.
 const PHONE = { width: 390, height: 844 }
 // Run the phone emulation in whichever browser the project uses (the preset names WebKit).
 const phone: Record<string, unknown> = { ...devices['iPhone 13'] }
@@ -64,14 +64,11 @@ test.describe('Validation coverage on a 390 px phone', () => {
     for (const position of positions) expect(position).not.toBe('static')
   })
 
-  test('the phone Validation note links to that view, which also fits the screen', async ({
-    page,
-  }) => {
+  test('opening Coverage Matrix on the Validation tab also fits the screen', async ({ page }) => {
     await page.goto('/algorithms?tab=validation')
-    const link = page.getByRole('link', { name: 'Open coverage and open gaps' })
-    await expect(link).toBeVisible({ timeout: 30_000 })
-    await expect(link).toHaveAttribute('href', '/algorithms?tab=validation&section=coverage')
-    await link.click()
+    const section = page.getByRole('button', { name: /Coverage Matrix/ })
+    await expect(section).toBeVisible({ timeout: 30_000 })
+    await section.click()
     await expect(page).toHaveURL(/section=coverage/)
     await expect(page.getByText('Capability coverage matrix')).toBeVisible({ timeout: 30_000 })
     const widths = await pageWidths(page)

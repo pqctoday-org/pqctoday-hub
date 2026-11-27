@@ -531,8 +531,22 @@ export const LeadersGrid = ({
         ...(leader.organizations.length
           ? [{ key: 'Organization', value: leader.organizations.join(', ') }]
           : []),
+        ...(leader.peerReviewed === 'yes'
+          ? [{ key: 'Review', label: 'Review', value: 'review flag recorded' }]
+          : []),
       ],
       detail: <LeaderKeyResources leader={leader} />,
+      sourceAndTrust:
+        leader.vettingBody && leader.vettingBody.length > 0 ? (
+          <div className="flex flex-col gap-1" data-testid="leader-source-limits">
+            <p className="type-eyebrow">Institutions in source metadata</p>
+            <p className="type-small">{leader.vettingBody.join(', ')}</p>
+            <p className="type-small text-muted-foreground">
+              These recorded names do not establish institutional review or endorsement of this
+              profile.
+            </p>
+          </div>
+        ) : undefined,
     }
   }, [])
 

@@ -202,6 +202,14 @@ export function MaturityEvidenceGrid({
         </div>
       )}
 
+      {initialRefFilter && refSourceName && (
+        <p className="type-small text-muted-foreground" data-testid="linked-evidence-limits">
+          These are machine-extracted candidate practices, not automatically legal requirements.
+          Verify the passage and primary source before relying on them. Sources and Practices shows
+          the recorded extraction details and their review limitations.
+        </p>
+      )}
+
       {/* Filters row */}
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs text-muted-foreground">

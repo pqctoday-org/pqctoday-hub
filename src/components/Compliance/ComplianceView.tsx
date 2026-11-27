@@ -33,7 +33,8 @@ import { CertEngineerSchemesView } from './views/CertEngineerSchemesView'
 import { DeveloperImplementationView } from './views/DeveloperImplementationView'
 import { OpsRotationView } from './views/OpsRotationView'
 import { CuriousOrientationView } from './views/CuriousOrientationView'
-import { libraryViewerExtra } from '@/components/Library/redesign/libraryViewerExtra'
+import { LibraryRecordViewer } from '@/components/Library/LibraryRecordViewer'
+import { useBookmarkStore } from '@/store/useBookmarkStore'
 // Lazy: keeps the viewer's implementation-attack data out of the Compliance
 // route chunk until a user opens a threat detail.
 const ThreatViewerHost = lazy(() =>
@@ -41,7 +42,7 @@ const ThreatViewerHost = lazy(() =>
     default: m.ThreatViewerHost,
   }))
 )
-import type { LibraryItem } from '@/data/libraryData'
+import { findLibraryItemByRef, type LibraryItem } from '@/data/libraryData'
 import type { ThreatData } from '@/data/threatsData'
 import type { TimelineEvent } from '@/types/timeline'
 import type { ComplianceFramework } from '@/data/complianceData'
@@ -57,6 +58,8 @@ import {
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { applyRecordScope } from './recordSemantics'
+import { certificateTag } from './certRecordLinks'
+import { resolveOpenParam } from './openParam'
 import { usePersonaStore } from '../../store/usePersonaStore'
 import { useWorkflowPhaseTracker } from '@/hooks/useWorkflowPhaseTracker'
 import {
@@ -244,7 +247,17 @@ function ForYouSection({
         : navigate(`/timeline?country=${encodeURIComponent(ev.countryName)}`),
     onSelectFramework: onOpenFramework,
   }
-  const isLibrary = openTag?.startsWith('LIB:') ?? false
+  // A library document opens in the Library's own viewer (the fuller one); a timeline event, and a
+  // library tag the Library does not hold, in the knowledge viewer.
+  const libraryBookmarks = useBookmarkStore((s) => s.libraryBookmarks)
+  const toggleLibraryBookmark = useBookmarkStore((s) => s.toggleLibraryBookmark)
+  const libraryItem = openTag?.startsWith('LIB:')
+    ? (findLibraryItemByRef(openTag.slice('LIB:'.length)) ?? null)
+    : null
+  const openRelated = (tag: string) => {
+    if (tag.startsWith('LIB:') || tag.startsWith('TL:')) setOpenTag(tag)
+    else navigate(goPath(tag))
+  }
 
   return (
     <>
@@ -267,18 +280,22 @@ function ForYouSection({
       ) : (
         <ApplicabilityPanel variant="tab" {...callbacks} />
       )}
-      <KnowledgeRecordViewer
-        tag={openTag}
+      <LibraryRecordViewer
+        item={libraryItem}
         onClose={() => setOpenTag(null)}
-        onOpenRelated={(tag) => {
-          if (tag.startsWith('LIB:') || tag.startsWith('TL:')) setOpenTag(tag)
-          else navigate(goPath(tag))
-        }}
-        extra={(rec) =>
-          libraryViewerExtra(rec, (referenceId) => setOpenTag(`LIB:${referenceId}`))
+        onOpenRef={(referenceId) => setOpenTag(`LIB:${referenceId}`)}
+        onOpenOtherRecord={openRelated}
+        onToggleBookmark={toggleLibraryBookmark}
+        bookmarked={libraryItem ? libraryBookmarks.includes(libraryItem.referenceId) : undefined}
+      />
+      <KnowledgeRecordViewer
+        tag={libraryItem ? null : openTag}
+        onClose={() => setOpenTag(null)}
+        onOpenRelated={openRelated}
+        feedbackCategory={
+          openTag?.startsWith('LIB:') ? 'library-resource-endorsement' : 'timeline-endorsement'
         }
-        feedbackCategory={isLibrary ? 'library-resource-endorsement' : 'timeline-endorsement'}
-        pagePath={isLibrary ? '/library' : '/timeline'}
+        pagePath={openTag?.startsWith('LIB:') ? '/library' : '/timeline'}
       />
       {selectedThreat && (
         <Suspense fallback={null}>
@@ -355,6 +372,7 @@ export const ComplianceView = ({
     searchParams,
     setSearchParams,
     certParam,
+    openCertTag,
     evref,
     activeTab,
     setActiveTab,
@@ -488,6 +506,7 @@ export const ComplianceView = ({
         (prev) => {
           const next = new URLSearchParams(prev)
           next.set('cert', id)
+          if (resolveOpenParam(next.get('open'))?.kind === 'certificate') next.delete('open')
           return next
         },
         { replace: false }
@@ -500,11 +519,30 @@ export const ComplianceView = ({
       (prev) => {
         const next = new URLSearchParams(prev)
         next.delete('cert')
+        if (resolveOpenParam(next.get('open'))?.kind === 'certificate') next.delete('open')
         return next
       },
       { replace: true }
     )
   }, [setSearchParams])
+
+  // `?open=CERT:<type>-<id>` names a certificate by its tag. Once the records have loaded it
+  // becomes the page's own `?cert=<record id>` (a tag with no record keeps its id, so the page
+  // says it is not in this snapshot).
+  useEffect(() => {
+    if (!openCertTag || data.length === 0) return
+    const record = data.find((r) => certificateTag(r) === openCertTag)
+    const id = record?.id ?? openCertTag.slice('CERT:'.length)
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.delete('open')
+        next.set('cert', id)
+        return next
+      },
+      { replace: true }
+    )
+  }, [openCertTag, data, setSearchParams])
 
   // A linked record hidden by the default "current" scope (historical /
   // archived certificates) or by a filter in the same URL used to open nothing

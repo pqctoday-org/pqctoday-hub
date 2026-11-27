@@ -49,8 +49,6 @@ describe('page-title style', () => {
     ['src/components/NotFound/NotFoundView.tsx', /<h1 className="page-title /],
     // The phone screens, the persona boards and the role chooser (owner decision, 26 Nov 2026).
     ['src/components/Mobile/screens/MobileModuleShell.tsx', /<h1 className="page-title"/],
-    ['src/components/Mobile/screens/MobileProtocolMatrixView.tsx', /<h1 className="page-title"/],
-    ['src/components/Mobile/screens/MobileKATValidationView.tsx', /<h1 className="page-title"/],
     ['src/components/Algorithms/AlgorithmsView.tsx', /titleClassName="page-title"/],
     ['src/components/PersonaJourney/PersonaBoardView.tsx', /<h1 className="page-title /],
     ['src/components/PersonaJourney/CuriousMobileBoard.tsx', /<h1 className="page-title /],

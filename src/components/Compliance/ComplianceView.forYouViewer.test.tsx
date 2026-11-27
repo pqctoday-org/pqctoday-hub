@@ -4,7 +4,7 @@
 // threat in its own host, which is the same viewer): never a pop-up of its own. The record
 // carries Copy link (its /go/ address) and Esc closes it.
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { ComplianceView } from './ComplianceView'
@@ -36,9 +36,9 @@ vi.mock('../../utils/analytics', () => ({
 }))
 
 const libItem = libraryData[0]!
-const event = timelineData.flatMap((c) => c.bodies.flatMap((b) => b.events)).find(
-  (e) => e.eventId
-) as TimelineEvent
+const event = timelineData
+  .flatMap((c) => c.bodies.flatMap((b) => b.events))
+  .find((e) => e.eventId) as TimelineEvent
 
 vi.mock('../applicability/ApplicabilityPanel', async () => {
   const { Button } = await import('@/components/ui/button')
@@ -65,7 +65,11 @@ vi.mock('../applicability/ApplicabilityPanel', async () => {
 describe('For You opens its records in the one record viewer', () => {
   beforeEach(() => {
     window.localStorage.clear()
-    usePersonaStore.setState({ selectedPersona: null, selectedIndustries: [], selectedRegion: null })
+    usePersonaStore.setState({
+      selectedPersona: null,
+      selectedIndustries: [],
+      selectedRegion: null,
+    })
   })
 
   const renderForYou = () =>
@@ -81,6 +85,8 @@ describe('For You opens its records in the one record viewer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'stub-open-library' }))
     const viewer = await screen.findByRole('complementary', { name: /^Record:/ })
     expect(viewer).toHaveTextContent(`LIB:${libItem.referenceId}`)
+    // The Library's own viewer, with its trust section, not a thinner copy of it.
+    expect(within(viewer).getByTestId('viewer-trust')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Copy link' })).toBeInTheDocument()
     fireEvent.keyDown(viewer, { key: 'Escape' })
     expect(screen.queryByRole('complementary', { name: /^Record:/ })).toBeNull()
@@ -91,5 +97,6 @@ describe('For You opens its records in the one record viewer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'stub-open-timeline' }))
     const viewer = await screen.findByRole('complementary', { name: /^Record:/ })
     expect(viewer).toHaveTextContent(`TL:${event.eventId}`)
+    expect(within(viewer).queryByTestId('viewer-trust')).not.toBeInTheDocument()
   }, 15000)
 })
