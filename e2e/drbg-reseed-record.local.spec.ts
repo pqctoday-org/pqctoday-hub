@@ -25,7 +25,7 @@ for (const route of routes) {
         )
       })
       await page.goto(route)
-      await page.getByRole('button', { name: 'Run known-answer check', exact: true }).click()
+      await page.getByRole('button', { name: 'Run known-answer checks', exact: true }).click()
       const fixture = vectors.cases[0]
       const kat = page.getByTestId('drbg-kat-result')
       await expect(kat).toContainText('16/16 vectors matched byte for byte.')

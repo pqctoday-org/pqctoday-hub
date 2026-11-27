@@ -12,7 +12,7 @@ import {
 import { OutputFormatter } from './OutputFormatter'
 import { CopyButton } from '@/components/ui/CopyButton'
 import { Button } from '@/components/ui/button'
-import { CodeBlock } from '@/components/ui/code-block'
+import { CodeSection, FieldTable } from '@/components/grammar'
 import { PhaseProgress } from './PhaseProgress'
 import { PlainEnglishRail } from './PlainEnglishRail'
 
@@ -27,6 +27,8 @@ export interface Step {
     label: string
     value: string | React.ReactNode
     description: string | React.ReactNode
+    /** The field's type, for a protocol field; the table gains a Type column when any row has one. */
+    type?: string
   }[]
   diagram?: React.ReactNode
   customControls?: React.ReactNode
@@ -165,63 +167,19 @@ export const StepWizard: React.FC<StepWizardProps> = ({
         {/* Optional diagram */}
         {step.diagram && <div className="mb-4">{step.diagram}</div>}
 
-        {step.explanationTable ? (
-          <div className="mb-4">
-            {/* Mobile: card layout */}
-            <div className="sm:hidden space-y-2">
-              {step.explanationTable.map((row, i) => (
-                <div
-                  key={i}
-                  className="rounded-md border border-border p-2 space-y-0.5 bg-muted/10"
-                >
-                  <div className="flex flex-col gap-1">
-                    <span className="text-xs font-semibold text-primary">{row.label}</span>
-                    <span className="font-mono text-[10px] text-foreground/80 break-all">
-                      {row.value}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed mt-1">
-                    {row.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            {/* Desktop: table layout */}
-            <div className="hidden sm:block overflow-x-auto rounded-lg border border-border">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-muted/30 text-muted-foreground">
-                  <tr>
-                    <th className="p-2 sm:p-3 font-medium w-[25%]">Field</th>
-                    <th className="p-2 sm:p-3 font-medium w-[40%]">Value</th>
-                    <th className="p-2 sm:p-3 font-medium w-[35%]">Description</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {step.explanationTable.map((row, i) => (
-                    <tr key={i} className="hover:bg-muted/20 transition-colors">
-                      <td className="p-2 sm:p-3 font-mono text-primary text-xs sm:text-sm break-words">
-                        {row.label}
-                      </td>
-                      <td className="p-2 sm:p-3 font-mono text-foreground/80 text-xs sm:text-sm break-all">
-                        {row.value}
-                      </td>
-                      <td className="p-2 sm:p-3 text-muted-foreground text-xs sm:text-sm">
-                        {row.description}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        ) : (
-          <CodeBlock
-            code={step.code}
-            language={step.language}
-            className="mb-4 mt-0 text-xs sm:text-sm"
+        {step.explanationTable && (
+          <FieldTable
+            title="Step fields"
+            className="mb-4"
+            rows={step.explanationTable.map((row) => ({
+              field: row.label,
+              value: row.value,
+              meaning: row.description,
+              type: row.type,
+            }))}
           />
         )}
+        <CodeSection code={step.code} language={step.language} className="mb-4" />
 
         {/* Custom Controls (if any) */}
         {step.customControls}

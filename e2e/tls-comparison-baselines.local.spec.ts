@@ -23,7 +23,9 @@ for (const width of [1280, 390]) {
     }
     await chooseIdentity('Default (ML-DSA-44)')
 
-    const run = page.getByRole('button', { name: /^(Start Full Interaction|Run Again)$/ })
+    const run = page.getByRole('button', {
+      name: /^(Start Full Interaction|Run Again|Run handshake)$/,
+    })
     const history = page.getByRole('region', { name: 'Protocol Crypto Overhead' })
     const baseline = history.getByRole('combobox', { name: 'Completed comparison baseline' })
     const row = (id: number) =>

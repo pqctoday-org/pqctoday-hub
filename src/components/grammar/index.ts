@@ -138,6 +138,15 @@ export {
 } from './blocks'
 
 export {
+  CODE_SECTION_TITLE,
+  CodeSection,
+  FIELD_TABLE_HEADERS,
+  FieldTable,
+  type FieldRow,
+  type FieldTableProps,
+} from './FieldTable'
+
+export {
   NumberedProse,
   NumberedSection,
   numberedSectionId,

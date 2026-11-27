@@ -14,6 +14,7 @@ import {
   CheckYourself,
   Chip,
   ChipRow,
+  CodeSection,
   CompareBlock,
   DataSourceLine,
   DataTable,
@@ -22,6 +23,7 @@ import {
   EvidenceChip,
   Expander,
   FacetPill,
+  FieldTable,
   FilterRow,
   HowItRunsChip,
   KnowledgeRecordViewer,
@@ -633,6 +635,24 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
               explanation: 'ML-KEM is a lattice scheme.',
             },
           ]}
+        />
+      </div>
+    ),
+  },
+  {
+    id: 'guided-flow-step-parts',
+    covers: ['FieldTable', 'CodeSection'],
+    render: () => (
+      <div className="flex flex-col gap-3">
+        <FieldTable
+          rows={[
+            { field: 'ct', value: 'a1b2 c3d4', meaning: 'The KEM ciphertext.', type: 'octets' },
+            { field: 'ss', value: 'e5f6 0718', meaning: 'The shared secret.', type: 'octets' },
+          ]}
+        />
+        <CodeSection
+          code={'// C_EncapsulateKey\nconst ct = encapsulate(pk)'}
+          language="javascript"
         />
       </div>
     ),

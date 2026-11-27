@@ -92,7 +92,7 @@ describe('Profile C PSC1 envelope through the OpenSSL engine', () => {
       forgetSenderState(service)
       const result = await service.sidfDecrypt('C')
       expect(result).toContain(`[SUCCESS] SUPI Recovered: ${SUPI}`)
-      expect(result).toContain('[OK] MAC VALID')
+      expect(result).toContain('Valid — MAC verified')
     },
     120_000
   )

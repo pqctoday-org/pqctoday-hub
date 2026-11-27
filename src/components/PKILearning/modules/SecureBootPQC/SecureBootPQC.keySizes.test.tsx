@@ -71,6 +71,6 @@ describe('Firmware Signing Migrator: the db callout compares certificate-form pu
     // the table the sentence points at is the one that shows the other ratio
     renderAtStep(3)
     expect(screen.getByText('Migration Comparison: RSA-2048 → ML-DSA-65')).toBeInTheDocument()
-    expect(screen.getByRole('row', { name: /^Public key/ })).toHaveTextContent('7.6×')
+    expect(screen.getByRole('row', { name: /^Public key/ })).toHaveTextContent('×7.6')
   })
 })

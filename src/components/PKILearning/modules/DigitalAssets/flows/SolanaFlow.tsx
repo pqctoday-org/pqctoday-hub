@@ -720,7 +720,7 @@ Note: Address derived from the HSM Ed25519 public key.`
         const decodedHex = bytesToHex(decodedBytes)
         const expectedHex = recipientKeyGen.publicKeyHex || ''
         const addrMatch = expectedHex && decodedHex === expectedHex
-        addrVerification = `\n\n========================================\nRECIPIENT ADDRESS VERIFICATION\n========================================\nAddress (Base58):   ${addrToVerify}\nDecoded (Hex):      ${decodedHex}\nExpected Pubkey:    ${expectedHex || '(run steps 4–5 first)'}\nMatch: ${addrMatch ? '✅ VERIFIED — address matches recipient public key' : expectedHex ? '❌ MISMATCH — address does not match generated recipient key!' : '⚠️  Cannot verify — recipient key not yet generated'}\n\nFee Payer: ${sourceAddress || '(source account)'} — pays ~5,000 lamports base fee\nTransfer: 500,000,000 lamports (0.5 SOL)\nData field: 020000000065cd1d00000000\n  └─ 02000000 = instruction type 2 (Transfer)\n  └─ 0065cd1d00000000 = 500,000,000 lamports (little-endian uint64)`
+        addrVerification = `\n\n========================================\nRECIPIENT ADDRESS VERIFICATION\n========================================\nAddress (Base58):   ${addrToVerify}\nDecoded (Hex):      ${decodedHex}\nExpected Pubkey:    ${expectedHex || '(run steps 4–5 first)'}\nMatch: ${addrMatch ? 'Match — address matches recipient public key' : expectedHex ? 'Mismatch — address does not match generated recipient key' : 'Warning — cannot verify; recipient key not yet generated'}\n\nFee Payer: ${sourceAddress || '(source account)'} — pays ~5,000 lamports base fee\nTransfer: 500,000,000 lamports (0.5 SOL)\nData field: 020000000065cd1d00000000\n  └─ 02000000 = instruction type 2 (Transfer)\n  └─ 0065cd1d00000000 = 500,000,000 lamports (little-endian uint64)`
       } catch {
         addrVerification = '\n\n[Address Verification] Could not decode recipient address.'
       }
@@ -790,7 +790,7 @@ Note: Address derived from the HSM Ed25519 public key.`
           artifacts.saveSignature('solana', hsmSig)
 
           const integrityLine = expectedDigest
-            ? `Message Integrity: ${digestMatch ? '✅ SHA-256 matches step 7 fingerprint' : '❌ SHA-256 MISMATCH — bytes differ from visualized message!'}\nSHA-256: ${actualDigest}`
+            ? `Message Integrity: ${digestMatch ? 'Match — SHA-256 matches the step 7 fingerprint' : 'Mismatch — SHA-256 differs; bytes differ from the visualized message'}\nSHA-256: ${actualDigest}`
             : `SHA-256: ${actualDigest} (run step 7 first to establish fingerprint)`
           result.SoftHSMv3 = `Signature computed inside WebAssembly SoftHSM via C_Sign.\nSignature Length: ${hsmSig.length} B\nSignature (Hex): ${sigHex}\nSignature (Base58): ${sigBase58}\n\n${integrityLine}\n\nC_SignInit + C_Sign trace in PKCS#11 Log below.`
         } catch (e) {

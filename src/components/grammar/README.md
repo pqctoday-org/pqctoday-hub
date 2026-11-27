@@ -49,20 +49,24 @@ Every block takes `title`, `hideTitle`, `status` (`ready`, `loading`, `empty`, `
 `emptyThing`, `activeFilter`, `onClearFilters`, `onSuggest`, `onRetry`, `onReport`, `partialNote`,
 `skeleton` (section 3.3) through `BlockFrame`.
 
-| #   | Export           | Block props                                                                                      |
-| --- | ---------------- | ------------------------------------------------------------------------------------------------ |
-| 1   | `RecordList`     | `rows`, `total`, `toRow`, `onOpen`, `openTag`, `pageSize` (25)                                   |
-| 2   | `DataTable`      | `columns` (`key`, `header`, `render`, `numeric`, `phone`), `rows`, `getTag`, `onOpen`, `openTag` |
-| 3   | `CompareBlock`   | `fields`, `columns` (3 at most), `onRemove`                                                      |
-| 4   | `StatTiles`      | `tiles` (`id`, `label`, `value`, `hint`, `onSelect`, `pressed`)                                  |
-| 5   | `ChartPanel`     | `children` (the chart), `table`, `source`, `bars` (phone)                                        |
-| 6   | `CardGrid`       | `cards` (`id`, `title`, `body`, `chips`, `action`)                                               |
-| 7   | `AccordionGroup` | `items`, `defaultOpenId`                                                                         |
-| 8   | `TimelineLanes`  | `lanes`, `onOpen`                                                                                |
-| 9   | `WizardStep`     | `step`, `total`, `question`, `options`, `value`, `onChange`, `onContinue`, `onBack`, `last`      |
-| 10  | `Workbench`      | `controls`, `run`, `instrument`                                                                  |
-| 11  | `ProseBlock`     | `sections` (`id`, `heading`, `body`)                                                             |
-| 12  | `StepStrip`      | `steps`, `currentId`, `doneIds`, `onSelect`, `label`                                             |
+| #   | Export           | Block props                                                                                                                    |
+| --- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | `RecordList`     | `rows`, `total`, `toRow`, `onOpen`, `openTag`, `pageSize` (25)                                                                 |
+| 2   | `DataTable`      | `columns` (`key`, `header`, `render`, `numeric`, `phone`), `rows`, `getTag`, `onOpen` (left out: a read-only table), `openTag` |
+| 3   | `CompareBlock`   | `fields`, `columns` (3 at most), `onRemove`                                                                                    |
+| 4   | `StatTiles`      | `tiles` (`id`, `label`, `value`, `hint`, `onSelect`, `pressed`)                                                                |
+| 5   | `ChartPanel`     | `children` (the chart), `table`, `source`, `bars` (phone)                                                                      |
+| 6   | `CardGrid`       | `cards` (`id`, `title`, `body`, `chips`, `action`)                                                                             |
+| 7   | `AccordionGroup` | `items`, `defaultOpenId`                                                                                                       |
+| 8   | `TimelineLanes`  | `lanes`, `onOpen`, `sequence` (a message sequence: lanes are parties, items carry `seq`)                                       |
+| 9   | `WizardStep`     | `step`, `total`, `question`, `options`, `value`, `onChange`, `onContinue`, `onBack`, `last`                                    |
+| 10  | `Workbench`      | `controls`, `run`, `instrument`                                                                                                |
+| 11  | `ProseBlock`     | `sections` (`id`, `heading`, `body`)                                                                                           |
+| 12  | `StepStrip`      | `steps`, `currentId`, `doneIds`, `onSelect`, `label`                                                                           |
+
+## Guided flow step parts (section 7.2)
+
+`FieldTable` (`rows` of `field`, `value`, `meaning`, optional `type`: headed Field · Value · What it means, plus Type when a row has one; block 2 in its read-only form) and `CodeSection` (`code`, `language`: the step's code in the fixed collapsed expander "Code · what this step calls"). `FIELD_TABLE_HEADERS` and `CODE_SECTION_TITLE` hold the words.
 
 ## URL contract (section 3.2)
 
@@ -155,3 +159,4 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
   that only names its sources) and `SeededFromLine.details` is new (what was seeded, closed until asked for); new exports `PairedSlider`, `PickerField`, `SwitchField`,
   `NO_CHOICE_LABEL`, `SEGMENTED_MAX` and `DOWNLOAD_FORMAT_LABELS`; new optional `PairedSlider.hideLabel` and `PairedSlider.rangeTarget`; new optional `Crumb.onNavigate`
   (a breadcrumb link that moves inside the app).
+- 4.229.0 (playground lane, guided flows and protocol simulators): new `FieldTable` and `CodeSection` (`FieldTable.tsx`, a read-only `DataTable` and the fixed code expander). `DataTable.onOpen` is optional: left out, rows are not controls, the scrolling area takes focus and a phone card is a plain card. `TimelineLanes` takes optional `sequence` and `LaneItem.seq` (a message sequence: lanes are parties, messages numbered in order, no dates). `FacetPill` takes optional `title` and `disabled`; `PickerOption.title` reaches a check chip.

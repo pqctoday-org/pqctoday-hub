@@ -86,7 +86,8 @@ export interface DataTableProps<T> extends BlockBase {
   columns: DataColumn<T>[]
   rows: T[]
   getTag: (row: T) => string
-  onOpen: (tag: string) => void
+  /** Opens a row's record. Left out, the table is read-only: its rows are not controls and a phone card is a plain card (a field table). */
+  onOpen?: (tag: string) => void
   openTag?: string | null
   /** The sorted column and its direction; the page sorts the rows. */
   sort?: { key: string; dir: 'asc' | 'desc' }
@@ -129,6 +130,8 @@ export function DataTable<T>({
   return (
     <BlockFrame {...frame} status={frame.status ?? (allRows.length === 0 ? 'empty' : 'ready')}>
       <div
+        // A read-only table has no focusable row, so its scrolling area takes focus itself.
+        {...(onOpen ? {} : { tabIndex: 0, role: 'region', 'aria-label': `${frame.title} table` })}
         className={cn(
           'hidden md:block max-h-[70vh] overflow-auto rounded-2xl border border-border',
           printAll && 'print:block print:max-h-none print:overflow-visible'
@@ -168,14 +171,22 @@ export function DataTable<T>({
               return (
                 <tr
                   key={tag}
-                  tabIndex={0}
+                  tabIndex={onOpen ? 0 : undefined}
                   data-record-tag={tag}
                   aria-current={openTag === tag ? 'true' : undefined}
-                  onClick={() => onOpen(tag)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') onOpen(tag)
-                  }}
-                  className="cursor-pointer border-t border-border hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-ring focus-visible:outline-solid"
+                  onClick={onOpen ? () => onOpen(tag) : undefined}
+                  onKeyDown={
+                    onOpen
+                      ? (e) => {
+                          if (e.key === 'Enter') onOpen(tag)
+                        }
+                      : undefined
+                  }
+                  className={cn(
+                    'border-t border-border',
+                    onOpen &&
+                      'cursor-pointer hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-ring focus-visible:outline-solid'
+                  )}
                 >
                   {columns.map((c) => (
                     <td key={c.key} className="px-3 py-2 align-top">
@@ -191,6 +202,21 @@ export function DataTable<T>({
       <ul className="flex flex-col gap-2 md:hidden">
         {visible.map((r) => {
           const tag = getTag(r)
+          if (!onOpen)
+            return (
+              <li
+                key={tag}
+                data-record-tag={tag}
+                className="flex flex-col gap-1 rounded-2xl border border-border bg-card p-3"
+              >
+                {columns.map((c, i) => (
+                  <div key={c.key} className={i === 0 ? 'type-body font-semibold' : 'type-small'}>
+                    {i > 0 && <span className="type-eyebrow">{c.header} </span>}
+                    <span className={i > 0 ? 'break-words' : undefined}>{cell(c, r)}</span>
+                  </div>
+                ))}
+              </li>
+            )
           return (
             <RecordRow
               key={tag}
@@ -646,6 +672,8 @@ export interface LaneItem {
   tag?: string
   /** Chips shown after the label (a status, a binding word). */
   chips?: React.ReactNode
+  /** The message's place in a message sequence (1-based); only read when the block is a `sequence`. */
+  seq?: number
 }
 
 export interface TimelineLane {
@@ -657,11 +685,21 @@ export interface TimelineLane {
 export interface TimelineLanesProps extends BlockBase {
   lanes: TimelineLane[]
   onOpen?: (tag: string) => void
+  /**
+   * A message sequence (protocol simulators): each lane is a party, each item a message with its
+   * `seq`. The messages are listed in order, numbered, each under its party's column (the party
+   * above it on a phone); dates are not used.
+   */
+  sequence?: boolean
 }
 
+const SEQUENCE_COLUMN = ['md:col-start-1', 'md:col-start-2', 'md:col-start-3'] as const
+const SEQUENCE_GRID = ['md:grid-cols-1', 'md:grid-cols-2', 'md:grid-cols-3'] as const
+
 /** Dated items on lanes; undated items under "No structured date recorded"; a phone shows one row per lane with its count. */
-export function TimelineLanes({ lanes, onOpen, ...frame }: TimelineLanesProps) {
+export function TimelineLanes({ lanes, onOpen, sequence, ...frame }: TimelineLanesProps) {
   const all = lanes.flatMap((l) => l.items)
+  if (sequence) return <MessageSequence lanes={lanes} onOpen={onOpen} {...frame} />
   const undated = all.filter((i) => i.date === null)
   const item = (i: LaneItem) =>
     i.tag && onOpen ? (
@@ -717,6 +755,61 @@ export function TimelineLanes({ lanes, onOpen, ...frame }: TimelineLanesProps) {
           </ul>
         </div>
       )}
+    </BlockFrame>
+  )
+}
+
+function MessageSequence({ lanes, onOpen, ...frame }: Omit<TimelineLanesProps, 'sequence'>) {
+  const columns = Math.min(lanes.length, SEQUENCE_GRID.length)
+  const messages = lanes
+    .flatMap((l, lane) => l.items.map((i) => ({ ...i, lane, party: l.label })))
+    .sort((a, b) => (a.seq ?? Number.MAX_SAFE_INTEGER) - (b.seq ?? Number.MAX_SAFE_INTEGER))
+  return (
+    <BlockFrame
+      {...frame}
+      status={frame.status ?? (messages.length === 0 ? 'empty' : 'ready')}
+      emptyThing={frame.emptyThing ?? 'messages'}
+    >
+      <ol data-message-sequence className="flex flex-col gap-1">
+        <li
+          aria-hidden="true"
+          className={cn('hidden gap-3 md:grid', SEQUENCE_GRID[Math.max(columns, 1) - 1])}
+        >
+          {lanes.slice(0, columns).map((l) => (
+            <span key={l.id} className="type-eyebrow">
+              {l.label}
+            </span>
+          ))}
+        </li>
+        {messages.map((m, n) => (
+          <li
+            key={m.id}
+            data-lane={lanes[m.lane].id}
+            className={cn(
+              'grid grid-cols-1 gap-x-3 rounded-2xl border border-border bg-card px-3 py-2',
+              SEQUENCE_GRID[Math.max(columns, 1) - 1]
+            )}
+          >
+            <span
+              className={cn(
+                'flex flex-wrap items-center gap-2 type-small',
+                SEQUENCE_COLUMN[Math.min(m.lane, columns - 1)]
+              )}
+            >
+              <span className="type-code">{m.seq ?? n + 1}</span>
+              <span className="type-eyebrow md:hidden">{m.party}</span>
+              {m.tag && onOpen ? (
+                <RoleButton emphasis="quiet" dense onClick={() => onOpen(m.tag!)}>
+                  {m.label}
+                </RoleButton>
+              ) : (
+                <span className="font-semibold">{m.label}</span>
+              )}
+              {m.chips}
+            </span>
+          </li>
+        ))}
+      </ol>
     </BlockFrame>
   )
 }

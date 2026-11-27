@@ -382,7 +382,7 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
         return (
           `Alice→Bob ECDH shared secret:\n${toHex(ssABytes)}\n\n` +
           `Bob→Alice ECDH shared secret:\n${toHex(ssBBytes)}\n\n` +
-          `Match: ${match ? '✓ Verified — both parties derive identical 32 B shared secret' : '✗ MISMATCH — unexpected error'}\n\n` +
+          `Match: ${match ? 'Match — both parties derive identical 32 B shared secret' : 'Mismatch — unexpected error'}\n\n` +
           `Mechanism: CKM_ECDH1_DERIVE (0x1050), KDF: CKD_NULL`
         )
       }
@@ -526,7 +526,7 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
         return (
           `Decapsulated KEM secret (32 B):\n${toHex(decapSSBytes)}\n` +
           `Encapsulated KEM secret (32 B):\n${toHex(stateRef.current.kemSSBytes)}\n` +
-          `KEM match: ${kemMatch ? '✓ Verified' : '✗ MISMATCH'}\n\n` +
+          `KEM match: ${kemMatch ? 'Match' : 'Mismatch'}\n\n` +
           `─────────────────────────────────────────────\n` +
           `HKDF-SHA-256 inputs\n` +
           `  IKM  (ML-KEM SS || X25519 SS, 64 B):\n    ${toHex(combined.ikm)}\n` +

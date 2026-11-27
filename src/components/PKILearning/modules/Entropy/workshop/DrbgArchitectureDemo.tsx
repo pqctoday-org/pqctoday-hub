@@ -1,26 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useCallback, useRef } from 'react'
 import { GateReason } from '@/components/shared/GateReason'
-import {
-  Workflow,
-  KeyRound,
-  Play,
-  RotateCw,
-  Cpu,
-  ArrowRight,
-  Database,
-  Hash,
-  AlertTriangle,
-  FlaskConical,
-  CheckCircle,
-  XCircle,
-} from 'lucide-react'
+import { Workflow, Play, RotateCw, Cpu, Database, AlertTriangle, FlaskConical } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { CopyableOutput } from '@/components/ui/CopyableOutput'
 import { PlaygroundNextStep } from '@/components/Playground/components/PlaygroundNextStep'
 import { getRandomBytes } from '@/utils/webCrypto'
-import { formatHex } from '../utils/outputFormatters'
+import { KnownAnswerTable, RoleButton, ValueCard, Verdict, verbLabel } from '@/components/grammar'
 import {
   hmacDrbgGenerate,
   hmacDrbgInstantiate,
@@ -31,6 +17,9 @@ import { runKatWithSabotage, type KatRun } from '../utils/drbgKatRun'
 import { drbgRunManifest } from '../utils/entropyRunRecords'
 import { downloadRunManifestJson } from '@/services/runRecordExport'
 import { RunRecordActions, RunProvenanceLine } from '@/components/shared/RunRecordActions'
+
+/** Copy the whole value of a value card (no spaces). */
+const copyHex = (value: string) => void navigator.clipboard?.writeText(value)
 
 // SP 800-90A Rev. 1 §10.1 Table 2: HMAC_DRBG reseed_interval = 2^48.
 // For this educational demo we use a much smaller interval so the limit is
@@ -275,31 +264,21 @@ export const DrbgArchitectureDemo: React.FC = () => {
             </h3>
 
             <div className="space-y-3">
-              <div>
-                <span className="text-[10px] uppercase font-bold text-muted-foreground flex justify-between">
-                  <span>Entropy Input (32 B)</span>
-                  <Button
-                    variant="ghost"
-                    onClick={() => setEntropyInput(getRandomBytes(32))}
-                    disabled={instantiated}
-                    className="text-primary hover:underline"
-                  >
-                    re-roll
-                  </Button>
-                </span>
-                <div className="font-mono text-[10px] bg-muted/40 p-2 rounded break-all mt-1">
-                  {formatHex(entropyInput, 0)}
-                </div>
+              <div className="space-y-1">
+                <ValueCard label="Entropy input" value={entropyInput} onCopy={copyHex} />
+                <RoleButton
+                  emphasis="quiet"
+                  dense
+                  onClick={() => setEntropyInput(getRandomBytes(32))}
+                  disabled={instantiated}
+                >
+                  Re-roll
+                </RoleButton>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-muted-foreground flex justify-between">
-                    <span>Nonce — auto (16 B)</span>
-                  </span>
-                  <div className="font-mono text-[10px] bg-muted/40 p-2 rounded break-all mt-1 min-h-[32px] flex items-center overflow-hidden">
-                    {formatHex(nonce, 0)}
-                  </div>
+                  <ValueCard label="Nonce, auto" value={nonce} onCopy={copyHex} />
                   <label
                     htmlFor="drbg-nonce"
                     className="text-[10px] uppercase font-bold text-muted-foreground mt-2 block"
@@ -478,37 +457,14 @@ export const DrbgArchitectureDemo: React.FC = () => {
 
             <div className="space-y-4 flex-grow">
               {/* Key K */}
-              <div className="space-y-1">
-                <span className="text-[10px] uppercase font-bold text-primary flex items-center gap-1">
-                  <KeyRound size={12} /> Working Key (K)
-                </span>
-                <div className="font-mono text-[11px] bg-primary/10 text-primary rounded p-3 break-all border border-primary/20">
-                  {formatHex(K, 0)}
-                </div>
-              </div>
+              <ValueCard label="Working key (K)" value={K} onCopy={copyHex} />
 
               {/* Value V */}
-              <div className="space-y-1">
-                <span className="text-[10px] uppercase font-bold text-success flex items-center gap-1">
-                  <Hash size={12} /> State Value (V)
-                </span>
-                <div className="font-mono text-[11px] bg-success/10 text-success rounded p-3 break-all border border-success/20">
-                  {formatHex(V, 0)}
-                </div>
-              </div>
+              <ValueCard label="State value (V)" value={V} onCopy={copyHex} />
 
               {lastGenerated && (
-                <div className="space-y-1 mt-6 border-t border-border/50 pt-4">
-                  <span className="text-[10px] uppercase font-bold text-foreground flex items-center gap-1">
-                    <ArrowRight size={12} /> Last Generated Output ({lastGenerated.length} B)
-                  </span>
-                  <CopyableOutput
-                    value={formatHex(lastGenerated)}
-                    label="Last generated DRBG bytes"
-                    rows={3}
-                    downloadFilename="drbg-output.txt"
-                    className="text-[11px]"
-                  />
+                <div className="mt-6 border-t border-border/50 pt-4">
+                  <ValueCard label="Last generated output" value={lastGenerated} onCopy={copyHex} />
                 </div>
               )}
             </div>
@@ -539,7 +495,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
                 disabled={isProcessing}
                 className="w-full mt-4 border border-border"
               >
-                Reset DRBG
+                {verbLabel('startOver')}
               </Button>
             )}
           </div>
@@ -570,7 +526,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
         </p>
         <Button variant="outline" onClick={handleRunKat} disabled={katRunning}>
           <FlaskConical size={16} className="mr-2" />
-          {katRunning ? 'Running…' : 'Run known-answer check'}
+          {katRunning ? 'Running…' : verbLabel('runKnownAnswerChecks')}
         </Button>
         {katError && (
           <p className="text-xs text-status-error">Could not run the check: {katError}</p>
@@ -583,19 +539,9 @@ export const DrbgArchitectureDemo: React.FC = () => {
               const sabotageFailed = katRun.sabotage.filter((v) => v.matched)
               const allPass = passed === total && sabotageFailed.length === 0
               return (
-                <div
-                  className={`flex items-start gap-2 rounded-md border p-2 ${
-                    allPass
-                      ? 'border-status-success/30 bg-status-success/10'
-                      : 'border-status-error/30 bg-status-error/10'
-                  }`}
-                >
-                  {allPass ? (
-                    <CheckCircle size={14} className="text-status-success mt-0.5 shrink-0" />
-                  ) : (
-                    <XCircle size={14} className="text-status-error mt-0.5 shrink-0" />
-                  )}
-                  <p className="text-xs text-foreground leading-relaxed">
+                <div className="flex flex-wrap items-start gap-2">
+                  <Verdict word={allPass ? 'Pass' : 'Fail'} />
+                  <p className="type-small leading-relaxed">
                     {passed}/{total} vectors matched byte for byte.{' '}
                     {sabotageFailed.length > 0
                       ? `Sabotage check FAILED: flipping one bit of ${sabotageFailed.map((v) => `${v.input} (${v.caseId})`).join(', ')} still matched.`
@@ -604,18 +550,15 @@ export const DrbgArchitectureDemo: React.FC = () => {
                 </div>
               )
             })()}
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1">
-              {katRun.outcomes.map((o) => (
-                <li key={o.id} className="flex items-center gap-1.5 text-[11px] font-mono">
-                  {o.passed ? (
-                    <CheckCircle size={12} className="text-status-success shrink-0" />
-                  ) : (
-                    <XCircle size={12} className="text-status-error shrink-0" />
-                  )}
-                  <span className="text-foreground break-all">{o.id}</span>
-                </li>
-              ))}
-            </ul>
+            <KnownAnswerTable
+              rows={katRun.outcomes.map((o) => ({
+                id: o.id,
+                status: o.passed ? 'Pass' : 'Fail',
+                check: o.id,
+                algorithm: 'HMAC_DRBG (SHA-256)',
+                source: o.source === 'acvp' ? 'NIST ACVP-Server' : 'NIST CAVP',
+              }))}
+            />
             {katRun.outcomes[0] && (
               <details className="rounded-md border border-border p-3 text-xs">
                 <summary className="cursor-pointer font-semibold">

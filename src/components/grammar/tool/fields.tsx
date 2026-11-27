@@ -152,6 +152,8 @@ export function PairedSlider({
 export interface PickerOption {
   value: string
   label: string
+  /** A hover note on a check chip (for example the size a choice adds). */
+  title?: string
 }
 
 interface PickerBase {
@@ -190,6 +192,8 @@ export function PickerField(props: PickerFieldProps) {
             <FacetPill
               key={o.value}
               label={o.label}
+              title={o.title}
+              disabled={disabled}
               pressed={chosen.has(o.value)}
               onToggle={(on) =>
                 props.onChange(

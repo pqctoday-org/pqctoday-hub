@@ -31,7 +31,9 @@ for (const width of [1280, 390]) {
     await expectNoSeriousAxeViolations(page)
     await run.focus()
     await page.keyboard.press('Space')
-    await expect(page.getByText('✓ Byte-identical', { exact: true })).toBeVisible({
+    await expect(
+      page.locator('[data-verdict="Match"]').filter({ hasText: 'Byte-identical' })
+    ).toBeVisible({
       timeout: 30_000,
     })
     await expect(

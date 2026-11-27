@@ -19,12 +19,11 @@ import {
   BookOpen,
   Activity,
   AlertTriangle,
-  CheckCircle,
   XCircle,
   Scale,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { CopyButton } from '@/components/ui/CopyButton'
+import { ValueCard, Verdict } from '@/components/grammar'
 import { PlaygroundNextStep } from '@/components/Playground/components/PlaygroundNextStep'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { getRandomBytes } from '@/utils/webCrypto'
@@ -37,7 +36,7 @@ import {
   SP800_90B_STARTUP_SAMPLES,
   type TestResult,
 } from '../utils/entropyTests'
-import { formatHex, binnedFrequency, xorBytes } from '../utils/outputFormatters'
+import { binnedFrequency, xorBytes } from '../utils/outputFormatters'
 import {
   combine,
   condition,
@@ -134,22 +133,8 @@ const CLASS_ITEMS = [
   { id: 'none', label: 'None named' },
 ]
 
-/** Hex display for a labelled byte array */
-const HexDisplay: React.FC<{ label: string; data: Uint8Array }> = ({ label, data }) => (
-  <div className="space-y-1">
-    <div className="flex items-center justify-between">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <CopyButton
-        text={formatHex(data)}
-        label="Copy"
-        className="h-6 min-h-[24px] px-2 py-0 text-[10px]"
-      />
-    </div>
-    <pre className="font-mono text-sm text-foreground bg-muted/30 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-all leading-relaxed">
-      {formatHex(data)}
-    </pre>
-  </div>
-)
+/** Copy the whole value of a value card (no spaces). */
+const copyHex = (value: string) => void navigator.clipboard?.writeText(value)
 
 /** One check result, with the group-appropriate wording and its limit. */
 const ResultCard: React.FC<{ result: TestResult; okLabel: string; badLabel: string }> = ({
@@ -164,15 +149,7 @@ const ResultCard: React.FC<{ result: TestResult; okLabel: string; badLabel: stri
   >
     <div className="flex items-center justify-between gap-2">
       <span className="text-sm font-semibold text-foreground">{result.name}</span>
-      <span
-        className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-          result.passed
-            ? 'bg-status-success/20 text-status-success'
-            : 'bg-status-error/20 text-status-error'
-        }`}
-      >
-        {result.passed ? okLabel : badLabel}
-      </span>
+      <Verdict word={result.passed ? 'Pass' : 'Fail'} detail={result.passed ? okLabel : badLabel} />
     </div>
     <p className="text-xs text-muted-foreground">{result.description}</p>
     <p className="text-xs font-mono text-foreground">{result.detail}</p>
@@ -219,13 +196,9 @@ const SourceHealthPanel: React.FC<{
     <div className="flex items-center justify-between gap-2 flex-wrap">
       <p className="text-sm font-semibold text-foreground">{name}</p>
       {health.failed ? (
-        <span className="flex items-center gap-1 text-xs font-bold text-status-error">
-          <XCircle size={14} /> Failure signalled — samples excluded
-        </span>
+        <Verdict word="Fail" detail="Failure signalled — samples excluded" />
       ) : (
-        <span className="flex items-center gap-1 text-xs font-bold text-status-success">
-          <CheckCircle size={14} /> No failure signalled
-        </span>
+        <Verdict word="Pass" detail="No failure signalled" />
       )}
     </div>
     <p className="text-xs font-medium text-muted-foreground">
@@ -699,11 +672,11 @@ export const SourceCombiningDemo: React.FC = () => {
         {requestA && requestB && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <HexDisplay label="Source A — request samples (64)" data={requestA} />
+              <ValueCard label="Source A — request samples" value={requestA} onCopy={copyHex} />
               <FrequencyHistogram data={requestA} />
             </div>
             <div className="space-y-2">
-              <HexDisplay label="Source B — request samples (64)" data={requestB} />
+              <ValueCard label="Source B — request samples" value={requestB} onCopy={copyHex} />
               <FrequencyHistogram data={requestB} />
             </div>
           </div>
@@ -846,10 +819,7 @@ export const SourceCombiningDemo: React.FC = () => {
           )}
           {combinedResult && (
             <>
-              <HexDisplay
-                label={`Assembled input (${combinedResult.length} B)`}
-                data={combinedResult}
-              />
+              <ValueCard label="Assembled input" value={combinedResult} onCopy={copyHex} />
               {includedInputs.length === 2 && (
                 <div className="rounded-lg border border-border bg-muted/30 p-3">
                   <p className="text-xs text-muted-foreground leading-relaxed">
@@ -898,7 +868,7 @@ export const SourceCombiningDemo: React.FC = () => {
           {hsmError && <ErrorAlert message={translateCryptoError(`HSM error: ${hsmError}`)} />}
           {conditionedResult && (
             <>
-              <HexDisplay label="Conditioned output (32 B)" data={conditionedResult} />
+              <ValueCard label="Conditioned output" value={conditionedResult} onCopy={copyHex} />
               <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {CONDITIONING_DESCRIPTIONS[conditioningMode]}
@@ -941,7 +911,7 @@ export const SourceCombiningDemo: React.FC = () => {
           </Button>
           {expandedResult && (
             <>
-              <HexDisplay label="Expanded output (64 B)" data={expandedResult} />
+              <ValueCard label="Expanded output" value={expandedResult} onCopy={copyHex} />
               <FrequencyHistogram data={expandedResult} />
               <Button
                 variant="outline"
@@ -1010,9 +980,10 @@ export const SourceCombiningDemo: React.FC = () => {
         </div>
 
         {activeCounterexample === 'malicious-cancellation' && requestB && (
-          <HexDisplay
+          <ValueCard
+            onCopy={copyHex}
             label="Attacker sets A = B: A ⊕ B (first 32 B)"
-            data={xorBytes(requestB.slice(0, 32), requestB.slice(0, 32))}
+            value={xorBytes(requestB.slice(0, 32), requestB.slice(0, 32))}
           />
         )}
 

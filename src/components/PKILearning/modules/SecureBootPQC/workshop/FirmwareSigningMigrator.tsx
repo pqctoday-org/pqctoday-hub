@@ -58,7 +58,8 @@ import {
 } from '@/components/PKILearning/common/WorkshopOperationLog'
 import { translateCryptoError } from '@/utils/cryptoErrorHint'
 import { clampStep } from '@/utils/clampStep'
-import { formatSessionTime } from '@/lib/format'
+import { formatRatio, formatSessionTime } from '@/lib/format'
+import { DataTable, ValueCard, Verdict } from '@/components/grammar'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -471,11 +472,6 @@ const toHex = (bytes: Uint8Array): string =>
   Array.from(bytes)
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('')
-
-const truncateHex = (hex: string, maxChars = 80): string => {
-  if (hex.length <= maxChars) return hex
-  return `${hex.slice(0, maxChars / 2)}...${hex.slice(-maxChars / 2)}`
-}
 
 const buildManifestString = (
   fileBytes: Uint8Array | null,
@@ -1016,7 +1012,6 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
 
   const displayPqcSig = pqcSigSize || pqcExpectedSig
   const displayClassicalSig = classicalSigSize || classicalExpectedSig
-  const sigRatio = (displayPqcSig / Math.max(displayClassicalSig, 1)).toFixed(1)
 
   // Content string being signed (computed inline for display)
   const contentToSign = useMemo(() => buildManifestString(fileBytes), [fileBytes])
@@ -1254,9 +1249,11 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                   {(uploadedFile.size / 1024).toFixed(1)} KiB
                 </p>
                 {fileDigestHex && (
-                  <p className="text-[10px] font-mono text-muted-foreground break-all">
-                    SHA-256: {truncateHex(fileDigestHex, 48)}
-                  </p>
+                  <ValueCard
+                    label="SHA-256"
+                    value={fileDigestHex}
+                    onCopy={(v) => void navigator.clipboard?.writeText(v)}
+                  />
                 )}
               </div>
             ) : (
@@ -1671,18 +1668,17 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               <div className="text-lg font-bold text-status-error text-center py-1">
                 {displayClassicalSig.toLocaleString()} B
               </div>
-              <div className="space-y-1">
-                <span className="text-[10px] text-muted-foreground font-medium">
-                  Signature bytes (hex):
-                </span>
-                <pre className="text-[9px] font-mono text-muted-foreground bg-background rounded p-1.5 border border-border break-all whitespace-pre-wrap min-h-[36px]">
-                  {classicalSigHex
-                    ? truncateHex(classicalSigHex, 160)
-                    : isLive
-                      ? '— click Sign Both to generate —'
-                      : '— waiting for simulation —'}
-                </pre>
-              </div>
+              {classicalSigHex ? (
+                <ValueCard
+                  label="Signature"
+                  value={classicalSigHex}
+                  onCopy={(v) => void navigator.clipboard?.writeText(v)}
+                />
+              ) : (
+                <p className="type-small text-muted-foreground">
+                  {isLive ? '— click Sign Both to generate —' : '— waiting for simulation —'}
+                </p>
+              )}
               <p className="text-[10px] text-muted-foreground">Quantum-vulnerable · FIPS 186-5</p>
             </div>
 
@@ -1697,18 +1693,17 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               <div className="text-lg font-bold text-primary text-center py-1">
                 {displayPqcSig.toLocaleString()} B
               </div>
-              <div className="space-y-1">
-                <span className="text-[10px] text-muted-foreground font-medium">
-                  Signature bytes (hex):
-                </span>
-                <pre className="text-[9px] font-mono text-primary bg-background rounded p-1.5 border border-primary/20 break-all whitespace-pre-wrap min-h-[36px]">
-                  {pqcSigHex
-                    ? truncateHex(pqcSigHex, 160)
-                    : isLive
-                      ? '— click Sign Both to generate —'
-                      : '— waiting for simulation —'}
-                </pre>
-              </div>
+              {pqcSigHex ? (
+                <ValueCard
+                  label="Signature"
+                  value={pqcSigHex}
+                  onCopy={(v) => void navigator.clipboard?.writeText(v)}
+                />
+              ) : (
+                <p className="type-small text-muted-foreground">
+                  {isLive ? '— click Sign Both to generate —' : '— waiting for simulation —'}
+                </p>
+              )}
               <p className="text-[10px] text-muted-foreground">
                 Quantum-safe · {pqcAlgo.startsWith('ML-DSA') ? 'FIPS 204' : 'FIPS 205'}
               </p>
@@ -1717,7 +1712,9 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
 
           {/* Size ratio */}
           <div className="text-center">
-            <span className="text-sm font-bold text-status-warning">{sigRatio}×</span>
+            <span className="text-sm font-bold text-status-warning">
+              {formatRatio(displayPqcSig, Math.max(displayClassicalSig, 1))}
+            </span>
             <span className="text-xs text-muted-foreground ml-1">
               larger PQC signature — {displayPqcSig.toLocaleString()} B vs{' '}
               {displayClassicalSig.toLocaleString()} B
@@ -1748,9 +1745,11 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                       <Download size={10} /> classical-signed.p7s
                     </Button>
                   </div>
-                  <pre className="text-[9px] font-mono text-muted-foreground break-all whitespace-pre-wrap">
-                    {truncateHex(toHex(classicalCmsDer), 120)}
-                  </pre>
+                  <ValueCard
+                    label="CMS SignedData"
+                    value={classicalCmsDer}
+                    onCopy={(v) => void navigator.clipboard?.writeText(v)}
+                  />
                 </div>
               )}
               {pqcCmsDer && (
@@ -1768,9 +1767,11 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                       <Download size={10} /> pqc-signed.p7s
                     </Button>
                   </div>
-                  <pre className="text-[9px] font-mono text-primary break-all whitespace-pre-wrap">
-                    {truncateHex(toHex(pqcCmsDer), 120)}
-                  </pre>
+                  <ValueCard
+                    label="CMS SignedData"
+                    value={pqcCmsDer}
+                    onCopy={(v) => void navigator.clipboard?.writeText(v)}
+                  />
                 </div>
               )}
               <p className="text-[10px] text-muted-foreground">
@@ -1885,24 +1886,18 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 <span className="text-xs font-bold text-foreground">{classicalAlgo}</span>
               </div>
               {classicalVerified !== null && (
-                <p
-                  className={`text-xs font-semibold ${classicalVerified ? 'text-status-success' : 'text-status-error'}`}
-                >
-                  {classicalVerified ? 'Verified' : 'Failed'}
-                </p>
+                <Verdict
+                  word={classicalVerified ? 'Valid' : 'Invalid'}
+                  detail="Signature verification"
+                />
               )}
               {classicalSigHex && (
-                <div className="space-y-1">
-                  <span className="text-[10px] text-muted-foreground font-medium">
-                    Signature (hex):
-                  </span>
-                  <pre className="text-[9px] font-mono text-muted-foreground bg-background rounded p-1.5 border border-border break-all whitespace-pre-wrap">
-                    {truncateHex(classicalSigHex, 160)}
-                  </pre>
-                  <span className="text-[10px] text-muted-foreground">
-                    {classicalSigSize.toLocaleString()} B · {classicalMechName}
-                  </span>
-                </div>
+                <ValueCard
+                  label="Signature"
+                  value={classicalSigHex}
+                  note={classicalMechName}
+                  onCopy={(v) => void navigator.clipboard?.writeText(v)}
+                />
               )}
               <p className="text-[10px] text-muted-foreground">Quantum-vulnerable · FIPS 186-5</p>
             </div>
@@ -1922,25 +1917,15 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 <span className="text-xs font-bold text-foreground">{pqcAlgo}</span>
               </div>
               {pqcVerified !== null && (
-                <p
-                  className={`text-xs font-semibold ${pqcVerified ? 'text-status-success' : 'text-status-error'}`}
-                >
-                  {pqcVerified ? 'Verified' : 'Failed'}
-                </p>
+                <Verdict word={pqcVerified ? 'Valid' : 'Invalid'} detail="Signature verification" />
               )}
               {pqcSigHex && (
-                <div className="space-y-1">
-                  <span className="text-[10px] text-muted-foreground font-medium">
-                    Signature (hex):
-                  </span>
-                  <pre className="text-[9px] font-mono text-primary bg-background rounded p-1.5 border border-primary/20 break-all whitespace-pre-wrap">
-                    {truncateHex(pqcSigHex, 160)}
-                  </pre>
-                  <span className="text-[10px] text-muted-foreground">
-                    {pqcSigSize.toLocaleString()} B · pure mode ·{' '}
-                    {pqcAlgo.startsWith('ML-DSA') ? 'RFC 9882 §3.1' : 'RFC 9814 §1'}
-                  </span>
-                </div>
+                <ValueCard
+                  label="Signature"
+                  value={pqcSigHex}
+                  note={`pure mode · ${pqcAlgo.startsWith('ML-DSA') ? 'RFC 9882 §3.1' : 'RFC 9814 §1'}`}
+                  onCopy={(v) => void navigator.clipboard?.writeText(v)}
+                />
               )}
               <p className="text-[10px] text-muted-foreground">
                 Quantum-safe · {pqcAlgo.startsWith('ML-DSA') ? 'FIPS 204' : 'FIPS 205'} · Pure mode
@@ -2008,93 +1993,77 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               </span>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th className="text-left py-1.5 text-muted-foreground font-medium">Metric</th>
-                    <th className="text-right py-1.5 text-status-error font-medium">
-                      {classicalAlgo}
-                    </th>
-                    <th className="text-right py-1.5 text-primary font-medium">{pqcAlgo}</th>
-                    <th className="text-right py-1.5 text-muted-foreground font-medium">Change</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    {
-                      metric: 'Public key (raw key material; RSA = modulus only)',
-                      classical: `${classicalPubDisplay.toLocaleString()} B`,
-                      pqc: `${pqcPubDisplay.toLocaleString()} B`,
-                      change: `${(pqcPubDisplay / classicalPubDisplay).toFixed(1)}×`,
-                    },
-                    {
-                      metric:
-                        'Private key (as stored: RSA PKCS#1 DER with CRT values; ECDSA and post-quantum raw)',
-                      classical: `${classicalPrivDisplay.toLocaleString()} B`,
-                      pqc: `${pqcPrivDisplay.toLocaleString()} B`,
-                      change: `${(pqcPrivDisplay / classicalPrivDisplay).toFixed(1)}×`,
-                    },
-                    {
-                      metric: 'Signature',
-                      classical: `${displayClassicalSig.toLocaleString()} B`,
-                      pqc: `${displayPqcSig.toLocaleString()} B`,
-                      change: `${sigRatio}×`,
-                    },
-                    {
-                      metric: 'Hash (digest)',
-                      classical: hashAlgo,
-                      pqc: pqcAlgo.startsWith('ML-DSA')
-                        ? 'SHAKE-256 and SHAKE-128 (internal, FIPS 204 §3.7)'
-                        : 'SHA-256 (internal)',
-                      change: '—',
-                    },
-                    {
-                      metric: 'Signing mode',
-                      classical: `Hash+Sign (${hashAlgo})`,
-                      pqc: 'Pure (RFC 9882/9814)',
-                      change: '✓',
-                    },
-                    {
-                      metric: 'Quantum-safe',
-                      classical: 'No',
-                      pqc: 'Yes',
-                      change: '✓',
-                    },
-                    {
-                      metric: 'Classical key estimate / PQC category',
-                      classical: `~${CLASSICAL_KEY_STRENGTH_BITS[classicalAlgo]}-bit key estimate`,
-                      pqc:
-                        pqcAlgo === 'SLH-DSA-SHA2-128S'
-                          ? 'NIST Level 1'
-                          : MLDSA_NIST_LEVEL[pqcAlgo],
-                      change: 'Different measures',
-                    },
-                    {
-                      metric: 'Standard',
-                      classical: 'FIPS 186-5',
-                      pqc: pqcAlgo.startsWith('ML-DSA') ? 'FIPS 204' : 'FIPS 205',
-                      change: '—',
-                    },
-                    {
-                      metric: 'CMS spec',
-                      classical: 'RFC 5652',
-                      pqc: pqcAlgo.startsWith('ML-DSA') ? 'RFC 9882' : 'RFC 9814',
-                      change: '—',
-                    },
-                  ].map((row) => (
-                    <tr key={row.metric} className="border-b border-border/50">
-                      <td className="py-1.5 text-foreground">{row.metric}</td>
-                      <td className="py-1.5 text-right font-mono text-status-error">
-                        {row.classical}
-                      </td>
-                      <td className="py-1.5 text-right font-mono text-primary">{row.pqc}</td>
-                      <td className="py-1.5 text-right font-bold text-status-warning">
-                        {row.change}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <DataTable
+                title={`Migration comparison: ${classicalAlgo} to ${pqcAlgo}`}
+                hideTitle
+                getTag={(r) => r.metric}
+                columns={[
+                  { key: 'metric', header: 'Metric', phone: 'title' },
+                  { key: 'classical', header: classicalAlgo, phone: 'meta' },
+                  { key: 'pqc', header: pqcAlgo, phone: 'meta' },
+                  { key: 'change', header: 'Δ', phone: 'status' },
+                ]}
+                rows={[
+                  {
+                    metric: 'Public key (raw key material; RSA = modulus only)',
+                    classical: `${classicalPubDisplay.toLocaleString()} B`,
+                    pqc: `${pqcPubDisplay.toLocaleString()} B`,
+                    change: formatRatio(pqcPubDisplay, classicalPubDisplay),
+                  },
+                  {
+                    metric:
+                      'Private key (as stored: RSA PKCS#1 DER with CRT values; ECDSA and post-quantum raw)',
+                    classical: `${classicalPrivDisplay.toLocaleString()} B`,
+                    pqc: `${pqcPrivDisplay.toLocaleString()} B`,
+                    change: formatRatio(pqcPrivDisplay, classicalPrivDisplay),
+                  },
+                  {
+                    metric: 'Signature',
+                    classical: `${displayClassicalSig.toLocaleString()} B`,
+                    pqc: `${displayPqcSig.toLocaleString()} B`,
+                    change: formatRatio(displayPqcSig, Math.max(displayClassicalSig, 1)),
+                  },
+                  {
+                    metric: 'Hash (digest)',
+                    classical: hashAlgo,
+                    pqc: pqcAlgo.startsWith('ML-DSA')
+                      ? 'SHAKE-256 and SHAKE-128 (internal, FIPS 204 §3.7)'
+                      : 'SHA-256 (internal)',
+                    change: '',
+                  },
+                  {
+                    metric: 'Signing mode',
+                    classical: `Hash+Sign (${hashAlgo})`,
+                    pqc: 'Pure (RFC 9882/9814)',
+                    change: '✓',
+                  },
+                  {
+                    metric: 'Quantum-safe',
+                    classical: 'No',
+                    pqc: 'Yes',
+                    change: '✓',
+                  },
+                  {
+                    metric: 'Classical key estimate / PQC category',
+                    classical: `~${CLASSICAL_KEY_STRENGTH_BITS[classicalAlgo]}-bit key estimate`,
+                    pqc:
+                      pqcAlgo === 'SLH-DSA-SHA2-128S' ? 'NIST Level 1' : MLDSA_NIST_LEVEL[pqcAlgo],
+                    change: 'Different measures',
+                  },
+                  {
+                    metric: 'Standard',
+                    classical: 'FIPS 186-5',
+                    pqc: pqcAlgo.startsWith('ML-DSA') ? 'FIPS 204' : 'FIPS 205',
+                    change: '',
+                  },
+                  {
+                    metric: 'CMS spec',
+                    classical: 'RFC 5652',
+                    pqc: pqcAlgo.startsWith('ML-DSA') ? 'RFC 9882' : 'RFC 9814',
+                    change: '',
+                  },
+                ]}
+              />
               <p className="mt-2 text-xs text-muted-foreground">
                 Classical key estimates follow{' '}
                 <a
