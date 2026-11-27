@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { TopicSelector } from './components/TopicSelector'
 import { OTHER_ROLES_SCORE_NOTE } from './roleScope'
 import type { QuizCategory, QuizMode, QuizCategoryMeta } from './types'
+import { formatDataSourceLine } from '@/lib/format'
 
 const SECONDS_PER_QUESTION = 45
 const QUICK_POOL_THRESHOLD_MIN = 15
@@ -114,7 +115,7 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: reduced ? 0 : 0.3 }}
       >
-        <h1 className="text-2xl md:text-3xl font-bold mb-2 text-gradient">PQC Knowledge Quiz</h1>
+        <h1 className="page-title mb-2">PQC Knowledge Quiz</h1>
         <p className="text-muted-foreground">
           Test your understanding of post-quantum cryptography across {categories.length} topic
           areas.
@@ -122,8 +123,7 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
         {quizMetadata && (
           <div className="hidden lg:flex items-center justify-center gap-3 text-[10px] md:text-xs text-muted-foreground mt-3 font-mono">
             <p>
-              Data Source: {quizMetadata.filename} • Updated:{' '}
-              {quizMetadata.lastUpdate.toLocaleDateString()}
+              Data source: {formatDataSourceLine(quizMetadata.filename, quizMetadata.lastUpdate)}
             </p>
           </div>
         )}

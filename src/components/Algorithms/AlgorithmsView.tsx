@@ -35,11 +35,7 @@ import { MobileKATValidationView } from '@/components/Mobile/screens/MobileKATVa
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { useScrollToDeepLinkTarget, deepLinkSelector } from '@/hooks/useScrollToDeepLinkTarget'
-import {
-  formatSnapshotDate,
-  getCatalogueFreshness,
-  getWithheldCatalogueRows,
-} from '@/data/pqcAlgorithmsData'
+import { getCatalogueFreshness, getWithheldCatalogueRows } from '@/data/pqcAlgorithmsData'
 import {
   algoMatchesHighlight,
   highlightRowSelector,
@@ -47,6 +43,7 @@ import {
   transitionMatchesHighlight,
   transitionRowId,
 } from './highlightMatch'
+import { formatDataSourceLine } from '@/lib/format'
 
 const ALGO_PERSONA_HINTS: Record<PersonaId, string> = {
   executive:
@@ -473,9 +470,11 @@ export function AlgorithmsView({
     setPageActions({
       title: 'Post-Quantum Algorithms & Protocols',
       dataSource:
-        `Data Sources: ${transitionMetadata?.filename ?? 'algorithms_transitions.csv'}, ` +
-        `${metadata?.filename ?? 'pqc_complete_algorithm_reference.csv'} • Updated: ` +
-        `${formatSnapshotDate(metadata?.date ?? transitionMetadata?.date) ?? 'date not recorded'}`,
+        `Data sources: ${transitionMetadata?.filename ?? 'algorithms_transitions.csv'}, ` +
+        formatDataSourceLine(
+          metadata?.filename ?? 'pqc_complete_algorithm_reference.csv',
+          metadata?.date ?? transitionMetadata?.date
+        ),
       onExport: handleExportCsv,
       endorseUrl: buildEndorsementUrl({
         category: 'algorithm-endorsement',
@@ -635,9 +634,7 @@ export function AlgorithmsView({
   if (isMobileDetailed) {
     return (
       <div className="px-4 pb-4 pt-4">
-        <h1 className="text-[17px] font-extrabold leading-tight text-foreground">
-          Detailed Comparison
-        </h1>
+        <h1 className="page-title">Detailed Comparison</h1>
         <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
           Key sizes, security levels, publication status, and scoped evidence for each algorithm.
         </p>
@@ -670,9 +667,7 @@ export function AlgorithmsView({
   if (isMobileLandscape) {
     return (
       <div className="px-4 pb-4 pt-4">
-        <h1 className="text-[17px] font-extrabold leading-tight text-foreground">
-          Industry use cases
-        </h1>
+        <h1 className="page-title">Industry use cases</h1>
         <p className="mb-3 mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
           Learn where cryptography appears and which migration questions to ask.
         </p>
