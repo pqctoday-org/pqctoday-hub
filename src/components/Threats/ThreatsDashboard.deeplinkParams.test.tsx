@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * Deep-link remediation PR 2: the developer protocol lens (`?protocol=`), the
- * dialog's Detection / Response tab (`?threattab=`) and the Industries TOC
- * anchors (`#industry-<slug>`) are read on load, written on click, and cleared
+ * dialog's Detection / Response tab (`?threattab=`) and the old
+ * industry anchors (`#industry-<slug>`) are read on load, written on click, and cleared
  * when their state resets. Real data.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
@@ -17,8 +17,8 @@ import { ThreatsDashboard } from './ThreatsDashboard'
 import { industryAnchorSlug, protocolLensSlug } from './threatsUrlParams'
 import { Button } from '@/components/ui/button'
 
-vi.mock('./ThreatDetailDialog', () => ({
-  ThreatDetailDialog: ({
+vi.mock('./ThreatViewerHost', () => ({
+  ThreatViewerHost: ({
     threat,
     onClose,
     detailTab,
@@ -172,7 +172,7 @@ describe('ThreatsDashboard deep-link params (PR 2)', () => {
       await waitFor(() => expect(param('threattab')).toBe('response'))
       expect(screen.getByTestId('detail-tab')).toHaveTextContent('response')
       fireEvent.click(screen.getByRole('button', { name: 'close dialog' }))
-      await waitFor(() => expect(param('id')).toBeNull())
+      await waitFor(() => expect(param('open')).toBeNull())
       expect(param('threattab')).toBeNull()
     })
   })
@@ -180,28 +180,18 @@ describe('ThreatsDashboard deep-link params (PR 2)', () => {
   describe('#industry-<slug>', () => {
     const industry = threatsData[0].industry
     const slug = industryAnchorSlug(industry)
-    const scrolledToAnchor = () =>
-      (scrollIntoView.mock.contexts as HTMLElement[]).some((el) => el.id === `industry-${slug}`)
 
-    it('scrolls an arriving industry hash into view', async () => {
+    it('an arriving industry hash narrows the table to that industry, once', async () => {
       renderAt(`#industry-${slug}`)
-      await waitFor(() => expect(scrolledToAnchor()).toBe(true))
+      await waitFor(() => expect(param('industry')).toBe(industry))
+      // setSearchParams drops the hash, so it applies once and does not fight later filter changes.
+      expect(probe.hash).toBe('')
     })
 
     it('is a no-op for an industry with no section', async () => {
       renderAt('#industry-no-such-sector')
       await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
-      expect(scrollIntoView).not.toHaveBeenCalled()
-    })
-
-    it('the Industries TOC writes the hash', async () => {
-      renderAt('')
-      const tocButton = document.querySelector<HTMLElement>(
-        `[data-workshop-target="threats-toc-${slug}"]`
-      )
-      expect(tocButton).not.toBeNull()
-      fireEvent.click(tocButton!)
-      await waitFor(() => expect(probe.hash).toBe(`#industry-${slug}`))
+      expect(param('industry')).toBeNull()
     })
   })
 })

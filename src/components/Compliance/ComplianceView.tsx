@@ -45,11 +45,11 @@ import { DeveloperImplementationView } from './views/DeveloperImplementationView
 import { OpsRotationView } from './views/OpsRotationView'
 import { CuriousOrientationView } from './views/CuriousOrientationView'
 import { LibraryDetailPopover } from '@/components/Library/LibraryDetailPopover'
-// Lazy: keeps the dialog's implementation-attack data out of the Compliance
+// Lazy: keeps the viewer's implementation-attack data out of the Compliance
 // route chunk until a user opens a threat detail.
-const ThreatDetailDialog = lazy(() =>
-  import('@/components/Threats/ThreatDetailDialog').then((m) => ({
-    default: m.ThreatDetailDialog,
+const ThreatViewerHost = lazy(() =>
+  import('@/components/Threats/ThreatViewerHost').then((m) => ({
+    default: m.ThreatViewerHost,
   }))
 )
 import {
@@ -239,7 +239,7 @@ function ForYouSection({
       />
       {selectedThreat && (
         <Suspense fallback={null}>
-          <ThreatDetailDialog threat={selectedThreat} onClose={() => setSelectedThreat(null)} />
+          <ThreatViewerHost threat={selectedThreat} onClose={() => setSelectedThreat(null)} />
         </Suspense>
       )}
       <TimelineDocumentDetailPopover

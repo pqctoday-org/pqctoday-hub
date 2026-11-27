@@ -245,6 +245,8 @@ export interface StatTile {
   /** A tile that filters is a button linking to the list it counts. */
   onSelect?: () => void
   pressed?: boolean
+  /** More lines under the hint, for a tile whose value needs its caveats or a short list beside it. */
+  extra?: React.ReactNode
 }
 
 export interface StatTilesProps extends BlockBase {
@@ -262,6 +264,7 @@ export function StatTiles({ tiles, ...frame }: StatTilesProps) {
               <span className="type-eyebrow">{t.label}</span>
               <span className="type-section-title">{t.value}</span>
               {t.hint && <span className="type-small text-muted-foreground">{t.hint}</span>}
+              {t.extra}
             </>
           )
           return (
@@ -479,6 +482,8 @@ export interface LaneItem {
   /** YYYY or YYYY-MM from the record; null when the record holds no structured date. */
   date: string | null
   tag?: string
+  /** Chips shown after the label (a status, a binding word). */
+  chips?: React.ReactNode
 }
 
 export interface TimelineLane {
@@ -498,11 +503,16 @@ export function TimelineLanes({ lanes, onOpen, ...frame }: TimelineLanesProps) {
   const undated = all.filter((i) => i.date === null)
   const item = (i: LaneItem) =>
     i.tag && onOpen ? (
-      <RoleButton key={i.id} emphasis="quiet" dense onClick={() => onOpen(i.tag!)}>
-        {i.label}
-      </RoleButton>
+      <span key={i.id} className="inline-flex flex-wrap items-center gap-1">
+        <RoleButton emphasis="quiet" dense onClick={() => onOpen(i.tag!)}>
+          {i.label}
+        </RoleButton>
+        {i.chips}
+      </span>
     ) : (
-      <span key={i.id}>{i.label}</span>
+      <span key={i.id}>
+        {i.label} {i.chips}
+      </span>
     )
   return (
     <BlockFrame

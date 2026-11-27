@@ -83,3 +83,4 @@ is block 12.
 ## Change log of published props
 
 - 4.229.0: first publication.
+- 4.229.0: `StatTile.extra` (more lines under the hint) and `LaneItem.chips` (chips after a lane item's label), both optional. `FilterRow` draws no facet group when `facets` is empty (a page whose facet is a row of tiles). `RecordViewer` stacks at the panel level (`z-panel`), above the top bar, so its first row is not hidden under it.

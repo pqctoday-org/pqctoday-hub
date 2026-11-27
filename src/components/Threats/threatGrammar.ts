@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/**
+ * How a threat is shown through the UX grammar: its severity chip (family 1), its exposure class
+ * chip, its title, the `?severity=` facet and the record the one viewer opens. Pure mappers; the
+ * parts themselves come from '@/components/grammar'.
+ */
+import { firstSentence, type ChipProps, type ViewerRecord } from '@/components/grammar'
+import type { ThreatItem } from '@/data/threatsData'
+import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRecordTypes'
+import { UNRATED_CRITICALITY } from '@/data/threatRowRules'
+import { THREAT_CLASS_DEFS, getThreatClass } from './threatClassification'
+import { severityFromParam, severitySlug } from './threatsUrlParams'
+
+/** The four fixed severity words, in order (chip family 1). */
+export const SEVERITY_WORDS = ['Critical', 'High', 'Medium', 'Low'] as const
+export type SeverityWord = (typeof SEVERITY_WORDS)[number]
+
+const isSeverityWord = (v: string): v is SeverityWord =>
+  (SEVERITY_WORDS as readonly string[]).includes(v)
+
+export { severityFromParam, severitySlug }
+
+/** The severity chip of a threat. A level outside the four words (Unrated) shows as a neutral category chip. */
+export function severityChipProps(criticality: string): ChipProps {
+  return isSeverityWord(criticality)
+    ? { family: 'severity', word: criticality }
+    : { family: 'category', word: criticality || UNRATED_CRITICALITY }
+}
+
+/** The exposure class chip (HNDL, HNFL, or both): a neutral category pill. */
+export function classChipProps(threat: ThreatItem): ChipProps {
+  return { family: 'category', word: THREAT_CLASS_DEFS[getThreatClass(threat)].label }
+}
+
+/**
+ * The title shown for a threat: the `title` field when the record has one, else the first sentence
+ * of its description (and the viewer says so, section 3.1 V2).
+ */
+export function threatTitle(threat: ThreatItem): { title: string; fromSummary: boolean } {
+  const own = threat.title?.trim()
+  if (own) return { title: own, fromSummary: false }
+  const summary = firstSentence(threat.description || '')
+  return summary
+    ? { title: summary, fromSummary: true }
+    : { title: threat.threatId, fromSummary: false }
+}
+
+/** The record the one viewer opens for a threat (V1 to V5; the dossier itself goes in V6). */
+export function buildThreatViewerRecord(
+  threat: ThreatItem,
+  detail: ViewerRecord['detail']
+): ViewerRecord {
+  const { title, fromSummary } = threatTitle(threat)
+  return {
+    tag: threat.threatId,
+    typeLabel: 'Threat',
+    status: severityChipProps(threat.criticality),
+    title,
+    titleFromSummary: fromSummary,
+    summary: threat.description || undefined,
+    provenance: {
+      reviewed: Boolean(threat.lastVerified),
+      verified: threat.lastVerified ?? null,
+      sourceHref: threat.sourceUrl || undefined,
+    },
+    facts: [
+      { key: 'industry', value: threat.industry },
+      { key: 'record_type', value: THREAT_RECORD_TYPE_LABELS[getThreatRecordType(threat)] },
+      { key: 'threat_class', value: THREAT_CLASS_DEFS[getThreatClass(threat)].full },
+    ],
+    detail,
+    href: `/threats?open=${encodeURIComponent(threat.threatId)}`,
+  }
+}

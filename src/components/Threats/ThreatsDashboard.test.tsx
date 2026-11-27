@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, within, act } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation } from 'react-router'
 import { ThreatsDashboard } from './ThreatsDashboard'
 import type { ThreatData } from '../../data/threatsData'
 import '@testing-library/jest-dom'
@@ -147,6 +147,7 @@ vi.mock('@/utils/endorsement', async () => {
 // Mock Analytics
 vi.mock('../../utils/analytics', () => ({
   logEvent: vi.fn(),
+  logEndorsementGiven: vi.fn(),
 }))
 
 // Mock Framer Motion to avoid animation issues in tests
@@ -159,6 +160,10 @@ const mockUseIsMobileShell = vi.hoisted(() => vi.fn(() => false))
 vi.mock('@/hooks/useIsMobileShell', () => ({
   useIsMobileShell: mockUseIsMobileShell,
 }))
+
+function LocationProbe() {
+  return <span data-testid="probe">{useLocation().search}</span>
+}
 
 describe('ThreatsDashboard', () => {
   beforeEach(() => {
@@ -217,8 +222,8 @@ describe('ThreatsDashboard', () => {
   })
 
   it('filters by Criticality (severity filter, via its URL param)', () => {
-    // The deck's severity chips set ?criticality=; assert the filtering behavior
-    // through that contract (robust to the chip UI).
+    // The old ?criticality= link still filters (it is rewritten to ?severity=); assert the
+    // filtering behavior through that contract.
     render(
       <MemoryRouter initialEntries={['/threats?criticality=High']}>
         <ThreatsDashboard />
@@ -238,7 +243,7 @@ describe('ThreatsDashboard', () => {
       </MemoryRouter>
     )
 
-    const searchInput = screen.getAllByPlaceholderText('Search threats...')[0]
+    const searchInput = screen.getByRole('searchbox', { name: 'Search threats' })
     fireEvent.change(searchInput, { target: { value: 'banking' } }) // matches "Quantum attack on banking..."
 
     const table = screen.getByRole('table')
@@ -246,42 +251,35 @@ describe('ThreatsDashboard', () => {
     expect(within(table).queryByText('Healthcare')).not.toBeInTheDocument()
   })
 
-  it('sorts by Industry', () => {
+  const rowTags = () =>
+    within(screen.getByRole('table'))
+      .getAllByRole('row')
+      .slice(1)
+      .map((r) => r.getAttribute('data-record-tag'))
+
+  it('sorts by Industry (the default), and the reverse button flips it', () => {
     render(
       <MemoryRouter>
         <ThreatsDashboard />
       </MemoryRouter>
     )
-
-    const industryHeader = screen.getByRole('columnheader', { name: /Industry/i })
-    const industrySort = within(industryHeader).getByRole('button', { name: /Industry/i })
-    fireEvent.click(industrySort)
-
-    // Checking logic is hard without checking order of elements.
-    // But we can verify no crash and interaction works.
-    // To verify sort, we'd need to get all rows and check order.
-    screen.getAllByRole('row')
-    // Row 0 is header.
-    // Automotive (A) -> Finance (F) -> Healthcare (H)
-    // Sorted Ascending by default.
-
-    // Let's click again to sort descending
-    fireEvent.click(industrySort)
-
-    // Now should be H -> F -> A
-    // We trust JS sort, just verifying interaction doesn't crash
+    // Automotive, Finance, Healthcare, Insurance
+    expect(rowTags()).toEqual(['THR-003', 'THR-001', 'THR-002', 'THR-004'])
+    fireEvent.click(screen.getByRole('button', { name: /Sorted ascending/ }))
+    expect(rowTags()).toEqual(['THR-004', 'THR-002', 'THR-001', 'THR-003'])
   })
 
-  it('sorts by site priority', () => {
+  it('sorts by site priority from the Sort control, and the reverse button flips it', () => {
     render(
       <MemoryRouter>
         <ThreatsDashboard />
       </MemoryRouter>
     )
-    const critHeader = screen.getByRole('columnheader', { name: /Site priority/i })
-    fireEvent.click(within(critHeader).getByRole('button', { name: /Site priority/i }))
-    // Should behave without error
-    expect(critHeader).toBeInTheDocument()
+    fireEvent.click(within(screen.getByTestId('filter-Sort')).getByText('Sort: Site priority'))
+    // Ascending runs from the lowest rank (Unrated) up to Critical.
+    expect(rowTags()).toEqual(['THR-004', 'THR-003', 'THR-002', 'THR-001'])
+    fireEvent.click(screen.getByRole('button', { name: /Sorted ascending/ }))
+    expect(rowTags()).toEqual(['THR-001', 'THR-002', 'THR-003', 'THR-004'])
   })
 
   it('displays "No threats found" message when filter returns empty', () => {
@@ -291,15 +289,15 @@ describe('ThreatsDashboard', () => {
       </MemoryRouter>
     )
 
-    const searchInput = screen.getAllByPlaceholderText('Search threats...')[0]
+    const searchInput = screen.getByRole('searchbox', { name: 'Search threats' })
     fireEvent.change(searchInput, { target: { value: 'NonExistentTermXYZ' } })
 
-    // Desktop table view renders an empty state; mobile now reuses the same
-    // responsive ThreatCard grid as the Cards view (Threats Fix #6), which
-    // renders its own empty state with different copy — both are present in
-    // jsdom simultaneously since CSS breakpoints aren't applied here.
-    expect(screen.getAllByText('No threats found').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('No threats match the constraints.').length).toBeGreaterThan(0)
+    // The table block's empty state names what is missing, the active filter in words, and offers
+    // Clear filters.
+    expect(screen.getByText('No threats match these filters.')).toBeInTheDocument()
+    expect(screen.getByText(/Search: NonExistentTermXYZ/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(within(screen.getByRole('table')).getByText('THR-001')).toBeInTheDocument()
   })
 
   describe('criticality and blank fields (UX-5 / UX-6)', () => {
@@ -309,10 +307,40 @@ describe('ThreatsDashboard', () => {
           <ThreatsDashboard />
         </MemoryRouter>
       )
-      const deck = screen.getByTestId('threats-control-deck')
-      expect(within(deck).queryByRole('button', { name: 'Medium-High' })).not.toBeInTheDocument()
-      expect(within(deck).getByRole('button', { name: 'Unrated' })).toBeInTheDocument()
-      expect(within(deck).getByRole('button', { name: 'Critical' })).toBeInTheDocument()
+      // The severity tiles (block 4) are the facet: one button per level, with its count.
+      expect(screen.queryByRole('button', { name: /Medium-High/ })).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /Unrated/ })).toHaveTextContent('1')
+      expect(screen.getByRole('button', { name: /Critical/ })).toHaveTextContent('1')
+    })
+
+    it('pressing a severity tile filters to it, writes ?severity=, and pressing it again clears it', () => {
+      render(
+        <MemoryRouter>
+          <ThreatsDashboard />
+        </MemoryRouter>
+      )
+      const tile = screen.getByRole('button', { name: /High/ })
+      expect(tile).toHaveAttribute('aria-pressed', 'false')
+      fireEvent.click(tile)
+      expect(tile).toHaveAttribute('aria-pressed', 'true')
+      expect(rowTags()).toEqual(['THR-002'])
+      fireEvent.click(tile)
+      expect(rowTags()).toHaveLength(4)
+    })
+
+    it('?severity= filters, and the tiles count over the other filters', () => {
+      render(
+        <MemoryRouter initialEntries={['/threats?severity=critical']}>
+          <ThreatsDashboard />
+        </MemoryRouter>
+      )
+      expect(rowTags()).toEqual(['THR-001'])
+      expect(screen.getByRole('button', { name: /Critical/ })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      )
+      // The other tiles still show what pressing them would leave.
+      expect(screen.getByRole('button', { name: /High/ })).toHaveTextContent('1')
     })
 
     it('?criticality=Unrated filters to the blank-criticality row', () => {
@@ -324,8 +352,6 @@ describe('ThreatsDashboard', () => {
       const table = screen.getByRole('table')
       expect(within(table).getByText('THR-004')).toBeInTheDocument()
       expect(within(table).queryByText('THR-001')).not.toBeInTheDocument()
-      // Blank at-risk / PQC cells say so instead of rendering empty.
-      expect(within(table).getAllByText('Not yet specified')).toHaveLength(2)
     })
 
     it('a link to a retired threat says it was retired, with date and reason', () => {
@@ -337,7 +363,7 @@ describe('ThreatsDashboard', () => {
       expect(
         screen.getByText(/This entry was retired on 2026-07-16: Removed in consolidation/)
       ).toBeInTheDocument()
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(screen.queryByLabelText(/^Record:/)).not.toBeInTheDocument()
     })
   })
 
@@ -360,24 +386,45 @@ describe('ThreatsDashboard', () => {
     // a wait, not a masked assertion.
     const LAZY_DIALOG = { timeout: 15_000 }
 
-    it('?id= opens the threat dialog', async () => {
+    it('?open= opens the threat in the record viewer', async () => {
       render(
-        <MemoryRouter initialEntries={['/threats?id=THR-002']}>
+        <MemoryRouter initialEntries={['/threats?open=THR-002']}>
           <ThreatsDashboard />
         </MemoryRouter>
       )
-      const dialog = await screen.findByRole('dialog', {}, LAZY_DIALOG)
-      expect(within(dialog).getByText('THR-002')).toBeInTheDocument()
+      const viewer = await screen.findByLabelText(/^Record:/, {}, LAZY_DIALOG)
+      expect(within(viewer).getByText('THR-002')).toBeInTheDocument()
     })
 
-    it('accepts the legacy ?threat= alias that old Endorse/Flag links carry', async () => {
+    it('accepts the old ?id= and ?threat= keys, and rewrites them to ?open=', async () => {
+      for (const key of ['id', 'threat']) {
+        const { unmount } = render(
+          <MemoryRouter initialEntries={[`/threats?${key}=THR-002`]}>
+            <ThreatsDashboard />
+            <LocationProbe />
+          </MemoryRouter>
+        )
+        const viewer = await screen.findByLabelText(/^Record:/, {}, LAZY_DIALOG)
+        expect(within(viewer).getByText('THR-002')).toBeInTheDocument()
+        await vi.waitFor(() =>
+          expect(screen.getByTestId('probe').textContent).toBe('?open=THR-002')
+        )
+        unmount()
+      }
+    })
+
+    it('opening a row writes ?open= (a new history entry) and closing removes it', async () => {
       render(
-        <MemoryRouter initialEntries={['/threats?threat=THR-002']}>
+        <MemoryRouter initialEntries={['/threats']}>
           <ThreatsDashboard />
+          <LocationProbe />
         </MemoryRouter>
       )
-      const dialog = await screen.findByRole('dialog', {}, LAZY_DIALOG)
-      expect(within(dialog).getByText('THR-002')).toBeInTheDocument()
+      fireEvent.click(within(screen.getByRole('table')).getByText('THR-001'))
+      expect(screen.getByTestId('probe').textContent).toBe('?open=THR-001')
+      const viewer = await screen.findByLabelText(/^Record:/, {}, LAZY_DIALOG)
+      fireEvent.click(within(viewer).getByRole('button', { name: /Close/ }))
+      await vi.waitFor(() => expect(screen.getByTestId('probe').textContent).toBe(''))
     })
 
     // jsdom has no scrollIntoView; install a recording stub per test.
@@ -401,12 +448,17 @@ describe('ThreatsDashboard', () => {
       stub.restore()
     })
 
-    it('every per-threat Endorse/Flag link (table rows and cards) uses ?id=, never ?threat=', () => {
+    it('every per-threat Endorse/Flag link uses ?open=, never ?id= or ?threat=', async () => {
+      const open = vi.spyOn(window, 'open').mockImplementation(() => null)
       render(
-        <MemoryRouter>
+        <MemoryRouter initialEntries={['/threats?open=THR-002']}>
           <ThreatsDashboard />
         </MemoryRouter>
       )
+      const viewer = await screen.findByLabelText(/^Record:/, {}, LAZY_DIALOG)
+      fireEvent.click(within(viewer).getByRole('button', { name: 'More actions' }))
+      fireEvent.click(within(viewer).getByRole('menuitem', { name: 'Endorse' }))
+      fireEvent.click(within(viewer).getByRole('menuitem', { name: 'Flag' }))
       const perThreat = [
         ...vi.mocked(endorsement.buildEndorsementUrl).mock.calls,
         ...vi.mocked(endorsement.buildFlagUrl).mock.calls,
@@ -414,7 +466,8 @@ describe('ThreatsDashboard', () => {
         .map(([opts]) => opts.pageUrl)
         .filter((u): u is string => !!u && u !== '/threats')
       expect(perThreat.length).toBeGreaterThan(0)
-      for (const url of perThreat) expect(url).toMatch(/^\/threats\?id=/)
+      for (const url of perThreat) expect(url).toMatch(/^\/threats\?open=/)
+      open.mockRestore()
     })
 
     it('does not scroll to the Horizon without ?view=horizon', () => {
@@ -441,10 +494,10 @@ describe('ThreatsDashboard', () => {
           <ThreatsDashboard />
         </MemoryRouter>
       )
-      const searchInput = screen.getAllByPlaceholderText('Search threats...')[0]
+      const searchInput = screen.getByRole('searchbox', { name: 'Search threats' })
       fireEvent.change(searchInput, { target: { value: 'NonExistentTermXYZ' } })
       // No semantic hits → empty state remains.
-      expect(screen.getAllByText('No threats found').length).toBeGreaterThan(0)
+      expect(screen.getByText('No threats match these filters.')).toBeInTheDocument()
     })
 
     it('includes a semantic-only threat in the result set via union', () => {
@@ -459,7 +512,7 @@ describe('ThreatsDashboard', () => {
           <ThreatsDashboard />
         </MemoryRouter>
       )
-      const searchInput = screen.getAllByPlaceholderText('Search threats...')[0]
+      const searchInput = screen.getByRole('searchbox', { name: 'Search threats' })
       fireEvent.change(searchInput, { target: { value: 'paraphrase-only' } })
       // The semantic-only row should render in the table or card view.
       expect(screen.getAllByText('THR-002').length).toBeGreaterThan(0)

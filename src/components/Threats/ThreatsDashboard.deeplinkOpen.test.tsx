@@ -18,8 +18,8 @@ import { ThreatsDashboard } from './ThreatsDashboard'
 
 const lifecycle = vi.hoisted(() => ({ mounts: [] as string[], unmounts: [] as string[] }))
 
-vi.mock('./ThreatDetailDialog', () => ({
-  ThreatDetailDialog: ({ threat }: { threat: { threatId: string } }) => {
+vi.mock('./ThreatViewerHost', () => ({
+  ThreatViewerHost: ({ threat }: { threat: { threatId: string } }) => {
     useEffect(() => {
       lifecycle.mounts.push(threat.threatId)
       return () => {

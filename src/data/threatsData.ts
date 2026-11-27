@@ -16,6 +16,8 @@ import { parseThreatRecordType, type ThreatRecordType } from './threatRecordType
 export interface ThreatData {
   industry: string
   threatId: string
+  /** A readable title, when the record has one (read from the `title` column; absent until the column is filled). */
+  title?: string
   description: string
   /** 'Unrated' when the CSV cell is blank — shown as such, never guessed. */
   criticality: 'Critical' | 'High' | 'Medium' | 'Medium-High' | 'Low' | 'Unrated'
@@ -115,6 +117,7 @@ interface RawThreatRow {
   data_quality_notes: string
   confidence_score?: string
   last_verified?: string
+  title?: string
   applicable_industries_normalized?: string
   status?: string
   deprecated_at?: string
@@ -144,6 +147,7 @@ function transformThreat(row: RawThreatRow): ThreatData | null {
   return {
     industry: canonicalThreatIndustry(row.industry || ''),
     threatId: row.threat_id || '',
+    title: row.title?.trim() || undefined,
     description: row.threat_description || '',
     criticality: (row.criticality?.trim() as ThreatData['criticality']) || UNRATED_CRITICALITY,
     cryptoAtRisk: row.crypto_at_risk || '',
@@ -197,10 +201,10 @@ const {
 )
 
 // Compute status map
-// (`recordType` is left out: a snapshot made before the column existed has none,
+// (`recordType` and `title` are left out: a snapshot made before the column existed has none,
 // and adding the column must not mark every row Updated.)
 const withoutRecordType = (items: ThreatData[]) =>
-  items.map((item) => ({ ...item, recordType: undefined }))
+  items.map((item) => ({ ...item, recordType: undefined, title: undefined }))
 const statusMap = previousItems
   ? compareDatasets(withoutRecordType(currentItems), withoutRecordType(previousItems), 'threatId')
   : new Map<string, ItemStatus>()
