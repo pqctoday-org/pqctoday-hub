@@ -313,10 +313,10 @@ test.describe('accessibility of the two screens this work changed', () => {
     await runAllSteps(page)
     await assertNoSeriousViolations(page, 'HPKE step after a v3.3 draft run')
     // The last click leaves the pointer where the step button was, so the
-    // Completed button that replaces it is often hovered. Check that state on
-    // purpose: its label must stay readable on the green background.
-    await page.getByRole('button', { name: 'Completed', exact: true }).hover()
-    await assertNoSeriousViolations(page, 'HPKE step, Completed button hovered')
+    // Finish button that replaces it is often hovered. Check that state on
+    // purpose: its label must stay readable on the primary fill.
+    await page.getByRole('button', { name: 'Finish', exact: true }).hover()
+    await assertNoSeriousViolations(page, 'HPKE step, Finish button hovered')
   })
 
   test('composite certificate screen: no serious or critical violations', async ({ page }) => {

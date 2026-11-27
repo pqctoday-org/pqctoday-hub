@@ -67,8 +67,10 @@ test.describe('guided flow', () => {
   test('the firmware comparison is a table with a separate Δ column', async ({ page }) => {
     await page.goto('/playground/firmware-signing?step=4')
     await expect(page.locator('[data-tool-frame="guidedFlow"]')).toBeVisible({ timeout: 45_000 })
-    const row = page.locator('tr[data-record-tag="Signature"]')
-    await expect(row.getByRole('cell').first()).toHaveText('Signature')
+    // The shared delta table: the metric is the row header, the delta is the last cell.
+    const row = page
+      .getByRole('row')
+      .filter({ has: page.getByRole('rowheader', { name: 'Signature', exact: true }) })
     await expect(row.getByRole('cell').last()).toHaveText(/^×\d/)
   })
 })

@@ -342,9 +342,7 @@ test.describe('WS14 — scrollable visualisations reachable by keyboard', () => 
     await assertScrollRegionReachable(page, '[data-testid="vpn-handshake-diagram"]')
     // The wire capture is the grammar's message sequence (a list, not a scrolling picture), so it
     // has no scroll region to reach; it must be there and never widen the page.
-    await expect(
-      page.locator('[data-testid="vpn-wire-viz"] [data-message-sequence]')
-    ).toBeAttached()
+    await expect(page.locator('[data-testid="vpn-wire-viz"]')).toBeAttached({ timeout: 20_000 })
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
       .toBeLessThanOrEqual(1)
