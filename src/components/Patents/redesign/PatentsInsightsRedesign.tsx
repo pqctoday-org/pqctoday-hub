@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The Patents Insights tab, composed from the UX grammar: the filing-year chart and four landscape
- * charts (block 5, each with a table form and a source line), the assignees as one list (block 1)
- * and the long-tail breakdowns in one closed accordion group (block 7). Every bar is a button that
- * filters the Explore tab; the assignee rows filter it by assignee.
+ * The Patents Insights tab, composed from the UX grammar (owner decision 57): two charts up front,
+ * the filing years and the top assignees (block 5, each with its table form and a source line), and
+ * every other breakdown in one closed "More breakdowns" section after them. Every bar is a button
+ * that filters the Explore tab.
  */
 import { useMemo } from 'react'
-import { PatentsFilingYearChart } from '@/components/Patents/PatentsFilingYearChart'
 import {
   countBy,
   countByList,
@@ -17,7 +16,7 @@ import type { PatentItem, InsightsFilter } from '@/types/PatentTypes'
 import { pqcCountingLabel, pqcCountingName } from '@/data/patentFilters'
 import { patentsMetadata } from '@/data/patentsData'
 import { formatDataSourceLine } from '@/lib/format'
-import { AccordionGroup, ChartPanel, RecordList } from '@/components/grammar'
+import { ChartPanel } from '@/components/grammar'
 
 interface Props {
   patents: PatentItem[]
@@ -50,6 +49,12 @@ const sourceLine = (n: number) =>
       : 'patents file'
   } · ${n.toLocaleString('en-GB')} patents`
 
+// The same definition the page's PQC scope uses.
+const isPqc = (p: PatentItem) =>
+  p.pqcAlgorithms.length > 0 ||
+  p.cryptoAgilityMode === 'pqc_only' ||
+  p.cryptoAgilityMode === 'hybrid'
+
 function Breakdown({
   title,
   rows,
@@ -81,10 +86,109 @@ function Breakdown({
   )
 }
 
-export function PatentsInsightsRedesign({ patents, onFilter, selectedYear = null }: Props) {
+/** The two charts up front: patents by filing year, and the top assignees. */
+export function PatentsInsightsCharts({ patents, onFilter, selectedYear = null }: Props) {
+  const total = patents.length
+  const yearRows = useMemo(() => {
+    const byYear = new Map<number, { pqc: number; classical: number }>()
+    let counted = 0
+    for (const p of patents) {
+      if (!Number.isInteger(p.filingYear) || p.filingYear <= 0) continue
+      counted += 1
+      const cur = byYear.get(p.filingYear) ?? { pqc: 0, classical: 0 }
+      if (isPqc(p)) cur.pqc += 1
+      else cur.classical += 1
+      byYear.set(p.filingYear, cur)
+    }
+    const years = [...byYear.keys()]
+    const rows: { year: number; pqc: number; classical: number }[] = []
+    if (years.length > 0)
+      for (let y = Math.min(...years); y <= Math.max(...years); y++)
+        rows.push({ year: y, ...(byYear.get(y) ?? { pqc: 0, classical: 0 }) })
+    return { rows, counted, excluded: patents.length - counted }
+  }, [patents])
+  const assignees = useMemo(() => countBy(patents, (p) => p.assignee || 'Unknown'), [patents])
+  const hasClassical = yearRows.rows.some((r) => r.classical > 0)
+  const first = yearRows.rows[0]?.year
+  const last = yearRows.rows[yearRows.rows.length - 1]?.year
+
+  return (
+    <>
+      <ChartPanel
+        title="Patents by filing year"
+        hideTitle={false}
+        aside={
+          yearRows.rows.length > 0
+            ? `${yearRows.counted.toLocaleString('en-GB')} catalogue record${yearRows.counted === 1 ? '' : 's'} with filing year · ${first}–${last}`
+            : undefined
+        }
+        layout="columns"
+        bars={yearRows.rows.map((r) => ({ label: String(r.year), value: r.pqc + r.classical }))}
+        table={
+          hasClassical
+            ? {
+                columns: ['Filing year', 'PQC patents', 'Classical patents', 'Patents'],
+                rows: yearRows.rows.map((r) => [r.year, r.pqc, r.classical, r.pqc + r.classical]),
+              }
+            : {
+                columns: ['Filing year', 'Patents'],
+                rows: yearRows.rows.map((r) => [r.year, r.pqc + r.classical]),
+              }
+        }
+        note={
+          <>
+            {yearRows.excluded > 0 && (
+              <>
+                {yearRows.excluded.toLocaleString('en-GB')} selected catalogue record
+                {yearRows.excluded === 1 ? ' has' : 's have'} no usable filing year and{' '}
+                {yearRows.excluded === 1 ? 'is' : 'are'} excluded from the chart.{' '}
+              </>
+            )}
+            Selected catalogue records only; not a census of patent filings.
+          </>
+        }
+        source={sourceLine(total)}
+        selectedBar={selectedYear ? String(selectedYear) : null}
+        onSelectBar={(label) =>
+          onFilter({ filingYear: selectedYear === +label ? undefined : label })
+        }
+        status={yearRows.rows.length === 0 ? 'empty' : 'ready'}
+        emptyThing="patents"
+      />
+      <ChartPanel
+        title="Top assignees"
+        hideTitle={false}
+        aside={`${assignees.length.toLocaleString('en-GB')} organisations`}
+        layout="columns"
+        bars={assignees.slice(0, 8).map(({ label, value }) => ({ label, value }))}
+        table={{
+          columns: ['Assignee', 'Patents', 'Share of patents'],
+          rows: assignees.map((a) => [
+            a.label,
+            a.value,
+            `${total ? Math.round((a.value / total) * 100) : 0}%`,
+          ]),
+        }}
+        note={
+          assignees[0] ? (
+            <>
+              Top assignee: {assignees[0].label}, {assignees[0].value.toLocaleString('en-GB')}
+            </>
+          ) : undefined
+        }
+        source={sourceLine(total)}
+        onSelectBar={(label) => onFilter({ assignee: label })}
+        status={assignees.length === 0 ? 'empty' : 'ready'}
+        emptyThing="assignees"
+      />
+    </>
+  )
+}
+
+/** Every other breakdown, in live's compact grid: the content of the closed "More breakdowns" section. */
+export function PatentsMoreBreakdowns({ patents, onFilter }: Props) {
   const total = patents.length
   const count = (key: (p: PatentItem) => boolean) => patents.filter(key).length
-
   const agility = useMemo<Row[]>(
     () =>
       Object.keys(AGILITY_LABEL_TO_ID)
@@ -107,21 +211,12 @@ export function PatentsInsightsRedesign({ patents, onFilter, selectedYear = null
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [patents]
   )
-  const years = useMemo(
-    () =>
-      countBy(
-        patents.filter((p) => p.filingYear),
-        (p) => String(p.filingYear)
-      ).sort((a, b) => a.label.localeCompare(b.label)),
-    [patents]
-  )
   const regionRows = useMemo(() => countBy(patents, (p) => filingJurisdictionLabel(p)), [patents])
   const quantumTech = useMemo(
     () =>
       countByList(patents, (p) => p.quantumTechnology).filter((r) => r.label && r.label !== 'none'),
     [patents]
   )
-  const assignees = useMemo(() => countBy(patents, (p) => p.assignee || 'Unknown'), [patents])
   const pqcAlgos = useMemo(
     () => countByList(patents, (p) => Array.from(new Set(p.pqcAlgorithms.map(pqcCountingName)))),
     [patents]
@@ -143,153 +238,102 @@ export function PatentsInsightsRedesign({ patents, onFilter, selectedYear = null
     () => countByList(patents, (p) => p.nistRoundStatus.map((n) => n.status)),
     [patents]
   )
-
   const unscore = (l: string) => l.replace(/_/g, ' ')
-  const more = [
-    {
-      id: 'pqc',
-      title: 'PQC algorithm coverage',
-      rows: pqcAlgos,
-      onSelect: (l: string) => onFilter({ pqc: l }),
-      labelTransform: pqcCountingLabel,
-    },
-    {
-      id: 'classical',
-      title: 'Classical algorithms replaced',
-      rows: classicalAlgos,
-      onSelect: (l: string) => onFilter({ classicalAlgorithm: l }),
-    },
-    {
-      id: 'domains',
-      title: 'Application domains',
-      rows: domains,
-      onSelect: (l: string) => onFilter({ domain: l }),
-    },
-    {
-      id: 'protocols',
-      title: 'Protocol coverage',
-      rows: protocols,
-      onSelect: (l: string) => onFilter({ protocol: l }),
-    },
-    {
-      id: 'threats',
-      title: 'Threat models',
-      rows: threats,
-      onSelect: (l: string) => onFilter({ threatModel: l }),
-    },
-    {
-      id: 'standards',
-      title: 'Standards referenced',
-      rows: standards,
-      onSelect: (l: string) => onFilter({ standard: l }),
-    },
-    {
-      id: 'hardware',
-      title: 'Hardware components',
-      rows: hardware,
-      onSelect: (l: string) => onFilter({ hardwareComponent: l }),
-      labelTransform: unscore,
-    },
-    {
-      id: 'strategy',
-      title: 'Migration strategy',
-      rows: strategies,
-      onSelect: (l: string) => onFilter({ migrationStrategy: l }),
-      labelTransform: unscore,
-    },
-    {
-      id: 'nist',
-      title: 'NIST round status',
-      rows: nistStatus,
-      onSelect: (l: string) => onFilter({ nistStatus: l }),
-      labelTransform: (l: string) => NIST_STATUS_LABELS[l] ?? l,
-    },
-  ]
 
   return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Breakdown
+        title="Crypto agility"
+        rows={agility}
+        total={total}
+        onSelect={(l) => onFilter({ agility: AGILITY_LABEL_TO_ID[l] ?? l })}
+      />
+      <Breakdown
+        title="Quantum relevance in claims"
+        rows={relevance}
+        total={total}
+        onSelect={(l) => onFilter({ quantumRelevance: RELEVANCE_LABEL_TO_ID[l] ?? l })}
+      />
+      <Breakdown
+        title="Records by filing office"
+        rows={regionRows}
+        total={total}
+        onSelect={(l) => onFilter({ region: l })}
+      />
+      <Breakdown
+        title="Quantum hardware"
+        rows={quantumTech}
+        total={total}
+        onSelect={(l) => onFilter({ quantumTech: l })}
+      />
+      <Breakdown
+        title="PQC algorithm coverage"
+        rows={pqcAlgos}
+        total={total}
+        onSelect={(l) => onFilter({ pqc: l })}
+        labelTransform={pqcCountingLabel}
+      />
+      <Breakdown
+        title="Classical algorithms replaced"
+        rows={classicalAlgos}
+        total={total}
+        onSelect={(l) => onFilter({ classicalAlgorithm: l })}
+      />
+      <Breakdown
+        title="Application domains"
+        rows={domains}
+        total={total}
+        onSelect={(l) => onFilter({ domain: l })}
+      />
+      <Breakdown
+        title="Protocol coverage"
+        rows={protocols}
+        total={total}
+        onSelect={(l) => onFilter({ protocol: l })}
+      />
+      <Breakdown
+        title="Threat models"
+        rows={threats}
+        total={total}
+        onSelect={(l) => onFilter({ threatModel: l })}
+      />
+      <Breakdown
+        title="Standards referenced"
+        rows={standards}
+        total={total}
+        onSelect={(l) => onFilter({ standard: l })}
+      />
+      <Breakdown
+        title="Hardware components"
+        rows={hardware}
+        total={total}
+        onSelect={(l) => onFilter({ hardwareComponent: l })}
+        labelTransform={unscore}
+      />
+      <Breakdown
+        title="Migration strategy"
+        rows={strategies}
+        total={total}
+        onSelect={(l) => onFilter({ migrationStrategy: l })}
+        labelTransform={unscore}
+      />
+      <Breakdown
+        title="NIST round status"
+        rows={nistStatus}
+        total={total}
+        onSelect={(l) => onFilter({ nistStatus: l })}
+        labelTransform={(l: string) => NIST_STATUS_LABELS[l] ?? l}
+      />
+    </div>
+  )
+}
+
+/** The whole Insights content in one piece: the charts, then the other breakdowns. */
+export function PatentsInsightsRedesign(props: Props) {
+  return (
     <div className="flex flex-col gap-6">
-      <ChartPanel
-        title="Filing activity over time"
-        bars={years.map(({ label, value }) => ({ label, value }))}
-        table={{ columns: ['Filing year', 'Patents'], rows: years.map((y) => [y.label, y.value]) }}
-        source={sourceLine(total)}
-        onSelectBar={(label) =>
-          onFilter({ filingYear: selectedYear === +label ? undefined : label })
-        }
-      >
-        <PatentsFilingYearChart
-          patents={patents}
-          selectedYear={selectedYear}
-          onYearClick={(year) => onFilter({ filingYear: year != null ? String(year) : undefined })}
-        />
-      </ChartPanel>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Breakdown
-          title="Crypto agility"
-          rows={agility}
-          total={total}
-          onSelect={(l) => onFilter({ agility: AGILITY_LABEL_TO_ID[l] ?? l })}
-        />
-        <Breakdown
-          title="Quantum relevance in claims"
-          rows={relevance}
-          total={total}
-          onSelect={(l) => onFilter({ quantumRelevance: RELEVANCE_LABEL_TO_ID[l] ?? l })}
-        />
-        <Breakdown
-          title="Records by filing office"
-          rows={regionRows}
-          total={total}
-          onSelect={(l) => onFilter({ region: l })}
-        />
-        <Breakdown
-          title="Quantum hardware"
-          rows={quantumTech}
-          total={total}
-          onSelect={(l) => onFilter({ quantumTech: l })}
-        />
-      </div>
-
-      <RecordList
-        title="Top assignees"
-        rows={assignees}
-        total={assignees.length}
-        toRow={(a) => ({
-          tag: `assignee:${a.label}`,
-          title: a.label,
-          meta: [`${a.value.toLocaleString('en-GB')} patents`],
-        })}
-        onOpen={(tag) => onFilter({ assignee: tag.slice('assignee:'.length) })}
-      />
-
-      <AccordionGroup
-        title="More breakdowns"
-        items={more.map((m) => ({
-          id: m.id,
-          title: m.title,
-          content: (
-            <Breakdown
-              title={m.title}
-              rows={m.rows}
-              total={total}
-              onSelect={m.onSelect}
-              labelTransform={m.labelTransform}
-            />
-          ),
-        }))}
-      />
-
-      <p className="type-small text-muted-foreground">
-        Chart and filters count the same displayed records by their sourced publication/application
-        office. They do not count every family filing, assignee headquarters or grant status. EP
-        identifies the European Patent Office; WO identifies a PCT international publication, not a
-        country. Records without established bibliography remain Unassigned.
-      </p>
-      <p className="type-small text-center text-muted-foreground">
-        Patent data sourced from USPTO. For research and education — not legal, IP, or
-        freedom-to-operate (FTO) advice.
-      </p>
+      <PatentsInsightsCharts {...props} />
+      <PatentsMoreBreakdowns {...props} />
     </div>
   )
 }

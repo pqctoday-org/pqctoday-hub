@@ -1,10 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The Patents page, composed from the UX grammar: header (A), the scope pills and four stat tiles
- * (block 4), a tab bar (C: Insights, Explore, Search; the first tab has no `?tab=`), and per tab:
- * charts and the assignees list, the Explore table (block 2) or list (block 1) with the year facet
- * and search (E), and the one record viewer (H). Filters, the open patent and the tab live in the
- * address (?tab, ?year, ?view, ?open); older ?patent= and ?filingYear= links keep working.
+ * The Patents page on the list shape (UX grammar 4.229, owner decisions 57 to 59): header (A), the
+ * notice band (B: not legal, IP or FTO advice), a tab bar (C: Insights, Explore, Search; the first
+ * tab has no `?tab=`), the ONE filter row (the lens with the Corpus pill, and on Explore the filing
+ * year pills and the search), the At a glance tiles, then per tab:
+ *   Insights: two charts up front, and closed sections for the migration reading, the latest grants
+ *             and the other breakdowns;
+ *   Explore:  the facet column with every filter and its count, the list (rows or table), the
+ *             filters in force;
+ *   Search:   the search box and the results (or the latest grants before a query);
+ * and the one record viewer (H). Filters, the open patent and the tab live in the address (?tab,
+ * ?year, ?view, ?open); older ?patent= and ?filingYear= links keep working.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useEmbedSearchParams } from '@/hooks/useEmbedSearchParams'
@@ -19,15 +25,19 @@ import { PatentSearchPanel } from '@/components/Patents/PatentSearchPanel'
 import { PatentDetail } from '@/components/Patents/PatentDetail'
 import { usePatentResults } from '@/components/Patents/usePatentResults'
 import {
+  COLUMN_LABELS,
+  COLUMNS_LS_KEY,
   isPqcPatent,
   PATENTS_CSV_COLUMNS,
+  type ColumnId,
+  type PresetKey,
   type SortKey,
   type SortDir,
 } from '@/components/Patents/patentColumns'
 import type { InsightsFilter, PatentItem } from '@/types/PatentTypes'
 import { usePatentKpis } from './usePatentKpis'
-import { PatentsInsightsRedesign } from './PatentsInsightsRedesign'
-import { PatentsRoleLens } from '../PatentsRoleLens'
+import { PatentsInsightsCharts, PatentsMoreBreakdowns } from './PatentsInsightsRedesign'
+import { migrationRelevantCount, PatentsRoleLens } from '../PatentsRoleLens'
 import {
   PQC_ONLY_LS_KEY,
   SCOPE_PARAM,
@@ -37,26 +47,38 @@ import {
 } from '@/data/patentsScope'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { resolvePatentTab } from '@/components/Patents/patentDeepLink'
 import { AGILITY_LABELS } from '@/data/patentAgilityLabels'
 import { formatDate, formatDateStamp } from '@/lib/format'
 import { labelFor } from '@/data/recordTypes'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { FilterDrawer } from '@/components/common/FilterDrawer'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   Chip,
   DataTable,
-  FacetPill,
+  FacetColumn,
   FilterRow,
   KnowledgeRecordViewer,
+  LensBar,
+  ListPage,
+  NoticeLine,
   PageHeader,
   PageTabBar,
   RecordList,
-  RoleButton,
+  SortControl,
   StatTiles,
+  ViewSwitch,
+  type ActiveFilter,
   type DataColumn,
+  type FacetColumnGroup,
   type PageTab,
+  type ShapeSection,
 } from '@/components/grammar'
+import { PATENT_FACETS, facetValues } from '../patentFacets'
+import { numberOfTag, patentRichRow, patentTag, tagOfNumber } from '../patentRowParts'
 
 const SORT_LS_KEY = 'pqc-patents-sort'
 const VALID_SORT_KEYS: SortKey[] = ['issueDate', 'impactScore', 'title', 'priorityDate']
@@ -108,15 +130,56 @@ function readSavedSort(): { key: SortKey; dir: SortDir } {
   return { key: 'issueDate', dir: 'desc' }
 }
 
+const PRESET_CHOICES: { value: PresetKey; label: string }[] = [
+  { value: 'essential', label: 'Essential' },
+  { value: 'algorithms', label: 'Algorithms' },
+  { value: 'full', label: 'Full' },
+]
+/** The columns of each preset: the live table's three, in the table's own order. */
+const TABLE_PRESETS: Record<PresetKey, ColumnId[]> = {
+  essential: ['title', 'assignee', 'priorityDate', 'issueDate', 'impact'],
+  algorithms: [
+    'title',
+    'assignee',
+    'issueDate',
+    'pqcAlgorithms',
+    'classicalAlgorithms',
+    'quantumRelevance',
+    'threatModel',
+    'applicationDomain',
+  ],
+  full: [
+    'title',
+    'assignee',
+    'pqcAlgorithms',
+    'classicalAlgorithms',
+    'quantumRelevance',
+    'threatModel',
+    'applicationDomain',
+    'agility',
+    'impact',
+    'issueDate',
+    'priorityDate',
+    'quantumTechnology',
+    'impactScore',
+    'inventors',
+  ],
+}
+
+function readSavedPreset(): PresetKey {
+  try {
+    const raw = localStorage.getItem(COLUMNS_LS_KEY)
+    if (raw === 'essential' || raw === 'algorithms' || raw === 'full') return raw
+  } catch {
+    /* ignore */
+  }
+  return 'essential'
+}
+
 function exportPatentRows(patents: PatentItem[]) {
   logPatentExport(patents.length)
   downloadCsv(generateCsv(patents, PATENTS_CSV_COLUMNS), csvFilename('pqc-patents'))
 }
-
-/** The tag is `PAT:` and the bare number (the knowledge file has no `US` prefix). */
-const tagOfNumber = (n: string) => `PAT:${n.replace(/^US/i, '')}`
-const patentTag = (p: PatentItem) => tagOfNumber(p.patentNumber)
-const numberOfTag = (tag: string | null) => (tag?.startsWith('PAT:') ? tag.slice(4) : null)
 
 const RELEVANCE_LABELS: Record<string, string> = {
   core_invention: 'Core invention',
@@ -125,42 +188,124 @@ const RELEVANCE_LABELS: Record<string, string> = {
   none: 'None',
 }
 
-const COLUMNS: DataColumn<PatentItem>[] = [
-  { key: 'title', header: 'Title', phone: 'title', sortable: true },
-  { key: 'assignee', header: 'Assignee', phone: 'meta' },
-  { key: 'patentNumber', header: 'Number', phone: 'meta' },
-  {
-    key: 'issueDate',
-    header: 'Issued',
+const dateCell = (d: string) => (d ? formatDate(d, 'day', { relative: false }) : '')
+
+/** Every table column of the Patents list, by id; a preset picks which ones show. */
+const TABLE_COLUMNS: Record<ColumnId, DataColumn<PatentItem>> = {
+  num: { key: 'num', header: COLUMN_LABELS.num, render: (p) => p.patentNumber },
+  title: {
+    key: 'title',
+    header: COLUMN_LABELS.title,
+    phone: 'title',
     sortable: true,
-    render: (p) => (p.issueDate ? formatDate(p.issueDate, 'day', { relative: false }) : ''),
+    className: 'min-w-[240px]',
+    render: (p) => (
+      <span className="flex flex-col gap-0.5">
+        <span className="type-body font-semibold break-words">{p.title}</span>
+        <code className="type-code text-muted-foreground">{p.patentNumber}</code>
+      </span>
+    ),
+    phoneText: (p) => p.title,
   },
-  {
-    key: 'priorityDate',
-    header: 'Priority',
-    sortable: true,
-    render: (p) => (p.priorityDate ? formatDate(p.priorityDate, 'day', { relative: false }) : ''),
+  assignee: {
+    key: 'assignee',
+    header: COLUMN_LABELS.assignee,
+    phone: 'meta',
+    className: 'min-w-[150px]',
   },
-  {
+  agility: {
+    key: 'cryptoAgilityMode',
+    header: COLUMN_LABELS.agility,
+    render: (p) => AGILITY_LABELS[p.cryptoAgilityMode],
+  },
+  impact: {
     key: 'impactScore',
-    header: 'Impact',
+    header: COLUMN_LABELS.impact,
     phone: 'status',
     sortable: true,
     numeric: true,
     render: (p) => <Chip family="severity" word={p.impactLevel} />,
   },
-  {
-    key: 'cryptoAgilityMode',
-    header: 'Crypto agility',
-    render: (p) => AGILITY_LABELS[p.cryptoAgilityMode],
+  issueDate: {
+    key: 'issueDate',
+    header: COLUMN_LABELS.issueDate,
+    phone: 'meta',
+    sortable: true,
+    render: (p) => dateCell(p.issueDate),
+    phoneText: (p) => dateCell(p.issueDate),
   },
-  {
+  priorityDate: {
+    key: 'priorityDate',
+    header: COLUMN_LABELS.priorityDate,
+    sortable: true,
+    render: (p) => dateCell(p.priorityDate),
+  },
+  pqcAlgorithms: {
+    key: 'pqcAlgorithms',
+    header: COLUMN_LABELS.pqcAlgorithms,
+    className: 'min-w-[130px]',
+    render: (p) => p.pqcAlgorithms.join(', '),
+  },
+  classicalAlgorithms: {
+    key: 'classicalAlgorithms',
+    header: COLUMN_LABELS.classicalAlgorithms,
+    className: 'min-w-[130px]',
+    render: (p) => p.classicalAlgorithms.join(', '),
+  },
+  quantumRelevance: {
     key: 'quantumRelevance',
-    header: 'Quantum relevance',
+    header: COLUMN_LABELS.quantumRelevance,
     // eslint-disable-next-line security/detect-object-injection -- typed union key
     render: (p) => RELEVANCE_LABELS[p.quantumRelevance] ?? p.quantumRelevance,
   },
-  { key: 'pqcAlgorithms', header: 'PQC algorithms', render: (p) => p.pqcAlgorithms.join(', ') },
+  threatModel: {
+    key: 'threatModel',
+    header: COLUMN_LABELS.threatModel,
+    render: (p) => p.threatModel.join(', '),
+  },
+  applicationDomain: {
+    key: 'applicationDomain',
+    header: COLUMN_LABELS.applicationDomain,
+    render: (p) => p.applicationDomain.join(', '),
+  },
+  quantumTechnology: {
+    key: 'quantumTechnology',
+    header: COLUMN_LABELS.quantumTechnology,
+    render: (p) => p.quantumTechnology.join(', '),
+  },
+  impactScore: {
+    key: 'impactScoreValue',
+    header: COLUMN_LABELS.impactScore,
+    numeric: true,
+    render: (p) => String(p.impactScore),
+  },
+  inventors: { key: 'inventors', header: COLUMN_LABELS.inventors },
+}
+
+const SORT_CHOICES: { id: string; label: string; key: SortKey; dir: SortDir }[] = [
+  {
+    id: 'issueDate:desc',
+    label: 'Granted or published, newest first',
+    key: 'issueDate',
+    dir: 'desc',
+  },
+  {
+    id: 'issueDate:asc',
+    label: 'Granted or published, oldest first',
+    key: 'issueDate',
+    dir: 'asc',
+  },
+  {
+    id: 'priorityDate:desc',
+    label: 'Priority date, newest first',
+    key: 'priorityDate',
+    dir: 'desc',
+  },
+  { id: 'priorityDate:asc', label: 'Priority date, oldest first', key: 'priorityDate', dir: 'asc' },
+  { id: 'impactScore:desc', label: 'Impact, highest first', key: 'impactScore', dir: 'desc' },
+  { id: 'impactScore:asc', label: 'Impact, lowest first', key: 'impactScore', dir: 'asc' },
+  { id: 'title:asc', label: 'Title A–Z', key: 'title', dir: 'asc' },
+  { id: 'title:desc', label: 'Title Z–A', key: 'title', dir: 'desc' },
 ]
 
 export function PatentsViewRedesign({
@@ -171,6 +316,8 @@ export function PatentsViewRedesign({
   simEmbed?: boolean
 } = {}) {
   const phoneGutter = usePhoneGutter(simEmbed)
+  const isPhone = useIsMobileShell()
+  const forYou = usePersonaForYou('/patents')
   const [rawParams, setParams] = useEmbedSearchParams()
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   // ?year= is the page's facet; older ?filingYear= links read as the same filter.
@@ -183,6 +330,7 @@ export function PatentsViewRedesign({
   // ?open=PAT:<number> (older ?patent=<number> reads as the same record)
   const selectedPatent = numberOfTag(rawParams.get('open')) ?? rawParams.get('patent')
   const view: 'cards' | 'table' = rawParams.get('view') === 'cards' ? 'cards' : 'table'
+  const [preset, setPreset] = useState<PresetKey>(readSavedPreset)
 
   const [savedPqcOnly, setPqcOnly] = useState<boolean>(
     () => readScopeParam(rawParams) ?? readPqcOnly()
@@ -252,24 +400,29 @@ export function PatentsViewRedesign({
     [update]
   )
 
-  const handleSort = useCallback(
-    (key: string) => {
-      const k = key as SortKey
-      const nextDir: SortDir = sortKey === k ? (sortDir === 'asc' ? 'desc' : 'asc') : 'desc'
+  const setSort = useCallback(
+    (key: SortKey, dir: SortDir) => {
       try {
-        localStorage.setItem(SORT_LS_KEY, JSON.stringify({ key: k, dir: nextDir }))
+        localStorage.setItem(SORT_LS_KEY, JSON.stringify({ key, dir }))
       } catch {
         /* ignore */
       }
       update(
         (n) => {
-          n.set('sort', k)
-          n.set('dir', nextDir)
+          n.set('sort', key)
+          n.set('dir', dir)
         },
         { replace: true }
       )
     },
-    [sortKey, sortDir, update]
+    [update]
+  )
+  const handleSort = useCallback(
+    (key: string) => {
+      const k = key as SortKey
+      setSort(k, sortKey === k ? (sortDir === 'asc' ? 'desc' : 'asc') : 'desc')
+    },
+    [sortKey, sortDir, setSort]
   )
 
   const setOpen = useCallback(
@@ -424,6 +577,20 @@ export function PatentsViewRedesign({
       ),
     [update]
   )
+  // A facet value chosen or cleared in place: the tab stays Explore.
+  const setFacet = useCallback(
+    (param: string, value: string | null) =>
+      update(
+        (n) => {
+          if (value) n.set(param, value)
+          else n.delete(param)
+          n.delete('open')
+          n.delete('patent')
+        },
+        { replace: true }
+      ),
+    [update]
+  )
 
   const exportPatents =
     activeTab === 'search'
@@ -495,19 +662,31 @@ export function PatentsViewRedesign({
     [inCorpusIds, setOpen, handleFilterTag]
   )
 
+  const explore = activeTab === 'explore'
+  const insights = activeTab === 'insights'
   const years = Array.from(
     displayPatents.reduce(
       (m, p) =>
         p.filingYear ? m.set(String(p.filingYear), (m.get(String(p.filingYear)) ?? 0) + 1) : m,
       new Map<string, number>()
     )
-  ).sort((a, b) => a[0].localeCompare(b[0]))
-  const activeFilters = [...FILTER_PARAMS, 'year'].filter(
-    (k) => k !== 'search' && k !== 'filingYear' && params.get(k)
-  )
+  ).sort((a, b) => b[0].localeCompare(a[0]))
+  // Every filter in force on Explore, as one removable pill each: the facet groups' words, then the rest.
+  const facetTitle = new Map(PATENT_FACETS.map((f) => [f.param, f]))
+  const activeFilters: ActiveFilter[] = [...FILTER_PARAMS, 'year']
+    .filter((k) => k !== 'search' && k !== 'filingYear' && params.get(k))
+    .map((k) => {
+      const def = facetTitle.get(k)
+      const raw = params.get(k) ?? ''
+      return {
+        id: k,
+        label: `${def ? def.title : labelFor(k)}: ${def?.label ? def.label(raw) : raw}`,
+        onClear: () => removeFilter(k),
+      }
+    })
   const tabs: PageTab[] = [
     { slug: 'insights', label: 'Insights' },
-    { slug: 'explore', label: `Explore (${exploreResults.length.toLocaleString('en-GB')})` },
+    { slug: 'explore', label: 'Explore', count: exploreResults.length },
     { slug: 'search', label: 'Search' },
   ]
   const tiles = [
@@ -515,218 +694,434 @@ export function PatentsViewRedesign({
       id: 'scope',
       label: 'Patents in scope',
       value: kpis.inScope.toLocaleString('en-GB'),
-      onSelect: clearFilters,
+      hint: 'click to clear filters',
+      action: 'See the list ›',
+      onSelect: () => {
+        clearFilters()
+        setTab('explore')
+      },
     },
     {
       id: 'impact',
       label: 'High migration impact',
       value: kpis.highImpact.count.toLocaleString('en-GB'),
       hint: `${kpis.highImpact.pct}% of corpus`,
+      action: 'See the list ›',
       onSelect: () => applyDrill({ impact: 'High' }),
     },
     {
       id: 'quantum',
       label: 'Core-invention quantum',
       value: kpis.coreQuantum.toLocaleString('en-GB'),
+      hint: 'quantum is the invention',
+      action: 'See the list ›',
       onSelect: () => applyDrill({ quantumRelevance: 'core_invention' }),
     },
     {
       id: 'fips',
       label: 'Map to FIPS 203/4/5',
       value: kpis.fipsMapped.toLocaleString('en-GB'),
+      hint: 'standardised algorithms',
+      action: 'See the list ›',
       onSelect: () => applyDrill({ fips: '1' }),
     },
   ]
-  const toRow = (p: PatentItem) => ({
-    tag: patentTag(p),
-    title: p.title,
-    meta: [
-      p.assignee,
-      p.issueDate ? formatDate(p.issueDate, 'day', { relative: false }) : p.patentNumber,
-    ].filter(Boolean),
-    chips: <Chip family="severity" word={p.impactLevel} />,
-  })
 
-  return (
-    <div className={cn('animate-fade-in flex flex-col gap-4 pb-24', phoneGutter)}>
-      {!simEmbed && (
-        <PageHeader
-          title="PQC Patents"
-          summary="Cryptographic patents relevant to post-quantum migration, enriched across 25 technical dimensions. For research and education — not legal, IP, or freedom-to-operate (FTO) advice."
-          count={{ value: displayPatents.length, unit: pqcOnly ? 'PQC patents' : 'patents' }}
-          titleClassName="page-title"
+  // ── Lens (D): the Patents records have a filing office; the other dimensions are not mapped ──
+  const offices = facetValues(displayPatents, new URLSearchParams(), PATENT_FACETS[0])
+  const lensBar = (
+    <LensBar
+      groupNotMapped
+      dimensions={[
+        { dimension: 'NICE area', available: false, options: [], value: null },
+        { dimension: 'Role', available: false, options: [], value: null },
+        { dimension: 'Industry', available: false, options: [], value: null },
+        {
+          dimension: 'Geography',
+          available: true,
+          options: [],
+          value: null,
+          // The filing office of the publication: "Geography" here is where it was filed.
+          control: (
+            <FilterDropdown
+              pill="Geography"
+              items={offices.map((o) => ({ id: o.value, label: o.label }))}
+              selectedId={params.get('region') ?? 'All'}
+              onSelect={(id) => setFacet('region', id === 'All' ? null : id)}
+              defaultLabel="All offices"
+              ariaLabel="Geography (filing office)"
+            />
+          ),
+        },
+        { dimension: 'Proficiency', available: false, options: [], value: null },
+      ]}
+      onChange={() => {}}
+    />
+  )
+  // The corpus choice applies to all three tabs: PQC and hybrid patents, or all cryptography.
+  const corpusPill = (
+    <FilterDropdown
+      pill="Corpus"
+      hideDefaultOption
+      items={[
+        { id: 'pqc', label: 'PQC & hybrid' },
+        { id: 'all', label: 'All crypto' },
+      ]}
+      selectedId={pqcOnly ? 'pqc' : 'all'}
+      onSelect={(id) => handlePqcOnlyChange(id === 'pqc')}
+      defaultLabel="PQC & hybrid"
+      ariaLabel="Corpus scope"
+    />
+  )
+  const lens = (
+    <>
+      {lensBar}
+      {corpusPill}
+    </>
+  )
+  const patentSearch = {
+    value: rawParams.get('search') ?? '',
+    onChange: (q: string) =>
+      update(
+        (n) => {
+          if (q) n.set('search', q)
+          else n.delete('search')
+        },
+        { replace: true }
+      ),
+    label: 'Search patents',
+    placeholder: 'Search patents (title, assignee, number)',
+  }
+  const yearFacets = years.map(([y, n]) => ({ slug: y, label: y, count: n }))
+  // ── The ONE filter row (decision 114): the lens; on Explore also the years and the search ──
+  const filterRow = (
+    <FilterRow
+      facetKey="year"
+      allLabel="All years"
+      lens={lens}
+      maxVisible={5}
+      facets={explore ? yearFacets : []}
+      value={params.get('filingYear')}
+      onFacetChange={(slug) => (slug ? applyDrill({ filingYear: slug }) : removeFilter('year'))}
+      search={explore ? patentSearch : undefined}
+    />
+  )
+
+  // ── The left column of Explore: every filter with its count (decision 59), live's "More filters" closed ──
+  const facetGroups: FacetColumnGroup[] = PATENT_FACETS.map((def) => {
+    const values = facetValues(displayPatents, params, def)
+    const chosen = params.get(def.param)
+    const group: FacetColumnGroup = {
+      id: def.param,
+      title: def.title,
+      defaultOpen: !def.more,
+      active: !!chosen,
+    }
+    // A long list (an assignee, an application domain) is a searchable menu; a short one is pills.
+    if (values.length > 12) {
+      group.children = (
+        <FilterDropdown
+          items={[
+            { id: 'All', label: `All (${values.reduce((n, v) => n + v.count, 0)})` },
+            ...values.map((v) => ({ id: v.value, label: `${v.label} (${v.count})` })),
+          ]}
+          selectedId={chosen ?? 'All'}
+          onSelect={(id) => setFacet(def.param, id === 'All' ? null : id)}
+          defaultLabel={`All ${def.title.toLowerCase()}`}
+          ariaLabel={def.title}
+          searchable
         />
-      )}
+      )
+    } else {
+      group.items = values.map((v) => ({
+        id: v.value,
+        label: v.label,
+        count: v.count,
+        pressed: chosen === v.value,
+        onToggle: (on: boolean) => setFacet(def.param, on ? v.value : null),
+      }))
+    }
+    return group
+  }).filter((g) => (g.items?.length ?? 0) > 0 || g.children)
+  const facetColumn = <FacetColumn groups={facetGroups} label="Filter the patents" />
 
-      {!simEmbed && <PersonaPageNote route="/patents" />}
-
-      {deepLinkNotice && (
-        <DeepLinkNotice
-          kind={deepLinkNotice.kind}
-          message={deepLinkNotice.message}
-          onUndo={deepLinkNotice.kind === 'widened' ? undoWiden : undefined}
-          onDismiss={() => setDeepLinkNotice(null)}
-        />
-      )}
-
-      <div role="group" aria-label="Corpus scope" className="flex flex-wrap items-center gap-2">
-        <FacetPill
-          label="PQC & hybrid"
-          pressed={pqcOnly}
-          onToggle={() => handlePqcOnlyChange(true)}
-        />
-        <FacetPill
-          label="All crypto"
-          pressed={!pqcOnly}
-          onToggle={() => handlePqcOnlyChange(false)}
-        />
-        <span className="type-small text-muted-foreground">
-          {pqcOnly
-            ? `Showing patents that use post-quantum or hybrid cryptography.${
-                quantumSafeOutsideScope > 0
-                  ? ` ${quantumSafeOutsideScope} more are quantum-safe without a PQC algorithm — AES-256 or SHA-2/3 strength, lattice homomorphic encryption, or quantum key distribution — and appear under “All crypto”.`
-                  : ''
-              }`
-            : 'Showing the full corpus, including classical-only patents.'}
-        </span>
-      </div>
-
-      <StatTiles title="Patents at a glance" tiles={tiles} />
-
-      {selectedPersona === 'curious' && (
-        <PreviewBanner pageContext="Researcher, Architect, Developer" variant="suggestion" />
-      )}
-
-      <PatentsRoleLens
-        patents={displayPatents}
-        onSelectAssignee={(assignee) => applyDrill({ assignee })}
-      />
-
-      <RecordList
-        title="Latest grants and publications"
-        rows={recentlyAdded.slice(0, 5)}
-        total={recentlyAdded.length}
-        toRow={toRow}
-        onOpen={(tag) => setOpen(tag)}
-        openTag={openTag}
-        status={recentlyAdded.length === 0 ? 'ready' : undefined}
-      />
-
-      <PageTabBar tabs={tabs} value={activeTab} onChange={setTab} label="Patents views" />
-
-      {activeTab === 'insights' && (
-        <PatentsInsightsRedesign
-          patents={displayPatents}
-          onFilter={applyDrill}
-          selectedYear={params.get('filingYear') ? Number(params.get('filingYear')) : null}
-        />
-      )}
-
-      {activeTab === 'explore' && (
-        <div className="flex flex-col gap-3">
+  const filtersSheet = (
+    <FilterDrawer
+      filterContent={
+        <>
+          {lens}
+          {explore && (
+            <FilterRow
+              facetKey="year"
+              allLabel="All years"
+              facets={yearFacets}
+              value={params.get('filingYear')}
+              onFacetChange={(slug) =>
+                slug ? applyDrill({ filingYear: slug }) : removeFilter('year')
+              }
+            />
+          )}
+          {explore && facetColumn}
+        </>
+      }
+      activeFilterCount={explore ? activeFilters.length : 0}
+      onClearAll={clearFilters}
+    />
+  )
+  // Phone: one row, the Filters sheet and the search; everything else is in the sheet.
+  const filters = isPhone ? (
+    <div data-filter-part className="flex items-center gap-1.5">
+      {filtersSheet}
+      {explore && (
+        <div className="min-w-0 flex-1">
           <FilterRow
-            facetKey="year"
-            facets={years.map(([y, n]) => ({ slug: y, label: y, count: n }))}
-            value={params.get('filingYear')}
-            onFacetChange={(slug) =>
-              slug ? applyDrill({ filingYear: slug }) : removeFilter('year')
-            }
-            search={{
-              value: rawParams.get('search') ?? '',
-              onChange: (q) =>
-                update(
-                  (n) => {
-                    if (q) n.set('search', q)
-                    else n.delete('search')
-                  },
-                  { replace: true }
-                ),
-              label: 'Search patents',
-            }}
-            view={{
-              value: view,
-              onChange: (v) =>
-                update(
-                  (n) => {
-                    if (v === 'cards') n.set('view', 'cards')
-                    else n.delete('view')
-                  },
-                  { replace: true }
-                ),
-            }}
+            facetKey="q"
+            facets={[]}
+            value={null}
+            onFacetChange={() => {}}
+            search={patentSearch}
           />
-          {activeFilters.length > 0 && (
-            <div
-              role="group"
-              aria-label="Active filters"
-              className="flex flex-wrap items-center gap-2"
-            >
-              {activeFilters.map((k) => (
-                <FacetPill
-                  key={k}
-                  label={`${labelFor(k)}: ${params.get(k)}`}
-                  pressed
-                  onToggle={() => removeFilter(k)}
-                />
-              ))}
-              <RoleButton emphasis="quiet" dense onClick={clearFilters}>
-                Clear filters
-              </RoleButton>
-            </div>
-          )}
-          {view === 'table' ? (
-            <DataTable
-              title="Patents"
-              hideTitle
-              columns={COLUMNS}
-              rows={exploreResults}
-              getTag={patentTag}
-              onOpen={setOpen}
-              openTag={openTag}
-              sort={{ key: sortKey, dir: sortDir }}
-              onSort={handleSort}
-              emptyThing="patents"
-              onClearFilters={activeFilters.length > 0 ? clearFilters : undefined}
-            />
-          ) : (
-            <RecordList
-              title="Patents"
-              hideTitle
-              rows={exploreResults}
-              total={exploreResults.length}
-              toRow={toRow}
-              onOpen={setOpen}
-              openTag={openTag}
-              emptyThing="patents"
-              onClearFilters={activeFilters.length > 0 ? clearFilters : undefined}
-            />
-          )}
         </div>
       )}
+    </div>
+  ) : (
+    filterRow
+  )
 
-      {activeTab === 'search' && (
-        <PatentSearchPanel
-          patents={displayPatents}
-          onSelectPatent={handleSearchSelect}
-          onResults={setSearchResults}
-          onExport={exportPatentRows}
-          urlQuery={searchQuery}
-          onQueryChange={handleSearchQueryChange}
+  // ── The Explore list, in the heading's tools: sort, rows or table, and for the table its columns ──
+  const exploreTools = (
+    <>
+      <SortControl
+        value={`${sortKey}:${sortDir}`}
+        onChange={(id) => {
+          const c = SORT_CHOICES.find((o) => o.id === id)
+          if (c) setSort(c.key, c.dir)
+        }}
+        options={SORT_CHOICES.map((o) => ({ id: o.id, label: o.label }))}
+      />
+      <ViewSwitch
+        options={[
+          { value: 'cards', label: 'Rows' },
+          { value: 'table', label: 'Table' },
+        ]}
+        value={view}
+        onChange={(v) =>
+          update(
+            (n) => {
+              if (v === 'cards') n.set('view', 'cards')
+              else n.delete('view')
+            },
+            { replace: true }
+          )
+        }
+      />
+      {view === 'table' && !isPhone && (
+        <ViewSwitch
+          label="Columns"
+          options={PRESET_CHOICES}
+          value={preset}
+          onChange={(p) => {
+            setPreset(p)
+            try {
+              localStorage.setItem(COLUMNS_LS_KEY, p)
+            } catch {
+              /* ignore */
+            }
+          }}
         />
       )}
-
-      <KnowledgeRecordViewer
-        tag={openTag}
-        onClose={() => setOpen(null)}
-        onOpenRelated={(tag) => {
-          if (tag.startsWith('PAT:')) setOpen(tag)
-          else window.location.assign(`/go/${encodeURIComponent(tag)}`)
-        }}
-        extra={viewerExtra}
-        feedbackCategory="patent-endorsement"
-        pagePath="/patents"
+    </>
+  )
+  const exploreBlock =
+    view === 'table' ? (
+      <DataTable
+        title="Explore"
+        hideTitle={false}
+        aside={exploreTools}
+        columns={TABLE_PRESETS[preset].map((id) => TABLE_COLUMNS[id])}
+        rows={exploreResults}
+        getTag={patentTag}
+        onOpen={setOpen}
+        openTag={openTag}
+        sort={{ key: sortKey, dir: sortDir }}
+        onSort={handleSort}
+        pageSize={25}
+        rowAttrs={(p) => ({ 'data-deeplink-id': p.patentNumber })}
+        emptyThing="patents"
+        onClearFilters={activeFilters.length > 0 ? clearFilters : undefined}
       />
-    </div>
+    ) : (
+      <RecordList
+        title="Explore"
+        hideTitle={false}
+        aside={exploreTools}
+        rows={exploreResults}
+        total={exploreResults.length}
+        toRow={(p) => patentRichRow(p)}
+        onOpen={setOpen}
+        openTag={openTag}
+        emptyThing="patents"
+        onClearFilters={activeFilters.length > 0 ? clearFilters : undefined}
+      />
+    )
+
+  // ── The header, and the notice band: not legal, IP or freedom-to-operate advice ──
+  const header = simEmbed ? null : (
+    <PageHeader
+      eyebrow="Patents"
+      title="PQC Patents"
+      titleClassName="page-title"
+      summary="Cryptographic patents relevant to post-quantum migration, enriched across 25 technical dimensions."
+      count={{ value: displayPatents.length, unit: pqcOnly ? 'PQC patents' : 'patents' }}
+      forYou={forYou}
+    />
+  )
+  const notice = simEmbed ? null : (
+    <>
+      <NoticeLine
+        notA="legal, IP, or freedom-to-operate (FTO) advice"
+        more={
+          <div className="flex flex-col gap-2">
+            <p>
+              {pqcOnly
+                ? `Showing patents that use post-quantum or hybrid cryptography.${
+                    quantumSafeOutsideScope > 0
+                      ? ` ${quantumSafeOutsideScope} more are quantum-safe without a PQC algorithm — AES-256 or SHA-2/3 strength, lattice homomorphic encryption, or quantum key distribution — and appear under “All crypto”.`
+                      : ''
+                  }`
+                : 'Showing the full corpus, including classical-only patents.'}
+            </p>
+            <p>
+              Chart and filters count the same displayed records by their sourced
+              publication/application office. They do not count every family filing, assignee
+              headquarters or grant status. EP identifies the European Patent Office; WO identifies
+              a PCT international publication, not a country. Records without established
+              bibliography remain Unassigned.
+            </p>
+            <p>
+              Patent data sourced from USPTO. For research and education — not legal, IP, or
+              freedom-to-operate (FTO) advice.
+            </p>
+            {selectedPersona === 'curious' && (
+              <PreviewBanner pageContext="Researcher, Architect, Developer" variant="suggestion" />
+            )}
+          </div>
+        }
+      />
+      {deepLinkNotice && (
+        <div data-notice>
+          <DeepLinkNotice
+            kind={deepLinkNotice.kind}
+            message={deepLinkNotice.message}
+            onUndo={deepLinkNotice.kind === 'widened' ? undoWiden : undefined}
+            onDismiss={() => setDeepLinkNotice(null)}
+          />
+        </div>
+      )}
+    </>
+  )
+
+  const glance =
+    insights && !simEmbed ? (
+      <StatTiles
+        title="At a glance"
+        hideTitle={false}
+        aside={`from ${displayPatents.length.toLocaleString('en-GB')} patent records`}
+        tiles={tiles}
+      />
+    ) : null
+
+  // ── Insights: the other panels as closed sections after the two charts ──
+  const insightsFilter = (filter: InsightsFilter) => applyDrill(filter)
+  const sections: ShapeSection[] = []
+  if (insights) {
+    const relevant = migrationRelevantCount(displayPatents)
+    if (relevant > 0)
+      sections.push({
+        id: 'migration-reading',
+        title: 'What this means for your migration',
+        count: relevant.toLocaleString('en-GB'),
+        content: (
+          <PatentsRoleLens
+            patents={displayPatents}
+            onSelectAssignee={(assignee) => applyDrill({ assignee })}
+          />
+        ),
+      })
+    if (recentlyAdded.length > 0)
+      sections.push({
+        id: 'latest-grants',
+        title: 'Latest grants and publications',
+        count: recentlyAdded.length.toLocaleString('en-GB'),
+        content: (
+          <RecordList
+            title="Latest grants and publications"
+            hideTitle
+            description={`${recentlyAdded.length} in the last 90 days of the catalogue · by date, not when added`}
+            rows={recentlyAdded}
+            total={recentlyAdded.length}
+            toRow={(p) => patentRichRow(p)}
+            onOpen={(tag) => setOpen(tag)}
+            openTag={openTag}
+            pageSize={5}
+          />
+        ),
+      })
+    sections.push({
+      id: 'more-breakdowns',
+      title: 'More breakdowns',
+      count: 13,
+      content: <PatentsMoreBreakdowns patents={displayPatents} onFilter={insightsFilter} />,
+    })
+  }
+
+  const main = insights ? (
+    <PatentsInsightsCharts
+      patents={displayPatents}
+      onFilter={insightsFilter}
+      selectedYear={params.get('filingYear') ? Number(params.get('filingYear')) : null}
+    />
+  ) : explore ? (
+    exploreBlock
+  ) : (
+    <PatentSearchPanel
+      patents={displayPatents}
+      recent={recentlyAdded}
+      onSelectPatent={handleSearchSelect}
+      onResults={setSearchResults}
+      onExport={exportPatentRows}
+      urlQuery={searchQuery}
+      onQueryChange={handleSearchQueryChange}
+    />
+  )
+
+  return (
+    <ListPage
+      className={cn('animate-fade-in pb-24', phoneGutter)}
+      header={header}
+      notice={notice}
+      tabs={<PageTabBar tabs={tabs} value={activeTab} onChange={setTab} label="Patents views" />}
+      filters={filters}
+      activeFilters={explore ? { filters: activeFilters, onClearAll: clearFilters } : undefined}
+      tiles={glance}
+      facets={explore && !isPhone ? facetColumn : undefined}
+      facetsLabel="Filter the patents"
+      main={main}
+      sections={sections}
+      viewer={
+        <KnowledgeRecordViewer
+          tag={openTag}
+          onClose={() => setOpen(null)}
+          onOpenRelated={(tag) => {
+            if (tag.startsWith('PAT:')) setOpen(tag)
+            else window.location.assign(`/go/${encodeURIComponent(tag)}`)
+          }}
+          extra={viewerExtra}
+          feedbackCategory="patent-endorsement"
+          pagePath="/patents"
+        />
+      }
+    />
   )
 }
 

@@ -98,11 +98,13 @@ describe('Patents Search tab ?sq', () => {
 
   it('after a reload the drawer steps through the Search hits, not the Explore list', () => {
     renderView('/patents?tab=search&sq=lattice')
-    const cards = screen.getAllByRole('button', { name: /View details for patent/ })
-    expect(cards.length).toBeGreaterThan(1)
-    const first = cards[0].getAttribute('aria-label')!.replace('View details for patent ', '')
-    fireEvent.click(cards[0])
-    expect(params().get('open')).toBe(`PAT:${first.replace(/^US/, '')}`)
+    // Each result is a shared record row; the whole row opens the viewer.
+    const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-record-tag]'))
+    expect(rows.length).toBeGreaterThan(1)
+    const first = rows[0].getAttribute('data-record-tag')!
+    fireEvent.click(rows[0])
+    expect(params().get('open')).toBe(first)
+    expect(first).toMatch(/^PAT:/)
     expect(navType()).toBe('PUSH')
   })
 })
@@ -170,9 +172,8 @@ describe('Patents Insights drills', () => {
       ['Standards referenced', 'standard'],
       ['Migration strategy', 'migrationStrategy'],
     ] as const) {
-      const header = screen.getByRole('button', { name: new RegExp(`^${title}`) })
-      fireEvent.click(header)
-      const region = document.getElementById(header.getAttribute('aria-controls')!)!
+      // Each breakdown is a chart block named by its title; every bar is a button.
+      const region = screen.getByRole('region', { name: title })
       const bars = within(region).queryAllByRole('button', { name: /^(?!Show as)/ })
       expect(bars.length).toBeGreaterThan(0)
       fireEvent.click(bars[0])

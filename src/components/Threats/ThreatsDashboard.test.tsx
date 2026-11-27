@@ -184,12 +184,12 @@ describe('ThreatsDashboard', () => {
   })
 
   it('is one list page and keeps the first-screen order (decision 114)', () => {
-    const { container } = render(
+    render(
       <MemoryRouter>
         <ThreatsDashboard />
       </MemoryRouter>
     )
-    const root = container.querySelector('[data-page-shape="list"]')!
+    const root = document.querySelector('[data-page-shape="list"]')!
     expect(root).not.toBeNull()
     expect(checkFirstScreen(root, 'list')).toEqual([])
     // The closed sections after the list hold what the page used to stack above it.
