@@ -91,3 +91,4 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
 ## Change log of published props
 
 - 4.229.0: first publication.
+- 4.229.0 (site pages): `AccordionGroup` takes optional `openId` and `onOpenChange` (an open item held in the address, `?q=`); `PageHeader` takes optional `headingLevel` (2 inside a drawer); `roleButtonClass(emphasis, dense)` gives a link the look of a role button; `AccordionGroup`, `CardGrid`, `CompareBlock` and `TimelineLanes` now honour `emptyThing` (it was overridden).

@@ -19,7 +19,13 @@ export {
   type ChipWord,
   type ChipWordSpec,
 } from './chipRegistry'
-export { RoleButton, ROLE_VARIANT, type ButtonRole, type RoleButtonProps } from './RoleButton'
+export {
+  RoleButton,
+  ROLE_VARIANT,
+  roleButtonClass,
+  type ButtonRole,
+  type RoleButtonProps,
+} from './RoleButton'
 export { FacetPill, type FacetPillProps } from './FacetPill'
 export { VERBS, VERB_ICONS, verbIcon, verbLabel, type VerbKey, type VerbIconName } from './verbs'
 export {

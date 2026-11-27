@@ -20,9 +20,7 @@ for (const width of [1280, 390]) {
     await page.goto('/faq?q=validation%20backlog')
     const question = page.getByRole('button', { name: /What is FIPS 140-3 and why/ })
     await question.press('Enter')
-    await page.getByRole('link', { name: 'Open this answer on its own' }).press('Enter')
-    await expect(page).toHaveURL(/faq\?answer=fips-module-scope$/)
-    await expect(question).toBeFocused()
+    await expect(page).toHaveURL(/faq\?.*q=what-is-fips-140-3/)
     await page.reload()
     await expect(question).toHaveAttribute('aria-expanded', 'true')
     await expect(question).toBeFocused()
@@ -47,6 +45,7 @@ for (const width of [1280, 390]) {
     await expect(result).toContainText('Operational environment differs.')
 
     await page.goto('/faq?answer=nis2-cryptography')
+    await expect(page).toHaveURL(/faq\?q=/)
     await expect(page.getByText(/directive names no PQC algorithm/)).toBeVisible()
     await expect(page.getByRole('link', { name: 'NIS2 Directive, Article 21' })).toHaveAttribute(
       'href',
@@ -57,7 +56,6 @@ for (const width of [1280, 390]) {
     await expect(
       page.getByRole('link', { name: 'DORA technical standards, Article 6' })
     ).toHaveAttribute('href', 'https://eur-lex.europa.eu/eli/reg_del/2024/1774/oj/eng')
-    await page.getByRole('link', { name: 'All questions' }).press('Enter')
     await expect(page.getByRole('searchbox', { name: 'Search questions' })).toBeVisible()
     await page.goto('/faq?answer=unavailable')
     await expect(page.getByText(/answer link could not be found/)).toBeVisible()

@@ -188,7 +188,7 @@ export function CompareBlock({ fields, columns, onRemove, ...frame }: CompareBlo
     <BlockFrame
       {...frame}
       status={frame.status ?? (cols.length === 0 ? 'empty' : 'ready')}
-      emptyThing="records to compare"
+      emptyThing={frame.emptyThing ?? 'records to compare'}
     >
       <div className="overflow-x-auto">
         <table className="w-full type-small">
@@ -391,7 +391,7 @@ export function CardGrid({ cards, ...frame }: CardGridProps) {
     <BlockFrame
       {...frame}
       status={frame.status ?? (cards.length === 0 ? 'empty' : 'ready')}
-      emptyThing="cards"
+      emptyThing={frame.emptyThing ?? 'cards'}
     >
       <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {cards.map((c) => (
@@ -430,17 +430,32 @@ export interface AccordionGroupProps extends BlockBase {
   items: AccordionItem[]
   /** Closed by default. */
   defaultOpenId?: string | null
+  /** Controlled use: the open item's id (null is all closed). The address can then hold it (?q=). */
+  openId?: string | null
+  /** Called with the id that was opened, or null when the open item was closed. */
+  onOpenChange?: (id: string | null) => void
 }
 
 /** Header buttons with aria-expanded; one open at a time. */
-export function AccordionGroup({ items, defaultOpenId = null, ...frame }: AccordionGroupProps) {
-  const [openId, setOpenId] = React.useState<string | null>(defaultOpenId)
+export function AccordionGroup({
+  items,
+  defaultOpenId = null,
+  openId: controlledOpenId,
+  onOpenChange,
+  ...frame
+}: AccordionGroupProps) {
+  const [ownOpenId, setOwnOpenId] = React.useState<string | null>(defaultOpenId)
+  const openId = controlledOpenId === undefined ? ownOpenId : controlledOpenId
+  const setOpenId = (id: string | null) => {
+    setOwnOpenId(id)
+    onOpenChange?.(id)
+  }
   const base = React.useId()
   return (
     <BlockFrame
       {...frame}
       status={frame.status ?? (items.length === 0 ? 'empty' : 'ready')}
-      emptyThing="items"
+      emptyThing={frame.emptyThing ?? 'items'}
     >
       <div className="flex flex-col">
         {items.map((it) => {
@@ -508,7 +523,7 @@ export function TimelineLanes({ lanes, onOpen, ...frame }: TimelineLanesProps) {
     <BlockFrame
       {...frame}
       status={frame.status ?? (all.length === 0 ? 'empty' : 'ready')}
-      emptyThing="dates"
+      emptyThing={frame.emptyThing ?? 'dates'}
     >
       <ul className="flex flex-col gap-2">
         {lanes.map((l) => {

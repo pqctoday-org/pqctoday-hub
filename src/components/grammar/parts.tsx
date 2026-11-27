@@ -36,6 +36,8 @@ export interface PageHeaderProps {
   forYou?: { role: string; content: React.ReactNode }
   /** Extra class for the title, so the page keeps the shared Page title style. */
   titleClassName?: string
+  /** 1 (the default) is the page's H1; 2 is for a page shown inside a drawer, where the drawer holds the H1. */
+  headingLevel?: 1 | 2
   className?: string
 }
 
@@ -46,8 +48,10 @@ export function PageHeader({
   count,
   forYou,
   titleClassName,
+  headingLevel = 1,
   className,
 }: PageHeaderProps) {
+  const Title = headingLevel === 2 ? 'h2' : 'h1'
   return (
     <header data-page-part="A" className={cn('flex flex-col gap-2', className)}>
       {breadcrumb && breadcrumb.length > 0 && (
@@ -68,7 +72,7 @@ export function PageHeader({
           </ol>
         </nav>
       )}
-      <h1 className={titleClassName}>{title}</h1>
+      <Title className={titleClassName}>{title}</Title>
       {summary && <p className="type-body text-muted-foreground">{summary}</p>}
       {count && (
         <p className="type-small text-muted-foreground" data-count>
