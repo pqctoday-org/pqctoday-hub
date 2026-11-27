@@ -79,7 +79,8 @@ describe('AlgorithmsView — URL-sync characterization (pre-refactor net)', () =
 
   it('the final-NIST-standards quick view writes the canonical URL id and no family', async () => {
     renderAt()
-    fireEvent.click(await screen.findByRole('button', { name: /Final NIST standards/i }))
+    // The quick view is a pill in the facet column, and also a door among the At a glance tiles.
+    fireEvent.click((await screen.findAllByRole('button', { name: /Final NIST standards/i }))[0])
     await waitFor(() => expect(urlSearch()).toContain('quickview=final-nist-standards'))
     expect(urlSearch()).not.toContain('family=')
   })
@@ -90,11 +91,11 @@ describe('AlgorithmsView — URL-sync characterization (pre-refactor net)', () =
     expect(urlSearch()).not.toContain('quickview=fips-validated')
   })
 
-  // 2026-09-28 deep-link remediation: "Everything" now writes quickview=none
-  // so it survives reload/share (absent quickview means the 'nist-picks' default).
-  it('the Everything quick view clears all filter params and writes quickview=none', async () => {
+  // 2026-09-28 deep-link remediation: clearing every filter writes quickview=none so it
+  // survives reload/share (a role's own default filters would otherwise come back).
+  it('Clear filters clears all filter params and writes quickview=none', async () => {
     renderAt('/algorithms?family=Lattice&status=Certified&level=5&quickview=nist-picks')
-    fireEvent.click(await screen.findByRole('button', { name: /^Everything/i }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Clear filters/i }))
     await waitFor(() => expect(urlSearch()).not.toContain('family='))
     expect(urlSearch()).not.toContain('status=')
     expect(urlSearch()).not.toContain('level=')

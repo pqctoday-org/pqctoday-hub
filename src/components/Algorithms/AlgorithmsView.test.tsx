@@ -36,14 +36,26 @@ vi.mock('./AlgorithmDetailedComparison', () => ({
   ),
 }))
 
-vi.mock('./AlgorithmValidationView', () => ({
-  AlgorithmValidationView: () => (
-    <div>
-      <div>Implementation Attacks</div>
-      <div>Known-answer checks</div>
-    </div>
-  ),
-}))
+vi.mock('./AlgorithmValidationView', async () => {
+  const { AlgorithmsTabFrame } = await import('./AlgorithmsTabFrame')
+  return {
+    AlgorithmValidationView: ({
+      shell,
+    }: {
+      shell?: import('./AlgorithmsTabFrame').AlgorithmsShell
+    }) => (
+      <AlgorithmsTabFrame
+        shell={shell}
+        main={
+          <div>
+            <div>Implementation Attacks</div>
+            <div>Known-answer checks</div>
+          </div>
+        }
+      />
+    ),
+  }
+})
 
 // Mock async data loaders so the component resolves immediately in tests
 vi.mock('../../data/pqcAlgorithmsData', async (importOriginal) => ({
@@ -387,8 +399,10 @@ describe('AlgorithmsView', () => {
         </MemoryRouter>
       )
       expect(screen.queryByText(/View Top 4/)).not.toBeInTheDocument()
+      // The shortcut is the role's one entry in the For-you note (it replaced a second button with the
+      // same destination): the published FIPS examples, never a ranking.
       expect(
-        await screen.findByRole('button', { name: /Compare common starting points/ })
+        await screen.findByRole('button', { name: /View common NIST examples/ })
       ).toBeInTheDocument()
     })
 

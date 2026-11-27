@@ -73,8 +73,9 @@ describe('PQCProtocolMatrix — URL state follows same-page links', () => {
     expect(searchBox().value).toBe('tls')
     fireEvent.click(screen.getByRole('button', { name: `go ${next}` }))
     expect(searchBox().value).toBe('ssh')
-    expect(screen.getByRole('button', { name: /Has OSS/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^Name/ })).toBeInTheDocument()
+    // Availability is a pill of the facet column; the sort order is the sort tool beside the heading.
+    expect(screen.getByRole('button', { name: /^Has OSS/, pressed: true })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sort: Name' })).toBeInTheDocument()
   })
 
   it("the reader's own typing is not fought by the re-sync", () => {

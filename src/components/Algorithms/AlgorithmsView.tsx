@@ -1,25 +1,31 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useState, useMemo, useEffect } from 'react'
+/**
+ * The Algorithms page: one list shape (decision 116) with five tabs. The page gives every tab the
+ * same header, notice band and tab bar (`shell`); each tab fills the rest of the shape's slots: the
+ * filter row, the At a glance tiles, the left facet column, the main block, named closed sections and
+ * the one record viewer. Nothing sits between two slots.
+ */
+import { useState, useMemo, useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { AlgorithmComparison } from './AlgorithmComparison'
 import { AlgorithmDetailedComparison } from './AlgorithmDetailedComparison'
 import { PQCProtocolMatrix } from './PQCProtocolMatrix'
 import { IndustryLandscapeView } from './IndustryLandscapeView'
 import { AlgorithmValidationView } from './AlgorithmValidationView'
-import { AlgorithmFilters } from './AlgorithmFilters'
 import { AlgorithmCompareBar } from './AlgorithmCompareBar'
 import { AlgorithmComparisonPanel } from './AlgorithmComparisonPanel'
-import { ArrowRight, Shield, Info } from 'lucide-react'
+import { AlgorithmsTabFrame, type AlgorithmsShell } from './AlgorithmsTabFrame'
+import { useCatalogueSlots } from './catalogueSlots'
+import { TransitionWizardPanel } from './TransitionWizardPanel'
+import { HardwareBenchmarkEvidence } from './HardwareBenchmarkEvidence'
 import { Skeleton } from '../ui/skeleton'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { AlgorithmInfoModal } from './AlgorithmInfoModal'
-import { AlgorithmEntryStrip } from './AlgorithmEntryStrip'
+import { AlgorithmEntryDoors, personaEntryIntents, useEntryDismissed } from './AlgorithmEntryStrip'
 import { Cnsa20Panel } from './Cnsa20Panel'
 import { AlgorithmViewer } from './AlgorithmViewer'
 import { usePersonaStore } from '../../store/usePersonaStore'
-import { Button } from '../ui/button'
-import { buttonVariants } from '../ui/button-variants'
 import { getAlgorithmDefaults } from '../../data/personaConfig'
 import type { PersonaId } from '../../data/learningPersonas'
 import {
@@ -31,7 +37,7 @@ import {
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
 import { logAlgorithmView } from '@/utils/analytics'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { useScrollToDeepLinkTarget, deepLinkSelector } from '@/hooks/useScrollToDeepLinkTarget'
 import type { AlgorithmTransition } from '@/data/algorithmsData'
@@ -45,7 +51,18 @@ import {
   transitionRowSlug,
 } from './highlightMatch'
 import { formatDataSourceLine } from '@/lib/format'
-import { NoticeLine, PageHeader, PageTabBar, StatTiles, type PageTab } from '@/components/grammar'
+import {
+  CardGrid,
+  DataSourceLine,
+  NoticeLine,
+  PageHeader,
+  PageTabBar,
+  RoleButton,
+  StatTiles,
+  type PageTab,
+  type ShapeSection,
+  type StatTile,
+} from '@/components/grammar'
 
 const ALGO_PERSONA_HINTS: Record<PersonaId, string> = {
   executive:
@@ -63,6 +80,8 @@ const ALGO_PERSONA_HINTS: Record<PersonaId, string> = {
   curious:
     'You unlocked the full comparison. Three common starting points from the published NIST standards (ML-KEM-768, ML-DSA-65, SLH-DSA-SHA2-128s) are pre-highlighted; the other rows are there to compare against.',
 }
+
+const num = (n: number) => n.toLocaleString('en-GB')
 
 export function AlgorithmsView({
   simEmbed = false,
@@ -86,34 +105,23 @@ export function AlgorithmsView({
 
   // Shared explorer state (filters, comparison, tabs, data load) lives in the
   // hook so the standalone page and any embedded host behave identically.
+  const explorer = useAlgorithmExplorer(personaDefaults, {
+    urlSync: !simEmbed,
+    initialParams: simEmbed ? (simEmbedParams ?? '') : '',
+  })
   const {
     metadata,
     transitionMetadata,
     algorithmData,
     isLoading,
-    filterCryptoFamily,
-    filterFunction,
-    filterSecurityLevel,
-    filterRegion,
-    filterStatus,
-    searchQuery,
     cnsaLens,
-    researchGapOnly,
     quickView,
+    filterFunction,
+    filterStatus,
     searchParams,
-    setSearchParams,
     updateSearchParams,
-    handleCryptoFamilyChange,
-    handleFunctionChange,
-    handleSecurityLevelChange,
-    handleRegionChange,
-    handleStatusChange,
-    handleSearchChange,
     handleTabChange,
-    handleQuickView,
     handleClearAllFilters,
-    handleToggleCnsaLens,
-    handleToggleResearchGapOnly,
     detailMode,
     handleDetailModeChange,
     handleToggleCompare,
@@ -132,10 +140,7 @@ export function AlgorithmsView({
     comparisonPanelRef,
     filteredAlgorithms,
     filteredTransitions,
-    availableLevels,
     activeTab,
-    totalAlgoCount,
-    filteredCount,
     highlightNotice,
     undoHighlightWidening,
     dismissHighlightNotice,
@@ -146,11 +151,7 @@ export function AlgorithmsView({
     selectedTransitionId,
     transitionNotFound,
     closeTransition,
-    roleDefaultFilters,
-  } = useAlgorithmExplorer(personaDefaults, {
-    urlSync: !simEmbed,
-    initialParams: simEmbed ? (simEmbedParams ?? '') : '',
-  })
+  } = explorer
 
   const catalogueFreshness = getCatalogueFreshness(metadata?.date)
   const catalogueQuality = useMemo(
@@ -173,13 +174,10 @@ export function AlgorithmsView({
       : null,
   ].filter(Boolean)
 
-  // ?transition=<row slug> without ?tab means the Transition Guide (pinned
-  // right after first paint, like ?protocol).
-  const transitionParam = searchParams.get('transition')
   const sectionParam = searchParams.get('section')
   const attackParam = searchParams.get('attack')
   const [infoOpen, setInfoOpen] = useState(false)
-  const [hintDismissed, setHintDismissed] = useState(false)
+  const [entryDismissed, dismissEntry] = useEntryDismissed()
 
   // A link to a specific resource or sub-view bypasses the Curious preview
   // card — otherwise it swallows the very thing the link points at.
@@ -206,7 +204,7 @@ export function AlgorithmsView({
   const isCuriousPreview =
     selectedPersona === 'curious' && viewAccess === 'preview' && !hasResourceParams
 
-  // Strip is hidden when the page has any pre-set filter/tab/search state
+  // The five questions are hidden when the page has any pre-set filter/tab/search state
   const hasActiveParams = useMemo(() => {
     const watched = [
       'tab',
@@ -281,9 +279,6 @@ export function AlgorithmsView({
     transitionRowVisible ? `transition-row|${selectedTransitionId}` : null,
     transitionRowVisible ? highlightRowSelector(deepLinkSelector(selectedTransitionId)) : null
   )
-  // A ?highlight or ?transition link (not a role default): on a phone the
-  // Transition tab opens its full list on the row instead of the wizard.
-  const rowLinkArrived = !!searchParams.get('highlight') || !!transitionParam
 
   const highlightTargetId = useMemo(() => {
     if (isLoading || urlHighlightNames.length === 0) return null
@@ -325,63 +320,10 @@ export function AlgorithmsView({
     algoRowVisible ? highlightRowSelector(deepLinkSelector(selectedAlgo.name)) : null
   )
 
-  const algoNotFoundEl = algoNotFound ? (
-    <DeepLinkNotice
-      kind="not-found"
-      message={`No algorithm matches "${algoNotFound}" — it may have been renamed or retired.`}
-      onDismiss={closeAlgorithm}
-    />
-  ) : null
-
   // A row of the Transition Guide opens in the one record viewer; its address is ?transition=<row slug>
   // (a new history entry, so Back closes it).
   const openTransition = (t: AlgorithmTransition) =>
     updateSearchParams({ transition: transitionRowSlug(t) }, { push: true })
-
-  const transitionNotFoundEl = transitionNotFound ? (
-    <DeepLinkNotice
-      kind="not-found"
-      message={`No Transition Guide row matches "${transitionNotFound}" — it may have been renamed or retired.`}
-      onDismiss={closeTransition}
-    />
-  ) : null
-
-  const algoDrawerEl = <AlgorithmViewer algorithm={selectedAlgo} onClose={closeAlgorithm} />
-
-  // Validation tab URL state: accordions write ?section, profiles ?attack,
-  // the coverage matrix ?engine / ?case / ?polarity, the SLH-DSA KAT tile
-  // ?kat (all replace — view state).
-  const validationEl = (
-    <AlgorithmValidationView
-      sectionParam={sectionParam}
-      attackParam={attackParam}
-      engineParam={searchParams.get('engine')}
-      caseParam={searchParams.get('case')}
-      polarityParam={searchParams.get('polarity')}
-      katParam={searchParams.get('kat')}
-      onUpdateParams={updateSearchParams}
-    />
-  )
-
-  const highlightNoticeEl = highlightNotice ? (
-    <>
-      {highlightNotice.widened && (
-        <DeepLinkNotice
-          kind="widened"
-          message={highlightNotice.widened.message}
-          onUndo={undoHighlightWidening}
-          onDismiss={dismissHighlightNotice}
-        />
-      )}
-      {highlightNotice.notFound && (
-        <DeepLinkNotice
-          kind="not-found"
-          message={highlightNotice.notFound}
-          onDismiss={dismissHighlightNotice}
-        />
-      )}
-    </>
-  ) : null
 
   // 2026-08-02 (design_handoff_2026_pages/IMPLEMENTATION-PLAN-ALGORITHMS-
   // 2026-08-01.md §3.2): the curious-only Protocol Support lock (P2.3,
@@ -439,156 +381,92 @@ export function AlgorithmsView({
     return () => clearPageActions()
   }, [handleExportCsv, metadata, transitionMetadata])
 
-  const algorithmFilters = (
-    <>
-      <AlgorithmFilters
-        roleDefaultFilters={roleDefaultFilters}
-        cryptoFamily={filterCryptoFamily}
-        onCryptoFamilyChange={handleCryptoFamilyChange}
-        functionGroup={filterFunction}
-        onFunctionGroupChange={handleFunctionChange}
-        securityLevel={filterSecurityLevel}
-        onSecurityLevelChange={handleSecurityLevelChange}
-        region={filterRegion}
-        onRegionChange={handleRegionChange}
-        status={filterStatus}
-        onStatusChange={handleStatusChange}
-        searchQuery={searchQuery}
-        onSearchChange={handleSearchChange}
-        filteredCount={filteredCount}
-        totalCount={totalAlgoCount}
-        availableLevels={availableLevels}
-        persona={selectedPersona}
-        quickView={quickView}
-        onQuickView={handleQuickView}
-        cnsaLens={cnsaLens}
-        onToggleCnsaLens={handleToggleCnsaLens}
-        researchGapOnly={researchGapOnly}
-        onToggleResearchGapOnly={handleToggleResearchGapOnly}
-        onClearAll={handleClearAllFilters}
-        personaHint={
-          selectedPersona && !hintDismissed ? ALGO_PERSONA_HINTS[selectedPersona] : undefined
-        }
-        onDismissHint={() => setHintDismissed(true)}
-        hintAction={
-          selectedPersona === 'executive' ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-auto px-2 py-0.5 text-[10px] font-medium text-primary hover:bg-primary/10 border border-primary/20 rounded shrink-0"
-              onClick={() =>
-                setSearchParams(
-                  (prev) => {
-                    const next = new URLSearchParams(prev)
-                    // Published FIPS examples only: FN-DSA (FIPS 206)
-                    // is selected but its standard is still pending.
-                    next.set('highlight', 'ML-KEM-768,ML-DSA-65,SLH-DSA-SHA2-128s')
-                    next.set('tab', 'detailed')
-                    return next
-                  },
-                  { replace: true }
-                )
-              }
-            >
-              Compare common starting points →
-            </Button>
-          ) : undefined
-        }
-      />
+  // ── Header (part A): the role's note, its hint and its entries are the one For-you line ──
+  const personaNote = usePersonaForYou('/algorithms')
+  const entryIntents = personaEntryIntents(selectedPersona, selectedRegion)
+  const forYou = personaNote
+    ? {
+        role: personaNote.role,
+        content: (
+          <div className="flex flex-col gap-2">
+            {personaNote.content}
+            {selectedPersona && <p>{ALGO_PERSONA_HINTS[selectedPersona]}</p>}
+            {entryIntents.map((intent) => (
+              <div key={intent.label} className="flex flex-wrap items-center gap-2">
+                <RoleButton dense onClick={() => updateSearchParams(intent.params)}>
+                  {intent.label}
+                </RoleButton>
+                <span className="type-small text-muted-foreground">{intent.description}</span>
+              </div>
+            ))}
+          </div>
+        ),
+      }
+    : undefined
 
-      {/* CNSA 2.0 suite detail — inline below the deck only when the lens is on */}
-      {cnsaLens && <Cnsa20Panel />}
-
-      {/* Cross-link to PQC Candidates module when filtering by Candidate status */}
-      {(filterStatus === 'candidate' || filterStatus === 'Candidate') && (
-        <div className="mt-3 rounded-lg border border-info/30 bg-info/5 p-3 flex items-start gap-2">
-          <Info size={16} className="text-info-legible shrink-0 mt-0.5" />
-          <p className="text-xs text-foreground/85 leading-relaxed">
-            These are NIST Additional Signatures Round 3 candidates, not yet standardised. To
-            understand the standardisation lifecycle — the four math families, the cryptanalysis
-            events, and the worldwide parallel tracks (KpqC, CACR, ISO/IEC) — see the{' '}
-            <Link
-              to="/learn/pqc-candidates"
-              className="text-info-legible hover:underline font-semibold inline-flex items-center gap-1"
-            >
-              PQC Candidates &amp; Standardisation Lifecycle <ArrowRight size={11} />
-            </Link>{' '}
-            learn module.
-          </p>
-        </div>
-      )}
-    </>
+  const header = simEmbed ? null : (
+    <PageHeader
+      eyebrow="Algorithms"
+      title="Post-Quantum Algorithms & Protocols"
+      summary="Compare post-quantum algorithms and track their support across IETF protocols"
+      count={{
+        value: algorithmData.length,
+        unit: 'algorithms',
+        title: `${catalogueFreshness.label}. This is the imported file date, not proof that every row was reviewed on that date.`,
+      }}
+      forYou={forYou}
+      titleClassName="page-title"
+    />
   )
 
-  // The tabs of the page, in the one tab bar.
-  const algorithmTabs: PageTab[] = [
-    {
-      slug: ALGORITHM_TAB_SLUGS.transition,
-      label: 'Transition Guide',
-      workshopTarget: 'tab-transition',
-    },
-    {
-      slug: ALGORITHM_TAB_SLUGS.detailed,
-      label: 'Detailed Comparison',
-      workshopTarget: 'tab-detailed',
-    },
-    {
-      slug: ALGORITHM_TAB_SLUGS.support,
-      label: 'Protocol Support',
-      workshopTarget: 'tab-support',
-    },
-    {
-      slug: ALGORITHM_TAB_SLUGS.landscape,
-      label: 'Industry Landscape',
-      workshopTarget: 'tab-landscape',
-    },
-    {
-      slug: ALGORITHM_TAB_SLUGS.validation,
-      label: 'Validation',
-      workshopTarget: 'tab-validation',
-    },
-  ]
-  const distinct = (xs: string[]) => new Set(xs.filter(Boolean)).size
-  const transitionTiles = [
-    {
-      id: 'algorithms',
-      label: 'Algorithms',
-      value: algorithmData.length.toLocaleString('en-GB'),
-    },
-    {
-      id: 'families',
-      label: 'Cryptographic families',
-      value: distinct(algorithmData.map((a) => a.cryptoFamily)).toLocaleString('en-GB'),
-    },
-    {
-      id: 'transitions',
-      label: 'Transition paths',
-      value: filteredTransitions.length.toLocaleString('en-GB'),
-      hint: filteredTransitions.length !== totalAlgoCount ? `of ${totalAlgoCount}` : undefined,
-    },
-    {
-      id: 'regions',
-      label: 'Regions in transitions',
-      value: distinct(filteredTransitions.map((t) => t.region)).toLocaleString('en-GB'),
-    },
-  ]
-
-  return (
-    <div className={cn(phoneGutter)}>
-      {!simEmbed && (
-        <PageHeader
-          title="Post-Quantum Algorithms & Protocols"
-          summary="Compare post-quantum algorithms and track their support across IETF protocols"
-          count={{ value: algorithmData.length, unit: 'algorithms' }}
-          titleClassName="page-title"
+  // ── Notice band (part B): the educational boundary and the catalogue health fold into More ──
+  const algoNotFoundNotice = algoNotFound ? (
+    <div data-notice>
+      <DeepLinkNotice
+        kind="not-found"
+        message={`No algorithm matches "${algoNotFound}" — it may have been renamed or retired.`}
+        onDismiss={closeAlgorithm}
+      />
+    </div>
+  ) : null
+  const transitionNotFoundNotice =
+    activeTab === 'transition' && transitionNotFound ? (
+      <div data-notice>
+        <DeepLinkNotice
+          kind="not-found"
+          message={`No Transition Guide row matches "${transitionNotFound}" — it may have been renamed or retired.`}
+          onDismiss={closeTransition}
         />
-      )}
-
-      {!simEmbed && <PersonaPageNote route="/algorithms" className="mb-4" />}
-
+      </div>
+    ) : null
+  const highlightNoticeEls =
+    (activeTab === 'detailed' || activeTab === 'transition') && highlightNotice ? (
+      <>
+        {highlightNotice.widened && (
+          <div data-notice>
+            <DeepLinkNotice
+              kind="widened"
+              message={highlightNotice.widened.message}
+              onUndo={undoHighlightWidening}
+              onDismiss={dismissHighlightNotice}
+            />
+          </div>
+        )}
+        {highlightNotice.notFound && (
+          <div data-notice>
+            <DeepLinkNotice
+              kind="not-found"
+              message={highlightNotice.notFound}
+              onDismiss={dismissHighlightNotice}
+            />
+          </div>
+        )}
+      </>
+    ) : null
+  const notice = (
+    <>
       <NoticeLine
         notA="algorithm certification, product validation, compliance, or a performance prediction"
-        className="mb-4"
         more={
           <div className="flex flex-col gap-2">
             <section aria-label="Educational boundary">
@@ -617,261 +495,456 @@ export function AlgorithmsView({
           </div>
         }
       />
+      {algoNotFoundNotice}
+      {transitionNotFoundNotice}
+      {highlightNoticeEls}
+    </>
+  )
 
-      <AlgorithmEntryStrip
-        persona={selectedPersona}
-        region={selectedRegion}
-        hasActiveParams={hasActiveParams}
-        onApply={updateSearchParams}
-      />
+  // ── Tab bar (part C): the five tabs ──
+  const algorithmTabs: PageTab[] = [
+    {
+      slug: ALGORITHM_TAB_SLUGS.transition,
+      label: 'Transition Guide',
+      workshopTarget: 'tab-transition',
+    },
+    {
+      slug: ALGORITHM_TAB_SLUGS.detailed,
+      label: 'Detailed Comparison',
+      workshopTarget: 'tab-detailed',
+    },
+    {
+      slug: ALGORITHM_TAB_SLUGS.support,
+      label: 'Protocol Support',
+      workshopTarget: 'tab-support',
+    },
+    {
+      slug: ALGORITHM_TAB_SLUGS.landscape,
+      label: 'Industry Landscape',
+      workshopTarget: 'tab-landscape',
+    },
+    {
+      slug: ALGORITHM_TAB_SLUGS.validation,
+      label: 'Validation',
+      workshopTarget: 'tab-validation',
+    },
+  ]
+  const tabs = (
+    <PageTabBar
+      tabs={algorithmTabs}
+      value={ALGORITHM_TAB_SLUGS[activeTab]}
+      onChange={(slug) => handleTabChange(tabIdOfParam(slug) ?? 'transition')}
+      label="Algorithms views"
+    />
+  )
 
-      {/* Curious preview — hide the heavy comparison tables until they explicitly unlock */}
-      {isCuriousPreview && (
-        <div className="mt-6 rounded-lg border border-primary/30 bg-primary/5 p-6 md:p-8">
-          <h2 className="text-xl md:text-2xl font-bold font-display text-heading mb-3">
-            {algorithmData.length || 'Dozens of'} catalogue entries — three common starting points
-          </h2>
-          <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-            NIST published its first three post-quantum standards in August 2024 (FIPS 203 / 204 /
-            205): one for key establishment (ML-KEM), one for general-purpose signatures (ML-DSA),
-            and a hash-based backup (SLH-DSA). The rest of this page also covers hash-based
-            signatures already standardised for firmware (LMS / XMSS), algorithms selected but not
-            yet published (FN-DSA, HQC), other countries&apos; standards, and the classical
-            algorithms being retired.
-          </p>
-          <ul className="text-sm text-foreground/90 space-y-2 mb-5">
-            <li>
-              <strong className="text-primary">ML-KEM-768</strong> — a parameter set of the ML-KEM
-              key-encapsulation mechanism, and the default FIPS 203 recommends; a candidate for key
-              establishment where RSA or ECDH is used today, not a drop-in replacement. Public key
-              ~1.2 KB, ciphertext ~1.1 KB.
-            </li>
-            <li>
-              <strong className="text-primary">ML-DSA-65</strong> — a mid-level ML-DSA parameter
-              set; a candidate for digital signatures where RSA or ECDSA is used today. Signature
-              ~3.3 KB.
-            </li>
-            <li>
-              <strong className="text-primary">SLH-DSA-SHA2-128s</strong> — hash-based backup
-              signature whose security rests only on hash functions. Much larger signatures: ~7.8
-              KB.
-            </li>
-          </ul>
-          <div className="flex flex-col sm:flex-row gap-2">
-            <Button
-              variant="gradient"
-              onClick={() => setAdvancedViewsUnlocked(true)}
-              className="sm:w-auto"
-            >
-              Show full algorithm comparison
-            </Button>
-            <Link
-              to="/learn/pqc-101"
-              className={buttonVariants({ variant: 'outline', className: 'sm:w-auto' })}
-            >
-              Learn the basics first
-            </Link>
-          </div>
-        </div>
-      )}
+  const shell: AlgorithmsShell = {
+    header,
+    notice,
+    tabs,
+    className: cn('animate-fade-in pb-24', phoneGutter),
+  }
 
-      {/* Loading skeleton */}
-      {!isCuriousPreview && isLoading && (
-        <div className="space-y-4">
-          <Skeleton className="h-32 w-full rounded-lg" />
-          <Skeleton className="h-32 w-full rounded-lg" />
-          <Skeleton className="h-32 w-full rounded-lg" />
-          <Skeleton className="h-32 w-full rounded-lg" />
-        </div>
-      )}
+  // ── The filter slots Transition Guide and Detailed Comparison share ──
+  const catalogueTab = activeTab === 'detailed' ? 'detailed' : 'transition'
+  const slots = useCatalogueSlots({
+    x: explorer,
+    tab: catalogueTab,
+    selectedPersona,
+    personaDefaults,
+  })
+  const noFilters = slots.activeFilters.filters.length === 0
 
-      {/* Filters + View */}
-      {!isLoading && !isCuriousPreview && (
-        <>
-          {/* Executive mandate readout — turns the comparison workbench into a
-              "what must I adopt, and where are the deadlines" answer. Exec only. */}
-          {selectedPersona === 'executive' && (
-            <div className="mt-4 rounded-lg border border-primary/30 bg-primary/5 p-4">
-              <div className="flex items-start gap-3">
-                <Shield size={18} className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="flex-1 text-sm">
-                  <p className="font-semibold text-foreground mb-1">
-                    What one high-assurance profile specifies
-                  </p>
-                  <p className="text-muted-foreground leading-relaxed mb-2">
-                    For US National Security Systems, CNSA 2.0 requires{' '}
-                    <strong className="text-foreground">ML-KEM-1024</strong> for key establishment
-                    and <strong className="text-foreground">ML-DSA-87</strong> for signatures.
-                    ML-KEM-768 / ML-DSA-65 are useful general-purpose NIST examples, but publication
-                    in a FIPS does not itself create a universal federal mandate. The tables below
-                    teach the engineering differences; consult the primary policy for the system,
-                    agency, sector, and region in scope.
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    <Link
-                      to="/compliance"
-                      className={buttonVariants({
-                        variant: 'outline',
-                        size: 'sm',
-                        className: 'h-7 px-2 text-xs',
-                      })}
-                    >
-                      Compliance deadlines →
-                    </Link>
-                    <Link
-                      to="/timeline"
-                      className={buttonVariants({
-                        variant: 'outline',
-                        size: 'sm',
-                        className: 'h-7 px-2 text-xs',
-                      })}
-                    >
-                      Migration timeline →
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+  const tilesFor = (tiles: StatTile[], aside: string) => (
+    <StatTiles title="At a glance" hideTitle={false} aside={aside} tiles={tiles} />
+  )
 
-          {/* Control deck — filters + QuickView + CNSA lens + persona hint in one panel.
-              Hidden on Protocol Support: that tab filters/sorts its own table
-              (family/fn/level/region/status here have no effect on it). */}
-          {(activeTab === 'transition' || activeTab === 'detailed') && algorithmFilters}
-
-          {algoNotFoundEl && <div className="mt-4">{algoNotFoundEl}</div>}
-          {activeTab === 'transition' && transitionNotFoundEl && (
-            <div className="mt-4">{transitionNotFoundEl}</div>
-          )}
-          {(activeTab === 'detailed' || activeTab === 'transition') && highlightNoticeEl && (
-            <div className="mt-4">{highlightNoticeEl}</div>
-          )}
-
-          {/* View Tabs */}
-          <PageTabBar
-            tabs={algorithmTabs}
-            value={ALGORITHM_TAB_SLUGS[activeTab]}
-            onChange={(slug) => handleTabChange(tabIdOfParam(slug) ?? 'transition')}
-            label="Algorithms views"
-            className="mt-6"
+  // Sections every catalogue tab can carry.
+  const catalogueSections = (): ShapeSection[] => {
+    const out: ShapeSection[] = []
+    if (!simEmbed && !selectedPersona && !hasActiveParams && !entryDismissed)
+      out.push({
+        id: 'what-are-you-trying-to-do',
+        title: 'What are you trying to do?',
+        summary: 'Five ways in, each going to its tab',
+        count: 5,
+        defaultOpen: true,
+        content: (
+          <AlgorithmEntryDoors
+            onApply={(params) => {
+              updateSearchParams(params)
+              dismissEntry()
+            }}
           />
-
-          {activeTab === 'transition' && (
-            <div
-              role="tabpanel"
-              id="panel-transition"
-              className="mt-6"
-              data-workshop-target="section-algorithm-transition"
-            >
-              <StatTiles title="Transition guide at a glance" tiles={transitionTiles} />
-              <AlgorithmComparison
-                highlightAlgorithms={highlightAlgorithms}
-                highlightFromLink={rowLinkArrived}
-                selectedRowId={selectedTransitionId}
-                filteredData={filteredTransitions}
-                compareSet={compareSet}
-                compareType={compareType}
-                maxCompareReached={compareKeys.length >= MAX_COMPARE - 1}
-                onToggleTransitionRow={handleToggleTransitionRow}
-                onOpenRow={openTransition}
-                onCloseRow={closeTransition}
-              />
+        ),
+      })
+    // Executive mandate readout — turns the comparison workbench into a
+    // "what must I adopt, and where are the deadlines" answer. Exec only.
+    if (selectedPersona === 'executive')
+      out.push({
+        id: 'high-assurance-profile',
+        title: 'What one high-assurance profile specifies',
+        summary: 'CNSA 2.0 for US National Security Systems',
+        content: (
+          <div className="flex flex-col gap-2 type-body">
+            <p>
+              For US National Security Systems, CNSA 2.0 requires <strong>ML-KEM-1024</strong> for
+              key establishment and <strong>ML-DSA-87</strong> for signatures. ML-KEM-768 /
+              ML-DSA-65 are useful general-purpose NIST examples, but publication in a FIPS does not
+              itself create a universal federal mandate. The tables below teach the engineering
+              differences; consult the primary policy for the system, agency, sector, and region in
+              scope.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                to="/compliance"
+                className="type-button text-primary-legible underline underline-offset-4"
+              >
+                Compliance deadlines →
+              </Link>
+              <Link
+                to="/timeline"
+                className="type-button text-primary-legible underline underline-offset-4"
+              >
+                Migration timeline →
+              </Link>
             </div>
-          )}
-
-          {activeTab === 'detailed' && (
-            <div
-              role="tabpanel"
-              id="panel-detailed"
-              className="mt-6"
-              data-workshop-target="section-algorithm-detailed"
+          </div>
+        ),
+      })
+    if (cnsaLens)
+      out.push({
+        id: 'cnsa-2-0',
+        title: 'CNSA 2.0 suite',
+        summary: 'What the lens narrows to, its timeline and the hybrid guidance',
+        defaultOpen: true,
+        content: <Cnsa20Panel bare />,
+      })
+    // Cross-link to PQC Candidates module when filtering by Candidate status
+    if (filterStatus === 'candidate' || filterStatus === 'Candidate')
+      out.push({
+        id: 'pqc-candidates',
+        title: 'PQC Candidates & Standardisation Lifecycle',
+        summary: 'What an active candidate is, and where to read about it',
+        defaultOpen: true,
+        content: (
+          <p className="type-body">
+            These are NIST Additional Signatures Round 3 candidates, not yet standardised. To
+            understand the standardisation lifecycle — the four math families, the cryptanalysis
+            events, and the worldwide parallel tracks (KpqC, CACR, ISO/IEC) — see the{' '}
+            <Link
+              to="/learn/pqc-candidates"
+              className="font-semibold text-primary-legible underline underline-offset-4"
             >
-              {/* Tab-level heading so the table sits under an H2, not straight under the page H1. */}
-              <h2 className="sr-only">Detailed comparison</h2>
-              <AlgorithmDetailedComparison
-                highlightAlgorithms={highlightAlgorithms}
-                onInfoOpen={() => setInfoOpen(true)}
-                filteredAlgorithms={filteredAlgorithms}
-                compareSet={compareSet}
-                compareType={compareType}
-                maxCompareReached={compareKeys.length >= MAX_COMPARE}
-                onToggleCompare={handleToggleCompare}
-                detailMode={detailMode}
-                onDetailModeChange={handleDetailModeChange}
-                comparisonAlgos={comparisonAlgos}
-                baselineAlgo={baselineAlgo}
-                selectedAlgoId={selectedAlgo?.id ?? null}
-                onOpenAlgorithm={openAlgorithm}
-                onClearFilters={handleClearAllFilters}
-              />
-            </div>
-          )}
+              PQC Candidates &amp; Standardisation Lifecycle
+            </Link>{' '}
+            learn module.
+          </p>
+        ),
+      })
+    return out
+  }
 
-          {activeTab === 'support' && (
-            <div
-              role="tabpanel"
-              id="panel-support"
-              className="mt-6"
-              data-workshop-target="section-algorithm-protocol-support"
-            >
-              <PQCProtocolMatrix embedded={simEmbed} />
-            </div>
-          )}
+  // ── The Curious preview: the heavy tables wait until the reader unlocks them ──
+  if (isCuriousPreview) {
+    return (
+      <AlgorithmsTabFrame
+        shell={{ ...shell, tabs: undefined }}
+        main={
+          <CardGrid
+            title={`${algorithmData.length || 'Dozens of'} catalogue entries — three common starting points`}
+            hideTitle={false}
+            columns={1}
+            cards={[
+              {
+                id: 'starting-points',
+                title: 'Three common starting points',
+                body: (
+                  <div className="flex flex-col gap-2">
+                    <p>
+                      NIST published its first three post-quantum standards in August 2024 (FIPS 203
+                      / 204 / 205): one for key establishment (ML-KEM), one for general-purpose
+                      signatures (ML-DSA), and a hash-based backup (SLH-DSA). The rest of this page
+                      also covers hash-based signatures already standardised for firmware (LMS /
+                      XMSS), algorithms selected but not yet published (FN-DSA, HQC), other
+                      countries&apos; standards, and the classical algorithms being retired.
+                    </p>
+                    <ul className="flex list-disc flex-col gap-1.5 pl-5">
+                      <li>
+                        <strong>ML-KEM-768</strong> — a parameter set of the ML-KEM
+                        key-encapsulation mechanism, and the default FIPS 203 recommends; a
+                        candidate for key establishment where RSA or ECDH is used today, not a
+                        drop-in replacement. Public key ~1.2 KB, ciphertext ~1.1 KB.
+                      </li>
+                      <li>
+                        <strong>ML-DSA-65</strong> — a mid-level ML-DSA parameter set; a candidate
+                        for digital signatures where RSA or ECDSA is used today. Signature ~3.3 KB.
+                      </li>
+                      <li>
+                        <strong>SLH-DSA-SHA2-128s</strong> — hash-based backup signature whose
+                        security rests only on hash functions. Much larger signatures: ~7.8 KB.
+                      </li>
+                    </ul>
+                  </div>
+                ),
+                startAction: {
+                  label: 'Show full algorithm comparison',
+                  onClick: () => setAdvancedViewsUnlocked(true),
+                },
+                action: { label: 'Learn the basics first', href: '/learn/pqc-101' },
+              },
+            ]}
+          />
+        }
+      />
+    )
+  }
 
-          {activeTab === 'landscape' && (
-            <div
-              role="tabpanel"
-              id="panel-landscape"
-              className="mt-6"
-              data-workshop-target="section-algorithm-industry-landscape"
-            >
-              <IndustryLandscapeView />
-            </div>
-          )}
+  // ── Loading: the shape's own skeleton ──
+  if (isLoading) {
+    return (
+      <AlgorithmsTabFrame
+        shell={shell}
+        main={
+          <div className="space-y-4">
+            <Skeleton className="h-32 w-full rounded-lg" />
+            <Skeleton className="h-32 w-full rounded-lg" />
+            <Skeleton className="h-32 w-full rounded-lg" />
+          </div>
+        }
+      />
+    )
+  }
 
-          {activeTab === 'validation' && (
-            <div
-              role="tabpanel"
-              id="panel-validation"
-              className="mt-6"
-              data-workshop-target="section-algorithm-validation"
-            >
-              {validationEl}
-            </div>
-          )}
+  // The snapshot the rows come from, under the list so its date stays next to the rows.
+  const dataLine = (file: { filename: string; date: Date | null } | null | undefined) =>
+    file ? <DataSourceLine name={file.filename} updated={file.date ?? undefined} /> : null
 
-          {/* Comparison panel + sticky tray — Transition tab only. The Detailed
-              tab now hosts comparison inline via its own Browse ↔ Compare mode. */}
-          {activeTab === 'transition' && (
-            <>
-              {showComparison && comparisonAlgos.length >= 2 && (
-                <div ref={comparisonPanelRef} className="mt-6">
-                  <AlgorithmComparisonPanel
-                    algorithms={comparisonAlgos}
-                    baseline={baselineAlgo}
-                    activeTab={activeTab}
-                    onClose={() => setShowComparison(false)}
-                    onRemove={handleToggleCompare}
-                    onOpenAlgorithm={openAlgorithm}
-                  />
-                </div>
-              )}
+  const infoModal = <AlgorithmInfoModal isOpen={infoOpen} onClose={() => setInfoOpen(false)} />
+  const withModal = (node: ReactNode) => (
+    <>
+      {node}
+      {infoModal}
+    </>
+  )
 
-              <AlgorithmCompareBar
-                compareKeys={compareKeys}
-                baselineName={baselineName}
-                compareType={compareType}
-                onRemove={(key) => handleToggleCompare(key)}
-                onClearAll={handleClearCompare}
-                onCompare={handleOpenComparison}
-              />
-            </>
-          )}
-        </>
-      )}
+  // ── Transition Guide ──
+  if (activeTab === 'transition') {
+    const total = slots.countWith({
+      quickView: 'none',
+      family: 'All',
+      fn: 'All',
+      region: 'All',
+      status: 'All',
+      cnsa: false,
+      gap: false,
+      q: '',
+    })
+    const tiles: StatTile[] = [
+      {
+        id: 'paths',
+        label: 'transition paths',
+        value: num(filteredTransitions.length),
+        hint: filteredTransitions.length !== total ? `of ${num(total)}` : undefined,
+        action: 'See the list ›',
+        pressed: noFilters,
+        onSelect: handleClearAllFilters,
+      },
+      {
+        id: 'nist',
+        label: 'NIST transitions',
+        value: num(slots.countWith({ region: 'NIST' })),
+        action: 'Filter the list ›',
+        pressed: slots.filterState.region === 'NIST',
+        onSelect: () => explorer.handleRegionChange('NIST'),
+      },
+      {
+        id: 'ietf',
+        label: 'IETF transitions',
+        value: num(slots.countWith({ region: 'IETF' })),
+        action: 'Filter the list ›',
+        pressed: slots.filterState.region === 'IETF',
+        onSelect: () => explorer.handleRegionChange('IETF'),
+      },
+      {
+        id: 'final',
+        label: 'Final NIST standards',
+        value: num(slots.countWith({ quickView: 'final-nist-standards' })),
+        action: 'Filter the list ›',
+        pressed: quickView === 'final-nist-standards',
+        onSelect: () => explorer.handleQuickView('final-nist-standards'),
+      },
+    ]
+    const sections = catalogueSections()
+    if (showComparison && comparisonAlgos.length >= 2)
+      sections.push({
+        id: 'comparison',
+        title: 'Comparison',
+        summary: 'The picked rows side by side, with their classical baseline',
+        count: comparisonAlgos.length,
+        defaultOpen: true,
+        content: (
+          <div ref={comparisonPanelRef}>
+            <AlgorithmComparisonPanel
+              algorithms={comparisonAlgos}
+              baseline={baselineAlgo}
+              activeTab={activeTab}
+              onClose={() => setShowComparison(false)}
+              onRemove={handleToggleCompare}
+              onOpenAlgorithm={openAlgorithm}
+            />
+          </div>
+        ),
+      })
+    sections.push({
+      id: 'what-are-you-replacing',
+      title: 'What are you replacing?',
+      summary: 'A guided pick for a phone: RSA, ECDH, X25519 or signatures',
+      className: 'md:hidden',
+      content: <TransitionWizardPanel data={filteredTransitions} />,
+    })
+    return withModal(
+      <AlgorithmsTabFrame
+        shell={shell}
+        filters={slots.filters}
+        activeFilters={slots.activeFilters}
+        tiles={tilesFor(tiles, `from ${num(total)} transition records`)}
+        facets={slots.facets}
+        facetsLabel="Filter the algorithms"
+        main={
+          <>
+            <AlgorithmComparison
+              highlightAlgorithms={highlightAlgorithms}
+              selectedRowId={selectedTransitionId}
+              filteredData={filteredTransitions}
+              compareSet={compareSet}
+              compareType={compareType}
+              maxCompareReached={compareKeys.length >= MAX_COMPARE - 1}
+              onToggleTransitionRow={handleToggleTransitionRow}
+              onOpenRow={openTransition}
+              onCloseRow={closeTransition}
+              onClearFilters={handleClearAllFilters}
+            />
+            {dataLine(transitionMetadata)}
+            <AlgorithmCompareBar
+              compareKeys={compareKeys}
+              baselineName={baselineName}
+              compareType={compareType}
+              onRemove={(key) => handleToggleCompare(key)}
+              onClearAll={handleClearCompare}
+              onCompare={handleOpenComparison}
+            />
+          </>
+        }
+        sections={sections}
+      />
+    )
+  }
 
-      <AlgorithmInfoModal isOpen={infoOpen} onClose={() => setInfoOpen(false)} />
-      {algoDrawerEl}
-    </div>
+  // ── Detailed Comparison ──
+  if (activeTab === 'detailed') {
+    const total = slots.countWith({
+      quickView: 'none',
+      family: 'All',
+      fn: 'All',
+      level: 'All',
+      region: 'All',
+      status: 'All',
+      cnsa: false,
+      gap: false,
+      q: '',
+    })
+    const tiles: StatTile[] = [
+      {
+        id: 'algorithms',
+        label: 'algorithms',
+        value: num(filteredAlgorithms.length),
+        hint: filteredAlgorithms.length !== total ? `of ${num(total)}` : undefined,
+        action: 'See the list ›',
+        pressed: noFilters,
+        onSelect: handleClearAllFilters,
+      },
+      {
+        id: 'signatures',
+        label: 'signature schemes',
+        value: num(slots.countWith({ fn: 'Signature' })),
+        action: 'Filter the list ›',
+        pressed: filterFunction === 'Signature',
+        onSelect: () => explorer.handleFunctionChange('Signature'),
+      },
+      {
+        id: 'kems',
+        label: 'KEMs',
+        value: num(slots.countWith({ fn: 'KEM' })),
+        action: 'Filter the list ›',
+        pressed: filterFunction === 'KEM',
+        onSelect: () => explorer.handleFunctionChange('KEM'),
+      },
+      {
+        id: 'final',
+        label: 'Final NIST standards',
+        value: num(slots.countWith({ quickView: 'final-nist-standards' })),
+        action: 'Filter the list ›',
+        pressed: quickView === 'final-nist-standards',
+        onSelect: () => explorer.handleQuickView('final-nist-standards'),
+      },
+    ]
+    const sections = catalogueSections()
+    sections.push({
+      id: 'hardware-case-study',
+      title: 'Measured hardware case study: signing throughput',
+      summary: 'Four-worker PKCS#11 signing results on one bench, compared within the table only',
+      content: <HardwareBenchmarkEvidence bare />,
+    })
+    return withModal(
+      <AlgorithmsTabFrame
+        shell={shell}
+        filters={slots.filters}
+        activeFilters={slots.activeFilters}
+        tiles={tilesFor(tiles, `from ${num(total)} algorithm records`)}
+        facets={slots.facets}
+        facetsLabel="Filter the algorithms"
+        main={
+          <>
+            <AlgorithmDetailedComparison
+              highlightAlgorithms={highlightAlgorithms}
+              onInfoOpen={() => setInfoOpen(true)}
+              filteredAlgorithms={filteredAlgorithms}
+              compareSet={compareSet}
+              compareType={compareType}
+              maxCompareReached={compareKeys.length >= MAX_COMPARE}
+              onToggleCompare={handleToggleCompare}
+              detailMode={detailMode}
+              onDetailModeChange={handleDetailModeChange}
+              comparisonAlgos={comparisonAlgos}
+              baselineAlgo={baselineAlgo}
+              selectedAlgoId={selectedAlgo?.id ?? null}
+              onOpenAlgorithm={openAlgorithm}
+              onClearFilters={handleClearAllFilters}
+            />
+            {dataLine(metadata)}
+          </>
+        }
+        sections={sections}
+        viewer={<AlgorithmViewer algorithm={selectedAlgo} onClose={closeAlgorithm} />}
+      />
+    )
+  }
+
+  // ── Protocol Support, Industry Landscape, Validation: each tab fills the same slots itself ──
+  if (activeTab === 'support')
+    return withModal(<PQCProtocolMatrix shell={shell} embedded={simEmbed} />)
+  if (activeTab === 'landscape') return withModal(<IndustryLandscapeView shell={shell} />)
+  return withModal(
+    <AlgorithmValidationView
+      shell={shell}
+      sectionParam={sectionParam}
+      attackParam={attackParam}
+      engineParam={searchParams.get('engine')}
+      caseParam={searchParams.get('case')}
+      polarityParam={searchParams.get('polarity')}
+      katParam={searchParams.get('kat')}
+      onUpdateParams={updateSearchParams}
+    />
   )
 }

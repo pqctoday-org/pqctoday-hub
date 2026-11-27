@@ -5,7 +5,7 @@
  * an expected or partial record is not a binding requirement.
  */
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { IndustryLandscapeView } from './IndustryLandscapeView'
@@ -17,14 +17,18 @@ const industries = [...new Set(useCases.map((u) => u.industry))]
 const withRecords = industries.find((i) => regulatoryFor(i).count > 0)
 const withoutRecords = industries.find((i) => regulatoryFor(i).count === 0)
 
-const renderIndustry = (industry: string) =>
-  render(
+const renderIndustry = (industry: string) => {
+  const view = render(
     <MemoryRouter
       initialEntries={[`/algorithms?tab=landscape&industry=${encodeURIComponent(industry)}`]}
     >
       <IndustryLandscapeView />
     </MemoryRouter>
   )
+  // Learn, standards, tools and regulatory are one closed section of the industry view.
+  fireEvent.click(screen.getByRole('button', { name: /Learn, standards, tools and regulatory/ }))
+  return view
+}
 
 describe('IndustryLandscapeView regulatory row', () => {
   it.skipIf(!withRecords)('calls the counted entries register records, not mandates', () => {

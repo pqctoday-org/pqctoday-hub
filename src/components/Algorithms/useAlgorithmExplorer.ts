@@ -529,16 +529,13 @@ export function useAlgorithmExplorer(
   // Family/Function/Status dropdowns (not reverse-derived from them, which is
   // what let these two presets silently drift out of sync with their own
   // labels — see isFipsValidated()/isNistPick() below). Synced to ?quickview=.
-  // Defaults to 'nist-picks' (the three FIPS 203/204/205 standardized
-  // algorithms) rather than 'none' — that's the set almost every visitor
-  // actually wants first; ?quickview=fips-validated or an explicit click on
-  // "Everything" still override it for the rest of the session.
-  // ?quickview=none is "Everything", written explicitly so it survives a
-  // reload/share instead of snapping back to the 'nist-picks' default.
+  // Defaults to 'none' (every algorithm shows; owner decision 63: "default shows everything").
+  // NIST picks and Final NIST standards are quick views in the left facet column, and a link can
+  // carry ?quickview=nist-picks or ?quickview=final-nist-standards.
   const [quickView, setQuickView] = useState<QuickViewId>(() => {
     const qv = searchParams.get('quickview')
     if (qv === 'fips-validated') return 'final-nist-standards'
-    return qv === 'nist-picks' || qv === 'final-nist-standards' || qv === 'none' ? qv : 'nist-picks'
+    return qv === 'nist-picks' || qv === 'final-nist-standards' ? qv : 'none'
   })
 
   // Follow ?cnsa / ?gap / ?quickview when the URL changes under a mounted
@@ -865,6 +862,13 @@ export function useAlgorithmExplorer(
     },
     [handleClearAllFilters, updateSearchParams]
   )
+
+  // One quick view off again (its pill in the facet column was toggled): only the quick view goes,
+  // the other filters stay.
+  const handleQuickViewOff = useCallback(() => {
+    setQuickView('none')
+    updateSearchParams({ quickview: null })
+  }, [updateSearchParams])
 
   // --- Comparison handlers ---
   const handleToggleCompare = useCallback(
@@ -1372,6 +1376,7 @@ export function useAlgorithmExplorer(
     handleSearchChange,
     handleTabChange,
     handleQuickView,
+    handleQuickViewOff,
     handleClearAllFilters,
     handleToggleCnsaLens,
     handleToggleResearchGapOnly,

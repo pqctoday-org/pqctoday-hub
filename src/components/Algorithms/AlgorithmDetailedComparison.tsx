@@ -1,17 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Detailed Comparison: the benchmark table (block 2: sizes, security level, maturity and standard
- * of every algorithm, sortable, a row opens the algorithm in the one record viewer) and the
- * side-by-side compare (block 3: up to three columns, a missing value as "Not recorded"), with a
- * switch between the two.
+ * Detailed Comparison's main block: the benchmark table (block 2: sizes, security level, maturity
+ * and standard of every algorithm, sortable, a row opens the algorithm in the one record viewer) and
+ * the side-by-side compare (block 3: up to three columns, a missing value as "Not recorded"), with a
+ * switch between the two beside the heading. The page's other parts (header, filters, tiles, the
+ * hardware case study) are slots of the list shape (AlgorithmsView).
  */
 import { useMemo, useState } from 'react'
 import { ArrowRight, Info } from 'lucide-react'
 import {
+  BlockFrame,
   Chip,
   DataTable,
-  FacetPill,
   RoleButton,
+  ViewSwitch,
+  ViewToggle,
   type DataColumn,
   type DataSelect,
 } from '@/components/grammar'
@@ -32,7 +35,6 @@ import { AlgorithmComparisonPanel } from './AlgorithmComparisonPanel'
 import { AlgorithmViewer, algorithmTag } from './AlgorithmViewer'
 import { algoMatchesHighlight } from './highlightMatch'
 import { tierChip } from './algorithmChips'
-import { HardwareBenchmarkEvidence } from './HardwareBenchmarkEvidence'
 import { compareMissingLast } from '@/components/ui/missingData'
 import { MissingAwareText } from '@/components/ui/NeedsDataCue'
 
@@ -106,61 +108,58 @@ export function AlgorithmDetailedComparison({
   const [localOpen, setLocalOpen] = useState<AlgorithmDetail | null>(null)
   const openAlgorithm = onOpenAlgorithm ?? setLocalOpen
 
-  return (
-    <div className="flex flex-col gap-4">
-      <p className="type-small text-muted-foreground">
-        <strong>How to compare responsibly.</strong> Start with function and security level, then
-        compare serialized sizes and protocol fit. Catalogue performance text is historical and
-        heterogeneous; it is not a fair ranking. Use a shared-harness dataset or measure the exact
-        operation and implementation on your target.
-      </p>
-      <HardwareBenchmarkEvidence />
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {!hideCompareToggle && (
-          <div role="group" aria-label="Detailed comparison view mode" className="flex gap-2">
-            <FacetPill
-              label="Browse all"
-              pressed={detailMode === 'browse'}
-              onToggle={() => onDetailModeChange('browse')}
-            />
-            <FacetPill
-              label="Compare side-by-side"
-              count={selectedCount > 0 ? selectedCount : undefined}
-              pressed={detailMode === 'compare'}
-              onToggle={() => onDetailModeChange('compare')}
-            />
-          </div>
-        )}
-        <div className="flex items-center gap-2">
-          <span className="type-small hidden text-muted-foreground sm:inline">
-            All filters above apply to both views.
-          </span>
-          {onInfoOpen && (
-            <RoleButton
-              emphasis="quiet"
-              dense
-              onClick={onInfoOpen}
-              aria-label="Performance data methodology"
-              title="About performance data"
-            >
-              <Info size={14} aria-hidden="true" />
-              <span className="hidden sm:inline">About</span>
-            </RoleButton>
-          )}
-        </div>
-      </div>
-
-      {detailMode === 'compare' ? (
-        <CompareView
-          comparisonAlgos={comparisonAlgos}
-          baselineAlgo={baselineAlgo}
-          onBrowse={() => onDetailModeChange('browse')}
-          onRemove={onToggleCompare}
-          onOpenAlgorithm={openAlgorithm}
+  // View tools beside the block's heading: Browse or Compare, and About the performance data.
+  const tools = (
+    <>
+      {!hideCompareToggle && (
+        <ViewSwitch
+          label="Detailed comparison view mode"
+          options={[
+            { value: 'browse', label: 'Browse all' },
+            {
+              value: 'compare',
+              label:
+                selectedCount > 0
+                  ? `Compare side-by-side (${selectedCount})`
+                  : 'Compare side-by-side',
+            },
+          ]}
+          value={detailMode}
+          onChange={onDetailModeChange}
         />
+      )}
+      {onInfoOpen && (
+        <ViewToggle
+          label="About"
+          icon={<Info size={13} aria-hidden="true" />}
+          iconOnlyOnPhone
+          pressed={false}
+          onToggle={onInfoOpen}
+        />
+      )}
+    </>
+  )
+
+  return (
+    <>
+      {detailMode === 'compare' ? (
+        <BlockFrame
+          title="Compare side-by-side"
+          aside={tools}
+          info="Select at least two algorithms of the same function type in Browse to see a transposed side-by-side comparison against a classical baseline. All filters apply to both views."
+        >
+          <CompareView
+            comparisonAlgos={comparisonAlgos}
+            baselineAlgo={baselineAlgo}
+            onBrowse={() => onDetailModeChange('browse')}
+            onRemove={onToggleCompare}
+            onOpenAlgorithm={openAlgorithm}
+          />
+        </BlockFrame>
       ) : (
         <>
           <BrowseTable
+            tools={tools}
             algorithms={filteredAlgorithms}
             highlightAlgorithms={highlightAlgorithms}
             compareSet={compareSet}
@@ -183,7 +182,7 @@ export function AlgorithmDetailedComparison({
       {!onOpenAlgorithm && (
         <AlgorithmViewer algorithm={localOpen} onClose={() => setLocalOpen(null)} />
       )}
-    </div>
+    </>
   )
 }
 
@@ -273,6 +272,8 @@ function SelectionBar({
 }
 
 interface BrowseTableProps {
+  /** The view tools beside the heading (Browse or Compare, About). */
+  tools: React.ReactNode
   algorithms: AlgorithmDetail[]
   highlightAlgorithms?: Set<string>
   compareSet: Set<string>
@@ -312,6 +313,7 @@ function RamSize({ algo }: { algo: AlgorithmDetail }) {
 
 /** The table: one row per algorithm carrying every metric, sortable, with a pick box. */
 function BrowseTable({
+  tools,
   algorithms,
   highlightAlgorithms,
   compareSet,
@@ -374,6 +376,13 @@ function BrowseTable({
         return (
           <span className="flex flex-col gap-1">
             <span className="font-semibold">{a.name}</span>
+            <span className="type-small text-muted-foreground">
+              {a.securityLevel ? (
+                formatSecurityLevel(a)
+              ) : (
+                <MissingAwareText text={formatSecurityLevel(a)} />
+              )}
+            </span>
             <span className="flex flex-wrap gap-1">
               {advisory && <Chip family="category" word={advisory.label} title={advisory.note} />}
               {(cnsa.status === 'required' ||
@@ -392,16 +401,6 @@ function BrowseTable({
           </span>
         )
       },
-    },
-    {
-      key: 'level',
-      header: 'Security level',
-      render: (a) =>
-        a.securityLevel ? (
-          formatSecurityLevel(a)
-        ) : (
-          <MissingAwareText text={formatSecurityLevel(a)} />
-        ),
     },
     {
       key: 'type',
@@ -432,7 +431,16 @@ function BrowseTable({
       headerTitle: RAM_CAVEAT,
       render: (a) => <RamSize algo={a} />,
     },
-    { key: 'fips', header: 'Standard', render: (a) => a.fipsStandard },
+    {
+      key: 'fips',
+      header: 'Standard',
+      className: 'max-w-[16rem]',
+      render: (a) => (
+        <span className="line-clamp-2" title={a.fipsStandard}>
+          {a.fipsStandard}
+        </span>
+      ),
+    },
     {
       key: 'status',
       header: 'Maturity',
@@ -474,31 +482,38 @@ function BrowseTable({
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <DataTable
-        title="Algorithm catalogue"
-        hideTitle
-        caption="Algorithm catalogue: sizes, security level and maturity for the rows matching the current filters"
-        columns={columns}
-        rows={sorted}
-        getTag={algorithmTag}
-        onOpen={(tag) => {
-          const algo = sorted.find((a) => algorithmTag(a) === tag)
-          if (algo) onOpenAlgorithm(algo)
-        }}
-        openTag={selectedAlgoId ? `ALG:${selectedAlgoId}` : null}
-        rowMarked={(a) => isHighlighted(a, highlightAlgorithms)}
-        rowAttrs={(a) => ({ 'data-deeplink-id': a.name })}
-        sort={sort}
-        onSort={handleSort}
-        select={select}
-        emptyThing="algorithms"
-        onClearFilters={onClearFilters}
-        cellControls
-      />
-      <p className="type-small text-muted-foreground">
-        <strong>RAM figures are approximate.</strong> {RAM_CAVEAT}
-      </p>
-    </div>
+    <DataTable
+      title="All algorithms"
+      aside={tools}
+      info={
+        <>
+          <strong>How to compare responsibly.</strong> Start with function and security level, then
+          compare serialized sizes and protocol fit. Catalogue performance text is historical and
+          heterogeneous; it is not a fair ranking. Use a shared-harness dataset or measure the exact
+          operation and implementation on your target. <strong>RAM figures are approximate.</strong>{' '}
+          {RAM_CAVEAT} All filters apply to both views.
+        </>
+      }
+      dataAttrs={{ 'data-workshop-target': 'section-algorithm-detailed' }}
+      caption="Algorithm catalogue: sizes, security level and maturity for the rows matching the current filters"
+      columns={columns}
+      rows={sorted}
+      getTag={algorithmTag}
+      onOpen={(tag) => {
+        const algo = sorted.find((a) => algorithmTag(a) === tag)
+        if (algo) onOpenAlgorithm(algo)
+      }}
+      openTag={selectedAlgoId ? `ALG:${selectedAlgoId}` : null}
+      rowMarked={(a) => isHighlighted(a, highlightAlgorithms)}
+      rowAttrs={(a) => ({ 'data-deeplink-id': a.name })}
+      sort={sort}
+      onSort={handleSort}
+      select={select}
+      emptyThing="algorithms"
+      onClearFilters={onClearFilters}
+      pageSize={25}
+      flowing
+      cellControls
+    />
   )
 }

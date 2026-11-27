@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** `?section=` write-back / re-read, `?attack=`, `?kat=` and `?polarity=` on the Validation tab. */
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { AlgorithmValidationView } from './AlgorithmValidationView'
 import { matchAttackProfile, attackProfileId } from './attackDeepLink'
@@ -166,38 +166,24 @@ describe('AlgorithmValidationView — arrival scroll', () => {
   })
 })
 
-describe('AlgorithmValidationView — jump strip', () => {
+describe('AlgorithmValidationView — at a glance', () => {
   beforeEach(() => usePersonaStore.setState({ selectedPersona: 'cert-engineer' }))
 
-  it('offers the three sections at the top of the tab, in page order', () => {
+  it('counts the attack profiles and the known-answer checks, and names the coverage engines', () => {
     render(<AlgorithmValidationView />)
-    const strip = screen.getByRole('navigation', { name: 'Jump to a section of this tab' })
-    const links = within(strip).getAllByRole('link')
-    expect(links.map((l) => l.textContent)).toEqual([
-      'Implementation attacks',
-      'Known-answer checks',
-      'Coverage & open gaps',
-    ])
+    const tiles = screen.getAllByRole('listitem').filter((li) => li.hasAttribute('data-stat-tile'))
+    expect(tiles).toHaveLength(3)
+    expect(tiles[0]).toHaveTextContent(`${ATTACK_PROFILES.length}Implementation attacks`)
+    expect(tiles[1]).toHaveTextContent(/^\d+Known-answer checks$/)
+    expect(tiles[2]).toHaveTextContent('Coverage matrixC++ and Rust engines')
   })
 
-  it('opens a closed section, writes ?section, and does not follow the hash', () => {
-    const onUpdateParams = vi.fn()
-    render(<AlgorithmValidationView onUpdateParams={onUpdateParams} />)
-    expect(screen.queryByText(/^coverage/)).toBeNull()
-    fireEvent.click(screen.getByRole('link', { name: 'Coverage & open gaps' }))
-    // The section the persona opened by default closes with its own parameter.
-    expect(onUpdateParams).toHaveBeenLastCalledWith(
-      expect.objectContaining({ section: 'coverage' })
+  it('lists the three sections in page order, each reachable by its own address', () => {
+    render(<AlgorithmValidationView />)
+    // eslint-disable-next-line testing-library/no-node-access
+    const ids = Array.from(document.querySelectorAll('[data-deeplink-id^="validation-"]')).map(
+      (el) => el.getAttribute('data-deeplink-id')
     )
-    expect(screen.getByText(/^coverage/)).toBeInTheDocument()
-    expect(window.location.hash).toBe('')
-  })
-
-  it('a jump link opens its section and names it in ?section', () => {
-    const onUpdateParams = vi.fn()
-    render(<AlgorithmValidationView onUpdateParams={onUpdateParams} />)
-    fireEvent.click(screen.getByRole('link', { name: 'Known-answer checks' }))
-    expect(onUpdateParams).toHaveBeenLastCalledWith(expect.objectContaining({ section: 'kat' }))
-    expect(screen.getByText(/^kat/)).toBeInTheDocument()
+    expect(ids).toEqual(['validation-attacks', 'validation-kat', 'validation-coverage'])
   })
 })

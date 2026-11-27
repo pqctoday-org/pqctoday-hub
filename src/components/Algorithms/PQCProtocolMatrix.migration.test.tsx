@@ -66,7 +66,7 @@ describe('PQCProtocolMatrix — deprecated rows are reachable', () => {
     fireEvent.click(within(await viewerOf()).getByRole('button', { name: 'Close' }))
     expect(urlSearch()).not.toContain('protocol=')
     expect(rowFor(container, 'ikev1')).not.toBeNull()
-    expect(screen.getByRole('button', { name: /Hide deprecated/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /^Show deprecated/ })).toHaveAttribute(
       'aria-pressed',
       'true'
     )
@@ -105,43 +105,43 @@ describe('PQCProtocolMatrix — deprecated rows are reachable', () => {
 describe('PQCProtocolMatrix — the deprecated toggle says what the table is doing', () => {
   it('while a search reveals deprecated rows (even by a non-name query) the button says so and is not offered', () => {
     const { container } = renderAt('/algorithms?tab=support')
-    expect(screen.getByRole('button', { name: 'Show deprecated (5)' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /^Show deprecated/ })).toBeEnabled()
     // "RFC 9395" is in IKEv1's description, not in any protocol name.
     fireEvent.change(searchBox(), { target: { value: 'RFC 9395' } })
     expect(rowFor(container, 'ikev1')).not.toBeNull()
     const button = screen.getByRole('button', { name: /Deprecated shown by search/ })
-    expect(button).toBeDisabled()
     expect(button).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.queryByRole('button', { name: /^(Show|Hide) deprecated/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Show deprecated/ })).toBeNull()
   })
 
   it('goes back to "Show deprecated" when the search is cleared', () => {
     renderAt('/algorithms?tab=support')
     fireEvent.change(searchBox(), { target: { value: 'RFC 9395' } })
     fireEvent.change(searchBox(), { target: { value: '' } })
-    const button = screen.getByRole('button', { name: 'Show deprecated (5)' })
+    const button = screen.getByRole('button', { name: /^Show deprecated/ })
     expect(button).toBeEnabled()
     expect(button).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('keeps "Hide deprecated" working when the reader turned the toggle on before searching', () => {
+  it('keeps the toggle working when the reader turned it on before searching', () => {
     const { container } = renderAt('/algorithms?tab=support')
-    fireEvent.click(screen.getByRole('button', { name: 'Show deprecated (5)' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Show deprecated/ }))
     fireEvent.change(searchBox(), { target: { value: 'RFC 9395' } })
-    const button = screen.getByRole('button', { name: 'Hide deprecated (5)' })
+    const button = screen.getByRole('button', { name: /^Show deprecated/, pressed: true })
     expect(button).toBeEnabled()
     fireEvent.click(button)
     // Search still lists the matching deprecated row; the toggle is now off again.
     expect(rowFor(container, 'ikev1')).not.toBeNull()
-    expect(screen.getByRole('button', { name: /Deprecated shown by search/ })).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: /Deprecated shown by search/, pressed: true })
+    ).toBeInTheDocument()
   })
 
-  it('the row counter counts the deprecated rows a search can reach', () => {
+  it('the first tile counts the deprecated rows a search can reach', () => {
     renderAt('/algorithms?tab=support')
     fireEvent.change(searchBox(), { target: { value: 'RFC 9395' } })
-    expect(screen.getByText('rows').textContent).toBeTruthy()
-    // total shown after the slash is all 35 rows while searching
-    expect(screen.getByText('rows').parentElement).toHaveTextContent(/\/\s*35\s*rows/)
+    // the total shown is all 35 rows while searching
+    expect(screen.getByRole('button', { name: /protocols tracked/ })).toHaveTextContent(/of 35/)
   })
 })
 

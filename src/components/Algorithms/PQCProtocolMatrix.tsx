@@ -22,24 +22,29 @@ import {
 } from '../../data/pqcProtocolMatrix'
 import { usePersonaStore } from '../../store/usePersonaStore'
 import { StageCollapseToggle } from './StageCollapseToggle'
+import { FlaskConical, AlertTriangle, FileText, GitBranch, Rocket, Globe2 } from 'lucide-react'
 import {
-  FlaskConical,
-  AlertTriangle,
-  FileText,
-  Calendar,
-  GitBranch,
-  Rocket,
-  Search,
-  X,
-  ArrowUp,
-  ArrowDown,
-  Globe2,
-  History,
-} from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { CardGrid, Chip, DataTable, type DataColumn } from '@/components/grammar'
-import { Input } from '@/components/ui/input'
-import { FilterDropdown } from '@/components/common/FilterDropdown'
+  AccordionGroup,
+  CardGrid,
+  Chip,
+  DataTable,
+  FacetColumn,
+  FilterRow,
+  LensBar,
+  RecordList,
+  SortControl,
+  StatTiles,
+  ViewSwitch,
+  ViewToggle,
+  type ActiveFilter,
+  type DataColumn,
+  type FacetColumnGroup,
+  type ShapeSection,
+  type StatTile,
+} from '@/components/grammar'
+import { FilterDrawer } from '@/components/common/FilterDrawer'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { AlgorithmsTabFrame, type AlgorithmsShell } from './AlgorithmsTabFrame'
 import { ProtocolViewer, protocolTag } from './ProtocolDetail'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { useScrollToDeepLinkTarget, deepLinkSelector } from '@/hooks/useScrollToDeepLinkTarget'
@@ -53,6 +58,10 @@ import {
   parseMatrixStatusParam,
   passesAvailabilityFilter,
   passesStatusFilter,
+  rowMaturity,
+  rowMaturityMax,
+  AVAILABILITY_LABELS,
+  SORT_LABELS,
   sortProtocolRows,
   type AvailabilityFilter,
   type SortDirection,
@@ -475,9 +484,12 @@ export interface PQCProtocolMatrixProps {
    * to the host page's URL (same contract as SimpleGanttChart's `embedded`).
    */
   embedded?: boolean
+  /** The Algorithms page's header, notice band and tab bar. Without it (the simulation) the tab shows only its own slots. */
+  shell?: AlgorithmsShell
 }
 
-export function PQCProtocolMatrix({ embedded = false }: PQCProtocolMatrixProps = {}) {
+export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrixProps = {}) {
+  const isPhone = useIsMobileShell()
   const [realSearchParams, realSetSearchParams] = useSearchParams()
   // Embedded: read an empty param set and drop every write, so the matrix
   // never seeds from — or leaks matrix*/protocol into — /simulation's URL.
@@ -536,7 +548,15 @@ export function PQCProtocolMatrix({ embedded = false }: PQCProtocolMatrixProps =
     setSortDirection(sort.direction)
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [rawMatrixQ, rawMatrixStatus, rawMatrixAvailability, rawMatrixSort])
-  const [showStageHelp, setShowStageHelp] = useState(false)
+  // Heatmap (the table) or Rows (one rich row per protocol); ?matrixView=detailed is the Rows view.
+  const rawMatrixView = searchParams.get('matrixView')
+  const [view, setView] = useState<'heatmap' | 'rows'>(() =>
+    rawMatrixView === 'detailed' ? 'rows' : 'heatmap'
+  )
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- URL→state sync
+    setView(rawMatrixView === 'detailed' ? 'rows' : 'heatmap')
+  }, [rawMatrixView])
   // ?protocol=<id> preselects that row's detail modal (powers the
   // "Related: Protocol Matrix" breadcrumb from sandbox scenarios). Resolved
   // once via a lazy initializer so it needs no setState-in-effect.
@@ -716,30 +736,37 @@ export function PQCProtocolMatrix({ embedded = false }: PQCProtocolMatrixProps =
     return () => cancelAnimationFrame(frame)
   }, [highlightRecommended])
 
-  const filteredRows = useMemo(() => {
-    const search = searchText.trim().toLowerCase()
-    const filtered = PROTOCOL_MATRIX.filter((row) => {
-      // Historical rows (WS12) are migration SOURCES — deprecated protocols
-      // that will never gain a PQC dimension. Hidden by default: they are all
-      // `na`, so leaving them in would turn a fifth of the readiness heatmap
-      // grey and bury the rows that actually have a posture to compare.
-      // A reader who typed a name is looking for that protocol: "IKEv1" or
-      // "SSL 3.0" must find the deprecated row and its migration target rather
-      // than "no protocols match".
-      if (row.historical && !showHistorical && !search) return false
-      if (
-        search &&
-        !row.name.toLowerCase().includes(search) &&
-        !row.description.toLowerCase().includes(search)
-      ) {
-        return false
-      }
-      if (!passesStatusFilter(row, statusFilter)) return false
-      if (!passesAvailabilityFilter(row, availabilityFilter)) return false
-      return true
-    })
-    return sortProtocolRows(filtered, sortKey, sortDirection)
-  }, [searchText, statusFilter, availabilityFilter, sortKey, sortDirection, showHistorical])
+  // The rows a given status and availability choice would show (the other filters as they are).
+  const rowsWith = useCallback(
+    (status: DimensionStatusValue[], availability: AvailabilityFilter) => {
+      const search = searchText.trim().toLowerCase()
+      return PROTOCOL_MATRIX.filter((row) => {
+        // Historical rows (WS12) are migration SOURCES — deprecated protocols
+        // that will never gain a PQC dimension. Hidden by default: they are all
+        // `na`, so leaving them in would turn a fifth of the readiness heatmap
+        // grey and bury the rows that actually have a posture to compare.
+        // A reader who typed a name is looking for that protocol: "IKEv1" or
+        // "SSL 3.0" must find the deprecated row and its migration target rather
+        // than "no protocols match".
+        if (row.historical && !showHistorical && !search) return false
+        if (
+          search &&
+          !row.name.toLowerCase().includes(search) &&
+          !row.description.toLowerCase().includes(search)
+        ) {
+          return false
+        }
+        if (!passesStatusFilter(row, status)) return false
+        if (!passesAvailabilityFilter(row, availability)) return false
+        return true
+      })
+    },
+    [searchText, showHistorical]
+  )
+  const filteredRows = useMemo(
+    () => sortProtocolRows(rowsWith(statusFilter, availabilityFilter), sortKey, sortDirection),
+    [rowsWith, statusFilter, availabilityFilter, sortKey, sortDirection]
+  )
 
   const hasActiveFilters =
     searchText.length > 0 ||
@@ -768,7 +795,7 @@ export function PQCProtocolMatrix({ embedded = false }: PQCProtocolMatrixProps =
   ): DataColumn<ProtocolMatrixRow> => ({
     key,
     header,
-    className: 'w-[180px] max-w-[180px]',
+    className: 'w-[128px] max-w-[128px]',
     phone: key === 'pureKem' || key === 'hybridKem' ? 'meta' : undefined,
     phoneText: (p) => dimensionLabel(p.dimensions[key].value),
     render: (p) => (
@@ -886,359 +913,575 @@ export function PQCProtocolMatrix({ embedded = false }: PQCProtocolMatrixProps =
     },
   ]
 
-  return (
-    <div className="space-y-6">
-      {unknownProtocolId && (
-        <DeepLinkNotice
-          kind="not-found"
-          message={`The linked protocol "${unknownProtocolId}" isn't in the matrix — it may have been renamed or retired. Showing all protocols instead.`}
-          onDismiss={dismissUnknownProtocol}
-        />
+  // ── The ONE filter row: the lens (nothing here maps to a role or a place) and the search ──
+  const lensBar = (
+    <LensBar
+      groupNotMapped
+      dimensions={(['NICE area', 'Role', 'Industry', 'Geography', 'Proficiency'] as const).map(
+        (dimension) => ({ dimension, available: false, options: [], value: null })
       )}
-      {/* Intro panel + view toggle */}
-      <div className="glass-panel space-y-3 p-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex-1 space-y-2">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h2 className="text-lg font-semibold font-display text-heading">
-                PQC Protocol Support Matrix
-              </h2>
-              <span
-                className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] text-muted-foreground"
-                title={`Snapshot date — last manual update to the matrix data file (${PROTOCOL_MATRIX_LAST_UPDATED})`}
-              >
-                <Calendar size={11} />
-                Last updated {PROTOCOL_MATRIX_LAST_UPDATED}
-              </span>
+      onChange={() => undefined}
+    />
+  )
+  const search = {
+    value: searchText,
+    onChange: handleSearchTextChange,
+    label: 'Search protocols',
+    placeholder: 'Search protocols…',
+  }
+
+  // ── The facet column: Status, availability, and the deprecated rows (with counts) ──
+  const STATUS_CHOICES: { id: DimensionStatusValue; label: string }[] = [
+    { id: 'rfc', label: 'RFC (published)' },
+    { id: 'draft', label: 'Draft' },
+    { id: 'experimental', label: 'Experimental' },
+    { id: 'none', label: 'None' },
+    { id: 'na', label: 'N/A' },
+  ]
+  const AVAILABILITY_CHOICES = (Object.keys(AVAILABILITY_LABELS) as AvailabilityFilter[]).filter(
+    (id) => id !== 'all'
+  )
+  const facetGroups: FacetColumnGroup[] = [
+    {
+      id: 'status',
+      title: 'Status',
+      active: statusFilter.length > 0,
+      items: STATUS_CHOICES.map(({ id, label }) => ({
+        id,
+        label,
+        count: rowsWith([id], availabilityFilter).length,
+        pressed: statusFilter.includes(id),
+        onToggle: (on: boolean) =>
+          handleStatusFilterChange(
+            on
+              ? [...statusFilter.filter((v) => v !== id), id]
+              : statusFilter.filter((v) => v !== id)
+          ),
+      })),
+    },
+    {
+      id: 'availability',
+      title: 'Availability',
+      active: availabilityFilter !== 'all',
+      items: AVAILABILITY_CHOICES.map((id) => ({
+        id,
+        label: AVAILABILITY_LABELS[id],
+        count: rowsWith(statusFilter, id).length,
+        pressed: availabilityFilter === id,
+        onToggle: (on: boolean) => handleAvailabilityFilterChange(on ? id : 'all'),
+      })),
+    },
+    {
+      id: 'deprecated',
+      title: 'Deprecated',
+      active: historicalShown,
+      items: [
+        {
+          id: 'show-deprecated',
+          label: revealedBySearch ? 'Deprecated shown by search' : 'Show deprecated',
+          count: HISTORICAL_COUNT,
+          pressed: historicalShown,
+          title: revealedBySearch
+            ? 'Deprecated protocols that match your search are shown. Clear the search to go back to the toggle.'
+            : `The ${HISTORICAL_COUNT} deprecated protocols kept as migration sources (TLS 1.0/1.1, SSL 3.0, DTLS 1.0, IKEv1): each links to the PQC-capable protocol that replaces it`,
+          onToggle: (on: boolean) => {
+            if (!revealedBySearch) setShowHistorical(on)
+          },
+        },
+      ],
+    },
+  ]
+  const facetColumn = <FacetColumn groups={facetGroups} label="Filter the protocols" />
+
+  // ── Filters in force ──
+  const activeFilters: ActiveFilter[] = [
+    ...statusFilter.map((v) => ({
+      id: `status-${v}`,
+      label: `Status: ${STATUS_CHOICES.find((c) => c.id === v)?.label ?? v}`,
+      onClear: () => handleStatusFilterChange(statusFilter.filter((x) => x !== v)),
+    })),
+    ...(availabilityFilter !== 'all'
+      ? [
+          {
+            id: 'availability',
+            label: `Availability: ${AVAILABILITY_LABELS[availabilityFilter]}`,
+            onClear: () => handleAvailabilityFilterChange('all'),
+          },
+        ]
+      : []),
+    ...(showHistorical
+      ? [
+          {
+            id: 'deprecated',
+            label: 'Deprecated shown',
+            onClear: () => setShowHistorical(false),
+          },
+        ]
+      : []),
+    ...(searchText
+      ? [{ id: 'q', label: `Search: ${searchText}`, onClear: () => handleSearchTextChange('') }]
+      : []),
+  ]
+  const clearAll = () => {
+    clearFilters()
+    setShowHistorical(false)
+  }
+
+  const filtersSheet = (
+    <FilterDrawer
+      filterContent={
+        <>
+          {lensBar}
+          {facetColumn}
+        </>
+      }
+      activeFilterCount={activeFilters.length}
+      onClearAll={clearAll}
+    />
+  )
+  const filters = isPhone ? (
+    <div data-filter-part className="flex items-center gap-1.5">
+      {filtersSheet}
+      <div className="min-w-0 flex-1">
+        <FilterRow
+          facetKey="q"
+          facets={[]}
+          value={null}
+          onFacetChange={() => undefined}
+          search={search}
+        />
+      </div>
+    </div>
+  ) : (
+    <FilterRow
+      facetKey="protocol"
+      lens={lensBar}
+      facets={[]}
+      value={null}
+      onFacetChange={() => undefined}
+      search={search}
+    />
+  )
+
+  // ── At a glance: the doors, each narrowing the list ──
+  const shownTotal = historicalShown
+    ? PROTOCOL_MATRIX.length
+    : PROTOCOL_MATRIX.length - HISTORICAL_COUNT
+  const tiles: StatTile[] = [
+    {
+      id: 'tracked',
+      label: 'protocols tracked',
+      value: String(filteredRows.length),
+      hint: filteredRows.length !== shownTotal ? `of ${shownTotal}` : undefined,
+      action: 'See the list ›',
+      pressed: !hasActiveFilters && activeFilters.length === 0,
+      onSelect: clearAll,
+    },
+    {
+      id: 'final',
+      label: 'with a final spec',
+      value: String(rowsWith(['rfc'], 'all').length),
+      action: 'Filter the list ›',
+      pressed: statusFilter.length === 1 && statusFilter[0] === 'rfc',
+      onSelect: () => handleStatusFilterChange(['rfc']),
+    },
+    {
+      id: 'draft',
+      label: 'with a draft spec',
+      value: String(rowsWith(['draft'], 'all').length),
+      action: 'Filter the list ›',
+      pressed: statusFilter.length === 1 && statusFilter[0] === 'draft',
+      onSelect: () => handleStatusFilterChange(['draft']),
+    },
+    {
+      id: 'deployment',
+      label: 'with reviewed deployment evidence',
+      value: String(rowsWith([], 'has-deployment').length),
+      action: 'Filter the list ›',
+      pressed: availabilityFilter === 'has-deployment',
+      onSelect: () => handleAvailabilityFilterChange('has-deployment'),
+    },
+  ]
+  const tilesBlock = (
+    <StatTiles
+      title="At a glance"
+      hideTitle={false}
+      aside={`from ${PROTOCOL_MATRIX.length} protocol records · last updated ${PROTOCOL_MATRIX_LAST_UPDATED}`}
+      tiles={tiles}
+    />
+  )
+
+  // ── The main block's view tools: Heatmap or Rows, the sort order and its direction ──
+  const tools = (
+    <>
+      <ViewSwitch
+        label="Matrix view"
+        options={[
+          { value: 'heatmap', label: 'Heatmap' },
+          { value: 'rows', label: 'Detailed' },
+        ]}
+        value={view}
+        onChange={(v) => {
+          setView(v)
+          updateMatrixParams({ matrixView: v === 'rows' ? 'detailed' : null })
+        }}
+      />
+      <SortControl
+        value={sortKey}
+        onChange={handleSortKeyChange}
+        options={(Object.keys(SORT_LABELS) as SortKey[]).map((id) => ({
+          id,
+          label: SORT_LABELS[id],
+        }))}
+      />
+      <ViewToggle
+        label={sortDirection === 'asc' ? 'Ascending' : 'Descending'}
+        pressed={false}
+        onToggle={() => handleToggleSortDirection()}
+        iconOnlyOnPhone
+      />
+    </>
+  )
+  const intro =
+    'Standardization status (4 PQC dimensions) and availability of open-source and commercial implementations across protocol families. Open a protocol for its latest release and draft, deployments, playground tools and sources.'
+
+  const heatmap = (
+    <DataTable
+      title="PQC Protocol Support Matrix"
+      aside={tools}
+      info={intro}
+      caption="PQC protocol support heatmap: standardisation stage of each protocol for pure KEM, hybrid KEM, pure signature and hybrid signature, with reviewed deployment evidence and playground tools"
+      columns={columns}
+      rows={filteredRows}
+      getTag={protocolTag}
+      onOpen={(tag) => {
+        const row = filteredRows.find((r) => protocolTag(r) === tag)
+        if (row) openProtocol(row)
+      }}
+      openTag={selectedProtocol ? protocolTag(selectedProtocol) : null}
+      rowMarked={(p) => Boolean(p.recommended && highlightRecommended)}
+      rowAttrs={(p) => ({ 'data-deeplink-id': p.id })}
+      emptyThing="protocols"
+      onClearFilters={activeFilters.length > 0 ? clearAll : undefined}
+      flowing
+      cellControls
+    />
+  )
+
+  // Rows: one rich row per protocol; the four dimensions, the counts and the deployment evidence sit behind its ▸.
+  const DIMENSIONS = [
+    ['pureKem', 'Pure KEM'],
+    ['hybridKem', 'Hybrid KEM'],
+    ['pureSig', 'Pure Sig'],
+    ['hybridSig', 'Hybrid Sig'],
+  ] as const
+  const rowsView = (
+    <RecordList
+      title="PQC Protocol Support Matrix"
+      aside={tools}
+      info={intro}
+      rows={filteredRows}
+      toRow={(p) => {
+        const successor = p.supersededByProtocolId
+          ? PROTOCOL_MATRIX.find((r) => r.id === p.supersededByProtocolId)
+          : undefined
+        const live = p.liveDeployments?.length ?? 0
+        return {
+          tag: protocolTag(p),
+          title: p.name,
+          before: <Chip family="category" word="Protocol" />,
+          chips: (
+            <>
+              {p.recommended && (
+                <Chip
+                  family="category"
+                  word="Deployed"
+                  title={
+                    p.recommendedReason ?? 'Reviewed deployment evidence (PQC Today synthesis)'
+                  }
+                />
+              )}
+              <Chip
+                family="category"
+                word={`${rowMaturity(p)}/${rowMaturityMax(p)}`}
+                title="Maturity score: 4 points for each applicable dimension at RFC, fewer for a draft, experimental or none"
+              />
+            </>
+          ),
+          meta: [
+            `${p.ossLibraries.length} OSS · ${p.commercialLibraries.length} commercial · ${live} live`,
+          ],
+          metaLimit: 1,
+          summary: p.description,
+          dataAttrs: { 'data-deeplink-id': p.id },
+          actions: successor ? (
+            <SuccessorButton from={p} successor={successor} onOpen={openProtocol} />
+          ) : undefined,
+          details: (
+            <div className="grid gap-2 sm:grid-cols-2">
+              {DIMENSIONS.map(([key, label]) => (
+                <div key={key} className="flex items-center gap-2">
+                  <span className="type-small w-24 shrink-0 text-muted-foreground">{label}</span>
+                  <DimensionBadge
+                    status={p.dimensions[key]}
+                    compact
+                    blockerNames={effectiveBlockers(p.id)}
+                    granularity={effectiveGranularity}
+                  />
+                </div>
+              ))}
             </div>
-            <p className="text-sm text-muted-foreground">
-              Standardization status (4 PQC dimensions) and availability of open-source and
-              commercial implementations across protocol families. Open a protocol for its latest
-              release and draft, deployments, playground tools and sources.
-            </p>
-          </div>
-        </div>
-        {personaGranularity !== 'full' && (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
+          ),
+        }
+      }}
+      onOpen={(tag) => {
+        const row = filteredRows.find((r) => protocolTag(r) === tag)
+        if (row) openProtocol(row)
+      }}
+      openTag={selectedProtocol ? protocolTag(selectedProtocol) : null}
+      emptyThing="protocols"
+      onClearFilters={activeFilters.length > 0 ? clearAll : undefined}
+    />
+  )
+
+  // ── Closed sections ──
+  const sections: ShapeSection[] = [
+    {
+      id: 'ietf-stage-scale',
+      title: 'IETF stage scale and legend',
+      summary: 'What the stages 0 to 7 and the coarse RFC, Draft, Exp, None and N/A marks mean',
+      content: (
+        <div className="flex flex-col gap-3">
+          {personaGranularity !== 'full' && (
             <StageCollapseToggle
               persona={selectedPersona}
               value={effectiveGranularity}
               onChange={(next) => setGranularityOverride(next === personaGranularity ? null : next)}
             />
-          </div>
-        )}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-[11px]">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowStageHelp((v) => !v)}
-            aria-expanded={showStageHelp}
-            className="h-auto gap-1 px-1 py-0 text-[11px] font-normal text-muted-foreground hover:text-foreground"
-            title="What do the IETF stages mean?"
-          >
-            IETF stage
-            <span className="rounded-full border border-current px-1 text-[9px] font-bold leading-none">
-              i
-            </span>
-          </Button>
-          <div className="inline-flex overflow-hidden rounded-md border border-border text-[10px] tabular-nums">
-            <span className="bg-muted px-1.5 py-0.5 text-muted-foreground" title="0 — no PQC track">
-              0
-            </span>
-            <span
-              className="bg-status-error/15 px-1.5 py-0.5 text-status-error"
-              title="1 — problem identified, no WG draft"
-            >
-              1
-            </span>
-            <span
-              className="bg-status-warning/10 px-1.5 py-0.5 text-status-warning"
-              title="2 — experimental / non-IETF"
-            >
-              2
-            </span>
-            <span
-              className="bg-status-warning/20 px-1.5 py-0.5 text-status-warning"
-              title="3 — Individual Internet-Draft"
-            >
-              3
-            </span>
-            <span
-              className="bg-primary/10 px-1.5 py-0.5 text-primary"
-              title="4 — WG document / WG Last Call"
-            >
-              4
-            </span>
-            <span
-              className="bg-primary/20 px-1.5 py-0.5 text-primary"
-              title="5 — IETF Last Call (whole-IETF community review)"
-            >
-              5
-            </span>
-            <span
-              className="bg-status-success/15 px-1.5 py-0.5 text-status-success"
-              title="6 — IESG review (telechat) / approved · RFC Editor queue"
-            >
-              6
-            </span>
-            <span
-              className="bg-status-success/30 px-1.5 py-0.5 text-status-success"
-              title="7 — RFC published / final spec"
-            >
-              7
-            </span>
-          </div>
-          <span className="text-muted-foreground">0 None → 7 RFC</span>
-          <span className="ml-2 text-muted-foreground">Coarse fallback</span>
-          <span className="rounded border border-status-success/30 bg-status-success/15 px-1.5 py-0.5 text-status-success">
-            ✓ RFC
-          </span>
-          <span className="rounded border border-primary/30 bg-primary/15 px-1.5 py-0.5 text-primary">
-            ⊳ Draft
-          </span>
-          <span className="rounded border border-status-warning/30 bg-status-warning/15 px-1.5 py-0.5 text-status-warning">
-            ⚠ Exp
-          </span>
-          <span className="rounded border border-status-error/30 bg-status-error/10 px-1.5 py-0.5 text-status-error">
-            ✗ None
-          </span>
-          <span className="rounded border border-border bg-muted px-1.5 py-0.5 text-muted-foreground">
-            — N/A
-          </span>
+          )}
+          <StageLegend />
         </div>
-        {showStageHelp && (
-          <div className="mt-1 space-y-1.5 rounded-2xl border border-border bg-card p-3 text-xs text-muted-foreground">
-            <p className="font-semibold text-foreground">
-              PQC Today&apos;s IETF maturity synthesis — earliest → latest
-            </p>
-            <ol className="list-decimal space-y-0.5 pl-4">
-              <li>
-                <span className="text-foreground">Individual draft</span> — one author’s
-                Internet-Draft <span className="tabular-nums">(stage 3)</span>.
-              </li>
-              <li>
-                <span className="text-foreground">Working group adopts it</span> — the WG takes
-                ownership <span className="tabular-nums">(stage 4)</span>.
-              </li>
-              <li>
-                <span className="text-foreground">WG Last Call</span> — the WG agrees it looks done{' '}
-                <span className="tabular-nums">(stage 4)</span>.
-              </li>
-              <li>
-                <span className="text-foreground">IETF Last Call</span> — the whole IETF community
-                gets ~2 weeks to object <span className="tabular-nums">(stage 5)</span>.
-              </li>
-              <li>
-                <span className="text-foreground">IESG review</span> — the steering group / Area
-                Directors vote, usually on a scheduled “telechat”{' '}
-                <span className="tabular-nums">(stage 6)</span>.
-              </li>
-              <li>
-                <span className="text-foreground">Approved → RFC Editor queue</span> — copyedit and
-                final checks <span className="tabular-nums">(stage 6)</span>.
-              </li>
-              <li>
-                <span className="text-foreground">Published as an RFC</span> — the final spec{' '}
-                <span className="tabular-nums">(stage 7)</span>.
-              </li>
-            </ol>
-            <p>
-              The 0–7 colours track exactly this order (IESG review correctly outranks IETF Last
-              Call). Non-IETF rows — OASIS PKCS#11 / KMIP, Signal, Sigstore — sit off this ladder
-              and use the coarse RFC / Draft / Exp colours instead.
-            </p>
-          </div>
-        )}
-      </div>
+      ),
+    },
+    ...(RECOMMENDED_ROWS.length > 0
+      ? [
+          {
+            id: 'reviewed-deployment-evidence',
+            title: 'Reviewed deployment evidence (PQC Today synthesis)',
+            summary: 'The protocols whose PQC profile is reviewed as deployed',
+            count: RECOMMENDED_ROWS.length,
+            content: (
+              <CardGrid
+                title="Reviewed deployment evidence"
+                hideTitle
+                cards={RECOMMENDED_ROWS.map((p) => ({
+                  id: p.id,
+                  title: p.name,
+                  chips: <Chip family="category" word="Deployed" />,
+                  body: p.recommendedReason,
+                  action: {
+                    label: 'Open',
+                    onClick: () => openProtocol(p),
+                    ariaLabel: `Open ${p.name}`,
+                  },
+                }))}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(TRANSPORT_ISSUES.length > 0
+      ? [
+          {
+            id: 'transport-layer-blockers',
+            title: 'Transport-layer blockers',
+            summary: 'Cross-cutting issues that affect PQC handshake performance',
+            count: TRANSPORT_ISSUES.length,
+            content: (
+              <AccordionGroup
+                title="Transport-layer blockers"
+                hideTitle
+                items={TRANSPORT_ISSUES.map((issue) => ({
+                  id: issue.id,
+                  title: issue.name,
+                  content: (
+                    <div className="flex flex-col gap-2">
+                      <p className="type-body">{issue.description}</p>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="type-small text-muted-foreground">Affects:</span>
+                        {issue.affectedProtocolIds.map((pid) => (
+                          <Chip
+                            key={pid}
+                            family="category"
+                            word={PROTOCOL_MATRIX.find((p) => p.id === pid)?.name ?? pid}
+                          />
+                        ))}
+                      </div>
+                      {issue.referenceUrl && (
+                        <a
+                          href={issue.referenceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="type-small font-semibold text-primary-legible underline underline-offset-4"
+                          aria-label={`Source for ${issue.name}`}
+                        >
+                          Source
+                        </a>
+                      )}
+                    </div>
+                  ),
+                }))}
+              />
+            ),
+          },
+        ]
+      : []),
+  ]
 
-      {/* Filter & sort toolbar — single row, no inline labels (dropdowns self-describe) */}
-      <div className="glass-panel rounded-2xl flex flex-wrap items-center gap-2 p-2">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search
-            size={14}
-            className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
-          />
-          <Input
-            type="search"
-            value={searchText}
-            onChange={(e) => handleSearchTextChange(e.target.value)}
-            placeholder="Search protocols…"
-            className="pl-8 h-9"
-            aria-label="Search protocols"
-          />
-        </div>
+  const unknownNotice = unknownProtocolId ? (
+    <div data-notice>
+      <DeepLinkNotice
+        kind="not-found"
+        message={`The linked protocol "${unknownProtocolId}" isn't in the matrix — it may have been renamed or retired. Showing all protocols instead.`}
+        onDismiss={dismissUnknownProtocol}
+      />
+    </div>
+  ) : null
 
-        <FilterDropdown
-          items={[
-            { id: 'rfc', label: '✓ RFC (published)' },
-            { id: 'draft', label: '⊳ Draft' },
-            { id: 'experimental', label: '⚠ Experimental' },
-            { id: 'none', label: '✗ None' },
-            { id: 'na', label: '— N/A' },
-          ]}
-          selectedId=""
-          onSelect={() => undefined}
-          multiSelectedIds={statusFilter}
-          onMultiSelect={(ids) => handleStatusFilterChange(ids as DimensionStatusValue[])}
-          defaultLabel="Status"
-          size="sm"
+  return (
+    <AlgorithmsTabFrame
+      shell={shell}
+      tabNotice={unknownNotice}
+      filters={filters}
+      activeFilters={{ filters: activeFilters, onClearAll: clearAll }}
+      tiles={tilesBlock}
+      facets={isPhone ? undefined : facetColumn}
+      facetsLabel="Filter the protocols"
+      main={view === 'rows' ? rowsView : heatmap}
+      sections={sections}
+      viewer={
+        <ProtocolViewer
+          protocol={selectedProtocol}
+          onClose={closeProtocol}
+          onSelectProtocol={openProtocol}
         />
+      }
+    />
+  )
+}
 
-        <FilterDropdown
-          items={[
-            { id: 'all', label: 'All rows' },
-            { id: 'has-oss', label: 'Has OSS' },
-            { id: 'no-oss', label: 'No OSS' },
-            { id: 'has-commercial', label: 'Has commercial' },
-            { id: 'no-commercial', label: 'No commercial' },
-            { id: 'has-playground', label: 'Has playground' },
-            { id: 'has-deployment', label: 'Has live deployment' },
-            { id: 'has-availability', label: 'Has vendor availability evidence' },
-            { id: 'no-deployment', label: 'No reviewed deployment evidence' },
-          ]}
-          selectedId={availabilityFilter}
-          onSelect={(id) => handleAvailabilityFilterChange(id as AvailabilityFilter)}
-          defaultLabel="Filter"
-          size="sm"
-        />
-
-        <div className="inline-flex items-center gap-0.5 rounded-md border border-border bg-card">
-          <FilterDropdown
-            items={[
-              { id: 'matrix', label: 'Matrix order' },
-              { id: 'name', label: 'Name' },
-              { id: 'maturity', label: 'Maturity score' },
-              { id: 'oss', label: 'OSS count' },
-              { id: 'commercial', label: 'Commercial count' },
-              { id: 'deployments', label: 'Live deployments' },
-            ]}
-            selectedId={sortKey}
-            onSelect={(id) => handleSortKeyChange(id as SortKey)}
-            defaultLabel="Sort"
-            size="sm"
-            variant="ghost"
-          />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={handleToggleSortDirection}
-            className="h-7 w-7"
-            aria-label={`Sort ${sortDirection === 'asc' ? 'ascending' : 'descending'} — click to reverse`}
-            title={`Sort ${sortDirection === 'asc' ? 'ascending' : 'descending'}`}
+/** The IETF stage scale 0 to 7, the coarse fallback marks, and the stages in order. */
+function StageLegend() {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+        <span className="text-muted-foreground">IETF stage</span>
+        <div className="inline-flex overflow-hidden rounded-md border border-border text-[10px] tabular-nums">
+          <span className="bg-muted px-1.5 py-0.5 text-muted-foreground" title="0 — no PQC track">
+            0
+          </span>
+          <span
+            className="bg-status-error/15 px-1.5 py-0.5 text-status-error"
+            title="1 — problem identified, no WG draft"
           >
-            {sortDirection === 'asc' ? (
-              <ArrowUp size={12} className="text-primary" />
-            ) : (
-              <ArrowDown size={12} className="text-primary" />
-            )}
-          </Button>
+            1
+          </span>
+          <span
+            className="bg-status-warning/10 px-1.5 py-0.5 text-status-warning"
+            title="2 — experimental / non-IETF"
+          >
+            2
+          </span>
+          <span
+            className="bg-status-warning/20 px-1.5 py-0.5 text-status-warning"
+            title="3 — Individual Internet-Draft"
+          >
+            3
+          </span>
+          <span
+            className="bg-primary/10 px-1.5 py-0.5 text-primary"
+            title="4 — WG document / WG Last Call"
+          >
+            4
+          </span>
+          <span
+            className="bg-primary/20 px-1.5 py-0.5 text-primary"
+            title="5 — IETF Last Call (whole-IETF community review)"
+          >
+            5
+          </span>
+          <span
+            className="bg-status-success/15 px-1.5 py-0.5 text-status-success"
+            title="6 — IESG review (telechat) / approved · RFC Editor queue"
+          >
+            6
+          </span>
+          <span
+            className="bg-status-success/30 px-1.5 py-0.5 text-status-success"
+            title="7 — RFC published / final spec"
+          >
+            7
+          </span>
         </div>
-
-        {hasActiveFilters && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={clearFilters}
-            className="h-9 gap-1 text-muted-foreground hover:text-foreground"
-            aria-label="Clear all filters"
-            title="Clear all filters"
-          >
-            <X size={12} />
-            Clear
-          </Button>
-        )}
-
-        {/* WS12: deprecated migration sources, off by default. They have no PQC
-            dimension by definition, so showing them unasked would grey out a
-            fifth of the readiness heatmap. */}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setShowHistorical((v) => !v)}
-          disabled={revealedBySearch}
-          className={`h-9 gap-1 ${historicalShown ? 'border-primary/40 text-primary' : 'text-muted-foreground hover:text-foreground'}`}
-          aria-pressed={historicalShown}
-          title={
-            revealedBySearch
-              ? 'Deprecated protocols that match your search are shown. Clear the search to go back to the toggle.'
-              : showHistorical
-                ? 'Hide deprecated protocols (TLS 1.0/1.1, SSL 3.0, DTLS 1.0, IKEv1)'
-                : `Show the ${HISTORICAL_COUNT} deprecated protocols kept as migration sources — each links to the PQC-capable protocol that replaces it`
-          }
-        >
-          <History size={12} />
-          {revealedBySearch
-            ? `Deprecated shown by search (${HISTORICAL_COUNT})`
-            : `${showHistorical ? 'Hide' : 'Show'} deprecated (${HISTORICAL_COUNT})`}
-        </Button>
-
-        <span className="ml-auto whitespace-nowrap text-xs text-muted-foreground">
-          <span className="font-semibold text-foreground">{filteredRows.length}</span>
-          <span className="mx-1">/</span>
-          <span className="font-semibold text-foreground">
-            {historicalShown ? PROTOCOL_MATRIX.length : PROTOCOL_MATRIX.length - HISTORICAL_COUNT}
-          </span>{' '}
-          rows
+        <span className="text-muted-foreground">0 None → 7 RFC</span>
+        <span className="ml-2 text-muted-foreground">Coarse fallback</span>
+        <span className="rounded border border-status-success/30 bg-status-success/15 px-1.5 py-0.5 text-status-success">
+          ✓ RFC
+        </span>
+        <span className="rounded border border-primary/30 bg-primary/15 px-1.5 py-0.5 text-primary">
+          ⊳ Draft
+        </span>
+        <span className="rounded border border-status-warning/30 bg-status-warning/15 px-1.5 py-0.5 text-status-warning">
+          ⚠ Exp
+        </span>
+        <span className="rounded border border-status-error/30 bg-status-error/10 px-1.5 py-0.5 text-status-error">
+          ✗ None
+        </span>
+        <span className="rounded border border-border bg-muted px-1.5 py-0.5 text-muted-foreground">
+          — N/A
         </span>
       </div>
-
-      <DataTable
-        title="PQC protocol support matrix"
-        hideTitle
-        caption="PQC protocol support heatmap: standardisation stage of each protocol for pure KEM, hybrid KEM, pure signature and hybrid signature, with reviewed deployment evidence and playground tools"
-        columns={columns}
-        rows={filteredRows}
-        getTag={protocolTag}
-        onOpen={(tag) => {
-          const row = filteredRows.find((r) => protocolTag(r) === tag)
-          if (row) openProtocol(row)
-        }}
-        openTag={selectedProtocol ? protocolTag(selectedProtocol) : null}
-        rowMarked={(p) => Boolean(p.recommended && highlightRecommended)}
-        rowAttrs={(p) => ({ 'data-deeplink-id': p.id })}
-        emptyThing="protocols"
-        onClearFilters={hasActiveFilters ? clearFilters : undefined}
-        cellControls
-      />
-
-      {/* Transport-layer blockers: cross-cutting issues that affect PQC handshake performance */}
-      {TRANSPORT_ISSUES.length > 0 && (
-        <CardGrid
-          title={`Transport-Layer Blockers (${TRANSPORT_ISSUES.length})`}
-          cards={TRANSPORT_ISSUES.map((issue) => ({
-            id: issue.id,
-            title: issue.name,
-            body: (
-              <>
-                <span>{issue.description}</span>
-                <span className="mt-1 block type-small text-muted-foreground">
-                  <strong>Affects:</strong>{' '}
-                  {issue.affectedProtocolIds
-                    .map((pid) => PROTOCOL_MATRIX.find((p) => p.id === pid)?.name ?? pid)
-                    .join(', ')}
-                </span>
-              </>
-            ),
-            action: issue.referenceUrl
-              ? {
-                  label: 'Source',
-                  href: issue.referenceUrl,
-                  external: true,
-                  ariaLabel: `Source for ${issue.name}`,
-                }
-              : undefined,
-          }))}
-        />
-      )}
-
-      {/* The protocol in the one record viewer */}
-      <ProtocolViewer
-        protocol={selectedProtocol}
-        onClose={closeProtocol}
-        onSelectProtocol={openProtocol}
-      />
+      <div className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+        <p className="font-semibold text-foreground">
+          PQC Today&apos;s IETF maturity synthesis — earliest → latest
+        </p>
+        <ol className="list-decimal space-y-0.5 pl-4">
+          <li>
+            <span className="text-foreground">Individual draft</span> — one author’s Internet-Draft{' '}
+            <span className="tabular-nums">(stage 3)</span>.
+          </li>
+          <li>
+            <span className="text-foreground">Working group adopts it</span> — the WG takes
+            ownership <span className="tabular-nums">(stage 4)</span>.
+          </li>
+          <li>
+            <span className="text-foreground">WG Last Call</span> — the WG agrees it looks done{' '}
+            <span className="tabular-nums">(stage 4)</span>.
+          </li>
+          <li>
+            <span className="text-foreground">IETF Last Call</span> — the whole IETF community gets
+            ~2 weeks to object <span className="tabular-nums">(stage 5)</span>.
+          </li>
+          <li>
+            <span className="text-foreground">IESG review</span> — the steering group / Area
+            Directors vote, usually on a scheduled “telechat”{' '}
+            <span className="tabular-nums">(stage 6)</span>.
+          </li>
+          <li>
+            <span className="text-foreground">Approved → RFC Editor queue</span> — copyedit and
+            final checks <span className="tabular-nums">(stage 6)</span>.
+          </li>
+          <li>
+            <span className="text-foreground">Published as an RFC</span> — the final spec{' '}
+            <span className="tabular-nums">(stage 7)</span>.
+          </li>
+        </ol>
+        <p>
+          The 0–7 colours track exactly this order (IESG review correctly outranks IETF Last Call).
+          Non-IETF rows — OASIS PKCS#11 / KMIP, Signal, Sigstore — sit off this ladder and use the
+          coarse RFC / Draft / Exp colours instead.
+        </p>
+      </div>
     </div>
   )
 }
