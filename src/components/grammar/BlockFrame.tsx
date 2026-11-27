@@ -31,6 +31,10 @@ export interface BlockStateProps {
   partialNote?: string
   /** Loading: a skeleton in the block's own shape; the default is three bars. */
   skeleton?: React.ReactNode
+  /** Error: the thing that did not load, in words ("documents"): "We couldn't load documents." Defaults to the block's title. */
+  errorThing?: string
+  /** Empty: a second sentence after the first ("Nothing has been recorded here yet."), in place of the active-filter line. */
+  emptyNote?: string
   /**
    * Empty, for a block with no filters on: why nothing shows. The block then draws the fixed empty
    * state ("No [thing] yet." and one line on why) instead of the filter sentence.
@@ -43,6 +47,8 @@ export interface BlockFrameProps extends BlockStateProps {
   title: string
   /** Hides the heading visually but keeps it for assistive technology. */
   hideTitle?: boolean
+  /** Small text at the right of the heading line ("standards and documents", "most linked first", "loading…"). Shown in every state. */
+  aside?: React.ReactNode
   className?: string
   /** One line under the heading that says what the block holds (Small style). Shown in every state. */
   description?: React.ReactNode
@@ -51,11 +57,19 @@ export interface BlockFrameProps extends BlockStateProps {
   children?: React.ReactNode
 }
 
-export function BlockSkeleton({ rows = 3 }: { rows?: number }) {
+/** Bars in the block's own shape: `rows` bars (the last one shorter) of `height` px. */
+export function BlockSkeleton({ rows = 4, height = 38 }: { rows?: number; height?: number }) {
   return (
-    <div className="flex flex-col gap-2" data-skeleton>
+    <div className="flex flex-col gap-3" data-skeleton>
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="h-10 rounded-2xl bg-muted motion-safe:animate-pulse" />
+        <div
+          key={i}
+          style={{ height }}
+          className={cn(
+            'rounded-xl bg-muted motion-safe:animate-pulse',
+            i === rows - 1 && rows > 1 && 'w-4/5'
+          )}
+        />
       ))}
     </div>
   )
@@ -64,6 +78,7 @@ export function BlockSkeleton({ rows = 3 }: { rows?: number }) {
 export function BlockFrame({
   title,
   hideTitle,
+  aside,
   status = 'ready',
   emptyThing = 'records',
   activeFilter,
@@ -74,6 +89,8 @@ export function BlockFrame({
   partialNote,
   skeleton,
   emptyReason,
+  errorThing,
+  emptyNote,
   className,
   description,
   dataAttrs,
@@ -86,12 +103,25 @@ export function BlockFrame({
       aria-labelledby={headingId}
       aria-busy={status === 'loading' ? true : undefined}
       data-block-status={status}
-      className={cn('flex flex-col gap-3', className)}
+      className={cn('flex flex-col gap-2', className)}
       {...dataAttrs}
     >
-      <Heading id={headingId} className={cn('type-block-title', hideTitle && 'sr-only')}>
-        {title}
-      </Heading>
+      {hideTitle ? (
+        <Heading id={headingId} className="type-block-title sr-only">
+          {title}
+        </Heading>
+      ) : (
+        <div className="flex items-baseline gap-2.5">
+          <Heading id={headingId} className="type-section-title flex-1 text-heading">
+            {title}
+          </Heading>
+          {(status === 'loading' ? 'loading…' : aside) && (
+            <span className="type-small text-muted-foreground">
+              {status === 'loading' ? 'loading…' : aside}
+            </span>
+          )}
+        </div>
+      )}
       {description && <p className="type-small text-muted-foreground">{description}</p>}
       {status === 'loading' && (
         <div role="status" aria-label={`Loading ${title}`}>
@@ -100,21 +130,32 @@ export function BlockFrame({
       )}
       {status === 'empty' && emptyReason && <EmptyState thing={emptyThing} reason={emptyReason} />}
       {status === 'empty' && !emptyReason && (
-        <div className="flex flex-col items-start gap-2 py-2">
-          <p className="type-body font-semibold">No {emptyThing} match these filters.</p>
-          {activeFilter && <p className="type-small text-muted-foreground">{activeFilter}</p>}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-dashed border-border bg-card px-3 py-2.5">
+          <p className="type-body font-bold">No {emptyThing} match these filters.</p>
+          {(emptyNote ?? activeFilter) && (
+            <p className="type-body text-muted-foreground">{emptyNote ?? activeFilter}</p>
+          )}
           {onClearFilters ? (
-            <RoleButton onClick={onClearFilters}>{verbLabel('clearFilters')}</RoleButton>
+            <RoleButton emphasis={emptyNote ? 'quiet' : 'secondary'} onClick={onClearFilters}>
+              {verbLabel('clearFilters')}
+            </RoleButton>
           ) : onSuggest ? (
-            <RoleButton onClick={onSuggest}>{verbLabel('suggestRecord')}</RoleButton>
+            <RoleButton emphasis={emptyNote ? 'quiet' : 'secondary'} onClick={onSuggest}>
+              {verbLabel('suggestRecord')}
+            </RoleButton>
           ) : null}
         </div>
       )}
       {status === 'error' && (
-        <div role="alert" className="flex flex-col items-start gap-2 py-2">
-          <p className="type-body font-semibold">
-            We couldn&rsquo;t load {title}. The rest of the page still works. Nothing you chose was
-            lost.
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border-2 border-chip-critical-border bg-card px-3 py-2.5"
+        >
+          <p className="type-body">
+            <b>We couldn&rsquo;t load {errorThing ?? title}.</b>{' '}
+            <span className="text-muted-foreground">
+              The rest of the page still works. Nothing you chose was lost.
+            </span>
           </p>
           <div className="flex flex-wrap gap-2">
             {onRetry && <RoleButton onClick={onRetry}>{verbLabel('tryAgain')}</RoleButton>}

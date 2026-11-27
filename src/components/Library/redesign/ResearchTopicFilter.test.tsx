@@ -12,6 +12,7 @@ import { ResearchTopicFilter } from './ResearchTopicFilter'
 import { matchesLibraryFilters, type LibraryFilterState } from './useLibraryPipeline'
 import { libraryWideningFor } from './libraryDeepLink'
 import { LibraryViewRedesign } from './LibraryViewRedesign'
+import { shownTotal } from './libraryTestHelpers'
 
 vi.mock('@/hooks/useIsMobileShell', () => ({ useIsMobileShell: () => false }))
 
@@ -114,10 +115,7 @@ function renderPage(query: string) {
   )
 }
 
-const shownCount = () => {
-  const el = screen.getByText(/^[\d,]+ documents?$/)
-  return Number(el.textContent!.split(' ')[0].replace(/,/g, ''))
-}
+const shownCount = shownTotal
 
 describe('Library page — research topic facet', { timeout: 90_000 }, () => {
   beforeEach(() => usePersonaStore.getState().setPersona(null))
@@ -148,7 +146,8 @@ describe('Library page — research topic facet', { timeout: 90_000 }, () => {
 
     renderPage('?topic=cryptanalysis&prefs=off')
     expect(shownCount()).toBe(expected)
-    // The facet is shown (Advanced opens by itself while a facet in it is set).
+    // The facet is shown in the Filters sheet.
+    fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     expect(screen.getByRole('button', { name: 'Research topic' })).toBeInTheDocument()
 
     fireEvent.click(

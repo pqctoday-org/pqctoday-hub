@@ -33,7 +33,7 @@ describe('LibraryViewRedesign (grammar)', { timeout: 60_000 }, () => {
     renderAt('?prefs=off')
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(
-      screen.getByText(`${libraryData.length.toLocaleString('en-GB')} documents`)
+      screen.getByText(`${libraryData.length.toLocaleString('en-GB')} records`)
     ).toBeInTheDocument()
   })
 
@@ -49,11 +49,14 @@ describe('LibraryViewRedesign (grammar)', { timeout: 60_000 }, () => {
     ).toBeInTheDocument()
   })
 
-  it('the category facet writes ?type=<slug> and the cards/table switch writes ?view=table', () => {
-    renderAt('?prefs=off')
+  it('the type facet writes ?type=<slug> and the cards/table switch (in the Filters sheet) writes ?view=table', () => {
+    renderAt('')
     const filter = within(screen.getByRole('group', { name: 'Filter' }))
-    fireEvent.click(filter.getAllByRole('button')[0])
+    // The first pill is All; the next is the document type with most documents.
+    expect(filter.getAllByRole('button')[0]).toHaveTextContent('All')
+    fireEvent.click(filter.getAllByRole('button')[1])
     expect(params().get('type')).toMatch(/^[a-z0-9-]+$/)
+    fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Table' }))
     expect(params().get('view')).toBe('table')
     expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(
@@ -69,7 +72,7 @@ describe('LibraryViewRedesign (grammar)', { timeout: 60_000 }, () => {
 
   it('a search with no match shows the empty state with Clear filters', () => {
     renderAt('?prefs=off&q=zzzz-no-such-document')
-    expect(screen.getByText(/No documents match these filters/)).toBeInTheDocument()
+    expect(screen.getByText(/No library records match these filters/)).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Clear filters' }).length).toBeGreaterThan(0)
   })
 })

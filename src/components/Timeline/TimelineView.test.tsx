@@ -56,7 +56,7 @@ describe('TimelineView', () => {
     )
     const sum = tiles.reduce(
       (n, li) =>
-        n + Number(li.querySelector('.type-section-title')?.textContent?.replace(/,/g, '') ?? 0),
+        n + Number(li.querySelector('[data-tile-value]')?.textContent?.replace(/,/g, '') ?? 0),
       0
     )
     expect(sum).toBe(TOTAL)
@@ -65,11 +65,11 @@ describe('TimelineView', () => {
   it('has an Africa tile, no leftover tile, and the tiles total every event', () => {
     renderAt()
     const tiles = within(screen.getByRole('region', { name: 'Events by region' }))
-    expect(tiles.getByRole('button', { name: /^Africa/ })).toBeInTheDocument()
+    expect(tiles.getByRole('button', { name: /Africa/ })).toBeInTheDocument()
     expect(tiles.queryByText('Other places')).not.toBeInTheDocument()
     const values = tiles
       .getAllByRole('listitem')
-      .map((li) => Number(li.querySelector('.type-section-title')?.textContent?.replace(/,/g, '')))
+      .map((li) => Number(li.querySelector('[data-tile-value]')?.textContent?.replace(/,/g, '')))
     expect(values.reduce((a, b) => a + b, 0)).toBe(TOTAL)
   })
 
@@ -77,7 +77,7 @@ describe('TimelineView', () => {
     renderAt()
     fireEvent.click(
       within(screen.getByRole('region', { name: 'Events by region' })).getByRole('button', {
-        name: /^EU/i,
+        name: /EU/i,
       })
     )
     expect(

@@ -48,6 +48,11 @@ interface FilterDropdownProps {
    * would be a dead option.
    */
   hideDefaultOption?: boolean
+  /**
+   * Draws the trigger as a lens pill (the page mockups' "Role ▾"): the name, a triangle, and the
+   * choice after the name once one is made. No box around it and no icon. Lens bars use it.
+   */
+  pill?: string
 }
 
 export const FilterDropdown: React.FC<FilterDropdownProps> = ({
@@ -68,6 +73,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
   triggerId,
   disabled = false,
   hideDefaultOption = false,
+  pill,
 }) => {
   const [isOpen, setIsOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -424,6 +430,49 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
     )
   }
 
+  const pillChoice = isMulti
+    ? multiCount === 0
+      ? null
+      : multiButtonLabel
+    : isDefaultSelected
+      ? null
+      : selectedItem?.label
+  const renderPillButton = () => (
+    <Button
+      variant="ghost"
+      ref={buttonRef}
+      id={triggerId}
+      data-testid="filter-dropdown"
+      data-lens-pill
+      disabled={disabled}
+      onClick={() => {
+        if (!isOpen) {
+          const rect = buttonRef.current?.getBoundingClientRect()
+          if (rect) {
+            setMenuPos({ top: rect.bottom, left: rect.left, minWidth: rect.width })
+          }
+        }
+        setIsOpen((prev) => !prev)
+      }}
+      onKeyDown={handleKeyDown}
+      aria-haspopup="listbox"
+      aria-expanded={isOpen}
+      aria-controls={isOpen ? listboxId : undefined}
+      aria-label={ariaLabel ?? pill}
+      className={clsx(
+        'inline-flex h-auto min-h-[32px] max-md:min-h-[44px] w-auto max-w-full items-center gap-1 rounded-full border-2 border-ink px-3.5 py-1 text-[12.5px] font-bold text-foreground',
+        'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+        pillChoice ? 'bg-highlight border-highlight-border' : 'bg-card hover:bg-muted/50'
+      )}
+    >
+      <span className="min-w-0 truncate">
+        {pill}
+        {pillChoice ? `: ${pillChoice}` : ''}
+      </span>
+      <span aria-hidden="true">▾</span>
+    </Button>
+  )
+
   const renderButton = () => (
     <Button
       variant="ghost"
@@ -489,6 +538,17 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
       />
     </Button>
   )
+
+  if (pill) {
+    return (
+      <div className={clsx('relative z-10 max-w-full min-w-0', className)} ref={dropdownRef}>
+        <div className="relative min-w-0">
+          {renderPillButton()}
+          {isOpen && renderMenu()}
+        </div>
+      </div>
+    )
+  }
 
   return (
     // max-w-full min-w-0 (2026-10-03): as a flex/grid child the root sized to its

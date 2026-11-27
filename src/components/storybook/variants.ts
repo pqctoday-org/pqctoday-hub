@@ -63,12 +63,12 @@ export const storyButtonVariants = cva(
 
 /** Chip: pill, chip fill. Interactive chips carry the 2px ink outline; static labels have none. */
 export const chipVariants = cva(
-  'inline-flex items-center gap-1 rounded-full bg-chip text-chip-foreground font-bold text-xs leading-none',
+  'inline-flex items-center gap-1 rounded-full font-bold text-xs leading-none',
   {
     variants: {
       interactive: {
-        true: `min-h-[32px] px-3 py-1.5 border-2 border-ink cursor-pointer ${focusRing} aria-pressed:bg-highlight aria-pressed:text-heading aria-pressed:border-highlight-border`,
-        false: 'px-3 py-1.5',
+        true: `min-h-[32px] px-3.5 py-1 text-[12.5px] border-2 border-ink bg-card text-card-foreground cursor-pointer ${focusRing} aria-pressed:bg-highlight aria-pressed:text-foreground aria-pressed:border-highlight-border`,
+        false: 'px-3 py-1.5 bg-chip text-chip-foreground',
       },
     },
     defaultVariants: { interactive: false },

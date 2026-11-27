@@ -260,7 +260,7 @@ describe('MobileLearnScreen: Browse all and Guided are on the phone', () => {
   it('ignores a track that is not in the catalogue (the assistant used to name an "Executive" track)', () => {
     renderScreen('/learn?mode=browse&track=Executive')
     for (const pill of within(screen.getByRole('group', { name: 'Filter' })).getAllByRole('button'))
-      expect(pill).toHaveAttribute('aria-pressed', 'false')
+      expect(pill).toHaveAttribute('aria-pressed', pill.textContent === 'All' ? 'true' : 'false')
     expect(within(screen.getByTestId('mobile-browse-list')).getAllByRole('link')).toHaveLength(
       TOTAL_MODULE_COUNT
     )

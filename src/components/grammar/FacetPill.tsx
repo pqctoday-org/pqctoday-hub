@@ -48,7 +48,7 @@ export function FacetPill({
       {icon}
       {label}
       {count !== undefined && (
-        <span className="font-semibold" data-facet-count>
+        <span className="font-semibold text-muted-foreground" data-facet-count>
           {count}
         </span>
       )}

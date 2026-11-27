@@ -13,6 +13,8 @@ export interface GeoOption {
 interface GeoFilterProps {
   options: GeoOption[]
   className?: string
+  /** Draws the control as a lens pill with this name ("Geography ▾"). */
+  pill?: string
   /** Optional URL-param source override (for the sim embed). Defaults to useSearchParams. */
   params?: URLSearchParams
   setParams?: ReturnType<typeof useSearchParams>[1]
@@ -28,6 +30,7 @@ const OVERLAY_OPTIONS: FilterDropdownItem[] = [
 export function GeoFilter({
   options,
   className,
+  pill,
   params: paramsProp,
   setParams: setParamsProp,
 }: GeoFilterProps) {
@@ -66,6 +69,7 @@ export function GeoFilter({
       defaultIcon={<Globe size={14} className="text-primary" />}
       searchable={items.length > 8}
       className={className}
+      pill={pill}
     />
   )
 }

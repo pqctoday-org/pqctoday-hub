@@ -30,23 +30,23 @@ export const LIBRARY_PERSONAS: { id: PersonaId; label: string }[] = [
  * the initial value when the URL is silent (still live — see the header
  * comment above).
  *
- * Every persona currently maps to the same value, `'published'`: a reader
- * asking "what is newest here" means the document's own publication date,
- * not the catalog's activity date or a reference-ID ordering. The per-persona
+ * Every persona currently maps to the same value, `'mostCited'` ("most linked
+ * first", as the Library design shows): the documents other documents depend on
+ * lead the list. A reader who wants the newest chooses Publication date. The per-persona
  * keys are kept (rather than collapsing to one constant) so a future editorial
  * decision to differentiate again doesn't have to rebuild this shape. */
 export const LIBRARY_DEFAULT_SORT_BY_PERSONA: Record<PersonaId, SortOption> = {
-  executive: 'published',
-  grc: 'published',
-  developer: 'published',
-  architect: 'published',
-  researcher: 'published',
-  'cert-engineer': 'published',
-  ops: 'published',
-  curious: 'published',
+  executive: 'mostCited',
+  grc: 'mostCited',
+  developer: 'mostCited',
+  architect: 'mostCited',
+  researcher: 'mostCited',
+  'cert-engineer': 'mostCited',
+  ops: 'mostCited',
+  curious: 'mostCited',
 }
 
 export function libraryDefaultSortForPersona(persona: PersonaId | null | undefined): SortOption {
-  if (!persona) return 'published'
-  return LIBRARY_DEFAULT_SORT_BY_PERSONA[persona] ?? 'published' // eslint-disable-line security/detect-object-injection
+  if (!persona) return 'mostCited'
+  return LIBRARY_DEFAULT_SORT_BY_PERSONA[persona] ?? 'mostCited' // eslint-disable-line security/detect-object-injection
 }

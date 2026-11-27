@@ -94,9 +94,9 @@ describe('Chip', () => {
     )
   })
 
-  it('renders a category with any text in neutral', () => {
+  it('renders a category with any text in the info tone', () => {
     render(<Chip family="category" word="Public sector" />)
-    expect(screen.getByText('Public sector')).toHaveAttribute('data-chip-tone', 'neutral')
+    expect(screen.getByText('Public sector')).toHaveAttribute('data-chip-tone', 'info')
   })
 
   it('renders nothing for a word its family does not hold', () => {

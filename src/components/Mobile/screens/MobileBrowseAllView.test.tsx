@@ -193,10 +193,11 @@ describe('MobileBrowseAllView — track chips and the address', () => {
     (track) => {
       renderBrowse(`/learn?mode=browse&track=${track}`)
       expect(rows()).toHaveLength(TOTAL_MODULE_COUNT)
+      // The All pill is the one that is on; every track pill is off.
       for (const pill of within(screen.getByRole('group', { name: 'Filter' })).getAllByRole(
         'button'
       ))
-        expect(pill).toHaveAttribute('aria-pressed', 'false')
+        expect(pill).toHaveAttribute('aria-pressed', pill.textContent === 'All' ? 'true' : 'false')
     }
   )
 

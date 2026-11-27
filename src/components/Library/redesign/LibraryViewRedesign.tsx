@@ -59,7 +59,9 @@ import { resolveLibraryDeepLink, libraryWideningFor, topicParamAsSearch } from '
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
 import { logLibrarySearch } from '@/utils/analytics'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { EvidenceBundlePanel } from '@/components/shared/EvidenceBundlePanel'
 import { BookmarksToCollection } from '@/components/shared/research/BookmarksToCollection'
 import { ChangedSinceSaved } from '@/components/shared/research/ChangedSinceSaved'
@@ -74,24 +76,41 @@ import { formatDataSourceLine, formatDate } from '@/lib/format'
 import {
   Chip,
   DataTable,
-  Expander,
   FacetPill,
   FilterRow,
+  LensBar,
   PageHeader,
   RecordList,
   RoleButton,
+  StatTiles,
   slugify,
+  type BlockStatus,
   type DataColumn,
 } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { LibraryRecordViewer, libraryTag } from '../LibraryRecordViewer'
 import { libraryLifecycleChip } from './libraryChips'
+import {
+  LENS_PARAMS,
+  STATUS_TILES,
+  documentTypeCounts,
+  lensOptions,
+  pageFilterMisses,
+  statusTileOf,
+  type LensKey,
+  type LibraryStatusTile,
+} from './libraryLens'
 
 type LibraryQuickView = 'all' | 'new' | 'cert' | 'bookmarked'
 type LibraryPurposeSelection = 'all' | LibraryPurpose
 type ViewMode = 'cards' | 'table'
 
 const FILTER_PARAMS = [
+  'type',
+  'status',
+  'nice',
+  'role',
+  'prof',
   'purpose',
   'cat',
   'org',
@@ -123,10 +142,17 @@ const QUICK_VIEW_LABELS = new Map<string, string>([
 // canonicalisation, see libraryRegions.ts), so not listed as countries.
 const GEO_SKIP = new Set(['PQC-REGION-GLOBAL', 'PQC-REGION-FIVEEYES', 'PQC-REGION-EU'])
 
+/** What the page's two blocks show instead of their records: for stories, tests and the design review. */
+export interface LibraryBlockStatus {
+  glance?: BlockStatus
+  documents?: BlockStatus
+}
+
 export function LibraryViewRedesign({
   simEmbed = false,
   simEmbedQuery,
-}: { simEmbed?: boolean; simEmbedQuery?: string } = {}) {
+  blockStatus,
+}: { simEmbed?: boolean; simEmbedQuery?: string; blockStatus?: LibraryBlockStatus } = {}) {
   // On a phone the page takes its 16 px side gutter; the simulation embed keeps its own layout.
   const phoneGutter = usePhoneGutter(simEmbed)
   // When embedded in the sim, the library must NOT read/write the page URL (it
@@ -155,6 +181,10 @@ export function LibraryViewRedesign({
         })
     : realSetParams
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
+  const forYou = usePersonaForYou('/library')
+  const isPhone = useIsMobileShell()
+  // A block that could not load shows its error until the reader tries again.
+  const [shownStatus, setShownStatus] = useState(blockStatus)
   const libraryBookmarks = useBookmarkStore((s) => s.libraryBookmarks)
   const toggleLibraryBookmark = useBookmarkStore((s) => s.toggleLibraryBookmark)
 
@@ -168,11 +198,26 @@ export function LibraryViewRedesign({
   // ── URL-derived state ──────────────────────────────────────────────────────
   const activePurpose = (params.get('purpose') as LibraryPurposeSelection | null) ?? 'all'
   // The facet key is ?type=<slug of the category>; ?cat=<name> still reads as the same facet.
+  // The Type row is the document type (?type=standard). An older link whose ?type= names a
+  // category (?type=kem) still reads as that category.
+  const documentTypes = useMemo(() => documentTypeCounts(libraryData), [])
   const typeSlug = params.get('type')
+  const activeDocType = documentTypes.find((t) => t.slug === typeSlug)?.name ?? null
   const activeCategory =
-    (typeSlug ? LIBRARY_CATEGORIES.find((c) => slugify(c) === typeSlug) : undefined) ??
+    (typeSlug && !activeDocType
+      ? LIBRARY_CATEGORIES.find((c) => slugify(c) === typeSlug)
+      : undefined) ??
     params.get('cat') ??
     'All'
+  const statusParam = params.get('status')
+  const activeStatus: LibraryStatusTile | null = STATUS_TILES.some((t) => t.id === statusParam)
+    ? (statusParam as LibraryStatusTile)
+    : null
+  const lensValues: Record<LensKey, string | null> = {
+    nice: params.get('nice'),
+    role: params.get('role'),
+    prof: params.get('prof'),
+  }
   const activeOrg = params.get('org') ?? 'All'
   const { text: filterText, update: setFilterText } = useUrlBackedText(
     params.get('q') ?? '',
@@ -186,7 +231,8 @@ export function LibraryViewRedesign({
   const topicFilter = resolveResearchTopicParam(params.get(RESEARCH_TOPIC_PARAM), libraryTopics)
   const cswp39Only = params.get('cswp39') === '1'
   const quickView = (params.get('qv') as LibraryQuickView | null) ?? 'all'
-  const prefsOff = params.get('prefs') === 'off'
+  // The list shows every document unless the reader asks to narrow it to their role (?prefs=on).
+  const prefsOff = params.get('prefs') !== 'on'
   const view: ViewMode = params.get('view') === 'table' ? 'table' : 'cards'
   const sortExplicit = params.get('sort') !== null
   // A search is ranked by match quality ("Best match") unless the reader chose a
@@ -201,10 +247,11 @@ export function LibraryViewRedesign({
   ].some((o) => o.id === sortParam)
     ? (sortParam as SortOption)
     : null
+  const defaultSort = libraryDefaultSortForPersona(selectedPersona)
   const sortBy: SortOption =
     requestedSort === 'relevance' && !hasQuery
-      ? libraryDefaultSortForPersona(selectedPersona)
-      : (requestedSort ?? (hasQuery ? 'relevance' : libraryDefaultSortForPersona(selectedPersona)))
+      ? defaultSort
+      : (requestedSort ?? (hasQuery ? 'relevance' : defaultSort))
   // ?open=LIB:<reference id>; older ?ref= and ?qv= links read as the same record.
   const openParam = params.get('open')
   const detailRef = openParam
@@ -291,10 +338,18 @@ export function LibraryViewRedesign({
     semanticIdSet,
   })
 
+  const pageFilters = useMemo(
+    () => ({ docType: activeDocType, status: activeStatus, lens: lensValues }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- lensValues is rebuilt each render from the three strings
+    [activeDocType, activeStatus, lensValues.nice, lensValues.role, lensValues.prof]
+  )
   const displayedItems = useMemo(() => {
-    if (!newOnly) return pipeline.sortedItems
-    return pipeline.sortedItems.filter((i) => i.status === 'New' || i.status === 'Updated')
-  }, [pipeline.sortedItems, newOnly])
+    const base = newOnly
+      ? pipeline.sortedItems.filter((i) => i.status === 'New' || i.status === 'Updated')
+      : pipeline.sortedItems
+    const filtered = base.filter((i) => pageFilterMisses(i, pageFilters).length === 0)
+    return filtered.length === base.length ? base : filtered
+  }, [pipeline.sortedItems, newOnly, pageFilters])
 
   // Door counts: global per-purpose totals from the pipeline, plus the full-catalog
   // count for the "Everything" door.
@@ -460,10 +515,11 @@ export function LibraryViewRedesign({
       semanticIdSet,
       newOnly,
     })
-    if (widening) {
+    const pageMisses = pageFilterMisses(item, pageFilters)
+    if (widening || pageMisses.length > 0) {
       const next = new URLSearchParams(baseParams)
-      for (const key of widening.drop) next.delete(key)
-      if (widening.prefsOff) next.set('prefs', 'off')
+      for (const key of [...(widening?.drop ?? []), ...pageMisses]) next.delete(key)
+      if (widening?.prefsOff) next.delete('prefs')
       setParams(next, { replace: true })
       const widened = `Filters widened to show ${item.referenceId}.`
       setDeepLinkNotice({
@@ -509,6 +565,15 @@ export function LibraryViewRedesign({
 
   const showNarrowBanner = pipeline.personaPreferredActive && pipeline.newHiddenByPersonaCount > 0
 
+  const lensChoices = useMemo(
+    () => ({
+      nice: lensOptions(libraryData, 'nice'),
+      role: lensOptions(libraryData, 'role'),
+      prof: lensOptions(libraryData, 'prof'),
+    }),
+    []
+  )
+
   // Every active filter as a removable chip (drives the chip row + empty-state reset).
   const activeFilterChips: { id: string; label: string; onClear: () => void }[] = []
   if (filterText)
@@ -530,6 +595,29 @@ export function LibraryViewRedesign({
       label: activeCategory,
       onClear: () => setParam('cat', null),
     })
+  if (activeDocType)
+    activeFilterChips.push({
+      id: 'type',
+      label: activeDocType,
+      onClear: () => setParam('type', null),
+    })
+  if (activeStatus)
+    activeFilterChips.push({
+      id: 'status',
+      label: STATUS_TILES.find((t) => t.id === activeStatus)?.label ?? activeStatus,
+      onClear: () => setParam('status', null),
+    })
+  for (const k of LENS_PARAMS) {
+    // eslint-disable-next-line security/detect-object-injection -- k is one of the three lens keys
+    const v = lensValues[k]
+    if (v)
+      activeFilterChips.push({
+        id: k,
+        // eslint-disable-next-line security/detect-object-injection -- k is one of the three lens keys
+        label: lensChoices[k].find((o) => o.id === v)?.label ?? v,
+        onClear: () => setParam(k, null),
+      })
+  }
   if (activeOrg !== 'All')
     activeFilterChips.push({ id: 'org', label: activeOrg, onClear: () => setParam('org', null) })
   if (lifecycleBucket !== 'All')
@@ -677,19 +765,257 @@ export function LibraryViewRedesign({
   const sortOptions = hasQuery ? LIBRARY_SEARCH_SORT_OPTIONS : LIBRARY_SORT_OPTIONS
   const total = displayedItems.length
   const clearAction = activeFilterChips.length > 0 ? resetFilters : undefined
+  const recordCount = libraryData.length
+
+  // ── Lens (D): NICE area, Role, Industry, Geography, Proficiency ──────────────
+  const lensDimension = (key: LensKey) => {
+    // eslint-disable-next-line security/detect-object-injection -- key is one of the three lens keys
+    const choices = lensChoices[key]
+    // eslint-disable-next-line security/detect-object-injection -- key is one of the three lens keys
+    const chosen = choices.find((o) => o.id === lensValues[key])
+    return {
+      available: choices.length > 0,
+      options: choices.map((o) => o.label),
+      value: chosen?.label ?? null,
+    }
+  }
+  const lensBar = (
+    <LensBar
+      dimensions={[
+        { dimension: 'NICE area', ...lensDimension('nice') },
+        { dimension: 'Role', ...lensDimension('role') },
+        {
+          dimension: 'Industry',
+          available: true,
+          options: [],
+          value: null,
+          control: <SectorFilter pill="Industry" params={params} setParams={setParams} />,
+        },
+        {
+          dimension: 'Geography',
+          available: true,
+          options: [],
+          value: null,
+          control: (
+            <GeoFilter
+              pill="Geography"
+              options={geoOptions}
+              params={params}
+              setParams={setParams}
+            />
+          ),
+        },
+        { dimension: 'Proficiency', ...lensDimension('prof') },
+      ]}
+      onChange={(dimension, label) => {
+        const key: LensKey =
+          dimension === 'NICE area' ? 'nice' : dimension === 'Role' ? 'role' : 'prof'
+        // eslint-disable-next-line security/detect-object-injection -- key is one of the three lens keys
+        setParam(key, lensChoices[key].find((o) => o.label === label)?.id ?? null)
+      }}
+    />
+  )
+
+  // ── Type (E): the document types with the most documents; the rest are in Filters ──
+  const typeFacets = documentTypes
+    .slice(0, 5)
+    .concat(
+      activeDocType && !documentTypes.slice(0, 5).some((t) => t.name === activeDocType)
+        ? documentTypes.filter((t) => t.name === activeDocType)
+        : []
+    )
+    .map((t) => ({ slug: t.slug, label: t.name, count: t.count }))
+  const typeRow = (
+    <FilterRow
+      facetKey="type"
+      label="Type"
+      facets={typeFacets}
+      value={activeDocType ? slugify(activeDocType) : null}
+      onFacetChange={(slug) => {
+        const next = new URLSearchParams(params)
+        if (slug) next.set('type', slug)
+        else next.delete('type')
+        setParams(next, { replace: true })
+      }}
+      search={{
+        value: filterText,
+        onChange: setFilterText,
+        label: 'Search library',
+      }}
+    />
+  )
+
+  // Controls the design has no place for on the first screen; they stay in the Filters sheet.
+  const moreFilters = (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <FilterDropdown
+          items={[
+            { id: 'All', label: 'All document types' },
+            ...documentTypes.map((t) => ({ id: t.slug, label: `${t.name} (${t.count})` })),
+          ]}
+          selectedId={activeDocType ? slugify(activeDocType) : 'All'}
+          onSelect={(slug) => setParam('type', slug)}
+          defaultLabel="Document type"
+          ariaLabel="Document type"
+        />
+        <FilterDropdown
+          items={[
+            { id: 'All', label: 'All categories' },
+            ...categoryFacets.map((c) => ({ id: c.label, label: `${c.label} (${c.count})` })),
+          ]}
+          selectedId={activeCategory}
+          onSelect={(name) => {
+            const next = new URLSearchParams(params)
+            if (!activeDocType) next.delete('type')
+            if (name === 'All') next.delete('cat')
+            else next.set('cat', name)
+            setParams(next, { replace: true })
+          }}
+          defaultLabel="Category"
+          ariaLabel="Category"
+        />
+      </div>
+      <div role="group" aria-label="Quick views" className="flex flex-wrap items-center gap-2">
+        {quickViews.map((q) => (
+          <FacetPill
+            key={q.id}
+            label={q.label}
+            count={q.count}
+            pressed={quickView === q.id}
+            onToggle={(on) => setParam('qv', on ? q.id : null)}
+          />
+        ))}
+        {purposes.map((p) => (
+          <FacetPill
+            key={p}
+            label={PURPOSE_LABELS[p as LibraryPurpose]}
+            count={purposeCounts[p]}
+            pressed={activePurpose === p}
+            onToggle={(on) => setParam('purpose', on ? p : null)}
+          />
+        ))}
+        <FacetPill
+          label="Mapped to NIST CSWP 39"
+          pressed={cswp39Only}
+          onToggle={(on) => setParam('cswp39', on ? '1' : null)}
+        />
+        <FacetPill
+          label="Narrowed to your role"
+          pressed={pipeline.personaPreferredActive}
+          onToggle={(on) => setParam('prefs', on ? 'on' : null)}
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <FilterDropdown
+          items={[
+            { id: 'All', label: 'All organizations' },
+            ...orgs.map((o) => ({ id: o, label: o })),
+          ]}
+          selectedId={activeOrg}
+          onSelect={(o) => setParam('org', o)}
+          defaultLabel="Organization"
+          ariaLabel="Organization"
+          searchable
+        />
+        <FilterDropdown
+          items={lifecycleOptions}
+          selectedId={lifecycleBucket}
+          onSelect={(b) => setParam('lifecycle', b)}
+          defaultLabel="Lifecycle"
+          ariaLabel="Lifecycle"
+        />
+        <AlgorithmFamilyFilter params={params} setParams={setParams} />
+        <ResearchTopicFilter
+          topics={libraryTopics}
+          selectedId={topicFilter}
+          onSelect={(id) => setParam(RESEARCH_TOPIC_PARAM, id, { replace: true })}
+        />
+        <SortControl value={sortBy} onChange={(s) => setParam('sort', s)} options={sortOptions} />
+      </div>
+      <div role="group" aria-label="View" className="flex gap-2">
+        <FacetPill
+          label="Cards"
+          pressed={view === 'cards'}
+          onToggle={() => setParam('view', null)}
+        />
+        <FacetPill
+          label="Table"
+          pressed={view === 'table'}
+          onToggle={() => setParam('view', 'table')}
+        />
+      </div>
+    </div>
+  )
+
+  const filtersSheet = (
+    <FilterDrawer
+      filterContent={
+        <>
+          {isPhone && (
+            <>
+              {lensBar}
+              {typeRow}
+            </>
+          )}
+          {moreFilters}
+        </>
+      }
+      activeFilterCount={activeFilterChips.length}
+      onClearAll={resetFilters}
+    />
+  )
+
+  // ── At a glance: the whole library by catalogue status ───────────────────────
+  const statusCounts = new Map<LibraryStatusTile | 'records', number>([['records', recordCount]])
+  for (const item of libraryData) {
+    const t = statusTileOf(item)
+    if (t) statusCounts.set(t, (statusCounts.get(t) ?? 0) + 1)
+  }
+  const tiles = [
+    { id: 'records', label: 'records', value: recordCount },
+    ...STATUS_TILES.map((t) => ({ ...t, value: statusCounts.get(t.id) ?? 0 })),
+  ].map((t) => ({
+    id: t.id,
+    label: t.label,
+    value: t.value.toLocaleString('en-GB'),
+    action: 'See the list ›',
+    pressed: t.id === 'records' ? false : activeStatus === t.id,
+    onSelect: () => setParam('status', t.id === 'records' ? null : t.id),
+  }))
+  const sortWords =
+    sortBy === 'mostCited'
+      ? 'most linked first'
+      : (sortOptions.find((o) => o.id === sortBy)?.label ?? '')
+  const documentsStatus = shownStatus?.documents
+  const reportProblem = () =>
+    window.open(
+      buildFlagUrl({
+        category: 'library-resource-endorsement',
+        title: 'Flag: PQC Library',
+        resourceType: 'Library Page',
+        resourceId: 'PQC Library',
+        resourceDetails: '**Page:** PQC Library — documents did not load.',
+        pageUrl: '/library',
+      }),
+      '_blank',
+      'noopener,noreferrer'
+    )
+  const documentsAside =
+    documentsStatus === 'error' ? undefined : total === 0 ? '0 results' : sortWords
 
   return (
-    <div className={cn('animate-fade-in flex flex-col gap-4 pb-24', phoneGutter)}>
+    <div className={cn('animate-fade-in flex flex-col gap-2 pb-24', phoneGutter)}>
       {!simEmbed && (
         <PageHeader
+          eyebrow="Library"
           title="PQC Library"
           summary="The standards, drafts and guidance that define post-quantum cryptography."
-          count={{ value: total, unit: total === 1 ? 'document' : 'documents' }}
+          count={{ value: recordCount, unit: 'records' }}
+          forYou={forYou}
           titleClassName="page-title"
         />
       )}
-
-      {!simEmbed && <PersonaPageNote route="/library" />}
 
       {deepLinkNotice && (
         <DeepLinkNotice
@@ -700,87 +1026,17 @@ export function LibraryViewRedesign({
         />
       )}
 
-      <FilterRow
-        facetKey="type"
-        facets={categoryFacets}
-        value={activeCategory === 'All' ? null : slugify(activeCategory)}
-        onFacetChange={(slug) => {
-          const next = new URLSearchParams(params)
-          next.delete('cat')
-          if (slug) next.set('type', slug)
-          else next.delete('type')
-          setParams(next, { replace: true })
-        }}
-        search={{
-          value: filterText,
-          onChange: setFilterText,
-          label: 'Search the library',
-        }}
-        view={{ value: view, onChange: (v) => setParam('view', v === 'table' ? 'table' : null) }}
-      />
-
-      <Expander title="Filters" defaultOpen={activeFilterChips.length > 0}>
-        <div className="flex flex-col gap-3">
-          <div role="group" aria-label="Quick views" className="flex flex-wrap items-center gap-2">
-            {quickViews.map((q) => (
-              <FacetPill
-                key={q.id}
-                label={q.label}
-                count={q.count}
-                pressed={quickView === q.id}
-                onToggle={(on) => setParam('qv', on ? q.id : null)}
-              />
-            ))}
-            {purposes.map((p) => (
-              <FacetPill
-                key={p}
-                label={PURPOSE_LABELS[p as LibraryPurpose]}
-                count={purposeCounts[p]}
-                pressed={activePurpose === p}
-                onToggle={(on) => setParam('purpose', on ? p : null)}
-              />
-            ))}
-            <FacetPill
-              label="Mapped to NIST CSWP 39"
-              pressed={cswp39Only}
-              onToggle={(on) => setParam('cswp39', on ? '1' : null)}
-            />
+      {isPhone ? (
+        <div className="mt-1 flex items-center gap-1.5">{filtersSheet}</div>
+      ) : (
+        <>
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            {lensBar}
+            {filtersSheet}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <FilterDropdown
-              items={[
-                { id: 'All', label: 'All organizations' },
-                ...orgs.map((o) => ({ id: o, label: o })),
-              ]}
-              selectedId={activeOrg}
-              onSelect={(o) => setParam('org', o)}
-              defaultLabel="Organization"
-              ariaLabel="Organization"
-              searchable
-            />
-            <FilterDropdown
-              items={lifecycleOptions}
-              selectedId={lifecycleBucket}
-              onSelect={(b) => setParam('lifecycle', b)}
-              defaultLabel="Lifecycle"
-              ariaLabel="Lifecycle"
-            />
-            <AlgorithmFamilyFilter params={params} setParams={setParams} />
-            <ResearchTopicFilter
-              topics={libraryTopics}
-              selectedId={topicFilter}
-              onSelect={(id) => setParam(RESEARCH_TOPIC_PARAM, id, { replace: true })}
-            />
-            <GeoFilter options={geoOptions} params={params} setParams={setParams} />
-            <SectorFilter params={params} setParams={setParams} />
-            <SortControl
-              value={sortBy}
-              onChange={(s) => setParam('sort', s)}
-              options={sortOptions}
-            />
-          </div>
-        </div>
-      </Expander>
+          {typeRow}
+        </>
+      )}
 
       {(activeFilterChips.length > 0 || pipeline.personaPreferredActive) && (
         <div role="group" aria-label="Active filters" className="flex flex-wrap items-center gap-2">
@@ -788,7 +1044,7 @@ export function LibraryViewRedesign({
             <FacetPill
               label="Narrowed to your role"
               pressed
-              onToggle={() => setParam('prefs', 'off')}
+              onToggle={() => setParam('prefs', null)}
             />
           )}
           {activeFilterChips.map((chip) => (
@@ -811,41 +1067,63 @@ export function LibraryViewRedesign({
         <p className="type-small">
           Showing <strong>{displayedItems.length}</strong> of {libraryData.length} — narrowed to
           your role's focus areas ({pipeline.newHiddenByPersonaCount} new or updated hidden).{' '}
-          <RoleButton emphasis="quiet" dense onClick={() => setParam('prefs', 'off')}>
+          <RoleButton emphasis="quiet" dense onClick={() => setParam('prefs', null)}>
             Show all documents
           </RoleButton>
         </p>
       )}
 
+      <StatTiles
+        title="At a glance"
+        hideTitle={false}
+        aside="standards and documents"
+        status={shownStatus?.glance}
+        onRetry={() => setShownStatus(undefined)}
+        tiles={tiles}
+        className="mt-3"
+      />
+
       {view === 'table' ? (
         <DataTable
           title="Documents"
-          hideTitle
+          hideTitle={false}
+          aside={documentsAside}
+          status={documentsStatus}
           columns={columns}
           rows={displayedItems}
           getTag={tagOf}
           onOpen={(tag) => openDetail(tag.slice(4))}
           openTag={openTag}
           pageSize={25}
-          emptyThing="documents"
+          emptyThing="library records"
           onClearFilters={clearAction}
+          onRetry={() => setShownStatus(undefined)}
+          onReport={reportProblem}
+          className="mt-3"
         />
       ) : (
         <RecordList
           title="Documents"
-          hideTitle
+          hideTitle={false}
+          aside={documentsAside}
+          status={documentsStatus}
           rows={displayedItems}
           total={total}
           toRow={(item) => ({
             tag: tagOf(item),
             title: item.documentTitle,
             meta: [issuer(item), published(item)],
+            before: item.documentType ? <Chip family="category" word={item.documentType} /> : null,
             chips: chipOf(item),
           })}
           onOpen={(tag) => openDetail(tag.slice(4))}
           openTag={openTag}
-          emptyThing="documents"
+          emptyThing="library records"
+          errorThing="documents"
           onClearFilters={clearAction}
+          onRetry={() => setShownStatus(undefined)}
+          onReport={reportProblem}
+          className="mt-3"
         />
       )}
 
