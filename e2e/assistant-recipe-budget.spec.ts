@@ -4,7 +4,7 @@ import { PHONE, ask, drawerOf, isPhone, openDrawer, seedHub } from './fixtures/a
 
 /**
  * The header budget of the Assistant card (UX handoff 8.1 and 8.2): with the recipe headers switched on, the open card fits the
- * drawer without scrolling at 1,440 x 900 and at 390 x 844, and the header is at most `--assistant-header-max` tall (120 px on a
+ * drawer without scrolling at 1,440 x 900, at 390 x 844 and, with the sheet open, at 768 and 1,023 px wide, and the header is at most `--assistant-header-max` tall (120 px on a
  * wide drawer, 106 px on the phone). One question for each of the 19 intents the engine reads. A question whose recipe cannot be
  * filled keeps the 4.228.0 header, which is checked for fit in the same way.
  */
@@ -59,6 +59,9 @@ const LIST = 'assistant-list'
 for (const [name, viewport, budget] of [
   ['1,440 x 900', { width: 1440, height: 900 }, 120],
   ['390 x 844', PHONE, 106],
+  // Tablet widths with the sheet open (handoff 8.2, impact R9): the sheet's budget is the phone's.
+  ['768 x 1024', { width: 768, height: 1024 }, 106],
+  ['1,023 x 768', { width: 1023, height: 768 }, 106],
 ] as const) {
   test.describe(`Recipe headers fit the card, ${name}`, () => {
     test.use({ viewport, serviceWorkers: 'block' })
@@ -89,7 +92,7 @@ for (const [name, viewport, budget] of [
         expect(card.y + card.height, `card of "${question}"`).toBeLessThanOrEqual(
           list.y + list.height + 1
         )
-        expect(isPhone(page)).toBe(name === '390 x 844')
+        expect(isPhone(page)).toBe(viewport.width < 1024)
         await expect(drawerOf(page)).toBeVisible()
       })
     }
