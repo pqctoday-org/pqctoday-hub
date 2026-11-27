@@ -16,8 +16,8 @@ import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { loadKnowledgeReader, type KnowledgeReader } from '@/services/knowledge/knowledgeReader'
 import type { KnowledgeRecord } from '@/services/knowledge/knowledgeTypes'
 import { buildEndorsementUrl, buildFlagUrl, type EndorsementCategory } from '@/utils/endorsement'
+import { relatedFromLinks, relationTableOf } from './relatedAdapter'
 import { RecordViewer, type ViewerFact, type ViewerRecord } from './RecordViewer'
-import type { RelatedItem } from './RelatedPanel'
 import { goPath } from './url/recordUrl'
 
 /** What a page may add to the generic viewer for one record. */
@@ -95,33 +95,8 @@ function identityOf(rec: KnowledgeRecord): { issuedBy?: string; date?: string } 
   return { issuedBy: issuedBy || undefined, date }
 }
 
-/** The related records of one tag: links out and in, active records only, each once. */
-export function relatedOf(reader: KnowledgeReader, tag: string, max = 50): RelatedItem[] {
-  const { out, in: incoming } = reader.linksOf(tag)
-  const items: RelatedItem[] = []
-  const seen = new Set<string>([tag])
-  const add = (otherTag: string, rel: string, forward: boolean) => {
-    if (seen.has(otherTag) || items.length >= max) return
-    const other = reader.get(otherTag)
-    if (!other || other.active === false) return
-    seen.add(otherTag)
-    const def = reader.core.relations[rel] as
-      { forward?: string; inverse?: string; approved?: boolean } | undefined
-    // A sentence shows only for a relation whose phrase pair has been approved (D12).
-    const template = def?.approved === true ? (forward ? def.forward : def.inverse) : undefined
-    items.push({
-      tag: other.id,
-      title: other.label,
-      type: other.type,
-      phrase: template
-        ?.replace('{a}', forward ? 'This record' : other.label)
-        .replace('{b}', forward ? other.label : 'this record'),
-    })
-  }
-  for (const l of out) add(l[2], l[1], true)
-  for (const l of incoming) add(l[0], l[1], false)
-  return items
-}
+/** The related records of one tag: links out and in, active records only, each once (the shared Related adapter). */
+export const relatedOf = relatedFromLinks
 
 /** Builds the viewer's record from a knowledge record. */
 export function toViewerRecord(
@@ -229,6 +204,7 @@ export function KnowledgeRecordViewer({
   return (
     <RecordViewer
       record={missing ? null : record}
+      relations={loaded ? relationTableOf(loaded.reader) : undefined}
       onClose={onClose}
       onAskAssistant={() => ask(record?.title ?? tag ?? '')}
       onSave={onSave}

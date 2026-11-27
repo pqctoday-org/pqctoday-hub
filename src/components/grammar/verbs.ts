@@ -78,6 +78,8 @@ export const VERBS = {
   startBlank: { label: 'Start blank' },
   showAll: { label: 'Show all' },
   expand: { label: 'Expand' },
+  /** The Assistant's way back to the record viewer it replaced (handoff 3.1). */
+  backToRecord: { label: 'Back to record' },
 } as const satisfies Record<string, VerbSpec>
 
 export type VerbKey = keyof typeof VERBS

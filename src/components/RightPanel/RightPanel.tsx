@@ -8,6 +8,7 @@ import { useRightPanelStore } from '@/store/useRightPanelStore'
 import { useWorkshopStore, isWorkshopPinning } from '@/store/useWorkshopStore'
 import { useEmbedState } from '@/embed/EmbedProvider'
 import { AssistantConversation } from '../Assistant/AssistantConversation'
+import { RecordReturnBar } from '../grammar/RecordReturnBar'
 import { COPY } from '../Assistant/copy'
 import { useAssistantDrawerWidth, useAssistantLayout } from '../Assistant/useAssistantLayout'
 import { usePageModal } from '../Assistant/usePageModal'
@@ -158,6 +159,7 @@ export const RightPanel: React.FC = () => {
               docked={!sheet}
             />
             <div className="flex min-h-0 flex-1 flex-col">
+              {activeTab === 'chat' && <RecordReturnBar />}
               {activeTab === 'chat' && <AssistantConversation />}
               {activeTab === 'workshop' && (
                 <React.Suspense fallback={Spinner}>

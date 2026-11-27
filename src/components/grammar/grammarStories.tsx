@@ -23,6 +23,9 @@ import {
   Expander,
   FacetPill,
   FilterRow,
+  Heading,
+  HeadingLevelBelow,
+  HeadingLevelProvider,
   HowItRunsChip,
   KnowledgeRecordViewer,
   KnownAnswerTable,
@@ -37,12 +40,14 @@ import {
   NumberedProse,
   NumberedSection,
   PageHeader,
+  PageSection,
   PageTabBar,
   Pkcs11Panel,
   ProseBlock,
   ProvenanceLine,
   RecordExportBar,
   RecordList,
+  RecordReturnBar,
   RecordRow,
   RecordViewer,
   RoleButton,
@@ -60,6 +65,7 @@ import {
   Workbench,
   BlockFrame,
   BlockSkeleton,
+  useRecordReturnStore,
   type ViewerRecord,
 } from './index'
 
@@ -151,6 +157,25 @@ const viewerRecord: ViewerRecord = {
     },
     { tag: 'LIB:FIPS-203', title: 'FIPS 203', type: 'standard' },
   ],
+}
+
+/** The Assistant's "Back to record" bar, with the way back set as Ask Assistant sets it. */
+function RecordReturnStory() {
+  React.useEffect(() => {
+    useRecordReturnStore.setState({
+      target: {
+        tag: 'THR:CLOUD-001',
+        title: 'Archive exposure',
+        path: '/threats?open=THR:CLOUD-001',
+      },
+    })
+    return () => useRecordReturnStore.getState().clear()
+  }, [])
+  return (
+    <MemoryRouter>
+      <RecordReturnBar />
+    </MemoryRouter>
+  )
 }
 
 const rows = [
@@ -319,6 +344,33 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
           onEndorse={noop}
           onFlag={noop}
         />
+      </div>
+    ),
+  },
+  {
+    id: 'record-return',
+    covers: ['RecordReturnBar'],
+    render: () => <RecordReturnStory />,
+  },
+  {
+    id: 'heading-contract',
+    covers: ['Heading', 'HeadingLevelBelow', 'HeadingLevelProvider', 'PageSection'],
+    render: () => (
+      <div className="flex flex-col gap-4">
+        <PageHeader title="Threats" summary="One H1; a section is H2, a block H3, a card H4." />
+        <PageSection title="Exposure">
+          <CardGrid title="Two clocks" cards={[{ id: 'c1', title: 'Archive exposure' }]} />
+        </PageSection>
+        <CardGrid
+          title="A block straight under the page title"
+          cards={[{ id: 'c2', title: 'Card' }]}
+        />
+        <HeadingLevelProvider level={3}>
+          <Heading className="type-block-title">A heading set by the level above</Heading>
+          <HeadingLevelBelow level={3}>
+            <Heading className="type-eyebrow">One level below</Heading>
+          </HeadingLevelBelow>
+        </HeadingLevelProvider>
       </div>
     ),
   },

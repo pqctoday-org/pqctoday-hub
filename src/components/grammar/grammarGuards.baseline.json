@@ -804,7 +804,6 @@
     "components/Terms/TermsView.tsx": 3,
     "components/Threats/CrqcCapabilityStrip.tsx": 2,
     "components/Threats/CrqcTrajectoryChart.tsx": 1,
-    "components/Threats/ThreatDetailDialog.tsx": 10,
     "components/Threats/ThreatEconomicsHeader.tsx": 1,
     "components/Threats/ThreatsCardGrid.tsx": 1,
     "components/Threats/ThreatsDashboard.tsx": 1,
