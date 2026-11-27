@@ -78,6 +78,12 @@ describe('page-title style', () => {
     expect(read(file)).not.toMatch(/<h1[^>]*page-title/)
   })
 
+  it('the Home "show me everything" hero uses the grammar Hero style, with no size of its own', () => {
+    expect(read('src/components/Landing/LandingView.tsx')).toMatch(
+      /<motion\.h1[^>]*[\s\S]*?type-hero/
+    )
+  })
+
   it('the Sponsor hero uses the grammar Hero style, with no size of its own', () => {
     expect(read('src/components/Sponsor/SponsorView.tsx')).toMatch(/<h1 className="type-hero/)
   })

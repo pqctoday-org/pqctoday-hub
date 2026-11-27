@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router'
 import { motion } from 'framer-motion'
 import { ArrowRight, Save, Upload } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { Button } from '../ui/button'
+import { StatTiles, roleButtonClass } from '@/components/grammar'
 import { loadPQCAlgorithmsData } from '@/data/pqcAlgorithmsData'
 import {
   ALGORITHM_COUNT_ESTIMATE,
@@ -512,11 +512,11 @@ export const LandingView = () => {
           animate="visible"
           variants={fadeUp}
           custom={1}
-          className="font-display text-heading text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6"
+          className="type-hero mb-6 text-heading"
         >
           The quantum era is <span className="text-heading">here.</span>
           <br />
-          <span className="text-muted-foreground text-xl sm:text-2xl md:text-3xl lg:text-4xl font-normal mt-2 block">
+          <span className="type-section-title mt-2 block font-normal text-muted-foreground">
             Your transformation journey starts now.
           </span>
         </motion.h1>
@@ -589,33 +589,21 @@ export const LandingView = () => {
             onClick={() =>
               logEvent('Landing', 'Hero CTA Primary', personaLabel(heroCta.primary.path))
             }
-            className="block sm:inline-block"
+            className={roleButtonClass('primary')}
+            data-workshop-target="landing-cta-primary"
           >
-            <Button
-              variant="gradient"
-              size="lg"
-              className="w-full sm:w-auto text-base"
-              data-workshop-target="landing-cta-primary"
-            >
-              {heroCta.primary.label}
-              <ArrowRight className="ml-2" size={18} />
-            </Button>
+            {heroCta.primary.label}
+            <ArrowRight className="ml-2" size={18} aria-hidden="true" />
           </Link>
           <Link
             to={heroCta.secondary.path}
             onClick={() =>
               logEvent('Landing', 'Hero CTA Secondary', personaLabel(heroCta.secondary.path))
             }
-            className="block sm:inline-block"
+            className={roleButtonClass('secondary')}
+            data-workshop-target="landing-cta-secondary"
           >
-            <Button
-              variant="outline"
-              size="lg"
-              className="w-full sm:w-auto text-base"
-              data-workshop-target="landing-cta-secondary"
-            >
-              {heroCta.secondary.label}
-            </Button>
+            {heroCta.secondary.label}
           </Link>
           <AskAssistantButton
             variant="text"
@@ -645,30 +633,34 @@ export const LandingView = () => {
           animate="visible"
           variants={fadeUp}
           custom={4}
-          className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 max-w-3xl mx-auto"
+          className="mx-auto mt-12 max-w-3xl"
         >
-          {[
-            {
-              value: algorithmCount !== null ? String(algorithmCount) : '...',
-              label: 'Algorithms',
-            },
-            {
-              value: timelineEventCount !== null ? String(timelineEventCount) : '...',
-              label: 'Timeline Events',
-            },
-            {
-              value: libraryCount !== null ? String(libraryCount) : '...',
-              label: 'Library Documents',
-            },
-            { value: String(LEARN_MODULE_COUNT), label: 'Learning Modules' },
-          ].map((stat) => (
-            <div key={stat.label} className="glass-panel p-4 text-center">
-              <div className="text-2xl md:text-3xl font-bold text-heading">{stat.value}</div>
-              <div className="text-xs sm:text-sm text-muted-foreground mt-1 leading-tight">
-                {stat.label}
-              </div>
-            </div>
-          ))}
+          <StatTiles
+            title="The Hub in numbers"
+            tiles={[
+              {
+                id: 'algorithms',
+                label: 'Algorithms',
+                value: algorithmCount !== null ? algorithmCount.toLocaleString('en-GB') : '...',
+              },
+              {
+                id: 'events',
+                label: 'Timeline events',
+                value:
+                  timelineEventCount !== null ? timelineEventCount.toLocaleString('en-GB') : '...',
+              },
+              {
+                id: 'library',
+                label: 'Library documents',
+                value: libraryCount !== null ? libraryCount.toLocaleString('en-GB') : '...',
+              },
+              {
+                id: 'modules',
+                label: 'Learning modules',
+                value: String(LEARN_MODULE_COUNT),
+              },
+            ]}
+          />
         </motion.div>
       </section>
 
