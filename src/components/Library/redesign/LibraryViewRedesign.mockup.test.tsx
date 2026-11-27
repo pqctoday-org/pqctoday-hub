@@ -103,11 +103,44 @@ describe('LibraryViewRedesign (mockup layout)', { timeout: 60_000 }, () => {
     expect(shownTotal()).toBeGreaterThan(0)
   })
 
-  it('a persona narrows the list only when asked (?prefs=on)', () => {
+  it('a role narrows the list by default; the Role pill shows it and All roles (prefs=off) lists everything', () => {
     usePersonaStore.getState().setPersona('architect')
     renderAt()
+    const narrowed = shownTotal()
+    expect(narrowed).toBeLessThan(libraryData.length)
+    const role = within(screen.getByRole('group', { name: 'Lens' })).getByRole('button', {
+      name: 'Role',
+    })
+    expect(role).toHaveTextContent('Role: Security Architect')
+    fireEvent.click(role)
+    fireEvent.click(screen.getByRole('option', { name: 'All roles' }))
+    expect(params().get('prefs')).toBe('off')
     expect(shownTotal()).toBe(libraryData.length)
-    expect(screen.queryByRole('button', { name: 'Narrowed to your role' })).toBeNull()
+    expect(role).toHaveTextContent(/^Role\s*▾$/)
+  })
+
+  it('?prefs=on still narrows; with no role chosen the Role pill is off and the list is everything', () => {
+    renderAt('?prefs=on')
+    expect(shownTotal()).toBe(libraryData.length)
+    expect(
+      within(screen.getByRole('group', { name: 'Lens' })).getByRole('button', { name: 'Role' })
+    ).toBeDisabled()
+  })
+
+  it('a "New & updated" pill filters to new or updated documents; their rows carry a New or Updated chip', () => {
+    renderAt('?prefs=off')
+    const fresh = libraryData.filter((d) => d.status === 'New' || d.status === 'Updated')
+    const pill = screen.getByRole('button', { name: /^New & updated/ })
+    fireEvent.click(pill)
+    expect(params().get('qv')).toBe('new')
+    expect(shownTotal()).toBe(fresh.length)
+    if (fresh.length > 0) {
+      const row = document.querySelector('[data-record-tag]') as HTMLElement
+      expect(within(row).getByText(/^(New|Updated)$/)).toHaveAttribute(
+        'data-chip-family',
+        'freshness'
+      )
+    }
   })
 
   it('the Documents block shows its error with Try again, and the rest of the page stays', () => {

@@ -76,6 +76,20 @@ describe('shared parts, mockup look', () => {
     expect(screen.getByRole('searchbox', { name: 'Search library' })).toBeInTheDocument()
   })
 
+  it('FilterRow: extra pills sit after the facet pills', () => {
+    render(
+      <FilterRow
+        facetKey="type"
+        facets={[{ slug: 'rfc', label: 'RFC' }]}
+        value={null}
+        onFacetChange={() => {}}
+        extra={<button type="button">New & updated</button>}
+      />
+    )
+    const pills = within(screen.getByRole('group', { name: 'Filter' })).getAllByRole('button')
+    expect(pills.map((p) => p.textContent)).toEqual(['All', 'RFC', 'New & updated'])
+  })
+
   it('RecordList: a chip before the title, one-line title and meta, status chip and an arrow', () => {
     render(
       <RecordList

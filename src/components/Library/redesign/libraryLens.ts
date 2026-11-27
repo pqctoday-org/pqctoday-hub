@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * The Library's lens (part D) and its page-level filters that the pipeline does not own: the NICE
- * area, role and proficiency a document is read for (taken from the lessons that cite it), the
+ * area and proficiency a document is read for (the Role pill is the reader's own role: see the page) (taken from the lessons that cite it), the
  * document type (the Type row), and the status behind each "At a glance" tile.
  *
- * A document with no lesson has no NICE area, role or proficiency: choosing one of those leaves it
+ * A document with no lesson has no NICE area or proficiency: choosing one of those leaves it
  * out, never guesses it in.
  */
 import type { LibraryItem } from '@/data/libraryData'
 import { LEARN_MODULES } from '@/data/generated/learnModules.generated'
-import { NICE_COMPETENCY_AREAS, NICE_WORK_ROLES } from '@/data/niceFramework'
+import { NICE_COMPETENCY_AREAS } from '@/data/niceFramework'
 import { slugify } from '@/components/grammar'
 
-export type LensKey = 'nice' | 'role' | 'prof'
-export const LENS_PARAMS: LensKey[] = ['nice', 'role', 'prof']
+export type LensKey = 'nice' | 'prof'
+export const LENS_PARAMS: LensKey[] = ['nice', 'prof']
 
 const PROFICIENCY_LABEL = { awareness: 'Awareness', practitioner: 'Practitioner', expert: 'Expert' }
 
@@ -22,7 +22,6 @@ const MODULE_BY_ID = new Map(LEARN_MODULES.map((m) => [m.id, m]))
 const labelOf = {
   nice: (id: string) =>
     (NICE_COMPETENCY_AREAS as Record<string, { title: string }>)[id]?.title ?? id,
-  role: (id: string) => (NICE_WORK_ROLES as Record<string, { title: string }>)[id]?.title ?? id,
   prof: (id: string) => (PROFICIENCY_LABEL as Record<string, string>)[id] ?? id,
 }
 
@@ -33,7 +32,6 @@ export function lensIdsOf(item: LibraryItem, key: LensKey): string[] {
     const m = MODULE_BY_ID.get(mid)
     if (!m) continue
     if (key === 'nice') for (const a of m.niceCompetencyAreas) out.add(a)
-    else if (key === 'role') for (const r of m.niceWorkRoles) out.add(r)
     else if (m.niceTier) out.add(m.niceTier)
   }
   return [...out]

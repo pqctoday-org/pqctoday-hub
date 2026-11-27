@@ -146,7 +146,6 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'algo',
       'status',
       'nice',
-      'role',
       'prof',
     ],
     description: 'Library',

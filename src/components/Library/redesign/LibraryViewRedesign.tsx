@@ -61,6 +61,7 @@ import { cn } from '@/lib/utils'
 import { logLibrarySearch } from '@/utils/analytics'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { PERSONAS } from '@/data/learningPersonas'
 import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { EvidenceBundlePanel } from '@/components/shared/EvidenceBundlePanel'
 import { BookmarksToCollection } from '@/components/shared/research/BookmarksToCollection'
@@ -89,7 +90,7 @@ import {
 } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { LibraryRecordViewer, libraryTag } from '../LibraryRecordViewer'
-import { libraryLifecycleChip } from './libraryChips'
+import { libraryFreshnessChip, libraryLifecycleChip } from './libraryChips'
 import {
   LENS_PARAMS,
   STATUS_TILES,
@@ -109,7 +110,6 @@ const FILTER_PARAMS = [
   'type',
   'status',
   'nice',
-  'role',
   'prof',
   'purpose',
   'cat',
@@ -215,7 +215,6 @@ export function LibraryViewRedesign({
     : null
   const lensValues: Record<LensKey, string | null> = {
     nice: params.get('nice'),
-    role: params.get('role'),
     prof: params.get('prof'),
   }
   const activeOrg = params.get('org') ?? 'All'
@@ -231,8 +230,8 @@ export function LibraryViewRedesign({
   const topicFilter = resolveResearchTopicParam(params.get(RESEARCH_TOPIC_PARAM), libraryTopics)
   const cswp39Only = params.get('cswp39') === '1'
   const quickView = (params.get('qv') as LibraryQuickView | null) ?? 'all'
-  // The list shows every document unless the reader asks to narrow it to their role (?prefs=on).
-  const prefsOff = params.get('prefs') !== 'on'
+  // The list is narrowed to the reader's chosen role (shown in the Role pill) unless ?prefs=off.
+  const prefsOff = params.get('prefs') === 'off'
   const view: ViewMode = params.get('view') === 'table' ? 'table' : 'cards'
   const sortExplicit = params.get('sort') !== null
   // A search is ranked by match quality ("Best match") unless the reader chose a
@@ -341,7 +340,7 @@ export function LibraryViewRedesign({
   const pageFilters = useMemo(
     () => ({ docType: activeDocType, status: activeStatus, lens: lensValues }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- lensValues is rebuilt each render from the three strings
-    [activeDocType, activeStatus, lensValues.nice, lensValues.role, lensValues.prof]
+    [activeDocType, activeStatus, lensValues.nice, lensValues.prof]
   )
   const displayedItems = useMemo(() => {
     const base = newOnly
@@ -519,7 +518,7 @@ export function LibraryViewRedesign({
     if (widening || pageMisses.length > 0) {
       const next = new URLSearchParams(baseParams)
       for (const key of [...(widening?.drop ?? []), ...pageMisses]) next.delete(key)
-      if (widening?.prefsOff) next.delete('prefs')
+      if (widening?.prefsOff) next.set('prefs', 'off')
       setParams(next, { replace: true })
       const widened = `Filters widened to show ${item.referenceId}.`
       setDeepLinkNotice({
@@ -563,12 +562,9 @@ export function LibraryViewRedesign({
     [params, setParams]
   )
 
-  const showNarrowBanner = pipeline.personaPreferredActive && pipeline.newHiddenByPersonaCount > 0
-
   const lensChoices = useMemo(
     () => ({
       nice: lensOptions(libraryData, 'nice'),
-      role: lensOptions(libraryData, 'role'),
       prof: lensOptions(libraryData, 'prof'),
     }),
     []
@@ -718,6 +714,16 @@ export function LibraryViewRedesign({
   const chipOf = (item: LibraryItem) => {
     return <Chip {...libraryLifecycleChip(item)} />
   }
+  // A document new or updated in the recency window carries its freshness chip before its status.
+  const rowChips = (item: LibraryItem) => {
+    const fresh = libraryFreshnessChip(item)
+    return (
+      <>
+        {fresh && <Chip {...fresh} />}
+        {chipOf(item)}
+      </>
+    )
+  }
   const issuer = (item: LibraryItem) => libraryCanonicalOrgs(item)[0] ?? item.authorsOrOrganization
   const published = (item: LibraryItem) =>
     item.initialPublicationDate
@@ -783,7 +789,31 @@ export function LibraryViewRedesign({
     <LensBar
       dimensions={[
         { dimension: 'NICE area', ...lensDimension('nice') },
-        { dimension: 'Role', ...lensDimension('role') },
+        {
+          dimension: 'Role',
+          available: true,
+          options: [],
+          value: null,
+          // The reader's chosen role narrows the list; the pill shows it and "All roles" clears it.
+          control: (
+            <FilterDropdown
+              pill="Role"
+              disabled={!selectedPersona}
+              items={[
+                { id: 'All', label: 'All roles' },
+                ...(selectedPersona
+                  ? [{ id: selectedPersona, label: PERSONAS[selectedPersona].label }]
+                  : []),
+              ]}
+              selectedId={
+                selectedPersona && pipeline.personaPreferredActive ? selectedPersona : 'All'
+              }
+              onSelect={(id) => setParam('prefs', id === 'All' ? 'off' : null)}
+              defaultLabel="All roles"
+              ariaLabel="Role"
+            />
+          ),
+        },
         {
           dimension: 'Industry',
           available: true,
@@ -808,8 +838,7 @@ export function LibraryViewRedesign({
         { dimension: 'Proficiency', ...lensDimension('prof') },
       ]}
       onChange={(dimension, label) => {
-        const key: LensKey =
-          dimension === 'NICE area' ? 'nice' : dimension === 'Role' ? 'role' : 'prof'
+        const key: LensKey = dimension === 'NICE area' ? 'nice' : 'prof'
         // eslint-disable-next-line security/detect-object-injection -- key is one of the three lens keys
         setParam(key, lensChoices[key].find((o) => o.label === label)?.id ?? null)
       }}
@@ -829,6 +858,14 @@ export function LibraryViewRedesign({
     <FilterRow
       facetKey="type"
       label="Type"
+      extra={
+        <FacetPill
+          label={QUICK_VIEW_LABELS.get('new')!}
+          count={pipeline.purposeCounts.new}
+          pressed={quickView === 'new'}
+          onToggle={(on) => setParam('qv', on ? 'new' : null)}
+        />
+      }
       facets={typeFacets}
       value={activeDocType ? slugify(activeDocType) : null}
       onFacetChange={(slug) => {
@@ -877,15 +914,17 @@ export function LibraryViewRedesign({
         />
       </div>
       <div role="group" aria-label="Quick views" className="flex flex-wrap items-center gap-2">
-        {quickViews.map((q) => (
-          <FacetPill
-            key={q.id}
-            label={q.label}
-            count={q.count}
-            pressed={quickView === q.id}
-            onToggle={(on) => setParam('qv', on ? q.id : null)}
-          />
-        ))}
+        {quickViews
+          .filter((q) => q.id !== 'new')
+          .map((q) => (
+            <FacetPill
+              key={q.id}
+              label={q.label}
+              count={q.count}
+              pressed={quickView === q.id}
+              onToggle={(on) => setParam('qv', on ? q.id : null)}
+            />
+          ))}
         {purposes.map((p) => (
           <FacetPill
             key={p}
@@ -899,11 +938,6 @@ export function LibraryViewRedesign({
           label="Mapped to NIST CSWP 39"
           pressed={cswp39Only}
           onToggle={(on) => setParam('cswp39', on ? '1' : null)}
-        />
-        <FacetPill
-          label="Narrowed to your role"
-          pressed={pipeline.personaPreferredActive}
-          onToggle={(on) => setParam('prefs', on ? 'on' : null)}
         />
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -981,7 +1015,14 @@ export function LibraryViewRedesign({
     value: t.value.toLocaleString('en-GB'),
     action: 'See the list ›',
     pressed: t.id === 'records' ? false : activeStatus === t.id,
-    onSelect: () => setParam('status', t.id === 'records' ? null : t.id),
+    // A tile shows the list it counts: all documents, not only the reader's role.
+    onSelect: () => {
+      const next = new URLSearchParams(params)
+      if (t.id === 'records') next.delete('status')
+      else next.set('status', t.id)
+      next.set('prefs', 'off')
+      setParams(next, { replace: true })
+    },
   }))
   const sortWords =
     sortBy === 'mostCited'
@@ -1038,15 +1079,8 @@ export function LibraryViewRedesign({
         </>
       )}
 
-      {(activeFilterChips.length > 0 || pipeline.personaPreferredActive) && (
+      {activeFilterChips.length > 0 && (
         <div role="group" aria-label="Active filters" className="flex flex-wrap items-center gap-2">
-          {pipeline.personaPreferredActive && (
-            <FacetPill
-              label="Narrowed to your role"
-              pressed
-              onToggle={() => setParam('prefs', null)}
-            />
-          )}
           {activeFilterChips.map((chip) => (
             <FacetPill key={chip.id} label={chip.label} pressed onToggle={chip.onClear} />
           ))}
@@ -1062,16 +1096,6 @@ export function LibraryViewRedesign({
 
       {showOnlyLibraryBookmarks && !simEmbed && <EvidenceBundlePanel placement="library" />}
       {showOnlyLibraryBookmarks && !simEmbed && <BookmarksToCollection />}
-
-      {showNarrowBanner && (
-        <p className="type-small">
-          Showing <strong>{displayedItems.length}</strong> of {libraryData.length} — narrowed to
-          your role's focus areas ({pipeline.newHiddenByPersonaCount} new or updated hidden).{' '}
-          <RoleButton emphasis="quiet" dense onClick={() => setParam('prefs', null)}>
-            Show all documents
-          </RoleButton>
-        </p>
-      )}
 
       <StatTiles
         title="At a glance"
@@ -1114,7 +1138,7 @@ export function LibraryViewRedesign({
             title: item.documentTitle,
             meta: [issuer(item), published(item)],
             before: item.documentType ? <Chip family="category" word={item.documentType} /> : null,
-            chips: chipOf(item),
+            chips: rowChips(item),
           })}
           onOpen={(tag) => openDetail(tag.slice(4))}
           openTag={openTag}

@@ -43,9 +43,8 @@ describe('Library search and role interactions', { timeout: 60_000 }, () => {
   // borderline, not broken. Measured with and without that day's setup.ts
   // cleanup() change: 2.5s either way, so the timeout is about runner speed,
   // not about anything the test or the harness is doing wrong.
-  it('a persona set globally (top-bar control) narrows the grid to its focus areas when asked (?prefs=on; architect ≠ all docs)', () => {
-    // Narrowing to the role is something the reader asks for (?prefs=on); with no role it lists everything.
-    renderView('/library?prefs=on')
+  it('a persona set globally (top-bar control) narrows the grid to its focus areas (architect ≠ all docs)', () => {
+    renderView()
     const allCount = shownTotal()
     // The page only reads selectedPersona now — persona changes come from the
     // shared top-bar role switcher, so drive the store directly here rather

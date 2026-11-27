@@ -9,7 +9,7 @@ import {
   statusTileOf,
 } from './libraryLens'
 
-const NO_LENS = { nice: null, role: null, prof: null }
+const NO_LENS = { nice: null, prof: null }
 
 describe('libraryLens', () => {
   it('counts document types, most documents first, and every document once', () => {
@@ -28,18 +28,18 @@ describe('libraryLens', () => {
   })
 
   it('offers only lens values that at least one document has, and leaves out documents with no lesson', () => {
-    const roles = lensOptions(libraryData, 'role')
-    expect(roles.length).toBeGreaterThan(0)
-    const withLesson = libraryData.find((d) => lensIdsOf(d, 'role').length > 0)!
-    const role = lensIdsOf(withLesson, 'role')[0]
+    const areas = lensOptions(libraryData, 'nice')
+    expect(areas.length).toBeGreaterThan(0)
+    const withLesson = libraryData.find((d) => lensIdsOf(d, 'nice').length > 0)!
+    const nice = lensIdsOf(withLesson, 'nice')[0]
     expect(
-      pageFilterMisses(withLesson, { docType: null, status: null, lens: { ...NO_LENS, role } })
+      pageFilterMisses(withLesson, { docType: null, status: null, lens: { ...NO_LENS, nice } })
     ).toEqual([])
-    const noLesson = libraryData.find((d) => lensIdsOf(d, 'role').length === 0)
+    const noLesson = libraryData.find((d) => lensIdsOf(d, 'nice').length === 0)
     if (noLesson)
       expect(
-        pageFilterMisses(noLesson, { docType: null, status: null, lens: { ...NO_LENS, role } })
-      ).toEqual(['role'])
+        pageFilterMisses(noLesson, { docType: null, status: null, lens: { ...NO_LENS, nice } })
+      ).toEqual(['nice'])
   })
 
   it('names the URL keys that exclude a document', () => {

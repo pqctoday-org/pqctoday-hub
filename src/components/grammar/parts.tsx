@@ -367,6 +367,8 @@ export interface FilterRowProps {
   label?: string
   /** The word on the first pill, on when no facet is chosen (default "All"). */
   allLabel?: string
+  /** Pills that sit with the facets but filter by another key ("New & updated"); drawn after the facet pills. */
+  extra?: React.ReactNode
 }
 
 export function FilterRow({
@@ -379,6 +381,7 @@ export function FilterRow({
   className,
   label,
   allLabel = 'All',
+  extra,
 }: FilterRowProps) {
   const searchBox = React.useRef<HTMLInputElement>(null)
   const focusToken = search?.focusToken
@@ -408,6 +411,7 @@ export function FilterRow({
               onToggle={(next) => onFacetChange(next ? f.slug : null)}
             />
           ))}
+          {extra}
         </div>
       )}
       {search && <span className="flex-1" aria-hidden="true" />}

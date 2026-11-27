@@ -120,15 +120,15 @@ describe('LibraryViewRedesign deep links', { timeout: 60_000 }, () => {
       expect(screen.queryByTestId('deeplink-notice-widened')).not.toBeInTheDocument()
     }, 30_000)
 
-    it('drops role narrowing (prefs=on) when it hides the linked doc', () => {
+    it('turns role narrowing off (prefs=off) when it hides the linked doc', () => {
       const persona = (
         Object.keys(PERSONA_LIBRARY_CATEGORIES) as (keyof typeof PERSONA_LIBRARY_CATEGORIES)[]
       ).find((k) => (PERSONA_LIBRARY_CATEGORIES[k] ?? []).length > 0)!
       const preferred = PERSONA_LIBRARY_CATEGORIES[persona] ?? []
       const hidden = libraryData.find((i) => !i.categories.some((c) => preferred.includes(c)))!
       usePersonaStore.getState().setPersona(persona)
-      renderWithProbe(`/library?prefs=on&ref=${encodeURIComponent(hidden.referenceId)}`)
-      expect(currentParams().has('prefs')).toBe(false)
+      renderWithProbe(`/library?ref=${encodeURIComponent(hidden.referenceId)}`)
+      expect(currentParams().get('prefs')).toBe('off')
       expect(screen.getByTestId('deeplink-notice-widened')).toBeInTheDocument()
       expect(currentParams().get('open')).toBe(`LIB:${hidden.referenceId}`)
     }, 30_000)

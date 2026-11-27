@@ -600,10 +600,12 @@ export function useLibraryPipeline(input: LibraryPipelineInput): LibraryPipeline
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [personaPreferredActive, filteredItems, activeCategory, activePurpose])
 
+  // With ?prefs=off the list is every document in the sort the reader sees ("most linked first"),
+  // so the role's categories do not float to the top either.
   const preferredCategories = useMemo(() => {
-    if (!selectedPersona) return []
+    if (prefsOff || !selectedPersona) return []
     return PERSONA_LIBRARY_CATEGORIES[selectedPersona] ?? [] // eslint-disable-line security/detect-object-injection
-  }, [selectedPersona])
+  }, [selectedPersona, prefsOff])
 
   const sortedItems = useMemo(() => {
     const items = [...filteredItems]
