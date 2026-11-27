@@ -35,12 +35,12 @@ for (const route of [
         ])
         return text(await file.createReadStream())
       }
-      const delay = page.getByRole('slider', { name: /Migration delay:/ })
+      const delay = page.getByRole('slider', { name: /Migration delay/ })
       await delay.press('Home')
       await delay.press('ArrowRight')
       await expect(delay).toHaveValue('2')
-      await page.getByRole('slider', { name: /Migration takes:/ }).press('Home')
-      await page.getByRole('slider', { name: /Discount rate:/ }).press('Home')
+      await page.getByRole('slider', { name: /Migration takes/ }).press('Home')
+      await page.getByRole('slider', { name: /Discount rate/ }).press('Home')
 
       await open()
       const include = panel.getByRole('button', { name: 'Include consequence in this scenario' })

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { EvidenceChip } from '@/components/grammar'
 import { isExecutiveBankOverview } from '@/components/Simulation/autorun/autoRunFill'
 import { useSimulationStore } from '@/store/useSimulationStore'
 import { plannedVerificationSample } from '@/components/Simulation/autorun/plannedVerification'
@@ -518,6 +519,8 @@ export const MigrationVerification: React.FC = () => {
                   >
                     {evidenceStatus(r)}
                   </span>
+                  {/* What the reader has recorded for this system, in the evidence words. */}
+                  <EvidenceChip word={done ? 'Recorded' : 'Unknown'} />
                   <Button
                     type="button"
                     variant="ghost"

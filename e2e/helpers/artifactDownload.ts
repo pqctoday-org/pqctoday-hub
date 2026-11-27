@@ -23,3 +23,34 @@ export async function chooseDownload(
   await (options.last ? buttons.last() : buttons.first()).click()
   await scope.getByRole('menuitem', { name: DOWNLOAD_ITEM[format] }).click()
 }
+
+/**
+ * Chooses one option of a picker by the picker's name. Five options or fewer are a segmented
+ * control (a radio group); six or more are a dropdown (a button that opens options).
+ */
+export async function choosePicker(
+  scope: Page | Locator,
+  name: string,
+  option: string | RegExp
+): Promise<void> {
+  const group = scope.getByRole('radiogroup', { name, exact: true })
+  const trigger = scope.getByRole('button', { name, exact: true })
+  // Wait for whichever form the picker takes to be drawn before choosing between them.
+  await group.or(trigger).first().waitFor()
+  if ((await group.count()) > 0) {
+    await group.getByRole('radio', { name: option }).click()
+    return
+  }
+  await trigger.click()
+  await scope.getByRole('option', { name: option }).click()
+}
+
+/** The option a picker currently shows: the pressed segment, or the text of the dropdown. */
+export async function pickedOption(scope: Page | Locator, name: string): Promise<string> {
+  const group = scope.getByRole('radiogroup', { name, exact: true })
+  const trigger = scope.getByRole('button', { name, exact: true })
+  await group.or(trigger).first().waitFor()
+  if ((await group.count()) > 0)
+    return (await group.getByRole('radio', { checked: true }).innerText()).trim()
+  return (await trigger.innerText()).trim()
+}

@@ -45,7 +45,10 @@ for (const width of [1280, 390]) {
     const journey = page.getByRole('region', { name: 'Your progress' })
     const openJourney = async () => {
       if (width === 390) {
-        await page.getByRole('button', { name: /^More(?: — unread updates)?$/ }).press('Enter')
+        await page
+          .getByRole('button', { name: /^More(?: — unread updates)?$/ })
+          .first()
+          .press('Enter')
         await page
           .getByTestId('mobile-page-actions-sheet')
           .getByRole('button', { name: /^Your journey/ })

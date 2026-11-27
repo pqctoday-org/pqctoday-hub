@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
-import { chooseDownload } from './helpers/artifactDownload'
 
 const guides = [
   'arch-quantum-impact',
@@ -40,7 +39,7 @@ for (const guide of guides) {
       const download = async () => {
         const [file] = await Promise.all([
           page.waitForEvent('download'),
-          chooseDownload(page, 'md'),
+          page.getByRole('button', { name: '.md', exact: true }).click(),
         ])
         return text(await file.createReadStream())
       }

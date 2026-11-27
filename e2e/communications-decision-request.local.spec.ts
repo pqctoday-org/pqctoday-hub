@@ -17,7 +17,7 @@ for (const width of [1280, 390]) {
     await page.goto('/business/tools/stakeholder-comms')
     const initiative = 'the fictional gateway migration pilot'
     const subject = page.getByRole('textbox', { name: 'Initiative for the decision request' })
-    const recipient = page.getByRole('button', { name: 'Recipient for the decision request' })
+    const recipient = page.getByRole('radiogroup', { name: 'Recipient for the decision request' })
     const preview = page.getByRole('button', { name: 'Preview', exact: true })
     const edit = page.getByRole('button', { name: 'Edit', exact: true })
     const boardDecision = `Approve the funding and name the accountable sponsor for ${initiative}.`
@@ -28,8 +28,7 @@ for (const width of [1280, 390]) {
     await preview.click()
     await expect(page.getByText(boardDecision, { exact: true })).toBeVisible()
     await edit.click()
-    await recipient.click()
-    await page.getByRole('option', { name: 'External partners', exact: true }).click()
+    await recipient.getByRole('radio', { name: 'External partners', exact: true }).click()
     await preview.click()
     await expect(page.getByText(partnerDecision, { exact: true })).toBeVisible()
     await expect(page.getByText(boardDecision, { exact: true })).toHaveCount(0)
@@ -41,7 +40,10 @@ for (const width of [1280, 390]) {
     expect(markdown).not.toContain(boardDecision)
 
     await page.reload()
-    await expect(recipient).toContainText('External partners')
+    await expect(recipient.getByRole('radio', { name: 'External partners' })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    )
     await expect(subject).toHaveValue(initiative)
     await subject.fill('')
     await preview.click()
