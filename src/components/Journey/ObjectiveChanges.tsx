@@ -123,7 +123,7 @@ export function ChangeCard({
                   } else {
                     // The store refuses a swap it cannot make; the learner is told, and the card stays to be answered.
                     onDone(
-                      `Nothing was changed: ${change.replacement!.title} could not be swapped in. You can put this step off or mark it seen.`
+                      `Nothing was changed: ${change.replacement!.title} could not be swapped in. ${completed ? 'You can mark it seen.' : 'You can put this step off.'}`
                     )
                   }
                 }}

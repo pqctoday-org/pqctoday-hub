@@ -8,6 +8,7 @@
  * nothing about a lesson is typed here.
  */
 import { LEARN_MODULES, type LearnModuleRecord } from '@/data/generated/learnModules.generated'
+import { retiredEntry, retiredName } from '@/services/journey/retiredSteps'
 
 export type AnchorKind = 'module' | 'section' | 'step'
 
@@ -71,6 +72,16 @@ export function addressOf(tag: string): string {
 export function placeOf(tag: string, partLabel?: string): string {
   const lesson = lessonOf(tag)
   const parsed = parseTag(tag)
+  if (parsed && !lesson) {
+    // A lesson the Hub retired keeps its comments and work: name it as it was called, never by its tag.
+    const retired = retiredEntry(parsed.moduleTag)
+    if (retired) {
+      const name = retiredName(retired)
+      return parsed.anchorKind === 'module'
+        ? name
+        : `${name} › ${partLabel ?? parsed.partId ?? ''}`.trim()
+    }
+  }
   if (!lesson || !parsed) return tag
   if (parsed.anchorKind === 'module') return lesson.title
   return `${lesson.title} › ${partLabel ?? parsed.partId ?? ''}`.trim()

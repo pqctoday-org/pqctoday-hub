@@ -14,6 +14,7 @@ import { StepNotesMount } from './mountPoints'
 import { useOpenStep } from './useJourneyNav'
 import { useJourneyStore } from '@/store/useJourneyStore'
 import { useIsDone } from '@/hooks/useJourney'
+import { useObjectiveChanges } from '@/hooks/useObjectiveChanges'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { describeStep, finishCondition, journeyHref } from '@/services/journey/stepView'
 import { barSteps, stepDone } from '@/services/journey/stepRules'
@@ -29,6 +30,8 @@ export function StepPage({ objective, stepId }: { objective: Objective; stepId: 
   const openStep = useOpenStep('journey')
   const setCheckpoint = useJourneyStore((s) => s.setCheckpoint)
   const [completeOpen, setCompleteOpen] = useState(false)
+  // The card above is gone once the learner has put the step off or marked it seen; the words must not point at it.
+  const cardShown = useObjectiveChanges(objective, stepId).length > 0
   if (!step) return null
   const view = describeStep(step, objective)
   const points = barSteps(objective).filter((s) => s.kind === 'module')
@@ -98,7 +101,7 @@ export function StepPage({ objective, stepId }: { objective: Objective; stepId: 
         ) : (
           <p className="text-sm text-muted-foreground">
             {retiredEntry(step.resourceTag)
-              ? 'This step was retired. What changed and what you can do about it is above. Your other steps are unaffected.'
+              ? `This step was retired. ${cardShown ? 'What changed and what you can do about it is above. ' : ''}Your other steps are unaffected.`
               : 'This step is not in the catalogue any more. Your other steps are unaffected.'}
           </p>
         )}

@@ -432,11 +432,15 @@ export const useJourneyStore = create<JourneyState>()(
           set((s) => {
             const o = s.objectives[objectiveId] // eslint-disable-line security/detect-object-injection
             const step = o?.steps.find((x) => x.id === stepId)
-            const done = step ? s.completions[step.resourceTag] : undefined
-            if (!o || !step || !done || done.source !== 'self' || o.state !== 'active') return s
+            if (!o || !step || o.state !== 'active') return s
+            // The marks that made the step done: its own lesson, or one it replaced (a swapped step keeps that credit).
+            const marked = [step.resourceTag, ...(step.formerTags ?? [])].filter(
+              (t) => s.completions[t]?.source === 'self' // eslint-disable-line security/detect-object-injection
+            )
+            if (marked.length === 0) return s
             return {
               completions: Object.fromEntries(
-                Object.entries(s.completions).filter(([tag]) => tag !== step.resourceTag)
+                Object.entries(s.completions).filter(([tag]) => !marked.includes(tag))
               ),
             }
           }),
@@ -505,7 +509,11 @@ export const useJourneyStore = create<JourneyState>()(
               ...cur.builtOn,
               prerequisites: {
                 ...cur.builtOn.prerequisites,
-                [beforeTag]: takeFirstTags(beforeTag),
+                // Only the lesson the learner added is now answered. The rest of what the lesson lists to take first is
+                // not: recording the whole current list would silently dismiss the notices for the others.
+                [beforeTag]: [
+                  ...new Set([...(cur.builtOn.prerequisites[beforeTag] ?? []), lessonTag]),
+                ],
                 [lessonTag]: takeFirstTags(lessonTag),
               },
               lessons: { ...cur.builtOn.lessons, [lessonTag]: snap },
