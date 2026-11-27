@@ -874,6 +874,14 @@ export interface WizardStepProps extends BlockBase {
   continueLabel?: string
   /** 2 sets the options in two columns from 768 px; default one column. */
   columns?: 1 | 2
+  /**
+   * A step whose `body` is long (a list of topic cards): the body scrolls inside its own region, so
+   * the question, the body and the buttons fit one screen (`100dvh`). The region is named by the
+   * question; the body holds controls, so a keyboard reaches and scrolls it.
+   */
+  fitViewport?: boolean
+  /** A line under the body that stays in view when the body scrolls ("3 topics selected"). */
+  statusLine?: React.ReactNode
 }
 
 /** The options of a single-choice step: a radiogroup of cards, one chosen. Used by the step and by a step that brings its own body. */
@@ -948,6 +956,8 @@ export function WizardStep({
   backOnFirst,
   continueLabel,
   columns,
+  fitViewport,
+  statusLine,
   ...frame
 }: WizardStepProps) {
   return (
@@ -967,9 +977,26 @@ export function WizardStep({
             columns={columns}
           />
         )}
-        {body}
+        {fitViewport && body ? (
+          <div
+            role="region"
+            aria-label={question}
+            data-wizard-scroll=""
+            className="max-h-[calc(100dvh-11rem)] min-h-32 overflow-y-auto overscroll-contain rounded-2xl p-1 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          >
+            {body}
+          </div>
+        ) : (
+          body
+        )}
+        {statusLine}
       </fieldset>
-      <div className="flex flex-wrap items-center gap-2">
+      <div
+        className={cn(
+          'flex flex-wrap items-center gap-2',
+          fitViewport && 'sticky bottom-0 z-10 bg-background py-2'
+        )}
+      >
         {onBack && (step > 1 || backOnFirst) && (
           <RoleButton onClick={onBack}>{backLabel ?? verbLabel('back')}</RoleButton>
         )}

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { ClaimLine, AnalysisLine, ReadingNote } from './ClaimLine'
 import {
   ASSURANCE_REGIMES,
@@ -33,39 +34,41 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
   return (
     <div className="space-y-8 w-full">
       {/* Framing Banner */}
-      <ReadingNote title="Educational scope — not legal, regulatory, or insurance advice">
-        <p>
-          This module teaches how to evaluate a digital-asset custody architecture, read primary
-          regulatory texts with their applicability gates, and interpret custody insurance, audit
-          reports, and proof-of-reserves statements. Every regulatory, insurance, and audit cell
-          below either cites an admitted Library document with its edition/as-of date or explicitly
-          states <strong>&ldquo;not stated&rdquo;</strong>. Completing this module does not certify
-          a deployed system or constitute legal advice.
-        </p>
-        <p className="text-xs">
-          <strong>Related Hub resources:</strong> See the{' '}
-          <Link to="/compliance" className="text-primary hover:underline">
-            Compliance
-          </Link>{' '}
-          page and{' '}
-          <Link to="/learn/compliance-strategy" className="text-primary hover:underline">
-            Compliance Strategy
-          </Link>{' '}
-          for general frameworks;{' '}
-          <Link to="/learn/pqc-governance" className="text-primary hover:underline">
-            PQC Governance
-          </Link>{' '}
-          and{' '}
-          <Link to="/learn/exec-quantum-impact" className="text-primary hover:underline">
-            Executive Quantum Impact
-          </Link>{' '}
-          for general SOC 2 and insurance context; and{' '}
-          <Link to="/learn/digital-assets" className="text-primary hover:underline">
-            Digital Assets (LM-045)
-          </Link>{' '}
-          for foundational blockchain curves and HSM certification quotes (linked, not repeated).
-        </p>
-      </ReadingNote>
+      <ReaderSection sectionId="educational-scope" kind="prerequisites" bare>
+        <ReadingNote title="Educational scope — not legal, regulatory, or insurance advice">
+          <p>
+            This module teaches how to evaluate a digital-asset custody architecture, read primary
+            regulatory texts with their applicability gates, and interpret custody insurance, audit
+            reports, and proof-of-reserves statements. Every regulatory, insurance, and audit cell
+            below either cites an admitted Library document with its edition/as-of date or
+            explicitly states <strong>&ldquo;not stated&rdquo;</strong>. Completing this module does
+            not certify a deployed system or constitute legal advice.
+          </p>
+          <p className="text-xs">
+            <strong>Related Hub resources:</strong> See the{' '}
+            <Link to="/compliance" className="text-primary hover:underline">
+              Compliance
+            </Link>{' '}
+            page and{' '}
+            <Link to="/learn/compliance-strategy" className="text-primary hover:underline">
+              Compliance Strategy
+            </Link>{' '}
+            for general frameworks;{' '}
+            <Link to="/learn/pqc-governance" className="text-primary hover:underline">
+              PQC Governance
+            </Link>{' '}
+            and{' '}
+            <Link to="/learn/exec-quantum-impact" className="text-primary hover:underline">
+              Executive Quantum Impact
+            </Link>{' '}
+            for general SOC 2 and insurance context; and{' '}
+            <Link to="/learn/digital-assets" className="text-primary hover:underline">
+              Digital Assets (LM-045)
+            </Link>{' '}
+            for foundational blockchain curves and HSM certification quotes (linked, not repeated).
+          </p>
+        </ReadingNote>
+      </ReaderSection>
 
       {/* Section 6: Six Custody Evaluation Questions */}
       <section

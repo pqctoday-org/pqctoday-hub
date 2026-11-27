@@ -1062,6 +1062,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
 
       {/* Section 5: Supply Chain Security */}
       <CollapsibleSection
+        sectionId="supply-chain-firmware-integrity"
         icon={<Cpu size={24} className="text-primary" />}
         title="Hardware Supply Chain and Firmware Integrity at Scale"
       >

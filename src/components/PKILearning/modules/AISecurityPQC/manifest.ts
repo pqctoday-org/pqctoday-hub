@@ -11,6 +11,7 @@ const manifest: ModuleManifest = {
     { id: 'model-weights', label: 'Model Weight Protection' },
     { id: 'agentic-ai', label: 'Agentic AI Identity' },
     { id: 'scale', label: 'Petabyte-Era Cryptography' },
+    { id: 'ai-assisted-migration', label: 'AI-Assisted Migration: the Human-Review Gate' },
   ],
   workshopSteps: [
     { id: 'data-protection-analyzer', label: 'Data Protection Analyzer' },

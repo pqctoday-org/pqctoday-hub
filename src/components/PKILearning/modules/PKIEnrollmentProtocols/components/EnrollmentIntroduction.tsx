@@ -3,6 +3,7 @@ import React from 'react'
 import { ArrowRight, ExternalLink, FileText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 
 interface EnrollmentIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -149,7 +150,7 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
         </ol>
       </section>
 
-      <section className="space-y-2">
+      <ReaderSection sectionId="workshop-tools" kind="end" bare className="space-y-2">
         <h3 className="text-xl font-semibold text-foreground">Workshop tools</h3>
         <p className="text-sm text-muted-foreground">
           The Workshop tab drives real cryptographic operations in your browser using OpenSSL 3.6
@@ -169,9 +170,9 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
           </li>
           <li>Decode and chain-verify the issued certificate</li>
         </ul>
-      </section>
+      </ReaderSection>
 
-      <section className="space-y-2">
+      <ReaderSection sectionId="further-reading" kind="end" bare className="space-y-2">
         <h3 className="text-xl font-semibold text-foreground">Further reading</h3>
         <div className="flex flex-wrap gap-2">
           <a
@@ -211,7 +212,7 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
             </Button>
           </a>
         </div>
-      </section>
+      </ReaderSection>
 
       <div className="flex justify-end">
         <Button variant="gradient" onClick={onNavigateToWorkshop} className="gap-2">

@@ -59,7 +59,7 @@ for (const target of [
 
       if (target.startsWith('/learn/')) {
         page.once('dialog', (dialog) => dialog.accept())
-        await page.getByRole('button', { name: 'Reset workshop', exact: true }).click()
+        await page.getByRole('button', { name: 'Start over', exact: true }).click()
         await expect(targetSuite).toHaveValue(hybrid)
         await expect(requirePq).not.toBeChecked()
         await expect(verdict).toContainText('Matching KeyPackages still needed for Bob.')

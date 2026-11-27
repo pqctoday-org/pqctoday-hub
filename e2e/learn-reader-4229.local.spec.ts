@@ -2,7 +2,7 @@
 /**
  * The Learn reader (release 4.229.0, UX grammar handoff v2.1 section 6.1; owner decisions D2 and D4).
  *
- * - Exit gate: no heading sits outside a section on the 38 essential lessons.
+ * - Exit gate: no heading sits outside a section on the 38 essential lessons, nor on the other lessons.
  * - D2: no section is taller than 1,800 px at 1440 x 900, or it shows its subsections as steps and every
  *   step fits. Every lesson is checked; the lessons that are not among the 38 and still hold a tall
  *   section are listed in `TALL_OUTSIDE_THE_38` so the list can only shrink.
@@ -148,6 +148,18 @@ test.describe('the 38 essential lessons: no heading outside a section', () => {
         // a section with no heading of its own keeps the name it had
         if (s.first) expect(names[i], `section ${s.id}`).toContain(s.first)
       })
+    })
+  }
+})
+
+test.describe('the lessons outside the 38: no heading outside a section', () => {
+  for (const slug of LESSON_IDS.filter((id) => !ESSENTIAL.includes(id))) {
+    test(`${slug}`, async ({ page }) => {
+      test.setTimeout(90_000)
+      await seedHub(page, { persona: 'developer' })
+      await openLesson(page, slug)
+      const { outside } = await readerReport(page)
+      expect(outside, 'headings outside a section').toEqual([])
     })
   }
 })
@@ -446,7 +458,33 @@ test.describe('axe, both themes, desktop and phone', () => {
     axeOptions: { runOnly: { type: 'tag' as const, values: ['wcag2a', 'wcag2aa'] } },
     includedImpacts: ['critical', 'serious'] as ('critical' | 'serious')[],
   }
-  for (const slug of ['hybrid-crypto', 'hsm-pqc', 'quantum-threats', 'tls-basics']) {
+  // Four of the 38, and the 19 lessons outside the 38 whose headings now sit in sections.
+  const AXE_LESSONS = [
+    'hybrid-crypto',
+    'hsm-pqc',
+    'quantum-threats',
+    'tls-basics',
+    'ai-security-pqc',
+    'api-security-jwt',
+    'automotive-pqc',
+    'confidential-computing',
+    'custody-governance',
+    'custody-lifecycle-ops',
+    'custody-pqc-migration',
+    'custody-threats-controls',
+    'database-encryption-pqc',
+    'healthcare-pqc',
+    'homomorphic-encryption',
+    'mls-group-messaging',
+    'merkle-tree-certs',
+    'ot-pqc',
+    'pki-enrollment-protocols',
+    'pqc-testing-validation',
+    'platform-eng-pqc',
+    'qkd',
+    'secure-boot-pqc',
+  ]
+  for (const slug of AXE_LESSONS) {
     for (const theme of ['light', 'dark'] as const) {
       for (const [name, size] of [
         ['desktop', DESKTOP],

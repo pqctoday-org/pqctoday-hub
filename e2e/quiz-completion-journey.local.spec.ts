@@ -5,8 +5,9 @@ import { test } from './fixtures/blockAnalytics'
 
 const overflow = (page: import('@playwright/test').Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+// The question on screen is the one Check yourself card (one question at a time).
 const activeQuestion = (page: import('@playwright/test').Page) =>
-  page.getByRole('main').getByRole('heading', { level: 3 }).first()
+  page.getByRole('main').getByLabel('Check yourself')
 
 for (const viewport of [
   { name: 'desktop', width: 1280, height: 900 },

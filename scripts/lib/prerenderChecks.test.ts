@@ -243,6 +243,15 @@ describe('validateSnapshot: route kinds use their own minimum length', () => {
     ])
     expect(errorsOf({ body: withTotal(300), root, canonical }, special)).toEqual([])
   })
+
+  it('the quiz, which opens on a one-question setup, needs 250 characters', () => {
+    const path = '/learn/quiz'
+    const quiz: SearchRoute = { ...route, path }
+    const root = `data-prerender-route="${path}" data-prerender-state="ready"`
+    const canonical = `https://www.pqctoday.com${path}`
+    expect(errorsOf({ body: withTotal(249), root, canonical }, quiz)).toEqual([tooShort(249, 250)])
+    expect(errorsOf({ body: withTotal(250), root, canonical }, quiz)).toEqual([])
+  })
 })
 
 describe('describeReadinessFailure', () => {

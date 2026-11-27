@@ -16,6 +16,7 @@ const manifest: ModuleManifest = {
     { id: 'digital-car-key', label: 'Digital Car Key' },
     { id: 'supply-chain', label: 'TISAX, VDA & AUTOSAR' },
     { id: 'system-life-cycles', label: 'System Life Cycles' },
+    { id: 'standards-further-reading', label: 'Standards & Further Reading', optional: true },
   ],
   workshopSteps: [
     { id: 'vehicle-architecture-mapper', label: 'Vehicle Architecture Mapper' },
