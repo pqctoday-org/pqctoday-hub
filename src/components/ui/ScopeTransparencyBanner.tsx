@@ -40,7 +40,7 @@ export const ScopeTransparencyBanner = ({
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <p className="text-[10px] font-bold uppercase tracking-wide text-status-success">
-              Live WASM / PKCS#11
+              Browser engine / PKCS#11
             </p>
             <ul className="space-y-1">
               {realOps.map((op) => (

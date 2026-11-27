@@ -49,10 +49,10 @@ describe('Unrun token sizing model', () => {
     failure.live = true
     try {
       render(<TokenMigrationLab />)
-      fireEvent.click(screen.getByRole('button', { name: 'Sign Token (Live WASM)' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Sign' }))
       expect(await screen.findByRole('alert')).toHaveTextContent('Sample key generation failed')
       expect(screen.queryByText('Illustrative signature bytes')).not.toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Verify Signature (Live WASM)' })).toBeDisabled()
+      expect(screen.getByRole('button', { name: 'Verify' })).toBeDisabled()
     } finally {
       failure.live = false
     }

@@ -3499,7 +3499,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           </div>
           <div>
             <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-status-success/15 text-status-success border border-status-success/30 mr-1">
-              CAPTURE LIMIT
+              Capture limit
             </span>
             Fragmentation settings request RFC 7383 behavior. A retained SKF header alone does not
             establish peer support negotiation, fragment validity or successful reassembly. Evaluate
@@ -3514,7 +3514,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           </div>
           <div>
             <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-status-warning/15 text-status-warning border border-status-warning/30 mr-1">
-              SIMULATED
+              Simulated
             </span>
             Step auto-advance: driven by log-string heuristics, not by charon bus events.
           </div>
@@ -3525,7 +3525,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               </span>
             ) : (
               <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-status-warning/15 text-status-warning border border-status-warning/30 mr-1">
-                SIMULATED
+                Simulated
               </span>
             )}
             {authMode === 'dual'

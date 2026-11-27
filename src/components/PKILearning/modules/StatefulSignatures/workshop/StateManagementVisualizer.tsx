@@ -1010,7 +1010,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
             <div className="bg-destructive/10 rounded-lg p-4 border border-destructive/30 animate-pulse">
               <div className="flex items-center gap-2 mb-2">
                 <ShieldAlert size={18} className="text-destructive" />
-                <span className="text-sm font-bold text-destructive">KEY EXHAUSTED</span>
+                <span className="text-sm font-bold text-destructive">Key exhausted</span>
               </div>
               <p className="text-xs text-foreground/80">
                 All {formatSignatureCount(maxSigs)} one-time signature keys have been used. This key
@@ -1046,8 +1046,8 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                   {rollbackRefused
                     ? `ROLLBACK REFUSED — the HSM kept the counter at ${rollback.fromIndex}`
                     : rollback.probe.remainingAfter === null
-                      ? 'ROLLBACK COUNTER UNAVAILABLE'
-                      : 'THE ENGINE LET PART OF THE ROLLBACK THROUGH'}
+                      ? 'Rollback counter unavailable'
+                      : 'The engine let part of the rollback through'}
                 </span>
               </div>
               <p className="text-xs text-foreground/80">

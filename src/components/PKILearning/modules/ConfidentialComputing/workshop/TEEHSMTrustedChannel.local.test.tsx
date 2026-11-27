@@ -66,7 +66,7 @@ const runSample = (pqc = true) => {
   )
   fireEvent.click(screen.getByRole('button', { name: 'Intel SGX + Thales Luna' }))
   if (pqc) fireEvent.click(screen.getByRole('button', { name: 'PQC' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Execute (Live WASM)' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Run provisioning' }))
 }
 
 const runPqc = () => runSample(true)
@@ -134,7 +134,7 @@ describe('channel statement and binding checks', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Intel SGX + Thales Luna' }))
     fireEvent.click(screen.getByRole('button', { name: 'PQC' }))
     fireEvent.click(screen.getByLabelText(label))
-    fireEvent.click(screen.getByRole('button', { name: 'Execute (Live WASM)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Run provisioning' }))
   }
 
   it('signs report_data and the ciphertext digest, not the ciphertext length or a handle', async () => {
@@ -226,7 +226,7 @@ describe('classical TEE verification gate', () => {
     runSample(false)
     await waitFor(() => expect(hsm_unwrapKeyMech).toHaveBeenCalledTimes(1))
     vi.mocked(hsm_ecdsaVerify).mockReturnValue(false)
-    fireEvent.click(screen.getByRole('button', { name: 'Execute (Live WASM)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Run provisioning' }))
     await screen.findAllByText(
       /Sample ECDSA attestation signature verification failed; provisioning stopped/
     )

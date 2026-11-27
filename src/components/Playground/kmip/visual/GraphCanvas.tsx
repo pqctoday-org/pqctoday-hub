@@ -455,7 +455,7 @@ export function GraphCanvas({
                       className="rounded px-1 py-px text-[8px] font-extrabold tracking-wide text-status-success"
                       style={{ background: 'hsl(var(--success) / 0.1)' }}
                     >
-                      TRANSFORM
+                      Transform
                     </span>
                   )}
                   <span className="truncate font-mono text-[11px] text-muted-foreground">

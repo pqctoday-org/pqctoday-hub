@@ -58,9 +58,7 @@ for (const width of [1280, 390]) {
       const expectedTool = id === 'cacp-kmip' ? 'cacp' : id
       await expect(page).toHaveURL(new RegExp(`/playground/${expectedTool}$`))
       await page.reload()
-      await page
-        .getByRole(id === 'cacp-kmip' ? 'link' : 'button', { name: 'Back to tool results' })
-        .press('Enter')
+      await page.getByRole('button', { name: 'Back to tool results' }).press('Enter')
       await expect(search).toHaveValue(query)
       await expect(opener).toBeFocused()
       const restored = new URL(page.url()).searchParams

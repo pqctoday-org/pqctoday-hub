@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useContext, useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { RoleButton, TamperTest, verbLabel } from '@/components/grammar'
 import { LearnModuleContext } from '@/components/PKILearning/common/useLearnPath'
 import { getModuleDecisionScenario } from '@/data/moduleDecisionScenarios'
 import { runTamperSample, type TamperReceipt } from '@/utils/cryptoTamperVerifier'
@@ -92,8 +92,10 @@ export function CryptoTamperExercise({
         />
       </label>
       <div className="flex flex-wrap gap-2">
-        <Button
+        <RoleButton
+          emphasis="primary"
           disabled={running}
+          aria-busy={running}
           onClick={async () => {
             setRunning(true)
             setReceipt(null)
@@ -115,23 +117,35 @@ export function CryptoTamperExercise({
             }
           }}
         >
-          {running ? 'Computing…' : 'Run valid → mutate → restore sample'}
-        </Button>
+          {running ? 'Running…' : verbLabel('runTamperTest')}
+        </RoleButton>
       </div>
+      <TamperTest
+        changed={
+          receipt
+            ? `byte ${receipt.byteIndex} of the ${
+                resolvedOperation === 'signature' ? 'signature' : 'ciphertext'
+              } (${receipt.before.toString(16).padStart(2, '0')} → ${receipt.after
+                .toString(16)
+                .padStart(2, '0')}), ${receipt.algorithm}`
+            : `byte ${byteIndex || '0'} of the ${
+                resolvedOperation === 'signature' ? 'signature' : 'ciphertext'
+              }`
+        }
+        result={
+          receipt
+            ? {
+                before: receipt.baselineValid,
+                tampered: receipt.alteredAccepted,
+                restored: receipt.restoredValid,
+              }
+            : null
+        }
+      />
       <div role="status" aria-live="polite">
         {error && <p>Execution error: {error}</p>}
         {receipt && (
           <div className="text-sm space-y-1">
-            <p>
-              {receipt.algorithm}: original control {String(receipt.baselineValid)}; byte{' '}
-              {receipt.byteIndex}: {receipt.before.toString(16).padStart(2, '0')} →{' '}
-              {receipt.after.toString(16).padStart(2, '0')}.
-            </p>
-            <p>
-              Altered{' '}
-              {resolvedOperation === 'signature' ? 'signature accepted' : 'shared secret matches'}:{' '}
-              {String(receipt.alteredAccepted)}. Restored original: {String(receipt.restoredValid)}.
-            </p>
             {receipt.confirmationRejected !== undefined && (
               <p>
                 Authenticated follow-on rejected the changed secret:{' '}

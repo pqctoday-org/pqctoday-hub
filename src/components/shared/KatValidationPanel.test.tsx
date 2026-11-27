@@ -64,7 +64,7 @@ describe('KatValidationPanel', () => {
     render(<KatValidationPanel specs={SPECS} label="KATs" authorityNote="note" />)
     fireEvent.click(screen.getByRole('button', { name: /Run/ }))
     expect(await screen.findByTestId('kat-skip-count')).toHaveTextContent('1 not tested')
-    expect(screen.getByText('1 passed')).toBeInTheDocument()
+    expect(screen.getByTestId('kat-pass-count')).toHaveTextContent('1 of 1 passed')
     expect(screen.queryByText(/failed/)).not.toBeInTheDocument()
     const statuses = screen.getAllByTestId('kat-status').map((e) => e.getAttribute('data-status'))
     expect(statuses).toEqual(['pass', 'skip'])
@@ -112,8 +112,14 @@ describe('KatValidationPanel', () => {
     render(<KatValidationPanel specs={SPECS} label="KATs" authorityNote="note" />)
     fireEvent.click(screen.getByRole('button', { name: /Run/ }))
     const log = within(await screen.findByRole('log'))
-    expect(await log.findByText(/FAIL X/)).toHaveClass('text-status-error')
-    expect(await log.findByText(/NOT TESTED X/)).toHaveClass('text-muted-foreground')
+    expect((await log.findByText(/Failed X/)).closest('li')).toHaveAttribute(
+      'data-operation-status',
+      'error'
+    )
+    expect((await log.findByText(/Not tested X/)).closest('li')).toHaveAttribute(
+      'data-operation-status',
+      'skipped'
+    )
     expect(log.queryByText(/Passed X/)).not.toBeInTheDocument()
   })
 
@@ -134,7 +140,7 @@ describe('KatValidationPanel', () => {
       HSM_STUB.hSessionRef.current = 1
     })
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
-    expect(await screen.findByText('2 passed')).toBeInTheDocument()
+    expect(await screen.findByText('2 of 2 passed')).toBeInTheDocument()
     expect(screen.queryByText(missingSession, { exact: true })).not.toBeInTheDocument()
   })
 })

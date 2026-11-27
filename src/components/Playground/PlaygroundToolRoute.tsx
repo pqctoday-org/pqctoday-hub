@@ -4,7 +4,12 @@ import React, { Suspense, useEffect } from 'react'
 import { useLocation, useParams, useNavigate, useSearchParams, Link } from 'react-router'
 import { playgroundCatalogReturn } from '@/hooks/usePlaygroundCatalogState'
 import { Skeleton } from '../ui/skeleton'
-import { WORKSHOP_TOOLS, TOOL_COMPONENTS, ONBACK_COMPONENTS } from './workshopRegistry'
+import {
+  WORKSHOP_TOOLS,
+  TOOL_COMPONENTS,
+  ONBACK_COMPONENTS,
+  type WorkshopTool,
+} from './workshopRegistry'
 import { useAchievementStore } from '@/store/useAchievementStore'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { moduleIdFromToolLink } from '@/data/moduleToolLinks'
@@ -17,6 +22,79 @@ import { routeKeyOfTool, sandboxCounterpart } from './toolFrame/toolMeta'
 export function stepIndexFromParam(param: string | null): number | undefined {
   if (param === null || !/^\d+$/.test(param)) return undefined
   return Math.max(0, Number(param) - 1)
+}
+
+/**
+ * The frame of one registry tool: its name, brief, module link and (for a sandbox scenario)
+ * the in-browser tool that teaches the same thing, all read from the tool registry. The page
+ * body is the tool itself.
+ */
+export function RegistryToolFrame({
+  tool,
+  back,
+  exitInLayout,
+  children,
+}: {
+  tool: WorkshopTool
+  back?: { label: string; onBack: () => void }
+  /** The page layout already draws the declared next step and related content. */
+  exitInLayout?: boolean
+  children?: React.ReactNode
+}) {
+  // The reverse of ModuleShell's "Related tool" footer link: a visitor who arrived from a module
+  // (or a "Practice on your phone" card) has a way back to it.
+  const relatedModuleId = moduleIdFromToolLink(tool.moduleLink)
+  // eslint-disable-next-line security/detect-object-injection -- relatedModuleId is derived from the tool's own registry-declared moduleLink, not user input
+  const relatedModuleTitle = relatedModuleId ? MODULE_CATALOG[relatedModuleId]?.title : undefined
+  // A sandbox scenario page is generated from its scenario record, with the whole text.
+  const scenario = tool.sandbox
+    ? SANDBOX_SCENARIOS.find((s) => `sbx-${s.id}` === tool.id)
+    : undefined
+  const counterpartKey = tool.sandbox ? sandboxCounterpart(tool.id) : null
+  const counterpart = counterpartKey
+    ? WORKSHOP_TOOLS.find((t) => routeKeyOfTool(t.id) === counterpartKey)
+    : undefined
+
+  const runtimeAndPrivacy = tool.sandbox
+    ? 'This scenario requires a separately operated, access-gated Docker runtime. The public page explains the exercise but does not send inputs to or start a container unless you configure and connect that runtime.'
+    : ['cert-capacity', 'hsm-capacity'].includes(tool.id)
+      ? 'This educational calculator performs arithmetic in your browser; it does not run cryptographic benchmarks or measure hardware. Use synthetic planning inputs.'
+      : 'The cryptographic exercise runs in this browser. Review the site privacy terms before entering sensitive material; use synthetic inputs for learning and evaluation.'
+  const workedExample =
+    tool.intro?.workedExample ??
+    (tool.sandbox
+      ? `Connect the separately operated Docker sandbox, open the ${tool.name} scenario, and compare its ${tool.algorithms.join(', ') || 'cryptographic'} workflow with the stated migration goal.`
+      : `Choose the supplied example inputs, run the ${tool.name} workflow, and inspect the resulting ${tool.algorithms.join(', ') || 'cryptographic'} operations before changing one input and comparing the output.`)
+
+  return (
+    <PlaygroundToolFrame
+      routeKey={routeKeyOfTool(tool.id)}
+      toolId={tool.id}
+      name={tool.name}
+      category={tool.category}
+      ptId={tool.pt_id}
+      version={tool.version}
+      module={
+        relatedModuleId && relatedModuleTitle
+          ? { to: tool.moduleLink, title: relatedModuleTitle }
+          : undefined
+      }
+      brief={{
+        whatYouWillDo: scenario?.useCase ?? tool.intro?.whatYouWillDo ?? tool.description,
+        workedExample,
+        runtimeAndPrivacy,
+      }}
+      back={back}
+      exitInLayout={exitInLayout}
+      tryInBrowser={
+        counterpart
+          ? { to: `/playground/${routeKeyOfTool(counterpart.id)}`, name: counterpart.name }
+          : undefined
+      }
+    >
+      {children}
+    </PlaygroundToolFrame>
+  )
 }
 
 export const PlaygroundToolRoute = () => {
@@ -75,37 +153,11 @@ export const PlaygroundToolRoute = () => {
       replace: Boolean(catalogReturn),
     })
 
-  // The reverse of ModuleShell's "Related tool" footer link: a visitor who arrived from a module
-  // (or a "Practice on your phone" card) has a way back to it.
-  const relatedModuleId = moduleIdFromToolLink(tool.moduleLink)
-  // eslint-disable-next-line security/detect-object-injection -- relatedModuleId is derived from the tool's own registry-declared moduleLink, not user input
-  const relatedModuleTitle = relatedModuleId ? MODULE_CATALOG[relatedModuleId]?.title : undefined
-
   const isOnBack = toolId ? toolId in ONBACK_COMPONENTS : false
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const Comp: React.ComponentType<any> | undefined = isOnBack
     ? ONBACK_COMPONENTS[toolId!]
     : TOOL_COMPONENTS[toolId!]
-
-  // A sandbox scenario page is generated from its scenario record, with the whole text.
-  const scenario = tool.sandbox
-    ? SANDBOX_SCENARIOS.find((s) => `sbx-${s.id}` === tool.id)
-    : undefined
-  const counterpartKey = tool.sandbox ? sandboxCounterpart(tool.id) : null
-  const counterpart = counterpartKey
-    ? WORKSHOP_TOOLS.find((t) => routeKeyOfTool(t.id) === counterpartKey)
-    : undefined
-
-  const runtimeAndPrivacy = tool.sandbox
-    ? 'This scenario requires a separately operated, access-gated Docker runtime. The public page explains the exercise but does not send inputs to or start a container unless you configure and connect that runtime.'
-    : ['cert-capacity', 'hsm-capacity'].includes(tool.id)
-      ? 'This educational calculator performs arithmetic in your browser; it does not run cryptographic benchmarks or measure hardware. Use synthetic planning inputs.'
-      : 'The cryptographic exercise runs in this browser. Review the site privacy terms before entering sensitive material; use synthetic inputs for learning and evaluation.'
-  const workedExample =
-    tool.intro?.workedExample ??
-    (tool.sandbox
-      ? `Connect the separately operated Docker sandbox, open the ${tool.name} scenario, and compare its ${tool.algorithms.join(', ') || 'cryptographic'} workflow with the stated migration goal.`
-      : `Choose the supplied example inputs, run the ${tool.name} workflow, and inspect the resulting ${tool.algorithms.join(', ') || 'cryptographic'} operations before changing one input and comparing the output.`)
 
   const algorithmError = algorithmLaunchError(toolId ?? '', searchParams.toString())
   const body = (
@@ -137,31 +189,11 @@ export const PlaygroundToolRoute = () => {
   )
 
   return (
-    <PlaygroundToolFrame
-      routeKey={routeKeyOfTool(tool.id)}
-      toolId={tool.id}
-      name={tool.name}
-      category={tool.category}
-      ptId={tool.pt_id}
-      version={tool.version}
-      module={
-        relatedModuleId && relatedModuleTitle
-          ? { to: tool.moduleLink, title: relatedModuleTitle }
-          : undefined
-      }
-      brief={{
-        whatYouWillDo: scenario?.useCase ?? tool.intro?.whatYouWillDo ?? tool.description,
-        workedExample,
-        runtimeAndPrivacy,
-      }}
+    <RegistryToolFrame
+      tool={tool}
       back={catalogReturn ? { label: 'Back to tool results', onBack: handleBack } : undefined}
-      tryInBrowser={
-        counterpart
-          ? { to: `/playground/${routeKeyOfTool(counterpart.id)}`, name: counterpart.name }
-          : undefined
-      }
     >
       {body}
-    </PlaygroundToolFrame>
+    </RegistryToolFrame>
   )
 }

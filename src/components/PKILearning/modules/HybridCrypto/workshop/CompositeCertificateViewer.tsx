@@ -341,7 +341,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                                       : 'bg-warning/10 text-warning border-warning/20'
                                   }`}
                                 >
-                                  {comp.type === 'pqc' ? 'PQC' : 'CLASSICAL'}
+                                  {comp.type === 'pqc' ? 'PQC' : 'Classical'}
                                 </span>
                               </div>
                               <div className="text-[10px] text-muted-foreground font-mono">

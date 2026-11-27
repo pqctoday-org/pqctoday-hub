@@ -51,7 +51,7 @@ afterAll(() => {
 describe('Binary Signing live sample uses the existing Rust engine', () => {
   it('shows success for the sample and rejects altered messages or unrelated verification keys', async () => {
     render(<BinarySigning />)
-    fireEvent.click(screen.getByRole('button', { name: 'Generate (Live WASM)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Generate key pair' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Sign and check sample' }))
     expect(await screen.findByText('Sample signature check passed')).toBeInTheDocument()
     const received = screen.getByLabelText('Received data')

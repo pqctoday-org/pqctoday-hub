@@ -80,7 +80,7 @@ describe('HSM workshop step outcome gates', () => {
         <Pkcs11Simulator />
       </MemoryRouter>
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Execute (Live WASM)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Run step' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('sample key-generation error')
     expect(screen.getByRole('button', { name: /Next/ })).toBeDisabled()
     expect(screen.getByText('0 / 8 completed')).toBeInTheDocument()

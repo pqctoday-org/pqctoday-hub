@@ -22,6 +22,7 @@ import { LIFECYCLE_STYLES, type LifecycleLabel } from '@/utils/libraryLifecycle'
 import { bundleFilename, downloadBlob } from '@/services/exportBundle'
 import { runManifestToMarkdown } from '@/services/runManifest'
 import { SaveRunToEvidence } from '@/components/shared/SaveRunToEvidence'
+import { useRegisterToolManifest } from '@/components/Playground/toolFrame/toolSession'
 import { tlsRunManifest, TLS_SIMULATOR_VERSION } from './tlsRunManifest'
 
 export const TLSSimulatorTab: React.FC = () => {
@@ -72,6 +73,9 @@ export const TLSSimulatorTab: React.FC = () => {
       bundleFilename('tls-demo-run', 'md')
     )
   }, [buildRunRecord])
+
+  // Inside a Playground tool frame, the frame's record bar offers this run's record.
+  const framed = useRegisterToolManifest(buildRunRecord)
 
   /* HSM mode toggle removed: it never produced a successful handshake for
    * end-users and the "HSM ON" toggle was misleading. softhsm v3 +
@@ -278,7 +282,7 @@ export const TLSSimulatorTab: React.FC = () => {
       </WhyThisMatters>
 
       <div className="flex justify-end gap-3">
-        {lastRun && (
+        {lastRun && !framed && (
           <Button
             variant="outline"
             onClick={saveRunRecord}
@@ -289,7 +293,9 @@ export const TLSSimulatorTab: React.FC = () => {
             Save what this run showed
           </Button>
         )}
-        {lastRun && <SaveRunToEvidence getManifest={buildRunRecord} testId="tls-run-record" />}
+        {lastRun && !framed && (
+          <SaveRunToEvidence getManifest={buildRunRecord} testId="tls-run-record" />
+        )}
         {results && (
           <Button
             variant="ghost"

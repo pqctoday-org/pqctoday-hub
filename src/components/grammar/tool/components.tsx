@@ -6,7 +6,7 @@
  * SeededFromLine, and the four family chips.
  */
 import * as React from 'react'
-import { CheckCircle2, Loader2, XCircle } from 'lucide-react'
+import { CheckCircle2, Loader2, MinusCircle, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatBytes, formatDuration, formatHex, formatSessionTime } from '@/lib/format'
 import { Chip, type ChipProps } from '../Chip'
@@ -428,9 +428,12 @@ export function ValueCard({ label, value, note, onCopy, className }: ValueCardPr
 
 export interface OperationEntry {
   id: string
-  status: 'ok' | 'fail' | 'running'
+  /** A call that was not run ("skipped") shows a quiet minus icon. */
+  status: 'ok' | 'fail' | 'running' | 'skipped'
   label: string
   durationMs?: number
+  /** The caller's own word for the status, kept on the line as `data-operation-status`. */
+  rawStatus?: string
 }
 
 /** One line per call: status icon, duration at the right, Copy, `aria-live="polite"`. */
@@ -443,22 +446,57 @@ export function OperationLog({
   onCopy?: () => void
   className?: string
 }) {
+  const running = entries.some((e) => e.status === 'running')
+  const bottom = React.useRef<HTMLLIElement>(null)
+  React.useEffect(() => {
+    bottom.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
+  }, [entries.length])
   return (
-    <section
+    <div
+      role="log"
+      aria-live="polite"
       aria-label="Operation log"
+      aria-busy={running}
+      // A scrollable region with no focusable content is unreachable by keyboard.
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      tabIndex={0}
       className={cn('rounded-2xl border border-border bg-card p-3', className)}
     >
-      <ol aria-live="polite" className="flex flex-col gap-1">
+      {running && (
+        <div
+          role="progressbar"
+          aria-label="Operation in progress"
+          className="relative mb-2 h-1 overflow-hidden rounded-full bg-primary/20"
+        >
+          <div className="absolute inset-y-0 left-0 w-1/3 rounded-full bg-primary motion-safe:animate-workshop-progress" />
+        </div>
+      )}
+      <ol className="flex flex-col gap-1">
         {entries.map((e) => (
-          <li key={e.id} className="flex items-center gap-2 type-small">
+          <li
+            key={e.id}
+            data-operation-status={e.rawStatus ?? e.status}
+            className="flex items-center gap-2 type-small"
+          >
             {e.status === 'ok' && (
-              <CheckCircle2 size={14} aria-label="Done" className="text-chip-ok-fg" />
+              <CheckCircle2 size={14} aria-label="Done" className="shrink-0 text-chip-ok-fg" />
             )}
             {e.status === 'fail' && (
-              <XCircle size={14} aria-label="Failed" className="text-chip-critical-fg" />
+              <XCircle size={14} aria-label="Failed" className="shrink-0 text-chip-critical-fg" />
+            )}
+            {e.status === 'skipped' && (
+              <MinusCircle
+                size={14}
+                aria-label="Skipped"
+                className="shrink-0 text-muted-foreground"
+              />
             )}
             {e.status === 'running' && (
-              <Loader2 size={14} aria-label="Running" className="motion-safe:animate-spin" />
+              <Loader2
+                size={14}
+                aria-label="Running"
+                className="shrink-0 motion-safe:animate-spin"
+              />
             )}
             <span className="min-w-0 flex-1 break-words">{e.label}</span>
             {e.durationMs !== undefined && (
@@ -466,13 +504,14 @@ export function OperationLog({
             )}
           </li>
         ))}
+        <li ref={bottom} aria-hidden="true" className="h-0" />
       </ol>
       {onCopy && (
         <RoleButton dense className="mt-2" onClick={onCopy}>
           {verbLabel('copy')}
         </RoleButton>
       )}
-    </section>
+    </div>
   )
 }
 

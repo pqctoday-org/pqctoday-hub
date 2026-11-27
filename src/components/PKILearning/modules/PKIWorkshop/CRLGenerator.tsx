@@ -343,7 +343,7 @@ authorityKeyIdentifier = keyid:always
           <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
             <span className="text-primary font-mono text-xl">01</span>
             <span className="text-muted-foreground">|</span>
-            REVOKE A CERTIFICATE
+            Revoke a certificate
           </h3>
           <p className="text-xs text-muted-foreground mt-1 ml-11">
             Select an end-entity certificate • Choose a revocation reason • Queue for CRL

@@ -90,7 +90,7 @@ function WireExchange({ entry }: { entry: TpmWireLogEntry }) {
         </span>
         {entry.error ? (
           <span className="flex shrink-0 items-center gap-1 text-[10px] font-semibold text-destructive">
-            <XCircle size={11} /> ERROR
+            <XCircle size={11} /> Error
           </span>
         ) : rcInfo ? (
           <span

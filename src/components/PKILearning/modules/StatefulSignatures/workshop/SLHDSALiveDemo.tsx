@@ -969,8 +969,8 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
       ) : (
         <div className="bg-muted/50 rounded-lg p-6 border border-border text-center">
           <p className="text-sm text-muted-foreground">
-            Enable <strong>Live WASM Mode</strong> above to generate real SLH-DSA keys, sign, and
-            verify using the SoftHSM3 PKCS#11 v3.2 emulator.
+            Turn on <strong>Use the browser HSM</strong> above to generate real SLH-DSA keys, sign,
+            and verify using the SoftHSM3 PKCS#11 v3.2 emulator.
           </p>
         </div>
       )}
@@ -1041,7 +1041,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
           optimize for faster signing at the expense of larger output.{' '}
           {isLive
             ? 'All operations above execute via SoftHSM3 PKCS#11 v3.2 in browser WASM — an educational sandbox, not a FIPS 140-3 / CMVP-validated production HSM.'
-            : 'Enable Live WASM Mode above for browser-sandbox cryptographic operations.'}{' '}
+            : 'Turn on the browser HSM above for browser-sandbox cryptographic operations.'}{' '}
           Generated keys are for educational purposes only; validate key protection, signing-mode
           policy, and ACVP/CMVP compliance in your production hardware.
         </p>

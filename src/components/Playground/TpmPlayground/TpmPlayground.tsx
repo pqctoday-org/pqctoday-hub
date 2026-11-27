@@ -111,7 +111,7 @@ export default function TpmPlayground() {
                 <span
                   className={`text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded border ${isWasmReady ? 'bg-success/10 text-success border-success/30' : 'bg-warning/10 text-warning border-warning/30'}`}
                 >
-                  {isWasmReady ? 'WASM TPM INITIALIZED' : 'INITIALIZING WASM...'}
+                  {isWasmReady ? 'WASM TPM initialized' : 'Initializing WASM…'}
                 </span>
                 {isWasmReady && bridgeStatus === 'active' && (
                   <span className="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded border bg-success/10 text-success border-success/30">

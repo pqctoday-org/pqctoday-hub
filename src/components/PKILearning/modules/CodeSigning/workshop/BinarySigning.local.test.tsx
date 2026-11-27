@@ -41,14 +41,14 @@ beforeEach(() => {
   sample.verify.mockReturnValue(true)
 })
 const generateLive = () =>
-  fireEvent.click(screen.getByRole('button', { name: 'Generate (Live WASM)' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Generate key pair' }))
 const signLive = () =>
   fireEvent.click(screen.getByRole('button', { name: 'Sign and check sample' }))
 
 describe('Binary Signing separates walkthroughs from executed sample checks', () => {
   it('labels placeholder bytes and walkthrough completion without a cryptographic pass', async () => {
     render(<BinarySigning />)
-    fireEvent.click(screen.getByRole('button', { name: 'Generate Keypair' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Generate key pair' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Show example signing output' }))
     expect(await screen.findByText('Signing walkthrough completed')).toBeInTheDocument()
     expect(screen.getByText('No cryptographic signature check was executed.')).toBeInTheDocument()
@@ -101,11 +101,11 @@ describe('Binary Signing separates walkthroughs from executed sample checks', ()
     view.rerender(<BinarySigning />)
     expect(screen.queryByText('Sample signature check passed')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Data to sign')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Generate Keypair' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Generate key pair' })).toBeInTheDocument()
   })
   it('discards a delayed illustrative key generation if live mode is enabled before it finishes', async () => {
     const view = render(<BinarySigning />)
-    fireEvent.click(screen.getByRole('button', { name: 'Generate Keypair' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Generate key pair' }))
     sample.ready = true
     view.rerender(<BinarySigning />)
     await act(async () => {

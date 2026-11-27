@@ -748,8 +748,8 @@ const WirePacketLadder: React.FC<{ packets: SshWirePacket[] }> = ({ packets }) =
     data-testid="ssh-wire-ladder"
   >
     <div className="flex justify-between text-[10px] text-muted-foreground mb-3 px-1">
-      <span>CLIENT</span>
-      <span>SERVER</span>
+      <span>Client</span>
+      <span>Server</span>
     </div>
     {packets.map((pkt, i) => (
       <div
@@ -812,7 +812,7 @@ const WirePacketCompare: React.FC<{
   return (
     <div className="p-3">
       <div className="flex gap-4 border-b border-border text-[10px] text-muted-foreground font-semibold pb-2 mb-2">
-        <div className="flex-1">CLASSICAL</div>
+        <div className="flex-1">Classical</div>
         <div className="flex-1 border-l border-border/50 pl-4">PQC</div>
       </div>
       {rows}

@@ -282,6 +282,8 @@ export interface PlaygroundToolFrameProps {
   children?: React.ReactNode
   /** Extra slot content a tool fills itself (T4 tabs on a full playground, for example). */
   slots?: ToolFrameSlots
+  /** The page layout already draws the declared next step and related content after the page. */
+  exitInLayout?: boolean
   /** The sandbox counterpart link, when this page is a scenario. */
   tryInBrowser?: { to: string; name: string }
 }
@@ -299,6 +301,7 @@ export function PlaygroundToolFrame({
   children,
   slots: extraSlots,
   tryInBrowser,
+  exitInLayout = false,
 }: PlaygroundToolFrameProps) {
   const toolId = toolIdProp ?? routeKey
   const meta = playgroundToolMeta(routeKey)
@@ -456,8 +459,10 @@ export function PlaygroundToolFrame({
             Try it in the browser: {tryInBrowser.name}
           </Link>
         )}
-        <NextStepCard route={`/playground/${routeKey}`} />
-        <RelatedContentPanel id={toolId} entries={playgroundToolRelations(toolId)} />
+        {!exitInLayout && <NextStepCard route={`/playground/${routeKey}`} />}
+        {!exitInLayout && (
+          <RelatedContentPanel id={toolId} entries={playgroundToolRelations(toolId)} />
+        )}
         <NextToolSuggestion currentToolId={toolId} currentCategory={category} />
         {meta.archetype !== 'sandboxScenario' && <PlaygroundCapabilityBanner toolId={toolId} />}
       </div>

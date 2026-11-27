@@ -359,7 +359,7 @@ export const PIDIssuerComponent: React.FC<PIDIssuerComponentProps> = ({
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
                 }`}
               >
-                PROTOCOL LOG
+                Protocol log
               </Button>
               <Button
                 variant="ghost"
@@ -370,7 +370,7 @@ export const PIDIssuerComponent: React.FC<PIDIssuerComponentProps> = ({
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
                 }`}
               >
-                OPENSSL LOG
+                OpenSSL log
               </Button>
             </div>
 

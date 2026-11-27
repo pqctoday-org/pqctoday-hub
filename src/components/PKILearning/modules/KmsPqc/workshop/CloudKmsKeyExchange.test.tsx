@@ -213,7 +213,7 @@ describe('CloudKmsKeyExchange', () => {
     expect(
       await screen.findByText(/Wrapped blob: 536 bytes = 384 bytes RSA-OAEP \+ 152 bytes AES-KWP/)
     ).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent(/the imported key matches the original/)
+    expect(screen.getByText(/the imported key matches the original/)).toBeInTheDocument()
     expect(hsmStub.addStepLog).toHaveBeenCalled()
   })
 

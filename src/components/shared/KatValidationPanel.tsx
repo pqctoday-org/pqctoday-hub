@@ -12,7 +12,8 @@ import { useState, lazy, Suspense } from 'react'
 const CryptoTamperExercise = lazy(() =>
   import('./CryptoTamperExercise').then((m) => ({ default: m.CryptoTamperExercise }))
 )
-import { ShieldCheck, Loader2, CheckCircle, XCircle, MinusCircle } from 'lucide-react'
+import { ShieldCheck, Loader2 } from 'lucide-react'
+import { KnownAnswerTable } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { useHSM } from '@/hooks/useHSM'
 import { runKAT, advertisedMechanisms, summarizeKatResults } from '@/utils/katRunner'
@@ -32,7 +33,6 @@ import {
 } from '@/utils/katEvidence'
 import { useRestoreFocusAfterRun } from '@/hooks/useRestoreFocusAfterRun'
 import { CaseEvidenceBadge } from '@/components/shared/CaseEvidenceBadge'
-import { KatStatusBadge } from '@/components/shared/KatStatusBadge'
 
 interface KatValidationPanelProps {
   specs: KatTestSpec[]
@@ -116,9 +116,12 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
           if (r.status === 'pass') {
             op('success', `Passed ${algorithm} — ${r.details || 'all vectors validated'}`)
           } else if (r.status === 'skip') {
-            op('skipped', `NOT TESTED ${algorithm} — ${r.details}`)
+            op('skipped', `Not tested ${algorithm} — ${r.details}`)
           } else {
-            op('error', `${r.status.toUpperCase()} ${algorithm} — ${r.details || 'no details'}`)
+            op(
+              'error',
+              `${r.status === 'fail' ? 'Failed' : 'Error'} ${algorithm} — ${r.details || 'no details'}`
+            )
           }
         } catch (e) {
           op('error', `${spec.useCase || spec.id} — ${e instanceof Error ? e.message : String(e)}`)
@@ -134,9 +137,6 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
   }
 
   const counts = summarizeKatResults(results)
-  const passCount = counts.pass
-  // Skips are their own count: not a pass, not a failure.
-  const failCount = counts.fail + counts.error
   const done = results.length === specs.length && !running
   const actionLabel = katActionLabel(specs)
   const evidenceClasses = evidenceClassesFor(specs)
@@ -198,100 +198,41 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
       {/* Error banner */}
       {error && <ErrorAlert message={error} onRetry={() => void runKATs()} />}
 
-      {/* Summary badges */}
-      {done && (
-        <div className="flex items-center gap-3 text-xs">
-          {/* Green only when something passed: "0 passed" is not a success */}
-          <span
-            data-testid="kat-pass-count"
-            className={`flex items-center gap-1 font-medium ${
-              passCount > 0 ? 'text-status-success' : 'text-muted-foreground'
-            }`}
-          >
-            {passCount > 0 ? <CheckCircle size={13} /> : <MinusCircle size={13} />}
-            {passCount} passed
-          </span>
-          {failCount > 0 && (
-            <span className="flex items-center gap-1 text-status-error font-medium">
-              <XCircle size={13} />
-              {failCount} failed
-            </span>
-          )}
-          {counts.skip > 0 && (
-            <span
-              data-testid="kat-skip-count"
-              className="flex items-center gap-1 text-status-warning font-medium"
-            >
-              <MinusCircle size={13} />
-              {counts.skip} not tested
-            </span>
-          )}
-        </div>
-      )}
-
-      {/* Results table */}
+      {/* Results: the grammar's known-answer table, with "n of n passed" */}
       {results.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full text-xs text-left">
-            <thead>
-              <tr className="bg-muted/40 border-b border-border text-muted-foreground uppercase tracking-wider">
-                <th className="px-3 py-2 font-semibold">Use Case</th>
-                <th className="px-3 py-2 font-semibold">Algorithm</th>
-                <th className="px-3 py-2 font-semibold">Standard</th>
-                <th className="px-3 py-2 font-semibold">Evidence</th>
-                <th className="px-3 py-2 font-semibold">Status</th>
-                <th className="px-3 py-2 font-semibold">Details</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/40">
-              {results.map((r) => (
-                <tr key={r.id} className="hover:bg-muted/20 transition-colors">
-                  <td className="px-3 py-2 font-medium text-foreground">{r.useCase}</td>
-                  <td className="px-3 py-2 font-mono text-foreground">{r.algorithm}</td>
-                  <td className="px-3 py-2 text-muted-foreground">
-                    <span className="flex flex-col gap-0.5">
-                      {r.referenceUrl ? (
-                        <a
-                          href={r.referenceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-primary hover:underline"
-                        >
-                          {r.standard}
-                        </a>
-                      ) : (
-                        r.standard
-                      )}
-                      {r.libraryRefId && (
-                        <a
-                          href={`/library?ref=${r.libraryRefId}`}
-                          className="text-[10px] text-muted-foreground hover:text-primary hover:underline"
-                        >
-                          View in Library →
-                        </a>
-                      )}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2 min-w-[9rem]">
-                    {(() => {
-                      const spec = specs.find((s) => s.id === r.id)
-                      const records = spec ? evidenceRecordsForKind(spec.kind) : []
-                      return records.length > 0 ? (
-                        <CaseEvidenceBadge records={records} />
-                      ) : (
-                        <KatEvidenceChip evidence={r.evidence} />
-                      )
-                    })()}
-                  </td>
-                  <td className="px-3 py-2">
-                    <KatStatusBadge status={r.status} />
-                  </td>
-                  <td className="px-3 py-2 text-muted-foreground">{r.details}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <KnownAnswerTable
+          rows={results.map((r) => {
+            const spec = specs.find((sp) => sp.id === r.id)
+            const records = spec ? evidenceRecordsForKind(spec.kind) : []
+            return {
+              id: r.id,
+              status: r.status === 'pass' ? 'Pass' : r.status === 'skip' ? 'Warning' : 'Fail',
+              rawStatus: r.status,
+              check: r.useCase,
+              algorithm: r.algorithm,
+              source: r.standard,
+              sourceHref: r.referenceUrl || undefined,
+              detail: r.details,
+              evidence: (
+                <span className="mt-1 flex flex-col gap-0.5">
+                  {records.length > 0 ? (
+                    <CaseEvidenceBadge records={records} />
+                  ) : (
+                    <KatEvidenceChip evidence={r.evidence} />
+                  )}
+                  {r.libraryRefId && (
+                    <a
+                      href={`/library?ref=${r.libraryRefId}`}
+                      className="type-small text-muted-foreground hover:text-primary hover:underline"
+                    >
+                      View in Library →
+                    </a>
+                  )}
+                </span>
+              ),
+            }
+          })}
+        />
       )}
 
       {/* Empty state */}

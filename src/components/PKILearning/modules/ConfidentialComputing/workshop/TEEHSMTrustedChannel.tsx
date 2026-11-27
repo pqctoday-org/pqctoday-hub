@@ -1474,7 +1474,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                   <Loader2 size={11} className="animate-spin mr-1" aria-hidden="true" /> Running…
                 </>
               ) : (
-                'Execute (Live WASM)'
+                'Run provisioning'
               )}
             </Button>
           </div>

@@ -252,7 +252,7 @@ export function PolicyScenario({
                             res.pass ? 'text-status-success' : 'text-destructive'
                           )}
                         >
-                          {res.pass ? 'matches' : 'MISMATCH'}
+                          {res.pass ? 'matches' : 'Mismatch'}
                         </span>
                         <span
                           className={cn(

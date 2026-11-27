@@ -28,6 +28,7 @@ import {
   tabPanelId,
   tabTriggerId,
 } from '@/components/ui/tabs'
+import { useInToolFrame } from '@/components/Playground/toolFrame/toolSession'
 
 /** A `TabsContent` that hides instead of unmounting — same ids/ARIA as the
  *  real one (read from the enclosing `<Tabs>` context) so the trigger's
@@ -120,6 +121,9 @@ export function WorkshopShell<TId extends string>({
 }: WorkshopShellProps<TId>) {
   const visible = tabs.filter((t) => !t.hidden)
   const Heading = headingLevel
+  // Inside a Playground tool frame the page title is the frame's H1: the shell then draws only
+  // the badge and the actions.
+  const framed = useInToolFrame()
   return (
     <Tabs
       value={value}
@@ -131,11 +135,17 @@ export function WorkshopShell<TId extends string>({
             the HSM and KMIP workbenches — nothing above it renders a heading,
             so both routes failed axe `page-has-heading-one`. Visual size
             unchanged. */}
-        <Heading className="flex w-full min-w-0 max-w-full flex-wrap items-center gap-2 text-xl font-bold sm:w-auto sm:flex-nowrap md:text-2xl">
-          <Icon className="text-secondary shrink-0" aria-hidden="true" />
-          <span className="min-w-0">{title}</span>
-          {badge}
-        </Heading>
+        {framed ? (
+          badge ? (
+            <div className="flex items-center gap-2">{badge}</div>
+          ) : null
+        ) : (
+          <Heading className="flex w-full min-w-0 max-w-full flex-wrap items-center gap-2 text-xl font-bold sm:w-auto sm:flex-nowrap md:text-2xl">
+            <Icon className="text-secondary shrink-0" aria-hidden="true" />
+            <span className="min-w-0">{title}</span>
+            {badge}
+          </Heading>
+        )}
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
 

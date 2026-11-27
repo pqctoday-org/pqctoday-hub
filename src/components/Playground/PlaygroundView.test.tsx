@@ -5,7 +5,7 @@ import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
 
 vi.mock('./InteractivePlayground', () => ({
-  InteractivePlayground: () => <h1>Interactive Playground (desktop)</h1>,
+  InteractivePlayground: () => <p>Interactive Playground (desktop)</p>,
 }))
 vi.mock('./MobilePlaygroundOps', () => ({
   MobilePlaygroundOps: () => <p>Phone version</p>,
@@ -28,7 +28,7 @@ function atWidth(phone: boolean) {
 describe('PlaygroundView: exactly one of the two versions is in the page', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('on a phone: the phone version and one hidden-from-sight heading naming the page', () => {
+  it('on a phone: the phone version, and no heading of its own (the tool frame names the page)', () => {
     atWidth(true)
     render(
       <MemoryRouter>
@@ -37,11 +37,10 @@ describe('PlaygroundView: exactly one of the two versions is in the page', () =>
     )
     expect(screen.getByText('Phone version')).toBeInTheDocument()
     expect(screen.queryByText('Interactive Playground (desktop)')).toBeNull()
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Interactive Playground')
+    expect(screen.queryAllByRole('heading', { level: 1 })).toHaveLength(0)
   })
 
-  it('on a desktop: the desktop version and its own heading, nothing of the phone version', () => {
+  it('on a desktop: the desktop version, no heading of its own, nothing of the phone version', () => {
     atWidth(false)
     render(
       <MemoryRouter>
@@ -49,10 +48,8 @@ describe('PlaygroundView: exactly one of the two versions is in the page', () =>
       </MemoryRouter>
     )
     expect(screen.queryByText('Phone version')).toBeNull()
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Interactive Playground (desktop)'
-    )
+    expect(screen.getByText('Interactive Playground (desktop)')).toBeInTheDocument()
+    expect(screen.queryAllByRole('heading', { level: 1 })).toHaveLength(0)
   })
 
   it('on a phone, an unknown launch gets the page-level reason once, and the phone version is not shown', () => {

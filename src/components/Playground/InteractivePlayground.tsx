@@ -2,7 +2,6 @@
 import { useRef, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import {
-  Play,
   Database,
   Activity,
   Lock,
@@ -144,16 +143,6 @@ export const InteractivePlayground = () => {
       />
 
       <InteractiveExecutionNotice executionMode={executionMode} wasmLoaded={wasmLoaded} />
-
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 shrink-0 gap-2">
-        {/* Wave A (2026-09-18): h1 — this component is the whole
-            /playground/interactive page and rendered no level-one heading. */}
-        <h1 className="page-title flex items-center gap-2">
-          <Play className="text-secondary" aria-hidden="true" />
-          Interactive Playground
-        </h1>
-      </div>
 
       <PersonaPageNote route="/playground/interactive" className="mb-4 shrink-0" />
 

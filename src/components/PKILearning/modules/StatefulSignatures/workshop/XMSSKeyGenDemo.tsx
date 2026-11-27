@@ -987,7 +987,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
             <div className="bg-destructive/10 rounded-lg p-4 border border-destructive/30 animate-pulse">
               <div className="flex items-center gap-2 mb-1">
                 <ShieldAlert size={18} className="text-destructive" />
-                <span className="text-sm font-bold text-destructive">KEY EXHAUSTED</span>
+                <span className="text-sm font-bold text-destructive">Key exhausted</span>
               </div>
               <p className="text-xs text-foreground/80">
                 All {formatSignatureCount(maxSigs)} WOTS+ leaf keys have been used. Generate a new

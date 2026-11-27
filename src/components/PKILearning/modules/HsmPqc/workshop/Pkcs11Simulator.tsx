@@ -573,7 +573,7 @@ export const Pkcs11Simulator: React.FC = () => {
             ) : (
               <Play size={14} className="mr-1" fill="currentColor" />
             )}
-            {isStepRunning ? 'Running…' : hsm.isReady ? 'Execute (Live WASM)' : 'Execute Operation'}
+            {isStepRunning ? 'Running…' : 'Run step'}
           </Button>
         ) : (
           <div className="mb-4">
