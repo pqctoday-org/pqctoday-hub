@@ -33,9 +33,6 @@ import { VpnScorecard } from './VpnScorecard'
 import { VpnLearnSection } from './VpnLearnSection'
 import { VpnComparisonPanel } from './VpnComparisonPanel'
 import { GlossaryAutoWrap } from '@/components/PKILearning/common/GlossaryAutoWrap'
-import { HsmKeyInspector } from '../../shared/HsmKeyInspector'
-import { resolveKeyHandle } from '../keystore/resolveKeyHandle'
-import { Pkcs11LogPanel } from '../../shared/Pkcs11LogPanel'
 
 import { CKF_RW_SESSION, CKF_SERIAL_SESSION, CKU_USER } from '@/wasm/softhsm/constants'
 import {
@@ -46,8 +43,6 @@ import {
   hsm_signBytesMLDSA,
   hsm_initToken,
   hsm_openUserSession,
-  hsm_getKeyAttributes,
-  type KeyAttributeSet,
 } from '@/wasm/softhsm'
 
 import {
@@ -82,7 +77,7 @@ import {
   id_ce_subjectKeyIdentifier,
 } from '@peculiar/asn1-x509'
 import { AsnSerializer, OctetString } from '@peculiar/asn1-schema'
-import { useHsmContext, type HsmKey } from './HsmContext'
+import { useHsmContext } from './HsmContext'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { translateCryptoError } from '@/utils/cryptoErrorHint'
 import { Button } from '@/components/ui/button'
@@ -568,12 +563,9 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
     moduleRef,
     hSessionRef,
     addHsmLog,
-    hsmLog,
     addHsmKey,
     registerKey,
     hsmKeys,
-    clearHsmKeys,
-    removeHsmKey,
     forgetSession,
     forgetSlot,
   } = useHsmContext()
@@ -710,120 +702,6 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   const serverSessionRef = React.useRef(0)
   const vpnSlotsRef = React.useRef<{ init: number; resp: number }>({ init: 0, resp: 1 })
 
-  // Attribute resolver for HsmKeyInspector. Two cases:
-  //   • 'main' (or undefined) → key lives in panel rawM. Try the live refs and
-  //     the stored key.sessionHandle in turn — any of them can be stale after a
-  //     Generate Certs / Start Daemon cycle. Always returns a KeyAttributeSet
-  //     (possibly with every field null) so the modal opens with a visible
-  //     diagnostic instead of silently failing.
-  //   • 'worker-init' / 'worker-resp' → key lives in a strongSwan worker's
-  //     statically-linked softhsmv3. Route through strongSwanEngine.pkcs11.
-  const emptyAttrs: KeyAttributeSet = React.useMemo(
-    () => ({
-      ckClass: null,
-      ckKeyType: null,
-      ckParameterSet: null,
-      ckKeyGenMechanism: null,
-      ckToken: null,
-      ckPrivate: null,
-      ckSensitive: null,
-      ckExtractable: null,
-      ckAlwaysSensitive: null,
-      ckNeverExtractable: null,
-      ckLocal: null,
-      ckEncrypt: null,
-      ckDecrypt: null,
-      ckSign: null,
-      ckVerify: null,
-      ckWrap: null,
-      ckUnwrap: null,
-      ckDerive: null,
-      ckEncapsulate: null,
-      ckDecapsulate: null,
-      ckValueLen: null,
-      ckUniqueId: null,
-      ckLabel: null,
-      ckModifiable: null,
-      ckCopyable: null,
-      ckDestroyable: null,
-      ckId: null,
-      ckStartDate: null,
-      ckEndDate: null,
-      ckAllowedMechanisms: null,
-      ckTrusted: null,
-      ckWrapWithTrusted: null,
-      ckAlwaysAuthenticate: null,
-      ckEcParams: null,
-      ckEcPoint: null,
-      ckModulusBits: null,
-      ckModulus: null,
-      ckPublicExponent: null,
-      ckPublicKeyInfo: null,
-      // All-null fallback: none of these fields were actually probed, so
-      // there's no CKR_* to classify — the empty map correctly says "unknown
-      // reason" rather than fabricating one.
-      unavailable: {},
-      ckKeysRemaining: null,
-      ckCheckValue: null,
-    }),
-    []
-  )
-
-  const isAllNull = React.useCallback(
-    (a: KeyAttributeSet) => a.ckClass === null && a.ckKeyType === null && a.ckToken === null,
-    []
-  )
-
-  const vpnAttrsResolver = React.useCallback(
-    async (key: HsmKey): Promise<KeyAttributeSet | null> => {
-      if (!key.wasmContext || key.wasmContext === 'main') {
-        const M = moduleRef.current
-        if (!M) return emptyAttrs
-        // The key's own slotId says which session actually owns it — no more
-        // guessing across a candidate list of sessions and hoping one of them
-        // happens to still recognize the raw handle (a handle is only ever
-        // valid on the session that returned it, PKCS#11 v3.2 §3.2, and
-        // trying it blind on other sessions risked matching a DIFFERENT
-        // object that reused the same handle number on that other session).
-        // resolveKeyHandle re-resolves the CURRENT handle via CKA_UNIQUE_ID
-        // on the one right session instead.
-        const hSession = key.slotId === 1 ? serverSessionRef.current : hSessionRef.current
-        if (!hSession) return emptyAttrs
-        try {
-          const liveHandle = resolveKeyHandle(M, hSession, key)
-          if (liveHandle === null) return emptyAttrs
-          const a = hsm_getKeyAttributes(M, hSession, liveHandle)
-          return isAllNull(a) ? emptyAttrs : a
-        } catch {
-          // No attributes available — surface the modal anyway with all-null
-          // fields so the user sees a clear state instead of a silent no-op.
-          return emptyAttrs
-        }
-      }
-      const role = key.wasmContext === 'worker-init' ? 'initiator' : 'responder'
-      const hSess = key.sessionHandle
-      if (!hSess) return emptyAttrs
-      try {
-        const { rv, data } = await strongSwanEngine.pkcs11(role, 'getKeyAttributes', {
-          hSess,
-          hObj: key.handle,
-        })
-        if (rv !== 0) return emptyAttrs
-        const d = data as Record<string, unknown>
-        // ckCheckValue arrives as number[] over postMessage; rehydrate to Uint8Array.
-        const cv = d.ckCheckValue
-        return {
-          ...(d as unknown as KeyAttributeSet),
-          ckCheckValue: Array.isArray(cv) ? new Uint8Array(cv as number[]) : null,
-        }
-      } catch {
-        // Worker terminated or RPC timed out — return empty so the modal still
-        // opens and the user sees the key handle / label rather than nothing.
-        return emptyAttrs
-      }
-    },
-    [moduleRef, hSessionRef, emptyAttrs, isAllNull]
-  )
   // Guards VPN-specific slot init — separate from moduleRef since other panels share that ref.
   const vpnRpcInitRef = React.useRef(false)
   // Set to true when generateCertsViaWorker has spawned workers, provisioned
@@ -5214,22 +5092,6 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                       .join('\n')}
                   </pre>
                 </div>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div className="border rounded-lg p-3">
-                    <HsmKeyInspector
-                      keys={hsmKeys.filter((k) => k.slotId === 0 || k.slotId === undefined)}
-                      moduleRef={moduleRef}
-                      hSessionRef={hSessionRef}
-                      onRemoveKey={removeHsmKey}
-                      onClear={() => clearHsmKeys({ slotId: 0 })}
-                      title="Client Token (Slot 1)"
-                      attrsResolver={vpnAttrsResolver}
-                    />
-                  </div>
-                  <div className="border border-border/50 rounded-lg p-3 bg-muted/30 text-foreground">
-                    <Pkcs11LogPanel log={hsmLog.filter((e) => e.args.includes('[initiator]'))} />
-                  </div>
-                </div>
               </TabsContent>
 
               <TabsContent value="server" className="space-y-4">
@@ -5329,22 +5191,6 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                       .map((l: string) => l.trim())
                       .join('\n')}
                   </pre>
-                </div>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div className="border rounded-lg p-3">
-                    <HsmKeyInspector
-                      keys={hsmKeys.filter((k) => k.slotId === 1)}
-                      moduleRef={moduleRef}
-                      hSessionRef={serverSessionRef}
-                      onRemoveKey={removeHsmKey}
-                      onClear={() => clearHsmKeys({ slotId: 1 })}
-                      title="Server Token (Slot 2)"
-                      attrsResolver={vpnAttrsResolver}
-                    />
-                  </div>
-                  <div className="border border-border/50 rounded-lg p-3 bg-muted/30 text-foreground">
-                    <Pkcs11LogPanel log={hsmLog.filter((e) => e.args.includes('[responder]'))} />
-                  </div>
                 </div>
               </TabsContent>
             </Tabs>

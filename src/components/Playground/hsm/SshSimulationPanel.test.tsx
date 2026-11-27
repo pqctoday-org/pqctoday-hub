@@ -70,13 +70,6 @@ vi.mock('@/wasm/openssh', () => ({
   ],
 }))
 
-// Mock Pkcs11LogPanel — avoids complex rendering in unit tests
-vi.mock('@/components/shared/Pkcs11LogPanel', () => ({
-  Pkcs11LogPanel: ({ log }: { log: unknown[] }) => (
-    <div data-testid="pkcs11-log">{log.length} calls</div>
-  ),
-}))
-
 // Mock ChromiumGateBanner
 vi.mock('@/components/shared/ChromiumGateBanner', () => ({
   ChromiumGateBanner: () => null,
@@ -137,9 +130,10 @@ describe('SshSimulationPanel', () => {
     expect(learnLink).toHaveAttribute('href', '/learn/vpn-ssh-pqc')
   })
 
-  it('shows the PKCS#11 calls tab', () => {
+  it('leaves the PKCS#11 calls and keys to the frame panel (no tab of its own)', () => {
     renderPanel()
-    expect(screen.getByRole('tab', { name: /pkcs#?11/i })).toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: /pkcs#?11/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /run log/i })).toBeInTheDocument()
   })
 
   it('shows the wire packets tab unconditionally', () => {

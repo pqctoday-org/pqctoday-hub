@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useCallback, useEffect, useRef } from 'react'
-import { Play, ExternalLink, CheckCircle2, Lock, Key, Cpu, Zap, RotateCcw } from 'lucide-react'
+import { ExternalLink, CheckCircle2, Lock, Key, Cpu, Zap } from 'lucide-react'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
 import { useHSM, type HsmKey } from '@/hooks/useHSM'
@@ -9,8 +9,8 @@ import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
 import { WasmModeIndicator } from '@/components/shared/WasmModeIndicator'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
 import { HsmKeyInspector } from '@/components/shared/HsmKeyInspector'
-import { Button } from '@/components/ui/button'
-import { StepStrip, Verdict } from '@/components/grammar'
+import { OperationBar, StepStrip, verbLabel, type VerdictRowData } from '@/components/grammar'
+import { PlaygroundToolOutput } from '@/components/Playground/toolFrame/PlaygroundToolOutput'
 import { useSyncedToolStep } from '@/components/Playground/toolFrame/toolAddress'
 import { WhyThisMatters } from '@/components/ui/WhyThisMatters'
 import { ScopeTransparencyBanner } from '@/components/ui/ScopeTransparencyBanner'
@@ -39,6 +39,9 @@ interface StepDef {
   label: string
   icon: React.ElementType
 }
+
+/** One operation of the bar for each step, in order. */
+const OPERATION_IDS = ['fetch', 'import', 'derive', 'show-key', 'finish'] as const
 
 const STEPS: StepDef[] = [
   { id: 'qkd-fetch', label: 'Local Sample Key Retrieval', icon: Key },
@@ -357,13 +360,55 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
 
   const stepCompleted = (idx: number) => currentStep > idx
 
+  // What the output shows: the sample key container and the derived key, and the two
+  // comparisons of the derivation (same context, changed context) as Pass or Fail rows.
+  const outputValues = [
+    ...(state.sessionKey && state.sessionId
+      ? [
+          { id: 'session-id', label: 'Session ID (KDF context)', value: state.sessionId },
+          {
+            id: 'output',
+            label: 'Output',
+            value: state.sessionKey,
+          },
+        ]
+      : []),
+    ...(state.comparison
+      ? [
+          { id: 'repeated-output', label: 'Repeated context', value: state.comparison.repeatedKey },
+          {
+            id: 'changed-session-id',
+            label: 'Changed context · Session ID',
+            value: state.comparison.changedSessionId,
+          },
+          {
+            id: 'changed-output',
+            label: 'Changed context · Output',
+            value: state.comparison.changedKey,
+          },
+        ]
+      : []),
+  ]
+  const outputVerdicts: VerdictRowData[] = state.comparison
+    ? [
+        {
+          id: 'repeated',
+          label: 'Repeated context',
+          word: state.comparison.repeatedKey === state.sessionKey ? 'Pass' : 'Fail',
+          detail: 'Deriving again with the same inputs returned the same key.',
+        },
+        {
+          id: 'changed',
+          label: 'Changed context',
+          word: state.comparison.changedKey !== state.sessionKey ? 'Pass' : 'Fail',
+          detail:
+            'Changing one context bit produced a different key with the same master secret and label.',
+        },
+      ]
+    : []
+
   return (
     <div className="space-y-6">
-      {operationError && (
-        <p role="alert" className="text-sm text-status-error">
-          Sample operation failed: {operationError} The step remains incomplete; retry when ready.
-        </p>
-      )}
       <p className="text-xs text-muted-foreground" role="note">
         Local sample workflow: key retrieval is simulated and browser WASM (SoftHSM3) is an
         educational sandbox, not a FIPS 140-3 / CMVP-validated production HSM. Successful optional
@@ -544,14 +589,6 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             certificate is not an HTTP bearer token. This button only generates local random sample
             bytes and JSON; it contacts no key manager or QKD hardware.
           </p>
-          <Button
-            variant="gradient"
-            onClick={stepHandlers[0]}
-            disabled={processing}
-            className="px-4 py-2 font-bold rounded text-sm transition-colors flex items-center gap-2 disabled:opacity-50"
-          >
-            <Play size={14} /> {processing ? 'Fetching…' : 'Fetch QKD Key'}
-          </Button>
         </div>
       )}
 
@@ -609,14 +646,6 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
               Illustrative mode — enable Live HSM above to run real C_CreateObject.
             </div>
           )}
-          <Button
-            variant="gradient"
-            onClick={stepHandlers[1]}
-            disabled={processing}
-            className="px-4 py-2 font-bold rounded text-sm transition-colors flex items-center gap-2 disabled:opacity-50"
-          >
-            <Lock size={14} /> {processing ? 'Importing…' : 'Import into HSM'}
-          </Button>
         </div>
       )}
 
@@ -697,19 +726,6 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
               them.
             </p>
           </WhyThisMatters>
-          <Button
-            variant="gradient"
-            onClick={stepHandlers[2]}
-            disabled={processing}
-            className="px-4 py-2 font-bold rounded text-sm transition-colors flex items-center gap-2 disabled:opacity-50"
-          >
-            <Cpu size={14} />{' '}
-            {processing
-              ? 'Processing…'
-              : hsm.isReady
-                ? 'Attempt Sample HSM Derivation'
-                : 'Show Illustrative Random Output'}
-          </Button>
         </div>
       )}
 
@@ -724,53 +740,6 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
               ? 'Sample C_DeriveKey returned bytes; displayed in JavaScript.'
               : 'Illustrative random output — no KDF executed.'}
           </p>
-          <section aria-label="Original context" className="space-y-1 rounded border p-3 text-xs">
-            <h3 className="font-semibold">Original context</h3>
-            <p>
-              Session ID <code className="break-all">{state.sessionId}</code>
-            </p>
-            <p>
-              Output <code className="break-all">{state.sessionKey}</code>
-            </p>
-          </section>
-          {state.comparison && (
-            <>
-              <section
-                aria-label="Repeated context"
-                className="space-y-1 rounded border p-3 text-xs"
-              >
-                <h3 className="font-semibold">Repeated context</h3>
-                <Verdict
-                  word={state.comparison.repeatedKey === state.sessionKey ? 'Pass' : 'Fail'}
-                  detail="Deriving again with the same inputs returned the same key."
-                />
-                <code className="block break-all">{state.comparison.repeatedKey}</code>
-              </section>
-              <section
-                aria-label="Changed context"
-                className="space-y-1 rounded border p-3 text-xs"
-              >
-                <h3 className="font-semibold">Changed context</h3>
-                <Verdict
-                  word={state.comparison.changedKey !== state.sessionKey ? 'Pass' : 'Fail'}
-                  detail="Changing one context bit produced a different key with the same master secret and label."
-                />
-                <p>
-                  Session ID <code className="break-all">{state.comparison.changedSessionId}</code>
-                </p>
-                <p>
-                  Output <code className="break-all">{state.comparison.changedKey}</code>
-                </p>
-              </section>
-            </>
-          )}
-          <Button
-            variant="gradient"
-            onClick={stepHandlers[3]}
-            className="px-4 py-2 font-bold rounded text-sm transition-colors flex items-center gap-2"
-          >
-            <Zap size={14} /> See How the Key Is Used
-          </Button>
         </div>
       )}
 
@@ -845,22 +814,6 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
               ? 'Sample C_DeriveKey returned bytes; displayed in JavaScript.'
               : 'Illustrative random output — no KDF executed.'}
           </p>
-          <div className="grid grid-cols-1 gap-2">
-            <div className="bg-background rounded p-3 border border-border text-xs">
-              <div className="text-muted-foreground mb-1">key_ID (shared reference)</div>
-              <code className="font-mono text-foreground break-all">{state.keyId}</code>
-            </div>
-            <div className="bg-background rounded p-3 border border-border text-xs">
-              <div className="text-muted-foreground mb-1">Session ID (KDF context)</div>
-              <code className="font-mono text-foreground break-all">{state.sessionId}</code>
-            </div>
-            <div className="bg-status-success/10 rounded p-3 border border-status-success/30 text-xs">
-              <div className="text-muted-foreground mb-1">
-                Local 32 B output — see operation origin
-              </div>
-              <code className="font-mono text-status-success break-all">{state.sessionKey}</code>
-            </div>
-          </div>
           <p className="text-xs text-muted-foreground">
             Related standards (not protocol conformance):{' '}
             <a href="/library?ref=ETSI-GS-QKD-014" className="text-primary hover:underline">
@@ -882,27 +835,74 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
           <div className="text-xs font-bold text-status-success">
             Educational sample only — no protocol validation
           </div>
-          <div className="flex justify-end pt-2">
-            <Button variant="outline" size="sm" onClick={handleReset} className="gap-1.5 text-xs">
-              <RotateCcw size={12} aria-hidden="true" />
-              Start Over
-            </Button>
-          </div>
         </div>
       )}
 
-      {/* Run next step */}
-      {currentStep > 0 && currentStep < 5 && (
-        <Button
-          variant="gradient"
-          onClick={stepHandlers[currentStep]}
-          disabled={processing || (!hsm.isReady && currentStep === 2)}
-          className="px-4 py-2 font-bold rounded text-sm transition-colors flex items-center gap-2 disabled:opacity-50"
-        >
-          <Play size={14} /> {processing ? 'Processing…' : `Run Step ${currentStep + 1}`}
-          {!hsm.isReady && currentStep === 2 && ' (Live HSM Required)'}
-        </Button>
-      )}
+      <OperationBar
+        ordered
+        runningId={processing ? (OPERATION_IDS[currentStep] ?? null) : null}
+        testIdPrefix="kdf-op"
+        operations={[
+          {
+            id: OPERATION_IDS[0],
+            label: 'Fetch QKD Key',
+            onRun: stepHandlers[0],
+            done: currentStep > 0,
+            disabled: currentStep !== 0,
+          },
+          {
+            id: OPERATION_IDS[1],
+            label: 'Import into HSM',
+            onRun: stepHandlers[1],
+            done: currentStep > 1,
+            disabled: currentStep !== 1,
+          },
+          {
+            id: OPERATION_IDS[2],
+            label: hsm.isReady
+              ? 'Attempt Sample HSM Derivation'
+              : 'Show Illustrative Random Output',
+            onRun: stepHandlers[2],
+            done: currentStep > 2,
+            disabled: currentStep !== 2,
+          },
+          {
+            id: OPERATION_IDS[3],
+            label: 'See How the Key Is Used',
+            onRun: stepHandlers[3],
+            done: currentStep > 3,
+            disabled: currentStep !== 3,
+          },
+          {
+            id: OPERATION_IDS[4],
+            label: verbLabel('finish'),
+            onRun: stepHandlers[4],
+            done: currentStep > 4,
+            disabled: currentStep !== 4,
+          },
+        ]}
+        onStartOver={currentStep > 0 ? handleReset : undefined}
+      />
+
+      <PlaygroundToolOutput
+        state={
+          operationError
+            ? 'error'
+            : processing
+              ? 'running'
+              : state.sessionKey
+                ? 'done'
+                : currentStep > 0
+                  ? 'done'
+                  : 'ready'
+        }
+        label="Key derivation output"
+        firstVerb="Fetch QKD Key"
+        error={operationError ? `Sample operation failed: ${operationError}` : undefined}
+        onRetry={currentStep < STEPS.length ? stepHandlers[currentStep] : undefined}
+        values={outputValues}
+        verdicts={outputVerdicts}
+      />
 
       <KatValidationPanel
         specs={QKD_KAT_SPECS}

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useMemo, useCallback, useRef } from 'react'
-import { Search, Copy, Check, AlertTriangle, ShieldCheck, XCircle, Loader2 } from 'lucide-react'
+import { Search, Copy, Check, AlertTriangle, ShieldCheck, Loader2 } from 'lucide-react'
+import { Verdict } from '@/components/grammar'
 import { ml_dsa44, ml_dsa65, ml_dsa87 } from '@noble/post-quantum/ml-dsa.js'
 import { SAMPLE_JWTS, JOSE_SIGNING_ALGORITHMS } from '../constants'
 import { decodeJWT, verifyJWS } from '../jwtUtils'
@@ -326,16 +327,7 @@ export const JWTInspector: React.FC = () => {
                 )}
               </Button>
               {katResult && (
-                <span
-                  className={`flex items-center gap-1 text-xs px-2 py-1 rounded border font-bold ${
-                    katResult.valid
-                      ? 'bg-success/20 text-success border-success/50'
-                      : 'bg-destructive/20 text-destructive border-destructive/50'
-                  }`}
-                >
-                  {katResult.valid ? <Check size={12} /> : <XCircle size={12} />}
-                  {katResult.valid ? 'Signature valid' : 'Signature invalid'} · {katResult.alg}
-                </span>
+                <Verdict word={katResult.valid ? 'Valid' : 'Invalid'} detail={katResult.alg} />
               )}
               {katError && <span className="text-xs text-destructive">{katError}</span>}
               <span className="text-[10px] text-muted-foreground">

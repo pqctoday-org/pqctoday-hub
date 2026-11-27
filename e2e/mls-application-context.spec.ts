@@ -20,7 +20,14 @@ for (const { route, width, useHsm } of [
       )
     })
     await page.goto(route)
-    const card = page.getByRole('region', { name: /Application message encryption/ })
+    // The three steps are shown one at a time; open the third from the step strip.
+    await page
+      .getByRole('button', { name: 'Application message encryption — AES-128-GCM', exact: true })
+      .click()
+    const card = page.getByRole('region', {
+      name: 'Application message encryption — AES-128-GCM',
+      exact: true,
+    })
     await expect(card).toBeVisible()
     const hsmMode = page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/).first()
     await expect(hsmMode).toBeVisible({ timeout: 20_000 })
@@ -29,6 +36,16 @@ for (const { route, width, useHsm } of [
       await browserHsm.uncheck()
       await expect(browserHsm).not.toBeChecked()
     }
+    // On a phone the setup is one row that opens as a sheet; the sheet is closed to run the step.
+    const setupRow = card.getByRole('button', { name: /^Setup ·/ })
+    const openSetup = async () => {
+      if (await setupRow.isVisible()) await setupRow.click()
+    }
+    const closeSetup = async () => {
+      const sheet = page.getByRole('dialog', { name: 'Setup' })
+      if (await sheet.isVisible()) await sheet.getByRole('button', { name: 'Close' }).click()
+    }
+    await openSetup()
 
     const message = 'Quarterly exercise café'
     await card.getByLabel('Message:').fill(message)
@@ -38,7 +55,9 @@ for (const { route, width, useHsm } of [
     for (const label of ['Different epoch', 'Different group', 'Different content type']) {
       await context.click()
       await page.getByRole('option', { name: label, exact: true }).click()
+      await closeSetup()
       await run.click()
+      await openSetup()
       await expect(output).toContainText('Receiver rejected the message.')
       await expect(output).not.toContainText(message)
       if (useHsm) await expect(output).toContainText('[HSM] Ciphertext')
@@ -46,6 +65,7 @@ for (const { route, width, useHsm } of [
 
     await context.click()
     await page.getByRole('option', { name: 'Matching context', exact: true }).click()
+    await closeSetup()
     await run.click()
     await expect(output).toContainText('Receiver accepted the message.')
     await expect(output).toContainText(`Recovered message: "${message}"`)

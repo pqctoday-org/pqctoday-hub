@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState, useCallback } from 'react'
+import React, { useState, useCallback, useEffect } from 'react'
 import { useLocation, useSearchParams, Link } from 'react-router'
 import { Workbench } from './Workbench'
 import { WorkbenchFileManager } from './components/WorkbenchFileManager'
@@ -36,6 +36,7 @@ import { OpenSslLearnView } from './learn/OpenSslLearnView'
 import { AlgorithmExplorerPanel } from './learn/AlgorithmExplorerPanel'
 
 import { useOpenSSLStore } from './store'
+import { useToolSession } from '../Playground/toolFrame/toolSession'
 import { useOpenSSL } from './hooks/useOpenSSL'
 import { OPENSSL_READY_LOG } from './readyLog'
 import { OPENSSL_CATEGORIES, type OpenSSLCategory } from './categories'
@@ -178,6 +179,24 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
     loadError,
   } = useOpenSSLStore()
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
+  // The Studio's PKCS#11 calls (the token lifecycle and HSM key generation that cross the
+  // JavaScript boundary) are listed by the frame's PKCS#11 panel (T9); outside a frame this
+  // does nothing.
+  const toolSession = useToolSession()
+  useEffect(() => {
+    if (pkcs11Log.length === 0) {
+      toolSession?.removeHsm('openssl-studio')
+      return
+    }
+    toolSession?.publishHsm('openssl-studio', {
+      log: pkcs11Log,
+      keys: [],
+      phase: 'session_open',
+      engine: 'cpp',
+      error: null,
+    })
+  }, [toolSession, pkcs11Log])
+  useEffect(() => () => toolSession?.removeHsm('openssl-studio'), [toolSession])
   // LMS results are plain log lines (no structured row, no PKCS#11 call). Ignore
   // the engine's READY line so an idle LMS session still shows the starters.
   const hasLmsOutput =

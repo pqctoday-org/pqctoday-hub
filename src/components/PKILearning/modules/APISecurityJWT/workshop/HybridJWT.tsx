@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useCallback, useMemo } from 'react'
-import { Layers, ArrowRight, CheckCircle, XCircle, ShieldCheck } from 'lucide-react'
+import { Layers, ArrowRight, CheckCircle, ShieldCheck } from 'lucide-react'
+import { Verdict } from '@/components/grammar'
 import { SAMPLE_JWT_PAYLOAD, JOSE_SIGNING_ALGORITHMS } from '../constants'
 import {
   createJWTHeader,
@@ -421,18 +422,7 @@ export const HybridJWT: React.FC = () => {
             Verify
           </Button>
         )}
-        {verifyValid !== null && (
-          <span
-            className={`flex items-center gap-1 text-xs px-2 py-1 rounded border font-bold ${
-              verifyValid
-                ? 'bg-success/20 text-success border-success/50'
-                : 'bg-destructive/20 text-destructive border-destructive/50'
-            }`}
-          >
-            {verifyValid ? <CheckCircle size={12} /> : <XCircle size={12} />}
-            {verifyValid ? 'Signature valid' : 'Signature invalid'}
-          </span>
-        )}
+        {verifyValid !== null && <Verdict word={verifyValid ? 'Valid' : 'Invalid'} />}
         {verifyValid !== null && result?.approach === 'nested' && nestedVerify && (
           <span className="flex items-center text-[10px] text-muted-foreground">
             outer ML-DSA-65: {nestedVerify.outer ? 'valid' : 'invalid'} · inner ES256:{' '}

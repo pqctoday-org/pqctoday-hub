@@ -6,7 +6,6 @@ import { ContentInfo, EncapsulatedContent, SignedData, id_signedData } from '@pe
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CheckCircle2,
-  AlertTriangle,
   PenLine,
   ShieldCheck,
   Key as KeyIcon,
@@ -14,6 +13,7 @@ import {
   RefreshCw,
   Lock,
 } from 'lucide-react'
+import { Verdict } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { ErrorAlert } from '@/components/ui/error-alert'
@@ -549,12 +549,14 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
           >
             {result.verifyOk === true && (
               <>
-                <div className="flex items-center gap-1.5 text-xs text-status-success">
-                  <CheckCircle2 size={14} />
-                  {compositeProfile
-                    ? 'Both signature components verified'
-                    : 'Signature verifies against signer cert'}
-                </div>
+                <Verdict
+                  word="Valid"
+                  detail={
+                    compositeProfile
+                      ? 'Both signature components verified'
+                      : 'Signature verifies against signer cert'
+                  }
+                />
                 <p>{trustScope}</p>
                 <KVRow label="Payload" value={`${result.verifyPayload?.length ?? 0} B recovered`} />
                 {verifyPayloadText && (
@@ -571,10 +573,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
             )}
             {result.verifyOk === false && (
               <>
-                <div className="flex items-center gap-1.5 text-xs text-status-error">
-                  <AlertTriangle size={14} />
-                  Signature did NOT verify
-                </div>
+                <Verdict word="Invalid" detail="Signature did NOT verify" />
                 {result.verifyStderr && (
                   <pre className="mt-1 max-h-32 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
                     {result.verifyStderr}

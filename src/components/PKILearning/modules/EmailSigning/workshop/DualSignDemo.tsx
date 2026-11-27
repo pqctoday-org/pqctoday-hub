@@ -20,7 +20,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CheckCircle2,
-  AlertTriangle,
   PenLine,
   ShieldCheck,
   Key as KeyIcon,
@@ -28,6 +27,7 @@ import {
   RefreshCw,
   ExternalLink,
 } from 'lucide-react'
+import { Verdict } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { ErrorAlert } from '@/components/ui/error-alert'
@@ -481,14 +481,10 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
           >
             {result.ok === true && (
               <>
-                <div className="flex items-center gap-1.5 text-xs text-status-success">
-                  <CheckCircle2 size={14} />
-                  <span>
-                    {result.signerCount} SignerInfo
-                    {result.signerCount === 1 ? '' : 's'} verified — {resultInputs?.pqAlg ?? pqAlg}{' '}
-                    + {resultInputs?.clAlg ?? clAlg}
-                  </span>
-                </div>
+                <Verdict
+                  word="Valid"
+                  detail={`${result.signerCount} SignerInfo${result.signerCount === 1 ? '' : 's'} verified — ${resultInputs?.pqAlg ?? pqAlg} + ${resultInputs?.clAlg ?? clAlg}`}
+                />
                 <p className="text-[11px] italic text-muted-foreground">
                   The expected distinct certificate identities and selected signature profiles were
                   inspected, then <code>cms -verify -noverify</code> checked all signatures
@@ -500,13 +496,10 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
             )}
             {result.ok === false && (
               <>
-                <div className="flex items-center gap-1.5 text-xs text-status-error">
-                  <AlertTriangle size={14} />
-                  <span>
-                    Verification failed — expected signer pair/profile or joint signature check
-                    rejected
-                  </span>
-                </div>
+                <Verdict
+                  word="Invalid"
+                  detail="Verification failed — expected signer pair/profile or joint signature check rejected"
+                />
                 {result.stderr && (
                   <details className="mt-2">
                     <summary className="cursor-pointer text-[11px] text-primary">

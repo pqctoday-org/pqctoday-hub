@@ -5,7 +5,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CheckCircle2,
-  AlertTriangle,
   Lock,
   Unlock,
   ShieldCheck,
@@ -13,6 +12,7 @@ import {
   Mail,
   RefreshCw,
 } from 'lucide-react'
+import { Verdict } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { ErrorAlert } from '@/components/ui/error-alert'
@@ -546,10 +546,10 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
           >
             {result.decryptOk === true && (
               <>
-                <div className="flex items-center gap-1.5 text-xs text-status-success">
-                  <CheckCircle2 size={14} />
-                  Plaintext recovered via {displayed.useHsm ? 'HSM' : 'software'} key
-                </div>
+                <Verdict
+                  word="Pass"
+                  detail={`Plaintext recovered via ${displayed.useHsm ? 'HSM' : 'software'} key`}
+                />
                 <KVRow
                   label="Payload"
                   value={`${result.decryptPayload?.length ?? 0} B recovered`}
@@ -568,10 +568,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
             )}
             {result.decryptOk === false && (
               <>
-                <div className="flex items-center gap-1.5 text-xs text-status-error">
-                  <AlertTriangle size={14} />
-                  Decryption failed
-                </div>
+                <Verdict word="Fail" detail="Decryption failed" />
                 {result.decryptStderr && (
                   <pre className="mt-1 max-h-32 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
                     {result.decryptStderr}

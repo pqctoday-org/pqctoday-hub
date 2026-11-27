@@ -48,7 +48,7 @@ async function ready() {
 const row = (algorithm: string) => {
   const matches = screen
     .getAllByRole('row')
-    .filter((element) => within(element).queryByRole('cell', { name: algorithm }))
+    .filter((element) => within(element).queryByRole('rowheader', { name: algorithm }))
   expect(matches).toHaveLength(1)
   const element = matches.at(0)
   if (!element) throw new Error('Algorithm row not found')
