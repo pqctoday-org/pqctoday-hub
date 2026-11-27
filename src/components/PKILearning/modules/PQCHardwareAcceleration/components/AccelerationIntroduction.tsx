@@ -18,6 +18,8 @@ import {
   BookOpen,
 } from 'lucide-react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection, ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
+import { slugify } from '@/components/grammar'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Button } from '@/components/ui/button'
 import {
@@ -448,7 +450,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
       </section>
 
       {/* 4b — What we built */}
-      <section data-section-id="our-arm-work" className="glass-panel p-6 scroll-mt-20">
+      <ReaderSection sectionId="our-arm-work" steps="auto">
         <SectionHeader icon={Wrench} title="What We Built, Deployed and Tested" />
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -458,85 +460,93 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             the largest wins are software dispatch and implementation work, not a new chip.
           </p>
           {(['AES', 'ML-DSA', 'SLH-DSA', 'AWS-LC (RSA)'] as const).map((area) => (
-            <div key={area} className="space-y-1.5">
-              <h3 className="text-sm font-bold text-foreground">{area}</h3>
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs">
-                  <thead>
-                    <tr className="border-b border-border text-left text-muted-foreground">
-                      <th className="py-1.5 pr-2">What we did</th>
-                      <th className="py-1.5 pr-2">Model</th>
-                      <th className="py-1.5 pr-2">Measured</th>
-                      <th className="py-1.5">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ARM_WORK.filter((w) => w.area === area).map((w) => (
-                      <tr key={w.what} className="border-b border-border/50 align-top">
-                        <td className="py-1.5 pr-2">
-                          <div className="font-medium text-foreground">{w.what}</div>
-                          <div className="text-muted-foreground">{w.mechanism}</div>
-                        </td>
-                        <td className="py-1.5 pr-2 whitespace-nowrap">
-                          <span className="px-1.5 py-0.5 rounded border border-border bg-muted/40 text-[10px] font-bold">
-                            {MODEL_LABEL[w.model]}
-                          </span>
-                        </td>
-                        <td className="py-1.5 pr-2">
-                          <div className="text-foreground">{w.measured}</div>
-                          <div className="text-muted-foreground">{w.where}</div>
-                        </td>
-                        <td className="py-1.5">
-                          <span
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${STATUS_STYLE[w.status].cls}`}
-                          >
-                            {STATUS_STYLE[w.status].label}
-                          </span>
-                          <div className="text-[10px] text-muted-foreground mt-0.5">{w.ref}</div>
-                        </td>
+            <ReaderSubsection key={area} subsectionId={`arm-work-${slugify(area)}`} title={area}>
+              <div className="space-y-1.5">
+                <h3 className="text-sm font-bold text-foreground">{area}</h3>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="border-b border-border text-left text-muted-foreground">
+                        <th className="py-1.5 pr-2">What we did</th>
+                        <th className="py-1.5 pr-2">Model</th>
+                        <th className="py-1.5 pr-2">Measured</th>
+                        <th className="py-1.5">Status</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {ARM_WORK.filter((w) => w.area === area).map((w) => (
+                        <tr key={w.what} className="border-b border-border/50 align-top">
+                          <td className="py-1.5 pr-2">
+                            <div className="font-medium text-foreground">{w.what}</div>
+                            <div className="text-muted-foreground">{w.mechanism}</div>
+                          </td>
+                          <td className="py-1.5 pr-2 whitespace-nowrap">
+                            <span className="px-1.5 py-0.5 rounded border border-border bg-muted/40 text-[10px] font-bold">
+                              {MODEL_LABEL[w.model]}
+                            </span>
+                          </td>
+                          <td className="py-1.5 pr-2">
+                            <div className="text-foreground">{w.measured}</div>
+                            <div className="text-muted-foreground">{w.where}</div>
+                          </td>
+                          <td className="py-1.5">
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${STATUS_STYLE[w.status].cls}`}
+                            >
+                              {STATUS_STYLE[w.status].label}
+                            </span>
+                            <div className="text-[10px] text-muted-foreground mt-0.5">{w.ref}</div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
+            </ReaderSubsection>
           ))}
           <p className="text-xs text-muted-foreground">{ARM_WORK_NOTE}</p>
-          <Ours label="Current deployments — Ventuno Q and AI X1 Pro">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-              <div className="rounded border border-border bg-card/40 p-3 space-y-1.5">
-                <div className="font-bold text-foreground">Ventuno Q ARM64 CPU container</div>
-                <p className="text-muted-foreground">
-                  Our CPU PKCS#11 container runs across 4 Cortex-A78C and 4 Cortex-A55 cores.
-                  ML-DSA-65 signs at {commonMldsa.oneWorker.ventunoQ.toLocaleString()}/s with one
-                  active worker and {commonMldsa.wholePlatform.ventunoQ.toLocaleString()}/s with
-                  eight workers. Hybrid signature measures{' '}
-                  {commonHybridSignature.wholePlatform.ventunoQ.toLocaleString()}/s and hybrid KEM{' '}
-                  {commonHybridKem.wholePlatform.ventunoQ.toLocaleString()}/s whole-platform.
-                </p>
-                <p className="text-[10px] text-muted-foreground">
-                  This is CPU acceleration through the Arm cores and software implementation; no GPU
-                  or NPU acceleration is claimed or measured.
-                </p>
+          <ReaderSubsection
+            subsectionId="arm-work-deployments"
+            title="Current deployments — Ventuno Q and AI X1 Pro"
+          >
+            <Ours label="Current deployments — Ventuno Q and AI X1 Pro">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                <div className="rounded border border-border bg-card/40 p-3 space-y-1.5">
+                  <div className="font-bold text-foreground">Ventuno Q ARM64 CPU container</div>
+                  <p className="text-muted-foreground">
+                    Our CPU PKCS#11 container runs across 4 Cortex-A78C and 4 Cortex-A55 cores.
+                    ML-DSA-65 signs at {commonMldsa.oneWorker.ventunoQ.toLocaleString()}/s with one
+                    active worker and {commonMldsa.wholePlatform.ventunoQ.toLocaleString()}/s with
+                    eight workers. Hybrid signature measures{' '}
+                    {commonHybridSignature.wholePlatform.ventunoQ.toLocaleString()}/s and hybrid KEM{' '}
+                    {commonHybridKem.wholePlatform.ventunoQ.toLocaleString()}/s whole-platform.
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">
+                    This is CPU acceleration through the Arm cores and software implementation; no
+                    GPU or NPU acceleration is claimed or measured.
+                  </p>
+                </div>
+                <div className="rounded border border-border bg-card/40 p-3 space-y-1.5">
+                  <div className="font-bold text-foreground">AI X1 Pro AMD64 release build</div>
+                  <p className="text-muted-foreground">
+                    Our native release profile disables AWS-LC size mode and runs across 12 exposed
+                    workers. ML-DSA-65 signs at {commonMldsa.wholePlatform.x1Pro.toLocaleString()}
+                    /s; hybrid signature at{' '}
+                    {commonHybridSignature.wholePlatform.x1Pro.toLocaleString()}/s ; and hybrid KEM
+                    at {commonHybridKem.wholePlatform.x1Pro.toLocaleString()}/s.
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">
+                    Its instruction-set evidence is separate: AES-NI/SHA-NI dispatch is verified,
+                    RSA uses a measured AVX-512 IFMA path, and the tested VAES variants were
+                    rejected because they were slower.
+                  </p>
+                </div>
               </div>
-              <div className="rounded border border-border bg-card/40 p-3 space-y-1.5">
-                <div className="font-bold text-foreground">AI X1 Pro AMD64 release build</div>
-                <p className="text-muted-foreground">
-                  Our native release profile disables AWS-LC size mode and runs across 12 exposed
-                  workers. ML-DSA-65 signs at {commonMldsa.wholePlatform.x1Pro.toLocaleString()}/s;
-                  hybrid signature at {commonHybridSignature.wholePlatform.x1Pro.toLocaleString()}/s
-                  ; and hybrid KEM at {commonHybridKem.wholePlatform.x1Pro.toLocaleString()}/s.
-                </p>
-                <p className="text-[10px] text-muted-foreground">
-                  Its instruction-set evidence is separate: AES-NI/SHA-NI dispatch is verified, RSA
-                  uses a measured AVX-512 IFMA path, and the tested VAES variants were rejected
-                  because they were slower.
-                </p>
-              </div>
-            </div>
-          </Ours>
+            </Ours>
+          </ReaderSubsection>
         </div>
-      </section>
+      </ReaderSection>
 
       <section data-section-id="hybrid-mechanisms" className="glass-panel p-6 scroll-mt-20">
         <SectionHeader icon={Shuffle} title="Hybrid Mechanisms: Measure the Whole HSM Operation" />
@@ -908,324 +918,356 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
       </section>
 
       {/* 7 — GPU, ASIC, NPU */}
-      <section data-section-id="gpu-asic-npu" className="glass-panel p-6 scroll-mt-20">
+      <ReaderSection sectionId="gpu-asic-npu" steps="auto">
         <SectionHeader icon={Server} title="GPU, ASIC and NPU" />
         <div className="space-y-4 text-sm text-foreground/80">
-          <p>
-            <strong>GPUs</strong> can expose parallel work within one operation and across many
-            operations. Launch and transfer overhead, kernel partition and batch size all affect the
-            result. The retained Metal measurements below compare key-generation throughput; they do
-            not establish single-signature or TLS-handshake latency.
-          </p>
-          <Ours>
-            {GPU_BATCH.note} At a batch of 256 the GPU lost to the CPU; at 65,536 it was 9.3× the
-            all-core CPU. Signing was harder: {GPU_BATCH.signAt16k.note}
-          </Ours>
-          <Cited sources={['cupqcBlog', 'cupqcReq', 'cudaGpus']}>{CITED_FACTS.cupqc}</Cited>
-          <p>
-            <strong>ASICs</strong> share the FPGA’s limits — bus transfers, one engine shared by
-            many cores, a fixed area budget — and add their own: the circuits are fixed at tape-out,
-            and designing them takes years and a large up-front investment. Whether the algorithm
-            can still change afterwards depends on where its step-by-step sequence lives: hard-wired
-            logic or microcode in ROM cannot follow a new parameter set or a revised standard, while
-            writable, authenticated microcode or firmware can change the steps or parameters (but
-            never add hardware the chip lacks), as the table below shows. Their reward is typically
-            the highest clock and lowest power of any option.
-          </p>
-          <Cited sources={['adamsBridge', 'adamsBridgeSca', 'openTitanKmac']}>
-            {CITED_FACTS.adamsBridge} Choosing only the highest security level keeps the silicon
-            small — and means ML-DSA-44/65 users get no help from it. The speed figures below are
-            documented figures for a named version, from RTL simulation, not silicon measurements.
-          </Cited>
-          <Cited sources={['tesseraRtl']}>
-            {CITED_FACTS.tesseraAccelerator}{' '}
-            <Link
-              to="/learn/arch-quantum-impact?tab=workshop&step=5"
-              className="underline hover:text-foreground"
-            >
-              See Tessera next to the other trust hardware
-            </Link>
-            .
-          </Cited>
-          <div className="space-y-2">
-            <div className="text-sm font-bold text-foreground">
-              Capacity, size and power: from tiny FPGAs to custom silicon
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-border text-left text-muted-foreground">
-                    <th className="py-1.5 pr-2">FPGA</th>
-                    <th className="py-1.5 pr-2">Logic</th>
-                    <th className="py-1.5 pr-2">On-chip memory / DSP</th>
-                    <th className="py-1.5 pr-2">Package</th>
-                    <th className="py-1.5">Power, as published</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {FPGA_LADDER.map((f) => (
-                    <tr
-                      key={f.part}
-                      className={`border-b border-border/50 align-top ${f.part.includes('K26') ? 'bg-primary/5 font-medium' : ''}`}
-                    >
-                      <td className="py-1.5 pr-2">
-                        <a
-                          href={f.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline hover:text-primary"
-                        >
-                          {f.part}
-                        </a>
-                      </td>
-                      <td className="py-1.5 pr-2">{f.logic}</td>
-                      <td className="py-1.5 pr-2">{f.memory}</td>
-                      <td className="py-1.5 pr-2">{f.pkg}</td>
-                      <td className="py-1.5 text-muted-foreground">{f.power}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-border text-left text-muted-foreground">
-                    <th className="py-1.5 pr-2">ASIC PQC engine</th>
-                    <th className="py-1.5 pr-2">Node</th>
-                    <th className="py-1.5 pr-2">Area</th>
-                    <th className="py-1.5 pr-2">Power</th>
-                    <th className="py-1.5">Performance</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ASIC_ENGINES.map((a) => (
-                    <tr key={a.engine} className="border-b border-border/50 align-top">
-                      <td className="py-1.5 pr-2">
-                        <a
-                          href={a.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline hover:text-primary"
-                        >
-                          {a.engine}
-                        </a>
-                      </td>
-                      <td className="py-1.5 pr-2">{a.node}</td>
-                      <td className="py-1.5 pr-2">{a.area}</td>
-                      <td className="py-1.5 pr-2">{a.power}</td>
-                      <td className="py-1.5 text-muted-foreground">{a.perf}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="text-xs text-foreground/80 leading-relaxed">
-              Read the two tables together. A complete ML-DSA + ML-KEM engine fits in about 0.05
-              square millimetres of 5 nm silicon (the table&apos;s physical figure covers the core
-              masking but not the masked Keccak, so it leaves out part of the final side-channel
-              protection), and lattice ASICs run in milliwatts or less. The same engines in an FPGA
-              need a mid-sized part like our K26 — far more silicon and power — because programmable
-              logic pays for its flexibility:
+          <ReaderSubsection subsectionId="gpu-asic-npu-gpus" title="GPUs" className="space-y-4">
+            <p>
+              <strong>GPUs</strong> can expose parallel work within one operation and across many
+              operations. Launch and transfer overhead, kernel partition and batch size all affect
+              the result. The retained Metal measurements below compare key-generation throughput;
+              they do not establish single-signature or TLS-handshake latency.
             </p>
-            <Cited sources={[]}>
-              {FPGA_ASIC_GAP.text}{' '}
-              <a
-                href={FPGA_ASIC_GAP.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline"
-              >
-                Kuon &amp; Rose, “Measuring the gap between FPGAs and ASICs” (FPGA 2006)
-              </a>
+            <Ours>
+              {GPU_BATCH.note} At a batch of 256 the GPU lost to the CPU; at 65,536 it was 9.3× the
+              all-core CPU. Signing was harder: {GPU_BATCH.signAt16k.note}
+            </Ours>
+            <Cited sources={['cupqcBlog', 'cupqcReq', 'cudaGpus']}>{CITED_FACTS.cupqc}</Cited>
+          </ReaderSubsection>
+          <ReaderSubsection subsectionId="gpu-asic-npu-asics" title="ASICs" className="space-y-4">
+            <p>
+              <strong>ASICs</strong> share the FPGA’s limits — bus transfers, one engine shared by
+              many cores, a fixed area budget — and add their own: the circuits are fixed at
+              tape-out, and designing them takes years and a large up-front investment. Whether the
+              algorithm can still change afterwards depends on where its step-by-step sequence
+              lives: hard-wired logic or microcode in ROM cannot follow a new parameter set or a
+              revised standard, while writable, authenticated microcode or firmware can change the
+              steps or parameters (but never add hardware the chip lacks), as the table below shows.
+              Their reward is typically the highest clock and lowest power of any option.
+            </p>
+            <Cited sources={['adamsBridge', 'adamsBridgeSca', 'openTitanKmac']}>
+              {CITED_FACTS.adamsBridge} Choosing only the highest security level keeps the silicon
+              small — and means ML-DSA-44/65 users get no help from it. The speed figures below are
+              documented figures for a named version, from RTL simulation, not silicon measurements.
             </Cited>
-          </div>
-
-          <div className="space-y-2">
-            <div className="text-sm font-bold text-foreground">
-              Buying it instead of building it: commercial PQC hardware IP
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-border text-left text-muted-foreground">
-                    <th className="py-1.5 pr-2">Vendor / IP</th>
-                    <th className="py-1.5 pr-2">Algorithms</th>
-                    <th className="py-1.5 pr-2">Size (as published)</th>
-                    <th className="py-1.5 pr-2">Performance</th>
-                    <th className="py-1.5">Side-channel claim</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {IP_VENDORS.map((v) => (
-                    <tr key={v.vendor + v.product} className="border-b border-border/50 align-top">
-                      <td className="py-1.5 pr-2">
-                        <a
-                          href={v.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline hover:text-primary font-medium"
-                        >
-                          {v.vendor}
-                        </a>
-                        <div className="text-muted-foreground">{v.product}</div>
-                      </td>
-                      <td className="py-1.5 pr-2">{v.algorithms}</td>
-                      <td className="py-1.5 pr-2">{v.size}</td>
-                      <td className="py-1.5 pr-2">{v.perf}</td>
-                      <td className="py-1.5">{v.sca}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="text-xs text-foreground/80 leading-relaxed">{IP_VENDOR_NOTE}</p>
-            <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 space-y-1.5">
-              <div className="text-xs font-bold text-warning">
-                In plain English: constant-time vs masked
+            <Cited sources={['tesseraRtl']}>
+              {CITED_FACTS.tesseraAccelerator}{' '}
+              <Link
+                to="/learn/arch-quantum-impact?tab=workshop&step=5"
+                className="underline hover:text-foreground"
+              >
+                See Tessera next to the other trust hardware
+              </Link>
+              .
+            </Cited>
+          </ReaderSubsection>
+          <ReaderSubsection
+            subsectionId="gpu-asic-npu-capacity"
+            title="Capacity, size and power: from tiny FPGAs to custom silicon"
+          >
+            <div className="space-y-2">
+              <div className="text-sm font-bold text-foreground">
+                Capacity, size and power: from tiny FPGAs to custom silicon
               </div>
-              <p className="text-xs text-foreground/85 leading-relaxed">
-                <strong>Constant-time</strong> means the circuit takes exactly the same time and
-                follows the same steps whatever the secret key is, so a stopwatch learns nothing. It
-                is cheap. <strong>Masking</strong> goes further: every secret value is split into
-                random pieces (“shares”) that are processed separately and only recombine at the
-                end, which is designed to reduce the leakage that power and electromagnetic analysis
-                can use. How much it helps depends on the masking order (how many shares) and on the
-                leakage model and assumptions the design was analysed and tested under; it is not a
-                blanket guarantee, and implementation flaws, attacks of a higher order than the one
-                tested, or leakage nobody modelled can still defeat a masked design. Every share has
-                to be carried, refreshed with fresh randomness and recombined carefully, which costs
-                extra area, randomness and time, and the cost grows with the number of shares. Being
-                built as an ASIC does not by itself show that a design resists physical attacks.
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <div className="text-sm font-bold text-foreground">
-              What side-channel protection costs
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-border text-left text-muted-foreground">
-                    <th className="py-1.5 pr-2">Implementation</th>
-                    <th className="py-1.5 pr-2">Protection</th>
-                    <th className="py-1.5 pr-2">Cost vs unprotected</th>
-                    <th className="py-1.5">Platform</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {MASKING_COSTS.map((m) => (
-                    <tr key={m.impl} className="border-b border-border/50 align-top">
-                      <td className="py-1.5 pr-2">
-                        <a
-                          href={m.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline hover:text-primary"
-                        >
-                          {m.impl}
-                        </a>
-                      </td>
-                      <td className="py-1.5 pr-2">{m.protection}</td>
-                      <td className="py-1.5 pr-2 text-foreground">{m.cost}</td>
-                      <td className="py-1.5 text-muted-foreground">{m.platform}</td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-border text-left text-muted-foreground">
+                      <th className="py-1.5 pr-2">FPGA</th>
+                      <th className="py-1.5 pr-2">Logic</th>
+                      <th className="py-1.5 pr-2">On-chip memory / DSP</th>
+                      <th className="py-1.5 pr-2">Package</th>
+                      <th className="py-1.5">Power, as published</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <ul className="text-xs text-foreground/85 space-y-1 list-disc pl-4">
-              {MASKING_TAKEAWAYS.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
-            <p className="text-[11px] text-muted-foreground">
-              Published, not measured by us. Our own KV260 engines were built for speed and have not
-              yet been evaluated against power or electromagnetic analysis — a planned later phase.
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <div className="text-sm font-bold text-foreground">
-              Can an ASIC be reprogrammed? Partly — it depends where the “recipe” lives
-            </div>
-            <p className="text-xs text-foreground/80 leading-relaxed">
-              Many crypto engines are <strong>microcoded</strong>: fixed hardware (multipliers,
-              Keccak, memories) follows a stored list of steps, like a kitchen following a recipe
-              card. If that card is in writable memory, a signed update can change the step order,
-              the parameter sets or fix a bug — but never add hardware the chip lacks. If the card
-              is burned into ROM, nothing changes after manufacture. Adams Bridge is microcoded, and
-              its microcode is in ROM.
-            </p>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-border text-left text-muted-foreground">
-                    <th className="py-1.5 pr-2">Approach</th>
-                    <th className="py-1.5 pr-2">In plain English</th>
-                    <th className="py-1.5 pr-2">Can change after manufacture</th>
-                    <th className="py-1.5">Cannot change</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ASIC_AGILITY.map((a) => (
-                    <tr key={a.mechanism} className="border-b border-border/50 align-top">
-                      <td className="py-1.5 pr-2 font-medium text-foreground">
-                        {a.url ? (
+                  </thead>
+                  <tbody>
+                    {FPGA_LADDER.map((f) => (
+                      <tr
+                        key={f.part}
+                        className={`border-b border-border/50 align-top ${f.part.includes('K26') ? 'bg-primary/5 font-medium' : ''}`}
+                      >
+                        <td className="py-1.5 pr-2">
+                          <a
+                            href={f.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline hover:text-primary"
+                          >
+                            {f.part}
+                          </a>
+                        </td>
+                        <td className="py-1.5 pr-2">{f.logic}</td>
+                        <td className="py-1.5 pr-2">{f.memory}</td>
+                        <td className="py-1.5 pr-2">{f.pkg}</td>
+                        <td className="py-1.5 text-muted-foreground">{f.power}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-border text-left text-muted-foreground">
+                      <th className="py-1.5 pr-2">ASIC PQC engine</th>
+                      <th className="py-1.5 pr-2">Node</th>
+                      <th className="py-1.5 pr-2">Area</th>
+                      <th className="py-1.5 pr-2">Power</th>
+                      <th className="py-1.5">Performance</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ASIC_ENGINES.map((a) => (
+                      <tr key={a.engine} className="border-b border-border/50 align-top">
+                        <td className="py-1.5 pr-2">
                           <a
                             href={a.url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="underline hover:text-primary"
                           >
-                            {a.mechanism}
+                            {a.engine}
                           </a>
-                        ) : (
-                          a.mechanism
-                        )}
-                        {a.sourceText && (
-                          <div className="text-[10px] font-normal text-muted-foreground">
-                            {a.sourceText}
-                          </div>
-                        )}
-                      </td>
-                      <td className="py-1.5 pr-2">{a.plain}</td>
-                      <td className="py-1.5 pr-2 text-status-success">{a.canChange}</td>
-                      <td className="py-1.5 text-muted-foreground">{a.cannotChange}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                        </td>
+                        <td className="py-1.5 pr-2">{a.node}</td>
+                        <td className="py-1.5 pr-2">{a.area}</td>
+                        <td className="py-1.5 pr-2">{a.power}</td>
+                        <td className="py-1.5 text-muted-foreground">{a.perf}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-xs text-foreground/80 leading-relaxed">
+                Read the two tables together. A complete ML-DSA + ML-KEM engine fits in about 0.05
+                square millimetres of 5 nm silicon (the table&apos;s physical figure covers the core
+                masking but not the masked Keccak, so it leaves out part of the final side-channel
+                protection), and lattice ASICs run in milliwatts or less. The same engines in an
+                FPGA need a mid-sized part like our K26 — far more silicon and power — because
+                programmable logic pays for its flexibility:
+              </p>
+              <Cited sources={[]}>
+                {FPGA_ASIC_GAP.text}{' '}
+                <a
+                  href={FPGA_ASIC_GAP.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline"
+                >
+                  Kuon &amp; Rose, “Measuring the gap between FPGAs and ASICs” (FPGA 2006)
+                </a>
+              </Cited>
             </div>
-            <p className="text-xs text-foreground/80 leading-relaxed">
-              The practical middle path for crypto agility in silicon: put the stable building
-              blocks (Keccak, NTT, modular multiply) in hardware and keep each scheme’s steps in
-              updatable firmware — most of the ASIC’s efficiency, much of the FPGA’s flexibility.
-            </p>
-          </div>
+          </ReaderSubsection>
 
-          <p>
-            <strong>NPUs</strong> accelerate tensor graphs with backend-specific operators and
-            numeric types. Exact wide values can be represented in low-width limbs, but the full
-            computation also needs correct accumulation, reconstruction and modular reduction.
-            Keccak needs bitwise operations and rotations, so a multiply-accumulate primitive alone
-            is not a demonstrated Keccak kernel. The i.MX95 includes Cortex-A55 CPU cores alongside
-            its NPU; the cost of coordinating them depends on the chosen partition.
-          </p>
-          <Ours label="Our own evaluation (desk analysis, not measured)">
-            Our i.MX95 desk study did not select or prototype PQC NPU offload. It identifies kernel
-            mapping and data movement as questions to test, not a measured slowdown or proof that no
-            NPU implementation is possible. Our NPU use here is behaviour monitoring. In the Models
-            workshop, recompose the exact 23-bit example and compare a missing software operator, a
-            measured inefficient FPGA partition and loss from a single-byte encoding.
-          </Ours>
-          <Cited sources={['imx95', 'tensorFhe']}>
-            {CITED_FACTS.imx95Npu} {CITED_FACTS.tensorFhe}
-          </Cited>
+          <ReaderSubsection
+            subsectionId="gpu-asic-npu-commercial-ip"
+            title="Buying it instead of building it: commercial PQC hardware IP"
+          >
+            <div className="space-y-2">
+              <div className="text-sm font-bold text-foreground">
+                Buying it instead of building it: commercial PQC hardware IP
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-border text-left text-muted-foreground">
+                      <th className="py-1.5 pr-2">Vendor / IP</th>
+                      <th className="py-1.5 pr-2">Algorithms</th>
+                      <th className="py-1.5 pr-2">Size (as published)</th>
+                      <th className="py-1.5 pr-2">Performance</th>
+                      <th className="py-1.5">Side-channel claim</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {IP_VENDORS.map((v) => (
+                      <tr
+                        key={v.vendor + v.product}
+                        className="border-b border-border/50 align-top"
+                      >
+                        <td className="py-1.5 pr-2">
+                          <a
+                            href={v.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline hover:text-primary font-medium"
+                          >
+                            {v.vendor}
+                          </a>
+                          <div className="text-muted-foreground">{v.product}</div>
+                        </td>
+                        <td className="py-1.5 pr-2">{v.algorithms}</td>
+                        <td className="py-1.5 pr-2">{v.size}</td>
+                        <td className="py-1.5 pr-2">{v.perf}</td>
+                        <td className="py-1.5">{v.sca}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-xs text-foreground/80 leading-relaxed">{IP_VENDOR_NOTE}</p>
+              <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 space-y-1.5">
+                <div className="text-xs font-bold text-warning">
+                  In plain English: constant-time vs masked
+                </div>
+                <p className="text-xs text-foreground/85 leading-relaxed">
+                  <strong>Constant-time</strong> means the circuit takes exactly the same time and
+                  follows the same steps whatever the secret key is, so a stopwatch learns nothing.
+                  It is cheap. <strong>Masking</strong> goes further: every secret value is split
+                  into random pieces (“shares”) that are processed separately and only recombine at
+                  the end, which is designed to reduce the leakage that power and electromagnetic
+                  analysis can use. How much it helps depends on the masking order (how many shares)
+                  and on the leakage model and assumptions the design was analysed and tested under;
+                  it is not a blanket guarantee, and implementation flaws, attacks of a higher order
+                  than the one tested, or leakage nobody modelled can still defeat a masked design.
+                  Every share has to be carried, refreshed with fresh randomness and recombined
+                  carefully, which costs extra area, randomness and time, and the cost grows with
+                  the number of shares. Being built as an ASIC does not by itself show that a design
+                  resists physical attacks.
+                </p>
+              </div>
+            </div>
+          </ReaderSubsection>
+
+          <ReaderSubsection
+            subsectionId="gpu-asic-npu-side-channel-cost"
+            title="What side-channel protection costs"
+          >
+            <div className="space-y-2">
+              <div className="text-sm font-bold text-foreground">
+                What side-channel protection costs
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-border text-left text-muted-foreground">
+                      <th className="py-1.5 pr-2">Implementation</th>
+                      <th className="py-1.5 pr-2">Protection</th>
+                      <th className="py-1.5 pr-2">Cost vs unprotected</th>
+                      <th className="py-1.5">Platform</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {MASKING_COSTS.map((m) => (
+                      <tr key={m.impl} className="border-b border-border/50 align-top">
+                        <td className="py-1.5 pr-2">
+                          <a
+                            href={m.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline hover:text-primary"
+                          >
+                            {m.impl}
+                          </a>
+                        </td>
+                        <td className="py-1.5 pr-2">{m.protection}</td>
+                        <td className="py-1.5 pr-2 text-foreground">{m.cost}</td>
+                        <td className="py-1.5 text-muted-foreground">{m.platform}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <ul className="text-xs text-foreground/85 space-y-1 list-disc pl-4">
+                {MASKING_TAKEAWAYS.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+              <p className="text-[11px] text-muted-foreground">
+                Published, not measured by us. Our own KV260 engines were built for speed and have
+                not yet been evaluated against power or electromagnetic analysis — a planned later
+                phase.
+              </p>
+            </div>
+          </ReaderSubsection>
+
+          <ReaderSubsection
+            subsectionId="gpu-asic-npu-reprogrammed"
+            title="Can an ASIC be reprogrammed? Partly — it depends where the “recipe” lives"
+          >
+            <div className="space-y-2">
+              <div className="text-sm font-bold text-foreground">
+                Can an ASIC be reprogrammed? Partly — it depends where the “recipe” lives
+              </div>
+              <p className="text-xs text-foreground/80 leading-relaxed">
+                Many crypto engines are <strong>microcoded</strong>: fixed hardware (multipliers,
+                Keccak, memories) follows a stored list of steps, like a kitchen following a recipe
+                card. If that card is in writable memory, a signed update can change the step order,
+                the parameter sets or fix a bug — but never add hardware the chip lacks. If the card
+                is burned into ROM, nothing changes after manufacture. Adams Bridge is microcoded,
+                and its microcode is in ROM.
+              </p>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-border text-left text-muted-foreground">
+                      <th className="py-1.5 pr-2">Approach</th>
+                      <th className="py-1.5 pr-2">In plain English</th>
+                      <th className="py-1.5 pr-2">Can change after manufacture</th>
+                      <th className="py-1.5">Cannot change</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ASIC_AGILITY.map((a) => (
+                      <tr key={a.mechanism} className="border-b border-border/50 align-top">
+                        <td className="py-1.5 pr-2 font-medium text-foreground">
+                          {a.url ? (
+                            <a
+                              href={a.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline hover:text-primary"
+                            >
+                              {a.mechanism}
+                            </a>
+                          ) : (
+                            a.mechanism
+                          )}
+                          {a.sourceText && (
+                            <div className="text-[10px] font-normal text-muted-foreground">
+                              {a.sourceText}
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-1.5 pr-2">{a.plain}</td>
+                        <td className="py-1.5 pr-2 text-status-success">{a.canChange}</td>
+                        <td className="py-1.5 text-muted-foreground">{a.cannotChange}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-xs text-foreground/80 leading-relaxed">
+                The practical middle path for crypto agility in silicon: put the stable building
+                blocks (Keccak, NTT, modular multiply) in hardware and keep each scheme’s steps in
+                updatable firmware — most of the ASIC’s efficiency, much of the FPGA’s flexibility.
+              </p>
+            </div>
+          </ReaderSubsection>
+
+          <ReaderSubsection subsectionId="gpu-asic-npu-npus" title="NPUs" className="space-y-4">
+            <p>
+              <strong>NPUs</strong> accelerate tensor graphs with backend-specific operators and
+              numeric types. Exact wide values can be represented in low-width limbs, but the full
+              computation also needs correct accumulation, reconstruction and modular reduction.
+              Keccak needs bitwise operations and rotations, so a multiply-accumulate primitive
+              alone is not a demonstrated Keccak kernel. The i.MX95 includes Cortex-A55 CPU cores
+              alongside its NPU; the cost of coordinating them depends on the chosen partition.
+            </p>
+            <Ours label="Our own evaluation (desk analysis, not measured)">
+              Our i.MX95 desk study did not select or prototype PQC NPU offload. It identifies
+              kernel mapping and data movement as questions to test, not a measured slowdown or
+              proof that no NPU implementation is possible. Our NPU use here is behaviour
+              monitoring. In the Models workshop, recompose the exact 23-bit example and compare a
+              missing software operator, a measured inefficient FPGA partition and loss from a
+              single-byte encoding.
+            </Ours>
+            <Cited sources={['imx95', 'tensorFhe']}>
+              {CITED_FACTS.imx95Npu} {CITED_FACTS.tensorFhe}
+            </Cited>
+          </ReaderSubsection>
         </div>
-      </section>
+      </ReaderSection>
 
       {/* 8 — Lessons */}
       <section data-section-id="lessons" className="glass-panel p-6 scroll-mt-20">
