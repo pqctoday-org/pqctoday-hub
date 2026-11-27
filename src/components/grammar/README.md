@@ -80,6 +80,14 @@ slots an archetype uses) and the shared components in `tool/components.tsx`: `En
 `SeededFromLine` (S), `OriginChip`, `EvidenceChip`, `HowItRunsChip`, `OutputKindChip`. `StepStrip`
 is block 12.
 
+## Stories and guards
+
+There is no Storybook in the Hub (adding it is a heavy dependency). `grammarStories.tsx` holds one
+fixture per component group; `grammarStories.test.tsx` renders each in light and dark, runs an
+axe check and fails when an exported component has no story. `grammarGuards.test.ts` fails on a
+hard-coded colour or heading size in the grammar (and any increase elsewhere, against
+`grammarGuards.baseline.json`), on a second record viewer, and on duplicated code in the grammar.
+
 ## Change log of published props
 
 - 4.229.0: first publication.

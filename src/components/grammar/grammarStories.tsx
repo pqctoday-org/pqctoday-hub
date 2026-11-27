@@ -1,0 +1,552 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/**
+ * The grammar's stories (WPT1 acceptance). The Hub has no Storybook: adding it is a heavy
+ * dependency, so each story is a plain fixture here and `grammarStories.test.tsx` renders every
+ * one in light and dark and runs an accessibility check on it. A story names the exports it
+ * covers; the test fails when an exported component has no story.
+ */
+import * as React from 'react'
+import {
+  AccordionGroup,
+  CardGrid,
+  ChartPanel,
+  CheckYourself,
+  Chip,
+  ChipRow,
+  CompareBlock,
+  DataSourceLine,
+  DataTable,
+  EmptyState,
+  EngineBar,
+  EvidenceChip,
+  Expander,
+  FacetPill,
+  FilterRow,
+  HowItRunsChip,
+  KnownAnswerTable,
+  LensBar,
+  ListFooter,
+  NoticeLine,
+  OperationLog,
+  OriginChip,
+  OutputKindChip,
+  PageHeader,
+  PageTabBar,
+  Pkcs11Panel,
+  ProseBlock,
+  ProvenanceLine,
+  RecordExportBar,
+  RecordList,
+  RecordRow,
+  RecordViewer,
+  RoleButton,
+  SeededFromLine,
+  StatTiles,
+  StepStrip,
+  TamperTest,
+  TimelineLanes,
+  ToolFrame,
+  ValueCard,
+  Verdict,
+  WizardFooter,
+  WizardStep,
+  Workbench,
+  BlockFrame,
+  BlockSkeleton,
+  type ViewerRecord,
+} from './index'
+
+export interface GrammarStory {
+  id: string
+  /** The exported names this story shows. */
+  covers: string[]
+  render: () => React.ReactElement
+}
+
+const noop = () => {}
+
+const viewerRecord: ViewerRecord = {
+  tag: 'THR:CLOUD-001',
+  typeLabel: 'Threat',
+  status: { family: 'severity', word: 'High' },
+  title: null,
+  titleFromSummary: true,
+  issuedBy: 'PQC Today',
+  date: '18 Nov 2026',
+  summary: 'Harvest now, decrypt later against cloud-stored archives. Keys stay valid for decades.',
+  provenance: {
+    reviewed: true,
+    draftedByAi: true,
+    verified: '2026-11-18',
+    sourceHref: 'https://example.org',
+  },
+  facts: [
+    { key: 'OrgName', value: 'PQC Today. A second sentence follows that the viewer cuts.' },
+    { key: 'hybridKem', value: 'ML-KEM-768 with X25519' },
+  ],
+  sourceAndTrust: <p>Reviewed against its source.</p>,
+  related: [
+    { tag: 'ALG:ML-KEM', title: 'ML-KEM', type: 'algorithm', phrase: 'is mitigated by' },
+    { tag: 'LIB:FIPS-203', title: 'FIPS 203', type: 'standard' },
+  ],
+}
+
+const rows = [
+  { tag: 'THR:A', title: 'Archive exposure', issuer: 'PQC Today', severity: 'High' },
+  { tag: 'THR:B', title: 'Signature forgery', issuer: 'NIST', severity: 'Low' },
+]
+
+export const GRAMMAR_STORIES: GrammarStory[] = [
+  {
+    id: 'chips',
+    covers: ['Chip', 'ChipRow', 'OriginChip', 'EvidenceChip', 'HowItRunsChip', 'OutputKindChip'],
+    render: () => (
+      <div className="flex flex-col gap-2">
+        <ChipRow
+          label="Severity"
+          chips={[
+            { family: 'severity', word: 'Critical' },
+            { family: 'severity', word: 'High' },
+            { family: 'severity', word: 'Medium' },
+            { family: 'severity', word: 'Low' },
+          ]}
+        />
+        <ChipRow
+          label="Status"
+          chips={[
+            { family: 'lifecycle', word: 'Active' },
+            { family: 'source', word: 'Confidence', value: 84 },
+            { family: 'freshness', word: 'Verified', date: '2026-11-18' },
+            { family: 'category', word: 'Public sector' },
+            { family: 'support', word: 'PSK only' },
+            { family: 'verdict', word: 'Rejected as expected' },
+          ]}
+        />
+        <div className="flex flex-wrap gap-2">
+          <Chip family="verdict" word="Valid" />
+          <OriginChip word="Needs data ›" />
+          <OriginChip word="Yours" />
+          <EvidenceChip word="Unknown" />
+          <HowItRunsChip word="Real cryptography" />
+          <OutputKindChip word="Design worksheet" />
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: 'buttons',
+    covers: ['RoleButton', 'FacetPill'],
+    render: () => (
+      <div className="flex flex-wrap items-center gap-2">
+        <RoleButton emphasis="primary">Try it</RoleButton>
+        <RoleButton>Open</RoleButton>
+        <RoleButton emphasis="quiet">Source ›</RoleButton>
+        <RoleButton dense>Dense</RoleButton>
+        <RoleButton className="max-w-40">A long label that wraps onto more lines</RoleButton>
+        <FacetPill label="High" pressed onToggle={noop} count={12} />
+        <FacetPill label="Low" pressed={false} onToggle={noop} />
+      </div>
+    ),
+  },
+  {
+    id: 'fixed-lines',
+    covers: ['ProvenanceLine', 'NoticeLine', 'EmptyState', 'Expander', 'DataSourceLine'],
+    render: () => (
+      <div className="flex flex-col gap-3">
+        <ProvenanceLine
+          reviewed
+          verified="2026-08-11"
+          draftedByAi
+          sourceHref="https://example.org"
+        />
+        <ProvenanceLine reviewed={false} />
+        <NoticeLine notA="legal advice" onMore={noop} />
+        <EmptyState
+          thing="linked records"
+          reason="not-recorded"
+          action={{ label: 'Suggest a record', onClick: noop }}
+        />
+        <Expander title="Details">
+          <p>Body text.</p>
+        </Expander>
+        <DataSourceLine name="quiz_11222026.csv" updated="2026-11-22" />
+      </div>
+    ),
+  },
+  {
+    id: 'page-parts',
+    covers: ['PageHeader', 'PageTabBar', 'LensBar', 'FilterRow', 'RecordRow', 'ListFooter'],
+    render: () => (
+      <div className="flex flex-col gap-3">
+        <PageHeader
+          breadcrumb={[{ label: 'Hub', href: '/' }, { label: 'Threats' }]}
+          title="Threats"
+          summary="Risks to cryptography, by industry."
+          count={{ value: 75, unit: 'threats' }}
+          forYou={{ role: 'architect', content: <p>Start with the severity tiles.</p> }}
+        />
+        <PageTabBar
+          label="Threats tabs"
+          value="overview"
+          onChange={noop}
+          tabs={[
+            { slug: 'overview', label: 'Overview' },
+            { slug: 'industries', label: 'Industries', count: 12 },
+          ]}
+        />
+        <LensBar
+          onChange={noop}
+          dimensions={[
+            {
+              dimension: 'Industry',
+              options: ['Finance', 'Health'],
+              value: null,
+              available: true,
+              notMappedPercent: 12,
+            },
+            {
+              dimension: 'Geography',
+              options: [],
+              value: null,
+              available: false,
+              notMappedPercent: 100,
+            },
+          ]}
+        />
+        <FilterRow
+          facetKey="severity"
+          facets={[
+            { slug: 'high', label: 'High', count: 3 },
+            { slug: 'low', label: 'Low' },
+          ]}
+          value="high"
+          onFacetChange={noop}
+          search={{ value: '', onChange: noop, label: 'Search threats' }}
+          view={{ value: 'cards', onChange: noop }}
+        />
+        <ul>
+          <RecordRow
+            tag="THR:A"
+            title="Archive exposure"
+            meta={['Issued by PQC Today', 'Published 18 Nov 2026']}
+            chips={<Chip family="severity" word="High" />}
+            onOpen={noop}
+          />
+        </ul>
+        <ListFooter shown={25} total={75} onShowMore={noop} />
+      </div>
+    ),
+  },
+  {
+    id: 'record-viewer',
+    covers: ['RecordViewer', 'RelatedPanel'],
+    render: () => (
+      <div className="relative min-h-[420px]">
+        <RecordViewer
+          record={viewerRecord}
+          onClose={noop}
+          onAskAssistant={noop}
+          onCopyLink={noop}
+          onSave={noop}
+          onOpenRelated={noop}
+          onEndorse={noop}
+          onFlag={noop}
+        />
+      </div>
+    ),
+  },
+  {
+    id: 'block-states',
+    covers: ['BlockFrame', 'BlockSkeleton'],
+    render: () => (
+      <div className="flex flex-col gap-4">
+        <BlockFrame title="Loading block" status="loading" />
+        <BlockSkeleton rows={1} />
+        <BlockFrame
+          title="Empty block"
+          status="empty"
+          activeFilter="Severity: High"
+          onClearFilters={noop}
+        />
+        <BlockFrame title="Error block" status="error" onRetry={noop} onReport={noop} />
+        <BlockFrame
+          title="Partial block"
+          status="partial"
+          partialNote="2 titles are taken from the summary."
+        >
+          <p>Content</p>
+        </BlockFrame>
+      </div>
+    ),
+  },
+  {
+    id: 'blocks-lists',
+    covers: ['RecordList', 'DataTable', 'CompareBlock', 'StatTiles'],
+    render: () => (
+      <div className="flex flex-col gap-4">
+        <StatTiles
+          title="Counts"
+          tiles={[
+            { id: 'a', label: 'Threats', value: '75', onSelect: noop },
+            { id: 'b', label: 'Critical', value: '9' },
+          ]}
+        />
+        <RecordList
+          title="Threat list"
+          rows={rows}
+          total={75}
+          openTag="THR:A"
+          onOpen={noop}
+          toRow={(r) => ({ tag: r.tag, title: r.title, meta: [r.issuer] })}
+        />
+        <DataTable
+          title="Threat table"
+          rows={rows}
+          getTag={(r) => r.tag}
+          onOpen={noop}
+          columns={[
+            { key: 'title', header: 'Threat', phone: 'title' },
+            { key: 'issuer', header: 'Issued by', phone: 'meta' },
+            { key: 'severity', header: 'Severity', phone: 'status' },
+          ]}
+        />
+        <CompareBlock
+          title="Compare"
+          onRemove={noop}
+          fields={[
+            { key: 'pk', label: 'Public key', numeric: true },
+            { key: 'note', label: 'Note' },
+          ]}
+          columns={[
+            { id: 'a', title: 'ML-KEM-768', values: { pk: 1184, note: 'Lattice' } },
+            { id: 'b', title: 'HQC-128', values: { pk: 'Research needed', note: 'Code' } },
+          ]}
+        />
+      </div>
+    ),
+  },
+  {
+    id: 'blocks-visual',
+    covers: ['ChartPanel', 'CardGrid', 'AccordionGroup', 'TimelineLanes'],
+    render: () => (
+      <div className="flex flex-col gap-4">
+        <ChartPanel
+          title="By region"
+          source="Source: the Hub's timeline data"
+          table={{
+            columns: ['Region', 'Events'],
+            rows: [
+              ['EU', 64],
+              ['APAC', 40],
+            ],
+          }}
+          bars={[
+            { label: 'EU', value: 64 },
+            { label: 'APAC', value: 40 },
+          ]}
+        >
+          <div aria-hidden="true" className="h-24 rounded-2xl bg-muted" />
+        </ChartPanel>
+        <CardGrid
+          title="Pick an area"
+          cards={[
+            {
+              id: 'c1',
+              title: 'Inventory',
+              body: 'Find what you use.',
+              action: { label: 'Open', onClick: noop },
+            },
+          ]}
+        />
+        <AccordionGroup
+          title="FAQ"
+          items={[
+            { id: 'q1', title: 'What is HNDL?', content: <p>Harvest now, decrypt later.</p> },
+            { id: 'q2', title: 'Why now?', content: <p>Because data lives long.</p> },
+          ]}
+        />
+        <TimelineLanes
+          title="Deadlines"
+          onOpen={noop}
+          lanes={[
+            {
+              id: 'passed',
+              label: 'Dates already passed',
+              items: [{ id: 'i1', label: 'CNSA 2.0 start', date: '2025', tag: 'TL:1' }],
+            },
+            {
+              id: 'ahead',
+              label: 'Ahead',
+              items: [{ id: 'i2', label: 'Ongoing guidance', date: null }],
+            },
+          ]}
+        />
+      </div>
+    ),
+  },
+  {
+    id: 'blocks-flow',
+    covers: ['WizardStep', 'Workbench', 'ProseBlock', 'StepStrip'],
+    render: () => (
+      <div className="flex flex-col gap-4">
+        <WizardStep
+          title="Assessment"
+          step={2}
+          total={5}
+          question="Which data lives longest?"
+          value="a"
+          onChange={noop}
+          onContinue={noop}
+          onBack={noop}
+          options={[
+            { value: 'a', label: 'Records' },
+            { value: 'b', label: 'Logs' },
+          ]}
+        />
+        <Workbench
+          title="Sign a message"
+          controls={<p>Pick an algorithm</p>}
+          run={<RoleButton emphasis="primary">Sign</RoleButton>}
+          instrument={<p>Output</p>}
+        />
+        <ProseBlock
+          title="Terms"
+          sections={[
+            { id: 'scope', heading: 'Scope', body: <p>What the Hub covers.</p> },
+            { id: 'use', heading: 'Use', body: <p>How to use it.</p> },
+          ]}
+        />
+        <StepStrip
+          label="Plan"
+          steps={[
+            { id: 's1', label: 'Inventory', count: 4 },
+            { id: 's2', label: 'Plan' },
+          ]}
+          currentId="s2"
+          doneIds={['s1']}
+          onSelect={noop}
+        />
+      </div>
+    ),
+  },
+  {
+    id: 'tool-frame',
+    covers: [
+      'ToolFrame',
+      'EngineBar',
+      'Pkcs11Panel',
+      'WizardFooter',
+      'RecordExportBar',
+      'SeededFromLine',
+    ],
+    render: () => (
+      <ToolFrame
+        archetype="cryptoLab"
+        slots={{
+          T1: <h1 className="type-section-title">SLH-DSA</h1>,
+          T2: <p className="type-body">Sign and verify with a hash-based signature.</p>,
+          T3: (
+            <EngineBar
+              status="Browser engine, session ready"
+              usingBrowserHsm={false}
+              onUseBrowserHsm={noop}
+            />
+          ),
+          T5: <SeededFromLine sources={['your assessment']} onStartBlank={noop} />,
+          T6: (
+            <WizardFooter
+              step={2}
+              total={3}
+              onBack={noop}
+              onSkip={noop}
+              onRunStep={noop}
+              onNext={noop}
+            />
+          ),
+          T9: (
+            <Pkcs11Panel
+              tab="calls"
+              onTabChange={noop}
+              calls={[{ fn: 'C_Sign', returned: 'CKR_OK', count: 2, cryptographic: true }]}
+              keys={[{ handle: '17', label: 'demo', role: 'private', size: '64 B' }]}
+            />
+          ),
+          T12: (
+            <RecordExportBar
+              onSave={noop}
+              onCopySummary={noop}
+              downloads={[{ id: 'j', label: 'Run record (JSON)', onSelect: noop }]}
+              saved={{ store: 'My evidence', at: new Date(2026, 10, 26, 13, 24), onOpen: noop }}
+            />
+          ),
+        }}
+      />
+    ),
+  },
+  {
+    id: 'tool-output',
+    covers: [
+      'Verdict',
+      'KnownAnswerTable',
+      'TamperTest',
+      'ValueCard',
+      'OperationLog',
+      'CheckYourself',
+    ],
+    render: () => (
+      <div className="flex flex-col gap-3">
+        <Verdict word="Mismatch" detail="Digest differs" />
+        <KnownAnswerTable
+          rows={[
+            {
+              id: 'k1',
+              status: 'Pass',
+              check: 'KAT 1',
+              algorithm: 'ML-KEM-768',
+              source: 'FIPS 203',
+            },
+            {
+              id: 'k2',
+              status: 'Fail',
+              check: 'KAT 2',
+              algorithm: 'ML-DSA-65',
+              source: 'FIPS 204',
+              detail: 'Digest differs',
+            },
+          ]}
+        />
+        <TamperTest
+          changed="byte 12 of the signature"
+          result={{ before: true, tampered: false, restored: true }}
+        />
+        <ValueCard
+          label="Public key"
+          value={Array.from({ length: 64 }, (_, i) => i)}
+          note="The key others use to verify."
+          onCopy={noop}
+        />
+        <OperationLog
+          entries={[
+            { id: 'o1', status: 'ok', label: 'C_GenerateKeyPair', durationMs: 48 },
+            { id: 'o2', status: 'fail', label: 'C_Verify', durationMs: 0.4 },
+          ]}
+          onCopy={noop}
+        />
+        <CheckYourself
+          questions={[
+            {
+              id: 'q1',
+              prompt: 'Which is quantum-safe?',
+              options: [
+                { id: 'a', label: 'ML-KEM' },
+                { id: 'b', label: 'RSA' },
+              ],
+              correctId: 'a',
+              explanation: 'ML-KEM is a lattice scheme.',
+            },
+          ]}
+        />
+      </div>
+    ),
+  },
+]
