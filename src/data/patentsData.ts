@@ -267,14 +267,35 @@ export function transformRow(row: RawPatentRow): PatentItem | null {
 // normalized-key group onto whichever exact spelling is most common, so
 // duplicates merge without hand-maintained rules. Punctuation is stripped only
 // for the grouping key, not the displayed name — and only trivial noise
-// (periods/commas/whitespace), not corporate-suffix letters (e.g. "SA" vs
-// "SAS" stay distinct, since that can reflect a genuinely different legal
-// entity rather than a typo).
-function normalizeAssigneeKey(name: string): string {
-  return name.toLowerCase().replace(/[.,]/g, '').replace(/\s+/g, ' ').trim()
+// (periods/commas/whitespace, accents, a curly apostrophe, a leading "The"),
+// not corporate-suffix letters (e.g. "SA" vs "SAS" stay distinct, since that
+// can reflect a genuinely different legal entity rather than a typo).
+//
+// One named exception (owner, 26 Nov 2026: "Keep the Hub's merge", UX grammar D3):
+// VMware, Inc. and VMware LLC are the same company before and after its 2023
+// conversion, so they share a key. Nothing is stored: the key is computed here,
+// at load, and the raw string stays in the data file.
+const SAME_COMPANY_KEYS: Record<string, string> = {
+  'vmware llc': 'vmware inc',
 }
 
-function canonicalizeAssignees(items: PatentItem[]): PatentItem[] {
+export function normalizeAssigneeKey(name: string): string {
+  const key = name
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[\u2018\u2019\u02bc`]/g, "'")
+    .toLowerCase()
+    .replace(/[.,]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^the /, '')
+  return Object.prototype.hasOwnProperty.call(SAME_COMPANY_KEYS, key)
+    ? // eslint-disable-next-line security/detect-object-injection -- own key checked above
+      SAME_COMPANY_KEYS[key]
+    : key
+}
+
+export function canonicalizeAssignees(items: PatentItem[]): PatentItem[] {
   const variantCounts = new Map<string, Map<string, number>>()
   for (const item of items) {
     if (!item.assignee) continue

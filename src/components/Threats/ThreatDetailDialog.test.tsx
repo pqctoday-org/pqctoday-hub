@@ -76,6 +76,17 @@ function renderDialog(t: ThreatItem, onClose = vi.fn()) {
   )
 }
 
+describe('ThreatDetailDialog — readable title (UX grammar D2)', () => {
+  it('shows the title under the tag once the data file carries one, and nothing extra before', () => {
+    const { unmount } = renderDialog(threat({}))
+    expect(screen.queryByText('Exposed ciphertext in archives')).not.toBeInTheDocument()
+    unmount()
+    renderDialog(threat({ title: 'Exposed ciphertext in archives' }))
+    expect(screen.getByText('Exposed ciphertext in archives')).toBeInTheDocument()
+    expect(screen.getByRole('dialog')).toHaveTextContent('TEST-001')
+  })
+})
+
 describe('ThreatDetailDialog — Detection & Response (UX-1 / UX-2)', () => {
   it('explains site priority and distinguishes component maturity from deployment maturity', () => {
     renderDialog(threat({}))

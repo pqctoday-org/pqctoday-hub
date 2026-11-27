@@ -365,6 +365,8 @@ export const LABEL_DICTIONARY = {
   Updated: ['last_update_date'],
   Status: ['document_status', 'pqc_support', 'cert_type'],
   Deadline: ['deadline', 'EndYear'],
+  'FIPS status': ['fips_status'],
+  'FIPS note': ['fips_status_note'],
 } as const
 
 export type DictionaryLabel = keyof typeof LABEL_DICTIONARY

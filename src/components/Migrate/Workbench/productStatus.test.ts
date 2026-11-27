@@ -35,6 +35,12 @@ describe('productPqcStatus', () => {
     ).toBe('roadmap')
   })
 
+  it('shows both stored spellings, roadmap and planned, with the one word Planned (UX grammar D1)', () => {
+    for (const canonical of ['roadmap', 'planned']) {
+      expect(productPqcStatus(item({ pqcStatusCanonical: canonical })).label).toBe('Planned')
+    }
+  })
+
   it('falls back to a "Yes" pqcSupport as GA', () => {
     expect(productPqcStatus(item({ pqcSupport: 'Yes (ML-KEM)' })).status).toBe('ga')
   })

@@ -16,6 +16,9 @@ import { parseThreatRecordType, type ThreatRecordType } from './threatRecordType
 export interface ThreatData {
   industry: string
   threatId: string
+  /** A short readable title (at most 8 words) from the `title` column. Absent until the column is
+   *  filled: the record viewer then shows the tag and says the title is taken from the summary. */
+  title?: string
   description: string
   /** 'Unrated' when the CSV cell is blank — shown as such, never guessed. */
   criticality: 'Critical' | 'High' | 'Medium' | 'Medium-High' | 'Low' | 'Unrated'
@@ -98,6 +101,8 @@ export type ThreatItem = ThreatData
 interface RawThreatRow {
   industry: string
   threat_id: string
+  /** Added 2026-11-26 (UX grammar D2); absent from older files and blank until filled. */
+  title?: string
   threat_description: string
   criticality: string
   crypto_at_risk: string
@@ -144,6 +149,7 @@ function transformThreat(row: RawThreatRow): ThreatData | null {
   return {
     industry: canonicalThreatIndustry(row.industry || ''),
     threatId: row.threat_id || '',
+    title: row.title?.trim() || undefined,
     description: row.threat_description || '',
     criticality: (row.criticality?.trim() as ThreatData['criticality']) || UNRATED_CRITICALITY,
     cryptoAtRisk: row.crypto_at_risk || '',

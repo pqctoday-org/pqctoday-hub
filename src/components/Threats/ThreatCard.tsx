@@ -198,6 +198,13 @@ export const ThreatCard = ({
           </div>
         </div>
 
+        {/* readable title, once the data file carries one (UX grammar D2) */}
+        {item.title && (
+          <h3 className="text-sm font-semibold leading-snug text-heading" data-slot="threat-title">
+            {item.title}
+          </h3>
+        )}
+
         {/* description (2-line clamp) */}
         <p className="line-clamp-2 text-[12.5px] leading-snug text-foreground/90">
           {item.description}
