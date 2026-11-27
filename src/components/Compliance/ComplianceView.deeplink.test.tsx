@@ -129,15 +129,15 @@ describe('ComplianceView deep links', () => {
     expect(urlParams().get('framework')).toBeNull()
   }, 15000)
 
-  it('opens the drawer for a known framework and keeps ?framework= in the URL', () => {
+  it('opens the record viewer for a known framework and keeps ?framework= in the URL', () => {
     const fw = complianceFrameworks[0]
     renderAt(`/compliance?framework=${encodeURIComponent(fw.id)}`)
     expect(screen.queryByTestId('deeplink-notice-not-found')).not.toBeInTheDocument()
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()
     expect(urlParams().get('framework')).toBe(fw.id)
     // Closing replaces the param away.
-    fireEvent.click(screen.getAllByRole('button', { name: /^Close/ })[0])
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(urlParams().get('framework')).toBeNull()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('complementary', { name: /^Record:/ })).not.toBeInTheDocument()
   }, 15000)
 })

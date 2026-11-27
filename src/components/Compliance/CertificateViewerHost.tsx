@@ -1,21 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useEffect, useRef, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
+import { type ReactNode } from 'react'
 import { Link, useInRouterContext } from 'react-router'
-import FocusLock from 'react-focus-lock'
-import { useOverlayEscape } from '@/hooks/useOverlayEscape'
-import { useBodyScrollLock } from '@/hooks/useBodyScrollLock'
-import {
-  ExternalLink,
-  Calendar,
-  FileText,
-  Database,
-  Shield,
-  ShieldCheck,
-  ShieldAlert,
-  X,
-} from 'lucide-react'
-import type { ComplianceRecord, ComplianceStatus, EsvEntropyClaim } from './types'
+import { ExternalLink, FileText } from 'lucide-react'
+import { RecordViewer, type ViewerFact, type ViewerRecord } from '@/components/grammar'
+import type { ComplianceRecord, EsvEntropyClaim } from './types'
 import { resolveCavpParameterSets } from './cavpParameterSets'
 import clsx from 'clsx'
 import {
@@ -35,21 +23,14 @@ import {
   recordTypeLabel,
   safeHttpUrl,
   schemeCertificateId,
-  statusBadgeClass,
-  statusTone,
   type EntropyIndex,
 } from './recordSemantics'
-import { AskAssistantButton } from '../ui/AskAssistantButton'
-import { EndorseButton } from '../ui/EndorseButton'
-import { FlagButton } from '../ui/FlagButton'
-import { ItemShareButton, itemShareTitle } from '@/components/common/ItemShareButton'
+import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { buildRecordEndorsementUrl, buildRecordFlagUrl, recordLabel } from './complianceEndorsement'
-import { useIsEmbedded } from '../../embed/EmbedProvider'
-import { useModalPosition } from '../../hooks/useModalPosition'
-import { Button } from '@/components/ui/button'
 import { EnisaCertificateLink } from './EnisaCertificateLink'
+import { copyAddress, useViewerFeedback } from './useViewerFeedback'
 
-interface ComplianceDetailPopoverProps {
+interface CertificateViewerHostProps {
   isOpen: boolean
   onClose: () => void
   record: ComplianceRecord | null
@@ -57,34 +38,14 @@ interface ComplianceDetailPopoverProps {
   entropy?: EntropyIndex
 }
 
-/** Status verbatim from the source; unknown strings render as-is, styled as not current. */
-const StatusBadge = ({ status }: { status: ComplianceStatus }) => {
-  const tone = statusTone(status)
-  return (
-    <span
-      className={clsx(
-        'inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border gap-1',
-        statusBadgeClass(status)
-      )}
-    >
-      {tone === 'current' && <ShieldCheck size={10} />}
-      {tone === 'revoked' && <ShieldAlert size={10} />}
-      {tone === 'pending' && <Shield size={10} />}
-      {status || 'No status'}
-    </span>
-  )
-}
-
 const FieldLabel = ({ children }: { children: ReactNode }) => (
-  <h4 className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-    {children}
-  </h4>
+  <h4 className="type-eyebrow">{children}</h4>
 )
 
 const Field = ({ label, children }: { label: string; children: ReactNode }) => (
   <div className="space-y-1">
     <FieldLabel>{label}</FieldLabel>
-    <div className="text-sm text-foreground whitespace-normal break-words">{children}</div>
+    <div className="type-small whitespace-normal break-words">{children}</div>
   </div>
 )
 
@@ -486,12 +447,7 @@ const PqcSection = ({ record }: { record: ComplianceRecord }) => {
   const names = pqcNames(record.pqcCoverage)
   return (
     <div className="space-y-1">
-      <h4
-        className={clsx(
-          'text-xs font-semibold uppercase tracking-wider font-display text-heading',
-          fromSt ? 'text-muted-foreground' : 'text-tertiary'
-        )}
-      >
+      <h4 className={clsx('type-eyebrow', fromSt && 'text-muted-foreground')}>
         {state === 'named'
           ? `PQC — ${pqcEvidenceLabel(record.type).toLowerCase()}`
           : 'PQC mechanisms'}
@@ -518,354 +474,222 @@ const PqcSection = ({ record }: { record: ComplianceRecord }) => {
   )
 }
 
-export const ComplianceDetailPopover = ({
+
+/** The documents a record links: certification reports, security targets and the rest. */
+function Documentation({ record }: { record: ComplianceRecord }) {
+  if (!record.certificationReportUrls && !record.securityTargetUrls && !record.additionalDocuments)
+    return null
+  const docs = [
+    ...(record.certificationReportUrls ?? []).map((url, i) => ({
+      key: `report-${i}`,
+      url,
+      name: `Certification Report ${i + 1}`,
+    })),
+    ...(record.securityTargetUrls ?? []).map((url, i) => ({
+      key: `target-${i}`,
+      url,
+      name: `Security Target ${i + 1}`,
+    })),
+    ...(record.additionalDocuments ?? []).map((doc, i) => ({
+      key: `doc-${i}`,
+      url: doc.url,
+      name: doc.name,
+    })),
+  ]
+  return (
+    <div className="space-y-3 pt-2 border-t border-border">
+      <FieldLabel>Documentation</FieldLabel>
+      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {docs.map((d) => (
+          <li key={d.key}>
+            <a
+              href={d.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 rounded-2xl border border-border p-2 type-small text-primary-legible"
+            >
+              <FileText size={14} className="shrink-0" aria-hidden="true" />
+              <span className="min-w-0 flex-1 break-words">{d.name}</span>
+              <ExternalLink size={10} className="shrink-0 opacity-50" aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** Official sources that disagree: both are shown, neither is chosen. */
+function SourceConflicts({ record }: { record: ComplianceRecord }) {
+  if (!record.sourceConflicts?.length) return null
+  return (
+    <>
+      {record.sourceConflicts.map((conflict) => (
+        <div
+          key={conflict.field}
+          className="space-y-1.5 rounded-2xl border border-border bg-muted p-3"
+        >
+          <FieldLabel>Official sources disagree</FieldLabel>
+          <ul className="space-y-1">
+            {conflict.values.map((v) => (
+              <li key={v.source} className="type-small break-words">
+                <span className="font-semibold">{v.value}</span>
+                <span className="text-muted-foreground"> — </span>
+                {v.url ? (
+                  <a
+                    href={v.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary-legible underline underline-offset-2"
+                  >
+                    {v.source}
+                  </a>
+                ) : (
+                  <span className="text-muted-foreground">{v.source}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+          {conflict.note && <p className="type-small text-muted-foreground">{conflict.note}</p>}
+        </div>
+      ))}
+    </>
+  )
+}
+
+/** The link to the official page of the record, worded for the kind of record. */
+const officialLinkLabel = (record: ComplianceRecord): string =>
+  record.link.includes('?expand#')
+    ? 'View Product Details'
+    : record.type === 'FIPS 140-3'
+      ? 'View the NIST CMVP certificate page'
+      : record.type === 'ACVP'
+        ? 'View the NIST CAVP validation page'
+        : record.type === 'ESV'
+          ? 'View the NIST entropy certificate page'
+          : 'View Official Record Source'
+
+/** The question the Assistant is asked about a record. */
+const askQuestionFor = (record: ComplianceRecord): string =>
+  record.type === 'ESV'
+    ? `What does NIST entropy certificate ${record.id} (${record.productName}${record.vendor ? ` by ${record.vendor}` : ''}) validate, and how do FIPS 140-3 modules rely on an entropy source like it?`
+    : `What PQC compliance requirements does ${record.productName}${record.vendor ? ` by ${record.vendor}` : ''} enforce under ${recordTypeLabel(record.type)}${record.source ? ` (${record.source})` : ''}${record.certificationLevel ? `, level: ${record.certificationLevel}` : ''}?`
+
+/**
+ * Opens one certification record (FIPS 140-3, CAVP, ESV, Common Criteria, EUCC, CSPN) in the one
+ * record viewer. The type's own detail (what the certificate page states, the PQC evidence, the
+ * documents) goes in the viewer's detail slot (V6); where the record comes from goes in
+ * "Source & trust" (V7). The viewer supplies the header, the actions and Esc.
+ */
+export const CertificateViewerHost = ({
   isOpen,
   onClose,
   record,
   entropy = EMPTY_ENTROPY_INDEX,
-}: ComplianceDetailPopoverProps) => {
-  const popoverRef = useRef<HTMLDivElement>(null)
-  const closeButtonRef = useRef<HTMLButtonElement>(null)
-  const isEmbedded = useIsEmbedded()
-  const positionStyle = useModalPosition(isEmbedded)
-
-  // Close on click outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (popoverRef.current && !popoverRef.current.contains(event.target as Node)) {
-        onClose()
-      }
-    }
-
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside)
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-    }
-  }, [isOpen, onClose])
-
-  // Esc closes only the top overlay (shared stack); page stays put behind.
-  useOverlayEscape(isOpen && !!record, onClose, { rootRef: popoverRef })
-  useBodyScrollLock(isOpen && !!record)
-
-  // Move focus into modal when it opens
-  useEffect(() => {
-    if (isOpen) {
-      closeButtonRef.current?.focus()
-    }
-  }, [isOpen])
-
+}: CertificateViewerHostProps) => {
   if (!isOpen || !record) return null
+  return <OpenCertificate key={record.id} record={record} entropy={entropy} onClose={onClose} />
+}
 
+function OpenCertificate({
+  record,
+  entropy,
+  onClose,
+}: {
+  record: ComplianceRecord
+  entropy: EntropyIndex
+  onClose: () => void
+}) {
+  const askAssistant = useAskAssistant()
+  const feedback = useViewerFeedback({
+    resourceType: 'Compliance Record',
+    resourceLabel: recordLabel(record),
+    endorseUrl: buildRecordEndorsementUrl(record),
+    flagUrl: buildRecordFlagUrl(record),
+  })
   // A Common Criteria Portal listing's EUCC number, checked against ENISA's certificate list.
   const enisaListing = euccEnisaListing(record)
+  const certificateId = schemeCertificateId(record)
 
-  const content = (
-    <>
-      {/* Backdrop */}
-      <div
-        className={`${isEmbedded ? 'absolute' : 'fixed'} inset-0 z-overlay bg-scrim/60 backdrop-blur-sm embed-backdrop`}
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      {/* Centering wrapper (standalone only) */}
-      <div
-        className={clsx(!isEmbedded && 'fixed inset-0 flex items-center justify-center p-4')}
-        style={!isEmbedded ? { zIndex: 9999 } : undefined}
-      >
-        <FocusLock returnFocus>
-          <div
-            ref={popoverRef}
-            className="w-[92vw] md:w-[60vw] max-w-[800px] max-h-[85dvh] overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col bg-popover text-popover-foreground glass-panel rounded-2xl"
-            style={isEmbedded ? { zIndex: 9999, ...positionStyle } : undefined}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="popover-title"
-          >
-            {/* Header */}
-            <div className="p-4 border-b border-border bg-muted/20 flex justify-between items-start gap-4">
-              <div className="space-y-1 w-full">
-                <div className="flex items-center justify-between w-full">
-                  <div className="flex items-center gap-2">
-                    <StatusBadge status={record.status} />
-                    {schemeCertificateId(record) && (
-                      <span className="text-xs text-muted-foreground font-mono">
-                        {enisaListing?.state === 'listed' ? (
-                          <EnisaCertificateLink
-                            url={enisaListing.url}
-                            number={enisaListing.number}
-                          />
-                        ) : (
-                          schemeCertificateId(record)
-                        )}
-                      </span>
-                    )}
-                    {enisaListing?.state === 'not-listed' && (
-                      <span className="text-xs text-muted-foreground">
-                        {NOT_ON_ENISA_LIST_LABEL}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <AskAssistantButton
-                      question={
-                        record.type === 'ESV'
-                          ? `What does NIST entropy certificate ${record.id} (${record.productName}${record.vendor ? ` by ${record.vendor}` : ''}) validate, and how do FIPS 140-3 modules rely on an entropy source like it?`
-                          : `What PQC compliance requirements does ${record.productName}${record.vendor ? ` by ${record.vendor}` : ''} enforce under ${recordTypeLabel(record.type)}${record.source ? ` (${record.source})` : ''}${record.certificationLevel ? `, level: ${record.certificationLevel}` : ''}?`
-                      }
-                    />
-                    <EndorseButton
-                      endorseUrl={buildRecordEndorsementUrl(record)}
-                      resourceLabel={recordLabel(record)}
-                      resourceType="Compliance Record"
-                    />
-                    <FlagButton
-                      flagUrl={buildRecordFlagUrl(record)}
-                      resourceLabel={recordLabel(record)}
-                      resourceType="Compliance Record"
-                    />
-                    <ItemShareButton
-                      title={itemShareTitle(record.productName || record.id)}
-                      path={`/compliance?cert=${encodeURIComponent(record.id)}`}
-                    />
-                    <Button
-                      variant="ghost"
-                      ref={closeButtonRef}
-                      onClick={onClose}
-                      className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded"
-                      aria-label="Close"
-                    >
-                      <X size={16} />
-                    </Button>
-                  </div>
-                </div>
-                <h3
-                  id="popover-title"
-                  className="text-lg font-bold leading-tight pr-8 font-display text-heading"
-                >
-                  {record.productName}
-                </h3>
-                <div className="text-xs text-muted-foreground">{record.vendor}</div>
-              </div>
+  const facts: ViewerFact[] = [
+    { key: 'type', value: recordTypeDescription(record.type), full: true },
+    ...(record.productCategory
+      ? [{ key: 'category', value: record.productCategory, full: true }]
+      : []),
+    ...(record.lab ? [{ key: 'evaluation_lab', value: record.lab, full: true }] : []),
+    ...(record.certificationLevel
+      ? [{ key: 'certification_level', value: record.certificationLevel, full: true }]
+      : []),
+    {
+      key: record.type === 'ESV' ? 'latest_validation' : 'certification_date',
+      value: record.date,
+      full: true,
+    },
+    ...(record.ccArchivedDate
+      ? [{ key: 'archived', value: formatIsoDate(record.ccArchivedDate) ?? '', full: true }]
+      : []),
+  ]
+
+  const viewerRecord: ViewerRecord = {
+    tag: `CERT:${record.type.replace(/\s+/g, '-')}-${record.id.replace(/\s+/g, '-')}`,
+    typeLabel: recordTypeLabel(record.type),
+    status: { family: 'category', word: record.status || 'No status' },
+    title: record.productName,
+    issuedBy: record.vendor || undefined,
+    // A snapshot of the issuer's own register: the Hub has not reviewed this record itself.
+    provenance: { reviewed: false, verified: null, sourceHref: record.link || undefined },
+    facts,
+    detail: (
+      <div className="flex flex-col gap-4">
+        {(certificateId || enisaListing?.state === 'not-listed') && (
+          <p className="type-small text-muted-foreground">
+            {certificateId && (
+              <span className="font-mono">
+                {enisaListing?.state === 'listed' ? (
+                  <EnisaCertificateLink url={enisaListing.url} number={enisaListing.number} />
+                ) : (
+                  certificateId
+                )}
+              </span>
+            )}
+            {enisaListing?.state === 'not-listed' && <> {NOT_ON_ENISA_LIST_LABEL}</>}
+          </p>
+        )}
+        <SourceConflicts record={record} />
+        <EuccWithdrawal record={record} />
+        {/* The PQC section says where the names come from; '' means not read. */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+          <PqcSection record={record} />
+          {record.classicalAlgorithms && (
+            <div className="space-y-1">
+              <FieldLabel>Classical Algorithms</FieldLabel>
+              <p className="type-small text-muted-foreground">{record.classicalAlgorithms}</p>
             </div>
-
-            {/* Content */}
-            <div className="p-4 overflow-y-auto space-y-6">
-              {/* Metadata Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
-                {/* Type */}
-                <div className="space-y-1">
-                  <h4 className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                    Type
-                  </h4>
-                  <p className="text-sm text-foreground">{recordTypeDescription(record.type)}</p>
-                </div>
-
-                {/* Category */}
-                <div className="space-y-1">
-                  <h4 className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                    Category
-                  </h4>
-                  <p className="text-sm text-foreground">{record.productCategory}</p>
-                </div>
-
-                {/* Lab */}
-                {record.lab && (
-                  <div className="space-y-1">
-                    <h4 className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                      Evaluation Lab
-                    </h4>
-                    <p className="text-sm text-foreground">{record.lab}</p>
-                  </div>
-                )}
-
-                {/* Cert Level */}
-                {record.certificationLevel && (
-                  <div className="space-y-1">
-                    <h4 className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                      Certification Level
-                    </h4>
-                    <p className="text-sm text-foreground whitespace-normal break-words">
-                      {record.certificationLevel}
-                    </p>
-                  </div>
-                )}
-
-                {/* Official sources that disagree — both shown, neither chosen */}
-                {record.sourceConflicts?.map((conflict) => (
-                  <div
-                    key={conflict.field}
-                    className="space-y-1.5 rounded-md border border-border bg-status-warning/10 p-2"
-                  >
-                    <h4 className="text-xs font-semibold text-status-warning uppercase tracking-wider">
-                      Official sources disagree
-                    </h4>
-                    <ul className="space-y-1">
-                      {conflict.values.map((v) => (
-                        <li key={v.source} className="text-sm text-foreground break-words">
-                          <span className="font-medium">{v.value}</span>
-                          <span className="text-muted-foreground"> — </span>
-                          {v.url ? (
-                            <a
-                              href={v.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-primary underline underline-offset-2"
-                            >
-                              {v.source}
-                            </a>
-                          ) : (
-                            <span className="text-muted-foreground">{v.source}</span>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                    {conflict.note && (
-                      <p className="text-xs text-muted-foreground">{conflict.note}</p>
-                    )}
-                  </div>
-                ))}
-
-                {/* Date */}
-                <div className="space-y-1">
-                  <h4 className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                    {record.type === 'ESV' ? 'Latest validation' : 'Certification Date'}
-                  </h4>
-                  <div className="flex items-center gap-1.5 text-foreground text-sm">
-                    <Calendar className="w-3 h-3 text-muted-foreground shrink-0" />
-                    <span>{record.date}</span>
-                  </div>
-                </div>
-
-                {/* CC Portal archived-list date */}
-                {record.ccArchivedDate && (
-                  <div className="space-y-1">
-                    <h4 className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                      Archived
-                    </h4>
-                    <p className="text-sm text-foreground">
-                      {formatIsoDate(record.ccArchivedDate)}
-                    </p>
-                  </div>
-                )}
-
-                {/* Source */}
-                <div className="space-y-1">
-                  <h4 className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                    Source
-                  </h4>
-                  <div className="flex items-center gap-1.5 text-foreground text-sm">
-                    <Database className="w-3 h-3 text-muted-foreground shrink-0" />
-                    <span>{record.source}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* EUCC: ENISA's withdrawal sentence, when the record has one */}
-              <EuccWithdrawal record={record} />
-
-              {/* Algorithms Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
-                {/* PQC Section — says where the names come from; '' = not read */}
-                <PqcSection record={record} />
-
-                {/* Classical Algorithms Section */}
-                {record.classicalAlgorithms && (
-                  <div className="space-y-1">
-                    <h4 className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                      Classical Algorithms
-                    </h4>
-                    <p className="text-sm text-muted-foreground">{record.classicalAlgorithms}</p>
-                  </div>
-                )}
-              </div>
-
-              {record.type === 'FIPS 140-3' && <FipsDetails record={record} entropy={entropy} />}
-              {record.type === 'ACVP' && <CavpDetails record={record} />}
-              {record.type === 'ESV' && <EsvDetails record={record} entropy={entropy} />}
-
-              {/* Documents Section */}
-              {(record.certificationReportUrls ||
-                record.securityTargetUrls ||
-                record.additionalDocuments) && (
-                <div className="space-y-3 pt-2 border-t border-border">
-                  <h4 className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                    Documentation
-                  </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {record.certificationReportUrls?.map((url, idx) => (
-                      <a
-                        key={`report-${idx}`}
-                        href={url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 p-2 rounded bg-muted/50 hover:bg-muted transition-colors border border-border text-xs text-primary"
-                      >
-                        <FileText size={14} className="shrink-0" />
-                        <span className="truncate flex-1">Certification Report {idx + 1}</span>
-                        <ExternalLink size={10} className="shrink-0 opacity-50" />
-                      </a>
-                    ))}
-                    {record.securityTargetUrls?.map((url, idx) => (
-                      <a
-                        key={`target-${idx}`}
-                        href={url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 p-2 rounded bg-muted/50 hover:bg-muted transition-colors border border-border text-xs text-primary"
-                      >
-                        <FileText size={14} className="shrink-0" />
-                        <span className="truncate flex-1">Security Target {idx + 1}</span>
-                        <ExternalLink size={10} className="shrink-0 opacity-50" />
-                      </a>
-                    ))}
-                    {record.additionalDocuments?.map((doc, idx) => (
-                      <a
-                        key={`doc-${idx}`}
-                        href={doc.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 p-2 rounded bg-muted/50 hover:bg-muted transition-colors border border-border text-xs text-primary"
-                      >
-                        <FileText size={14} className="shrink-0" />
-                        <span className="truncate flex-1">{doc.name}</span>
-                        <ExternalLink size={10} className="shrink-0 opacity-50" />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Footer: Official Source */}
-              {record.link && (
-                <div className="pt-2 border-t border-border mt-2">
-                  <a
-                    href={record.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors text-sm font-medium"
-                  >
-                    <ExternalLink size={14} />
-                    {record.link.includes('?expand#')
-                      ? 'View Product Details'
-                      : record.type === 'FIPS 140-3'
-                        ? 'View the NIST CMVP certificate page'
-                        : record.type === 'ACVP'
-                          ? 'View the NIST CAVP validation page'
-                          : record.type === 'ESV'
-                            ? 'View the NIST entropy certificate page'
-                            : 'View Official Record Source'}
-                  </a>
-                </div>
-              )}
-            </div>
-          </div>
-        </FocusLock>
+          )}
+        </div>
+        {record.type === 'FIPS 140-3' && <FipsDetails record={record} entropy={entropy} />}
+        {record.type === 'ACVP' && <CavpDetails record={record} />}
+        {record.type === 'ESV' && <EsvDetails record={record} entropy={entropy} />}
+        <Documentation record={record} />
       </div>
-    </>
-  )
+    ),
+    sourceAndTrust: (
+      <div className="flex flex-col gap-1 type-small">
+        <p>{record.source}</p>
+        {record.link && <ExtLink href={record.link}>{officialLinkLabel(record)}</ExtLink>}
+      </div>
+    ),
+  }
 
-  return createPortal(content, document.body)
+  return (
+    <RecordViewer
+      record={viewerRecord}
+      onClose={onClose}
+      onAskAssistant={() => askAssistant(askQuestionFor(record))}
+      onCopyLink={() => copyAddress(`/compliance?cert=${encodeURIComponent(record.id)}`)}
+      onOpenRelated={() => undefined}
+      onEndorse={feedback.onEndorse}
+      onFlag={feedback.onFlag}
+    />
+  )
 }

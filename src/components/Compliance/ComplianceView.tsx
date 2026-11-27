@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { timelineEventToRow } from './timelineRow'
 import { lazy, Suspense, useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -13,7 +12,8 @@ import { buildObligations, groupObligations } from './obligations/obligationsMod
 import { buildProgress } from './progress/progressModel'
 import type { ComplianceRecord } from './types'
 import { ComplianceTable } from './ComplianceTable'
-import { type FrameworkSortOption } from './ComplianceLandscape'
+import { ComplianceLandscape } from './ComplianceLandscape'
+import { type FrameworkSortOption } from './landscapeModel'
 import { useComplianceRefresh } from './services'
 import { Info, Workflow, ArrowLeft, X } from 'lucide-react'
 import type { StableTab } from '@/data/complianceStableTabs'
@@ -33,7 +33,7 @@ import { CertEngineerSchemesView } from './views/CertEngineerSchemesView'
 import { DeveloperImplementationView } from './views/DeveloperImplementationView'
 import { OpsRotationView } from './views/OpsRotationView'
 import { CuriousOrientationView } from './views/CuriousOrientationView'
-import { LibraryDetailPopover } from '@/components/Library/LibraryDetailPopover'
+import { libraryViewerExtra } from '@/components/Library/redesign/libraryViewerExtra'
 // Lazy: keeps the viewer's implementation-attack data out of the Compliance
 // route chunk until a user opens a threat detail.
 const ThreatViewerHost = lazy(() =>
@@ -41,17 +41,19 @@ const ThreatViewerHost = lazy(() =>
     default: m.ThreatViewerHost,
   }))
 )
-import {
-  TimelineDocumentDetailPopover,
-  type TimelineDocumentRow,
-} from '@/components/Timeline/TimelineDocumentDetailPopover'
 import type { LibraryItem } from '@/data/libraryData'
 import type { ThreatData } from '@/data/threatsData'
 import type { TimelineEvent } from '@/types/timeline'
 import type { ComplianceFramework } from '@/data/complianceData'
 import { useApplicability } from '@/hooks/useApplicability'
 import { logComplianceFilter, logComplianceSearch } from '../../utils/analytics'
-import { PageHeader, PageTabBar, type PageTab } from '@/components/grammar'
+import {
+  KnowledgeRecordViewer,
+  PageHeader,
+  PageTabBar,
+  goPath,
+  type PageTab,
+} from '@/components/grammar'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { applyRecordScope } from './recordSemantics'
@@ -77,8 +79,7 @@ import { normalizeCountry } from '@/utils/applicabilityEngine'
 import { useAssessmentFormStore } from '@/store/useAssessmentFormStore'
 import { useComplianceUrlState, isLandscapeTab, type MobileSection } from './useComplianceUrlState'
 // ── Redesign components ────────────────────────────────────────────────────
-import { PillarPipeline } from './redesign/PillarPipeline'
-import { ComplianceDetailDrawer } from './redesign/ComplianceDetailDrawer'
+import { FrameworkViewerHost } from './redesign/FrameworkViewerHost'
 import { CSWP39AgilityExplorer } from './redesign/CSWP39AgilityExplorer'
 import { RecordsGlossaryStrip } from './redesign/RecordsGlossaryStrip'
 import { PqcCertificationTrendChart } from './PqcCertificationTrendChart'
@@ -226,20 +227,24 @@ function ForYouSection({
     }
   }, [storeCountry, storeIndustry, searchParams, selectedIndustries, setCountry, setIndustry])
 
-  const [selectedLibrary, setSelectedLibrary] = useState<LibraryItem | null>(null)
+  // The pop-ups the persona views open are the one record viewer: a library document or a
+  // timeline event by its tag, a threat in the threat host. The framework side panel is
+  // `?framework=` (CHANGED 2026-09-29, deep-link PR 2): opening pushes it, closing replaces it
+  // away, so a For You framework view is shareable and Back closes it.
+  const [openTag, setOpenTag] = useState<string | null>(null)
   const [selectedThreat, setSelectedThreat] = useState<ThreatData | null>(null)
-  const [selectedTimeline, setSelectedTimeline] = useState<TimelineDocumentRow | null>(null)
-  // The framework side panel is `?framework=` (CHANGED 2026-09-29, deep-link PR 2):
-  // opening pushes it, closing replaces it away, so a For You framework view
-  // is shareable and Back closes it. The library / timeline / threat pop-ups
-  // stay local; the framework panel links each cross-reference to its own
-  // page's param instead (Library `?ref=`, Timeline `?event=`).
+  const navigate = useNavigate()
   const callbacks = {
-    onSelectLibrary: setSelectedLibrary,
+    onSelectLibrary: (item: LibraryItem) => setOpenTag(`LIB:${item.referenceId}`),
     onSelectThreat: setSelectedThreat,
-    onSelectTimeline: (ev: TimelineEvent) => setSelectedTimeline(timelineEventToRow(ev)),
+    // An event with no id has no record to open: its country's timeline is the nearest page.
+    onSelectTimeline: (ev: TimelineEvent) =>
+      ev.eventId
+        ? setOpenTag(`TL:${ev.eventId}`)
+        : navigate(`/timeline?country=${encodeURIComponent(ev.countryName)}`),
     onSelectFramework: onOpenFramework,
   }
+  const isLibrary = openTag?.startsWith('LIB:') ?? false
 
   return (
     <>
@@ -262,21 +267,24 @@ function ForYouSection({
       ) : (
         <ApplicabilityPanel variant="tab" {...callbacks} />
       )}
-      <LibraryDetailPopover
-        isOpen={!!selectedLibrary}
-        onClose={() => setSelectedLibrary(null)}
-        item={selectedLibrary}
+      <KnowledgeRecordViewer
+        tag={openTag}
+        onClose={() => setOpenTag(null)}
+        onOpenRelated={(tag) => {
+          if (tag.startsWith('LIB:') || tag.startsWith('TL:')) setOpenTag(tag)
+          else navigate(goPath(tag))
+        }}
+        extra={(rec) =>
+          libraryViewerExtra(rec, (referenceId) => setOpenTag(`LIB:${referenceId}`))
+        }
+        feedbackCategory={isLibrary ? 'library-resource-endorsement' : 'timeline-endorsement'}
+        pagePath={isLibrary ? '/library' : '/timeline'}
       />
       {selectedThreat && (
         <Suspense fallback={null}>
           <ThreatViewerHost threat={selectedThreat} onClose={() => setSelectedThreat(null)} />
         </Suspense>
       )}
-      <TimelineDocumentDetailPopover
-        isOpen={!!selectedTimeline}
-        onClose={() => setSelectedTimeline(null)}
-        row={selectedTimeline}
-      />
     </>
   )
 }
@@ -750,8 +758,8 @@ export const ComplianceView = ({
     onSortByChange: handleLsSortChange,
     onVisibleFrameworksChange: setLandscapeVisible,
     onViewModeChange: handleLsViewChange,
-    onNavigateToCswp39: handleNavigateToCswp39,
     highlightFrameworkId,
+    openFrameworkId: frameworkParam,
     onSelectFramework: (fw: ComplianceFramework) => openDrawer(fw, pillar),
   }
 
@@ -1003,6 +1011,7 @@ export const ComplianceView = ({
               profile={forYouProfile}
               selectedId={reqfwParam}
               onSelect={setReqfwParam}
+              onOpenDetail={(fw) => openDrawer(fw)}
             />
           </div>
         )}
@@ -1090,7 +1099,7 @@ export const ComplianceView = ({
         {/* ── Landscape — three-pillar pipeline ── */}
         {activePageTab === 'landscape' && !error && !showComplianceSkeleton && (
           <div className="mt-0 space-y-4">
-            <PillarPipeline
+            <ComplianceLandscape
               frameworks={tierFilteredFrameworks}
               activePillar={pillar}
               onPillarChange={handlePillarChange}
@@ -1127,7 +1136,7 @@ export const ComplianceView = ({
       </div>
 
       {/* Drill-down traceability drawer: the framework's side panel, on every tab (For You included). */}
-      <ComplianceDetailDrawer
+      <FrameworkViewerHost
         framework={drawerFramework}
         pillar={drawerPillar}
         onClose={clearFrameworkParam}

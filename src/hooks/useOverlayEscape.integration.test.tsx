@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * One Escape closes only the TOPMOST overlay — proved on the three real
+ * One Escape closes only the TOPMOST overlay — proved on the real
  * stacked pairs that used to close together on a single press:
- *   RevisionDrilldownPanel over ComplianceDetailDrawer,
- *   FrameworkConceptGraphModal over FrameworkDetailPopover,
+ *   RevisionDrilldownPanel over the framework record viewer,
+ *   FrameworkConceptGraphModal over the framework record viewer,
  *   LeaderDetailPopover over LibraryDetailDrawer,
- *   and a global modal (the ⌘K CommandPalette) over ComplianceDetailDrawer.
+ *   and a global modal (the ⌘K CommandPalette) over the framework record viewer.
  * Each nested overlay is opened through its parent's own UI.
  */
 import { useState } from 'react'
@@ -19,8 +19,7 @@ import { hasGraphEdges } from '@/utils/conceptXwalkGraph'
 import { libraryData } from '@/data/libraryData'
 import { libraryEnrichments } from '@/data/libraryEnrichmentData'
 import { relatedLeadersFor } from '@/components/Library/relatedLeaders'
-import { ComplianceDetailDrawer } from '@/components/Compliance/redesign/ComplianceDetailDrawer'
-import { FrameworkDetailPopover } from '@/components/Compliance/FrameworkDetailPopover'
+import { FrameworkViewerHost } from '@/components/Compliance/redesign/FrameworkViewerHost'
 import { LibraryDetailDrawer } from '@/components/Library/redesign/LibraryDetailDrawer'
 import { CommandPalette } from '@/components/Search/CommandPalette'
 import type { RevisionEntry } from '@/hooks/useRevisions'
@@ -80,11 +79,11 @@ describe('Stacked overlays — one Escape closes only the top one', () => {
     expect(overlayStackDepth()).toBe(0)
   })
 
-  it('RevisionDrilldownPanel over ComplianceDetailDrawer', () => {
+  it('RevisionDrilldownPanel over the framework record viewer', () => {
     function Host() {
       const [open, setOpen] = useState(true)
       return (
-        <ComplianceDetailDrawer
+        <FrameworkViewerHost
           framework={open ? drawerFw : null}
           pillar="comply"
           onClose={() => setOpen(false)}
@@ -96,22 +95,23 @@ describe('Stacked overlays — one Escape closes only the top one', () => {
         <Host />
       </MemoryRouter>
     )
-    const drawer = screen.getByRole('dialog', { name: / detail$/ })
-    fireEvent.click(within(drawer).getByRole('button', { name: /Reviewed/ }))
+    const viewer = screen.getByRole('complementary', { name: /^Record:/ })
+    fireEvent.click(within(viewer).getByRole('button', { name: /Reviewed/ }))
     expect(screen.getByRole('dialog', { name: /Revision history/ })).toBeInTheDocument()
-    expect(bodyScrollLockCount()).toBe(2)
+    // The viewer is a drawer beside the page: only the revision history locks the page.
+    expect(bodyScrollLockCount()).toBe(1)
 
     esc()
     expect(screen.queryByRole('dialog', { name: /Revision history/ })).toBeNull()
-    expect(screen.getByRole('dialog', { name: / detail$/ })).toBeInTheDocument()
-    expect(document.body.style.overflow).toBe('hidden')
+    expect(screen.getByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()
+    expect(document.body.style.overflow).toBe('')
 
     esc()
-    expect(screen.queryAllByRole('dialog')).toHaveLength(0)
+    expect(screen.queryByRole('complementary', { name: /^Record:/ })).toBeNull()
     expect(document.body.style.overflow).toBe('')
   })
 
-  it('FrameworkConceptGraphModal over FrameworkDetailPopover', () => {
+  it('FrameworkConceptGraphModal over the framework record viewer', () => {
     const fw = complianceFrameworks.find((f) => {
       const id = conceptIdForFramework(f)
       return id !== undefined && hasGraphEdges(id)
@@ -119,7 +119,13 @@ describe('Stacked overlays — one Escape closes only the top one', () => {
     expect(fw).toBeDefined()
     function Host() {
       const [open, setOpen] = useState(true)
-      return <FrameworkDetailPopover isOpen={open} framework={fw!} onClose={() => setOpen(false)} />
+      return (
+        <FrameworkViewerHost
+          framework={open ? fw! : null}
+          pillar="comply"
+          onClose={() => setOpen(false)}
+        />
+      )
     }
     render(
       <MemoryRouter>
@@ -127,17 +133,17 @@ describe('Stacked overlays — one Escape closes only the top one', () => {
       </MemoryRouter>
     )
     fireEvent.click(screen.getByRole('button', { name: 'Open concept graph' }))
-    const [popover, graph] = screen.getAllByRole('dialog')
-    expect(within(graph!).queryByRole('button', { name: 'Open concept graph' })).toBeNull()
-
-    esc()
-    expect(graph).not.toBeInTheDocument()
-    expect(popover).toBeInTheDocument()
-    expect(screen.getAllByRole('dialog')).toEqual([popover])
+    const graph = screen.getByRole('dialog')
+    expect(within(graph).queryByRole('button', { name: 'Open concept graph' })).toBeNull()
     expect(document.body.style.overflow).toBe('hidden')
 
     esc()
-    expect(screen.queryAllByRole('dialog')).toHaveLength(0)
+    expect(graph).not.toBeInTheDocument()
+    expect(screen.getByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()
+    expect(document.body.style.overflow).toBe('')
+
+    esc()
+    expect(screen.queryByRole('complementary', { name: /^Record:/ })).toBeNull()
     expect(document.body.style.overflow).toBe('')
   })
 
@@ -179,13 +185,13 @@ describe('Stacked overlays — one Escape closes only the top one', () => {
     expect(document.body.style.overflow).toBe('')
   })
 
-  it('CommandPalette (⌘K) over ComplianceDetailDrawer', async () => {
+  it('CommandPalette (⌘K) over the framework record viewer', async () => {
     function Host() {
       const [drawer, setDrawer] = useState(true)
       const [palette, setPalette] = useState(false)
       return (
         <>
-          <ComplianceDetailDrawer
+          <FrameworkViewerHost
             framework={drawer ? drawerFw : null}
             pillar="comply"
             onClose={() => setDrawer(false)}
@@ -211,9 +217,9 @@ describe('Stacked overlays — one Escape closes only the top one', () => {
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'Search PQC Today' })).toBeNull()
     )
-    expect(screen.getByRole('dialog', { name: / detail$/ })).toBeInTheDocument()
+    expect(screen.getByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()
 
     esc()
-    expect(screen.queryAllByRole('dialog')).toHaveLength(0)
+    expect(screen.queryByRole('complementary', { name: /^Record:/ })).toBeNull()
   })
 })

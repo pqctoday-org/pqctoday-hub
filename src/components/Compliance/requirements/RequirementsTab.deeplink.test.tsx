@@ -39,47 +39,46 @@ describe('resolveRequirementsPick', () => {
 })
 
 describe('RequirementsTab with ?reqfw=', () => {
-  const heading = () => screen.getByRole('heading', { level: 3 })
+  const heading = (label: string) => screen.getByRole('heading', { level: 3, name: label })
+  const pickers = () => screen.getAllByRole('button', { name: /^Open (?!record)/ })
 
   it('opens on the linked framework', () => {
     const target = ROWS[1]
     render(
       <RequirementsTab profile={PROFILE} selectedId={target.framework.id} onSelect={vi.fn()} />
     )
-    expect(heading()).toHaveTextContent(target.framework.label)
+    expect(heading(target.framework.label)).toBeInTheDocument()
     expect(screen.queryByTestId(/deeplink-notice/)).not.toBeInTheDocument()
   })
 
   it('writes the pick through onSelect', () => {
     const onSelect = vi.fn()
     render(<RequirementsTab profile={PROFILE} selectedId={null} onSelect={onSelect} />)
-    const nav = screen.getByRole('navigation', { name: 'Rules & Standards' })
-    fireEvent.click(nav.querySelectorAll('button')[1])
+    fireEvent.click(pickers()[1])
     expect(onSelect).toHaveBeenCalledWith(ROWS[1].framework.id)
   })
 
   it('shows an out-of-scope framework, with a dismissable note', () => {
     render(<RequirementsTab profile={PROFILE} selectedId={OUTSIDE.id} onSelect={vi.fn()} />)
-    expect(heading()).toHaveTextContent(OUTSIDE.label)
+    expect(heading(OUTSIDE.label)).toBeInTheDocument()
     expect(screen.getByTestId('deeplink-notice-widened')).toHaveTextContent(OUTSIDE.label)
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }))
     expect(screen.queryByTestId('deeplink-notice-widened')).not.toBeInTheDocument()
-    expect(heading()).toHaveTextContent(OUTSIDE.label)
+    expect(heading(OUTSIDE.label)).toBeInTheDocument()
   })
 
   it('says not-found for an unknown id, and dismissing clears it', () => {
     const onSelect = vi.fn()
     render(<RequirementsTab profile={PROFILE} selectedId="NOPE" onSelect={onSelect} />)
     expect(screen.getByTestId('deeplink-notice-not-found')).toHaveTextContent('NOPE')
-    expect(heading()).toHaveTextContent(ROWS[0].framework.label)
+    expect(heading(ROWS[0].framework.label)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }))
     expect(onSelect).toHaveBeenCalledWith(null)
   })
 
   it('still works uncontrolled (no URL)', () => {
     render(<RequirementsTab profile={PROFILE} />)
-    const nav = screen.getByRole('navigation', { name: 'Rules & Standards' })
-    fireEvent.click(nav.querySelectorAll('button')[1])
-    expect(heading()).toHaveTextContent(ROWS[1].framework.label)
+    fireEvent.click(pickers()[1])
+    expect(heading(ROWS[1].framework.label)).toBeInTheDocument()
   })
 })

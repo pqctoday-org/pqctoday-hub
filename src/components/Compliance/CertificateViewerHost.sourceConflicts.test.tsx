@@ -2,7 +2,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { ComplianceDetailPopover } from './ComplianceDetailPopover'
+import { CertificateViewerHost } from './CertificateViewerHost'
 import type { ComplianceRecord } from './types'
 
 vi.mock('../ui/AskAssistantButton', () => ({ AskAssistantButton: () => null }))
@@ -43,11 +43,11 @@ const record = {
   ],
 } as unknown as ComplianceRecord
 
-describe('ComplianceDetailPopover — official sources that disagree', () => {
+describe('CertificateViewerHost — official sources that disagree', () => {
   it('shows both values, each with its source link', () => {
     render(
       <MemoryRouter>
-        <ComplianceDetailPopover isOpen onClose={() => {}} record={record} />
+        <CertificateViewerHost isOpen onClose={() => {}} record={record} />
       </MemoryRouter>
     )
     expect(screen.getByText('Official sources disagree')).toBeInTheDocument()
@@ -64,7 +64,7 @@ describe('ComplianceDetailPopover — official sources that disagree', () => {
   it('renders nothing extra when sources agree', () => {
     render(
       <MemoryRouter>
-        <ComplianceDetailPopover
+        <CertificateViewerHost
           isOpen
           onClose={() => {}}
           record={{ ...record, sourceConflicts: undefined }}

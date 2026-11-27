@@ -31,7 +31,7 @@ const mount = () => {
       <CSWP39AgilityExplorer />
     </MemoryRouter>
   )
-  fireEvent.click(screen.getByRole('tab', { name: 'Evidence map' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Evidence map' }))
 }
 beforeEach(() => fixture.rows.splice(0))
 

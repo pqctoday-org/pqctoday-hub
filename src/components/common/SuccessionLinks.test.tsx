@@ -12,7 +12,6 @@ import '@testing-library/jest-dom'
 import { libraryData, findLibraryItemByRef, type LibraryItem } from '@/data/libraryData'
 import { SuccessionLinks } from './SuccessionLinks'
 import { LibraryDetailDrawer } from '@/components/Library/redesign/LibraryDetailDrawer'
-import { LibraryDetailPopover } from '@/components/Library/LibraryDetailPopover'
 import { LibraryViewRedesign } from '@/components/Library/redesign/LibraryViewRedesign'
 
 // The Library page tests below render the real page. Over the whole data set (about
@@ -173,13 +172,14 @@ describe('succession links where a document is shown', () => {
     expect(onOpenRef).toHaveBeenCalledWith(newer.referenceId)
   })
 
-  it('the pop-up of the newer document lists what it replaces', () => {
+  it('the drawer of the newer document lists what it replaces', () => {
     render(
       <MemoryRouter>
-        <LibraryDetailPopover
-          isOpen
-          onClose={noop}
+        <LibraryDetailDrawer
           item={{ ...newer, replacesRefs: [older.referenceId] }}
+          bookmarked={false}
+          onToggleBookmark={noop}
+          onClose={noop}
         />
       </MemoryRouter>
     )

@@ -68,7 +68,7 @@ function renderAt(url: string) {
   )
 }
 
-describe('For You opens the full side panel', () => {
+describe('For You opens the one record viewer', () => {
   beforeEach(() => {
     window.localStorage.clear()
     usePersonaStore.setState({
@@ -78,20 +78,20 @@ describe('For You opens the full side panel', () => {
     })
   })
 
-  const sidePanel = () => screen.queryByRole('dialog', { name: (n) => n.includes(FW.label) })
+  const sidePanel = () =>
+    screen.queryByRole('complementary', { name: (n) => n.includes(FW.label) })
 
-  it('opening pushes ?framework= and shows the same side panel as the other tabs, not the old pop-up', () => {
+  it('opening pushes ?framework= and shows the one record viewer, the same on every tab', () => {
     renderAt('/compliance?tab=foryou')
     fireEvent.click(screen.getByRole('button', { name: 'stub-open-framework' }))
     expect(urlParams().get('framework')).toBe(FW.id)
     expect(sidePanel()).not.toBeNull()
-    expect(document.getElementById('framework-popover-title')).toBeNull()
   }, 15000)
 
   it('a shared link reopens the side panel, and closing clears the param', () => {
     renderAt(`/compliance?tab=foryou&framework=${encodeURIComponent(FW.id)}`)
     expect(sidePanel()).not.toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Close detail' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(urlParams().get('framework')).toBeNull()
     expect(sidePanel()).toBeNull()
   }, 15000)

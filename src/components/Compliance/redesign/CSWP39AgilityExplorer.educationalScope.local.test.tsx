@@ -11,7 +11,7 @@ describe('tier navigation is exploration', () => {
         <CSWP39AgilityExplorer params={{ cswpview: 'maturity' }} />
       </MemoryRouter>
     )
-    fireEvent.click(screen.getByRole('tab', { name: 'Explore maturity tiers' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Explore maturity tiers' }))
     expect(screen.getByRole('heading', { name: /Exploring tier 2/ })).toBeInTheDocument()
     expect(screen.getByText(/does not assess or establish/)).toBeInTheDocument()
     expect(screen.queryByText(/You are here/)).not.toBeInTheDocument()
@@ -22,7 +22,7 @@ describe('tier navigation is exploration', () => {
         <CSWP39AgilityExplorer />
       </MemoryRouter>
     )
-    fireEvent.click(screen.getByRole('tab', { name: 'Explore maturity tiers' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Explore maturity tiers' }))
     fireEvent.click(screen.getByRole('button', { name: /Tier 4/ }))
     expect(
       screen.getByRole('heading', { name: 'Highest tier in this overview' })

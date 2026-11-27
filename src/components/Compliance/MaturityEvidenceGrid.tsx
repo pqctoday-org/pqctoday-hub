@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, useMemo } from 'react'
-import { ChevronDown, ChevronUp, ExternalLink, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
+import { Chip, Expander, verbLabel } from '@/components/grammar'
+import { StoryRow } from '@/components/storybook'
 import type { MaturityRequirement, PillarId, MaturityLevel } from '@/types/MaturityTypes'
 import { MATURITY_LEVEL_LABELS } from '@/components/PKILearning/modules/CryptoMgmtModernization/data/cpmMaturityModel'
 
@@ -74,67 +76,46 @@ const ASSET_CLASS_OPTIONS = [
 // ── Requirement card ─────────────────────────────────────────────────────
 
 function RequirementCard({ req }: { req: MaturityRequirement }) {
-  const [open, setOpen] = useState(false)
-  const categoryColor: Record<string, string> = {
-    'Compliance Frameworks': 'bg-status-warning/10 text-status-warning',
-    'Certification Schemes': 'bg-status-info/10 text-status-info',
-    'Technical Standards': 'bg-primary/10 text-primary',
-    'Standardization Bodies': 'bg-secondary/10 text-secondary',
-  }
-  const catCls = categoryColor[req.category] ?? 'bg-muted text-muted-foreground'
-
   return (
-    <div className="border border-border rounded-2xl p-3 space-y-2 bg-card text-xs">
-      <div className="flex items-start gap-2 flex-wrap">
-        <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${catCls}`}>
-          {req.category}
-        </span>
-        {req.assetClass !== 'all' && (
-          <span className="px-1.5 py-0.5 rounded text-[10px] bg-muted text-muted-foreground font-medium shrink-0">
-            {req.assetClass}
-          </span>
-        )}
-        <span className="text-muted-foreground ml-auto shrink-0">{req.sourceType}</span>
+    <StoryRow as="div" className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <Chip family="category" word={req.category} />
+        {req.assetClass !== 'all' && <Chip family="category" word={req.assetClass} />}
+        <span className="ml-auto type-small text-muted-foreground">{req.sourceType}</span>
       </div>
-      <p className="font-medium text-foreground leading-snug">{req.sourceName}</p>
-      <p className="text-foreground/80 leading-relaxed">{req.requirement}</p>
+      <p className="type-small font-semibold">{req.sourceName}</p>
+      <p className="type-small">{req.requirement}</p>
       {(req.evidenceQuote || req.evidenceLocation || req.sourceUrl) && (
-        <div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setOpen((v) => !v)}
-            className="h-auto p-0 inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground hover:bg-transparent transition-colors"
-          >
-            {open ? <ChevronUp size={10} /> : <ChevronDown size={10} />}
-            {open ? 'Hide evidence' : 'Show evidence'}
-            {req.evidenceLocation && (
-              <span className="ml-1 font-mono bg-muted px-1 rounded">{req.evidenceLocation}</span>
+        <Expander
+          title={
+            <>
+              Evidence
+              {req.evidenceLocation && (
+                <span className="ml-2 font-mono text-xs font-normal">{req.evidenceLocation}</span>
+              )}
+            </>
+          }
+        >
+          <div className="flex flex-col gap-1.5 border-l-2 border-border pl-2.5">
+            {req.evidenceQuote && (
+              <blockquote className="type-small italic text-muted-foreground">
+                &ldquo;{req.evidenceQuote}&rdquo;
+              </blockquote>
             )}
-          </Button>
-          {open && (
-            <div className="mt-2 space-y-1.5 border-l-2 border-border pl-2.5">
-              {req.evidenceQuote && (
-                <blockquote className="text-muted-foreground italic leading-relaxed">
-                  &ldquo;{req.evidenceQuote}&rdquo;
-                </blockquote>
-              )}
-              {req.sourceUrl && (
-                <a
-                  href={req.sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-primary hover:text-primary/80 underline underline-offset-2"
-                >
-                  Source document
-                  <ExternalLink size={9} />
-                </a>
-              )}
-            </div>
-          )}
-        </div>
+            {req.sourceUrl && (
+              <a
+                href={req.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="type-small underline underline-offset-2 text-primary-legible"
+              >
+                {verbLabel('source')}
+              </a>
+            )}
+          </div>
+        </Expander>
       )}
-    </div>
+    </StoryRow>
   )
 }
 

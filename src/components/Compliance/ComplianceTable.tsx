@@ -20,7 +20,7 @@ import { getMigrateCategory, type MigrateCategoryRef } from './migrateCategories
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import clsx from 'clsx'
-import { ComplianceDetailPopover } from './ComplianceDetailPopover'
+import { CertificateViewerHost } from './CertificateViewerHost'
 import { EnisaCertificateLink } from './EnisaCertificateLink'
 import { EsvCard, EsvTable, type EsvSortColumn } from './EsvRecords'
 import { complianceFrameworks } from '@/data/complianceData'
@@ -410,7 +410,7 @@ export const ComplianceRow = ({
           <Info size={16} />
         </Button>
         {!onOpenDetails && (
-          <ComplianceDetailPopover
+          <CertificateViewerHost
             isOpen={showDetailsPopup}
             onClose={() => setShowDetailsPopup(false)}
             record={record}
@@ -1854,7 +1854,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
           </span>
         )}
       </div>
-      <ComplianceDetailPopover
+      <CertificateViewerHost
         isOpen={!!openRecord}
         onClose={handleCloseDetails}
         record={openRecord ?? null}

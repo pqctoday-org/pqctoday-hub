@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// The side panel's "Related & overlapping" list names each related record the
+// The viewer's related panel names each related record the
 // way a reader would, while opening a record still uses the name the
 // cross-walk data holds for it.
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import type { ConceptXwalkRecord } from '@/data/conceptXwalkData'
 import type { ComplianceFramework } from '@/data/complianceData'
 
@@ -35,7 +36,10 @@ vi.mock('react-focus-lock', () => ({
 }))
 
 import { conceptByCanonicalId } from '@/data/conceptRegistry'
-import { ComplianceDetailDrawer } from './ComplianceDetailDrawer'
+import { FrameworkViewerHost } from './FrameworkViewerHost'
+
+/** The viewer's links go through the router, as they do on the page. */
+const renderIn = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>)
 
 const framework: ComplianceFramework = {
   id: 'related-names-test',
@@ -54,30 +58,29 @@ const framework: ComplianceFramework = {
   bodyType: 'standardization_body',
 }
 
-describe('ComplianceDetailDrawer related & overlapping list', () => {
+describe('FrameworkViewerHost related records', () => {
   it('shows the record name, not its id, and still opens the record by the stored name', () => {
     const readable = conceptByCanonicalId.get('guidance:nist-sp800-208')?.displayLabel
     expect(readable, 'registry row used by this test should exist').toBeTruthy()
     expect(readable).not.toBe('NIST-SP800-208')
 
     const onSelectRelated = vi.fn()
-    render(
-      <ComplianceDetailDrawer
+    renderIn(
+      <FrameworkViewerHost
         framework={framework}
         pillar="standardize"
         onClose={() => {}}
         onSelectRelated={onSelectRelated}
       />
     )
-    expect(screen.getByRole('heading', { name: /Related & overlapping/ })).toBeInTheDocument()
-    const row = screen.getByRole('button', {
+    const panel = screen.getByRole('region', { name: 'Related' })
+    const row = within(panel).getByRole('button', {
       name: (name) => name.includes(readable as string),
     })
     expect(row).toHaveTextContent(readable as string)
     expect(within(row).queryByText('NIST-SP800-208')).not.toBeInTheDocument()
 
-    // The id stays reachable as a tooltip, and the list opens the exact framework it names.
-    expect(within(row).getByTitle('NIST-SP800-208')).toBeInTheDocument()
+    // The list opens the exact framework it names.
     fireEvent.click(row)
     expect(onSelectRelated).toHaveBeenCalledWith({ kind: 'framework', id: 'NIST-SP800-208' })
 

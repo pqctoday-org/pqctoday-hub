@@ -4,7 +4,8 @@
 // ranked "Related & overlapping" rows, so higher-confidence overlaps never push
 // them out; the publisher is one plain line under the title, never a related row.
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { render, screen, within } from '@testing-library/react'
 import type { ConceptXwalkRecord } from '@/data/conceptXwalkData'
 import type { ComplianceFramework } from '@/data/complianceData'
 
@@ -73,7 +74,10 @@ vi.mock('react-focus-lock', () => ({
 
 import { conceptByCanonicalId, type ConceptRegistryRow } from '@/data/conceptRegistry'
 import { buildDrawerDetail } from './pillarModel'
-import { ComplianceDetailDrawer } from './ComplianceDetailDrawer'
+import { FrameworkViewerHost } from './FrameworkViewerHost'
+
+/** The viewer's links go through the router, as they do on the page. */
+const renderIn = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>)
 
 function framework(label: string): ComplianceFramework {
   return {
@@ -191,42 +195,39 @@ describe('a pair with both a replacement link and another link', () => {
   })
 })
 
-describe('ComplianceDetailDrawer with edition links', () => {
-  it('shows the edition link first in "Related & overlapping" and names nothing to open when the record is not held', () => {
+describe('FrameworkViewerHost with edition links', () => {
+  it('lists the edition link first in the related panel; a record the register does not hold is shown as text, not a button', () => {
     const onSelectRelated = vi.fn()
-    render(
-      <ComplianceDetailDrawer
+    renderIn(
+      <FrameworkViewerHost
         framework={older}
         pillar="standardize"
         onClose={() => {}}
         onSelectRelated={onSelectRelated}
       />
     )
-    expect(screen.getByRole('heading', { name: /Related & overlapping/ })).toBeInTheDocument()
-    // The four rows of the list, in page order: the edition link first, then the ranked overlaps.
-    const rows = screen.getAllByRole('button', {
-      name: /Edition Test Newer|Peer (Alpha|Beta|Gamma)/,
-    })
+    const panel = screen.getByRole('region', { name: 'Related' })
+    // The four rows, in page order: the edition link first, then the ranked overlaps.
+    const rows = within(panel).getAllByRole('listitem')
     expect(rows).toHaveLength(4)
     expect(rows[0]).toHaveTextContent('Edition Test Newer')
     expect(rows[0]).toHaveTextContent('Replaced by a newer edition')
-    // "Edition Test Newer" is not a record the register holds, so the row names nothing to
-    // open: it is shown inert, and clicking it does nothing rather than opening a guess.
-    expect(rows[0]).toHaveAttribute('aria-disabled', 'true')
-    fireEvent.click(rows[0])
+    // "Edition Test Newer" is not a record the register holds, so the row names nothing to open:
+    // it has no button, and nothing can open a guess.
+    expect(within(panel).queryAllByRole('button')).toHaveLength(0)
+    expect(rows[0]).toHaveTextContent('No record in this library to open for this entry.')
     expect(onSelectRelated).not.toHaveBeenCalled()
   })
 
-  it('shows the full wording of an edition link; it is not clipped like the ranked rows', () => {
-    render(<ComplianceDetailDrawer framework={newer} pillar="standardize" onClose={() => {}} />)
+  it('shows the full wording of an edition link', () => {
+    renderIn(<FrameworkViewerHost framework={newer} pillar="standardize" onClose={() => {}} />)
     const note = screen.getByTestId('drawer-edition-link')
     expect(note).toHaveTextContent('Replaces an older edition')
     expect(note.className).not.toMatch(/truncate/)
-    expect(note.className).toMatch(/break-words/)
   })
 
-  it('prints the publisher as one plain line under the title, and not as a button', () => {
-    render(<ComplianceDetailDrawer framework={newer} pillar="standardize" onClose={() => {}} />)
+  it('prints the publisher as one plain line, and not as a button', () => {
+    renderIn(<FrameworkViewerHost framework={newer} pillar="standardize" onClose={() => {}} />)
     const line = screen.getByTestId('drawer-published-by')
     expect(line).toHaveTextContent(
       'Published by National Institute of Standards and Technology (NIST)'
@@ -238,7 +239,7 @@ describe('ComplianceDetailDrawer with edition links', () => {
   })
 
   it('has no publisher line when the cross-walk has no curated publisher for the record', () => {
-    render(<ComplianceDetailDrawer framework={older} pillar="standardize" onClose={() => {}} />)
+    renderIn(<FrameworkViewerHost framework={older} pillar="standardize" onClose={() => {}} />)
     expect(screen.queryByTestId('drawer-published-by')).not.toBeInTheDocument()
   })
 })

@@ -86,7 +86,7 @@ import {
   type DataColumn,
 } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
-import { SuccessionLinks } from '@/components/common/SuccessionLinks'
+import { libraryViewerExtra } from './libraryViewerExtra'
 
 type LibraryQuickView = 'all' | 'new' | 'cert' | 'bookmarked'
 type LibraryPurposeSelection = 'all' | LibraryPurpose
@@ -873,38 +873,7 @@ export function LibraryViewRedesign({
           else window.location.assign(`/go/${encodeURIComponent(tag)}`)
         }}
         onSave={(tag) => toggleLibraryBookmark(tag.slice(4))}
-        extra={(rec) => {
-          const item = libraryData.find((i) => tagOf(i) === rec.id)
-          return item
-            ? {
-                sourceHref: item.downloadUrl || undefined,
-                detail: (
-                  <>
-                    <SuccessionLinks item={item} onOpenRef={openDetail} />
-                    {item.priorRevisions && item.priorRevisions.length > 0 ? (
-                      <section aria-label="Previous revisions" className="flex flex-col gap-2">
-                        <h3 className="type-block-title">
-                          Previous revisions ({item.priorRevisions.length})
-                        </h3>
-                        <ul className="flex flex-col gap-1">
-                          {item.priorRevisions.map((rev) => (
-                            <li key={rev.referenceId} className="type-small">
-                              <a
-                                href={rev.downloadUrl}
-                                className="underline underline-offset-2 text-primary-legible"
-                              >
-                                {rev.documentTitle}
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      </section>
-                    ) : null}
-                  </>
-                ),
-              }
-            : undefined
-        }}
+        extra={(rec) => libraryViewerExtra(rec, openDetail)}
         feedbackCategory="library-resource-endorsement"
         pagePath="/library"
       />

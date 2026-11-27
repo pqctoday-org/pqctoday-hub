@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
-import { ComplianceDetailPopover } from './ComplianceDetailPopover'
+import { CertificateViewerHost } from './CertificateViewerHost'
 import type { CavpCapability, ComplianceRecord } from './types'
 vi.mock('../ui/AskAssistantButton', () => ({ AskAssistantButton: () => null }))
 vi.mock('../ui/EndorseButton', () => ({ EndorseButton: () => null }))
@@ -40,7 +40,7 @@ function show(cavpCapabilities: CavpCapability[], id = 'A6462') {
   }
   render(
     <MemoryRouter>
-      <ComplianceDetailPopover isOpen onClose={() => {}} record={record} />
+      <CertificateViewerHost isOpen onClose={() => {}} record={record} />
     </MemoryRouter>
   )
   return screen.getByTestId('cavp-details')

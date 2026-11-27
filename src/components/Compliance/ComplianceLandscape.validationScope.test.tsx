@@ -6,7 +6,7 @@ import '@testing-library/jest-dom'
 import { allComplianceFrameworks, getFrameworkById } from '@/data/complianceData'
 import { ComplianceLandscape } from './ComplianceLandscape'
 import { EvidenceClassLegend } from './EvidenceClassLegend'
-import { PillarPipeline } from './redesign/PillarPipeline'
+import { FrameworkViewerHost } from './redesign/FrameworkViewerHost'
 import { matchesCertType, pqcEvidenceLabel } from './recordSemantics'
 
 // Passage fetching is independent of the navigation and evidence labels under test.
@@ -17,48 +17,37 @@ function LocationProbe() {
 }
 
 describe('Compliance validation evidence scopes', () => {
-  it('teaches distinct positive evidence scopes in the actual pillar and legend', () => {
+  it('teaches distinct positive evidence scopes in the actual pillar facet and legend', () => {
     const change = vi.fn()
     render(
       <MemoryRouter>
-        <PillarPipeline
+        <ComplianceLandscape
           frameworks={allComplianceFrameworks}
-          activePillar="standardize"
+          activePillar="certify"
           onPillarChange={change}
-          orgFilter="All"
-          industryFilter="All"
-          regionFilter="All"
-          countryFilter="All"
-          deadlineFilter="All"
-          searchText=""
-          searchInputValue=""
-          sortBy="name"
           viewMode="table"
-          onOrgFilterChange={vi.fn()}
-          onIndustryFilterChange={vi.fn()}
-          onRegionFilterChange={vi.fn()}
-          onCountryFilterChange={vi.fn()}
-          onDeadlineFilterChange={vi.fn()}
-          onSearchTextChange={vi.fn()}
-          onSortByChange={vi.fn()}
-          onViewModeChange={vi.fn()}
         />
         <EvidenceClassLegend />
       </MemoryRouter>
     )
-    const pillar = screen.getByRole('tab', { name: /Certification Schemes/ })
-    expect(pillar).toHaveTextContent(
+    const blurb = screen.getByTestId('pillar-blurb')
+    expect(blurb).toHaveTextContent(
       'CAVP validates algorithm implementations, commonly through ACVP'
     )
-    expect(pillar).toHaveTextContent('CMVP validates cryptographic modules to FIPS 140-3')
-    expect(pillar).toHaveTextContent(
+    expect(blurb).toHaveTextContent('CMVP validates cryptographic modules to FIPS 140-3')
+    expect(blurb).toHaveTextContent(
       'Common Criteria and EUCC evaluate a specified product and configuration against its Security Target'
     )
-    expect(pillar).not.toHaveTextContent(
+    expect(blurb).not.toHaveTextContent(
       'independently test that a product implements those algorithms correctly'
     )
-    fireEvent.click(pillar)
-    expect(change).toHaveBeenCalledWith('certify')
+    const facet = screen.getByRole('button', { name: /Compliance Frameworks/ })
+    expect(screen.getByRole('button', { name: /Certification Schemes/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    fireEvent.click(facet)
+    expect(change).toHaveBeenCalledWith('comply')
     const legend = screen.getByRole('complementary', { name: 'What the evidence proves' })
     expect(within(legend).getByText(/named algorithm implementation passed CAVP/)).toBeVisible()
     expect(within(legend).getByText(/defined cryptographic module and configuration/)).toBeVisible()
@@ -77,21 +66,17 @@ describe('Compliance validation evidence scopes', () => {
   ])('routes actual %s row to algorithm records, preserving its family filter', (id, family) => {
     const framework = getFrameworkById(id)
     expect(framework).toBeDefined()
-    const select = vi.fn()
+    const close = vi.fn()
     render(
       <MemoryRouter initialEntries={['/compliance']}>
-        <ComplianceLandscape
-          frameworks={[framework!]}
-          viewMode="cards"
-          onSelectFramework={select}
-        />
+        <FrameworkViewerHost framework={framework!} pillar="standardize" onClose={close} />
         <LocationProbe />
       </MemoryRouter>
     )
     const link = screen.getByRole('link', { name: 'Algorithm validation records' })
     expect(link).toHaveAttribute(
       'href',
-      `/compliance?tab=records&rtab=acvp&pqc=${encodeURIComponent(family)}`
+      `/compliance?tab=products&rtab=acvp&pqc=${encodeURIComponent(family)}`
     )
     expect(link).toHaveAttribute(
       'title',
@@ -99,9 +84,9 @@ describe('Compliance validation evidence scopes', () => {
     )
     expect(screen.queryByRole('link', { name: 'Certified products' })).not.toBeInTheDocument()
     fireEvent.click(link)
-    expect(select).not.toHaveBeenCalled()
+    expect(close).not.toHaveBeenCalled()
     const params = new URLSearchParams(screen.getByTestId('location').textContent ?? '')
-    expect(params.get('tab')).toBe('records')
+    expect(params.get('tab')).toBe('products')
     expect(params.get('pqc')).toBe(family)
     expect(matchesCertType({ type: 'ACVP' }, params.get('rtab')!)).toBe(true)
     for (const type of ['FIPS 140-3', 'Common Criteria', 'EUCC']) {

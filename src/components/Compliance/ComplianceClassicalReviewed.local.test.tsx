@@ -5,7 +5,7 @@ import { render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
-import { ComplianceDetailPopover } from './ComplianceDetailPopover'
+import { CertificateViewerHost } from './CertificateViewerHost'
 import { fetchStaticComplianceData } from './complianceDataLoader'
 import type { ComplianceRecord } from './types'
 vi.mock('../ui/AskAssistantButton', () => ({ AskAssistantButton: () => null }))
@@ -134,10 +134,10 @@ describe('Own-ST classical parameters through the published loader and real cons
       const record = (await load()).find((r) => r.id === id)!
       render(
         <MemoryRouter initialEntries={[`/compliance?tab=records&rstatus=all&cert=${id}`]}>
-          <ComplianceDetailPopover isOpen onClose={() => {}} record={record} />
+          <CertificateViewerHost isOpen onClose={() => {}} record={record} />
         </MemoryRouter>
       )
-      const detail = screen.getByRole('dialog')
+      const detail = screen.getByRole('complementary', { name: /^Record:/ })
       expect(within(detail).getByText(value, { exact: true })).toBeVisible()
       expect(
         within(detail)

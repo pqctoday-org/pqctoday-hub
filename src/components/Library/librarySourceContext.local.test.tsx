@@ -7,7 +7,6 @@ import { libraryData, type LibraryItem } from '@/data/libraryData'
 import { citedRfcNumber, cmsSourceRole, sourceReviewContext } from './librarySourceContext'
 import { CmsSourceGuide, LibraryReviewProcess } from '@/components/common/LibrarySourceLabels'
 import { LibraryDetailDrawer } from './redesign/LibraryDetailDrawer'
-import { LibraryDetailPopover } from './LibraryDetailPopover'
 vi.mock('@/embed/platform', () => ({ isNativeApp: () => false }))
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn() } }))
 vi.mock('@/hooks/useIsMobileShell', () => ({ useIsMobileShell: () => false }))
@@ -98,21 +97,12 @@ describe('Source review process without transferring authority between source ty
   })
 })
 describe('Actual Library source-label surfaces', () => {
-  it.each(['drawer', 'popover'] as const)(
+  it.each(['drawer'] as const)(
     'renders the same useful CMS decision guide on the %s',
-    (surface) => {
+    () => {
       const item = real('RFC 5083')
       wrapped(
-        surface === 'drawer' ? (
-          <LibraryDetailDrawer
-            item={item}
-            bookmarked={false}
-            onToggleBookmark={noop}
-            onClose={noop}
-          />
-        ) : (
-          <LibraryDetailPopover item={item} isOpen onClose={noop} />
-        )
+        <LibraryDetailDrawer item={item} bookmarked={false} onToggleBookmark={noop} onClose={noop} />
       )
       const guide = screen.getByRole('region', { name: 'CMS specification roles' })
       expect(

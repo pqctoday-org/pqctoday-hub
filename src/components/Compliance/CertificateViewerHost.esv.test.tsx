@@ -5,20 +5,15 @@
 // operating environments and conditioning components, validation history) and nothing
 // about PQC.
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { MemoryRouter } from 'react-router'
-import { ComplianceDetailPopover } from './ComplianceDetailPopover'
+import { CertificateViewerHost } from './CertificateViewerHost'
 import { buildEntropyIndex } from './recordSemantics'
 import type { ComplianceRecord } from './types'
 
-vi.mock('../ui/AskAssistantButton', () => ({
-  AskAssistantButton: ({ question }: { question: string }) => (
-    <span data-testid="ask-question">{question}</span>
-  ),
-}))
-vi.mock('../ui/EndorseButton', () => ({ EndorseButton: () => null }))
-vi.mock('../ui/FlagButton', () => ({ FlagButton: () => null }))
+const ask = vi.hoisted(() => vi.fn())
+vi.mock('@/hooks/useAskAssistant', () => ({ useAskAssistant: () => ask }))
 
 const record: ComplianceRecord = {
   id: 'E321',
@@ -71,11 +66,11 @@ const record: ComplianceRecord = {
 const open = (r: ComplianceRecord = record) =>
   render(
     <MemoryRouter>
-      <ComplianceDetailPopover isOpen onClose={() => {}} record={r} />
+      <CertificateViewerHost isOpen onClose={() => {}} record={r} />
     </MemoryRouter>
   )
 
-describe('ComplianceDetailPopover — entropy source validation', () => {
+describe('CertificateViewerHost — entropy source validation', () => {
   it('shows the facts the certificate page states', () => {
     open()
     const d = screen.getByTestId('esv-details')
@@ -130,7 +125,8 @@ describe('ComplianceDetailPopover — entropy source validation', () => {
 
   it('asks the assistant about the entropy certificate, not about PQC requirements', () => {
     open()
-    const q = screen.getByTestId('ask-question').textContent ?? ''
+    fireEvent.click(screen.getByRole('button', { name: 'Ask Assistant' }))
+    const q = String(ask.mock.calls.at(-1)?.[0] ?? '')
     expect(q).toMatch(/NIST entropy certificate E321/)
     expect(q).not.toMatch(/PQC compliance requirements/)
   })
@@ -187,11 +183,11 @@ const e63: ComplianceRecord = {
 }
 const index = buildEntropyIndex([luna, e252, e63])
 
-describe('ComplianceDetailPopover — module and entropy certificate links', () => {
+describe('CertificateViewerHost — module and entropy certificate links', () => {
   it('lists the entropy certificates a module names, each linking to its ESV record', () => {
     render(
       <MemoryRouter>
-        <ComplianceDetailPopover isOpen onClose={() => {}} record={luna} entropy={index} />
+        <CertificateViewerHost isOpen onClose={() => {}} record={luna} entropy={index} />
       </MemoryRouter>
     )
     const box = screen.getByTestId('fips-entropy-certificates')
@@ -206,7 +202,7 @@ describe('ComplianceDetailPopover — module and entropy certificate links', () 
   it('does not link a number that is not in the ESV list, and says so', () => {
     render(
       <MemoryRouter>
-        <ComplianceDetailPopover isOpen onClose={() => {}} record={luna} entropy={index} />
+        <CertificateViewerHost isOpen onClose={() => {}} record={luna} entropy={index} />
       </MemoryRouter>
     )
     const box = screen.getByTestId('fips-entropy-certificates')
@@ -218,7 +214,7 @@ describe('ComplianceDetailPopover — module and entropy certificate links', () 
   it('names where the numbers were read: the own Security Policy of the module, its table and page', () => {
     render(
       <MemoryRouter>
-        <ComplianceDetailPopover isOpen onClose={() => {}} record={luna} entropy={index} />
+        <CertificateViewerHost isOpen onClose={() => {}} record={luna} entropy={index} />
       </MemoryRouter>
     )
     const box = screen.getByTestId('fips-entropy-certificates')
@@ -232,7 +228,7 @@ describe('ComplianceDetailPopover — module and entropy certificate links', () 
   it('shows nothing for a module whose policy named no certificate', () => {
     render(
       <MemoryRouter>
-        <ComplianceDetailPopover
+        <CertificateViewerHost
           isOpen
           onClose={() => {}}
           record={{ ...luna, entropyCertificates: undefined, entropyCertificatesSource: undefined }}
@@ -246,7 +242,7 @@ describe('ComplianceDetailPopover — module and entropy certificate links', () 
   it('lists the modules that rely on an entropy certificate, each linking to its record', () => {
     render(
       <MemoryRouter>
-        <ComplianceDetailPopover isOpen onClose={() => {}} record={e252} entropy={index} />
+        <CertificateViewerHost isOpen onClose={() => {}} record={e252} entropy={index} />
       </MemoryRouter>
     )
     const box = screen.getByTestId('esv-used-by')
@@ -262,7 +258,7 @@ describe('ComplianceDetailPopover — module and entropy certificate links', () 
   it('says coverage is partial when no module names the certificate yet', () => {
     render(
       <MemoryRouter>
-        <ComplianceDetailPopover isOpen onClose={() => {}} record={record} entropy={index} />
+        <CertificateViewerHost isOpen onClose={() => {}} record={record} entropy={index} />
       </MemoryRouter>
     )
     const box = screen.getByTestId('esv-used-by')
@@ -271,7 +267,7 @@ describe('ComplianceDetailPopover — module and entropy certificate links', () 
   })
 
   it('renders plain links without a router (a table rendered on its own)', () => {
-    render(<ComplianceDetailPopover isOpen onClose={() => {}} record={luna} entropy={index} />)
+    render(<CertificateViewerHost isOpen onClose={() => {}} record={luna} entropy={index} />)
     expect(
       within(screen.getByTestId('fips-entropy-certificates')).getByRole('link', { name: 'E252' })
     ).toHaveAttribute('href', '/compliance?tab=records&rtab=esv&cert=E252')

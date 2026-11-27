@@ -309,6 +309,8 @@ export interface StatTile {
   origin?: { word: ChipWord<'origin'>; from?: string }
   /** `data-testid` of the value, so a test can read the number without its label. */
   valueTestId?: string
+  /** A hover note on the tile: what it counts, in full. */
+  title?: string
 }
 
 export interface StatTilesProps extends BlockBase {
@@ -339,13 +341,17 @@ export function StatTiles({ tiles, ...frame }: StatTilesProps) {
                 <button
                   type="button"
                   aria-pressed={t.pressed}
+                  title={t.title}
                   onClick={t.onSelect}
                   className="flex min-h-[44px] w-full flex-col items-start gap-1 rounded-2xl border border-border bg-card p-3 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight"
                 >
                   {inner}
                 </button>
               ) : (
-                <div className="flex w-full flex-col items-start gap-1 rounded-2xl border border-border bg-card p-3">
+                <div
+                  title={t.title}
+                  className="flex w-full flex-col items-start gap-1 rounded-2xl border border-border bg-card p-3"
+                >
                   {inner}
                 </div>
               )}
@@ -609,8 +615,10 @@ export function AccordionGroup({
       emptyThing={frame.emptyThing ?? 'items'}
     >
       <div className="flex flex-col">
-        {items.map((it) => {
+        {items.map((it, index) => {
           const open = openId === it.id
+          // The panel's id is by position: an item id may hold spaces, which an id reference cannot.
+          const panelId = `${base}-${index}`
           return (
             <div key={it.id} className="border-b border-border">
               <Heading>
@@ -618,7 +626,7 @@ export function AccordionGroup({
                 <button
                   type="button"
                   aria-expanded={open}
-                  aria-controls={`${base}-${it.id}`}
+                  aria-controls={panelId}
                   onClick={() => setOpenId(open ? null : it.id)}
                   className="flex min-h-[44px] w-full items-center justify-between gap-3 py-2 text-left type-body font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                 >
@@ -626,7 +634,7 @@ export function AccordionGroup({
                   <span aria-hidden="true">{open ? '▴' : '▾'}</span>
                 </button>
               </Heading>
-              <div id={`${base}-${it.id}`} role="region" hidden={!open} className="pb-3">
+              <div id={panelId} role="region" hidden={!open} className="pb-3">
                 {(open || mountClosed) && it.content}
               </div>
             </div>
