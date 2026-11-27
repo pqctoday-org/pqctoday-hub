@@ -229,6 +229,7 @@ export const ThreatsDashboard: React.FC<{
 
   const { selectedIndustries: storeIndustries, selectedPersona } = usePersonaStore()
   const isPhone = useIsMobileShell()
+  const defaultViewMode: ThreatsViewMode = isPhone ? 'cards' : 'table'
   // The role's one line under the title (part A); the role is read and changed in the Lens row.
   const forYou = usePersonaForYou('/threats')
 
@@ -309,7 +310,7 @@ export const ThreatsDashboard: React.FC<{
   // A bookmarked/shared `?mode=stack` link (the removed Industry Stack view)
   // falls back to Table rather than rendering nothing.
   const [viewMode, setViewMode] = useState<ThreatsViewMode>(() =>
-    threatsViewModeParam(searchParams)
+    threatsViewModeParam(searchParams, defaultViewMode)
   )
   // CRQC Threat Horizon detail toggle (2026-pages Phase 7 item 2): the headline
   // Z-estimate stays always-visible, but the per-source estimate list, the
@@ -374,7 +375,7 @@ export const ThreatsDashboard: React.FC<{
     const nextDir = threatSortDirParam(searchParams.get('dir'), searchParams.get('sort'))
     const nextNice = searchParams.get('nice')
     const nextProf = searchParams.get('prof')
-    const nextMode = threatsViewModeParam(searchParams)
+    const nextMode = threatsViewModeParam(searchParams, defaultViewMode)
     const nextLens = resolveProtocolParam(searchParams.get('protocol'), lensProtocols)
     const nextCross = searchParams.get('cross') === '1'
 
@@ -417,7 +418,7 @@ export const ThreatsDashboard: React.FC<{
     setViewMode((prev) => (prev !== nextMode ? nextMode : prev))
     setProtocolLens((prev) => (prev !== nextLens ? nextLens : prev))
     setIncludeCrossIndustry((prev) => (prev !== nextCross ? nextCross : prev))
-  }, [searchParams])
+  }, [searchParams, defaultViewMode])
 
   /** Write all current filter state back to URL. Call with overrides for the value that just
    *  changed so the URL reflects it immediately. Uses replace:true to avoid history spam. */
@@ -492,7 +493,8 @@ export const ThreatsDashboard: React.FC<{
           if (overrides.id !== undefined || !id) next.delete('threattab')
           if (protocol) next.set('protocol', protocolLensSlug(protocol))
           else next.delete('protocol')
-          if (mode !== 'table') next.set('mode', mode)
+          if (mode !== defaultViewMode || (next.has('mode') && overrides.mode === undefined))
+            next.set('mode', mode)
           else next.delete('mode')
           // Only meaningful under a sector filter; dropped with it.
           if (cross && inds.length > 0) next.set('cross', '1')
@@ -513,6 +515,7 @@ export const ThreatsDashboard: React.FC<{
       sortDirection,
       selectedThreat,
       viewMode,
+      defaultViewMode,
       protocolLens,
       includeCrossIndustry,
       selectedNice,
@@ -1351,10 +1354,12 @@ export const ThreatsDashboard: React.FC<{
     .map(([label, value]) => ({ label, value }))
     .filter((r) => r.value > 0)
     .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label))
+  const industryChartTitle = 'Threats by industry'
+  const showIndustryChart = !simEmbed && industryRows.length > 0
   const industryChart = (
     <ChartPanel
-      title="Threats by industry"
-      hideTitle={false}
+      title={industryChartTitle}
+      hideTitle={isPhone}
       aside="top 8"
       layout="columns"
       bars={industryRows.slice(0, 8)}
@@ -1370,6 +1375,9 @@ export const ThreatsDashboard: React.FC<{
         setSelectedIndustries(next)
         syncFiltersToUrl({ industry: next })
         logEvent('Threats', 'Filter Industry', next.join(','))
+        if (isPhone) {
+          document.getElementById('threat-catalog')?.scrollIntoView({ block: 'start' })
+        }
       }}
       status={industryRows.length === 0 ? 'empty' : 'ready'}
       emptyThing="threats"
@@ -1891,6 +1899,16 @@ export const ThreatsDashboard: React.FC<{
     },
   }))
   const sections: ShapeSection[] = [
+    ...(isPhone && showIndustryChart
+      ? [
+          {
+            id: 'threats-by-industry',
+            title: industryChartTitle,
+            count: industryRows.length,
+            content: industryChart,
+          },
+        ]
+      : []),
     ...(simEmbed
       ? []
       : [
@@ -1957,7 +1975,7 @@ export const ThreatsDashboard: React.FC<{
         facetsLabel="Filter the threats"
         main={
           <div id="threat-catalog" className="flex scroll-mt-20 flex-col gap-3">
-            {!simEmbed && industryRows.length > 0 && industryChart}
+            {!isPhone && showIndustryChart && industryChart}
             {listBlock}
           </div>
         }

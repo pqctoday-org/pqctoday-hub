@@ -141,14 +141,15 @@ export function threatClassParam(params: URLSearchParams): ThreatClass | null {
 export const THREATS_VIEW_MODES = ['cards', 'table'] as const
 export type ThreatsViewMode = (typeof THREATS_VIEW_MODES)[number]
 
-/** `?mode=` → the list layout. Anything else — absent, or a link to the removed
- *  Industry Stack view (`?mode=stack`) — falls back to Table rather than
- *  rendering nothing. */
-export function threatsViewModeParam(params: URLSearchParams): ThreatsViewMode {
-  const v = params.get('mode')
-  return (THREATS_VIEW_MODES as readonly string[]).includes(v ?? '')
-    ? (v as ThreatsViewMode)
-    : 'table'
+/** A saved mode wins over the viewport default. The removed Industry Stack view opens Table. */
+export function threatsViewModeParam(
+  params: URLSearchParams,
+  fallback: ThreatsViewMode = 'table'
+): ThreatsViewMode {
+  const value = params.get('mode')
+  if (value === 'table' || value === 'stack') return 'table'
+  if (value === 'cards') return 'cards'
+  return fallback
 }
 
 /** Queries this short are matched at word starts, not anywhere (UX-16). */
