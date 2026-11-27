@@ -30,14 +30,14 @@ function renderGuided() {
 const choice = (question: string) => screen.getByRole('button', { name: new RegExp(question) })
 
 describe('MobileGuidedRoutingView — choosing where to start', () => {
-  it('offers the six shared statements as full-width choices at least 56 px tall', () => {
+  it('offers the six shared statements as full-width role buttons (44 px or more)', () => {
     renderGuided()
     const buttons = within(screen.getByRole('list')).getAllByRole('button')
     expect(buttons).toHaveLength(6)
     expect(buttons.map((b) => b.textContent)).toEqual(START_BRANCHES.map((b) => b.question))
     for (const button of buttons) {
       expect(button).toHaveClass('w-full')
-      expect(button).toHaveClass('min-h-14') // 3.5rem = 56 px
+      expect(button).toHaveClass('min-h-[44px]') // the role button's height
       expect(button).toHaveClass('whitespace-normal') // long statements wrap instead of overflowing
     }
   })
@@ -65,13 +65,13 @@ describe('MobileGuidedRoutingView — choosing where to start', () => {
     }
   )
 
-  it('the start button spans the width and is at least 48 px tall', async () => {
+  it('the start button spans the width and is a primary role button', async () => {
     const user = userEvent.setup()
     renderGuided()
     await user.click(choice(START_BRANCHES[0].question))
     const start = screen.getByRole('button', { name: START_BRANCHES[0].cta })
     expect(start).toHaveClass('w-full')
-    expect(start).toHaveClass('min-h-12')
+    expect(start).toHaveClass('min-h-[44px]')
   })
 
   it('"Back to all paths" returns to the six statements and puts focus on the one just chosen', async () => {
@@ -115,16 +115,16 @@ describe('MobileGuidedRoutingView — choosing where to start', () => {
 })
 
 describe('MobileGuidedRoutingView — the framework crosswalk', () => {
-  it('is a closed disclosure with the label above each value, one row per framework', async () => {
+  it('is a closed expander with the label above each value, one row per framework', async () => {
     const user = userEvent.setup()
     renderGuided()
     const branch = START_BRANCHES[1]
     await user.click(choice(branch.question))
-    const summary = screen.getByText('This phase in other frameworks')
-    const details = summary.closest('details')!
-    expect(details).not.toHaveAttribute('open')
-    await user.click(summary)
-    expect(details).toHaveAttribute('open')
+    const toggle = screen.getByRole('button', { name: 'This phase in other frameworks' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    const details = document.getElementById(toggle.getAttribute('aria-controls')!)!
     const terms = within(details).getAllByRole('term')
     expect(terms.map((t) => t.textContent)).toEqual(CROSSWALK_FRAMEWORKS.map((f) => f.label))
     const rows = crosswalkRows(branch.phase)
