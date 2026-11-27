@@ -78,8 +78,17 @@ slots an archetype uses) and the shared components in `tool/components.tsx`: `En
 `Pkcs11Panel` (T9), `WizardFooter` (T6), `KnownAnswerTable` and `TamperTest` (T8), `Verdict`,
 `ValueCard` and `OperationLog` (T7), `CheckYourself` (T10), `RecordExportBar` (T12),
 `SeededFromLine` (S), `OriginChip`, `EvidenceChip`, `HowItRunsChip`, `OutputKindChip`. `StepStrip`
-is block 12.
+is block 12. The setup fields of T5 are in `tool/fields.tsx`: `PairedSlider` (a slider and a number
+field with the same accessible name, units inside the field), `PickerField` (the picker rule: five
+or fewer options are a segmented control, six or more a select, several choices check chips) and
+`SwitchField` (yes/no). `DOWNLOAD_FORMAT_LABELS` names the formats of the Download menu.
 
 ## Change log of published props
 
 - 4.229.0: first publication.
+- 4.229.0 (Business tools): new optional `StatTile.origin` (an Origin chip under the number) and `StatTile.valueTestId`;
+  new optional `RecordExportBar` props `editedSinceSave`, an optional `saved.at` (the time is left out when it is not known), `saveTarget`, `onCopy`, `copied`, and Esc or a
+  click elsewhere closes the Download menu; `SeededFromLine.onStartBlank` is now optional (a line
+  that only names its sources) and `SeededFromLine.details` is new (what was seeded, closed until asked for); new exports `PairedSlider`, `PickerField`, `SwitchField`,
+  `NO_CHOICE_LABEL`, `SEGMENTED_MAX` and `DOWNLOAD_FORMAT_LABELS`; new optional `PairedSlider.hideLabel` and `PairedSlider.rangeTarget`; new optional `Crumb.onNavigate`
+  (a breadcrumb link that moves inside the app).

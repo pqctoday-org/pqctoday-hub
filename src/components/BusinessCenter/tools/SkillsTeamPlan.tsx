@@ -141,6 +141,7 @@ export const SkillsTeamPlan: React.FC = () => {
     <div className="space-y-4">
       {seedInstances !== '' && !seedDismissed && state.estateInstances === seedInstances && (
         <PreFilledBanner
+          sources={['your /migrate selection']}
           summary={`Estate size seeded from ${myProducts.length} product${myProducts.length === 1 ? '' : 's'} in your /migrate selection. This is an editable instance-count assumption.`}
           onClear={() => {
             setSeedDismissed(true)

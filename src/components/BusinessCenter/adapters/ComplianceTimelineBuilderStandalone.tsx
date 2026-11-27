@@ -127,11 +127,15 @@ export function ComplianceTimelineBuilderStandalone() {
   return (
     <div className="space-y-6">
       {savedJurisdictionIds.length > 0 && (
-        <PreFilledBanner summary="Restored your jurisdiction picks from your last saved timeline." />
+        <PreFilledBanner
+          sources={['your last saved timeline']}
+          summary="Restored your jurisdiction picks from your last saved timeline."
+        />
       )}
 
       {seededFromAssessment && (
         <PreFilledBanner
+          sources={seedSources}
           summary={`${seedJurisdictionIds.length} jurisdiction${seedJurisdictionIds.length !== 1 ? 's' : ''} pre-selected from ${seedSources.join(' + ')}.${pqcImpacts.length > 0 ? ` ${pqcImpacts.length} PQC-required framework${pqcImpacts.length !== 1 ? 's' : ''} also identified.` : ''}`}
           onClear={() => {
             setSelectedJurisdictions([])

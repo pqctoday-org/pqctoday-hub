@@ -12,6 +12,7 @@ import { formatBytes, formatDuration, formatHex, formatSessionTime } from '@/lib
 import { Chip, type ChipProps } from '../Chip'
 import type { ChipFamily, ChipWord } from '../chipRegistry'
 import { RoleButton } from '../RoleButton'
+import { Expander } from '../FixedLines'
 import { verbLabel } from '../verbs'
 
 /* ------------------------------------------------------------------ the four family chips */
@@ -497,12 +498,33 @@ export function CheckYourself({
 
 /* ------------------------------------------------------------------ RecordExportBar (T12) */
 
+/** The Download menu's format names, one table so every tool says them the same way. */
+export const DOWNLOAD_FORMAT_LABELS = {
+  markdown: 'Markdown',
+  pdf: 'PDF',
+  docx: 'Word',
+  pptx: 'PowerPoint',
+  csv: 'CSV',
+  json: 'JSON',
+  cbom: 'CycloneDX 1.7',
+  pem: '.pem',
+} as const
+export type DownloadFormat = keyof typeof DOWNLOAD_FORMAT_LABELS
+
 export interface RecordExportBarProps {
   onSave?: () => void
   /** After saving: the real store the code wrote to, the time, and what Open does. */
-  saved?: { store: string; at: Date | number; onOpen: () => void }
+  saved?: { store: string; at?: Date | number; onOpen: () => void }
+  /** The saved record changed after the save: the status adds "edited since". */
+  editedSinceSave?: boolean
+  /** Keeps a tour or coach-mark anchor on the Save button (`data-workshop-target`). */
+  saveTarget?: string
   onCopySummary?: () => void
-  /** The formats in the Download menu: "Run record (JSON)", "CSV", ".pem". */
+  /** Copies the whole record (the verb "Copy"); a Playground run copies a summary instead. */
+  onCopy?: () => void
+  /** `Copy` says it worked for a moment: the caller flips this after the copy. */
+  copied?: boolean
+  /** The formats in the Download menu: "Markdown", "PDF", "Word", "CSV". */
   downloads?: { id: string; label: string; onSelect: () => void }[]
   onPrint?: () => void
   className?: string
@@ -512,23 +534,58 @@ export interface RecordExportBarProps {
 export function RecordExportBar({
   onSave,
   saved,
+  editedSinceSave,
+  saveTarget,
   onCopySummary,
+  onCopy,
+  copied,
   downloads = [],
   onPrint,
   className,
 }: RecordExportBarProps) {
   const [menu, setMenu] = React.useState(false)
+  const root = React.useRef<HTMLDivElement>(null)
+  const trigger = React.useRef<HTMLButtonElement>(null)
+  // Esc closes the menu and returns to its button; a click elsewhere closes it too.
+  React.useEffect(() => {
+    if (!menu) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenu(false)
+        trigger.current?.focus()
+      }
+    }
+    const onDown = (e: MouseEvent) => {
+      if (root.current && !root.current.contains(e.target as Node)) setMenu(false)
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('mousedown', onDown)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('mousedown', onDown)
+    }
+  }, [menu])
   return (
     <div data-slot-part="export-bar" className={cn('flex flex-wrap items-center gap-2', className)}>
       {onSave && (
-        <RoleButton emphasis="primary" onClick={onSave}>
+        <RoleButton emphasis="primary" onClick={onSave} data-workshop-target={saveTarget}>
           {verbLabel('save')}
         </RoleButton>
       )}
-      {onCopySummary && <RoleButton onClick={onCopySummary}>{verbLabel('copySummary')}</RoleButton>}
+      {onCopy && <RoleButton onClick={onCopy}>{copied ? 'Copied' : verbLabel('copy')}</RoleButton>}
+      {onCopySummary && (
+        <RoleButton onClick={onCopySummary}>
+          {copied ? 'Copied' : verbLabel('copySummary')}
+        </RoleButton>
+      )}
       {downloads.length > 0 && (
-        <div className="relative">
-          <RoleButton aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
+        <div ref={root} className="relative">
+          <RoleButton
+            ref={trigger}
+            aria-haspopup="menu"
+            aria-expanded={menu}
+            onClick={() => setMenu((v) => !v)}
+          >
             {verbLabel('download')}
           </RoleButton>
           {menu && (
@@ -560,7 +617,9 @@ export function RecordExportBar({
       )}
       {saved && (
         <p role="status" className="type-small">
-          Saved to {saved.store} · {formatSessionTime(saved.at).slice(0, 5)} ·{' '}
+          Saved to {saved.store}
+          {saved.at !== undefined && ` · ${formatSessionTime(saved.at).slice(0, 5)}`}
+          {editedSinceSave ? ' · edited since' : ''} ·{' '}
           <RoleButton
             emphasis="quiet"
             dense
@@ -581,23 +640,39 @@ export function RecordExportBar({
 export function SeededFromLine({
   sources,
   onStartBlank,
+  details,
   className,
 }: {
   sources: string[]
-  onStartBlank: () => void
+  /** Omitted when there is nothing to reset: the line then only names the sources. */
+  onStartBlank?: () => void
+  /** What was seeded, in the tool's own words; shown under "Details", closed until asked for. */
+  details?: string[]
   className?: string
 }) {
   return (
-    <div
-      data-slot-part="seeded-from"
-      className={cn('flex flex-wrap items-center gap-2', className)}
-    >
-      {sources.map((s) => (
-        <OriginChip key={s} word="Seeded" from={s} />
-      ))}
-      <RoleButton emphasis="quiet" dense onClick={onStartBlank}>
-        {verbLabel('startBlank')}
-      </RoleButton>
+    <div data-slot-part="seeded-from" className={cn('flex flex-col gap-1', className)}>
+      <div className="flex flex-wrap items-center gap-2">
+        {sources.map((s) => (
+          <OriginChip key={s} word="Seeded" from={s} />
+        ))}
+        {onStartBlank && (
+          <RoleButton emphasis="quiet" dense onClick={onStartBlank}>
+            {verbLabel('startBlank')}
+          </RoleButton>
+        )}
+      </div>
+      {details && details.length > 0 && (
+        <Expander title="Details" className="border-b-0">
+          <ul className="flex flex-col gap-1">
+            {details.map((d) => (
+              <li key={d} className="type-small text-muted-foreground">
+                {d}
+              </li>
+            ))}
+          </ul>
+        </Expander>
+      )}
     </div>
   )
 }

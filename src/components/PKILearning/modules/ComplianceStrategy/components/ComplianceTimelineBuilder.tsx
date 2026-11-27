@@ -705,7 +705,10 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
     <div className="space-y-6">
       {(savedInputs?.milestones?.length ?? 0) > 0 ||
       (savedInputs?.pinnedDeadlines?.length ?? 0) > 0 ? (
-        <PreFilledBanner summary="Restored your milestones and pinned deadlines from your last saved timeline." />
+        <PreFilledBanner
+          sources={['your last saved timeline']}
+          summary="Restored your milestones and pinned deadlines from your last saved timeline."
+        />
       ) : null}
 
       {/* Gantt Chart */}

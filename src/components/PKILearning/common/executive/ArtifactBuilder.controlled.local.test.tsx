@@ -83,7 +83,7 @@ describe('ArtifactBuilder opt-in controlled draft', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
     expect(screen.getByRole('checkbox', { name: 'Sample A' })).not.toBeChecked()
     expect(screen.getByLabelText('Sample note')).toHaveValue('Edited, "sample"\nnote')
-    fireEvent.click(screen.getByRole('button', { name: 'Saved · edited since' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(save.mock.lastCall![0]).toEqual({
       sample: { topics: [], notes: 'Edited, "sample"\nnote' },
     })
@@ -110,7 +110,7 @@ describe('ArtifactBuilder opt-in controlled draft', () => {
     expect(screen.getByRole('checkbox', { name: 'Sample A' })).toBeChecked()
     expect(screen.getByLabelText('Sample note')).toHaveValue('Default note')
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Saved' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(save).toHaveBeenCalledTimes(1)
     expect(save.mock.lastCall![0]).toEqual({ sample: { topics: ['a'], notes: 'Default note' } })
   })

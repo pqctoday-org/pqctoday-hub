@@ -69,7 +69,7 @@ describe('Actual closure artifact save and restore', () => {
     expect(saved.data).toContain(
       'Entry completeness: Complete (5/5 capability assignments; 4/4 acknowledgments)'
     )
-    expect(screen.getByRole('button', { name: 'Saved' })).toBeInTheDocument()
+    expect(screen.getByText(/Saved to Command Center/)).toBeInTheDocument()
     view.unmount()
     render(<ClosureHandoverRegister />)
     expect(screen.getByLabelText('Handover date for Vendor governance cadence')).toHaveValue(
@@ -114,8 +114,8 @@ describe('Actual closure artifact save and restore', () => {
       target: { value: '' },
     })
     await user.click(screen.getByRole('button', { name: /Tier-1 systems 100% verified/ }))
-    expect(screen.getByRole('button', { name: 'Saved · edited since' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Saved · edited since' }))
+    expect(screen.getByText(/edited since/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Save' }))
     const saved = documents().find((d) => d.moduleId === CLOSURE_MODULE)!
     expect(saved.inputs).toMatchObject({
       date: { cbom: '' },
@@ -149,7 +149,8 @@ describe('Actual closure artifact save and restore', () => {
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() })
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     render(<ClosureHandoverRegister />)
-    await userEvent.click(screen.getByRole('button', { name: '.md' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Markdown' }))
     expect(blobs).toHaveLength(1)
     expect(click).toHaveBeenCalledOnce()
     const text = await new Promise<string>((resolve, reject) => {

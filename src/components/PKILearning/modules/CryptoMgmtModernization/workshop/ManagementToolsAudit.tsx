@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
+import { PairedSlider, StatTiles } from '@/components/grammar'
 import React, { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -480,15 +481,16 @@ export const ManagementToolsAudit: React.FC = () => {
                         )}
                       </div>
                     ) : (
-                      <input
-                        type="range"
+                      <PairedSlider
+                        id={`mta-pct-${tool.id}`}
+                        label={`Systems covered by ${tool.name}`}
+                        hideLabel
                         min={0}
                         max={100}
                         step={5}
                         value={estimatedPct[tool.id] ?? 0}
-                        onChange={(event) => setPct(tool.id, Number(event.target.value))}
-                        className="w-full h-1.5 accent-primary"
-                        aria-label={`Systems covered by ${tool.name}`}
+                        onChange={(n) => setPct(tool.id, n)}
+                        suffix="%"
                       />
                     )}
                     <Button
@@ -520,16 +522,24 @@ export const ManagementToolsAudit: React.FC = () => {
 
       {/* Gap Summary */}
       <div className="bg-primary/5 rounded-lg p-4 border border-primary/20 space-y-4">
-        <div className="flex justify-between items-center">
-          <div className="font-bold text-foreground">Hub Tool-Category Rating</div>
-          <div className="text-xl font-bold text-primary">{completeness}%</div>
-        </div>
-        <div className="flex justify-between items-center">
-          <div className="font-bold text-foreground">Coverage-Adjusted Readiness</div>
-          <div className="text-xl font-bold text-primary" data-testid="coverage-adjusted">
-            {coverageAdjusted === null ? 'Unavailable' : `${coverageAdjusted}%`}
-          </div>
-        </div>
+        <StatTiles
+          title="Readiness summary"
+          tiles={[
+            {
+              id: 'category-rating',
+              label: 'Hub Tool-Category Rating',
+              value: `${completeness}%`,
+              origin: { word: 'Model' },
+            },
+            {
+              id: 'coverage-adjusted',
+              label: 'Coverage-Adjusted Readiness',
+              value: coverageAdjusted === null ? 'Unavailable' : `${coverageAdjusted}%`,
+              valueTestId: 'coverage-adjusted',
+              origin: { word: 'Yours' },
+            },
+          ]}
+        />
 
         {missingCoverage.size > 0 && (
           <p className="text-xs text-status-warning">

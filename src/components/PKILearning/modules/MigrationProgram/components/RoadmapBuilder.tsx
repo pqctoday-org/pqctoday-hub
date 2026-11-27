@@ -570,6 +570,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
     <div className="space-y-6">
       {seededFrom === 'saved' && (
         <PreFilledBanner
+          sources={['your last saved roadmap']}
           summary={`Restored ${savedMilestones.length} milestone${savedMilestones.length !== 1 ? 's' : ''} from your last saved roadmap — edit and re-export to update it.`}
           onClear={() => {
             setCurrentMilestones(DEFAULT_MILESTONES)
@@ -579,6 +580,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
       )}
       {seededFrom === 'sim' && (
         <PreFilledBanner
+          sources={['your latest Simulation run']}
           summary={`${simRoadmapMilestones.length} milestone${simRoadmapMilestones.length !== 1 ? 's' : ''} seeded from your latest Simulation run — refine the draft here.`}
           onClear={() => {
             setCurrentMilestones(DEFAULT_MILESTONES)
@@ -588,6 +590,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
       )}
       {seededFrom === 'assessment' && (
         <PreFilledBanner
+          sources={['your assessment']}
           summary={`${assessmentMilestones.length} milestone${assessmentMilestones.length !== 1 ? 's' : ''} from your reported algorithms, split into Track A (key-exchange) and Track B (signatures) and anchored on the deprecation dates in NIST IR 8547 (final, October 2026).`}
           onClear={() => {
             setCurrentMilestones(DEFAULT_MILESTONES)

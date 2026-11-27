@@ -1,15 +1,28 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { lazy, Suspense, useEffect } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { NextStepCard } from '@/components/shared/NextStepCard'
-import { ToolExercise } from '@/components/shared/ToolExercise'
 import { PersonaBlock } from '@/components/shared/PersonaBlock'
 import { RelatedContentPanel } from '@/components/shared/RelatedContentPanel'
 import { businessToolRelations } from '@/data/toolRelations'
+import { businessToolEvidence } from '@/data/businessToolEvidence'
+import { FRAMEWORK_PHASES } from '@/data/frameworkPhases'
 import { useParams, useNavigate, useLocation, Link } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
-import { Button } from '../ui/button'
 import { ScenarioComparisonProvider } from '@/components/PKILearning/common/executive/ScenarioComparison'
 import { Skeleton } from '../ui/skeleton'
+import { ErrorBoundary } from '../ErrorBoundary'
+import {
+  BlockFrame,
+  Chip,
+  CheckYourself,
+  Expander,
+  NoticeLine,
+  OutputKindChip,
+  PageHeader,
+  RoleButton,
+  SeededFromLine,
+  ToolFrame,
+} from '@/components/grammar'
 import { BUSINESS_TOOLS } from './businessToolsRegistry'
 import { BUSINESS_TOOL_COMPONENTS } from './businessToolComponents'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
@@ -21,19 +34,24 @@ import { logBusinessToolOpen } from '@/utils/analytics'
 import { Cswp39SectionBadge } from './widgets/Cswp39SectionBadge'
 import { RecommendedResourcesPanel } from './widgets/RecommendedResourcesPanel'
 import { primaryStepForZone } from './lib/cswp39Tier'
-import { BusinessToolEvidenceNotice } from '@/components/shared/BusinessToolEvidenceNotice'
+import { BusinessCapabilityFooter } from './common/BusinessCapabilityFooter'
 import { businessToolsBackHref } from './lib/businessToolsBackLink'
+import { businessCheckQuestions } from './lib/businessCheckQuestions'
+import { ToolSeedContext, useToolSeedStore } from './lib/toolSeedContext'
 
-const PolicyScopeExercise = lazy(() =>
-  import('@/components/shared/PolicyScopeExercise').then((m) => ({
-    default: m.PolicyScopeExercise,
-  }))
-)
+const AUDIENCE_WORD = {
+  business: 'Business',
+  architect: 'Architect',
+  developer: 'Developer',
+} as const
 
 export const BusinessToolRoute = () => {
   const { toolId } = useParams<{ toolId: string }>()
   const navigate = useNavigate()
   const location = useLocation()
+  const seedStore = useToolSeedStore()
+  const [noticeOpen, setNoticeOpen] = useState(false)
+  const [retry, setRetry] = useState(0)
 
   const tool = toolId ? BUSINESS_TOOLS.find((t) => t.id === toolId) : null
 
@@ -82,30 +100,21 @@ export const BusinessToolRoute = () => {
     })
 
   const Comp = toolId ? BUSINESS_TOOL_COMPONENTS[toolId] : undefined
-
+  const evidence = businessToolEvidence(tool.id)
+  const phase = FRAMEWORK_PHASES[tool.frameworkPhase]
+  const checks = businessCheckQuestions(tool.id)
   const resourceDetails = `**Tool:** ${tool.name}\n**Category:** ${tool.category}`
+  const seedSources = [...new Set(seedStore.seeds.flatMap((s) => s.sources))]
+  const seedDetails = seedStore.seeds.flatMap((s) => (s.details ? [s.details] : []))
+  const canStartBlank = seedStore.seeds.some((s) => s.onClear)
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-4">
+  const header = (
+    <div className="flex flex-col gap-2">
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={handleBack}>
+        <RoleButton emphasis="quiet" onClick={handleBack}>
           <ArrowLeft className="w-4 h-4 mr-1" />
           All Tools
-        </Button>
-        {/* Wave A (2026-09-18): the tool name is the page's level-one heading.
-            Every business tool route rendered it as a breadcrumb span and the
-            tool body opens with an h2, so all 37 tools failed axe
-            `page-has-heading-one`. Same row, same size. */}
-        <h1 className="text-sm font-medium font-display text-heading">
-          <span className="font-normal text-muted-foreground">{tool.category} / </span>
-          {tool.name}
-        </h1>
-        {/* Standards provenance. The registry has carried a validated
-            cswp39SectionRef for every tool all along, and its own comment says
-            it drives "the small provenance chip on each tool card" — but it was
-            only ever rendered on Command Center ARTIFACT cards, so anyone who
-            opened a tool directly saw none of it. (Audit 2026-08-10, W3-1.) */}
-        <Cswp39SectionBadge sectionRef={tool.cswp39SectionRef} subSection={tool.cswp39SubSection} />
+        </RoleButton>
         <div className="ml-auto flex items-center gap-1">
           <EndorseButton
             endorseUrl={buildEndorsementUrl({
@@ -135,85 +144,161 @@ export const BusinessToolRoute = () => {
           />
         </div>
       </div>
-
-      <Suspense fallback={null}>
-        <PolicyScopeExercise />
-      </Suspense>
-      {/* B+ remediation 4.6 (2026-08-10): what this is for, and what a good
-          answer looks like — before the tool, not after it. "The tools produce
-          real artifacts but explain very little about why an artifact is shaped
-          the way it is"; a generated document the user cannot defend is worse
-          than no document. Both lines come from the registry, so a new tool
-          cannot ship without them. */}
-      <section className="glass-panel p-3">
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          <span className="font-semibold text-foreground">What this is for:</span>{' '}
-          {tool.description}.
-        </p>
-        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-          <span className="font-semibold text-foreground">What a good answer looks like:</span>{' '}
-          {tool.goodAnswer}
-        </p>
-        {/* B+ round 8, Wave C (2026-09-18): one concrete run, written from the
-            tool's real inputs, so "using it" is pictured before the form. */}
-        {tool.workedExample && (
-          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-            <span className="font-semibold text-foreground">Worked example:</span>{' '}
-            {tool.workedExample}
-          </p>
-        )}
-        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-          <span className="font-semibold text-foreground">Runtime and privacy:</span> This planning
-          tool runs in your browser. Use synthetic or approved organizational data and review the
-          site privacy terms before entering sensitive material.
-        </p>
-        <p className="mt-2 text-sm">
-          <Link className="text-primary underline-offset-2 hover:underline" to="/business/tools">
-            Browse all Business tools
-          </Link>
-          {' · '}
-          <Link className="text-primary underline-offset-2 hover:underline" to="/learn">
-            Browse PQC learning modules
-          </Link>
-        </p>
-      </section>
-
-      <BusinessToolEvidenceNotice toolId={tool.id} />
-
-      {/* Round 9, wave 2 — "For your role" (src/data/personaBlocks.ts). */}
-      <PersonaBlock route={`/business/tools/${tool.id}`} />
-
-      <Suspense
-        fallback={
-          <div className="space-y-4 p-4">
-            <Skeleton className="h-8 w-64" />
-            <Skeleton className="h-48 w-full" />
-            <Skeleton className="h-32 w-full" />
-          </div>
-        }
-      >
-        {Comp && (
-          <ScenarioComparisonProvider key={tool.id} toolId={tool.id}>
-            <Comp />
-          </ScenarioComparisonProvider>
-        )}
-      </Suspense>
-
-      {/* Hub resources. RecommendedResourcesPanel was rendered only inside
-          CSWP39StepSection on the Command Center, so a tool reached by URL,
-          search, or the tools grid was an island — only 2 of 37 tools carry
-          in-app links of their own. Keyed off the tool's zone via the existing
-          ZONE_STEP_CONTRIBUTORS map. (Audit 2026-08-10, W3-2.) */}
-      <div className="glass-panel p-4">
-        <RecommendedResourcesPanel stepId={primaryStepForZone(tool.cswp39Zone)} />
+      {/* The tool name is the page's one level-one heading (Page title style); the breadcrumb sits above it. */}
+      <PageHeader
+        breadcrumb={[
+          {
+            label: 'Business tools',
+            href: '/business/tools',
+            onNavigate: () => navigate('/business/tools'),
+          },
+          { label: tool.category },
+        ]}
+        title={tool.name}
+        titleClassName="page-title"
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <OutputKindChip word={tool.outputKind} />
+        {/* Standards provenance: the CSWP.39 section the tool belongs to, once. */}
+        <Cswp39SectionBadge sectionRef={tool.cswp39SectionRef} subSection={tool.cswp39SubSection} />
+        <Chip family="category" word={AUDIENCE_WORD[tool.audience ?? 'business']} />
+        <Chip
+          family="category"
+          word={phase.number === null ? phase.name : `Phase ${phase.number} · ${phase.name}`}
+        />
       </div>
-      {/* Round 9, wave 1.2 (2026-09-19) — the declared exit (src/data/nextSteps.ts):
-          the next tool in this category, or the report for the last one. */}
-      {/* Round 9, wave 2 — "Try it": one question answerable from the tool (src/data/businessToolExercises.ts). */}
-      <ToolExercise toolId={tool.id} family="business" />
-      <NextStepCard route={`/business/tools/${tool.id}`} />
-      {/* Round 9, wave 1.1 — related content (category neighbours, same-phase tools, the phase's module). */}
-      <RelatedContentPanel id={tool.id} entries={businessToolRelations(tool.id)} />
+    </div>
+  )
+
+  const notice = evidence && (
+    <div className="flex flex-col gap-2">
+      <NoticeLine notA={evidence.notA} onMore={() => setNoticeOpen((o) => !o)} />
+      {noticeOpen && (
+        <div className="rounded-2xl border border-border bg-card p-3 type-small text-muted-foreground">
+          <p>
+            <span className="font-semibold text-foreground">What it can show:</span>{' '}
+            {evidence.proves}
+          </p>
+          <p>
+            <span className="font-semibold text-foreground">What it cannot establish:</span>{' '}
+            {evidence.doesNotProve}
+          </p>
+          <p>
+            Validate inputs, sources, owners and approvals before using an export in a real
+            decision.
+          </p>
+        </div>
+      )}
+    </div>
+  )
+
+  const brief = (
+    <div className="flex flex-col gap-3">
+      <div className="rounded-2xl border border-border bg-card p-3">
+        <p className="type-body">{tool.description}.</p>
+        <Expander title="More">
+          <div className="flex flex-col gap-2 type-small text-muted-foreground">
+            <p>
+              <span className="font-semibold text-foreground">What a good answer looks like:</span>{' '}
+              {tool.goodAnswer}
+            </p>
+            {/* One concrete run, written from the tool's real inputs, so "using it" is pictured before the form. */}
+            {tool.workedExample && (
+              <p>
+                <span className="font-semibold text-foreground">Worked example:</span>{' '}
+                {tool.workedExample}
+              </p>
+            )}
+            <p>
+              <span className="font-semibold text-foreground">Runtime and privacy:</span> This
+              planning tool runs in your browser. Use synthetic or approved organizational data and
+              review the site privacy terms before entering sensitive material.
+            </p>
+            <p>
+              <Link
+                className="text-primary underline-offset-2 hover:underline"
+                to="/business/tools"
+              >
+                Browse all Business tools
+              </Link>
+              {' · '}
+              <Link className="text-primary underline-offset-2 hover:underline" to="/learn">
+                Browse PQC learning modules
+              </Link>
+            </p>
+          </div>
+        </Expander>
+      </div>
+      {/* "For your role" (src/data/personaBlocks.ts): the role line of the brief. */}
+      <PersonaBlock route={`/business/tools/${tool.id}`} />
+    </div>
+  )
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <ToolSeedContext.Provider value={seedStore.api}>
+        <ToolFrame
+          archetype={tool.archetype}
+          slots={{
+            T1: header,
+            B: notice || undefined,
+            S:
+              seedSources.length > 0 ? (
+                <SeededFromLine
+                  sources={seedSources}
+                  details={seedDetails}
+                  onStartBlank={canStartBlank ? seedStore.startBlank : undefined}
+                />
+              ) : undefined,
+            T2: brief,
+            // The tool itself: its inputs, actions, outputs and its one export bar (T12).
+            T7: (
+              <ErrorBoundary
+                key={retry}
+                fallback={
+                  <BlockFrame
+                    title={tool.name}
+                    status="error"
+                    onRetry={() => setRetry((n) => n + 1)}
+                  />
+                }
+              >
+                <Suspense
+                  fallback={
+                    <div
+                      className="space-y-4 p-4"
+                      aria-busy="true"
+                      aria-label={`Loading ${tool.name}`}
+                    >
+                      <Skeleton className="h-8 w-64" />
+                      <Skeleton className="h-48 w-full" />
+                      <Skeleton className="h-32 w-full" />
+                    </div>
+                  }
+                >
+                  {Comp && (
+                    <ScenarioComparisonProvider key={tool.id} toolId={tool.id}>
+                      <Comp />
+                    </ScenarioComparisonProvider>
+                  )}
+                </Suspense>
+              </ErrorBoundary>
+            ),
+            T10: checks.length > 0 ? <CheckYourself questions={checks} /> : undefined,
+            // Hub source, production tools to evaluate, the next tool in the phase, related content.
+            T11: (
+              <div className="flex flex-col gap-4">
+                <div className="glass-panel p-4">
+                  <RecommendedResourcesPanel stepId={primaryStepForZone(tool.cswp39Zone)} />
+                </div>
+                <BusinessCapabilityFooter toolId={tool.id} />
+                <NextStepCard route={`/business/tools/${tool.id}`} />
+                <RelatedContentPanel id={tool.id} entries={businessToolRelations(tool.id)} />
+              </div>
+            ),
+          }}
+        />
+      </ToolSeedContext.Provider>
     </div>
   )
 }

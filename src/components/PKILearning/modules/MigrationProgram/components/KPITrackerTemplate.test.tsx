@@ -289,10 +289,11 @@ describe('KPITrackerTemplate', () => {
     expect((saved.inputs as { originalSavedInputs: unknown }).originalSavedInputs).toEqual(
       mockStoreState.artifacts.executiveDocuments[0].inputs
     )
-    expect(screen.getByRole('button', { name: 'Saved' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Saved · edited since' })).not.toBeInTheDocument()
+    expect(screen.getByText(/Saved to Command Center/)).toBeInTheDocument()
+    expect(screen.queryByText(/edited since/)).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Use current calculation (40)' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Saved · edited since' }))
+    expect(screen.getByText(/edited since/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^Save$/ }))
     const updated = addExecutiveDocument.mock.calls.at(-1)?.[0] as ExecutiveDocument
     expect(
       (updated.inputs as { userScores: Record<string, number> }).userScores['risk-posture']
@@ -303,7 +304,7 @@ describe('KPITrackerTemplate', () => {
     expect((updated.inputs as { originalSavedInputs: unknown }).originalSavedInputs).toEqual(
       mockStoreState.artifacts.executiveDocuments[0].inputs
     )
-    expect(screen.getByRole('button', { name: 'Saved' })).toBeInTheDocument()
+    expect(screen.getByText(/Saved to Command Center/)).toBeInTheDocument()
   })
 
   it('restores a save made before touched ids were stored without throwing', () => {
@@ -423,7 +424,8 @@ describe('KPITrackerTemplate', () => {
     try {
       render(<KPITrackerTemplate />)
       fireEvent.click(screen.getByRole('button', { name: 'Use current calculation (40)' }))
-      fireEvent.click(screen.getByRole('button', { name: '.csv' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+      fireEvent.click(screen.getByRole('menuitem', { name: 'CSV' }))
       expect(exported?.type).toBe('text/csv')
       const text = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader()
@@ -508,7 +510,7 @@ describe('KPITrackerTemplate', () => {
     mockData = { ...baseData(null), isAssessmentComplete: false }
     view.rerender(<KPITrackerTemplate />)
     expect(screen.getByTestId('kpi-dim-risk-posture')).toHaveAttribute('data-disabled', 'true')
-    fireEvent.click(screen.getByRole('button', { name: /^Saved(?: · edited since)?$/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Save$/ }))
     const unavailable = addExecutiveDocument.mock.lastCall![0] as ExecutiveDocument
     expect((unavailable.inputs as Inputs).userScores['risk-posture']).toBe(40)
     expect((unavailable.inputs as Inputs).valueOrigins['risk-posture']).toBe('calculated-snapshot')
@@ -518,7 +520,7 @@ describe('KPITrackerTemplate', () => {
     mockData = { ...baseData(50), isAssessmentComplete: true }
     view.rerender(<KPITrackerTemplate />)
     expect(screen.getByRole('slider', { name: 'Risk Posture score' })).toHaveValue('50')
-    fireEvent.click(screen.getByRole('button', { name: /^Saved(?: · edited since)?$/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Save$/ }))
     const current = addExecutiveDocument.mock.lastCall![0] as ExecutiveDocument
     expect((current.inputs as Inputs).userScores['risk-posture']).toBe(50)
     expect((current.inputs as Inputs).valueOrigins['risk-posture']).toBe('calculated-current')

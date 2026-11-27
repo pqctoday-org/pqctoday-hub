@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { Download, Copy, Printer, Check, Presentation, FileText, FileType2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { CompleteStepAction } from '../CompleteStepAction'
+import { RecordExportBar } from '@/components/grammar'
 import { ScenarioComparison } from './ScenarioComparison'
-import { markdownToPptx } from '@/services/export/pptxExport'
-import { markdownToDocx } from '@/services/export/docxExport'
-import { markdownToPdf } from '@/services/export/pdfExport'
 import { copyToClipboard } from '@/utils/clipboard'
-import { withEducationNoticeCsv, withEducationNoticeMarkdown } from '@/data/educationNotice'
-
-type ExportFormat = 'markdown' | 'json' | 'csv' | 'pptx' | 'docx' | 'pdf'
+import { withEducationNoticeMarkdown } from '@/data/educationNotice'
+import {
+  ARTIFACT_STORE_NAME,
+  downloadArtifact,
+  downloadMenuFormats,
+  useOpenCommandCenter,
+  type ExportFormat,
+} from './artifactDownload'
 
 /** Debounce before an in-progress edit is auto-saved. Mirrors the KPI
  *  Dashboard's proven 500 ms `scheduleSave`, lengthened slightly because this
@@ -149,6 +149,8 @@ export const ExportableArtifact: React.FC<ExportableArtifactProps> = ({
   const [savedRevision, setSavedRevision] = React.useState<ArtifactRevision | null>(null)
   const wasSaved = savedRevision !== null
   const editedSince = wasSaved && !sameReport(savedRevision, revision)
+  const [savedAt, setSavedAt] = React.useState<number | null>(null)
+  const openCommandCenter = useOpenCommandCenter()
 
   const triggerSave = useCallback((expected?: ArtifactRevision) => {
     const { revision: current, onExport: save } = committed.current
@@ -156,7 +158,10 @@ export const ExportableArtifact: React.FC<ExportableArtifactProps> = ({
 
     save()
     savedRef.current = current
-    if (mounted.current) setSavedRevision(current)
+    if (mounted.current) {
+      setSavedRevision(current)
+      setSavedAt(Date.now())
+    }
   }, [])
 
   const dirtyTokenRef = useRef({})
@@ -242,46 +247,19 @@ export const ExportableArtifact: React.FC<ExportableArtifactProps> = ({
 
   const handleDownload = useCallback(
     async (format: ExportFormat) => {
-      // Every format leaves the browser, so every format carries the status
-      // notice — not just the markdown one. This component is the shared export
-      // engine for ~40 GRC/policy/contract/roadmap tools, so injecting here is
-      // what makes "covered" the default for all of them
+      // Every format leaves the browser, so every format carries the status notice — not just the
+      // markdown one. This component is the shared export engine for the Business tools, so
+      // injecting here is what makes "covered" the default for all of them
       // (education-notice remediation 2026-09-26).
-      const noticed = withEducationNoticeMarkdown(revision.markdown)
-      if (format === 'pptx') {
-        await markdownToPptx(noticed, filename)
-        if (mounted.current) triggerSave(revision)
-        return
-      }
-      if (format === 'docx') {
-        await markdownToDocx(noticed, filename, title)
-        if (mounted.current) triggerSave(revision)
-        return
-      }
-      if (format === 'pdf') {
-        await markdownToPdf(noticed, filename, title, { wideTable })
-        if (mounted.current) triggerSave(revision)
-        return
-      }
-      const ext = format === 'markdown' ? 'md' : format
-      const mimeMap: Record<string, string> = {
-        markdown: 'text/markdown',
-        json: 'application/json',
-        csv: 'text/csv',
-      }
-      // For `.csv`, prefer the tool's structured CSV; fall back to the markdown
-      // body only if the tool didn't provide one (avoids pipe-text-in-Excel).
-      const payload =
-        format === 'csv' && revision.csv != null ? withEducationNoticeCsv(revision.csv) : noticed
-      // eslint-disable-next-line security/detect-object-injection
-      const blob = new Blob([payload], { type: mimeMap[format] || 'text/plain' })
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = `${filename}.${ext}`
-      link.click()
-      URL.revokeObjectURL(url)
-      triggerSave(revision)
+      await downloadArtifact(format, {
+        markdown: revision.markdown,
+        csv: revision.csv,
+        filename,
+        title,
+        wideTable,
+      })
+      if (mounted.current || format === 'markdown' || format === 'json' || format === 'csv')
+        triggerSave(revision)
     },
     [revision, filename, title, triggerSave, wideTable]
   )
@@ -295,48 +273,23 @@ export const ExportableArtifact: React.FC<ExportableArtifactProps> = ({
     <div className="glass-panel p-6 space-y-4">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <h2 className="text-lg font-semibold text-foreground">{title}</h2>
-        <div className="flex items-center gap-2 flex-wrap">
-          {onExport && (
-            <CompleteStepAction
-              recordsArtifact
-              saved={wasSaved}
-              editedSinceSave={editedSince}
-              onClick={handleSaveClick}
-              dataWorkshopTarget="executive-artifact-save"
-            />
-          )}
-          <Button variant="outline" size="sm" onClick={handleCopy}>
-            {copied ? <Check size={14} /> : <Copy size={14} />}
-            <span className="ml-1.5">{copied ? 'Copied' : 'Copy'}</span>
-          </Button>
-          {formats.map((format) => {
-            const icon =
-              format === 'pptx' ? (
-                <Presentation size={14} />
-              ) : format === 'docx' ? (
-                <FileText size={14} />
-              ) : format === 'pdf' ? (
-                <FileType2 size={14} />
-              ) : (
-                <Download size={14} />
-              )
-            return (
-              <Button
-                key={format}
-                variant="outline"
-                size="sm"
-                onClick={() => handleDownload(format)}
-              >
-                {icon}
-                <span className="ml-1.5">.{format === 'markdown' ? 'md' : format}</span>
-              </Button>
-            )
-          })}
-          <Button variant="ghost" size="sm" onClick={handlePrint} className="print:hidden">
-            <Printer size={14} />
-            <span className="ml-1.5">Print</span>
-          </Button>
-        </div>
+        <RecordExportBar
+          onSave={onExport ? handleSaveClick : undefined}
+          saveTarget="executive-artifact-save"
+          saved={
+            wasSaved && savedAt !== null
+              ? { store: ARTIFACT_STORE_NAME, at: savedAt, onOpen: openCommandCenter }
+              : undefined
+          }
+          editedSinceSave={editedSince}
+          onCopy={handleCopy}
+          copied={copied}
+          downloads={downloadMenuFormats(formats, { csv: revision.csv }).map((d) => ({
+            ...d,
+            onSelect: () => handleDownload(d.id),
+          }))}
+          onPrint={handlePrint}
+        />
       </div>
       <p
         role="status"

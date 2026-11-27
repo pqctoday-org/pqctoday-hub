@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
+import { StatTiles } from '@/components/grammar'
 import React, { useMemo, useState, useCallback } from 'react'
 import {
   Grid3X3,
@@ -996,28 +997,25 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
           Planned strategy choices, one per register entry. A choice is a proposal for discussion;
           it does not implement the treatment or change the score.
         </p>
-        <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
-          {TREATMENT_OPTIONS.map((opt) => {
-            const Icon = opt.icon
-            const count = riskEntries.filter(
-              (e) => treatmentDecisions[e.id]?.strategy === opt.value
-            ).length
-            return (
-              <div key={opt.value} className={`rounded-lg p-3 border text-center ${opt.bg}`}>
-                <Icon size={16} className={`mx-auto mb-1 ${opt.color}`} />
-                <div className={`text-xl font-bold ${opt.color}`}>{count}</div>
-                <div className="text-xs text-muted-foreground">{opt.label}</div>
-              </div>
-            )
-          })}
-          <div className="rounded-lg p-3 border border-border bg-muted/30 text-center">
-            <Shield size={16} className="mx-auto mb-1 text-muted-foreground" />
-            <div className="text-xl font-bold text-muted-foreground">
-              {riskEntries.length - treatedCount}
-            </div>
-            <div className="text-xs text-muted-foreground">No strategy selected</div>
-          </div>
-        </div>
+        <StatTiles
+          title="Treatment counts"
+          tiles={[
+            ...TREATMENT_OPTIONS.map((opt) => ({
+              id: opt.value,
+              label: opt.label,
+              value: String(
+                riskEntries.filter((e) => treatmentDecisions[e.id]?.strategy === opt.value).length
+              ),
+              origin: { word: 'Yours' as const },
+            })),
+            {
+              id: 'none',
+              label: 'No strategy selected',
+              value: String(riskEntries.length - treatedCount),
+              origin: { word: 'Yours' as const },
+            },
+          ]}
+        />
         {hasTreatments && (
           <ul className="mt-4 space-y-2" aria-label="Treatment decisions">
             {riskEntries

@@ -536,6 +536,10 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
       {mode === 'assessment' && (
         <div className="space-y-3">
           <PreFilledBanner
+            sources={[
+              assessmentTransitions.length > 0 && 'your assessment',
+              myProducts.length > 0 && 'your /migrate selection',
+            ].filter((s): s is string => typeof s === 'string')}
             summary={
               ([
                 assessmentTransitions.length > 0 &&

@@ -61,7 +61,7 @@ describe('components-shaped teaching input scope', () => {
     expect(screen.getByRole('textbox', { name: 'Paste components-shaped JSON' })).toHaveValue(text)
     expect(screen.getByRole('button', { name: 'Download CycloneDX 1.7' })).toBeDisabled()
     expect(screen.queryByRole('button', { name: /^Save/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: '.md' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Download ▾' })).not.toBeInTheDocument()
     expect(publish).not.toHaveBeenCalled()
     expect(save).not.toHaveBeenCalled()
   })

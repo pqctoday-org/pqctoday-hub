@@ -4,14 +4,11 @@ import { Link } from 'react-router'
 import {
   TrendingUp,
   TrendingDown,
-  DollarSign,
-  Clock,
   Info,
   Settings2,
   Shield,
   Scale,
   Calendar,
-  Percent,
   BarChart2,
 } from 'lucide-react'
 import {
@@ -29,7 +26,6 @@ import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBa
 import { ExportableArtifact } from '@/components/PKILearning/common/executive/ExportableArtifact'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
-import { Button } from '@/components/ui/button'
 import type { ROIOutput } from '../types'
 import { ProductCountField } from './ProductCountField'
 import {
@@ -61,7 +57,14 @@ import {
 } from '@/utils/roiMath'
 
 import { sameEstateProfileEstimate } from './sameEstateComparison'
-import { formatDateStamp } from '@/lib/format'
+import {
+  formatDateStamp,
+  formatDuration,
+  formatMoney,
+  formatMoney as formatCurrency,
+} from '@/lib/format'
+import { PairedSlider, PickerField, StatTiles } from '@/components/grammar'
+import { ORG_SIZE_TIER_OPTIONS, orgSizeTierLabel } from '@/data/orgSizeTiers'
 
 const REGULATORY_ASSUMPTIONS_NOTE =
   'The selected framework count, editable penalty amount and fixed incident rate are illustrative scenario assumptions, not an enforcement estimate. The penalty is not a sourced average; this calculation does not establish legal liability or that migration prevents penalties. Zero is the starting scenario input when no amount was saved, not a finding of no liability. Enter a positive amount only as an explicit illustrative assumption.'
@@ -71,15 +74,6 @@ const COMPARISON_SCOPE_NOTE =
 
 const PROFILE_FLOOR_NOTE =
   'The assessment-derived calculation returned the sample cost floor. That value alone does not establish whether the profile is incomplete or the estimate is reliable; review the selected scope and assumptions before using it.'
-
-function formatCurrency(amount: number): string {
-  const sign = amount < 0 ? '-' : ''
-  const abs = Math.abs(amount)
-  if (abs >= 1_000_000_000) return `${sign}$${(abs / 1_000_000_000).toFixed(1)}B`
-  if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(1)}M`
-  if (abs >= 1_000) return `${sign}$${(abs / 1_000).toFixed(0)}K`
-  return `${sign}$${abs.toFixed(0)}`
-}
 
 function formatPercent(value: number): string {
   return `${value >= 0 ? '+' : ''}${Math.round(value)}%`
@@ -104,12 +98,6 @@ interface ROIAssumptions {
   horizonYears: number
   discountRatePct: number
 }
-
-const ORG_SIZE_TIER_OPTIONS: { tier: OrgSizeTier; label: string }[] = [
-  { tier: 'smb', label: 'SMB' },
-  { tier: 'average', label: 'Average org' },
-  { tier: 'fortune1000', label: 'Fortune-1000-class' },
-]
 
 interface TornadoRow {
   label: string
@@ -441,8 +429,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
     md += `- HNDL exposure: ${assumptions.hndlExposurePct}%\n`
     md += `- Post-CRQC attacker uplift: ${assumptions.crqcAttackerUpliftPct}%\n`
     md += `- Detection-timeline uplift: ${assumptions.detectionTimelineUpliftPct}%\n`
-    const tierLabel =
-      ORG_SIZE_TIER_OPTIONS.find((o) => o.tier === assumptions.orgSizeTier)?.label ?? 'Average org'
+    const tierLabel = orgSizeTierLabel(assumptions.orgSizeTier)
     const tierProbability = ANNUAL_BREACH_PROBABILITY_PCT[assumptions.orgSizeTier]
     const probabilitySource =
       assumptions.breachProbability === tierProbability
@@ -533,6 +520,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
 
       {savedAssumptions && (
         <PreFilledBanner
+          sources={['your last saved ROI assumptions']}
           summary="Restored your last saved ROI assumptions — adjust the sliders below to update them, or reset to recompute from your current data."
           onClear={resetToComputedDefaults}
         />
@@ -551,59 +539,52 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
           if (data.migrationDeadlineYear)
             sources.push(`deadline ${data.migrationDeadlineYear} from /timeline`)
           if (sources.length === 0) return null
-          return <PreFilledBanner summary={`ROI defaults pulled from ${sources.join(' + ')}.`} />
+          return (
+            <PreFilledBanner
+              sources={sources}
+              summary={`ROI defaults pulled from ${sources.join(' + ')}.`}
+            />
+          )
         })()}
 
-      {/* Financial Summary KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="glass-panel p-6 text-center">
-          <DollarSign size={24} className="mx-auto text-muted-foreground mb-2" />
-          <p className="text-sm text-muted-foreground mb-1">
-            Total Cost ({assumptions.horizonYears}yr)
-          </p>
-          <p className="text-3xl font-bold text-foreground">
-            {formatCurrency(financials.totalCost)}
-          </p>
-          <p className="text-xs text-muted-foreground mt-2">
-            Capex {formatCurrency(financials.totalMigrationCost)} + Opex{' '}
-            {formatCurrency(financials.annualOpex * assumptions.horizonYears)}
-          </p>
-        </div>
-        <div className="glass-panel p-6 text-center">
-          <TrendingDown size={24} className="mx-auto text-status-warning mb-2" />
-          <p className="text-sm text-muted-foreground mb-1">
-            Cost of Inaction ({assumptions.horizonYears}yr)
-          </p>
-          <p className="text-3xl font-bold text-status-warning">{formatCurrency(costOfInaction)}</p>
-          <p className="text-xs text-muted-foreground mt-2">
-            Expected breach + compliance exposure
-          </p>
-        </div>
-        <div className="glass-panel p-6 text-center">
-          <TrendingUp size={24} className="mx-auto text-status-success mb-2" />
-          <p className="text-sm text-muted-foreground mb-1">NPV @ {assumptions.discountRatePct}%</p>
-          <p
-            className={`text-3xl font-bold ${
-              (financials.npv ?? 0) >= 0 ? 'text-status-success' : 'text-status-error'
-            }`}
-          >
-            {formatCurrency(financials.npv ?? 0)}
-          </p>
-          <p className="text-xs text-muted-foreground mt-2">
-            {assumptions.horizonYears}-year ROI: {formatPercent(financials.roiPercent)}
-          </p>
-        </div>
-        <div className="glass-panel p-6 text-center">
-          <Clock size={24} className="mx-auto text-primary mb-2" />
-          <p className="text-sm text-muted-foreground mb-1">Payback Period</p>
-          <p className="text-3xl font-bold text-primary">
-            {isFinite(financials.paybackMonths)
-              ? `${Math.round(financials.paybackMonths)}mo`
-              : 'N/A'}
-          </p>
-          <p className="text-xs text-muted-foreground mt-2">Capex recoup from net benefit</p>
-        </div>
-      </div>
+      {/* Financial summary: every number says where it came from. */}
+      <StatTiles
+        title="Financial summary"
+        tiles={[
+          {
+            id: 'total-cost',
+            label: `Total Cost (${formatDuration(assumptions.horizonYears, 'yr')})`,
+            value: formatCurrency(financials.totalCost),
+            hint: `Capex ${formatCurrency(financials.totalMigrationCost)} + Opex ${formatCurrency(
+              financials.annualOpex * assumptions.horizonYears
+            )}`,
+            origin: { word: 'Model' },
+          },
+          {
+            id: 'cost-of-inaction',
+            label: `Cost of Inaction (${formatDuration(assumptions.horizonYears, 'yr')})`,
+            value: formatCurrency(costOfInaction),
+            hint: 'Expected breach + compliance exposure',
+            origin: { word: 'Model' },
+          },
+          {
+            id: 'npv',
+            label: `NPV @ ${assumptions.discountRatePct}%`,
+            value: formatCurrency(financials.npv ?? 0),
+            hint: `${formatDuration(assumptions.horizonYears, 'yr')} ROI: ${formatPercent(financials.roiPercent)}`,
+            origin: { word: 'Model' },
+          },
+          {
+            id: 'payback',
+            label: 'Payback Period',
+            value: isFinite(financials.paybackMonths)
+              ? formatDuration(Math.round(financials.paybackMonths), 'mo')
+              : 'N/A',
+            hint: 'Capex recoup from net benefit',
+            origin: { word: 'Model' },
+          },
+        ]}
+      />
 
       <p className="text-xs text-muted-foreground">
         {productCountScopeNote(assumptions.productsSource)} {COMPARISON_SCOPE_NOTE}
@@ -626,56 +607,30 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
               onFocusChange={setCountFocused}
               onConfirm={confirmRestoredCount}
             />
-            <div>
-              <label
-                htmlFor="roi-cost-per-product"
-                className="block text-sm font-medium text-foreground mb-2"
-              >
-                Capex per Product
-              </label>
-              <input
-                id="roi-cost-per-product"
-                type="range"
-                min={25_000}
-                max={200_000}
-                step={5_000}
-                value={assumptions.costPerProduct}
-                onChange={(e) => updateAssumption('costPerProduct', parseInt(e.target.value))}
-                className="w-full accent-primary"
-              />
-              <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                <span>$25K</span>
-                <span className="text-sm font-mono text-primary">
-                  {formatCurrency(assumptions.costPerProduct)}
-                </span>
-                <span>$200K</span>
-              </div>
-            </div>
-            <div className="md:col-span-2">
-              <label
-                htmlFor="roi-opex-pct"
-                className="block text-sm font-medium text-foreground mb-2"
-              >
-                Annual Opex (% of capex)
-              </label>
-              <input
-                id="roi-opex-pct"
-                type="range"
-                min={0}
-                max={40}
-                step={1}
-                value={assumptions.annualOpexPct}
-                onChange={(e) => updateAssumption('annualOpexPct', parseInt(e.target.value))}
-                className="w-full accent-primary"
-              />
-              <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                <span>0%</span>
-                <span className="text-sm font-mono text-primary">
-                  {assumptions.annualOpexPct}% ≈ {formatCurrency(financials.annualOpex)}/yr
-                </span>
-                <span>40%</span>
-              </div>
-            </div>
+            <PairedSlider
+              id="roi-cost-per-product"
+              label="Capex per Product"
+              min={25_000}
+              max={200_000}
+              step={5_000}
+              value={assumptions.costPerProduct}
+              onChange={(n) => updateAssumption('costPerProduct', n)}
+              prefix="$"
+              formatEnd={(v) => formatMoney(v)}
+            />
+            <PairedSlider
+              id="roi-opex-pct"
+              label="Annual Opex (% of capex)"
+              className="md:col-span-2"
+              hint={`≈ ${formatCurrency(financials.annualOpex)} / yr`}
+              min={0}
+              max={40}
+              step={1}
+              value={assumptions.annualOpexPct}
+              onChange={(n) => updateAssumption('annualOpexPct', n)}
+              suffix="%"
+              formatEnd={(v) => `${v}%`}
+            />
           </div>
           <div className="bg-muted/50 rounded-lg p-3">
             <p className="text-xs font-mono text-muted-foreground">
@@ -685,7 +640,8 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
               <span className="text-primary font-bold">
                 {formatCurrency(financials.totalMigrationCost)}
               </span>{' '}
-              + Opex {formatCurrency(financials.annualOpex)}/yr × {assumptions.horizonYears}yr ={' '}
+              + Opex {formatCurrency(financials.annualOpex)}/yr ×{' '}
+              {formatDuration(assumptions.horizonYears, 'yr')} ={' '}
               <span className="text-primary font-bold">{formatCurrency(financials.totalCost)}</span>{' '}
               total
             </p>
@@ -851,124 +807,62 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label htmlFor="roi-hndl" className="block text-sm font-medium text-foreground mb-2">
-                HNDL Exposure
-              </label>
-              <input
-                id="roi-hndl"
-                type="range"
-                min={0}
-                max={100}
-                step={1}
-                value={assumptions.hndlExposurePct}
-                onChange={(e) => updateAssumption('hndlExposurePct', parseInt(e.target.value))}
-                className="w-full accent-primary"
-              />
-              <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                <span>0%</span>
-                <span className="text-sm font-mono text-primary">
-                  {assumptions.hndlExposurePct}%
-                </span>
-                <span>100%</span>
-              </div>
-            </div>
-            <div>
-              <label htmlFor="roi-crqc" className="block text-sm font-medium text-foreground mb-2">
-                Post-CRQC Attacker Uplift
-              </label>
-              <input
-                id="roi-crqc"
-                type="range"
-                min={0}
-                max={100}
-                step={1}
-                value={assumptions.crqcAttackerUpliftPct}
-                onChange={(e) =>
-                  updateAssumption('crqcAttackerUpliftPct', parseInt(e.target.value))
-                }
-                className="w-full accent-primary"
-              />
-              <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                <span>0%</span>
-                <span className="text-sm font-mono text-primary">
-                  {assumptions.crqcAttackerUpliftPct}%
-                </span>
-                <span>100%</span>
-              </div>
-            </div>
-            <div>
-              <label
-                htmlFor="roi-detection"
-                className="block text-sm font-medium text-foreground mb-2"
-              >
-                Detection-Timeline Uplift
-              </label>
-              <input
-                id="roi-detection"
-                type="range"
-                min={0}
-                max={100}
-                step={1}
-                value={assumptions.detectionTimelineUpliftPct}
-                onChange={(e) =>
-                  updateAssumption('detectionTimelineUpliftPct', parseInt(e.target.value))
-                }
-                className="w-full accent-primary"
-              />
-              <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                <span>0%</span>
-                <span className="text-sm font-mono text-primary">
-                  {assumptions.detectionTimelineUpliftPct}%
-                </span>
-                <span>100%</span>
-              </div>
-            </div>
+            <PairedSlider
+              id="roi-hndl"
+              label="HNDL Exposure"
+              min={0}
+              max={100}
+              step={1}
+              value={assumptions.hndlExposurePct}
+              onChange={(n) => updateAssumption('hndlExposurePct', n)}
+              suffix="%"
+              formatEnd={(v) => `${v}%`}
+            />
+            <PairedSlider
+              id="roi-crqc"
+              label="Post-CRQC Attacker Uplift"
+              min={0}
+              max={100}
+              step={1}
+              value={assumptions.crqcAttackerUpliftPct}
+              onChange={(n) => updateAssumption('crqcAttackerUpliftPct', n)}
+              suffix="%"
+              formatEnd={(v) => `${v}%`}
+            />
+            <PairedSlider
+              id="roi-detection"
+              label="Detection-Timeline Uplift"
+              min={0}
+              max={100}
+              step={1}
+              value={assumptions.detectionTimelineUpliftPct}
+              onChange={(n) => updateAssumption('detectionTimelineUpliftPct', n)}
+              suffix="%"
+              formatEnd={(v) => `${v}%`}
+            />
           </div>
           <div>
-            <label
-              htmlFor="roi-breach-probability"
-              className="block text-sm font-medium text-foreground mb-2"
-            >
-              Annual Breach Probability
-            </label>
-            <div className="flex flex-wrap items-center gap-1.5 mb-2">
-              {ORG_SIZE_TIER_OPTIONS.map(({ tier, label }) => (
-                <Button
-                  key={tier}
-                  type="button"
-                  variant="ghost"
-                  onClick={() => selectOrgSizeTier(tier)}
-                  className={`h-auto px-2 py-0.5 rounded-full border text-[11px] ${
-                    assumptions.orgSizeTier === tier
-                      ? 'bg-primary text-primary-foreground border-primary'
-                      : 'border-border hover:text-foreground'
-                  }`}
-                >
-                  {label} ({ANNUAL_BREACH_PROBABILITY_PCT[tier]}%)
-                </Button>
-              ))}
-            </div>
-            <input
+            <PickerField
+              id="roi-org-size"
+              label="Organization size"
+              options={ORG_SIZE_TIER_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+              value={assumptions.orgSizeTier}
+              onChange={(tier) => selectOrgSizeTier(tier as OrgSizeTier)}
+              className="mb-3"
+            />
+            {/* 0.1 steps: the IRIS tier anchors are fractional (8.7 / 9.3 / 12.8) and whole-number
+                steps silently truncated them the moment the slider was touched. */}
+            <PairedSlider
               id="roi-breach-probability"
-              type="range"
+              label="Annual Breach Probability"
               min={0}
               max={50}
-              // 0.1 steps and parseFloat: the IRIS tier anchors are fractional
-              // (8.7 / 9.3 / 12.8) and parseInt silently truncated them to
-              // integers the moment the slider was touched.
               step={0.1}
               value={assumptions.breachProbability}
-              onChange={(e) => updateAssumption('breachProbability', parseFloat(e.target.value))}
-              className="w-full accent-primary"
+              onChange={(n) => updateAssumption('breachProbability', n)}
+              suffix="%"
+              formatEnd={(v) => `${v}%`}
             />
-            <div className="flex justify-between text-xs text-muted-foreground mt-1">
-              <span>0%</span>
-              <span className="text-sm font-mono text-primary">
-                {assumptions.breachProbability}%
-              </span>
-              <span>50%</span>
-            </div>
             <p className="text-[10px] text-muted-foreground mt-1">
               Default reflects the selected organization size — Cyentia IRIS 2025 anchors per
               organization size (Figures 6 and 7 of the report). The tiers sit close together
@@ -999,56 +893,27 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
         <div className="mt-4 space-y-4">
           <p className="text-xs text-muted-foreground">{REGULATORY_ASSUMPTIONS_NOTE}</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor="roi-frameworks"
-                className="block text-sm font-medium text-foreground mb-2"
-              >
-                Applicable Frameworks (Scenario Count)
-              </label>
-              <input
-                id="roi-frameworks"
-                type="range"
-                min={0}
-                max={Math.max(data.frameworksByIndustry.length, 1)}
-                step={1}
-                value={assumptions.applicableFrameworks}
-                onChange={(e) => updateAssumption('applicableFrameworks', parseInt(e.target.value))}
-                className="w-full accent-primary"
-              />
-              <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                <span>0</span>
-                <span className="text-sm font-mono text-primary">
-                  {assumptions.applicableFrameworks} of {data.frameworksByIndustry.length}
-                </span>
-                <span>{data.frameworksByIndustry.length}</span>
-              </div>
-            </div>
-            <div>
-              <label
-                htmlFor="roi-penalty"
-                className="block text-sm font-medium text-foreground mb-2"
-              >
-                Penalty per Incident (Illustrative Amount)
-              </label>
-              <input
-                id="roi-penalty"
-                type="range"
-                min={0}
-                max={10_000_000}
-                step={100_000}
-                value={assumptions.penaltyPerIncident}
-                onChange={(e) => updateAssumption('penaltyPerIncident', parseInt(e.target.value))}
-                className="w-full accent-primary"
-              />
-              <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                <span>$0</span>
-                <span className="text-sm font-mono text-primary">
-                  {formatCurrency(assumptions.penaltyPerIncident)}
-                </span>
-                <span>$10M</span>
-              </div>
-            </div>
+            <PairedSlider
+              id="roi-frameworks"
+              label="Applicable Frameworks (Scenario Count)"
+              min={0}
+              max={Math.max(data.frameworksByIndustry.length, 1)}
+              step={1}
+              value={assumptions.applicableFrameworks}
+              onChange={(n) => updateAssumption('applicableFrameworks', n)}
+              suffix={`of ${data.frameworksByIndustry.length}`}
+            />
+            <PairedSlider
+              id="roi-penalty"
+              label="Penalty per Incident (Illustrative Amount)"
+              min={0}
+              max={10_000_000}
+              step={100_000}
+              value={assumptions.penaltyPerIncident}
+              onChange={(n) => updateAssumption('penaltyPerIncident', n)}
+              prefix="$"
+              formatEnd={(v) => formatMoney(v)}
+            />
           </div>
           <div className="bg-muted/50 rounded-lg p-3">
             <p className="text-xs font-mono text-muted-foreground">
@@ -1072,57 +937,28 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
         </summary>
         <div className="mt-4 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor="roi-horizon"
-                className="block text-sm font-medium text-foreground mb-2"
-              >
-                Planning Horizon (years)
-              </label>
-              <input
-                id="roi-horizon"
-                type="range"
-                min={1}
-                max={10}
-                step={1}
-                value={assumptions.horizonYears}
-                onChange={(e) => updateAssumption('horizonYears', parseInt(e.target.value))}
-                className="w-full accent-primary"
-              />
-              <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                <span>1 year</span>
-                <span className="text-sm font-mono text-primary">
-                  {assumptions.horizonYears} years
-                </span>
-                <span>10 years</span>
-              </div>
-            </div>
-            <div>
-              <label
-                htmlFor="roi-discount"
-                className="block text-sm font-medium text-foreground mb-2 flex items-center gap-1"
-              >
-                <Percent size={13} className="text-muted-foreground" />
-                Discount Rate (WACC)
-              </label>
-              <input
-                id="roi-discount"
-                type="range"
-                min={0}
-                max={20}
-                step={1}
-                value={assumptions.discountRatePct}
-                onChange={(e) => updateAssumption('discountRatePct', parseInt(e.target.value))}
-                className="w-full accent-primary"
-              />
-              <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                <span>0%</span>
-                <span className="text-sm font-mono text-primary">
-                  {assumptions.discountRatePct}%
-                </span>
-                <span>20%</span>
-              </div>
-            </div>
+            <PairedSlider
+              id="roi-horizon"
+              label="Planning Horizon (years)"
+              min={1}
+              max={10}
+              step={1}
+              value={assumptions.horizonYears}
+              onChange={(n) => updateAssumption('horizonYears', n)}
+              suffix="yr"
+              formatEnd={(v) => formatDuration(v, 'yr')}
+            />
+            <PairedSlider
+              id="roi-discount"
+              label="Discount Rate (WACC)"
+              min={0}
+              max={20}
+              step={1}
+              value={assumptions.discountRatePct}
+              onChange={(n) => updateAssumption('discountRatePct', n)}
+              suffix="%"
+              formatEnd={(v) => `${v}%`}
+            />
           </div>
           <div className="bg-muted/50 rounded-lg p-3">
             <p className="text-xs font-mono text-muted-foreground">

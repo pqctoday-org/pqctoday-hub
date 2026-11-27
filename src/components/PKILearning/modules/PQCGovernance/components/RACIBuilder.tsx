@@ -237,6 +237,13 @@ export const RACIBuilder: React.FC<RACIBuilderProps> = ({ initialMatrix, onOutpu
     <div className="space-y-6">
       {!seedCleared && (
         <PreFilledBanner
+          sources={[
+            resumedDraft
+              ? 'your workshop draft'
+              : restoredMatrix
+                ? 'your last saved RACI matrix'
+                : 'a default assignment set',
+          ]}
           summary={
             resumedDraft
               ? 'Continue editing the matrix from your workshop draft.'

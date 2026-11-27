@@ -108,11 +108,11 @@ describe('CostOfInactionAnalyzer', () => {
   it('renders the editable scenario controls and the three headline metrics', () => {
     render(<CostOfInactionAnalyzer />)
     expect(screen.getByText('Industry')).toBeInTheDocument()
-    expect(screen.getByLabelText(/Migration delay/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/Annual breach probability/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/Migration takes/i)).toBeInTheDocument()
+    expect(screen.getAllByLabelText(/Migration delay/i)).toHaveLength(2) // slider and number field
+    expect(screen.getAllByLabelText(/Annual breach probability/i)).toHaveLength(2) // slider and number field
+    expect(screen.getAllByLabelText(/Migration takes/i)).toHaveLength(2) // slider and number field
     expect(screen.getByLabelText(/Migration cost/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/Discount rate/i)).toBeInTheDocument()
+    expect(screen.getAllByLabelText(/Discount rate/i)).toHaveLength(2) // slider and number field
     // "Migrate Now" and "Cost of Inaction" each legitimately appear more than
     // once (headline card, table header, export title) — assert on each
     // card's unique caption instead of the ambiguous headline text.
@@ -260,7 +260,7 @@ describe('CostOfInactionAnalyzer', () => {
     render(<CostOfInactionAnalyzer onOutput={onOutput} />)
     const before = onOutput.mock.calls[onOutput.mock.calls.length - 1][0].costOfInactionUSD
 
-    fireEvent.change(screen.getByLabelText(/Migration delay/i), { target: { value: '7' } })
+    fireEvent.change(screen.getAllByLabelText(/Migration delay/i)[0], { target: { value: '7' } })
 
     const after = onOutput.mock.calls[onOutput.mock.calls.length - 1][0].costOfInactionUSD
     expect(after).not.toBe(before)

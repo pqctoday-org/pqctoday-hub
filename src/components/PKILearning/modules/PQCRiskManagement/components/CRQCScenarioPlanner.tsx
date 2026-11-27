@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { PairedSlider, StatTiles } from '@/components/grammar'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 import React, { useState, useMemo, useCallback, useEffect } from 'react'
 import { Link } from 'react-router'
-import { Clock, AlertTriangle, ShieldAlert, ShieldCheck, Calendar, TrendingUp } from 'lucide-react'
+import { Clock, ShieldAlert, Calendar } from 'lucide-react'
 import { medianCrqcYear } from '@/utils/crqcProbability'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
@@ -450,6 +451,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({ onCrqc
       <UnresolvedEstimatesNotice detail="workshopExample" />
       {seedSources.length > 0 && (
         <PreFilledBanner
+          sources={seedSources}
           summary={`Scenario seeded from ${seedSources.join(' + ')}.`}
           onClear={() => {
             setCrqcYear(Math.round(medianCrqcYear('consensus')))
@@ -531,15 +533,13 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({ onCrqc
             <span className={`text-3xl font-bold ${urgencyColor}`}>{crqcYear}</span>
             <span className="text-sm text-muted-foreground">2045</span>
           </div>
-          <input
+          <PairedSlider
             id="crqc-year"
-            type="range"
+            label="CRQC planning year (scenario)"
             min={2028}
             max={2045}
             value={crqcYear}
-            onChange={(e) => setCrqcYear(Number(e.target.value))}
-            className="w-full accent-primary"
-            aria-label="CRQC planning year (scenario)"
+            onChange={(n) => setCrqcYear(n)}
           />
           <div className="flex items-center justify-center gap-2">
             <span className={`text-sm font-medium ${urgencyColor}`}>
@@ -576,58 +576,40 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({ onCrqc
         )}
       </div>
 
-      {/* Impact Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className={`glass-panel p-4 border ${urgencyBgColor}`}>
-          <div className="flex items-center gap-2 mb-2">
-            <AlertTriangle size={16} className="text-status-error" />
-            <span className="text-xs font-medium text-muted-foreground">
-              Modeled vulnerable algorithm rows
-            </span>
-          </div>
-          <div className="text-2xl font-bold text-foreground">{affectedAlgorithms.length}</div>
-          <p className="text-xs text-muted-foreground mt-1">
-            asymmetric algorithms vulnerable to Shor&apos;s
-          </p>
-        </div>
-        <div className="glass-panel p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <ShieldCheck size={16} className="text-status-success" />
-            <span className="text-xs font-medium text-muted-foreground">
-              Outside the modeled Shor break
-            </span>
-          </div>
-          <div className="text-2xl font-bold text-foreground">{otherAlgorithms.length}</div>
-          <p className="text-xs text-muted-foreground mt-1">
-            symmetric, hash and post-quantum entries
-          </p>
-        </div>
-        <div className="glass-panel p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <Calendar size={16} className="text-status-warning" />
-            <span className="text-xs font-medium text-muted-foreground">
-              Reference dates before scenario
-            </span>
-          </div>
-          <div className="text-2xl font-bold text-foreground">{datesBeforeScenario.length}</div>
-          <p className="text-xs text-muted-foreground mt-1">
-            included reference dates ({tickedCount} of {COMPLIANCE_DEADLINES.length}) before the
-            assumed CRQC year, each with its own scope
-          </p>
-        </div>
-        <div className="glass-panel p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <TrendingUp size={16} className="text-primary" />
-            <span className="text-xs font-medium text-muted-foreground">
-              Retention overlap examples
-            </span>
-          </div>
-          <div className="text-2xl font-bold text-foreground">{retentionOverlapExamples} / 7</div>
-          <p className="text-xs text-muted-foreground mt-1">
-            date overlap only; assess HNDL conditions separately
-          </p>
-        </div>
-      </div>
+      {/* Impact summary: every number says where it came from. */}
+      <StatTiles
+        title="Impact summary"
+        tiles={[
+          {
+            id: 'vulnerable-rows',
+            label: 'Modeled vulnerable algorithm rows',
+            value: String(affectedAlgorithms.length),
+            hint: "asymmetric algorithms vulnerable to Shor's",
+            origin: { word: 'Catalogue' },
+          },
+          {
+            id: 'outside-shor',
+            label: 'Outside the modeled Shor break',
+            value: String(otherAlgorithms.length),
+            hint: 'symmetric, hash and post-quantum entries',
+            origin: { word: 'Catalogue' },
+          },
+          {
+            id: 'dates-before',
+            label: 'Reference dates before scenario',
+            value: String(datesBeforeScenario.length),
+            hint: `included reference dates (${tickedCount} of ${COMPLIANCE_DEADLINES.length}) before the assumed CRQC year, each with its own scope`,
+            origin: { word: 'Model' },
+          },
+          {
+            id: 'retention-overlap',
+            label: 'Retention overlap examples',
+            value: `${retentionOverlapExamples} / 7`,
+            hint: 'date overlap only; assess HNDL conditions separately',
+            origin: { word: 'Model' },
+          },
+        ]}
+      />
 
       <details className="glass-panel p-4">
         <summary className="cursor-pointer text-sm font-semibold text-foreground">

@@ -450,11 +450,19 @@ export const CryptoArchitectureDiagram: React.FC = () => {
       </div>
 
       {hasSavedComponents && (
-        <PreFilledBanner summary="Restored your last saved architecture — edit any row and save again to update it." />
+        <PreFilledBanner
+          sources={['your last saved architecture']}
+          summary="Restored your last saved architecture — edit any row and save again to update it."
+        />
       )}
 
       {seededFromAssessment && (
         <PreFilledBanner
+          sources={[
+            transitions.length > 0 && 'your reported crypto',
+            myProducts.length > 0 && 'your /migrate selection',
+            useCases.length > 0 && 'your use cases',
+          ].filter((s): s is string => typeof s === 'string')}
           summary={[
             transitions.length > 0 &&
               `${transitions.length} algorithm row${transitions.length !== 1 ? 's' : ''} from reported crypto (implementing library still to identify)`,

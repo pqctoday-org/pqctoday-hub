@@ -8,9 +8,24 @@ export type BusinessEvidenceClass =
   | 'evidence-organizer'
   | 'technical-design-model'
 
+/** The Output-kind chip word each evidence class is shown as (UX grammar family 6b). */
+export const OUTPUT_KIND_BY_EVIDENCE_CLASS: Record<
+  BusinessEvidenceClass,
+  'Scenario model' | 'Worksheet' | 'Design worksheet' | 'Draft document' | 'Evidence organiser'
+> = {
+  'financial-scenario-model': 'Scenario model',
+  'scenario-model': 'Scenario model',
+  'planning-worksheet': 'Worksheet',
+  'draft-template': 'Draft document',
+  'evidence-organizer': 'Evidence organiser',
+  'technical-design-model': 'Design worksheet',
+}
+
 export interface BusinessToolEvidence {
   evidenceClass: BusinessEvidenceClass
   label: string
+  /** What the output could be mistaken for, for the notice line: "About this content: educational — not <notA>." */
+  notA: string
   proves: string
   doesNotProve: string
 }
@@ -20,38 +35,44 @@ const EVIDENCE_CLASS_COPY: Record<
   Omit<BusinessToolEvidence, 'evidenceClass'>
 > = {
   'financial-scenario-model': {
-    label: 'Financial scenario model',
+    label: 'Scenario model',
+    notA: 'a forecast',
     proves: 'Shows the arithmetic produced by the assumptions and inputs you selected.',
     doesNotProve:
       'It is not a forecast, actuarial opinion, investment recommendation, approved budget or promise of avoided loss.',
   },
   'scenario-model': {
     label: 'Scenario model',
+    notA: 'a forecast',
     proves: 'Shows how the selected planning assumptions change the modelled outcome.',
     doesNotProve:
       "It does not predict when a cryptographically relevant quantum computer will exist or establish your organization's actual exposure.",
   },
   'planning-worksheet': {
-    label: 'Planning worksheet',
+    label: 'Worksheet',
+    notA: 'an approved plan',
     proves: 'Organizes the choices and information entered in this browser session.',
     doesNotProve:
       'It is not an approved plan, complete inventory, control assessment, risk acceptance or evidence that work was performed.',
   },
   'draft-template': {
-    label: 'Draft template',
+    label: 'Draft document',
+    notA: 'legal advice',
     proves: 'Turns the choices you enter into an editable first draft.',
     doesNotProve:
       'It is not legal advice, an approved policy or contract, a board decision, or evidence that any obligation has been met.',
   },
   'evidence-organizer': {
-    label: 'Evidence organizer',
+    label: 'Evidence organiser',
+    notA: 'an audit or certification',
     proves:
       "Organizes supplied records and declared statuses against the tool's educational structure.",
     doesNotProve:
       'It does not independently inspect systems, verify supplied evidence, determine applicability, or establish audit, certification or compliance status.',
   },
   'technical-design-model': {
-    label: 'Technical design worksheet',
+    label: 'Design worksheet',
+    notA: 'an implementation test',
     proves: 'Makes architecture, interoperability and migration assumptions visible for review.',
     doesNotProve:
       'It is not an implementation test, security assessment, production design approval or guarantee of interoperability.',
@@ -79,10 +100,10 @@ const CLASS_BY_TOOL_ID: Record<string, BusinessEvidenceClass> = {
   'roadmap-builder': 'planning-worksheet',
   'stakeholder-comms': 'draft-template',
   'kpi-tracker': 'planning-worksheet',
-  'deployment-playbook': 'draft-template',
+  'deployment-playbook': 'evidence-organizer',
   'hybrid-transition-planner': 'technical-design-model',
   'mti-negotiator': 'technical-design-model',
-  'crypto-api-refactor-audit': 'evidence-organizer',
+  'crypto-api-refactor-audit': 'technical-design-model',
   'cloud-responsibility-matrix': 'technical-design-model',
   'crypto-architecture-diagram': 'technical-design-model',
   'management-tools-audit': 'evidence-organizer',
@@ -93,7 +114,7 @@ const CLASS_BY_TOOL_ID: Record<string, BusinessEvidenceClass> = {
   'skills-team-plan': 'planning-worksheet',
   'infra-modernization-planner': 'technical-design-model',
   'refresh-cycle-alignment': 'planning-worksheet',
-  'accelerated-execution-profile': 'planning-worksheet',
+  'accelerated-execution-profile': 'draft-template',
   'data-at-rest-strategy': 'technical-design-model',
   'migration-verification': 'evidence-organizer',
 }

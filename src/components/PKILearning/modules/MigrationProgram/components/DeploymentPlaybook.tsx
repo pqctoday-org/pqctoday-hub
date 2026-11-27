@@ -315,6 +315,7 @@ export const DeploymentPlaybook: React.FC<DeploymentPlaybookProps> = ({ roadmapO
       </div>
       {effectiveRoadmapOutput && effectiveRoadmapOutput.milestones.length > 0 && roadmapSummary && (
         <PreFilledBanner
+          sources={[roadmapOutput ? 'Step 1' : 'your last Roadmap Builder export']}
           summary={`${effectiveRoadmapOutput.milestones.length} roadmap milestone${effectiveRoadmapOutput.milestones.length !== 1 ? 's' : ''} ${roadmapOutput ? 'from Step 1' : 'from your last Roadmap Builder export'} are available for reference. Phases covered: ${roadmapSummary}.`}
         />
       )}

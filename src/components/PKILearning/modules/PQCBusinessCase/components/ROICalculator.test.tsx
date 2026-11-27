@@ -99,6 +99,15 @@ vi.mock('@/hooks/useExecutiveModuleData', () => ({
 
 // ── Tests ──────────────────────────────────────────────────────────────────
 
+/** Each slider has a number field with the same name; this finds the slider. */
+function sliderByLabel(name: RegExp): HTMLInputElement {
+  const slider = screen
+    .getAllByLabelText(name)
+    .find((el) => (el as HTMLInputElement).type === 'range')
+  if (!slider) throw new Error(`No slider named ${name}`)
+  return slider as HTMLInputElement
+}
+
 describe('ROICalculator', () => {
   beforeEach(() => {
     mockData = { ...baseMockData }
@@ -107,8 +116,8 @@ describe('ROICalculator', () => {
   it('renders the executive framing banner and all four KPI cards', () => {
     renderCalc()
     expect(screen.getByText(/Board-ready business case/i)).toBeInTheDocument()
-    expect(screen.getByText(/Total Cost \(3yr\)/i)).toBeInTheDocument()
-    expect(screen.getByText(/Cost of Inaction \(3yr\)/i)).toBeInTheDocument()
+    expect(screen.getByText(/Total Cost \(3 yr\)/i)).toBeInTheDocument()
+    expect(screen.getByText(/Cost of Inaction \(3 yr\)/i)).toBeInTheDocument()
     expect(screen.getByText(/NPV @ 10%/i)).toBeInTheDocument()
     expect(screen.getByText(/Payback Period/i)).toBeInTheDocument()
   })
@@ -121,15 +130,15 @@ describe('ROICalculator', () => {
 
   it('renders the three decomposed quantum-multiplier sliders (HNDL, CRQC, detection)', () => {
     renderCalc()
-    expect(screen.getByLabelText(/HNDL Exposure/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/Post-CRQC Attacker Uplift/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/Detection-Timeline Uplift/i)).toBeInTheDocument()
+    expect(screen.getAllByLabelText(/HNDL Exposure/i)).toHaveLength(2) // slider and number field
+    expect(screen.getAllByLabelText(/Post-CRQC Attacker Uplift/i)).toHaveLength(2) // slider and number field
+    expect(screen.getAllByLabelText(/Detection-Timeline Uplift/i)).toHaveLength(2) // slider and number field
   })
 
   it('renders the annual opex and discount-rate inputs', () => {
     renderCalc()
-    expect(screen.getByLabelText(/Annual Opex \(% of capex\)/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/Discount Rate \(WACC\)/i)).toBeInTheDocument()
+    expect(screen.getAllByLabelText(/Annual Opex \(% of capex\)/i)).toHaveLength(2) // slider and number field
+    expect(screen.getAllByLabelText(/Discount Rate \(WACC\)/i)).toHaveLength(2) // slider and number field
   })
 
   it('shows the methodology section explaining NPV, payback, and sensitivity', () => {
@@ -162,7 +171,7 @@ describe('ROICalculator', () => {
       },
     }
     renderCalc()
-    const frameworksSlider = screen.getByLabelText(/Applicable Frameworks/i) as HTMLInputElement
+    const frameworksSlider = sliderByLabel(/Applicable Frameworks/i)
     // Only 2 of the 3 compliance impacts have requiresPQC=true; default should be 2.
     expect(frameworksSlider.value).toBe('2')
   })
@@ -173,20 +182,20 @@ describe('ROICalculator', () => {
       complianceSelections: ['ISO 27001', 'FedRAMP', 'SOC 2'],
     }
     renderCalc()
-    const frameworksSlider = screen.getByLabelText(/Applicable Frameworks/i) as HTMLInputElement
+    const frameworksSlider = sliderByLabel(/Applicable Frameworks/i)
     expect(frameworksSlider.value).toBe('3')
   })
 
   it('falls back to industry frameworks length when neither assessment nor selections exist', () => {
     // baseMockData has 5 frameworksByIndustry and empty complianceSelections
     renderCalc()
-    const frameworksSlider = screen.getByLabelText(/Applicable Frameworks/i) as HTMLInputElement
+    const frameworksSlider = sliderByLabel(/Applicable Frameworks/i)
     expect(frameworksSlider.value).toBe('5')
   })
 
   it('recomputes the quantum multiplier when the HNDL slider changes', () => {
     renderCalc()
-    const hndlSlider = screen.getByLabelText(/HNDL Exposure/i) as HTMLInputElement
+    const hndlSlider = sliderByLabel(/HNDL Exposure/i)
     // Default 50/50/50 = 2.5x — rendered in a <span> next to "quantum amp".
     expect(screen.getByText(/^2\.50×$/)).toBeInTheDocument()
     fireEvent.change(hndlSlider, { target: { value: '100' } })

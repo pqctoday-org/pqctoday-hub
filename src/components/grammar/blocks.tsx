@@ -13,6 +13,8 @@ import { cn } from '@/lib/utils'
 import { formatNumberOrMissing } from '@/lib/format'
 import { StickerCard } from '@/components/storybook'
 import { BlockFrame, type BlockStateProps } from './BlockFrame'
+import { Chip } from './Chip'
+import type { ChipWord } from './chipRegistry'
 import { RecordRow, ListFooter, type RecordRowProps } from './parts'
 import { RoleButton } from './RoleButton'
 import { verbLabel } from './verbs'
@@ -245,6 +247,10 @@ export interface StatTile {
   /** A tile that filters is a button linking to the list it counts. */
   onSelect?: () => void
   pressed?: boolean
+  /** Where the number came from (Origin chip, family 7); every number a Business tool shows has one. */
+  origin?: { word: ChipWord<'origin'>; from?: string }
+  /** `data-testid` of the value, so a test can read the number without its label. */
+  valueTestId?: string
 }
 
 export interface StatTilesProps extends BlockBase {
@@ -260,8 +266,11 @@ export function StatTiles({ tiles, ...frame }: StatTilesProps) {
           const inner = (
             <>
               <span className="type-eyebrow">{t.label}</span>
-              <span className="type-section-title">{t.value}</span>
+              <span className="type-section-title" data-testid={t.valueTestId}>
+                {t.value}
+              </span>
               {t.hint && <span className="type-small text-muted-foreground">{t.hint}</span>}
+              {t.origin && <Chip family="origin" word={t.origin.word} from={t.origin.from} />}
             </>
           )
           return (

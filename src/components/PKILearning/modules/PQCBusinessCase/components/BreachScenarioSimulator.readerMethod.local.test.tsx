@@ -30,7 +30,8 @@ async function downloadMarkdown(format = '.md') {
   })
   vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
-  fireEvent.click(screen.getByRole('button', { name: format }))
+  fireEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: format === '.csv' ? 'CSV' : 'Markdown' }))
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(String(reader.result))
@@ -46,7 +47,7 @@ describe('Breach scenario UI and actual Markdown retain method limits', () => {
         <BreachScenarioSimulator />
       </MemoryRouter>
     )
-    fireEvent.change(screen.getByLabelText('Years of Stored Data (HNDL)'), {
+    fireEvent.change(screen.getAllByLabelText('Years of Stored Data (HNDL)')[0], {
       target: { value: '20' },
     })
     expect(
@@ -77,7 +78,7 @@ it('loads the fictional scenario and exports its actual inputs and results as CS
     </MemoryRouter>
   )
   fireEvent.click(screen.getByRole('button', { name: 'Load fictional finance scenario' }))
-  expect(screen.getByLabelText('Years of Stored Data (HNDL)')).toHaveValue('5')
+  expect(screen.getAllByLabelText('Years of Stored Data (HNDL)')[0]).toHaveValue('5')
   const csv = await downloadMarkdown('.csv')
   expect(csv).toContain('Scenario,Industry,Finance & Banking,')
   expect(csv).toContain('Input,annualBreachProbPct,10,model input')

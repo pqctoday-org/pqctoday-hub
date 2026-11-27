@@ -29,7 +29,7 @@ describe('Analogical illustrative calculation attribution', () => {
     const initial = save.mock.calls[0][0]
     expect(initial.data).toContain('| Analogical (illustrative anchor) | $10.8M |')
     expect(initial.data).toContain('× 1.0× complexity × 250 systems + $3.3M')
-    fireEvent.change(screen.getByLabelText(/Complexity \/ legacy factor/), {
+    fireEvent.change(screen.getAllByLabelText(/Complexity \/ legacy factor/)[0], {
       target: { value: '2' },
     })
     expect(

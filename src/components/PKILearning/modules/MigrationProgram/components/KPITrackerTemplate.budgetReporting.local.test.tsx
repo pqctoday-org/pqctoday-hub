@@ -221,7 +221,8 @@ it('saves and reopens exact raw finance inputs without adopting an old readiness
   const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
   const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
   try {
-    fireEvent.click(screen.getByRole('button', { name: '.csv' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'CSV' }))
     const csv = await new Promise<string>((resolve) => {
       const reader = new FileReader()
       reader.onload = () => resolve(String(reader.result))
@@ -305,7 +306,8 @@ async function exportAs(button: '.csv' | '.md'): Promise<string> {
   const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
   const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
   try {
-    fireEvent.click(screen.getByRole('button', { name: button }))
+    fireEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: button === '.csv' ? 'CSV' : 'Markdown' }))
     return await new Promise<string>((resolve) => {
       const reader = new FileReader()
       reader.onload = () => resolve(String(reader.result))

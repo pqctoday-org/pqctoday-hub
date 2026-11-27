@@ -37,8 +37,7 @@ afterEach(() => vi.useRealTimers())
 const box = (name: string) =>
   screen.getByRole('checkbox', { name: new RegExp(`^Review topic: ${name}`) })
 const clear = () => screen.getByRole('button', { name: 'Clear untouched topic suggestions' })
-const saveNow = () =>
-  fireEvent.click(screen.getByRole('button', { name: /^Save$|^Saved(?: · edited since)?$/ }))
+const saveNow = () => fireEvent.click(screen.getByRole('button', { name: /^Save$/ }))
 type SavedAuditDocument = Omit<ExecutiveDocument, 'inputs'> & {
   inputs: {
     checklistData: ArtifactFormData

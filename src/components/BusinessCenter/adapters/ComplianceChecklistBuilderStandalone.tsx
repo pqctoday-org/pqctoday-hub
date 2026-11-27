@@ -502,6 +502,7 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
     <div className="space-y-4">
       {sources.length > 0 && (
         <PreFilledBanner
+          sources={sources}
           summary={`Seeded from ${sources.join(' + ')}.${
             trackedFrameworks.length > 0
               ? " Clear also removes the answers in the starred frameworks' sections."

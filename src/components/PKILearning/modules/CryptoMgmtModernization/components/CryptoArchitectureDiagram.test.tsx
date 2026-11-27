@@ -184,7 +184,7 @@ describe('CryptoArchitectureDiagram generic starter sample', () => {
   it('labels the sample again after the assessment rows are cleared', () => {
     seed.useCases = ['TLS/HTTPS']
     render(<CryptoArchitectureDiagram />)
-    fireEvent.click(screen.getByRole('button', { name: 'Clear all' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start blank' }))
     expect(nameOf('app-1')).toBe('Customer-facing web app')
     expect(screen.getByText(EXAMPLE_NOTE)).toBeInTheDocument()
   })

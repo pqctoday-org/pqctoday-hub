@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { OriginChip, PairedSlider } from '@/components/grammar'
 import { inventoryCoverageText, SYSTEMS_INVENTORIED } from './inventoryCoverage'
 import React, { useState, useCallback, useMemo, useEffect, useId } from 'react'
 import { ChevronDown, ChevronUp, Lock, Target } from 'lucide-react'
@@ -13,6 +14,7 @@ import {
 } from './scorecardCoverage'
 import {
   currentKpiValueOrigin,
+  kpiOriginChipWord,
   kpiValueOriginLabel,
   type KpiValueSource,
   type KpiValueOrigin,
@@ -533,9 +535,13 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
               {weightedTotal}
             </p>
             <p className="text-sm text-muted-foreground mt-1">/100</p>
+            <OriginChip word="Model" className="mt-2" />
           </>
         ) : (
-          <p className="text-xl md:text-2xl font-bold text-muted-foreground">Not yet available</p>
+          <>
+            <p className="text-xl md:text-2xl font-bold text-muted-foreground">Not yet available</p>
+            <OriginChip word="Needs data ›" className="mt-2" />
+          </>
         )}
         <p className="text-sm text-muted-foreground mt-2">
           Scored-value coverage: {Math.round(scoredValueCoverage * 100)}% of the weight of the KPIs
@@ -569,14 +575,17 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
               {dimensions.map((d) => (
                 <div key={`w-${d.id}`} className="flex items-center gap-3 text-xs">
                   <span className="w-48 truncate text-muted-foreground">{d.label}</span>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
+                  <PairedSlider
+                    id={`kpi-weight-${d.id}`}
+                    label={`${d.label} weight`}
+                    hideLabel
+                    min={0}
+                    max={100}
                     value={Math.round(effectiveWeight(d) * 100)}
-                    onChange={(e) => handleWeightChange(d.id, parseInt(e.target.value, 10) / 100)}
-                    className="flex-1 accent-primary"
+                    onChange={(n) => handleWeightChange(d.id, n / 100)}
+                    suffix="%"
                     disabled={d.disabled || d.reportingOnly}
+                    className="min-w-0 flex-1"
                   />
                   <span className="w-12 text-right font-mono">
                     {d.reportingOnly
@@ -644,7 +653,10 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                     {d.label}
                   </p>
                   <p className="text-xs text-muted-foreground">{d.description}</p>
-                  <p className="text-[11px] text-muted-foreground mt-1">Origin: {originLabel(d)}</p>
+                  <p className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                    <OriginChip word={kpiOriginChipWord(valueOrigin(d), d.disabled)} />
+                    <span>Origin: {originLabel(d)}</span>
+                  </p>
                 </div>
                 <div className="flex items-center gap-2">
                   {pending ? (
@@ -733,14 +745,15 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                     />
                   )}
                   {d.userOverride !== false && (
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
+                    <PairedSlider
+                      id={`kpi-score-${d.id}`}
+                      label={`${d.label} score`}
+                      hideLabel
+                      min={0}
+                      max={100}
                       value={score}
-                      onChange={(e) => handleScoreChange(d.id, parseInt(e.target.value))}
-                      className="w-24 accent-primary"
-                      aria-label={`${d.label} score`}
+                      onChange={(n) => handleScoreChange(d.id, n)}
+                      className="w-64 shrink-0"
                     />
                   )}
                 </div>

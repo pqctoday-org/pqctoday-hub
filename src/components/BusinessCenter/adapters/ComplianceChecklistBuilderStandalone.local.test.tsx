@@ -81,7 +81,7 @@ describe('Clear all removes seeded frameworks from every output', () => {
     }
     renderTool()
     expect(screen.getByRole('heading', { name: 'CNSA 2.0' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Clear all' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start blank' }))
     expect(screen.queryByRole('heading', { name: 'CNSA 2.0' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(savedMarkdown()).not.toContain('CNSA 2.0')
@@ -104,7 +104,7 @@ describe('Clear all removes seeded frameworks from every output', () => {
       target: { value: 'Canada' },
     })
     expect(screen.getByText(/Clear also removes the answers/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Clear all' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start blank' }))
     // Seeded value is cleared; the learner's own notes and overwritten value stay.
     expect(screen.getByRole('textbox', { name: 'Industry' })).toHaveValue('')
     expect(screen.getByRole('textbox', { name: 'Primary jurisdiction' })).toHaveValue('Canada')

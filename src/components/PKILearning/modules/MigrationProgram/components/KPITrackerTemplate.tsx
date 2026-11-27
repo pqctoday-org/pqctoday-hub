@@ -561,15 +561,20 @@ export const KPITrackerTemplate: React.FC<KPITrackerTemplateProps> = ({ roadmapO
   return (
     <div className="space-y-6">
       {savedInputs && (
-        <PreFilledBanner summary="Restored your last saved scores, weights, and start year." />
+        <PreFilledBanner
+          sources={['your last saved scores']}
+          summary="Restored your last saved scores, weights, and start year."
+        />
       )}
       {seedSources.length > 0 && (
         <PreFilledBanner
+          sources={seedSources}
           summary={`Planning context: ${seedSources.join(' + ')}. Verify its scope before interpreting scores.`}
         />
       )}
       {effectiveRoadmapOutput?.earliestYear != null && (
         <PreFilledBanner
+          sources={['your roadmap']}
           summary={`Start year set to ${effectiveRoadmapOutput.earliestYear} from your roadmap (earliest milestone, ${roadmapOutput ? 'Step 1' : 'last Roadmap Builder export'}). Adjust below if needed.`}
         />
       )}

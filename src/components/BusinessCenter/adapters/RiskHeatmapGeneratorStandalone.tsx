@@ -87,6 +87,7 @@ export function RiskHeatmapGeneratorStandalone() {
     <div className="space-y-3">
       {seededFromAssessment && (
         <PreFilledBanner
+          sources={['your Risk Register']}
           summary={`Heatmap reflects ${riskEntries.length} risk entr${riskEntries.length !== 1 ? 'ies' : 'y'} from your Risk Register${sources.length ? ` (seeded from ${sources.join(' + ')})` : ''}.`}
           onClear={() => setRiskEntries(DEFAULT_RISK_ENTRIES)}
         />

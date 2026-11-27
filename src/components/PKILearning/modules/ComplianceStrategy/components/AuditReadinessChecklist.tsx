@@ -702,7 +702,10 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
         draft.prefillOwnership.cleared) && (
         <div className="space-y-2">
           {seedSources.length > 0 && draft.prefillOwnership.untouchedInserted.length > 0 && (
-            <PreFilledBanner summary={`Planning context: ${seedSources.join(' + ')}.`} />
+            <PreFilledBanner
+              sources={seedSources}
+              summary={`Planning context: ${seedSources.join(' + ')}.`}
+            />
           )}
           <Button
             type="button"
@@ -758,6 +761,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
 
       {selectedJurisdictions && selectedJurisdictions.length > 0 && (
         <PreFilledBanner
+          sources={selectedJurisdictions}
           summary={`Planning context: ${selectedJurisdictions.join(', ')}. These planning topics apply across jurisdictions; review jurisdiction-specific obligations in the Compliance Timeline or /compliance.`}
         />
       )}
