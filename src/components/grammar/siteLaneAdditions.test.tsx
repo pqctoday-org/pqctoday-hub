@@ -10,6 +10,8 @@ import {
   NumberedSection,
   PageHeader,
   ProseBlock,
+  StepStrip,
+  Workbench,
   roleButtonClass,
 } from './index'
 import { MemoryRouter, useLocation } from 'react-router'
@@ -159,5 +161,74 @@ describe('CardGrid action options', () => {
     expect(external).toHaveAttribute('target', '_blank')
     expect(external).toHaveAttribute('rel', 'noopener noreferrer')
     expect(screen.getByRole('link', { name: 'Open page' })).toHaveAttribute('href', '/revisions')
+  })
+})
+
+describe('StepStrip, vertical with detail, mark, extra and trailing', () => {
+  it('stacks the stages, names each circle, and shows the second line, the marker and the trailing node', () => {
+    const onSelect = vi.fn()
+    render(
+      <StepStrip
+        label="Phases"
+        orientation="vertical"
+        currentId="p1"
+        doneIds={['p0']}
+        onSelect={onSelect}
+        steps={[
+          { id: 'p0', label: 'Mandate', mark: '0', detail: 'cleared · Aware' },
+          {
+            id: 'p1',
+            label: 'Discovery',
+            mark: '1',
+            detail: 'active · Unaware',
+            extra: <span>parallel with 2</span>,
+            trailing: <span>ring</span>,
+          },
+        ]}
+      />
+    )
+    const list = screen.getByRole('list', { name: 'Phases' })
+    expect(list.className).toContain('flex-col')
+    expect(screen.getByText('active · Unaware')).toBeInTheDocument()
+    expect(screen.getByText('parallel with 2')).toBeInTheDocument()
+    expect(screen.getByText('ring')).toBeInTheDocument()
+    // The current stage is the step; a done stage carries a tick (its circle shows no number).
+    expect(screen.getByRole('button', { name: /Discovery/ }).closest('li')).toHaveAttribute(
+      'aria-current',
+      'step'
+    )
+    expect(screen.getByText('(done)')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Discovery/ }))
+    expect(onSelect).toHaveBeenCalledWith('p1')
+  })
+
+  it('keeps the default row and the position numbers without the new props', () => {
+    render(
+      <StepStrip
+        label="Stages"
+        currentId="a"
+        steps={[
+          { id: 'a', label: 'One' },
+          { id: 'b', label: 'Two' },
+        ]}
+      />
+    )
+    expect(screen.getByRole('list', { name: 'Stages' }).className).toContain('overflow-x-auto')
+    expect(screen.getByText('2')).toBeInTheDocument()
+  })
+})
+
+describe('Workbench with no instrument yet', () => {
+  it('gives the controls the whole width and draws no instrument column', () => {
+    const { rerender } = render(
+      <Workbench title="Move" controls={<p>Options</p>} run={null} instrument={null} />
+    )
+    expect(document.querySelector('[data-workbench="instrument"]')).toBeNull()
+    expect(document.querySelector('[data-workbench="controls"]')).not.toBeNull()
+    rerender(
+      <Workbench title="Move" controls={<p>Options</p>} run={null} instrument={<p>Outcome</p>} />
+    )
+    expect(document.querySelector('[data-workbench="instrument"]')).not.toBeNull()
+    expect(screen.getByText('Outcome')).toBeInTheDocument()
   })
 })

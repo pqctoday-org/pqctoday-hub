@@ -155,3 +155,4 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
   that only names its sources) and `SeededFromLine.details` is new (what was seeded, closed until asked for); new exports `PairedSlider`, `PickerField`, `SwitchField`,
   `NO_CHOICE_LABEL`, `SEGMENTED_MAX` and `DOWNLOAD_FORMAT_LABELS`; new optional `PairedSlider.hideLabel` and `PairedSlider.rangeTarget`; new optional `Crumb.onNavigate`
   (a breadcrumb link that moves inside the app).
+- 4.229.0 (site pages, Simulation): `StepStrip` takes optional `orientation` (`vertical` stacks the stages in a column beside a panel), and `StripStep` takes optional `mark` (the circle's glyph, for a phase numbered from 0 or a closing stage), `detail` (a second line), `extra` (a marker after the label) and `trailing` (a node at the end, such as a progress ring). `Workbench` draws no instrument column when `instrument` is `null`: the controls then take the whole width.
