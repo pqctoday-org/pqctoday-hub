@@ -57,7 +57,7 @@ describe('embed widgets — render smoke tests (inside an outer router)', () => 
 
   it('C5 slice: ProtocolMatrixEmbed mounts the Protocol Support matrix', () => {
     renderEmbedded(<ProtocolMatrixEmbed />)
-    expect(screen.getByText(/PQC Protocol Support Matrix/i)).toBeInTheDocument()
+    expect(screen.getAllByText(/PQC Protocol Support Matrix/i).length).toBeGreaterThan(0)
   })
 
   it('Migrate: MigrateWorkbenchEmbed mounts the NEW Migration Workbench, not the legacy catalog', () => {

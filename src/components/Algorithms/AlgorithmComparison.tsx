@@ -1,6 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React from 'react'
-import { motion } from 'framer-motion'
+/**
+ * The Transition Guide: one data table (block 2) of classical algorithms and the post-quantum paths
+ * a reader can start from. A row opens the one record viewer; a pick box adds a row to the
+ * comparison. On a phone the wizard comes first and the full list follows as record cards.
+ */
+import React, { useEffect, useMemo, useState } from 'react'
+import { ArrowLeft } from 'lucide-react'
+import {
+  Chip,
+  DataTable,
+  KnowledgeRecordViewer,
+  RoleButton,
+  type DataColumn,
+  type ViewerExtra,
+} from '@/components/grammar'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   getTransitionFunctionGroup,
   transitionFunctionLabel,
@@ -11,23 +25,7 @@ import {
   loadPQCAlgorithmsData,
   type AlgorithmDetail,
 } from '../../data/pqcAlgorithmsData'
-import {
-  Shield,
-  Lock,
-  FileSignature,
-  Hash,
-  Key,
-  ArrowRight,
-  ArrowUpDown,
-  ArrowUp,
-  ArrowDown,
-} from 'lucide-react'
-import { Button } from '../ui/button'
-import { FilterDropdown } from '@/components/common/FilterDropdown'
-import clsx from 'clsx'
-import { useState, useEffect, useMemo } from 'react'
 import { logEvent } from '../../utils/analytics'
-import { MobileAlgorithmList } from './MobileAlgorithmList'
 import { MobileTransitionWizard } from './MobileTransitionWizard'
 import { transitionMatchesHighlight, transitionRowId } from './highlightMatch'
 import { AlgoCtaStrip } from './AlgoCtaStrip'
@@ -35,8 +33,10 @@ import { compareMissingLast, isMissingDataLabel } from '@/components/ui/missingD
 import { MissingAwareText } from '@/components/ui/NeedsDataCue'
 import { AlgorithmCheckButton } from './AlgorithmCheckButton'
 import { jurisdictionStanceForRegion, type JurisdictionStance } from './cnsa20'
-import { isCertifiedTier, tierBadge, tierBadgeClasses } from '../../data/algorithmStatusTier'
+import { isCertifiedTier } from '../../data/algorithmStatusTier'
+import { tierChip } from './algorithmChips'
 import { transitionConsequence } from '@/data/algorithmConsequence'
+import { slugify } from '@/components/grammar'
 import {
   DATE_SOURCE_NOT_RECORDED_NOTE,
   TRANSITION_GUIDANCE_NOTE,
@@ -62,17 +62,28 @@ function jurisdictionStanceLabel(stance: JurisdictionStance): string {
   }
 }
 
-/** Tailwind classes for a jurisdiction stance chip. */
-function jurisdictionStanceChip(stance: JurisdictionStance): string {
-  switch (stance) {
-    case 'require':
-    case 'recommend':
-      return 'bg-status-warning/10 text-status-warning border-status-warning/30'
-    case 'prefer-pure':
-      return 'bg-status-success/10 text-status-success border-status-success/30'
-    default:
-      return 'bg-status-info/10 text-status-info border-status-info/30'
-  }
+const HYBRID_FUNCTIONS = new Set<string>([
+  'Hybrid KEM',
+  'Hybrid KEM (HPKE)',
+  'Hybrid KEM with Access Control',
+  'Composite KEM',
+  'Composite Signature',
+])
+
+/** The tag a transition has in the knowledge file: the slug of its classical algorithm, key size and function. */
+export function transitionKnowledgeTag(
+  t: Pick<AlgorithmTransition, 'classical' | 'keySize' | 'function'>
+) {
+  return `transition:${slugify([t.classical, t.keySize ?? '', t.function].join(' '))}`
+}
+
+const pqcNameOf = (t: AlgorithmTransition) => t.pqc.split(/\s*\(/)[0].trim()
+
+interface TransitionRow {
+  t: AlgorithmTransition
+  /** Unique per row: rows that share a classical algorithm and function share a knowledge tag. */
+  tag: string
+  id: string
 }
 
 interface AlgorithmComparisonProps {
@@ -80,14 +91,82 @@ interface AlgorithmComparisonProps {
   /** True when the highlight came from a ?highlight= link (not a role
    *  default): on a phone, open the full list on that row instead of the wizard. */
   highlightFromLink?: boolean
-  /** transitionRowId of the ?transition-linked row: highlighted on its own,
-   *  independent of any ?highlight names. */
+  /** transitionRowId of the ?transition-linked row: marked and opened in the viewer. */
   selectedRowId?: string | null
   filteredData: AlgorithmTransition[]
   compareSet: Set<string>
   compareType: 'KEM' | 'Signature' | null
   maxCompareReached: boolean
   onToggleTransitionRow: (t: AlgorithmTransition) => void
+  /** The page keeps the open row in its address (?transition=); without it the open row is local. */
+  onOpenRow?: (t: AlgorithmTransition) => void
+  onCloseRow?: () => void
+}
+
+/** What the viewer shows for one transition row: its own path, dates, source notes and actions. */
+function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undefined): ViewerExtra {
+  const pqcName = pqcNameOf(t)
+  const consequence = transitionConsequence(t.classical, pqcName)
+  const stance = HYBRID_FUNCTIONS.has(t.function) ? jurisdictionStanceForRegion(t.region) : null
+  const source = transitionDateSource(t.deprecationDate, t.region)
+  return {
+    status: t.status ? tierChip(t.statusTier) : undefined,
+    omitFacts: [
+      'pqc_replacement',
+      'Region',
+      'Deprecation_Date_Label',
+      'Standardization_Date_Label',
+    ],
+    facts: [
+      {
+        key: 'classical',
+        label: 'Classical algorithm',
+        value: [t.classical, t.keySize].filter(Boolean).join(' '),
+        full: true,
+      },
+      {
+        key: 'pqc',
+        label: 'Candidate PQC path',
+        value: t.pqc || 'No reviewed replacement recorded',
+        full: true,
+      },
+      { key: 'region', label: 'Region', value: t.region, full: true },
+      {
+        key: 'deprecation',
+        label: 'Transition date',
+        value: t.deprecationDate || 'No reviewed transition date recorded',
+        full: true,
+      },
+      {
+        key: 'standard',
+        label: t.statusTier === 'final' ? 'Standard published' : 'Standards status',
+        value: t.standardizationDate || 'not recorded in this catalogue',
+        full: true,
+      },
+    ].filter((f) => f.value),
+    detail: (
+      <div className="flex flex-col gap-2">
+        {consequence && <p className="type-small text-muted-foreground">{consequence.sentence}</p>}
+        {stance && (
+          <Chip
+            family="category"
+            word={jurisdictionStanceLabel(stance.stance)}
+            title={stance.note}
+          />
+        )}
+        {source === 'nist-ir-8547' && (
+          <p className="type-small text-muted-foreground">{TRANSITION_GUIDANCE_NOTE}</p>
+        )}
+        {source === 'not-recorded' && (
+          <p className="type-small text-muted-foreground">{DATE_SOURCE_NOT_RECORDED_NOTE}</p>
+        )}
+        <AlgoCtaStrip
+          algoName={pqcName}
+          trailing={detail ? <AlgorithmCheckButton algorithm={detail} /> : null}
+        />
+      </div>
+    ),
+  }
 }
 
 export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
@@ -99,19 +178,22 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
   compareType,
   maxCompareReached,
   onToggleTransitionRow,
+  onOpenRow,
+  onCloseRow,
 }) => {
   const [pqcDetailMap, setPqcDetailMap] = useState<Map<string, AlgorithmDetail>>(new Map())
   const [isLoading, setIsLoading] = useState(true)
-  // Phone: the wizard hides every row, so a ?highlight link (search, Learn,
-  // role boards) opens the full list on the highlighted row instead. A new
-  // link arriving while mounted does the same. Role-default highlights
-  // (executive/curious) keep the wizard.
+  // Phone: the wizard hides every row, so a ?highlight link (search, Learn, role boards) opens the
+  // full list on the highlighted row instead. A new link arriving while mounted does the same.
+  // Role-default highlights (executive/curious) keep the wizard.
   const [showFullTable, setShowFullTable] = useState(highlightFromLink)
   const [prevFromLink, setPrevFromLink] = useState(highlightFromLink)
   if (highlightFromLink !== prevFromLink) {
     setPrevFromLink(highlightFromLink)
     if (highlightFromLink) setShowFullTable(true)
   }
+  const [localOpenId, setLocalOpenId] = useState<string | null>(null)
+  const openId = onOpenRow ? selectedRowId : localOpenId
 
   useEffect(() => {
     loadPQCAlgorithmsData()
@@ -127,35 +209,19 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
       })
   }, [])
 
-  // Column widths state (in pixels)
-  const [columnWidths, setColumnWidths] = useState({
-    function: 180,
-    classical: 220,
-    pqc: 260,
-    region: 130,
-    status: 150,
-    deprecation: 320,
-  })
+  const [sort, setSort] = useState<{ key: SortColumn; dir: 'asc' | 'desc' } | null>(null)
+  const sortColumn = sort?.key ?? null
+  const sortDirection: SortDirection = sort?.dir ?? null
 
-  // Sorting state
-  const [sortColumn, setSortColumn] = useState<SortColumn | null>(null)
-  const [sortDirection, setSortDirection] = useState<SortDirection>(null)
-
-  // Resize state
-  const [resizingColumn, setResizingColumn] = useState<SortColumn | null>(null)
-  const [startX, setStartX] = useState(0)
-  const [startWidth, setStartWidth] = useState(0)
-
-  // Sort the data
   const sortedData = useMemo(() => {
-    if (!sortColumn || !sortDirection) return filteredData
-    const dir = sortDirection === 'asc' ? 1 : -1
+    if (!sort) return filteredData
+    const dir = sort.dir === 'asc' ? 1 : -1
     // The text a row is ordered by in this column; null when the row has nothing there (a blank, one
     // of the four missing-data words, or a deprecation date with no year). Such rows sort last in
     // both directions (see missingData.ts).
-    const orderKey = (row: (typeof filteredData)[number]): string | null => {
+    const orderKey = (row: AlgorithmTransition): string | null => {
       let value = ''
-      switch (sortColumn) {
+      switch (sort.key) {
         case 'function':
           value = row.function
           break
@@ -166,7 +232,6 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
           value = row.pqc
           break
         case 'deprecation': {
-          // Extract first year for sorting
           const year = row.deprecationDate.match(/\d{4}/)?.[0]
           if (!year) return null
           // Entries with "Deprecated" phase sort before "Disallowed"-only (more urgent)
@@ -188,601 +253,281 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
         x.localeCompare(y, undefined, { numeric: true })
       )
     )
-  }, [filteredData, sortColumn, sortDirection])
+  }, [filteredData, sort])
 
-  // Handle sort click
-  const handleSort = (column: SortColumn) => {
-    let newDirection: SortDirection = 'asc'
-    if (sortColumn === column) {
-      // Cycle through: asc -> desc -> null
-      if (sortDirection === 'asc') {
-        newDirection = 'desc'
-      } else if (sortDirection === 'desc') {
-        newDirection = null
-      }
-    }
+  const rows: TransitionRow[] = useMemo(
+    () =>
+      sortedData.map((t, i) => ({
+        t,
+        id: transitionRowId(t),
+        tag: `${transitionKnowledgeTag(t)}~${i}`,
+      })),
+    [sortedData]
+  )
 
-    setSortColumn(newDirection ? column : null)
-    setSortDirection(newDirection)
-
-    if (newDirection) {
-      logEvent('Algorithms', 'Sort', `${column} (${newDirection})`)
-    }
+  // Cycle through: ascending, descending, unsorted.
+  const handleSort = (key: string) => {
+    const column = key as SortColumn
+    const next: typeof sort =
+      sort?.key !== column
+        ? { key: column, dir: 'asc' }
+        : sort.dir === 'asc'
+          ? { key: column, dir: 'desc' }
+          : null
+    setSort(next)
+    if (next) logEvent('Algorithms', 'Sort', `${column} (${next.dir})`)
   }
 
-  // Handle resize start
-  const handleResizeStart = (column: SortColumn, e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setResizingColumn(column)
-    setStartX(e.clientX)
-    // eslint-disable-next-line security/detect-object-injection
-    setStartWidth(columnWidths[column])
-  }
+  const isMarked = (r: TransitionRow) =>
+    (!!selectedRowId && r.id === selectedRowId) ||
+    (!!highlightAlgorithms &&
+      Array.from(highlightAlgorithms).some((h) => transitionMatchesHighlight(r.t, h)))
 
-  // Handle resize move
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (resizingColumn) {
-        const diff = e.clientX - startX
-        const newWidth = Math.max(150, startWidth + diff) // Min width 150px
-        setColumnWidths((prev) => ({
-          ...prev,
-          [resizingColumn]: newWidth,
-        }))
-      }
-    }
-
-    const handleMouseUp = () => {
-      setResizingColumn(null)
-    }
-
-    if (resizingColumn) {
-      document.addEventListener('mousemove', handleMouseMove)
-      document.addEventListener('mouseup', handleMouseUp)
-    }
-
-    return () => {
-      document.removeEventListener('mousemove', handleMouseMove)
-      document.removeEventListener('mouseup', handleMouseUp)
-    }
-  }, [resizingColumn, startX, startWidth])
-
-  // Render sort icon
-  const renderSortIcon = (column: SortColumn) => {
-    if (sortColumn !== column) {
-      return <ArrowUpDown size={16} className="opacity-40" />
-    }
-    if (sortDirection === 'asc') {
-      return <ArrowUp size={16} className="text-primary" />
-    }
-    return <ArrowDown size={16} className="text-primary" />
-  }
-
-  return (
-    <div className="mb-12">
-      <h2 className="text-2xl font-bold mb-6 flex items-center gap-2 font-display text-heading">
-        <Shield className="text-primary" />
-        Algorithm Transition
-      </h2>
-      <div className="mb-4 rounded-lg border border-status-info/30 bg-status-info/5 p-3 text-sm leading-relaxed text-foreground/85">
-        <strong className="text-foreground">A migration path is not a drop-in replacement.</strong>{' '}
-        A KEM establishes key material; it does not encrypt application data by itself. Use these
-        rows to start a comparison, then check the protocol construction, API and object model, key
-        lifecycle, message and certificate sizes, implementation support, and validation needs.
-        Empty cells mean no reviewed path or date is recorded—not “no change required.”
-      </div>
-
-      {isLoading ? (
-        <div className="glass-panel p-12 flex items-center justify-center">
-          <div className="flex flex-col items-center gap-4">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-            <p className="text-muted-foreground">Loading algorithms data...</p>
-          </div>
-        </div>
-      ) : (
-        <>
-          {/* Mobile View */}
-          <div className="md:hidden flex flex-col gap-4 mb-4">
-            {showFullTable ? (
-              <>
-                <div className="bg-muted/30 p-3 rounded-2xl border border-border flex items-center justify-between">
-                  <span className="text-sm font-medium text-muted-foreground mr-2 shrink-0">
-                    Sort by:
-                  </span>
-                  <FilterDropdown
-                    items={[
-                      { id: 'none-none', label: 'Default' },
-                      { id: 'deprecation-asc', label: 'Urgency (Earliest first)' },
-                      { id: 'deprecation-desc', label: 'Urgency (Latest first)' },
-                      { id: 'function-asc', label: 'Function (A-Z)' },
-                      { id: 'classical-asc', label: 'Classical Algorithm (A-Z)' },
-                      { id: 'pqc-asc', label: 'Candidate PQC path (A-Z)' },
-                    ]}
-                    selectedId={`${sortColumn || 'none'}-${sortDirection || 'none'}`}
-                    onSelect={(value) => {
-                      const [col, dir] = value.split('-')
-                      if (col === 'none') {
-                        setSortColumn(null)
-                        setSortDirection(null)
-                      } else {
-                        setSortColumn(col as SortColumn)
-                        setSortDirection(dir as SortDirection)
-                        if (col) {
-                          logEvent('Algorithms', 'Sort Mobile', `${col} (${dir})`)
-                        }
-                      }
-                    }}
-                    ariaLabel="Sort by"
-                    hideDefaultOption
-                    noContainer
-                    className="flex-1 min-w-0"
-                  />
-                </div>
-                <MobileAlgorithmList
-                  data={sortedData}
-                  pqcDetailMap={pqcDetailMap}
-                  highlightAlgorithms={highlightAlgorithms}
-                  selectedRowId={selectedRowId}
-                  onBackToWizard={() => setShowFullTable(false)}
-                />
-              </>
-            ) : (
-              <MobileTransitionWizard
-                data={sortedData}
-                pqcDetailMap={pqcDetailMap}
-                onShowFullTable={() => setShowFullTable(true)}
+  const columns: DataColumn<TransitionRow>[] = [
+    {
+      key: 'function',
+      header: 'Function',
+      sortable: true,
+      phone: 'meta',
+      render: (r) => transitionFunctionLabel(r.t.function),
+      phoneText: (r) => transitionFunctionLabel(r.t.function),
+    },
+    {
+      key: 'classical',
+      header: 'Classical algorithm',
+      sortable: true,
+      phone: 'title',
+      phoneText: (r) => `${r.t.classical} → ${pqcNameOf(r.t) || 'no reviewed replacement'}`,
+      render: (r) => (
+        <span className="flex flex-col items-start gap-1">
+          <span className="font-semibold">{r.t.classical}</span>
+          {r.t.keySize && <Chip family="category" word={r.t.keySize} />}
+        </span>
+      ),
+    },
+    {
+      key: 'pqc',
+      header: 'Candidate PQC path',
+      sortable: true,
+      className: 'min-w-[14rem]',
+      render: (r) => {
+        const detail = pqcDetailMap.get(pqcNameOf(r.t).toLowerCase())
+        const consequence = transitionConsequence(r.t.classical, pqcNameOf(r.t))
+        return (
+          <span className="flex flex-col gap-1">
+            <span className="font-semibold">{r.t.pqc || 'No reviewed replacement recorded'}</span>
+            {consequence && (
+              <span className="type-small text-muted-foreground">{consequence.sentence}</span>
+            )}
+            {detail && (
+              <span className="flex flex-wrap gap-1">
+                {detail.securityLevel !== null && (
+                  <Chip family="category" word={`L${detail.securityLevel}`} />
+                )}
+                <span className="type-small text-muted-foreground">
+                  Public key: <MissingAwareText text={formatAlgorithmSize(detail, 'publicKey')} />
+                </span>
+              </span>
+            )}
+          </span>
+        )
+      },
+    },
+    {
+      key: 'region',
+      header: 'Region',
+      sortable: true,
+      phone: 'meta',
+      phoneText: (r) => r.t.region,
+      render: (r) => {
+        const stance = HYBRID_FUNCTIONS.has(r.t.function)
+          ? jurisdictionStanceForRegion(r.t.region)
+          : null
+        return (
+          <span className="flex flex-col items-start gap-1">
+            {r.t.region && <Chip family="category" word={r.t.region} />}
+            {stance && (
+              <Chip
+                family="category"
+                word={jurisdictionStanceLabel(stance.stance)}
+                title={stance.note}
               />
             )}
-          </div>
+          </span>
+        )
+      },
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      sortable: true,
+      phone: 'status',
+      render: (r) =>
+        r.t.status ? (
+          isCertifiedTier(r.t.statusTier) && r.t.statusUrl ? (
+            <a
+              href={r.t.statusUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex"
+            >
+              <Chip {...tierChip(r.t.statusTier)} title={`Catalogue status: ${r.t.status}`} />
+            </a>
+          ) : (
+            <Chip {...tierChip(r.t.statusTier)} title={`Catalogue status: ${r.t.status}`} />
+          )
+        ) : null,
+    },
+    {
+      key: 'deprecation',
+      header: 'Transition date',
+      sortable: true,
+      className: 'min-w-[14rem]',
+      render: (r) => {
+        const source = transitionDateSource(r.t.deprecationDate, r.t.region)
+        return (
+          <span className="flex flex-col gap-1">
+            <span>{r.t.deprecationDate || 'No reviewed transition date recorded'}</span>
+            {source === 'nist-ir-8547' && (
+              <span className="type-small text-muted-foreground" title={TRANSITION_GUIDANCE_NOTE}>
+                NIST IR 8547 (final)
+              </span>
+            )}
+            {source === 'not-recorded' && (
+              <span
+                className="type-small text-muted-foreground"
+                title={DATE_SOURCE_NOT_RECORDED_NOTE}
+              >
+                Date source not recorded for {r.t.region}
+              </span>
+            )}
+            <span className="type-small text-muted-foreground">
+              {r.t.statusTier === 'final' ? 'Standard published:' : 'Standards status:'}{' '}
+              {r.t.standardizationDate || 'not recorded in this catalogue'}
+            </span>
+          </span>
+        )
+      },
+    },
+  ]
 
-          {/* Desktop View */}
-          <div className="glass-panel hidden md:block overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse table-fixed">
-                <caption className="sr-only">
-                  Algorithm transition from classical to post-quantum cryptography, showing function
-                  type, classical algorithm, PQC alternative, and transition timeline
-                </caption>
-                <thead>
-                  <tr className="bg-muted text-muted-foreground text-sm uppercase tracking-wider border-b border-border">
-                    <th
-                      scope="col"
-                      aria-sort={
-                        sortColumn === 'function'
-                          ? sortDirection === 'asc'
-                            ? 'ascending'
-                            : 'descending'
-                          : 'none'
-                      }
-                      className="font-bold whitespace-nowrap relative hover:bg-muted/50 transition-colors select-none p-0"
-                      style={{ width: `${columnWidths.function}px` }}
-                    >
-                      <Button
-                        variant="ghost"
-                        type="button"
-                        onClick={() => handleSort('function')}
-                        aria-label={`Function column, ${sortColumn === 'function' ? `sorted ${sortDirection === 'asc' ? 'ascending' : 'descending'}` : 'not sorted'}, click to sort`}
-                        className="w-full h-full py-8 flex items-center justify-center gap-2 px-4 bg-transparent border-none text-inherit font-inherit cursor-pointer focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary/50"
-                      >
-                        <span>Function</span>
-                        {renderSortIcon('function')}
-                      </Button>
-                      <div
-                        aria-hidden="true"
-                        className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-primary/50 transition-colors"
-                        onMouseDown={(e) => handleResizeStart('function', e)}
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                    </th>
-                    <th
-                      scope="col"
-                      aria-sort={
-                        sortColumn === 'classical'
-                          ? sortDirection === 'asc'
-                            ? 'ascending'
-                            : 'descending'
-                          : 'none'
-                      }
-                      className="font-bold whitespace-nowrap relative hover:bg-muted/50 transition-colors select-none p-0"
-                      style={{ width: `${columnWidths.classical}px` }}
-                    >
-                      <Button
-                        variant="ghost"
-                        type="button"
-                        onClick={() => handleSort('classical')}
-                        aria-label={`Classical Algorithm column, ${sortColumn === 'classical' ? `sorted ${sortDirection === 'asc' ? 'ascending' : 'descending'}` : 'not sorted'}, click to sort`}
-                        className="w-full h-full py-8 flex items-center justify-center gap-2 px-4 bg-transparent border-none text-inherit font-inherit cursor-pointer focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary/50"
-                      >
-                        <span>Classical Algorithm</span>
-                        {renderSortIcon('classical')}
-                      </Button>
-                      <div
-                        aria-hidden="true"
-                        className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-primary/50 transition-colors"
-                        onMouseDown={(e) => handleResizeStart('classical', e)}
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                    </th>
-                    <th
-                      scope="col"
-                      aria-sort={
-                        sortColumn === 'pqc'
-                          ? sortDirection === 'asc'
-                            ? 'ascending'
-                            : 'descending'
-                          : 'none'
-                      }
-                      className="font-bold whitespace-nowrap relative hover:bg-muted/50 transition-colors select-none p-0"
-                      style={{ width: `${columnWidths.pqc}px` }}
-                    >
-                      <Button
-                        variant="ghost"
-                        type="button"
-                        onClick={() => handleSort('pqc')}
-                        aria-label={`Candidate PQC path column, ${sortColumn === 'pqc' ? `sorted ${sortDirection === 'asc' ? 'ascending' : 'descending'}` : 'not sorted'}, click to sort`}
-                        className="w-full h-full py-8 flex items-center justify-center gap-2 px-4 bg-transparent border-none text-inherit font-inherit cursor-pointer focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary/50"
-                      >
-                        <span>Candidate PQC path</span>
-                        {renderSortIcon('pqc')}
-                      </Button>
-                      <div
-                        aria-hidden="true"
-                        className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-primary/50 transition-colors"
-                        onMouseDown={(e) => handleResizeStart('pqc', e)}
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                    </th>
-                    <th
-                      scope="col"
-                      aria-sort={
-                        sortColumn === 'region'
-                          ? sortDirection === 'asc'
-                            ? 'ascending'
-                            : 'descending'
-                          : 'none'
-                      }
-                      className="font-bold whitespace-nowrap relative hover:bg-muted/50 transition-colors select-none p-0"
-                      style={{ width: `${columnWidths.region}px` }}
-                    >
-                      <Button
-                        variant="ghost"
-                        type="button"
-                        onClick={() => handleSort('region')}
-                        aria-label={`Region column, ${sortColumn === 'region' ? `sorted ${sortDirection === 'asc' ? 'ascending' : 'descending'}` : 'not sorted'}, click to sort`}
-                        className="w-full h-full py-8 flex items-center justify-center gap-2 px-4 bg-transparent border-none text-inherit font-inherit cursor-pointer focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary/50"
-                      >
-                        <span>Region</span>
-                        {renderSortIcon('region')}
-                      </Button>
-                      <div
-                        aria-hidden="true"
-                        className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-primary/50 transition-colors"
-                        onMouseDown={(e) => handleResizeStart('region' as SortColumn, e)}
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                    </th>
-                    <th
-                      scope="col"
-                      aria-sort={
-                        sortColumn === 'status'
-                          ? sortDirection === 'asc'
-                            ? 'ascending'
-                            : 'descending'
-                          : 'none'
-                      }
-                      className="font-bold whitespace-nowrap relative hover:bg-muted/50 transition-colors select-none p-0"
-                      style={{ width: `${columnWidths.status}px` }}
-                    >
-                      <Button
-                        variant="ghost"
-                        type="button"
-                        onClick={() => handleSort('status')}
-                        aria-label={`Status column, ${sortColumn === 'status' ? `sorted ${sortDirection === 'asc' ? 'ascending' : 'descending'}` : 'not sorted'}, click to sort`}
-                        className="w-full h-full py-8 flex items-center justify-center gap-2 px-4 bg-transparent border-none text-inherit font-inherit cursor-pointer focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary/50"
-                      >
-                        <span>Status</span>
-                        {renderSortIcon('status')}
-                      </Button>
-                      <div
-                        aria-hidden="true"
-                        className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-primary/50 transition-colors"
-                        onMouseDown={(e) => handleResizeStart('status' as SortColumn, e)}
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                    </th>
-                    <th
-                      scope="col"
-                      aria-sort={
-                        sortColumn === 'deprecation'
-                          ? sortDirection === 'asc'
-                            ? 'ascending'
-                            : 'descending'
-                          : 'none'
-                      }
-                      className="font-bold whitespace-nowrap relative hover:bg-muted/50 transition-colors select-none p-0"
-                      style={{ width: `${columnWidths.deprecation}px` }}
-                    >
-                      <Button
-                        variant="ghost"
-                        type="button"
-                        onClick={() => handleSort('deprecation')}
-                        aria-label={`Transition and Deprecation column, ${sortColumn === 'deprecation' ? `sorted ${sortDirection === 'asc' ? 'ascending' : 'descending'}` : 'not sorted'}, click to sort`}
-                        className="w-full h-full py-8 flex items-center justify-center gap-2 px-4 bg-transparent border-none text-inherit font-inherit cursor-pointer focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary/50"
-                      >
-                        <span>Transition / Deprecation</span>
-                        {renderSortIcon('deprecation')}
-                      </Button>
-                      <div
-                        aria-hidden="true"
-                        className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-primary/50 transition-colors"
-                        onMouseDown={(e) => handleResizeStart('deprecation', e)}
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/40">
-                  {sortedData.map((algo, index) => {
-                    const pqcName = algo.pqc.split(/\s*\(/)[0].trim()
-                    // Highlight sets are a mix of classical names (architect/
-                    // developer pick RSA/ECDH to anchor "what replaces this")
-                    // and PQC names (executive/curious pick ML-KEM-768 etc. —
-                    // see ALGORITHM_PERSONA_DEFAULTS in personaConfig.ts) —
-                    // check both columns, not just classical.
-                    const rowId = transitionRowId(algo)
-                    const isHighlighted =
-                      (!!selectedRowId && rowId === selectedRowId) ||
-                      (!!highlightAlgorithms &&
-                        Array.from(highlightAlgorithms).some((h) =>
-                          transitionMatchesHighlight(algo, h)
-                        ))
-                    const pqcDetail = pqcDetailMap.get(pqcName.toLowerCase())
-                    const isCompared = compareSet.has(pqcName)
-                    const functionGroup = getTransitionFunctionGroup(algo.function)
-                    const isSignatureType = functionGroup === 'Signature'
-                    const canCompare =
-                      isCompared ||
-                      (!maxCompareReached &&
-                        (compareType === null ||
-                          compareType === (isSignatureType ? 'Signature' : 'KEM')))
-                    const isComparableFunction = functionGroup !== null && !!algo.pqc
-                    return (
-                      <motion.tr
-                        key={`${algo.classical}-${algo.function}-${index}`}
-                        data-deeplink-id={rowId}
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        // Cap the stagger so a ~40-row table doesn't animate for
-                        // ~2s or re-stagger fully on every sort/filter change.
-                        transition={{ delay: Math.min(index, 8) * 0.04 }}
-                        className={clsx(
-                          'transition-colors group',
-                          isHighlighted
-                            ? 'bg-primary/15 ring-1 ring-inset ring-primary/30'
-                            : index % 2 === 0
-                              ? 'bg-card/50'
-                              : 'bg-muted/20',
-                          'hover:bg-primary/10'
-                        )}
-                      >
-                        <td className="px-4 py-3" style={{ width: `${columnWidths.function}px` }}>
-                          <div className="flex items-center gap-2 text-primary font-medium text-sm">
-                            {isComparableFunction ? (
-                              <input
-                                type="checkbox"
-                                checked={isCompared}
-                                disabled={!canCompare && !isCompared}
-                                onChange={() => onToggleTransitionRow(algo)}
-                                title={
-                                  isCompared
-                                    ? 'Remove from comparison'
-                                    : !canCompare
-                                      ? maxCompareReached
-                                        ? 'Maximum reached'
-                                        : 'Clear to switch type'
-                                      : 'Compare classical + PQC'
-                                }
-                                aria-label={`Compare ${algo.classical} → ${algo.pqc}`}
-                                className="h-4 w-4 shrink-0 rounded border-border accent-primary cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
-                              />
-                            ) : (
-                              <div className="shrink-0 w-6" />
-                            )}
-                            {algo.function.includes('Signature') ? (
-                              <FileSignature size={24} className="flex-shrink-0" />
-                            ) : algo.function === 'Hash' ? (
-                              <Hash size={24} className="flex-shrink-0" />
-                            ) : algo.function === 'Symmetric' ? (
-                              <Key size={24} className="flex-shrink-0" />
-                            ) : (
-                              <Lock size={24} className="flex-shrink-0" />
-                            )}
-                            <span className="truncate">
-                              {transitionFunctionLabel(algo.function)}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3" style={{ width: `${columnWidths.classical}px` }}>
-                          <div className="flex flex-col gap-1">
-                            <span className="text-foreground font-semibold text-sm truncate">
-                              {algo.classical}
-                            </span>
-                            {algo.keySize && (
-                              <span className="text-xs text-muted-foreground font-mono px-2 py-0.5 rounded-full bg-muted border border-border w-fit">
-                                {algo.keySize}
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3" style={{ width: `${columnWidths.pqc}px` }}>
-                          <div className="flex flex-col gap-1.5">
-                            <span className="text-status-success font-semibold text-sm truncate">
-                              {algo.pqc || 'No reviewed replacement recorded'}
-                            </span>
-                            {/* B+ remediation 3.2 (2026-08-10): the consequence
-                                line. Without it this table is a list of names —
-                                an executive learns THAT RSA becomes ML-DSA and
-                                never why it costs anything. Derived from
-                                ALGORITHM_REGISTRY at render time
-                                (algorithmConsequence.ts), so it cannot drift
-                                from the sizes the rest of the page quotes;
-                                renders nothing at all when either side of the
-                                transition is absent from the registry, rather
-                                than guessing. */}
-                            {(() => {
-                              const consequence = transitionConsequence(algo.classical, pqcName)
-                              return consequence ? (
-                                <p className="text-[11px] leading-snug text-muted-foreground whitespace-normal">
-                                  {consequence.sentence}
-                                </p>
-                              ) : null
-                            })()}
-                            {pqcDetail && (
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                {pqcDetail.securityLevel !== null && (
-                                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/20">
-                                    L{pqcDetail.securityLevel}
-                                  </span>
-                                )}
-                                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border bg-muted border-border text-muted-foreground">
-                                  pk:{' '}
-                                  <MissingAwareText
-                                    text={formatAlgorithmSize(pqcDetail, 'publicKey')}
-                                  />
-                                </span>
-                              </div>
-                            )}
-                            {/* "Ask about this" and "Implementations" are deliberately not in
-                                this tab — they added a second CTA row per record. The live-check
-                                play button rides in the strip's trailing slot for the same
-                                reason: one CTA row per record, not three. */}
-                            <AlgoCtaStrip
-                              algoName={pqcName}
-                              trailing={
-                                pqcDetail ? <AlgorithmCheckButton algorithm={pqcDetail} /> : null
-                              }
-                            />
-                            {/* Revision provenance (ReviewedBadge / drilldown) and the trust
-                                score are deliberately NOT rendered here — their text is
-                                unbounded and wrapped across the row, breaking the table
-                                layout. Both live on the Detailed Comparison tab (trust score
-                                also in the global revisions feed / trust surfaces). */}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3" style={{ width: `${columnWidths.region}px` }}>
-                          {algo.region && (
-                            <span className="text-xs bg-muted text-muted-foreground rounded px-1.5 py-0.5 border border-border">
-                              {algo.region}
-                            </span>
-                          )}
-                          {/* Jurisdictional mandate status — surfaced on hybrid/composite
-                              rows, derived from the row's own Region field (no invented facts). */}
-                          {(algo.function === 'Hybrid KEM' ||
-                            algo.function === 'Hybrid KEM (HPKE)' ||
-                            algo.function === 'Hybrid KEM with Access Control' ||
-                            algo.function === 'Composite KEM' ||
-                            algo.function === 'Composite Signature') &&
-                            (() => {
-                              const j = jurisdictionStanceForRegion(algo.region)
-                              if (!j) return null
-                              return (
-                                <span
-                                  className={clsx(
-                                    'mt-1 block w-fit text-[10px] px-1.5 py-0.5 rounded border font-medium',
-                                    jurisdictionStanceChip(j.stance)
-                                  )}
-                                  title={j.note}
-                                >
-                                  {jurisdictionStanceLabel(j.stance)}
-                                </span>
-                              )
-                            })()}
-                        </td>
-                        <td className="px-4 py-3" style={{ width: `${columnWidths.status}px` }}>
-                          {algo.status &&
-                            (isCertifiedTier(algo.statusTier) ? (
-                              algo.statusUrl ? (
-                                <a
-                                  href={algo.statusUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-xs px-1.5 py-0.5 rounded border bg-status-success/10 text-status-success border-status-success/30 hover:underline"
-                                >
-                                  {algo.status}
-                                </a>
-                              ) : (
-                                <span className="text-xs px-1.5 py-0.5 rounded border bg-status-success/10 text-status-success border-status-success/30">
-                                  {algo.status}
-                                </span>
-                              )
-                            ) : (
-                              <span
-                                className={clsx(
-                                  'text-xs px-1.5 py-0.5 rounded border',
-                                  tierBadgeClasses(tierBadge(algo.statusTier)?.tone ?? 'inactive')
-                                )}
-                                title={`Catalogue status: ${algo.status}`}
-                              >
-                                {tierBadge(algo.statusTier)?.label ?? algo.status}
-                              </span>
-                            ))}
-                        </td>
-                        <td
-                          className="px-4 py-3"
-                          style={{ width: `${columnWidths.deprecation}px` }}
-                        >
-                          <div className="flex flex-wrap items-center gap-3">
-                            <span
-                              className={clsx(
-                                'text-xs px-2 py-1 rounded border font-medium whitespace-normal text-center',
-                                algo.deprecationDate.includes('Deprecated')
-                                  ? 'bg-status-warning border-status-warning text-status-warning'
-                                  : algo.deprecationDate.includes('Disallowed')
-                                    ? 'bg-status-error border-status-error text-status-error'
-                                    : 'bg-muted border-border text-muted-foreground'
-                              )}
-                            >
-                              {algo.deprecationDate || 'No reviewed transition date recorded'}
-                            </span>
-                            {transitionDateSource(algo.deprecationDate, algo.region) ===
-                              'nist-ir-8547' && (
-                              <span
-                                className="text-[10px] text-muted-foreground"
-                                title={TRANSITION_GUIDANCE_NOTE}
-                              >
-                                NIST IR 8547 (final)
-                              </span>
-                            )}
-                            {transitionDateSource(algo.deprecationDate, algo.region) ===
-                              'not-recorded' && (
-                              <span
-                                className="text-[10px] text-muted-foreground"
-                                title={DATE_SOURCE_NOT_RECORDED_NOTE}
-                              >
-                                Date source not recorded for {algo.region}
-                              </span>
-                            )}
-                            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                              <ArrowRight size={14} className="opacity-50" />
-                              <span className="font-mono">
-                                {algo.statusTier === 'final'
-                                  ? 'Standard published:'
-                                  : 'Standards status:'}{' '}
-                                {algo.standardizationDate || 'not recorded in this catalogue'}
-                              </span>
-                            </div>
-                          </div>
-                        </td>
-                      </motion.tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </>
+  const openRow = (tag: string) => {
+    const row = rows.find((r) => r.tag === tag)
+    if (!row) return
+    if (onOpenRow) onOpenRow(row.t)
+    else setLocalOpenId(row.id)
+  }
+  const closeRow = () => (onCloseRow ? onCloseRow() : setLocalOpenId(null))
+  const openRowData = openId ? rows.find((r) => r.id === openId) : undefined
+
+  return (
+    <div
+      className="mb-12 flex flex-col gap-3"
+      data-workshop-target="section-algorithm-transition-table"
+    >
+      <p className="type-small text-muted-foreground">
+        <strong>A migration path is not a drop-in replacement.</strong> A KEM establishes key
+        material; it does not encrypt application data by itself. Use these rows to start a
+        comparison, then check the protocol construction, API and object model, key lifecycle,
+        message and certificate sizes, implementation support, and validation needs. Empty cells
+        mean no reviewed path or date is recorded—not “no change required.”
+      </p>
+
+      {/* Phone: the wizard first, the full list on request. */}
+      {!isLoading && !showFullTable && (
+        <div className="md:hidden">
+          <MobileTransitionWizard
+            data={sortedData}
+            pqcDetailMap={pqcDetailMap}
+            onShowFullTable={() => setShowFullTable(true)}
+          />
+        </div>
       )}
+      {showFullTable && (
+        <div className="flex flex-wrap items-center justify-between gap-2 md:hidden">
+          <RoleButton emphasis="quiet" dense onClick={() => setShowFullTable(false)}>
+            <ArrowLeft size={14} aria-hidden="true" />
+            Back to wizard
+          </RoleButton>
+          <FilterDropdown
+            items={[
+              { id: 'none-none', label: 'Default' },
+              { id: 'deprecation-asc', label: 'Urgency (Earliest first)' },
+              { id: 'deprecation-desc', label: 'Urgency (Latest first)' },
+              { id: 'function-asc', label: 'Function (A-Z)' },
+              { id: 'classical-asc', label: 'Classical Algorithm (A-Z)' },
+              { id: 'pqc-asc', label: 'Candidate PQC path (A-Z)' },
+            ]}
+            selectedId={`${sortColumn || 'none'}-${sortDirection || 'none'}`}
+            onSelect={(value) => {
+              const [col, dir] = value.split('-')
+              if (col === 'none') setSort(null)
+              else {
+                setSort({ key: col as SortColumn, dir: dir as 'asc' | 'desc' })
+                logEvent('Algorithms', 'Sort Mobile', `${col} (${dir})`)
+              }
+            }}
+            ariaLabel="Sort by"
+            hideDefaultOption
+            noContainer
+            className="min-w-0 flex-1"
+          />
+        </div>
+      )}
+
+      <div className={showFullTable ? undefined : 'max-md:hidden'}>
+        <DataTable
+          title="Algorithm transition"
+          caption="Algorithm transition from classical to post-quantum cryptography, showing function type, classical algorithm, PQC alternative, and transition timeline"
+          columns={columns}
+          rows={rows}
+          getTag={(r) => r.tag}
+          onOpen={openRow}
+          openTag={openRowData?.tag ?? null}
+          rowMarked={isMarked}
+          rowAttrs={(r) => ({ 'data-deeplink-id': r.id })}
+          sort={sort ?? undefined}
+          onSort={handleSort}
+          emptyThing="transitions"
+          select={{
+            header: 'Select for comparison',
+            hidden: (r) => getTransitionFunctionGroup(r.t.function) === null || !r.t.pqc,
+            checked: (r) => compareSet.has(pqcNameOf(r.t)),
+            disabled: (r) => {
+              const isSignature = getTransitionFunctionGroup(r.t.function) === 'Signature'
+              return !(
+                !maxCompareReached &&
+                (compareType === null || compareType === (isSignature ? 'Signature' : 'KEM'))
+              )
+            },
+            onToggle: (r) => onToggleTransitionRow(r.t),
+            title: (r) =>
+              compareSet.has(pqcNameOf(r.t))
+                ? 'Remove from comparison'
+                : maxCompareReached
+                  ? 'Maximum reached'
+                  : 'Compare classical + PQC',
+            label: (r) => `Compare ${r.t.classical} → ${r.t.pqc}`,
+          }}
+          cellControls
+        />
+      </div>
+
+      <KnowledgeRecordViewer
+        tag={openRowData ? transitionKnowledgeTag(openRowData.t) : null}
+        onClose={closeRow}
+        onOpenRelated={(tag) => window.location.assign(`/go/${encodeURIComponent(tag)}`)}
+        extra={() =>
+          openRowData
+            ? transitionExtra(
+                openRowData.t,
+                pqcDetailMap.get(pqcNameOf(openRowData.t).toLowerCase())
+              )
+            : undefined
+        }
+        feedbackCategory="algorithm-endorsement"
+        pagePath="/algorithms"
+      />
     </div>
   )
 }

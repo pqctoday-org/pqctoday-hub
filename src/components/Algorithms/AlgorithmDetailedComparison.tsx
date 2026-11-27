@@ -1,40 +1,37 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useState, useMemo } from 'react'
-import React from 'react'
+/**
+ * Detailed Comparison: the benchmark table (block 2: sizes, security level, maturity and standard
+ * of every algorithm, sortable, a row opens the algorithm in the one record viewer) and the
+ * side-by-side compare (block 3: up to three columns, a missing value as "Not recorded"), with a
+ * switch between the two.
+ */
+import { useMemo, useState } from 'react'
+import { ArrowRight, Info } from 'lucide-react'
+import {
+  Chip,
+  DataTable,
+  FacetPill,
+  RoleButton,
+  type DataColumn,
+  type DataSelect,
+} from '@/components/grammar'
 import {
   type AlgorithmDetail,
-  type AlgorithmSizeField,
-  getSecurityLevelColor,
-  getFunctionGroup,
   algorithmSizeState,
   algorithmSizeBytes,
   formatAlgorithmSize,
   formatSecurityLevel,
   formatStackRam,
+  getFunctionGroup,
   stackRamState,
-  statusTierLabel,
 } from '../../data/pqcAlgorithmsData'
-import {
-  Info,
-  ArrowUpDown,
-  ArrowUp,
-  ArrowDown,
-  SearchX,
-  LayoutList,
-  GitCompare,
-  ArrowRight,
-} from 'lucide-react'
-import clsx from 'clsx'
-import { resolveAlgoXrefs } from '../../data/algoProductXrefData'
-import { tierBadge, tierBadgeClasses } from '../../data/algorithmStatusTier'
 import { getAlgorithmAdvisory } from '../../data/algorithmAdvisories'
-import { Button } from '@/components/ui/button'
-import { AlgoCtaStrip } from './AlgoCtaStrip'
-import { AlgorithmCheckButton } from './AlgorithmCheckButton'
-import { classifyCnsa20, cnsa20ChipClasses } from './cnsa20'
+import { classifyCnsa20 } from './cnsa20'
 import { MAX_COMPARE } from './useAlgorithmExplorer'
 import { AlgorithmComparisonPanel } from './AlgorithmComparisonPanel'
+import { AlgorithmViewer, algorithmTag } from './AlgorithmViewer'
 import { algoMatchesHighlight } from './highlightMatch'
+import { tierChip } from './algorithmChips'
 import { HardwareBenchmarkEvidence } from './HardwareBenchmarkEvidence'
 import { compareMissingLast } from '@/components/ui/missingData'
 import { MissingAwareText } from '@/components/ui/NeedsDataCue'
@@ -71,27 +68,23 @@ interface AlgorithmDetailedComparisonProps {
   maxCompareReached: boolean
   selectionLimit?: number
   onToggleCompare: (name: string) => void
-  /** Browse (unified table) ↔ Compare (transposed matrix). */
+  /** Browse (the table) ↔ Compare (the side-by-side block). */
   detailMode: 'browse' | 'compare'
   onDetailModeChange: (mode: 'browse' | 'compare') => void
   /** Resolved algorithms + baseline for Compare mode (from the explorer hook). */
   comparisonAlgos: AlgorithmDetail[]
   baselineAlgo: AlgorithmDetail | null
-  /**
-   * Hides the Browse/Compare mode switch entirely (Browse-only). Compare
-   * mode's transposed matrix (AlgorithmComparisonPanel) has no mobile
-   * layout — confirmed 2026-08-24 — so the mobile-shell caller sets this
-   * rather than exposing a toggle that leads to an unusable view.
-   */
+  /** Hides the Browse/Compare switch (Browse only). */
   hideCompareToggle?: boolean
-  /** `algorithm_id` of the algorithm whose detail drawer is open (?algo). */
+  /** `algorithm_id` of the algorithm whose viewer is open (?algo). */
   selectedAlgoId?: string | null
-  /** Opens the detail drawer. Omitted by hosts without one (the sim embed),
-   *  where the algorithm name stays plain text. */
+  /** Opens the algorithm in the page's viewer. Without it the table opens its own. */
   onOpenAlgorithm?: (algo: AlgorithmDetail) => void
+  /** Clears the filters when no algorithm matches them. */
+  onClearFilters?: () => void
 }
 
-export const AlgorithmDetailedComparison: React.FC<AlgorithmDetailedComparisonProps> = ({
+export function AlgorithmDetailedComparison({
   highlightAlgorithms,
   onInfoOpen,
   filteredAlgorithms,
@@ -107,71 +100,52 @@ export const AlgorithmDetailedComparison: React.FC<AlgorithmDetailedComparisonPr
   hideCompareToggle,
   selectedAlgoId,
   onOpenAlgorithm,
-}) => {
+  onClearFilters,
+}: AlgorithmDetailedComparisonProps) {
   const selectedCount = compareSet.size
+  const [localOpen, setLocalOpen] = useState<AlgorithmDetail | null>(null)
+  const openAlgorithm = onOpenAlgorithm ?? setLocalOpen
 
   return (
-    <div className="space-y-3">
-      <section className="rounded-lg border border-status-info/30 bg-status-info/5 p-3 text-xs leading-relaxed text-foreground/85">
-        <strong className="text-foreground">How to compare responsibly.</strong> Start with function
-        and security level, then compare serialized sizes and protocol fit. Catalogue performance
-        text is historical and heterogeneous; it is not a fair ranking. Use a shared-harness dataset
-        or measure the exact operation and implementation on your target.
-      </section>
+    <div className="flex flex-col gap-4">
+      <p className="type-small text-muted-foreground">
+        <strong>How to compare responsibly.</strong> Start with function and security level, then
+        compare serialized sizes and protocol fit. Catalogue performance text is historical and
+        heterogeneous; it is not a fair ranking. Use a shared-harness dataset or measure the exact
+        operation and implementation on your target.
+      </p>
       <HardwareBenchmarkEvidence />
-      {/* Mode switch + About */}
-      <div className="flex items-center justify-between gap-2 flex-wrap">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         {!hideCompareToggle && (
-          <div
-            className="inline-flex rounded-md border border-border bg-card p-0.5"
-            role="group"
-            aria-label="Detailed comparison view mode"
-          >
-            <Button
-              type="button"
-              variant={detailMode === 'browse' ? 'gradient' : 'ghost'}
-              size="sm"
-              onClick={() => onDetailModeChange('browse')}
-              aria-pressed={detailMode === 'browse'}
-              className="h-8 gap-1.5 px-3 text-xs"
-            >
-              <LayoutList size={14} />
-              Browse all
-            </Button>
-            <Button
-              type="button"
-              variant={detailMode === 'compare' ? 'gradient' : 'ghost'}
-              size="sm"
-              onClick={() => onDetailModeChange('compare')}
-              aria-pressed={detailMode === 'compare'}
-              className="h-8 gap-1.5 px-3 text-xs"
-            >
-              <GitCompare size={14} />
-              Compare side-by-side
-              {selectedCount > 0 && (
-                <span className="rounded-full bg-background/30 px-1.5 text-[10px] font-bold">
-                  {selectedCount}
-                </span>
-              )}
-            </Button>
+          <div role="group" aria-label="Detailed comparison view mode" className="flex gap-2">
+            <FacetPill
+              label="Browse all"
+              pressed={detailMode === 'browse'}
+              onToggle={() => onDetailModeChange('browse')}
+            />
+            <FacetPill
+              label="Compare side-by-side"
+              count={selectedCount > 0 ? selectedCount : undefined}
+              pressed={detailMode === 'compare'}
+              onToggle={() => onDetailModeChange('compare')}
+            />
           </div>
         )}
-
         <div className="flex items-center gap-2">
-          <span className="hidden sm:inline text-xs text-muted-foreground">
+          <span className="type-small hidden text-muted-foreground sm:inline">
             All filters above apply to both views.
           </span>
           {onInfoOpen && (
-            <Button
-              variant="ghost"
+            <RoleButton
+              emphasis="quiet"
+              dense
               onClick={onInfoOpen}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-muted/50 border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors text-xs h-auto"
               aria-label="Performance data methodology"
               title="About performance data"
             >
-              <Info size={14} />
+              <Info size={14} aria-hidden="true" />
               <span className="hidden sm:inline">About</span>
-            </Button>
+            </RoleButton>
           )}
         </div>
       </div>
@@ -180,8 +154,9 @@ export const AlgorithmDetailedComparison: React.FC<AlgorithmDetailedComparisonPr
         <CompareView
           comparisonAlgos={comparisonAlgos}
           baselineAlgo={baselineAlgo}
-          phoneLimit={Math.min(selectionLimit, PHONE_COMPARE_LIMIT)}
           onBrowse={() => onDetailModeChange('browse')}
+          onRemove={onToggleCompare}
+          onOpenAlgorithm={openAlgorithm}
         />
       ) : (
         <>
@@ -194,7 +169,8 @@ export const AlgorithmDetailedComparison: React.FC<AlgorithmDetailedComparisonPr
             selectionLimit={selectionLimit}
             onToggleCompare={onToggleCompare}
             selectedAlgoId={selectedAlgoId}
-            onOpenAlgorithm={onOpenAlgorithm}
+            onOpenAlgorithm={openAlgorithm}
+            onClearFilters={onClearFilters}
           />
           <SelectionBar
             count={selectedCount}
@@ -204,119 +180,60 @@ export const AlgorithmDetailedComparison: React.FC<AlgorithmDetailedComparisonPr
           />
         </>
       )}
+      {!onOpenAlgorithm && (
+        <AlgorithmViewer algorithm={localOpen} onClose={() => setLocalOpen(null)} />
+      )}
     </div>
   )
 }
-
-/* ────────────────────────────────────────────────────────────────────────────
- * Compare mode — the transposed side-by-side matrix is the centerpiece.
- * ────────────────────────────────────────────────────────────────────────── */
-/** Phone compare cards fit three across; later picks are named, not dropped. */
-const PHONE_COMPARE_LIMIT = 3
 
 function CompareView({
   comparisonAlgos,
   baselineAlgo,
-  phoneLimit,
   onBrowse,
+  onRemove,
+  onOpenAlgorithm,
 }: {
   comparisonAlgos: AlgorithmDetail[]
   baselineAlgo: AlgorithmDetail | null
-  phoneLimit: number
   onBrowse: () => void
+  onRemove: (name: string) => void
+  onOpenAlgorithm: (algo: AlgorithmDetail) => void
 }) {
-  const shown = comparisonAlgos.slice(0, phoneLimit)
-  const hidden = comparisonAlgos.slice(phoneLimit)
   if (comparisonAlgos.length < 2) {
     return (
-      <div className="glass-panel border-dashed border-2 p-10 flex flex-col items-center justify-center text-center">
-        <GitCompare size={40} className="text-muted-foreground/50 mb-3" />
-        <h4 className="text-base font-semibold mb-1 font-display text-heading">
-          Pick algorithms to compare
-        </h4>
-        <p className="text-sm text-muted-foreground max-w-sm mb-4">
+      <div className="flex flex-col items-start gap-3">
+        <h3 className="type-block-title">Pick algorithms to compare</h3>
+        <p className="type-small text-muted-foreground">
           Select at least two algorithms of the same function type in Browse to see a transposed
           side-by-side comparison against a classical baseline.
         </p>
-        <Button variant="gradient" size="sm" onClick={onBrowse} className="gap-1.5">
-          <LayoutList size={14} />
+        <RoleButton emphasis="primary" onClick={onBrowse}>
           Browse algorithms
-        </Button>
+        </RoleButton>
       </div>
     )
   }
   return (
-    <div className="space-y-2">
+    <div className="flex flex-col gap-2">
       <div className="flex justify-end">
-        <Button variant="outline" size="sm" onClick={onBrowse} className="gap-1.5">
-          <ArrowRight size={14} className="rotate-180" />
+        <RoleButton dense onClick={onBrowse}>
           Edit picks
-        </Button>
+        </RoleButton>
       </div>
-      <div className="md:hidden overflow-x-auto rounded-2xl border border-border bg-card p-3">
-        <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
-          Swipe across up to {phoneLimit} picks. Compare function, maturity, security level and
-          serialized sizes first; performance depends on the implementation and device.
-        </p>
-        {hidden.length > 0 && (
-          <p
-            className="mb-3 rounded border border-border bg-muted px-2 py-1.5 text-xs text-foreground"
-            data-testid="phone-compare-hidden"
-          >
-            Showing {shown.length} of {comparisonAlgos.length} — hidden:{' '}
-            {hidden.map((a) => a.name).join(', ')}. Remove a pick in Browse to see them here, or use
-            a wider screen.
-          </p>
-        )}
-        <div
-          className="grid min-w-max gap-2"
-          style={{
-            gridTemplateColumns: `repeat(${shown.length}, minmax(9rem, 1fr))`,
-          }}
-        >
-          {shown.map((algo) => (
-            <article key={algo.id} className="bg-card border border-border rounded-2xl p-3">
-              <h4 className="text-sm font-semibold font-display text-heading">{algo.name}</h4>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">{algo.family}</p>
-              <dl className="mt-3 space-y-2 text-xs">
-                <Fact label="Maturity">{statusTierLabel(algo.statusTier)}</Fact>
-                <Fact label="Security">{formatSecurityLevel(algo)}</Fact>
-                <Fact label="Public key">
-                  <ByteSize algo={algo} field="publicKey" />
-                </Fact>
-                <Fact label="Signature / ciphertext">
-                  <ByteSize algo={algo} field="signatureOrCiphertext" />
-                </Fact>
-                <Fact label="Standard">{algo.fipsStandard || 'Not recorded'}</Fact>
-              </dl>
-            </article>
-          ))}
-        </div>
-      </div>
-      <div className="hidden md:block">
-        <AlgorithmComparisonPanel
-          algorithms={comparisonAlgos}
-          baseline={baselineAlgo}
-          activeTab="detailed"
-          onClose={onBrowse}
-        />
-      </div>
+      <AlgorithmComparisonPanel
+        algorithms={comparisonAlgos}
+        baseline={baselineAlgo}
+        activeTab="detailed"
+        onClose={onBrowse}
+        onRemove={onRemove}
+        onOpenAlgorithm={onOpenAlgorithm}
+      />
     </div>
   )
 }
 
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 text-foreground">{children}</dd>
-    </div>
-  )
-}
-
-/* ────────────────────────────────────────────────────────────────────────────
- * Browse-mode selection footer.
- * ────────────────────────────────────────────────────────────────────────── */
+/** Browse-mode selection footer. */
 function SelectionBar({
   count,
   compareType,
@@ -329,48 +246,31 @@ function SelectionBar({
   onCompare: () => void
 }) {
   return (
-    <div className="glass-panel rounded-2xl p-3 flex items-center justify-between gap-3 flex-wrap">
-      <span className="text-sm text-muted-foreground">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3">
+      <span className="type-small text-muted-foreground">
         {count > selectionLimit ? (
           <>
-            <strong className="text-foreground">{count}</strong> selected · first {selectionLimit}{' '}
-            shown side by side
+            <strong>{count}</strong> selected · first {selectionLimit} shown side by side
           </>
         ) : (
           <>
-            <strong className="text-foreground">{count}</strong> of {selectionLimit} selected
+            <strong>{count}</strong> of {selectionLimit} selected
           </>
         )}
         {compareType && (
           <>
             {' · '}
-            <span className="text-primary font-medium">{compareType}</span> locked by 1st pick
+            <strong>{compareType}</strong> locked by 1st pick
           </>
         )}
       </span>
-      <Button
-        variant="gradient"
-        size="sm"
-        disabled={count < 2}
-        onClick={onCompare}
-        className="gap-1.5"
-      >
+      <RoleButton emphasis="primary" disabled={count < 2} onClick={onCompare}>
         Compare side-by-side
-        <ArrowRight size={14} />
-      </Button>
+        <ArrowRight size={14} aria-hidden="true" />
+      </RoleButton>
     </div>
   )
 }
-
-const EmptyState = () => (
-  <div className="glass-panel p-12 flex flex-col items-center justify-center text-center">
-    <SearchX size={48} className="text-muted-foreground/50 mb-4" />
-    <h4 className="text-lg font-semibold mb-2 font-display text-heading">No algorithms match</h4>
-    <p className="text-sm text-muted-foreground max-w-md">
-      Try adjusting your filters or search query to see results.
-    </p>
-  </div>
-)
 
 interface BrowseTableProps {
   algorithms: AlgorithmDetail[]
@@ -381,65 +281,8 @@ interface BrowseTableProps {
   selectionLimit: number
   onToggleCompare: (name: string) => void
   selectedAlgoId?: string | null
-  onOpenAlgorithm?: (algo: AlgorithmDetail) => void
-}
-
-/** The algorithm name — a button opening its detail drawer when the host has one. */
-function AlgoName({
-  algo,
-  onOpenAlgorithm,
-}: {
-  algo: AlgorithmDetail
-  onOpenAlgorithm?: (algo: AlgorithmDetail) => void
-}) {
-  if (!onOpenAlgorithm) return <span className="font-semibold text-foreground">{algo.name}</span>
-  return (
-    <Button
-      type="button"
-      variant="link"
-      onClick={() => onOpenAlgorithm(algo)}
-      title={`Open ${algo.name} details`}
-      className="h-auto p-0 text-left text-base font-semibold text-foreground underline-offset-2 hover:text-primary hover:underline"
-    >
-      {algo.name}
-    </Button>
-  )
-}
-
-/** Checkbox that toggles comparison membership, honoring the type-lock + cap. */
-function CompareCheckbox({
-  algo,
-  compareSet,
-  compareType,
-  maxCompareReached,
-  selectionLimit,
-  onToggleCompare,
-}: BrowseTableProps & { algo: AlgorithmDetail }) {
-  const algoGroup = getFunctionGroup(algo)
-  if (algoGroup !== 'KEM' && algoGroup !== 'Signature') {
-    return <span className="inline-block w-6 md:w-4 shrink-0" aria-hidden="true" />
-  }
-  const isCompared = compareSet.has(algo.name)
-  const canToggle =
-    isCompared || (!maxCompareReached && (compareType === null || compareType === algoGroup))
-  const reason = isCompared
-    ? 'Remove from comparison'
-    : !canToggle
-      ? maxCompareReached
-        ? `Max ${selectionLimit} reached`
-        : `${compareType} only`
-      : 'Add to comparison'
-  return (
-    <input
-      type="checkbox"
-      checked={isCompared}
-      disabled={!canToggle && !isCompared}
-      onChange={() => onToggleCompare(algo.name)}
-      title={reason}
-      aria-label={`${reason}: ${algo.name}`}
-      className="h-6 w-6 md:h-4 md:w-4 shrink-0 rounded border-border accent-primary cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
-    />
-  )
+  onOpenAlgorithm: (algo: AlgorithmDetail) => void
+  onClearFilters?: () => void
 }
 
 function isHighlighted(algo: AlgorithmDetail, highlights?: Set<string>): boolean {
@@ -447,97 +290,14 @@ function isHighlighted(algo: AlgorithmDetail, highlights?: Set<string>): boolean
   return Array.from(highlights).some((h) => algoMatchesHighlight(algo.name, h))
 }
 
-function DraftBadge({ algo }: { algo: AlgorithmDetail }) {
-  const badge = tierBadge(algo.statusTier)
-  if (!badge) return null
-  return (
-    <span
-      className={clsx(
-        'inline-flex items-center text-[10px] px-1.5 py-0.5 rounded border font-medium',
-        tierBadgeClasses(badge.tone)
-      )}
-      title={badge.tooltip}
-    >
-      {badge.label}
-    </span>
-  )
-}
-
-/** Dated advisory chip (e.g. the BSI's 1 Oct 2026 Classic McEliece notice). Independent
- *  of the status tier: the algorithm stays standardised; the advice for new use changed. */
-function AdvisoryBadge({ algo }: { algo: AlgorithmDetail }) {
-  const advisory = getAlgorithmAdvisory(algo.name)
-  if (!advisory) return null
-  return (
-    <a
-      href={advisory.sourceUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded bg-status-warning/15 text-status-warning border border-status-warning/30 font-medium hover:underline"
-      title={advisory.note}
-    >
-      {advisory.label}
-    </a>
-  )
-}
-
-/**
- * CNSA 2.0 chip — shown only for algorithms with a meaningful CNSA 2.0 stance
- * (required selections, the firmware-only stateful-hash approval, and the
- * explicitly-excluded SLH-DSA). Below-floor / not-in-suite rows show nothing.
- */
-function Cnsa20Badge({ algo }: { algo: AlgorithmDetail }) {
-  const verdict = classifyCnsa20(algo)
-  if (
-    verdict.status !== 'required' &&
-    verdict.status !== 'approved-limited' &&
-    verdict.status !== 'excluded'
-  ) {
-    return null
-  }
-  return (
-    <span
-      className={clsx(
-        'inline-flex items-center text-[10px] px-1.5 py-0.5 rounded border font-medium',
-        cnsa20ChipClasses(verdict.status)
-      )}
-      title={verdict.rationale}
-    >
-      {verdict.label}
-    </span>
-  )
-}
-
-function ResearchNeededBadge({ algo }: { algo: AlgorithmDetail }) {
-  if (!algo.hasResearchGap) return null
-  return (
-    <span
-      className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded bg-status-info/15 text-status-info border border-status-info/30 font-medium"
-      title="Some fields for this entry are not yet researched and are shown as 'Research needed'."
-    >
-      Research needed
-    </span>
-  )
-}
-
-/** Badge for algorithms with zero indexed library/reference implementations — same
- *  match logic as the Implementations modal, so the badge and its drilldown agree. */
-function NoImplementationBadge({ algo }: { algo: AlgorithmDetail }) {
-  const hasImpls = useMemo(() => resolveAlgoXrefs(algo.name).length > 0, [algo.name])
-  if (hasImpls) return null
-  return (
-    <span
-      className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border font-medium"
-      title="No implementation is recorded for this algorithm in the libraries PQC Today has reviewed. That is not evidence that none exists."
-    >
-      <SearchX size={10} aria-hidden="true" />
-      No reviewed implementation evidence
-    </span>
-  )
-}
-
 /** A size field's shared text: the bytes, or the field's missing-data words. */
-function ByteSize({ algo, field }: { algo: AlgorithmDetail; field: AlgorithmSizeField }) {
+function ByteSize({
+  algo,
+  field,
+}: {
+  algo: AlgorithmDetail
+  field: 'publicKey' | 'signatureOrCiphertext'
+}) {
   const text = formatAlgorithmSize(algo, field)
   if (algorithmSizeState(algo, field) === 'stated') return <>{text}</>
   return <MissingAwareText text={text} />
@@ -550,10 +310,7 @@ function RamSize({ algo }: { algo: AlgorithmDetail }) {
   return <MissingAwareText text={text} />
 }
 
-/* ────────────────────────────────────────────────────────────────────────────
- * Browse mode — ONE unified, sortable table; one row per algorithm carrying all
- * metrics (sizes + performance + standard), with a comparison checkbox.
- * ────────────────────────────────────────────────────────────────────────── */
+/** The table: one row per algorithm carrying every metric, sortable, with a pick box. */
 function BrowseTable({
   algorithms,
   highlightAlgorithms,
@@ -564,290 +321,184 @@ function BrowseTable({
   onToggleCompare,
   selectedAlgoId,
   onOpenAlgorithm,
+  onClearFilters,
 }: BrowseTableProps) {
-  const [sortField, setSortField] = useState<SortField>('name')
-  const [sortDir, setSortDir] = useState<SortDir>('asc')
+  const [sort, setSort] = useState<{ key: SortField; dir: SortDir }>({ key: 'name', dir: 'asc' })
 
-  const handleSort = (field: SortField) => {
-    if (sortField === field) {
-      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
-    } else {
-      setSortField(field)
-      setSortDir('asc')
-    }
-  }
+  const handleSort = (field: string) =>
+    setSort((s) =>
+      s.key === field
+        ? { key: s.key, dir: s.dir === 'asc' ? 'desc' : 'asc' }
+        : { key: field as SortField, dir: 'asc' }
+    )
 
-  // A field's own value, or null when it is missing; each field is judged on
-  // its own evidence state, not on whether any other size is missing.
-  const sizeForSort = (
-    algo: AlgorithmDetail,
-    key: 'publicKeySize' | 'signatureCiphertextSize' | 'stackRAM'
-  ): number | null => {
-    if (key === 'stackRAM') return stackRamState(algo) === 'stated' ? algo.stackRAM : null
-    return algorithmSizeBytes(algo, key === 'publicKeySize' ? 'publicKey' : 'signatureOrCiphertext')
-  }
-  // Missing values always sort last, whichever direction is chosen (see missingData.ts).
-  const compareSizes = (a: number | null, b: number | null, dir: 1 | -1) =>
-    compareMissingLast(a, b, dir, (x, y) => x - y)
+  // A field's own value, or null when it is missing; each field is judged on its own evidence state.
+  const sizeForSort = (algo: AlgorithmDetail, key: 'pubkey' | 'sig' | 'ram'): number | null =>
+    key === 'ram'
+      ? stackRamState(algo) === 'stated'
+        ? algo.stackRAM
+        : null
+      : algorithmSizeBytes(algo, key === 'pubkey' ? 'publicKey' : 'signatureOrCiphertext')
 
   const sorted = useMemo(() => {
+    const dir = sort.dir === 'asc' ? 1 : -1
     return [...algorithms].sort((a, b) => {
-      const dir = sortDir === 'asc' ? 1 : -1
-      switch (sortField) {
+      switch (sort.key) {
         case 'name':
           return dir * a.name.localeCompare(b.name)
         case 'type':
           return dir * a.family.localeCompare(b.family)
-        case 'pubkey':
-          return compareSizes(sizeForSort(a, 'publicKeySize'), sizeForSort(b, 'publicKeySize'), dir)
-        case 'sig':
-          return compareSizes(
-            sizeForSort(a, 'signatureCiphertextSize'),
-            sizeForSort(b, 'signatureCiphertextSize'),
-            dir
-          )
-        case 'ram':
-          return compareSizes(sizeForSort(a, 'stackRAM'), sizeForSort(b, 'stackRAM'), dir)
         default:
-          return 0
+          // Missing values always sort last, whichever direction is chosen (see missingData.ts).
+          return compareMissingLast(
+            sizeForSort(a, sort.key),
+            sizeForSort(b, sort.key),
+            dir,
+            (x, y) => x - y
+          )
       }
     })
-  }, [algorithms, sortField, sortDir])
+  }, [algorithms, sort])
 
-  const renderSortIcon = (field: SortField) => {
-    if (sortField !== field) return <ArrowUpDown size={14} className="text-muted-foreground/50" />
-    return sortDir === 'asc' ? (
-      <ArrowUp size={14} className="text-primary" />
-    ) : (
-      <ArrowDown size={14} className="text-primary" />
-    )
-  }
-
-  if (algorithms.length === 0) return <EmptyState />
-
-  const headers: [SortField, string][] = [
-    ['name', 'Algorithm'],
-    ['type', 'Family'],
-    ['pubkey', 'Pub key'],
-    ['sig', 'Sig / CT'],
+  const columns: DataColumn<AlgorithmDetail>[] = [
+    {
+      key: 'name',
+      header: 'Algorithm',
+      sortable: true,
+      phone: 'title',
+      phoneText: (a) => a.name,
+      className: 'min-w-[14rem]',
+      render: (a) => {
+        const advisory = getAlgorithmAdvisory(a.name)
+        const cnsa = classifyCnsa20(a)
+        return (
+          <span className="flex flex-col gap-1">
+            <span className="font-semibold">{a.name}</span>
+            <span className="flex flex-wrap gap-1">
+              {advisory && <Chip family="category" word={advisory.label} title={advisory.note} />}
+              {(cnsa.status === 'required' ||
+                cnsa.status === 'approved-limited' ||
+                cnsa.status === 'excluded') && (
+                <Chip family="category" word={cnsa.label} title={cnsa.rationale} />
+              )}
+              {a.hasResearchGap && (
+                <Chip
+                  family="category"
+                  word="Research needed"
+                  title="Some fields for this entry are not yet researched and are shown as 'Research needed'."
+                />
+              )}
+            </span>
+          </span>
+        )
+      },
+    },
+    {
+      key: 'level',
+      header: 'Security level',
+      render: (a) =>
+        a.securityLevel ? (
+          formatSecurityLevel(a)
+        ) : (
+          <MissingAwareText text={formatSecurityLevel(a)} />
+        ),
+    },
+    {
+      key: 'type',
+      header: 'Family',
+      sortable: true,
+      phone: 'meta',
+      phoneText: (a) => a.family,
+      render: (a) => a.family,
+    },
+    {
+      key: 'pubkey',
+      header: 'Pub key',
+      sortable: true,
+      phone: 'meta',
+      phoneText: (a) => formatAlgorithmSize(a, 'publicKey'),
+      render: (a) => <ByteSize algo={a} field="publicKey" />,
+    },
+    {
+      key: 'sig',
+      header: 'Sig / CT',
+      sortable: true,
+      render: (a) => <ByteSize algo={a} field="signatureOrCiphertext" />,
+    },
+    {
+      key: 'ram',
+      header: 'RAM',
+      sortable: true,
+      headerTitle: RAM_CAVEAT,
+      render: (a) => <RamSize algo={a} />,
+    },
+    { key: 'fips', header: 'Standard', render: (a) => a.fipsStandard },
+    {
+      key: 'status',
+      header: 'Maturity',
+      phone: 'status',
+      render: (a) => <Chip {...tierChip(a.statusTier)} />,
+    },
   ]
 
+  const select: DataSelect<AlgorithmDetail> = {
+    header: 'Select for comparison',
+    hidden: (a) => {
+      const group = getFunctionGroup(a)
+      return group !== 'KEM' && group !== 'Signature'
+    },
+    checked: (a) => compareSet.has(a.name),
+    disabled: (a) => {
+      const group = getFunctionGroup(a)
+      return !(!maxCompareReached && (compareType === null || compareType === group))
+    },
+    onToggle: (a) => onToggleCompare(a.name),
+    title: (a) =>
+      compareSet.has(a.name)
+        ? 'Remove from comparison'
+        : maxCompareReached
+          ? `Max ${selectionLimit} reached`
+          : compareType !== null && compareType !== getFunctionGroup(a)
+            ? `${compareType} only`
+            : 'Add to comparison',
+    label: (a) =>
+      `${
+        compareSet.has(a.name)
+          ? 'Remove from comparison'
+          : maxCompareReached
+            ? `Max ${selectionLimit} reached`
+            : compareType !== null && compareType !== getFunctionGroup(a)
+              ? `${compareType} only`
+              : 'Add to comparison'
+      }: ${a.name}`,
+  }
+
   return (
-    <div className="glass-panel overflow-hidden">
-      {/* Desktop table */}
-      <div className="hidden md:block overflow-x-auto">
-        <table className="w-full text-left border-collapse">
-          <caption className="sr-only">
-            Algorithm catalogue: sizes, security level and maturity for the rows matching the
-            current filters
-          </caption>
-          <thead>
-            <tr className="bg-muted/50 uppercase border-b border-border text-[11px] font-extrabold tracking-[0.14em] text-heading">
-              <th className="p-3 w-8" aria-label="Select for comparison" />
-              {headers.map(([field, label]) => (
-                <th
-                  key={field}
-                  className="p-3 font-semibold"
-                  title={field === 'ram' ? RAM_CAVEAT : undefined}
-                >
-                  <Button
-                    variant="ghost"
-                    onClick={() => handleSort(field)}
-                    className="flex items-center gap-1.5 hover:text-foreground transition-colors h-auto p-0 text-xs uppercase tracking-wider"
-                  >
-                    {label}
-                    {renderSortIcon(field)}
-                  </Button>
-                </th>
-              ))}
-              <th className="p-3 font-semibold" title={RAM_CAVEAT}>
-                <Button
-                  variant="ghost"
-                  onClick={() => handleSort('ram')}
-                  className="flex h-auto items-center gap-1.5 p-0 text-xs uppercase tracking-wider"
-                >
-                  RAM {renderSortIcon('ram')}
-                </Button>
-              </th>
-              <th className="p-3 font-semibold">Standard</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/50">
-            {sorted.map((algo, index) => {
-              const highlighted =
-                algo.id === selectedAlgoId || isHighlighted(algo, highlightAlgorithms)
-              const checked = compareSet.has(algo.name)
-
-              return (
-                <tr
-                  key={`${algo.name}-${index}`}
-                  data-deeplink-id={algo.name}
-                  className={clsx(
-                    'transition-colors hover:bg-primary/10',
-                    checked
-                      ? 'bg-secondary/10'
-                      : highlighted
-                        ? 'bg-primary/15 ring-1 ring-inset ring-primary/30'
-                        : index % 2 === 0
-                          ? 'bg-card/50'
-                          : 'bg-muted/20'
-                  )}
-                >
-                  <td className="p-3 align-top">
-                    <div className="pt-1">
-                      <CompareCheckbox
-                        algo={algo}
-                        algorithms={algorithms}
-                        compareSet={compareSet}
-                        compareType={compareType}
-                        maxCompareReached={maxCompareReached}
-                        selectionLimit={selectionLimit}
-                        onToggleCompare={onToggleCompare}
-                      />
-                    </div>
-                  </td>
-                  {/* min-width sized so the CTA strip below reads as ONE line, the
-                      same as the Transition Guide's row. The table scrolls
-                      horizontally, so widening this column is free. */}
-                  <td className="p-3 align-top min-w-[19.5rem]">
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <AlgoName algo={algo} onOpenAlgorithm={onOpenAlgorithm} />
-                        <DraftBadge algo={algo} />
-                        <AdvisoryBadge algo={algo} />
-                        <Cnsa20Badge algo={algo} />
-                        <ResearchNeededBadge algo={algo} />
-                        <NoImplementationBadge algo={algo} />
-                      </div>
-                      {algo.securityLevel ? (
-                        <span
-                          className={clsx(
-                            'text-xs px-2 py-0.5 rounded border w-fit',
-                            getSecurityLevelColor(algo.securityLevel)
-                          )}
-                        >
-                          {formatSecurityLevel(algo)}
-                        </span>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">
-                          Security level: <MissingAwareText text={formatSecurityLevel(algo)} />
-                        </span>
-                      )}
-                      <AlgoCtaStrip
-                        showAdvisory={false}
-                        algoName={algo.name}
-                        trailing={<AlgorithmCheckButton algorithm={algo} />}
-                      />
-                    </div>
-                  </td>
-                  <td className="p-3 align-top text-sm text-muted-foreground">{algo.family}</td>
-                  <td className="p-3 align-top text-xs font-mono text-foreground whitespace-nowrap">
-                    <ByteSize algo={algo} field="publicKey" />
-                  </td>
-                  <td className="p-3 align-top text-xs font-mono text-foreground whitespace-nowrap">
-                    <ByteSize algo={algo} field="signatureOrCiphertext" />
-                  </td>
-                  <td className="p-3 align-top min-w-[80px] whitespace-nowrap text-xs font-mono text-muted-foreground">
-                    <RamSize algo={algo} />
-                  </td>
-                  <td className="p-3 align-top text-xs font-mono text-muted-foreground whitespace-nowrap">
-                    {algo.fipsStandard}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-        <p className="px-3 pb-3 pt-2 text-xs text-muted-foreground">
-          <span className="font-semibold">RAM figures are approximate.</span> {RAM_CAVEAT}
-        </p>
-      </div>
-
-      {/* Mobile cards */}
-      <div className="md:hidden divide-y divide-border/50">
-        {sorted.map((algo, index) => {
-          const checked = compareSet.has(algo.name)
-
-          return (
-            <div
-              key={`${algo.name}-${index}`}
-              data-deeplink-id={algo.name}
-              className={clsx(
-                'p-4 space-y-2',
-                checked
-                  ? 'bg-secondary/10'
-                  : (algo.id === selectedAlgoId || isHighlighted(algo, highlightAlgorithms)) &&
-                      'bg-primary/15'
-              )}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2 flex-wrap">
-                  {/* eslint-disable-next-line jsx-a11y/label-has-associated-control -- control is
-                      the <input> rendered inside CompareCheckbox, which the static rule can't see through */}
-                  <label className="inline-flex items-center justify-center shrink-0 min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0">
-                    <CompareCheckbox
-                      algo={algo}
-                      algorithms={algorithms}
-                      compareSet={compareSet}
-                      compareType={compareType}
-                      maxCompareReached={maxCompareReached}
-                      selectionLimit={selectionLimit}
-                      onToggleCompare={onToggleCompare}
-                    />
-                  </label>
-                  <AlgoName algo={algo} onOpenAlgorithm={onOpenAlgorithm} />
-                  <DraftBadge algo={algo} />
-                  <AdvisoryBadge algo={algo} />
-                  <Cnsa20Badge algo={algo} />
-                  <ResearchNeededBadge algo={algo} />
-                  <NoImplementationBadge algo={algo} />
-                  <span className="text-xs text-muted-foreground">{algo.family}</span>
-                </div>
-                {algo.securityLevel ? (
-                  <span
-                    className={clsx(
-                      'text-xs px-2 py-0.5 rounded border shrink-0',
-                      getSecurityLevelColor(algo.securityLevel)
-                    )}
-                    title={formatSecurityLevel(algo)}
-                  >
-                    L{algo.securityLevel}
-                  </span>
-                ) : (
-                  <span className="text-[11px] text-muted-foreground shrink-0">
-                    Level: <MissingAwareText text={formatSecurityLevel(algo)} />
-                  </span>
-                )}
-              </div>
-              <AlgoCtaStrip
-                showAdvisory={false}
-                algoName={algo.name}
-                trailing={<AlgorithmCheckButton algorithm={algo} />}
-              />
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div>
-                  <span className="text-muted-foreground block">Pub key</span>
-                  <span className="font-mono text-foreground">
-                    <ByteSize algo={algo} field="publicKey" />
-                  </span>
-                </div>
-                <div>
-                  <span className="text-muted-foreground block">Sig / CT</span>
-                  <span className="font-mono text-foreground">
-                    <ByteSize algo={algo} field="signatureOrCiphertext" />
-                  </span>
-                </div>
-              </div>
-              <div className="flex justify-between text-xs text-muted-foreground">
-                <span>
-                  RAM: <RamSize algo={algo} />
-                </span>
-                <span className="font-mono">{algo.fipsStandard}</span>
-              </div>
-            </div>
-          )
-        })}
-      </div>
+    <div className="flex flex-col gap-2">
+      <DataTable
+        title="Algorithm catalogue"
+        hideTitle
+        caption="Algorithm catalogue: sizes, security level and maturity for the rows matching the current filters"
+        columns={columns}
+        rows={sorted}
+        getTag={algorithmTag}
+        onOpen={(tag) => {
+          const algo = sorted.find((a) => algorithmTag(a) === tag)
+          if (algo) onOpenAlgorithm(algo)
+        }}
+        openTag={selectedAlgoId ? `ALG:${selectedAlgoId}` : null}
+        rowMarked={(a) => isHighlighted(a, highlightAlgorithms)}
+        rowAttrs={(a) => ({ 'data-deeplink-id': a.name })}
+        sort={sort}
+        onSort={handleSort}
+        select={select}
+        emptyThing="algorithms"
+        onClearFilters={onClearFilters}
+        cellControls
+      />
+      <p className="type-small text-muted-foreground">
+        <strong>RAM figures are approximate.</strong> {RAM_CAVEAT}
+      </p>
     </div>
   )
 }

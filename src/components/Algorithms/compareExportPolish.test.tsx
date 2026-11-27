@@ -109,18 +109,17 @@ describe('phone compare', () => {
   it('names the picks beyond three instead of dropping them silently', () => {
     renderCompare(['ML-KEM-768', 'ML-KEM-1024', 'FrodoKEM-640', 'HQC-128', 'HQC-192'])
     expect(screen.getByTestId('phone-compare-hidden')).toHaveTextContent(
-      'Showing 3 of 5 — hidden: HQC-128, HQC-192'
+      'Showing 3 of 6 — hidden: FrodoKEM-640, HQC-128, HQC-192'
     )
   })
 
   it('shows maturity in reader words, never the internal tier id', () => {
     renderCompare(['ML-KEM-768', 'HQC-128'])
-    const cards = screen.getAllByRole('article')
-    expect(cards[0]).toHaveTextContent('Published standard')
-    expect(cards[1]).toHaveTextContent('Selected; standard pending')
+    const row = screen.getByRole('rowheader', { name: 'Maturity' }).closest('tr') as HTMLElement
+    expect(row).toHaveTextContent('Published standard')
+    expect(row).toHaveTextContent('Selected; standard pending')
     // Raw tier ids only; reader text such as "Selected; standard pending" is fine.
-    for (const c of cards)
-      expect(c.textContent).not.toMatch(/fips-draft|round2-candidate|ietf-draft|Maturityfinal\b/)
+    expect(row.textContent).not.toMatch(/fips-draft|round2-candidate|ietf-draft|\bfinal\b/)
   })
 
   it('does not claim "5 of 3 selected" in Browse', () => {

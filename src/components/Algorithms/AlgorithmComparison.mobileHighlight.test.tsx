@@ -45,18 +45,18 @@ describe('AlgorithmComparison — phone highlight', () => {
 
   it('a ?highlight link opens the phone list on the tinted, scroll-tagged card', async () => {
     renderAt(true)
-    expect(await screen.findByText('← Back to wizard')).toBeInTheDocument()
+    expect(await screen.findByText('Back to wizard')).toBeInTheDocument()
     const card = document.querySelector(
       `div[data-deeplink-id="${CSS.escape(transitionRowId(target!))}"]`
     )
     expect(card).not.toBeNull()
-    expect(card!.className).toContain('ring-primary/30')
+    expect(card).toHaveAttribute('aria-current', 'true')
   })
 
   it('a role-default highlight keeps the wizard', async () => {
     renderAt(false)
     expect(await screen.findByText(/Show full table/)).toBeInTheDocument()
-    expect(screen.queryByText('← Back to wizard')).toBeNull()
+    expect(screen.queryByText('Back to wizard')).toBeNull()
   })
 
   const card = (row: (typeof algorithmsData)[number]) =>
@@ -66,15 +66,15 @@ describe('AlgorithmComparison — phone highlight', () => {
   it('?highlight=3DES no longer tints the DES card (token-boundary rule)', async () => {
     expect(des).toBeDefined()
     renderAt(true)
-    await screen.findByText('← Back to wizard')
-    expect(card(target!)!.className).toContain('ring-primary/30')
-    expect(card(des!)!.className).not.toContain('ring-primary/30')
+    await screen.findByText('Back to wizard')
+    expect(card(target!)).toHaveAttribute('aria-current', 'true')
+    expect(card(des!)).not.toHaveAttribute('aria-current')
   })
 
   it('a ?transition link opens the phone list and tints exactly that row', async () => {
     renderAt(true, { highlightAlgorithms: new Set(), selectedRowId: transitionRowId(des!) })
-    expect(await screen.findByText('← Back to wizard')).toBeInTheDocument()
-    expect(card(des!)!.className).toContain('ring-primary/30')
-    expect(card(target!)!.className).not.toContain('ring-primary/30')
+    expect(await screen.findByText('Back to wizard')).toBeInTheDocument()
+    expect(card(des!)).toHaveAttribute('aria-current', 'true')
+    expect(card(target!)).not.toHaveAttribute('aria-current')
   })
 })

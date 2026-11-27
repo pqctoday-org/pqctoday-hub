@@ -17,7 +17,7 @@ import { AlgorithmInfoModal } from './AlgorithmInfoModal'
 import { matchAttackProfile } from './attackDeepLink'
 import { AlgorithmEntryStrip } from './AlgorithmEntryStrip'
 import { Cnsa20Panel } from './Cnsa20Panel'
-import { StandardSizeBudget } from './StandardSizeBudget'
+import { AlgorithmViewer } from './AlgorithmViewer'
 import { usePersonaStore } from '../../store/usePersonaStore'
 import { Button } from '../ui/button'
 import { buttonVariants } from '../ui/button-variants'
@@ -37,6 +37,7 @@ import { MobileKATValidationView } from '@/components/Mobile/screens/MobileKATVa
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { useScrollToDeepLinkTarget, deepLinkSelector } from '@/hooks/useScrollToDeepLinkTarget'
+import type { AlgorithmTransition } from '@/data/algorithmsData'
 import { getCatalogueFreshness, getWithheldCatalogueRows } from '@/data/pqcAlgorithmsData'
 import {
   algoMatchesHighlight,
@@ -44,15 +45,10 @@ import {
   parseHighlight,
   transitionMatchesHighlight,
   transitionRowId,
+  transitionRowSlug,
 } from './highlightMatch'
 import { formatDataSourceLine } from '@/lib/format'
-import {
-  KnowledgeRecordViewer,
-  PageHeader,
-  PageTabBar,
-  StatTiles,
-  type PageTab,
-} from '@/components/grammar'
+import { PageHeader, PageTabBar, StatTiles, type PageTab } from '@/components/grammar'
 
 const ALGO_PERSONA_HINTS: Record<PersonaId, string> = {
   executive:
@@ -410,6 +406,11 @@ export function AlgorithmsView({
     />
   ) : null
 
+  // A row of the Transition Guide opens in the one record viewer; its address is ?transition=<row slug>
+  // (a new history entry, so Back closes it).
+  const openTransition = (t: AlgorithmTransition) =>
+    updateSearchParams({ transition: transitionRowSlug(t) }, { push: true })
+
   const transitionNotFoundEl = transitionNotFound ? (
     <DeepLinkNotice
       kind="not-found"
@@ -418,20 +419,7 @@ export function AlgorithmsView({
     />
   ) : null
 
-  const algoDrawerEl = (
-    <KnowledgeRecordViewer
-      tag={selectedAlgo ? `ALG:${selectedAlgo.id}` : null}
-      onClose={closeAlgorithm}
-      onOpenRelated={(tag) => window.location.assign(`/go/${encodeURIComponent(tag)}`)}
-      extra={(rec) =>
-        selectedAlgo && rec.id === `ALG:${selectedAlgo.id}`
-          ? { detail: <StandardSizeBudget algorithm={selectedAlgo} /> }
-          : undefined
-      }
-      feedbackCategory="algorithm-endorsement"
-      pagePath="/algorithms"
-    />
-  )
+  const algoDrawerEl = <AlgorithmViewer algorithm={selectedAlgo} onClose={closeAlgorithm} />
 
   // Validation tab URL state: accordions write ?section, profiles ?attack,
   // the coverage matrix ?engine / ?case / ?polarity, the SLH-DSA KAT tile
@@ -649,6 +637,8 @@ export function AlgorithmsView({
           compareType={compareType}
           maxCompareReached={compareKeys.length >= MAX_COMPARE - 1}
           onToggleTransitionRow={handleToggleTransitionRow}
+          onOpenRow={openTransition}
+          onCloseRow={closeTransition}
         />
         {algoDrawerEl}
       </div>
@@ -680,6 +670,7 @@ export function AlgorithmsView({
             baselineAlgo={baselineAlgo}
             selectedAlgoId={selectedAlgo?.id ?? null}
             onOpenAlgorithm={openAlgorithm}
+            onClearFilters={handleClearAllFilters}
           />
         </div>
         <AlgorithmInfoModal isOpen={infoOpen} onClose={() => setInfoOpen(false)} />
@@ -950,6 +941,8 @@ export function AlgorithmsView({
                 compareType={compareType}
                 maxCompareReached={compareKeys.length >= MAX_COMPARE - 1}
                 onToggleTransitionRow={handleToggleTransitionRow}
+                onOpenRow={openTransition}
+                onCloseRow={closeTransition}
               />
             </div>
           )}
@@ -977,6 +970,7 @@ export function AlgorithmsView({
                 baselineAlgo={baselineAlgo}
                 selectedAlgoId={selectedAlgo?.id ?? null}
                 onOpenAlgorithm={openAlgorithm}
+                onClearFilters={handleClearAllFilters}
               />
             </div>
           )}
@@ -1025,6 +1019,8 @@ export function AlgorithmsView({
                     baseline={baselineAlgo}
                     activeTab={activeTab}
                     onClose={() => setShowComparison(false)}
+                    onRemove={handleToggleCompare}
+                    onOpenAlgorithm={openAlgorithm}
                   />
                 </div>
               )}

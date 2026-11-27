@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { render, screen, within, fireEvent } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { PQCProtocolMatrix } from './PQCProtocolMatrix'
@@ -13,15 +13,13 @@ const withTools = PROTOCOL_MATRIX.filter((r) => r.playgrounds.length > 0)
 /** label -> destination of every playground chip the matrix shows for one row. */
 function desktopChips(rowId: string): Map<string, string> {
   const { container, unmount } = render(
-    <MemoryRouter initialEntries={['/algorithms?tab=support&matrixView=detailed']}>
+    <MemoryRouter initialEntries={['/algorithms?tab=support']}>
       <PQCProtocolMatrix />
     </MemoryRouter>
   )
   // eslint-disable-next-line testing-library/no-node-access, testing-library/no-container
-  const card = container.querySelector(`[data-deeplink-id="${rowId}"]`) as HTMLElement
+  const card = container.querySelector(`tr[data-deeplink-id="${rowId}"]`) as HTMLElement
   const row = PROTOCOL_MATRIX.find((r) => r.id === rowId)!
-  // The "Try it" section is inside the expanded card.
-  fireEvent.click(within(card).getByRole('button', { name: `Expand ${row.name}` }))
   const chips = new Map<string, string>()
   for (const tool of row.playgrounds) {
     const href = resolveToolLink(tool)

@@ -121,6 +121,7 @@ export {
   type CompareColumn,
   type DataColumn,
   type DataTableProps,
+  type DataSelect,
   type GridCard,
   type LaneItem,
   type ProseBlockProps,
