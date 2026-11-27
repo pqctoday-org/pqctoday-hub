@@ -10,6 +10,7 @@
 import * as React from 'react'
 import { MoreHorizontal } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 import { StickerCard } from '@/components/storybook'
 import { labelFor } from '@/data/recordTypes'
 import { Chip, type ChipProps } from './Chip'
@@ -103,18 +104,9 @@ export function RecordViewer({
     return () => rowToRestore?.focus?.()
   }, [tag])
 
-  // Esc closes the viewer and focus returns to the row (a listener, so the aside stays a plain landmark).
-  React.useEffect(() => {
-    const el = panel.current
-    if (!el || !tag) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.stopPropagation()
-      onClose()
-    }
-    el.addEventListener('keydown', onKey)
-    return () => el.removeEventListener('keydown', onKey)
-  }, [tag, onClose])
+  // Esc closes the viewer, and focus returns to the row. The viewer joins the app's Escape stack, so
+  // one press closes only the topmost overlay.
+  useOverlayEscape(Boolean(tag), onClose, { rootRef: panel })
 
   if (!record) return null
   const R = record

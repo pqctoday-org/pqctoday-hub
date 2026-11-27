@@ -99,3 +99,5 @@ is block 12.
 - 4.229.0 (catalog pages): `DataTable` takes `pageSize` (rows 25 at a time with the list footer);
   `KnowledgeRecordViewer` takes `onSave`.
 - 4.229.0 (catalog pages): `PageTab.workshopTarget` (written as `data-workshop-target`).
+- 4.229.0 (catalog pages, fixes): `RecordViewer` closes through the app's Escape stack (`useOverlayEscape`), so one Esc closes only the topmost overlay.
+- 4.229.0 (catalog pages): `FilterRow` `search.focusToken` (raise the number to move focus to the search box).

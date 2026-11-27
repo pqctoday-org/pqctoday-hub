@@ -66,7 +66,7 @@ for (const role of ROLES) {
         }`,
       })
       const trigger = page.locator(`[data-workshop-target="tab-${tab}"]`)
-      await expect(trigger).toHaveAttribute('data-state', 'active', { timeout: 20_000 })
+      await expect(trigger).toHaveAttribute('aria-selected', 'true', { timeout: 20_000 })
       await expect(
         page.locator(
           `[data-workshop-target="section-algorithm-${tab === 'support' ? 'protocol-support' : tab === 'landscape' ? 'industry-landscape' : tab}"]`

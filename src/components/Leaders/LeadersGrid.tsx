@@ -255,9 +255,11 @@ export const LeadersGrid = ({
 
   // ONE navigation: filters.reset() and a second functional setSearchParams in the same tick would
   // each start from this render's URL, and the second would restore the filter params the first removed.
+  const [searchFocus, setSearchFocus] = useState(0)
   const handleClearAll = useCallback(() => {
     filters.reset({ alsoDelete: ['q'] })
     resetSearch('')
+    setSearchFocus((n) => n + 1)
   }, [filters, resetSearch])
 
   const setOpen = useCallback(
@@ -642,6 +644,7 @@ export const LeadersGrid = ({
             if (q.length > 2) logLeadersSearch(q)
           },
           label: 'Search community by name or role',
+          focusToken: searchFocus,
         }}
         view={{
           value: view,

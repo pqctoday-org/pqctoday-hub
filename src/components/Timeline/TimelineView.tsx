@@ -237,7 +237,8 @@ export const TimelineView = () => {
   const events = useMemo(() => eventsInView(viewData), [viewData])
 
   // ?open= (or an older ?event=, rewritten to it): one tag, resolved against the unscoped data.
-  const openRaw = grammar.open
+  // An older ?event= link reads as the same record (the address helper rewrites it to ?open=).
+  const openRaw = grammar.open ?? searchParams.get('event')
   const [notice, setNotice] = useState<{
     kind: 'widened' | 'not-found' | 'moved'
     message: string

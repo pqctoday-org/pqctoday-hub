@@ -67,10 +67,10 @@ async function seedPersona(page: Page, persona: Persona): Promise<void> {
  * for `executive` even while the banner never rendered (0 New items hidden).
  */
 async function readDocumentCount(page: Page): Promise<number> {
-  const bare = page.getByText(/^(\d+) documents?/).first()
+  const bare = page.getByText(/^([\d,]+) documents?/).first()
   const text = (await bare.textContent()) ?? ''
-  const m = text.match(/^(\d+)/)
-  return m ? Number(m[1]) : Number.NaN
+  const m = text.match(/^([\d,]+)/)
+  return m ? Number(m[1].replace(/,/g, '')) : Number.NaN
 }
 
 /** The persistent "Narrowed to your role" filter chip (added 2026-08-29) —
@@ -165,7 +165,7 @@ test.describe('library — persona-overwhelm-p0', () => {
     // rendered when something New is hidden — not guaranteed, see
     // isNarrowed's comment), this chip's Clear button is always present
     // whenever narrowing is active, so it's the reliable escape hatch to test.
-    const clearChip = page.getByRole('button', { name: 'Clear Narrowed to your role' })
+    const clearChip = page.getByRole('button', { name: 'Narrowed to your role' })
     await expect(clearChip).toBeVisible()
     await clearChip.click()
 

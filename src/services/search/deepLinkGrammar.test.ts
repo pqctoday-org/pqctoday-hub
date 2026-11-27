@@ -119,6 +119,8 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'usecase',
   ],
   '/library': [
+    'open',
+    'type',
     'ref',
     'purpose',
     'cat',
@@ -163,8 +165,8 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'mode',
     'all',
     'layer',
-    'tsort',
-    'tdir',
+    'open',
+    'view',
   ],
   '/compliance': [
     'tab',
@@ -221,8 +223,9 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'filingYear',
     'sort',
     'dir',
-    'preset',
-    'columns',
+    'open',
+    'year',
+    'view',
     'from',
     'sq',
   ],
@@ -277,7 +280,7 @@ describe('deep-link grammar per-route key sets', () => {
       '/migrate?industry=Finance',
       '/timeline?evref=FIPS-203',
       '/library?ind=Finance',
-      '/leaders?view=table',
+      '/leaders?tsort=name',
       '/compliance?page=2',
     ]
     for (const url of dead) expect(validateDeepLink(url), url).not.toBeNull()

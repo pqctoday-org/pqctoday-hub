@@ -17,6 +17,7 @@ import { AlgorithmInfoModal } from './AlgorithmInfoModal'
 import { matchAttackProfile } from './attackDeepLink'
 import { AlgorithmEntryStrip } from './AlgorithmEntryStrip'
 import { Cnsa20Panel } from './Cnsa20Panel'
+import { StandardSizeBudget } from './StandardSizeBudget'
 import { usePersonaStore } from '../../store/usePersonaStore'
 import { Button } from '../ui/button'
 import { buttonVariants } from '../ui/button-variants'
@@ -422,6 +423,11 @@ export function AlgorithmsView({
       tag={selectedAlgo ? `ALG:${selectedAlgo.id}` : null}
       onClose={closeAlgorithm}
       onOpenRelated={(tag) => window.location.assign(`/go/${encodeURIComponent(tag)}`)}
+      extra={(rec) =>
+        selectedAlgo && rec.id === `ALG:${selectedAlgo.id}`
+          ? { detail: <StandardSizeBudget algorithm={selectedAlgo} /> }
+          : undefined
+      }
       feedbackCategory="algorithm-endorsement"
       pagePath="/algorithms"
     />

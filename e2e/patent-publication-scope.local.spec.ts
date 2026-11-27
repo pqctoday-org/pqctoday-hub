@@ -29,8 +29,13 @@ for (const width of [1280, 390]) {
     })
     for (const record of examples) {
       await page.goto(`/patents?patent=${record.number}`)
-      const detail = page.getByRole('dialog').filter({ hasText: record.title })
-      await expect(detail.getByRole('heading', { name: record.title, exact: true })).toBeVisible()
+      const detail = page
+        .getByRole('complementary', { name: /^Record:/ })
+        .or(page.getByRole('dialog'))
+        .filter({ hasText: record.title })
+      await expect(
+        detail.getByRole('heading', { name: record.title, exact: true }).first()
+      ).toBeVisible()
       await expect(detail.getByText(record.label).first()).toBeVisible()
       await expect(detail.getByText(record.scope, { exact: false })).toBeVisible()
       await expect(detail.getByText(/claims are still under examination/i)).toHaveCount(0)

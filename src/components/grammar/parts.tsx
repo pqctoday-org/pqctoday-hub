@@ -256,7 +256,13 @@ export interface FilterRowProps {
   /** The active facet slug, or null for all. */
   value: string | null
   onFacetChange: (slug: string | null) => void
-  search?: { value: string; onChange: (v: string) => void; label: string }
+  search?: {
+    value: string
+    onChange: (v: string) => void
+    label: string
+    /** Raise this number to move focus to the search box (after Clear filters). */
+    focusToken?: number
+  }
   /** The cards/table switch every catalog has. */
   view?: { value: 'cards' | 'table'; onChange: (v: 'cards' | 'table') => void }
   className?: string
@@ -271,6 +277,11 @@ export function FilterRow({
   view,
   className,
 }: FilterRowProps) {
+  const searchBox = React.useRef<HTMLInputElement>(null)
+  const focusToken = search?.focusToken
+  React.useEffect(() => {
+    if (focusToken) searchBox.current?.focus()
+  }, [focusToken])
   return (
     <div
       data-page-part="E"
@@ -290,6 +301,7 @@ export function FilterRow({
       </div>
       {search && (
         <input
+          ref={searchBox}
           type="search"
           aria-label={search.label}
           placeholder={search.label}
