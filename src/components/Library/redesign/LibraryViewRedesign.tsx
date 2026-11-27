@@ -2,8 +2,9 @@
 /**
  * LibraryViewRedesign — the rebuilt /library page (handoff: design_handoff_library_redesign).
  *
- * Composition: PageHeader → Recently-changed strip → Start here →
- * two-pane (facet rail + results) → detail drawer. Filtering/sorting is delegated
+ * Composition (the mockup order): PageHeader → Lens and Type rows → At a glance →
+ * Documents beside the facet column → Recently changed strip → Start here (role set) →
+ * detail drawer. Filtering/sorting is delegated
  * to useLibraryPipeline (lifted verbatim from the live LibraryView for parity).
  * Persona is read (not written) from usePersonaStore — the shared top-bar role
  * switcher is the app's single global persona/role control (design program
@@ -1328,6 +1329,20 @@ export function LibraryViewRedesign({
         className="mt-3"
       />
 
+      <div className="mt-3 grid gap-4 lg:grid-cols-[224px_minmax(0,1fr)]">
+        {!isPhone && <aside aria-label="Filter the documents">{facetColumn}</aside>}
+        <div className="flex min-w-0 flex-col gap-2">
+          {view === 'table' ? tableBlock : view === 'cards' ? cardsBlock : rowsBlock}
+          {view === 'cards' && documentsStatus !== 'error' && total > 0 && (
+            <ListFooter
+              shown={Math.min(cardsShown, total)}
+              total={total}
+              onShowMore={() => setCardsShown((n) => n + 25)}
+            />
+          )}
+        </div>
+      </div>
+
       {!simEmbed && recentlyChanged.length > 0 && (
         <RecordStrip
           title="Recently changed"
@@ -1377,20 +1392,6 @@ export function LibraryViewRedesign({
           })}
         />
       )}
-
-      <div className="mt-3 grid gap-4 lg:grid-cols-[224px_minmax(0,1fr)]">
-        {!isPhone && <aside aria-label="Filter the documents">{facetColumn}</aside>}
-        <div className="flex min-w-0 flex-col gap-2">
-          {view === 'table' ? tableBlock : view === 'cards' ? cardsBlock : rowsBlock}
-          {view === 'cards' && documentsStatus !== 'error' && total > 0 && (
-            <ListFooter
-              shown={Math.min(cardsShown, total)}
-              total={total}
-              onShowMore={() => setCardsShown((n) => n + 25)}
-            />
-          )}
-        </div>
-      </div>
 
       <LibraryRecordViewer
         item={detailItem}

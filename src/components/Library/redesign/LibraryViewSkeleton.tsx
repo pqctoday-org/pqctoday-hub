@@ -72,7 +72,20 @@ export function LibraryViewSkeleton() {
         className="mt-3"
         skeleton={<BlockSkeleton rows={2} height={84} />}
       />
-      <BlockFrame title="Documents" status="loading" className="mt-3" />
+      <div className="mt-3 grid gap-4 lg:grid-cols-[224px_minmax(0,1fr)]">
+        {/* The left column's place: its three open groups as bars, so the page does not shift. */}
+        <div className="flex flex-col gap-3 max-lg:hidden" aria-hidden="true">
+          {['Quick views', 'Categories', 'Lifecycle status'].map((g, i) => (
+            <div key={g} className="flex flex-col gap-1.5">
+              <span className="type-eyebrow flex min-h-[32px] items-center">{g}</span>
+              {Array.from({ length: i === 1 ? 6 : 4 }, (_, n) => (
+                <span key={n} className="h-8 rounded-full bg-muted motion-safe:animate-pulse" />
+              ))}
+            </div>
+          ))}
+        </div>
+        <BlockFrame title="Documents" status="loading" />
+      </div>
       <span className="sr-only">Loading the PQC Library…</span>
     </div>
   )
