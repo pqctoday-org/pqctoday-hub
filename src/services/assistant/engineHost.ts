@@ -156,6 +156,7 @@ function toRow(raw: Raw, loaded: Loaded): AssistantRow {
   return {
     kind: chip(String(raw.tag), String(raw.kind)),
     tag: String(raw.tag),
+    ...(typeof raw.type === 'string' ? { type: raw.type } : {}),
     title: String(raw.title),
     source: raw.source ?? null,
     status: raw.status ?? null,

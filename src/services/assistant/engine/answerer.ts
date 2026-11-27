@@ -617,7 +617,7 @@ export class Answerer {
     } else if (item.group === 'Learn' && this.cat.curriculum) dims = this.dimsLine(null, link)
     const action = rows.action_by_type[rtype] || rows.action_by_group[item.group]
     const paid = !!rec && this.paid.has(rec.id)
-    return { kind, tag, title: item.title, source: origin, status, dims, extract: paid ? '' : item.extract, paidReferenceOnly: paid, action, link, group: item.group }
+    return { kind, tag, type: rtype, title: item.title, source: origin, status, dims, extract: paid ? '' : item.extract, paidReferenceOnly: paid, action, link, group: item.group }
   }
   persona(): Map<string, string[]> {
     if (!this.personaPaths) {

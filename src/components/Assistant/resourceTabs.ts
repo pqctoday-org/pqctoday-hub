@@ -32,6 +32,7 @@ import {
   type RenderableAnswer,
 } from './answerRules'
 import { COPY } from './copy'
+import { tabOfType } from './typeTabs'
 
 export type ResourceTabKey =
   | 'top'
@@ -212,8 +213,13 @@ export const MORE_TAG_PREFIXES: readonly string[] = [
   'requirement:',
 ]
 
-/** The tab of a resource: the tag prefix wins over the kind. */
-export function tabOf(row: Pick<AssistantRow, 'tag' | 'kind'>): ResourceTabKey {
+/**
+ * The tab of a resource: its record type when it has one the table knows (handoff 2.10, I2), otherwise the tag prefix, then the
+ * kind. A row without a type (a role-path row, an answer saved before the type existed) is placed by its tag as before.
+ */
+export function tabOf(row: Pick<AssistantRow, 'tag' | 'kind' | 'type'>): ResourceTabKey {
+  const byType = tabOfType(row.type)
+  if (byType) return byType
   const tag = row.tag ?? ''
   for (const key of TAB_ORDER) {
     if (TAB_DEFINITIONS[key].prefixes.some((p) => tag.startsWith(p))) return key

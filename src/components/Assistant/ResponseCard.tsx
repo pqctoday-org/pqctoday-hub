@@ -21,6 +21,8 @@ import { prepareAnswer, type RenderableAnswer } from './answerRules'
 import { COPY } from './copy'
 import { ResourceStepper } from './ResourceStepper'
 import { ResourceTabBar } from './ResourceTabBar'
+import { recipeHeaderFor } from './recipes/RecipeHeader'
+import { ASSISTANT_HEADER_MAX, assistantRecipesOn } from './recipes/recipeFlag'
 import { buildResourceTabs, settleNav, START_NAV, type CardNav } from './resourceTabs'
 
 export interface ResponseCardProps {
@@ -115,10 +117,17 @@ export function ResponseCard({
   const settled = settleNav(resources.tabs, nav ?? START_NAV)
   const link = sourceLinkOf(answer)
   const shown = p.state !== 'not-held' && !p.held
-  const style = { '--assistant-step-h': sheet ? '278px' : '288px' } as CSSProperties
+  const style = {
+    '--assistant-step-h': sheet ? '278px' : '288px',
+    '--assistant-header-max': `${sheet ? ASSISTANT_HEADER_MAX.phone : ASSISTANT_HEADER_MAX.desktop}px`,
+  } as CSSProperties
+  // The recipe header of the answer's intent, behind a switch that is off by default; an answer it cannot fill keeps the header below.
+  const recipe = shown && assistantRecipesOn() ? recipeHeaderFor(answer, p, sheet, onAction) : null
 
   // The answer line: the direct answer, else the engine's own note (fixes a note that contradicts the fixed "Here is what ..." line).
-  const header = !shown ? (
+  const header = recipe ? (
+    recipe
+  ) : !shown ? (
     p.state === 'not-held' ? (
       <NotHeldBlock text={p.answerText} note={p.note} />
     ) : (
