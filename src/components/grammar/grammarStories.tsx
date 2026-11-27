@@ -24,6 +24,7 @@ import {
   FacetPill,
   FilterRow,
   HowItRunsChip,
+  KnowledgeRecordViewer,
   KnownAnswerTable,
   LensBar,
   ListFooter,
@@ -31,6 +32,8 @@ import {
   OperationLog,
   OriginChip,
   OutputKindChip,
+  PairedSlider,
+  PickerField,
   NumberedProse,
   NumberedSection,
   PageHeader,
@@ -44,6 +47,7 @@ import {
   RecordViewer,
   RoleButton,
   SeededFromLine,
+  SwitchField,
   StatTiles,
   StepStrip,
   TamperTest,
@@ -67,6 +71,55 @@ export interface GrammarStory {
 }
 
 const noop = () => {}
+
+/** The three tool-frame fields hold their own value in a story, as a page would. */
+function FieldsStory() {
+  const [budget, setBudget] = React.useState(5)
+  const [mode, setMode] = React.useState('hybrid')
+  const [levels, setLevels] = React.useState<string[]>(['L1'])
+  const [on, setOn] = React.useState(true)
+  return (
+    <div className="flex flex-col gap-4">
+      <PairedSlider
+        id="story-budget"
+        label="IT budget"
+        min={1}
+        max={20}
+        value={budget}
+        onChange={setBudget}
+        prefix="$"
+        suffix="M"
+      />
+      <PickerField
+        id="story-mode"
+        label="Mode"
+        options={[
+          { value: 'hybrid', label: 'Hybrid' },
+          { value: 'pure', label: 'Pure PQC' },
+        ]}
+        value={mode}
+        onChange={setMode}
+      />
+      <PickerField
+        id="story-levels"
+        label="Levels"
+        multi
+        options={[
+          { value: 'L1', label: 'Level 1' },
+          { value: 'L3', label: 'Level 3' },
+        ]}
+        value={levels}
+        onChange={setLevels}
+      />
+      <SwitchField
+        id="story-switch"
+        label="Include the standing programme"
+        checked={on}
+        onChange={setOn}
+      />
+    </div>
+  )
+}
 
 const viewerRecord: ViewerRecord = {
   tag: 'THR:CLOUD-001',
@@ -248,9 +301,13 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
   },
   {
     id: 'record-viewer',
-    covers: ['RecordViewer', 'RelatedPanel'],
+    covers: ['RecordViewer', 'RelatedPanel', 'KnowledgeRecordViewer'],
     render: () => (
       <div className="relative min-h-[420px]">
+        {/* The knowledge-file viewer draws the one RecordViewer; with no tag it is closed. */}
+        <MemoryRouter>
+          <KnowledgeRecordViewer tag={null} onClose={noop} />
+        </MemoryRouter>
         <RecordViewer
           record={viewerRecord}
           onClose={noop}
@@ -454,6 +511,11 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
         />
       </div>
     ),
+  },
+  {
+    id: 'tool-fields',
+    covers: ['PairedSlider', 'PickerField', 'SwitchField'],
+    render: () => <FieldsStory />,
   },
   {
     id: 'tool-frame',
