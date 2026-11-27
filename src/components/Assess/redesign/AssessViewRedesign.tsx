@@ -31,7 +31,7 @@ import { usePersonaStore } from '../../../store/usePersonaStore'
 import { PERSONA_NAV_PATHS, PERSONA_RECOMMENDED_MODE } from '../../../data/personaConfig'
 import { useSeedAssessFromPersona } from '../../../hooks/assessment/useSeedAssessFromPersona'
 import { Button } from '../../ui/button'
-import { NoticeLine, PageHeader } from '@/components/grammar'
+import { Expander, NoticeLine, PageHeader } from '@/components/grammar'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { logAssessComplete } from '../../../utils/analytics'
@@ -250,6 +250,10 @@ export const AssessViewRedesign: React.FC<{
   const effectiveAssessmentMode: AssessmentMode | null =
     assessmentMode ?? (personaAutoSkipApplies ? recommendedMode : null)
 
+  // From the second question on, the header is its title line: the question and Continue stay on
+  // one screen. The chooser, review and done screens keep the full header.
+  const compactHeader = !!effectiveAssessmentMode && screen === 'wizard' && currentStep > 0
+
   const personaSeesBusinessCenter = selectedPersona
     ? (PERSONA_NAV_PATHS[selectedPersona]?.includes('/business') ?? false)
     : false
@@ -438,15 +442,19 @@ export const AssessViewRedesign: React.FC<{
         <>
           <PageHeader
             title="PQC Risk Assessment"
-            summary="Explore how self-reported inputs can shape PQC priorities, migration questions, and next learning steps."
+            summary={
+              compactHeader
+                ? undefined
+                : 'Explore how self-reported inputs can shape PQC priorities, migration questions, and next learning steps.'
+            }
             titleClassName="page-title"
-            forYou={forYou}
-            className="mb-3"
+            forYou={compactHeader ? undefined : forYou}
+            className="mb-2"
           />
           <NoticeLine
             notA="a scan, audit, or compliance determination"
             onMore={() => setShowNotice((v) => !v)}
-            className="mb-3"
+            className="mb-2"
           />
           {showNotice && (
             <div className="mb-6 rounded-xl border border-primary/25 bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
@@ -604,11 +612,8 @@ export const AssessViewRedesign: React.FC<{
         currentStep === 0 &&
         assessmentStatus !== 'complete' &&
         !industry && (
-          <div className="mb-4 rounded-2xl border border-border bg-muted/20 p-3">
-            <p className="text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">
-                No estate of your own to describe?
-              </span>{' '}
+          <Expander title="No estate of your own to describe?" className="mb-2">
+            <p className="type-small text-muted-foreground">
               Assess a documented example organisation instead — every question pre-answered, and
               the report says on its face that it came from a reference estate.
             </p>
@@ -625,7 +630,7 @@ export const AssessViewRedesign: React.FC<{
                 </Button>
               ))}
             </div>
-          </div>
+          </Expander>
         )}
 
       {!effectiveAssessmentMode ? (

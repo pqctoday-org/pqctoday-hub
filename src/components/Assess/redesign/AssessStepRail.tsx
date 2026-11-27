@@ -6,7 +6,7 @@
 import React from 'react'
 import { Zap } from 'lucide-react'
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
-import { RoleButton, StepStrip } from '@/components/grammar'
+import { Expander, RoleButton, StepStrip } from '@/components/grammar'
 import { DOMAIN_META } from './tones'
 import {
   STEP_META,
@@ -52,12 +52,12 @@ export const AssessStepRail: React.FC<AssessStepRailProps> = ({ flow, mode, onSw
   const minsLeft = Math.max(1, Math.round((total - answeredCount) * 0.4))
 
   return (
-    <aside className="flex w-full min-w-0 flex-col gap-3">
+    <aside className="flex w-full min-w-0 flex-col gap-2">
       <p className="type-small text-muted-foreground">
         <span className="type-eyebrow">
           {answeredCount} of {total} answered
         </span>{' '}
-        · Step {stepIdx + 1} of {total} · {currentDomain.label} · <span>~{minsLeft} min left</span>
+        · {currentDomain.label} · <span>~{minsLeft} min left</span>
       </p>
       <StepStrip
         label="Assessment steps"
@@ -73,14 +73,13 @@ export const AssessStepRail: React.FC<AssessStepRailProps> = ({ flow, mode, onSw
       />
 
       {mode === 'quick' && (
-        <div className="rounded-2xl border border-border bg-card p-3">
-          <div className="mb-1 type-small font-semibold">Fast track → partial report</div>
+        <Expander title="Fast track → partial report">
           <p className="mb-2.5 type-small text-muted-foreground">{fastTrackUnlockCopy()}</p>
-          <RoleButton dense onClick={onSwitchToFull} className="w-full gap-1.5">
+          <RoleButton dense onClick={onSwitchToFull} className="gap-1.5">
             <Zap size={12} aria-hidden="true" />
             Switch to full track →
           </RoleButton>
-        </div>
+        </Expander>
       )}
     </aside>
   )

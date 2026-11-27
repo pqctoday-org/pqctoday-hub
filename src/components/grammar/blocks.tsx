@@ -1013,6 +1013,13 @@ export interface WizardStepProps extends BlockBase {
   fitViewport?: boolean
   /** A line under the body that stays in view when the body scrolls ("3 topics selected"). */
   statusLine?: React.ReactNode
+  /**
+   * The button row sticks to the bottom of the screen, so Back and Continue stay in view while a long
+   * step scrolls under them. `fitViewport` does this too; this one does it without a scrolling region.
+   */
+  stickyActions?: boolean
+  /** Quiet controls after the button row, outside the part that sticks (Copy link, Start over). */
+  footerActions?: React.ReactNode
 }
 
 /** The options of a single-choice step: a radiogroup of cards, one chosen. Used by the step and by a step that brings its own body. */
@@ -1100,14 +1107,17 @@ export function WizardStep({
   columns,
   fitViewport,
   statusLine,
+  stickyActions,
+  footerActions,
   ...frame
 }: WizardStepProps) {
+  const sticky = fitViewport || stickyActions
   return (
     <BlockFrame {...frame}>
       <p className="type-eyebrow">
         Step {step} of {total}
       </p>
-      <fieldset className="flex flex-col gap-2">
+      <fieldset className="flex min-w-0 flex-col gap-2">
         <legend className="type-body font-semibold mb-2">{question}</legend>
         {intro}
         {options.length > 0 && (
@@ -1136,7 +1146,7 @@ export function WizardStep({
       <div
         className={cn(
           'flex flex-wrap items-center gap-2',
-          fitViewport && 'sticky bottom-0 z-10 bg-background py-2'
+          sticky && 'sticky bottom-0 z-10 bg-background py-2'
         )}
       >
         {onBack && (step > 1 || backOnFirst) && (
@@ -1152,6 +1162,7 @@ export function WizardStep({
         </RoleButton>
         {actions}
       </div>
+      {footerActions && <div className="flex flex-wrap items-center gap-2">{footerActions}</div>}
     </BlockFrame>
   )
 }
@@ -1321,9 +1332,11 @@ export function StepStrip({
   const vertical = orientation === 'vertical'
   const inRouter = useInRouterContext()
   // The list itself never scrolls: the app gives a scrollable element a region role, and a list
-  // that is a region has list items outside a list. The wrapper scrolls instead.
+  // that is a region has list items outside a list. The wrapper scrolls instead. It is `relative` so
+  // the screen-reader-only marks of the stages (positioned) are clipped by it too: without that a
+  // done stage far along the strip widened the whole page.
   return (
-    <div className={cn(!vertical && 'overflow-x-auto', className)}>
+    <div className={cn(!vertical && 'relative overflow-x-auto', className)}>
       <ol
         aria-label={label}
         data-block="12"
