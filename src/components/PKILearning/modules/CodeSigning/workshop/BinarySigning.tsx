@@ -417,7 +417,7 @@ export const BinarySigning: React.FC = () => {
               ) : (
                 <>
                   <Key size={14} className="mr-1" />
-                  {hsm.isReady ? 'Generate (Live WASM)' : 'Generate Keypair'}
+                  {'Generate key pair'}
                 </>
               )}
             </Button>

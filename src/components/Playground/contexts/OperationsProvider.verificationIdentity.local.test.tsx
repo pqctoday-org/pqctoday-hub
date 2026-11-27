@@ -100,12 +100,12 @@ async function establishValid() {
   })
   expectVerifyBytes([1, 2], keys[1].data as Uint8Array)
   expect(operations.verificationResult).toBe(true)
-  expect(screen.getByText('VERIFICATION OK')).toBeVisible()
+  expect(document.querySelector('[data-verdict="Valid"]')).toBeVisible()
 }
 function expectUnverified() {
   expect(operations.verificationResult).toBeNull()
-  expect(screen.queryByText('VERIFICATION OK')).not.toBeInTheDocument()
-  expect(screen.queryByText('VERIFICATION FAILED')).not.toBeInTheDocument()
+  expect(document.querySelector('[data-verdict="Valid"]')).toBeNull()
+  expect(document.querySelector('[data-verdict="Invalid"]')).toBeNull()
 }
 beforeEach(() => {
   vi.clearAllMocks()
@@ -129,7 +129,7 @@ describe('software verification result ownership', () => {
     })
     expectVerifyBytes([3, 4], keys[1].data as Uint8Array)
     expect(operations.verificationResult).toBe(false)
-    expect(screen.getByText('VERIFICATION FAILED')).toBeVisible()
+    expect(document.querySelector('[data-verdict="Invalid"]')).toBeVisible()
   })
 
   it('withdraws VALID for a different selected public key and checks that key on retry', async () => {
@@ -144,7 +144,7 @@ describe('software verification result ownership', () => {
     })
     expectVerifyBytes([1, 2], keys[2].data as Uint8Array)
     expect(operations.verificationResult).toBe(false)
-    expect(screen.getByText('VERIFICATION FAILED')).toBeVisible()
+    expect(document.querySelector('[data-verdict="Invalid"]')).toBeVisible()
   })
 
   it('withdraws VALID after the algorithm selection changes without claiming a check ran', async () => {
@@ -195,7 +195,7 @@ describe('software verification result ownership', () => {
       await operations.runOperation('verify')
     })
     expect(operations.verificationResult).toBe(true)
-    expect(screen.getByText('VERIFICATION OK')).toBeVisible()
+    expect(document.querySelector('[data-verdict="Valid"]')).toBeVisible()
     expect(fixture.setError).toHaveBeenLastCalledWith(null)
   })
 })

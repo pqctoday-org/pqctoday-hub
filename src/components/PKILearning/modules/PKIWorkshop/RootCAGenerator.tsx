@@ -803,7 +803,7 @@ x509_extensions = v3_ca
             <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
               <span className="text-primary font-mono text-xl">01</span>
               <span className="text-muted-foreground">|</span>
-              ROOT CA KEY
+              Root CA key
             </h3>
             <p className="text-xs text-muted-foreground mt-1 ml-11">
               Generate strong keypair • Select algorithm • Long-term security
@@ -878,7 +878,7 @@ x509_extensions = v3_ca
             <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
               <span className="text-primary font-mono text-xl">02</span>
               <span className="text-muted-foreground">|</span>
-              SELECT PROFILE
+              Select profile
             </h3>
             <p className="text-xs text-muted-foreground mt-1 ml-11">
               Load CA template • Apply policies • Set constraints
@@ -947,7 +947,7 @@ x509_extensions = v3_ca
             <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
               3
             </span>
-            BUILD CERTIFICATE
+            Build certificate
           </h3>
           <p className="text-xs text-muted-foreground mt-1 ml-8">
             Define Subject DN • Add Extensions • Configure Root CA
@@ -970,7 +970,7 @@ x509_extensions = v3_ca
               <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
                 4
               </span>
-              SELF-SIGN ROOT CA
+              Self-sign root CA
             </h3>
             <p className="text-xs text-muted-foreground mt-1 ml-8">
               Create self-signed cert • Set validity period • Establish trust anchor

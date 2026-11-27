@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { Verdict } from '@/components/grammar'
 import { readAlgorithmLaunch } from '@/data/algorithmLaunch'
 import React, { useState, useCallback, useRef } from 'react'
-import { Loader2, CheckCircle, XCircle, Info, RotateCcw } from 'lucide-react'
+import { Loader2, Info, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
@@ -940,18 +941,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
                   : 'border-status-error/30 bg-status-error/10'
               }`}
             >
-              <div className="flex items-center gap-2">
-                {verifyResult ? (
-                  <CheckCircle size={16} className="text-status-success" aria-hidden="true" />
-                ) : (
-                  <XCircle size={16} className="text-status-error" aria-hidden="true" />
-                )}
-                <span
-                  className={`text-sm font-bold ${verifyResult ? 'text-status-success' : 'text-status-error'}`}
-                >
-                  {verifyResult ? 'Signature Valid' : 'Signature Invalid'}
-                </span>
-              </div>
+              <Verdict word={verifyResult ? 'Valid' : 'Invalid'} />
               <Button
                 variant="outline"
                 size="sm"
@@ -969,8 +959,8 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
       ) : (
         <div className="bg-muted/50 rounded-lg p-6 border border-border text-center">
           <p className="text-sm text-muted-foreground">
-            Enable <strong>Live WASM Mode</strong> above to generate real SLH-DSA keys, sign, and
-            verify using the SoftHSM3 PKCS#11 v3.2 emulator.
+            Turn on <strong>Use the browser HSM</strong> above to generate real SLH-DSA keys, sign,
+            and verify using the SoftHSM3 PKCS#11 v3.2 emulator.
           </p>
         </div>
       )}
@@ -1041,7 +1031,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
           optimize for faster signing at the expense of larger output.{' '}
           {isLive
             ? 'All operations above execute via SoftHSM3 PKCS#11 v3.2 in browser WASM — an educational sandbox, not a FIPS 140-3 / CMVP-validated production HSM.'
-            : 'Enable Live WASM Mode above for browser-sandbox cryptographic operations.'}{' '}
+            : 'Turn on the browser HSM above for browser-sandbox cryptographic operations.'}{' '}
           Generated keys are for educational purposes only; validate key protection, signing-mode
           policy, and ACVP/CMVP compliance in your production hardware.
         </p>

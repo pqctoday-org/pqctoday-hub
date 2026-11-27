@@ -18,10 +18,10 @@ const RARITY_STYLES: Record<AchievementRarity, string> = {
 }
 
 const RARITY_LABELS: Record<AchievementRarity, string> = {
-  common: 'Achievement Unlocked',
-  uncommon: 'Achievement Unlocked',
-  rare: 'Rare Achievement',
-  epic: 'Epic Achievement',
+  common: 'Achievement unlocked',
+  uncommon: 'Achievement unlocked',
+  rare: 'Rare achievement',
+  epic: 'Epic achievement',
 }
 
 export function AchievementToast() {
@@ -96,7 +96,7 @@ export function AchievementToast() {
           animate={{ y: 0, scale: 1 }}
           exit={{ y: 160, scale: 0.95 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className={`${isEmbedded ? 'absolute' : 'fixed'} bottom-6 left-4 right-4 md:right-auto md:left-6 z-toast max-w-xs print:hidden`}
+          className={`${isEmbedded ? 'absolute' : 'fixed'} bottom-6 left-4 right-4 md:left-auto md:right-6 z-toast max-w-xs print:hidden`}
           role="status"
           aria-live="polite"
           aria-label={`Achievement unlocked: ${achievement.title}`}
@@ -108,9 +108,7 @@ export function AchievementToast() {
               </div>
 
               <div className="flex-1 min-w-0">
-                <p className="uppercase mb-0.5 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-                  {rarityLabel}
-                </p>
+                <p className="type-eyebrow mb-0.5 text-heading">{rarityLabel}</p>
                 <p className="text-sm font-bold text-foreground">{achievement.title}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">{achievement.description}</p>
               </div>

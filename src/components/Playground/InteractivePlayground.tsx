@@ -1,20 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useRef, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import {
-  Play,
-  Database,
-  Activity,
-  Lock,
-  FileSignature,
-  Key as KeyIcon,
-  FileText,
-  AlertCircle,
-  Hash,
-  X,
-  Sparkles,
-} from 'lucide-react'
+import { AlertCircle, X, Sparkles } from 'lucide-react'
 import clsx from 'clsx'
+import { PageTabBar } from '@/components/grammar'
 import { useSettingsContext } from './contexts/SettingsContext'
 import { useKeyStoreContext } from './contexts/KeyStoreContext'
 import { DataTab } from './tabs/DataTab'
@@ -48,6 +37,8 @@ export const InteractivePlayground = () => {
   } = useSettingsContext()
   const { keyStore } = useKeyStoreContext()
   const [, setSearchParams] = useSearchParams()
+  // Symmetric encryption is drawn with KEM and encrypt on one tab; its own address still opens it.
+  const shownTab = activeTab === 'symmetric' ? 'kem_ops' : activeTab
 
   // Sync activeTab + algorithm → URL whenever either changes
   useEffect(() => {
@@ -76,30 +67,10 @@ export const InteractivePlayground = () => {
     }
   })
   const errorRef = useRef<HTMLDivElement>(null)
-  const tabListRef = useRef<HTMLDivElement>(null)
-  const [showTabFade, setShowTabFade] = useState(false)
 
   useEffect(() => {
     if (error) errorRef.current?.focus()
   }, [error])
-
-  useEffect(() => {
-    const el = tabListRef.current
-    if (!el) return
-    const update = () => {
-      setShowTabFade(
-        el.scrollWidth > el.clientWidth + 1 && el.scrollLeft < el.scrollWidth - el.clientWidth - 1
-      )
-    }
-    update()
-    el.addEventListener('scroll', update, { passive: true })
-    const ro = new ResizeObserver(update)
-    ro.observe(el)
-    return () => {
-      el.removeEventListener('scroll', update)
-      ro.disconnect()
-    }
-  }, [])
 
   const handleTabChange = (tab: typeof activeTab) => {
     setActiveTab(tab)
@@ -144,16 +115,6 @@ export const InteractivePlayground = () => {
       />
 
       <InteractiveExecutionNotice executionMode={executionMode} wasmLoaded={wasmLoaded} />
-
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 shrink-0 gap-2">
-        {/* Wave A (2026-09-18): h1 — this component is the whole
-            /playground/interactive page and rendered no level-one heading. */}
-        <h1 className="page-title flex items-center gap-2">
-          <Play className="text-secondary" aria-hidden="true" />
-          Interactive Playground
-        </h1>
-      </div>
 
       <PersonaPageNote route="/playground/interactive" className="mb-4 shrink-0" />
 
@@ -214,196 +175,37 @@ export const InteractivePlayground = () => {
         </div>
       )}
 
-      {/* Tab Navigation */}
-      <div className="relative shrink-0 mb-4 sm:mb-6">
-        <div
-          ref={tabListRef}
-          role="tablist"
-          aria-label="Playground operations"
-          tabIndex={-1}
-          className="flex space-x-1 bg-muted p-1 rounded-xl overflow-x-auto no-scrollbar -mx-2 px-2 sm:mx-0 sm:px-1"
-          onKeyDown={(e) => {
-            const tabs = Array.from(
-              e.currentTarget.querySelectorAll('[role="tab"]')
-            ) as HTMLElement[]
-            const idx = tabs.findIndex((t) => t === document.activeElement)
-            if (idx === -1) return
-            let next = idx
-            if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length
-            else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length
-            else if (e.key === 'Home') next = 0
-            else if (e.key === 'End') next = tabs.length - 1
-            else return
-            e.preventDefault()
-            tabs[next].focus()
-            tabs[next].click()
-          }}
-        >
-          <Button
-            role="tab"
-            id="tab-keystore"
-            aria-selected={activeTab === 'keystore'}
-            aria-controls="playground-tabpanel"
-            onClick={() => handleTabChange('keystore')}
-            variant="ghost"
-            size="sm"
-            className={clsx(
-              'whitespace-nowrap',
-              activeTab === 'keystore'
-                ? 'bg-primary/20 text-primary'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-            )}
-          >
-            <KeyIcon size={16} className="shrink-0" aria-hidden="true" />
-            <span className="text-xs ml-1">
-              <span className="sm:hidden">Keys</span>
-              <span className="hidden sm:inline">Key Store ({keyStore.length})</span>
-            </span>
-          </Button>
-
-          <Button
-            role="tab"
-            id="tab-data"
-            aria-selected={activeTab === 'data'}
-            aria-controls="playground-tabpanel"
-            onClick={() => handleTabChange('data')}
-            variant="ghost"
-            size="sm"
-            className={clsx(
-              'whitespace-nowrap',
-              activeTab === 'data'
-                ? 'bg-primary/20 text-primary'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-            )}
-          >
-            <Database size={16} className="shrink-0" aria-hidden="true" />{' '}
-            <span className="text-xs ml-1">Data</span>
-          </Button>
-
-          <Button
-            role="tab"
-            id="tab-kem_ops"
-            aria-selected={activeTab === 'kem_ops'}
-            aria-controls="playground-tabpanel"
-            onClick={() => handleTabChange('kem_ops')}
-            variant="ghost"
-            size="sm"
-            className={clsx(
-              'whitespace-nowrap',
-              activeTab === 'kem_ops'
-                ? 'bg-primary/20 text-primary'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-            )}
-          >
-            <Activity size={16} className="shrink-0" aria-hidden="true" />{' '}
-            <span className="text-xs ml-1">
-              <span className="sm:hidden">KEM</span>
-              <span className="hidden sm:inline">KEM &amp; Encrypt</span>
-            </span>
-          </Button>
-
-          <Button
-            role="tab"
-            id="tab-symmetric"
-            aria-selected={activeTab === 'symmetric'}
-            aria-controls="playground-tabpanel"
-            onClick={() => handleTabChange('symmetric')}
-            variant="ghost"
-            size="sm"
-            className={clsx(
-              'whitespace-nowrap',
-              activeTab === 'symmetric'
-                ? 'bg-primary/20 text-primary'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-            )}
-          >
-            <Lock size={16} className="shrink-0" aria-hidden="true" />{' '}
-            <span className="text-xs ml-1">
-              <span className="sm:hidden">Sym</span>
-              <span className="hidden sm:inline">Sym Encrypt</span>
-            </span>
-          </Button>
-
-          <Button
-            role="tab"
-            id="tab-hashing"
-            aria-selected={activeTab === 'hashing'}
-            aria-controls="playground-tabpanel"
-            onClick={() => handleTabChange('hashing')}
-            variant="ghost"
-            size="sm"
-            className={clsx(
-              'whitespace-nowrap',
-              activeTab === 'hashing'
-                ? 'bg-primary/20 text-primary'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-            )}
-          >
-            <Hash size={16} className="shrink-0" aria-hidden="true" />{' '}
-            <span className="text-xs ml-1">Hash</span>
-          </Button>
-
-          <Button
-            role="tab"
-            id="tab-sign_verify"
-            aria-selected={activeTab === 'sign_verify'}
-            aria-controls="playground-tabpanel"
-            onClick={() => handleTabChange('sign_verify')}
-            variant="ghost"
-            size="sm"
-            className={clsx(
-              'whitespace-nowrap',
-              activeTab === 'sign_verify'
-                ? 'bg-primary/20 text-primary'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-            )}
-          >
-            <FileSignature size={16} className="shrink-0" aria-hidden="true" />{' '}
-            <span className="text-xs ml-1">
-              <span className="sm:hidden">Sign</span>
-              <span className="hidden sm:inline">Sign &amp; Verify</span>
-            </span>
-          </Button>
-
-          <Button
-            role="tab"
-            id="tab-logs"
-            aria-selected={activeTab === 'logs'}
-            aria-controls="playground-tabpanel"
-            onClick={() => handleTabChange('logs')}
-            variant="ghost"
-            size="sm"
-            className={clsx(
-              'whitespace-nowrap',
-              activeTab === 'logs'
-                ? 'bg-primary/20 text-primary'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-            )}
-          >
-            <FileText size={16} className="shrink-0" aria-hidden="true" />{' '}
-            <span className="text-xs ml-1">Logs</span>
-          </Button>
-        </div>
-        <div
-          className={clsx(
-            'pointer-events-none absolute right-0 top-0 bottom-0 w-10 rounded-r-xl transition-opacity duration-200 sm:hidden bg-primary/5',
-            showTabFade ? 'opacity-100' : 'opacity-0'
-          )}
-          aria-hidden="true"
-        />
-      </div>
+      {/* Tab bar (part C): six tabs, Inspect last. The Sym Encrypt tab is part of Encrypt & KEM. */}
+      <PageTabBar
+        label="Playground operations"
+        className="mb-4 shrink-0 sm:mb-6"
+        value={shownTab}
+        onChange={(slug) => handleTabChange(slug as typeof activeTab)}
+        tabs={[
+          { slug: 'keystore', label: `Keys (${keyStore.length})` },
+          { slug: 'data', label: 'Data' },
+          { slug: 'kem_ops', label: 'Encrypt & KEM' },
+          { slug: 'sign_verify', label: 'Sign & verify' },
+          { slug: 'hashing', label: 'Hash' },
+          { slug: 'logs', label: 'Inspect' },
+        ]}
+      />
 
       {/* Content Area */}
       <div
         role="tabpanel"
         id="playground-tabpanel"
-        aria-labelledby={`tab-${activeTab}`}
+        aria-labelledby={`tab-${shownTab}`}
         className="flex-1 overflow-y-auto custom-scrollbar min-h-0 bg-card rounded-2xl border border-border p-3 md:p-6 relative"
       >
         <h2 className="sr-only">Cryptographic workbench</h2>
         {activeTab === 'data' && <DataTab />}
-        {activeTab === 'kem_ops' && <KemOpsTab />}
-        {activeTab === 'symmetric' && <SymmetricTab />}
+        {shownTab === 'kem_ops' && (
+          <div className="flex flex-col gap-8">
+            <KemOpsTab />
+            <SymmetricTab />
+          </div>
+        )}
         {activeTab === 'hashing' && <HashingTab />}
         {activeTab === 'sign_verify' && <SignVerifyTab />}
         {activeTab === 'keystore' && <KeyStoreTab />}

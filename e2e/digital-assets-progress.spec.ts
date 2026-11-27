@@ -75,7 +75,7 @@ test('Bitcoin records completion after the live signing and verification journey
   await page.goto('/learn/digital-assets?tab=workshop')
   const bitcoin = page.getByRole('button', { name: /^Bitcoin secp256k1/ })
   await bitcoin.click()
-  await expect(page.getByText('Live HSM Mode Active', { exact: true })).toBeVisible({
+  await expect(page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible({
     timeout: 20_000,
   })
   for (const action of [

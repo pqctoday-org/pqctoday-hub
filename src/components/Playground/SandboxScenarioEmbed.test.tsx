@@ -179,6 +179,6 @@ describe('SandboxScenarioEmbed', () => {
 
   it('renders an EmptyState for an unknown scenario id', async () => {
     renderAt('/playground/sbx-does-not-exist')
-    expect(await screen.findByText(/Unknown sandbox scenario/i)).toBeInTheDocument()
+    expect(await screen.findByText(/No sandbox scenario/i)).toBeInTheDocument()
   })
 })

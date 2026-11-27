@@ -74,7 +74,7 @@ describe('Signing check outcome attribution', () => {
     expect(screen.queryByTestId('kat-status')).not.toBeInTheDocument()
     controlled.run.mockImplementation(async (_m, _s, spec: KatTestSpec) => outcome(spec, 'fail'))
     run()
-    expect(await screen.findByTestId('kat-pass-count')).toHaveTextContent('0 passed')
+    expect(await screen.findByTestId('kat-pass-count')).toHaveTextContent('0 of 3 passed')
     expect(screen.getByText('3 failed')).toBeVisible()
     expect(screen.queryByText(/Verified by NIST|Verifier checked by/)).not.toBeInTheDocument()
   })

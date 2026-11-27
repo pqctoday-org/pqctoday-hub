@@ -201,7 +201,7 @@ export const TLSServerPanel: React.FC = () => {
             className={clsx(
               'px-3 py-1 rounded-md text-sm font-medium transition-colors flex items-center gap-2',
               activeTab === 'ui'
-                ? 'bg-tertiary/20 text-tertiary'
+                ? 'bg-highlight text-heading'
                 : 'text-muted-foreground hover:text-foreground'
             )}
             disabled={isConnected}
@@ -220,7 +220,7 @@ export const TLSServerPanel: React.FC = () => {
             className={clsx(
               'px-3 py-1 rounded-md text-sm font-medium transition-colors flex items-center gap-2',
               activeTab === 'raw'
-                ? 'bg-tertiary/20 text-tertiary'
+                ? 'bg-highlight text-heading'
                 : 'text-muted-foreground hover:text-foreground'
             )}
             disabled={isConnected}
@@ -270,7 +270,7 @@ export const TLSServerPanel: React.FC = () => {
                       className={clsx(
                         'px-2 py-0.5 text-[10px] rounded transition-colors',
                         messageView === 'text'
-                          ? 'bg-tertiary/20 text-tertiary'
+                          ? 'bg-highlight text-heading'
                           : 'text-muted-foreground hover:text-tertiary'
                       )}
                       role="tab"
@@ -284,7 +284,7 @@ export const TLSServerPanel: React.FC = () => {
                       className={clsx(
                         'px-2 py-0.5 text-[10px] rounded transition-colors',
                         messageView === 'hex'
-                          ? 'bg-tertiary/20 text-tertiary'
+                          ? 'bg-highlight text-heading'
                           : 'text-muted-foreground hover:text-tertiary'
                       )}
                       role="tab"
@@ -378,7 +378,7 @@ export const TLSServerPanel: React.FC = () => {
                       <Button
                         variant="ghost"
                         onClick={() => setShowImport({ isOpen: true, type: 'cert' })}
-                        className="text-[10px] text-tertiary hover:text-tertiary/80 flex items-center gap-1 uppercase font-bold"
+                        className="text-[10px] text-tertiary hover:text-tertiary/80 flex items-center gap-1 font-bold"
                       >
                         <Import size={10} /> Import
                       </Button>
@@ -403,7 +403,7 @@ export const TLSServerPanel: React.FC = () => {
                       <Button
                         variant="ghost"
                         onClick={() => setShowImport({ isOpen: true, type: 'key' })}
-                        className="text-[10px] text-tertiary hover:text-tertiary/80 flex items-center gap-1 uppercase font-bold"
+                        className="text-[10px] text-tertiary hover:text-tertiary/80 flex items-center gap-1 font-bold"
                       >
                         <Import size={10} /> Import
                       </Button>
@@ -457,7 +457,7 @@ export const TLSServerPanel: React.FC = () => {
                               title: 'Trusted Root CA (mTLS)',
                             })
                           }
-                          className="text-[10px] text-tertiary hover:text-tertiary/80 flex items-center gap-1 uppercase font-bold"
+                          className="text-[10px] text-tertiary hover:text-tertiary/80 flex items-center gap-1 font-bold"
                           title="Inspect Root CA"
                           aria-label="Inspect root CA certificate"
                         >
@@ -467,7 +467,7 @@ export const TLSServerPanel: React.FC = () => {
                       <Button
                         variant="ghost"
                         onClick={() => setShowImport({ isOpen: true, type: 'ca' })}
-                        className="text-[10px] text-tertiary hover:text-tertiary/80 flex items-center gap-1 uppercase font-bold"
+                        className="text-[10px] text-tertiary hover:text-tertiary/80 flex items-center gap-1 font-bold"
                       >
                         <Import size={10} /> Import from Studio
                       </Button>

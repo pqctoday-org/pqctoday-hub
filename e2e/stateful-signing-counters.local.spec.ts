@@ -16,7 +16,7 @@ for (const width of [1280, 390]) {
     const simulator = page
       .getByRole('heading', { name: 'State Management Simulator' })
       .locator('../..')
-    await expect(simulator.getByText('Live HSM Mode Active', { exact: true })).toBeVisible({
+    await expect(simulator.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible({
       timeout: 25_000,
     })
     const sign = simulator.getByRole('button', { name: 'Sign Message', exact: true })

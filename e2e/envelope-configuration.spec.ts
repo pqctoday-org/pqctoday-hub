@@ -20,7 +20,7 @@ for (const { route, width } of [
       )
     })
     await page.goto(route)
-    const run = page.getByRole('button', { name: 'Execute (Live WASM)', exact: true })
+    const run = page.getByRole('button', { name: 'Run envelope encryption', exact: true })
     const progress = page.getByRole('button', { name: 'Complete & Next', exact: true })
     const artifacts = page.getByRole('heading', { name: 'Stored Envelope Blobs', exact: true })
     const verified = page.getByText('✓ Byte-identical', { exact: true })

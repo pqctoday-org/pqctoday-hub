@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { LiveHSMToggle } from './LiveHSMToggle'
 import { useHSMMode } from '@/store/useHSMMode'
 import type { UseHSMResult } from '@/hooks/useHSM'
+const READY = 'SoftHSM3 · PKCS#11 v3.2 · Rust · session open'
 const calls = { initialize: vi.fn(), finalize: vi.fn(), setEngine: vi.fn() }
 function Harness({
   autoInit = true,
@@ -52,15 +53,15 @@ beforeEach(() => {
 describe('Live HSM saved mode preference', () => {
   it('keeps the enabled default and automatically initializes', async () => {
     render(<Harness />)
-    await screen.findByText('Live HSM Mode Active')
+    await screen.findByText(READY)
     expect(calls.initialize).toHaveBeenCalledTimes(1)
     expect(useHSMMode.getState().liveHsmEnabled).toBe(true)
   })
   it('honours Disable after finalize returns to idle', async () => {
     render(<Harness />)
-    await screen.findByText('Live HSM Mode Active')
-    fireEvent.click(screen.getByRole('button', { name: 'Disable' }))
-    expect(screen.getByRole('button', { name: 'Enable' })).toBeEnabled()
+    await screen.findByText(READY)
+    fireEvent.click(screen.getByRole('switch', { name: 'Use the browser HSM' }))
+    expect(screen.getByRole('switch', { name: 'Use the browser HSM' })).not.toBeChecked()
     await act(async () => {
       await Promise.resolve()
     })
@@ -74,14 +75,14 @@ describe('Live HSM saved mode preference', () => {
   it('does not start a newly mounted lesson while the preference is disabled', async () => {
     useHSMMode.getState().setLiveHsm(false)
     const view = render(<Harness />)
-    expect(screen.getByRole('button', { name: 'Enable' })).toBeVisible()
+    expect(screen.getByRole('switch', { name: 'Use the browser HSM' })).toBeVisible()
     view.unmount()
     render(<Harness />)
     await act(async () => {
       await Promise.resolve()
     })
     expect(calls.initialize).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', { name: 'Enable' })).toBeEnabled()
+    expect(screen.getByRole('switch', { name: 'Use the browser HSM' })).toBeEnabled()
   })
   it('uses the existing persisted preference on rehydration', async () => {
     localStorage.setItem(
@@ -92,41 +93,43 @@ describe('Live HSM saved mode preference', () => {
       await useHSMMode.persist.rehydrate()
     })
     render(<Harness />)
-    expect(screen.getByRole('button', { name: 'Enable' })).toBeVisible()
+    expect(screen.getByRole('switch', { name: 'Use the browser HSM' })).toBeVisible()
     expect(calls.initialize).not.toHaveBeenCalled()
   })
   it('explicit Enable restores enabled mode and initializes', async () => {
     useHSMMode.getState().setLiveHsm(false)
     render(<Harness />)
-    fireEvent.click(screen.getByRole('button', { name: 'Enable' }))
-    await screen.findByText('Live HSM Mode Active')
+    fireEvent.click(screen.getByRole('switch', { name: 'Use the browser HSM' }))
+    await screen.findByText(READY)
     expect(useHSMMode.getState().liveHsmEnabled).toBe(true)
     expect(calls.initialize).toHaveBeenCalledTimes(1)
   })
   it('keeps manual-only consumers manual even with the enabled default', async () => {
     render(<Harness autoInit={false} />)
     expect(calls.initialize).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: 'Enable' }))
-    await screen.findByText('Live HSM Mode Active')
+    fireEvent.click(screen.getByRole('switch', { name: 'Use the browser HSM' }))
+    await screen.findByText(READY)
     expect(calls.initialize).toHaveBeenCalledTimes(1)
   })
   it('preserves the lock for keys still in use', async () => {
     render(<Harness locked />)
-    await screen.findByText('Live HSM Mode Active')
-    const button = screen.getByRole('button', { name: 'Disable' })
-    expect(button).toBeDisabled()
-    expect(button).toHaveAttribute('title', 'Sample key remains in use')
+    await screen.findByText(READY)
+    const button = screen.getByRole('switch', { name: 'Use the browser HSM' })
+    expect(button.closest('[aria-disabled="true"]')).toHaveAttribute(
+      'title',
+      'Sample key remains in use'
+    )
     fireEvent.click(button)
     expect(calls.finalize).not.toHaveBeenCalled()
     expect(useHSMMode.getState().liveHsmEnabled).toBe(true)
   })
   it('retains visible initialization failure and explicit retry', async () => {
     const view = render(<Harness fail />)
-    await screen.findByText('HSM initialization failed')
+    await screen.findByText('HSM initialization failed: sample initialization error')
     expect(calls.initialize).toHaveBeenCalledTimes(1)
     view.rerender(<Harness fail={false} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
-    await screen.findByText('Live HSM Mode Active')
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    await screen.findByText(READY)
     expect(calls.initialize).toHaveBeenCalledTimes(2)
   })
 })

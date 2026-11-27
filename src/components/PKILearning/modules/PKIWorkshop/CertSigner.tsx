@@ -545,7 +545,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
             <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
               <span className="text-primary font-mono text-xl">01</span>
               <span className="text-muted-foreground">|</span>
-              RECEIVE & VALIDATE
+              Receive & validate
             </h3>
             <p className="text-xs text-muted-foreground mt-1 ml-11">
               Verify CSR signature • Validate subject identity • Extract public key
@@ -583,7 +583,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
             <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
               <span className="text-primary font-mono text-xl">02</span>
               <span className="text-muted-foreground">|</span>
-              SELECT PROFILE
+              Select profile
             </h3>
             <p className="text-xs text-muted-foreground mt-1 ml-11">
               Match certificate type • Check validation level • Apply policies
@@ -646,7 +646,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
             <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
               3
             </span>
-            BUILD CERTIFICATE
+            Build certificate
           </h3>
           <p className="text-xs text-muted-foreground mt-1 ml-8">
             Combine Key & Subject • Generate Serial & Validity • Prepare TBSCertificate
@@ -683,7 +683,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
               <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
                 4
               </span>
-              SIGN WITH CA KEY
+              Sign with CA key
             </h3>
             <p className="text-xs text-muted-foreground mt-1 ml-8">
               Hash TBSCertificate • Sign with CA Private Key • Append Signature

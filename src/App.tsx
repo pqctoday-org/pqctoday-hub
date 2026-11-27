@@ -64,24 +64,25 @@ const PlaygroundWorkshop = lazyWithRetry(() =>
     default: module.PlaygroundWorkshop,
   }))
 )
+// The four full playgrounds, each drawn in the shared tool frame (header, brief, record bar).
 const PlaygroundView = lazyWithRetry(() =>
-  import('./components/Playground/PlaygroundView').then((module) => ({
-    default: module.PlaygroundView,
+  import('./components/Playground/toolFrame/FullPlaygroundRoutes').then((module) => ({
+    default: module.InteractivePage,
   }))
 )
 const HsmPlayground = lazyWithRetry(() =>
-  import('./components/Playground/HsmPlayground').then((module) => ({
-    default: module.HsmPlayground,
+  import('./components/Playground/toolFrame/FullPlaygroundRoutes').then((module) => ({
+    default: module.HsmPage,
   }))
 )
 const KmipPlaygroundView = lazyWithRetry(() =>
-  import('./components/Playground/kmip/KmipPlaygroundView').then((module) => ({
-    default: module.KmipPlaygroundView,
+  import('./components/Playground/toolFrame/FullPlaygroundRoutes').then((module) => ({
+    default: module.KmipPage,
   }))
 )
 const DockerPlaygroundView = lazyWithRetry(() =>
-  import('./components/Playground/DockerPlaygroundView').then((module) => ({
-    default: module.DockerPlaygroundView,
+  import('./components/Playground/toolFrame/FullPlaygroundRoutes').then((module) => ({
+    default: module.DockerPage,
   }))
 )
 const PlaygroundToolRoute = lazyWithRetry(() =>

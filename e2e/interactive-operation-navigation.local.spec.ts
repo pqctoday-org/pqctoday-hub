@@ -68,7 +68,7 @@ for (const width of [1280, 390]) {
     await page.getByRole('button', { name: 'RSA-2048 (2048 bits)' }).click()
     await page.getByRole('option', { name: 'AES-128-GCM', exact: true }).click()
     await page.getByRole('button', { name: 'Generate Classical Keys', exact: true }).click()
-    await operation(page, width, width === 390 ? 'Symmetric' : 'Sym Encrypt').press('Enter')
+    await operation(page, width, width === 390 ? 'Symmetric' : 'Encrypt & KEM').press('Enter')
     await expect(
       page.getByRole('heading', { name: 'Symmetric Encryption (AES-GCM)' })
     ).toBeVisible()

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
 
-const routes = ['/learn/merkle-tree-certs?tab=workshop&step=5', '/playground/merkle-proof?step=5']
+const routes = ['/learn/merkle-tree-certs?tab=workshop&step=5', '/playground/merkle-proof?step=6']
 for (const route of routes) {
   for (const width of [1280, 390]) {
     test(`signed checkpoint membership is independent of a changed proof at ${width}px on ${route}`, async ({
@@ -15,7 +15,7 @@ for (const route of routes) {
         )
       })
       await page.goto(route)
-      await expect(page.getByText('Live HSM Mode Active', { exact: true })).toBeVisible({
+      await expect(page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible({
         timeout: 25_000,
       })
       await page.getByRole('button', { name: /Generate ML-DSA-65 CA Key/ }).click()

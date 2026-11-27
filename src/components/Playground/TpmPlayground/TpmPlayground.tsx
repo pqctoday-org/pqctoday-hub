@@ -111,7 +111,7 @@ export default function TpmPlayground() {
                 <span
                   className={`text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded border ${isWasmReady ? 'bg-success/10 text-success border-success/30' : 'bg-warning/10 text-warning border-warning/30'}`}
                 >
-                  {isWasmReady ? 'WASM TPM INITIALIZED' : 'INITIALIZING WASM...'}
+                  {isWasmReady ? 'WASM TPM initialized' : 'Initializing WASM…'}
                 </span>
                 {isWasmReady && bridgeStatus === 'active' && (
                   <span className="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded border bg-success/10 text-success border-success/30">
@@ -170,9 +170,9 @@ export default function TpmPlayground() {
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="mb-6">
             <TabsTrigger value="learn">Learn</TabsTrigger>
-            <TabsTrigger value="builder">Command Builder</TabsTrigger>
-            <TabsTrigger value="v27-eks">V2.7 EKs</TabsTrigger>
-            <TabsTrigger value="v27-certs">EK Certs</TabsTrigger>
+            <TabsTrigger value="builder">Commands</TabsTrigger>
+            <TabsTrigger value="v27-eks">Endorsement keys</TabsTrigger>
+            <TabsTrigger value="v27-certs">Endorsement certificates</TabsTrigger>
             <TabsTrigger value="attestation">Attestation</TabsTrigger>
           </TabsList>
 

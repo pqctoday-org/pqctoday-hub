@@ -55,7 +55,7 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
           key) in most of their examples. The eIDAS 2.0 regulation (Regulation (EU) 2024/1183) and
           ARF texts we checked do not mention quantum computing. NIST has standardised ML-DSA and
           SLH-DSA as post-quantum signatures.
-          <span className="text-muted-foreground/80">
+          <span className="text-muted-foreground">
             {' '}
             Target: the NIS Cooperation Group Coordinated Implementation Roadmap (2025) asks for
             high-risk use cases to be migrated by the end of 2030 (it does not name EUDI Wallets) —

@@ -1888,7 +1888,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 <p
                   className={`text-xs font-semibold ${classicalVerified ? 'text-status-success' : 'text-status-error'}`}
                 >
-                  {classicalVerified ? 'VERIFIED' : 'FAILED'}
+                  {classicalVerified ? 'Verified' : 'Failed'}
                 </p>
               )}
               {classicalSigHex && (
@@ -1925,7 +1925,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 <p
                   className={`text-xs font-semibold ${pqcVerified ? 'text-status-success' : 'text-status-error'}`}
                 >
-                  {pqcVerified ? 'VERIFIED' : 'FAILED'}
+                  {pqcVerified ? 'Verified' : 'Failed'}
                 </p>
               )}
               {pqcSigHex && (

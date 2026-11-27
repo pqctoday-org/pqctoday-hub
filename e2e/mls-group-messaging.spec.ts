@@ -123,14 +123,16 @@ test.describe('MLS — Playground tool', () => {
     page,
   }) => {
     // LiveHSMToggle with autoInit=true auto-starts softhsmv3 on mount.
-    // We wait for "Live HSM Mode Active" before clicking Run so the session
+    // We wait for the engine bar to say the session is open before clicking Run so the session
     // is open and C_MessageSignInit can proceed without error.
     await suppressWhatsNew(page)
     await page.goto('/playground/mls-group-messaging')
 
     // Wait for the WASM to finish initializing — the toggle switches from
-    // "Initializing SoftHSM…" to "Live HSM Mode Active" when the session opens.
-    await expect(page.getByText(/Live HSM Mode Active/i)).toBeVisible({ timeout: 30_000 })
+    // "Initializing SoftHSM…" to "… session open" when the session opens.
+    await expect(page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible({
+      timeout: 30_000,
+    })
 
     // Click Run on the first step card (Credential signing key — ML-DSA-65).
     // The StepCard Run button is the first "Run" button on the page.

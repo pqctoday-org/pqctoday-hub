@@ -335,7 +335,7 @@ export const HybridKeyGeneration: React.FC<HybridKeyGenerationProps> = ({
                         <span className="font-bold text-foreground">{algo.name}</span>
                         {result.error ? (
                           <span className="text-xs px-2 py-0.5 rounded bg-destructive/10 text-status-error border border-destructive/20">
-                            ERROR
+                            Error
                           </span>
                         ) : (
                           <span className="text-xs px-2 py-0.5 rounded bg-success/10 text-success border border-success/20">

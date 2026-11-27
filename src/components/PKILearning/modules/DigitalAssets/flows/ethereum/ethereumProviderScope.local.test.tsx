@@ -137,8 +137,8 @@ describe('Ethereum software steps and optional HSM session have separate attribu
     )
     expect(fixtures.init).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('radio', { name: 'C++' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Enable' }))
-    await screen.findByText('Live HSM Mode Active')
+    fireEvent.click(screen.getByRole('switch', { name: 'Use the browser HSM' }))
+    await screen.findByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)
     expect(fixtures.init).toHaveBeenCalledExactlyOnceWith('cpp')
     expect(screen.getByLabelText('Separate HSM session keys')).toHaveTextContent(
       'not the Ethereum software key files'
@@ -157,8 +157,10 @@ describe('Ethereum software steps and optional HSM session have separate attribu
     fireEvent.click(screen.getByRole('button', { name: 'Run software fixture' }))
     await screen.findByRole('button', { name: 'Next Step' })
     expect(fixtures.keygen).toHaveBeenCalledExactlyOnceWith('keygen')
-    fireEvent.click(screen.getByRole('button', { name: 'Disable' }))
-    await screen.findByRole('button', { name: 'Enable' })
+    fireEvent.click(screen.getByRole('switch', { name: 'Use the browser HSM' }))
+    await waitFor(() =>
+      expect(screen.getByRole('switch', { name: 'Use the browser HSM' })).not.toBeChecked()
+    )
     expect(fixtures.finalize).toHaveBeenCalledOnce()
     expect(fixtures.init).toHaveBeenCalledOnce()
     expect(back).not.toHaveBeenCalled()
@@ -167,7 +169,7 @@ describe('Ethereum software steps and optional HSM session have separate attribu
   it('keeps enabled-default session initialization separate from any software activity', async () => {
     useHSMMode.setState({ liveHsmEnabled: true })
     render(<EthereumFlow onBack={vi.fn()} />)
-    await screen.findByText('Live HSM Mode Active')
+    await screen.findByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)
     expect(fixtures.init).toHaveBeenCalledExactlyOnceWith('rust')
     for (const execute of [fixtures.keygen, fixtures.tx, fixtures.sign, fixtures.verify]) {
       expect(execute).not.toHaveBeenCalled()

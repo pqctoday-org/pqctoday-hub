@@ -297,7 +297,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     requires: [],
     intro: {
       whatYouWillDo:
-        'Pick a KEK algorithm (ML-KEM-512/768/1024 or RSA-2048/4096) and a wrap mechanism (AES-KW, AES-KWP or AES-GCM), press Execute (Live WASM), then step through the five-step classical-vs-PQC comparison.',
+        'Pick a KEK algorithm (ML-KEM-512/768/1024 or RSA-2048/4096) and a wrap mechanism (AES-KW, AES-KWP or AES-GCM), press Run envelope encryption, then step through the five-step classical-vs-PQC comparison.',
       workedExample:
         'With ML-KEM-768 and AES-KW the run generates an AES-256 DEK, encapsulates a 1088 B KEM ciphertext, wraps the DEK into 40 B and unwraps it again; the Key Integrity Verification panel shows the DEK before and after match.',
     },

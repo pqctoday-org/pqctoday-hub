@@ -547,7 +547,9 @@ export const TokenMigrationLab: React.FC = () => {
           ) : (
             <div className="bg-muted/30 rounded p-3 border border-border min-h-[80px] flex items-center justify-center">
               <span className="text-xs text-muted-foreground italic">
-                {signing ? 'Signing…' : 'Sign a token in Live HSM Mode or view an illustration.'}
+                {signing
+                  ? 'Signing…'
+                  : 'Sign a token with the browser HSM or view an illustration.'}
               </span>
             </div>
           )}
@@ -570,7 +572,7 @@ export const TokenMigrationLab: React.FC = () => {
           ) : (
             <>
               <Play size={14} fill="currentColor" aria-hidden="true" />
-              {isLive ? 'Sign Token (Live WASM)' : 'Show Signature Illustration'}
+              {isLive ? 'Sign' : 'Show Signature Illustration'}
             </>
           )}
         </Button>
@@ -757,8 +759,8 @@ export const TokenMigrationLab: React.FC = () => {
           JWKS endpoint → match <code className="text-primary">kid</code> → verify signature with
           the public key.{' '}
           {isLive
-            ? 'With Live WASM enabled, click Verify to execute a real PKCS#11 v3.2 verification against the signed token above.'
-            : 'Enable Live WASM and sign a token first to run live verification.'}
+            ? 'With the browser HSM on, press Verify to run a real PKCS#11 v3.2 verification against the signed token above.'
+            : 'Turn on the browser HSM and sign a token first to run live verification.'}
         </p>
 
         {/* JWKS endpoint example */}
@@ -844,7 +846,7 @@ export const TokenMigrationLab: React.FC = () => {
             ) : (
               <>
                 <ShieldCheck size={14} aria-hidden="true" />
-                Verify Signature (Live WASM)
+                Verify
               </>
             )}
           </Button>
@@ -879,7 +881,7 @@ export const TokenMigrationLab: React.FC = () => {
 
           {!isLive && (
             <p className="text-[10px] text-muted-foreground">
-              Enable Live WASM above, then sign a token to unlock verification.
+              Turn on the browser HSM above, then sign a token to unlock verification.
             </p>
           )}
           {isLive && !signed && (

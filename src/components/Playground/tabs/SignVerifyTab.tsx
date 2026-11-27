@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useEffect } from 'react'
 import { FileSignature, CheckCircle, XCircle, Loader2, ChevronDown, ChevronUp } from 'lucide-react'
+import { Verdict } from '@/components/grammar'
 import { useSettingsContext } from '../contexts/SettingsContext'
 import { useKeyStoreContext } from '../contexts/KeyStoreContext'
 import { useOperationsContext } from '../contexts/OperationsContext'
@@ -1628,16 +1629,15 @@ const SignVerifyTabSoftware: React.FC = () => {
                     : 'bg-destructive/10 border-destructive/30 text-destructive'
                 }`}
               >
-                {verificationResult ? <CheckCircle size={24} /> : <XCircle size={24} />}
-                <div>
-                  <div className="font-bold text-lg">
-                    {verificationResult ? 'VERIFICATION OK' : 'VERIFICATION FAILED'}
-                  </div>
-                  <div className="text-xs opacity-80">
-                    {verificationResult
-                      ? 'The signature is valid for this message and public key.'
-                      : 'The signature does NOT match this message and public key.'}
-                  </div>
+                <div role="status">
+                  <Verdict
+                    word={verificationResult ? 'Valid' : 'Invalid'}
+                    detail={
+                      verificationResult
+                        ? 'The signature is valid for this message and public key.'
+                        : 'The signature does NOT match this message and public key.'
+                    }
+                  />
                 </div>
               </div>
             )}

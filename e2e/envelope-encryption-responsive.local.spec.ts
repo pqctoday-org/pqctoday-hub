@@ -26,7 +26,7 @@ for (const width of [1280, 390]) {
       )
     })
     await page.goto('/playground/envelope-encrypt')
-    const run = page.getByRole('button', { name: 'Execute (Live WASM)', exact: true })
+    const run = page.getByRole('button', { name: 'Run envelope encryption', exact: true })
     await expect(run).toBeVisible({ timeout: 20_000 })
     await expectNoSeriousAxeViolations(page)
     await run.focus()

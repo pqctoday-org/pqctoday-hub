@@ -141,3 +141,8 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
     checked: choose, then Check answer, then the options lock) and `.finish` (the button that
     ends a run). `CheckQuestion.correctIds` (several right answers: check boxes), `.eyebrow` (a
     line above the question) and `.after(correct)` (a link or a follow-up under the feedback).
+- 4.229.0 (playground lane): `EngineBar` takes an optional `extra` node, drawn beside the status.
+- 4.229.0 (playground lane): `PageHeader` takes an optional `meta` node under the title, and a breadcrumb `href` that starts with `/` is a client-side link inside a router.
+- 4.229.0 (playground lane): `KnownAnswerRow.status` also takes `Warning` (a check that could not run, shown with "not tested"); new optional row fields `sourceHref`, `evidence` and `rawStatus`.
+- 4.229.0 (playground lane): `OperationEntry.status` also takes `skipped`; new optional entry field `rawStatus` (kept as `data-operation-status`); `OperationLog` is a scrollable, focusable `role="log"` and shows a progress bar while a call runs.
+- 4.229.0 (playground lane): `WizardFooter` takes optional `runLabel`, `running`, `nextDisabled` and `hideNext`.

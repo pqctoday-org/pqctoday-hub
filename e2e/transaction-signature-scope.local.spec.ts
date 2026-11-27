@@ -27,7 +27,7 @@ for (const width of [1280, 390]) {
             ? `/learn/digital-assets?tab=workshop&flow=${network}`
             : `/playground/${network}-flow`
         )
-        await expect(page.getByText('Live HSM Mode Active', { exact: true })).toBeVisible()
+        await expect(page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible()
         const bitcoin = network === 'bitcoin'
         const result = page.getByLabel('Command output')
         for (const action of [

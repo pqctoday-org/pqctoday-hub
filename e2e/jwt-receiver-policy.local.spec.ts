@@ -11,7 +11,7 @@ async function expectNoSeriousAxeViolations(page: import('@playwright/test').Pag
   expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
 }
 
-const routes = ['/learn/api-security-jwt?tab=workshop', '/playground/api-security-jwt?step=1']
+const routes = ['/learn/api-security-jwt?tab=workshop', '/playground/api-security-jwt?step=2']
 for (const route of routes) {
   for (const width of [1280, 390]) {
     test(`JWT receiver checks the configured algorithm at ${width}px on ${route}`, async ({

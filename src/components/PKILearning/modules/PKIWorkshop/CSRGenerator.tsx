@@ -565,7 +565,7 @@ distinguished_name = dn
             <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
               <span className="text-primary font-mono text-xl">01</span>
               <span className="text-muted-foreground">|</span>
-              KEY CONFIGURATION
+              Key configuration
             </h3>
             <p className="text-xs text-muted-foreground mt-1 ml-11">
               Generate new keypair • Select algorithm • Choose key size
@@ -665,7 +665,7 @@ distinguished_name = dn
             <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
               <span className="text-primary font-mono text-xl">02</span>
               <span className="text-muted-foreground">|</span>
-              SELECT PROFILE
+              Select profile
             </h3>
             <p className="text-xs text-muted-foreground mt-1 ml-11">
               Load industry template • Apply standards • Set constraints
@@ -735,7 +735,7 @@ distinguished_name = dn
             <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
               3
             </span>
-            BUILD CSR ATTRIBUTES
+            Build CSR attributes
           </h3>
           <p className="text-xs text-muted-foreground mt-1 ml-8">
             Define Subject DN • Add Extensions • Configure Request
@@ -824,7 +824,7 @@ distinguished_name = dn
               <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
                 4
               </span>
-              SIGN & CREATE CSR
+              Sign & create CSR
             </h3>
             <p className="text-xs text-muted-foreground mt-1 ml-8">
               Hash request data • Sign with private key • Encode to PEM

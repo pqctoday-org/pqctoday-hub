@@ -210,7 +210,7 @@ export const ProviderPatternWorkshop: React.FC = () => {
                   <Loader2 size={11} className="animate-spin" /> Running…
                 </>
               ) : (
-                'Execute (Live WASM)'
+                'Run session demo'
               )}
             </Button>
           </div>

@@ -6,7 +6,7 @@
  * SeededFromLine, and the four family chips.
  */
 import * as React from 'react'
-import { CheckCircle2, Loader2, XCircle } from 'lucide-react'
+import { CheckCircle2, Loader2, MinusCircle, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatBytes, formatDuration, formatHex, formatSessionTime } from '@/lib/format'
 import { Chip, type ChipProps } from '../Chip'
@@ -65,10 +65,18 @@ export interface EngineBarProps {
   /** The switch "Use the browser HSM". */
   usingBrowserHsm: boolean
   onUseBrowserHsm: (on: boolean) => void
+  /** Anything that belongs on the bar beside the status: the engine choice, "Try again". */
+  extra?: React.ReactNode
   className?: string
 }
 
-export function EngineBar({ status, usingBrowserHsm, onUseBrowserHsm, className }: EngineBarProps) {
+export function EngineBar({
+  status,
+  usingBrowserHsm,
+  onUseBrowserHsm,
+  extra,
+  className,
+}: EngineBarProps) {
   return (
     <div
       data-slot-part="engine-bar"
@@ -80,6 +88,7 @@ export function EngineBar({ status, usingBrowserHsm, onUseBrowserHsm, className 
       <p className="type-small" role="status">
         {status}
       </p>
+      {extra}
       <label className="flex min-h-[44px] items-center gap-2 type-small font-semibold">
         <input
           type="checkbox"
@@ -204,9 +213,15 @@ export interface WizardFooterProps {
   onRunStep?: () => void
   /** Next, or Finish on the last step (said once; completion is recorded by the caller). */
   onNext: () => void
-  className?: string
-  /** Next (or Finish) is off, for a step the learner has not finished yet. The caller says why. */
+  /** The step's own verb and object for the run button ("Generate keys"); default "Run step". */
+  runLabel?: string
+  /** The run button reads "Running…" and is busy. */
+  running?: boolean
+  /** Next (or Finish) is off, for a step the learner has not finished yet (or has not run). The caller says why. */
   nextDisabled?: boolean
+  /** Hide Next: the run button is the only way forward until the step has run. */
+  hideNext?: boolean
+  className?: string
   /** `data-workshop-target` of each button, for the guided cues that point at them. */
   targets?: Partial<Record<'back' | 'skip' | 'run' | 'next', string>>
 }
@@ -219,9 +234,12 @@ export function WizardFooter({
   onSkip,
   onRunStep,
   onNext,
+  runLabel,
+  running = false,
+  nextDisabled = false,
+  hideNext = false,
   className,
   targets,
-  nextDisabled,
 }: WizardFooterProps) {
   const last = step >= total
   return (
@@ -240,18 +258,26 @@ export function WizardFooter({
         </RoleButton>
       )}
       {onRunStep && (
-        <RoleButton onClick={onRunStep} data-workshop-target={targets?.run}>
-          {verbLabel('runStep')}
+        <RoleButton
+          emphasis={hideNext ? 'primary' : 'secondary'}
+          onClick={onRunStep}
+          disabled={running}
+          aria-busy={running}
+          data-workshop-target={targets?.run}
+        >
+          {running ? 'Running…' : (runLabel ?? verbLabel('runStep'))}
         </RoleButton>
       )}
-      <RoleButton
-        emphasis="primary"
-        onClick={onNext}
-        disabled={nextDisabled}
-        data-workshop-target={targets?.next}
-      >
-        {last ? verbLabel('finish') : verbLabel('next')}
-      </RoleButton>
+      {!hideNext && (
+        <RoleButton
+          emphasis="primary"
+          onClick={onNext}
+          disabled={nextDisabled || running}
+          data-workshop-target={targets?.next}
+        >
+          {last ? verbLabel('finish') : verbLabel('next')}
+        </RoleButton>
+      )}
     </div>
   )
 }
@@ -260,11 +286,18 @@ export function WizardFooter({
 
 export interface KnownAnswerRow {
   id: string
-  status: 'Pass' | 'Fail'
+  /** Pass and Fail are the two outcomes; Warning is a check that could not run ("not tested"). */
+  status: 'Pass' | 'Fail' | 'Warning'
   check: string
   algorithm: string
   source: string
   detail?: string
+  /** Makes the source a link. */
+  sourceHref?: string
+  /** What the expected value rests on, drawn after the detail. */
+  evidence?: React.ReactNode
+  /** The caller's own word for the outcome, kept on the status cell as `data-status`. */
+  rawStatus?: string
 }
 
 /** Status · Check · Algorithm · Source · Detail, and "n of n passed". */
@@ -276,10 +309,27 @@ export function KnownAnswerTable({
   className?: string
 }) {
   const passed = rows.filter((r) => r.status === 'Pass').length
+  const notTested = rows.filter((r) => r.status === 'Warning').length
+  const failed = rows.filter((r) => r.status === 'Fail').length
+  const ran = rows.length - notTested
   return (
     <section aria-label="Known-answer checks" className={cn('flex flex-col gap-2', className)}>
       <p className="type-small font-semibold" aria-live="polite">
-        {passed} of {rows.length} passed
+        <span data-testid="kat-pass-count">
+          {passed} of {ran} passed
+        </span>
+        {failed > 0 && (
+          <>
+            {' · '}
+            <span data-testid="kat-fail-count">{failed} failed</span>
+          </>
+        )}
+        {notTested > 0 && (
+          <>
+            {' · '}
+            <span data-testid="kat-skip-count">{notTested} not tested</span>
+          </>
+        )}
       </p>
       <div className="overflow-x-auto">
         <table className="w-full type-small">
@@ -295,13 +345,36 @@ export function KnownAnswerTable({
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="border-t border-border">
-                <td className="px-2 py-1">
-                  <Verdict word={r.status} />
+                <td
+                  className="px-2 py-1"
+                  data-testid="kat-status"
+                  data-status={r.rawStatus ?? r.status.toLowerCase()}
+                >
+                  <Verdict
+                    word={r.status}
+                    detail={r.status === 'Warning' ? 'not tested' : undefined}
+                  />
                 </td>
                 <td className="px-2 py-1">{r.check}</td>
                 <td className="px-2 py-1">{r.algorithm}</td>
-                <td className="px-2 py-1">{r.source}</td>
-                <td className="px-2 py-1">{r.detail ?? ''}</td>
+                <td className="px-2 py-1">
+                  {r.sourceHref ? (
+                    <a
+                      href={r.sourceHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline underline-offset-2 text-primary-legible"
+                    >
+                      {r.source}
+                    </a>
+                  ) : (
+                    r.source
+                  )}
+                </td>
+                <td className="px-2 py-1">
+                  {r.detail ?? ''}
+                  {r.evidence}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -398,9 +471,12 @@ export function ValueCard({ label, value, note, onCopy, className }: ValueCardPr
 
 export interface OperationEntry {
   id: string
-  status: 'ok' | 'fail' | 'running'
+  /** A call that was not run ("skipped") shows a quiet minus icon. */
+  status: 'ok' | 'fail' | 'running' | 'skipped'
   label: string
   durationMs?: number
+  /** The caller's own word for the status, kept on the line as `data-operation-status`. */
+  rawStatus?: string
 }
 
 /** One line per call: status icon, duration at the right, Copy, `aria-live="polite"`. */
@@ -413,22 +489,57 @@ export function OperationLog({
   onCopy?: () => void
   className?: string
 }) {
+  const running = entries.some((e) => e.status === 'running')
+  const bottom = React.useRef<HTMLLIElement>(null)
+  React.useEffect(() => {
+    bottom.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
+  }, [entries.length])
   return (
-    <section
+    <div
+      role="log"
+      aria-live="polite"
       aria-label="Operation log"
+      aria-busy={running}
+      // A scrollable region with no focusable content is unreachable by keyboard.
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      tabIndex={0}
       className={cn('rounded-2xl border border-border bg-card p-3', className)}
     >
-      <ol aria-live="polite" className="flex flex-col gap-1">
+      {running && (
+        <div
+          role="progressbar"
+          aria-label="Operation in progress"
+          className="relative mb-2 h-1 overflow-hidden rounded-full bg-primary/20"
+        >
+          <div className="absolute inset-y-0 left-0 w-1/3 rounded-full bg-primary motion-safe:animate-workshop-progress" />
+        </div>
+      )}
+      <ol className="flex flex-col gap-1">
         {entries.map((e) => (
-          <li key={e.id} className="flex items-center gap-2 type-small">
+          <li
+            key={e.id}
+            data-operation-status={e.rawStatus ?? e.status}
+            className="flex items-center gap-2 type-small"
+          >
             {e.status === 'ok' && (
-              <CheckCircle2 size={14} aria-label="Done" className="text-chip-ok-fg" />
+              <CheckCircle2 size={14} aria-label="Done" className="shrink-0 text-chip-ok-fg" />
             )}
             {e.status === 'fail' && (
-              <XCircle size={14} aria-label="Failed" className="text-chip-critical-fg" />
+              <XCircle size={14} aria-label="Failed" className="shrink-0 text-chip-critical-fg" />
+            )}
+            {e.status === 'skipped' && (
+              <MinusCircle
+                size={14}
+                aria-label="Skipped"
+                className="shrink-0 text-muted-foreground"
+              />
             )}
             {e.status === 'running' && (
-              <Loader2 size={14} aria-label="Running" className="motion-safe:animate-spin" />
+              <Loader2
+                size={14}
+                aria-label="Running"
+                className="shrink-0 motion-safe:animate-spin"
+              />
             )}
             <span className="min-w-0 flex-1 break-words">{e.label}</span>
             {e.durationMs !== undefined && (
@@ -436,13 +547,14 @@ export function OperationLog({
             )}
           </li>
         ))}
+        <li ref={bottom} aria-hidden="true" className="h-0" />
       </ol>
       {onCopy && (
         <RoleButton dense className="mt-2" onClick={onCopy}>
           {verbLabel('copy')}
         </RoleButton>
       )}
-    </section>
+    </div>
   )
 }
 

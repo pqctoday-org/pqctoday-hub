@@ -31,7 +31,7 @@ for (const route of routes) {
       await page.getByRole('button', { name: 'PQC', exact: true }).click()
       const enable = page.getByRole('button', { name: 'Enable', exact: true })
       if (await enable.isVisible()) await enable.click()
-      const execute = page.getByRole('button', { name: 'Execute (Live WASM)', exact: true })
+      const execute = page.getByRole('button', { name: 'Run provisioning', exact: true })
       await expect(execute).toBeVisible({ timeout: 20_000 })
       const signer = page.getByRole('combobox', { name: 'Expected sample signer' })
       const outcome = page

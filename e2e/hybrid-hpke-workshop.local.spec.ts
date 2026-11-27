@@ -68,7 +68,7 @@ async function prepare(page: Page): Promise<void> {
 
 /** Live HSM mode persists across visits, so Enable is only clicked if shown. */
 async function enableHsm(page: Page, engine?: 'Rust' | 'C++'): Promise<void> {
-  const active = page.getByText('Live HSM Mode Active')
+  const active = page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)
   const enable = page.getByRole('button', { name: 'Enable', exact: true })
   await expect(active.or(enable).first()).toBeVisible({ timeout: 60_000 })
   if (engine && (await enable.isVisible())) {

@@ -30,7 +30,7 @@ for (const { route, width } of [
       )
     })
     await page.goto(route)
-    await expect(page.getByText('Live HSM Mode Active', { exact: true })).toBeVisible({
+    await expect(page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible({
       timeout: 20_000,
     })
     await expectNoSeriousAxeViolations(page)
@@ -46,7 +46,7 @@ for (const { route, width } of [
     const finished = page.getByRole('button', { name: 'Start Over', exact: true })
     await changed.check()
     await verify.click()
-    await expect(page.getByText('FAILED', { exact: true })).toHaveCount(2)
+    await expect(page.getByText('Failed', { exact: true })).toHaveCount(2)
     await expect(finished).toHaveCount(0)
     const decision = page.getByRole('status', { name: 'Sample rollback decision' })
     await expect(decision).toHaveText('Sample rejected because signature verification failed.')

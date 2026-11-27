@@ -25,7 +25,7 @@ export const WasmModeIndicator: React.FC<WasmModeIndicatorProps> = ({
     return (
       <div className={`flex items-center gap-1.5 text-xs text-status-success ${className}`}>
         <Wifi size={12} aria-hidden="true" />
-        <span>Live WASM — real crypto</span>
+        <span>Real cryptography</span>
       </div>
     )
   }

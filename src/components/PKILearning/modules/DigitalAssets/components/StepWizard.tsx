@@ -128,7 +128,7 @@ export const StepWizard: React.FC<StepWizardProps> = ({
         ) : (
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
             <span className="text-xs font-mono text-primary">
-              STEP {currentStepIndex + 1} OF {steps.length}
+              Step {currentStepIndex + 1} of {steps.length}
             </span>
             <div className="flex gap-1">
               {steps.map((_, idx) => (
@@ -299,7 +299,7 @@ export const StepWizard: React.FC<StepWizardProps> = ({
         <div className="bg-muted/30 border border-border rounded-xl overflow-hidden max-h-[350px] flex flex-col flex-1 min-w-0">
           <div className="bg-muted/20 border-b border-border">
             <div className="p-3 flex items-center justify-between">
-              <span className="text-xs text-muted-foreground">TERMINAL OUTPUT</span>
+              <span className="text-xs text-muted-foreground">Operation log</span>
               <div className="flex items-center gap-2">
                 {isStepComplete && <CheckCircle size={14} className="text-success" />}
                 {output && (

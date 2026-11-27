@@ -20,8 +20,8 @@ for (const { route, width, algorithm } of [
       )
     })
     await page.goto(route)
-    const sign = page.getByRole('button', { name: 'Sign Token (Live WASM)', exact: true })
-    const verify = page.getByRole('button', { name: 'Verify Signature (Live WASM)', exact: true })
+    const sign = page.getByRole('button', { name: 'Sign', exact: true })
+    const verify = page.getByRole('button', { name: 'Verify', exact: true })
     const change = page.getByRole('checkbox', { name: /Change received subject/ })
     await expect(sign).toBeEnabled({ timeout: 20_000 })
     if (algorithm === 'ML-DSA-65') {

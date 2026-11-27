@@ -834,10 +834,10 @@ export const HybridCertFormats: React.FC = () => {
                           className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${certBadgeClass}`}
                         >
                           {cert.role === 'ca'
-                            ? 'ISSUER CA'
+                            ? 'Issuer CA'
                             : cert.type === 'pqc'
                               ? 'PQC'
-                              : 'CLASSICAL'}
+                              : 'Classical'}
                         </span>
                       </div>
                       <div className="flex gap-2 items-center">

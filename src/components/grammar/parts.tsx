@@ -9,6 +9,7 @@
  */
 import * as React from 'react'
 import { ChevronRight } from 'lucide-react'
+import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { formatDate, type DateInput } from '@/lib/format'
 import { StoryRow } from '@/components/storybook'
@@ -38,6 +39,8 @@ export interface PageHeaderProps {
   titleClassName?: string
   /** 1 (the default) is the page's H1; 2 is for a page shown inside a drawer, where the drawer holds the H1. */
   headingLevel?: 1 | 2
+  /** What sits right under the title: a chip row, a provenance line, a back link (tool pages). */
+  meta?: React.ReactNode
   className?: string
 }
 
@@ -49,9 +52,11 @@ export function PageHeader({
   forYou,
   titleClassName,
   headingLevel = 1,
+  meta,
   className,
 }: PageHeaderProps) {
   const Title = headingLevel === 2 ? 'h2' : 'h1'
+  const inRouter = useInRouterContext()
   return (
     <header data-page-part="A" className={cn('flex flex-col gap-2', className)}>
       {breadcrumb && breadcrumb.length > 0 && (
@@ -61,9 +66,16 @@ export function PageHeader({
               <li key={`${c.label}:${i}`} className="flex items-center gap-1">
                 {i > 0 && <ChevronRight size={12} aria-hidden="true" />}
                 {c.href ? (
-                  <a href={c.href} className="underline underline-offset-2">
-                    {c.label}
-                  </a>
+                  // A path inside the Hub moves within the app, so a tool keeps its session.
+                  inRouter && c.href.startsWith('/') && !c.href.startsWith('//') ? (
+                    <Link to={c.href} className="underline underline-offset-2">
+                      {c.label}
+                    </Link>
+                  ) : (
+                    <a href={c.href} className="underline underline-offset-2">
+                      {c.label}
+                    </a>
+                  )
                 ) : (
                   <span aria-current="page">{c.label}</span>
                 )}
@@ -73,6 +85,7 @@ export function PageHeader({
         </nav>
       )}
       <Title className={titleClassName}>{title}</Title>
+      {meta}
       {summary && <p className="type-body text-muted-foreground">{summary}</p>}
       {count && (
         <p className="type-small text-muted-foreground" data-count>
