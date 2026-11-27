@@ -7,6 +7,7 @@
 
 import type { SoftwareItem } from '@/types/MigrateTypes'
 import { fips1403Stage } from '@/data/kpiCatalog'
+import type { ChipWord } from '@/components/grammar'
 
 export type ProductPqcStatus = 'ga' | 'partial' | 'psk' | 'roadmap' | 'none' | 'unknown'
 
@@ -42,6 +43,25 @@ export const PQC_STATUS_RANK: Record<ProductPqcStatus, number> = {
   none: 4,
   unknown: 5,
 }
+
+/** The support chip's word (grammar family 10) for each status. Roadmap is shown as Planned. */
+const SUPPORT_WORD: Record<ProductPqcStatus, ChipWord<'support'>> = {
+  ga: 'Available',
+  partial: 'Partial',
+  psk: 'PSK only',
+  roadmap: 'Planned',
+  none: 'None',
+  unknown: 'Not determined',
+}
+
+/** The word of the support chip for a product, read from its canonical status (never from free text alone). */
+export function productSupportWord(item: SoftwareItem): ChipWord<'support'> {
+  return SUPPORT_WORD[productPqcStatus(item).status]
+}
+
+/** The support word of a status already computed. */
+export const supportWordOfStatus = (status: ProductPqcStatus): ChipWord<'support'> =>
+  SUPPORT_WORD[status]
 
 export function productPqcStatus(item: SoftwareItem): ProductStatusBadge {
   switch ((item.pqcStatusCanonical || '').toLowerCase()) {

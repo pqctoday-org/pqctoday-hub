@@ -36,6 +36,8 @@ export type ChipProps = ChipSpec & {
   date?: DateInput
   /** "Seeded from your assessment": what the Origin family's Seeded chip names. */
   from?: string
+  /** A hover note with more detail than the word (for example the vendor's own status sentence). */
+  title?: string
   className?: string
 }
 
@@ -57,13 +59,14 @@ export function chipLabel(
  * nothing and fails the type check.
  */
 export function Chip(props: ChipProps) {
-  const { family, word, className } = props
+  const { family, word, className, title } = props
   const spec = chipWordSpec(family, word)
   if (!spec) return null
   return (
     <span
       data-chip-family={family}
       data-chip-tone={spec.tone}
+      title={title}
       className={cn(
         'type-chip inline-flex items-center gap-1 rounded-full border-[1.5px] px-2.5 py-1 whitespace-nowrap',
         TONE_CLASS[spec.tone],

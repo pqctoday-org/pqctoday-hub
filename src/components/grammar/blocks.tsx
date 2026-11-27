@@ -81,6 +81,10 @@ export interface DataTableProps<T> extends BlockBase {
   getTag: (row: T) => string
   onOpen: (tag: string) => void
   openTag?: string | null
+  /** Show this many rows at a time with the list footer (G): "Showing 1–25 of <true total>" and Show 25 more. Without it every row shows. */
+  pageSize?: number
+  /** The true total of records when `rows` is only the loaded part. Defaults to rows.length. */
+  total?: number
 }
 
 const cell = <T,>(col: DataColumn<T>, row: T): React.ReactNode => {
@@ -92,15 +96,19 @@ const cell = <T,>(col: DataColumn<T>, row: T): React.ReactNode => {
 /** Sticky header; every row focusable and opens the viewer; below 768 px the rows are record cards. */
 export function DataTable<T>({
   columns,
-  rows,
+  rows: allRows,
   getTag,
   onOpen,
   openTag,
+  pageSize,
+  total,
   ...frame
 }: DataTableProps<T>) {
+  const [shown, setShown] = React.useState(pageSize ?? Number.POSITIVE_INFINITY)
+  const rows = allRows.slice(0, shown)
   const phone = (role: 'title' | 'meta' | 'status') => columns.filter((c) => c.phone === role)
   return (
-    <BlockFrame {...frame} status={frame.status ?? (rows.length === 0 ? 'empty' : 'ready')}>
+    <BlockFrame {...frame} status={frame.status ?? (allRows.length === 0 ? 'empty' : 'ready')}>
       <div className="hidden md:block max-h-[70vh] overflow-auto rounded-2xl border border-border">
         <table className="w-full type-small">
           <thead className="sticky top-0 bg-card">
@@ -162,6 +170,13 @@ export function DataTable<T>({
           )
         })}
       </ul>
+      {pageSize !== undefined && (
+        <ListFooter
+          shown={rows.length}
+          total={total ?? allRows.length}
+          onShowMore={() => setShown((n) => n + pageSize)}
+        />
+      )}
     </BlockFrame>
   )
 }

@@ -77,8 +77,8 @@ describe('MigrationWorkbench (integration)', () => {
   it('has a Vulnerabilities tab that opens the CVE watch for the selected products', async () => {
     renderStandaloneAt('/migrate?tab=vulns')
     expect(screen.getByRole('tab', { name: /Vulnerabilities/ })).toHaveAttribute(
-      'data-state',
-      'active'
+      'aria-selected',
+      'true'
     )
     // Nothing selected yet: the empty state points back at the Replace tab.
     expect(
@@ -221,8 +221,14 @@ describe('MigrationWorkbench (integration)', () => {
     fireEvent.click(screen.getByRole('tab', { name: /Vendor roadmaps/i }))
     expect(screen.getByText(/vendors with a published\s+PQC roadmap/i)).toBeInTheDocument()
     expect(screen.getByLabelText('Filter vendor roadmaps')).toBeInTheDocument()
-    // at least one vendor card links to its products
-    expect(screen.getAllByRole('button', { name: /View \d+ products?/i }).length).toBeGreaterThan(0)
+    // The vendors are rows that open the record viewer, 25 at a time with the true total.
+    expect(screen.getAllByRole('button', { name: /^Open / }).length).toBeGreaterThan(0)
+    expect(screen.getByText(/^Showing 1–25 of /)).toBeInTheDocument()
+    // The support facet is a row of pills; Planned narrows the list.
+    expect(screen.getByRole('button', { name: /^Available/ })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    )
   })
 
   it('empty plan tab prompts to add assets', () => {
@@ -264,7 +270,8 @@ describe('MigrationWorkbench (integration)', () => {
       expect(rowToggle(sample.softwareName)).toHaveAttribute('aria-expanded', 'true')
       expect(document.querySelector(`[data-deeplink-id="${sample.productId}"]`)).toBeInTheDocument()
       expect(search()).toContain('product=')
-      expect(search()).toContain('tab=replace')
+      // The first tab has no ?tab=.
+      expect(search()).not.toContain('tab=')
     })
 
     it('?product=<product_id> resolves the same product', () => {
@@ -331,7 +338,7 @@ describe('MigrationWorkbench (integration)', () => {
         useMigrateSelectionStore.setState({ tab: 'plan' })
         renderStandaloneAt('/migrate?domain=hsm')
         expect(screen.getByRole('heading', { name: 'HSM-protected keys' })).toBeInTheDocument()
-        expect(search()).toContain('tab=replace')
+        expect(search()).not.toContain('tab=')
       })
 
       it('follows a second ?domain= link while mounted', () => {
@@ -379,7 +386,7 @@ describe('MigrationWorkbench (integration)', () => {
       it('?q=<exact product name> opens that product like ?product=', () => {
         renderStandaloneAt(`/migrate?tab=plan&q=${encodeURIComponent(hsmProduct.softwareName)}`)
         expect(rowToggle(hsmProduct.softwareName)).toHaveAttribute('aria-expanded', 'true')
-        expect(search()).toContain('tab=replace')
+        expect(search()).not.toContain('tab=')
       })
 
       it('?search= / ?highlight= are aliases of ?q=', () => {
@@ -556,26 +563,24 @@ describe('MigrationWorkbench (integration)', () => {
       expect(note).toHaveTextContent(hsm.softwareName)
       expect(within(note).getByRole('link', { name: 'HSM-protected keys' })).toHaveAttribute(
         'href',
-        `/migrate?tab=replace&productIds=${hsm.productId}`
+        `/migrate?productIds=${hsm.productId}`
       )
     })
 
     describe('?vendor=', () => {
       const vendorId = [...roadmapByVendorId.keys()].find((id) => productsForVendor(id).length > 0)!
       const vendorName = roadmapByVendorId.get(vendorId)![0].vendorName
-      const card = () => document.querySelector(`[data-deeplink-id="${vendorId}"]`)!
 
-      it('opens Roadmaps filtered to that vendor with its card expanded', () => {
+      it('opens Roadmaps with that vendor in the record viewer, and ?vendor= becomes ?open=', () => {
         renderStandaloneAt(`/migrate?vendor=${encodeURIComponent(vendorName)}`)
         expect(screen.getByRole('tab', { name: /Vendor roadmaps/i })).toHaveAttribute(
           'aria-selected',
           'true'
         )
-        expect(screen.getByLabelText('Filter vendor roadmaps')).toHaveValue(vendorName)
-        expect(
-          within(card() as HTMLElement).getByRole('button', { name: /^Hide \d+ products?/ })
-        ).toBeInTheDocument()
-        expect(search()).toContain('tab=roadmaps')
+        expect(screen.getByLabelText(`Record: ${vendorName}`)).toBeInTheDocument()
+        expect(search()).toContain('tab=vendor-roadmaps')
+        expect(search()).toContain(`open=${vendorId}`)
+        expect(search()).not.toContain('vendor=')
       })
 
       it('an unknown vendor shows a not-found notice', () => {
@@ -585,19 +590,28 @@ describe('MigrationWorkbench (integration)', () => {
         )
       })
 
-      it("opening a vendor card's products writes ?vendor=; closing clears it", () => {
+      it('opening a vendor row writes ?open=<vendor id>; closing the viewer clears it', () => {
+        renderStandaloneAt('/migrate?tab=vendor-roadmaps')
+        fireEvent.click(document.querySelector(`[data-record-tag="${vendorId}"]`)!)
+        expect(search()).toContain(`open=${vendorId}`)
+        fireEvent.click(
+          within(screen.getByLabelText(`Record: ${vendorName}`)).getByRole('button', {
+            name: 'Close',
+          })
+        )
+        expect(search()).not.toContain('open=')
+      })
+
+      it('the old tab key still opens the tab, and the support facet is written as ?support=', () => {
         renderStandaloneAt('/migrate?tab=roadmaps')
-        fireEvent.change(screen.getByLabelText('Filter vendor roadmaps'), {
-          target: { value: vendorName },
-        })
-        fireEvent.click(
-          within(card() as HTMLElement).getByRole('button', { name: /^View \d+ products?/ })
+        expect(screen.getByRole('tab', { name: /Vendor roadmaps/i })).toHaveAttribute(
+          'aria-selected',
+          'true'
         )
-        expect(search()).toContain(`vendor=${vendorId}`)
-        fireEvent.click(
-          within(card() as HTMLElement).getByRole('button', { name: /^Hide \d+ products?/ })
-        )
-        expect(search()).not.toContain('vendor=')
+        fireEvent.click(screen.getByRole('button', { name: /^Planned/ }))
+        expect(search()).toContain('support=planned')
+        fireEvent.click(screen.getByRole('button', { name: /^Planned/ }))
+        expect(search()).not.toContain('support=')
       })
     })
 

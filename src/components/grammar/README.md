@@ -83,3 +83,4 @@ is block 12.
 ## Change log of published props
 
 - 4.229.0: first publication.
+- 4.229.0 (Migrate and operations pages): `Chip` takes an optional `title` (a hover note). `DataTable` takes optional `pageSize` and `total` (25 at a time with the list footer). `TAB_KEY_ALIASES` gains the five Migrate tab keys.
