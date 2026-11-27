@@ -6,7 +6,8 @@ import { useSyncedToolStep } from '@/components/Playground/toolFrame/toolAddress
 
 interface UseStepWizardProps {
   steps: Step[]
-  onBack: () => void
+  /** Leaving the flow from its first step. Omit it when the flow has nowhere to go back to. */
+  onBack?: () => void
   initialStep?: number
 }
 
@@ -38,7 +39,7 @@ export const useStepWizard = ({ steps, onBack, initialStep }: UseStepWizardProps
       // DO NOT clear output on back, user retains trace history
       setError(null)
     } else {
-      onBack()
+      onBack?.()
     }
   }
 
@@ -141,7 +142,8 @@ export const useStepWizard = ({ steps, onBack, initialStep }: UseStepWizardProps
     isStepComplete,
     logEntries,
     handleNext,
-    handleBack,
+    // Undefined on a flow's first step when it has nowhere to go back to: no Back button there.
+    handleBack: currentStep > 0 || onBack ? handleBack : undefined,
     execute,
     reset,
     setOutput, // Expose setters if manual control is needed

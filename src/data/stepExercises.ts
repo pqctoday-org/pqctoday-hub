@@ -669,7 +669,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     why: "A CT monitor recomputes the Merkle root from the full batch; changing even one certificate changes its leaf hash and every hash above it, so the recomputed root no longer matches the Signed Tree Head the CA signed. The CA's ML-DSA signature over the original root cannot be forged to cover the tampered batch.",
   },
   // tls-basics
-  'tls-basics/simulate': {
+  'tls-basics/config': {
     prompt:
       "In the server panel's 'Hybrid (Classical + PQC)' row, what key-share size does the X25519MLKEM768 button's tooltip give?",
     options: [

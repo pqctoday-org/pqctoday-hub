@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
 
-const routes = ['/learn/tls-basics?tab=workshop', '/playground/tls-simulator']
+// On the Learn page the client and server settings are the workshop's second step.
+const routes = ['/learn/tls-basics?tab=workshop&step=1', '/playground/tls-simulator']
 for (const route of routes) {
   for (const width of [1280, 390]) {
     test(`TLS key exchange and peer trust are independent at ${width}px on ${route}`, async ({

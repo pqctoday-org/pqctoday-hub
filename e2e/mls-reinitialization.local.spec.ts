@@ -5,7 +5,8 @@ const hybrid = 'mls_128_mlkem768x25519_aes128gcm_sha256_ed25519'
 const postQuantum = 'mls_192_mlkem768_aes256gcm_sha384_mldsa65'
 
 for (const target of [
-  '/learn/mls-group-messaging?tab=workshop',
+  // The reinitialization check is the fourth step of the Learn workshop.
+  '/learn/mls-group-messaging?tab=workshop&step=3',
   '/playground/mls-group-messaging',
 ]) {
   for (const width of [1280, 390]) {
@@ -60,6 +61,11 @@ for (const target of [
       if (target.startsWith('/learn/')) {
         page.once('dialog', (dialog) => dialog.accept())
         await page.getByRole('button', { name: 'Start over', exact: true }).click()
+        // Starting over returns to the first step; the check is the fourth.
+        await page
+          .getByRole('list', { name: 'Workshop steps' })
+          .getByRole('button', { name: /Check a proposed group reinitialization/ })
+          .click()
         await expect(targetSuite).toHaveValue(hybrid)
         await expect(requirePq).not.toBeChecked()
         await expect(verdict).toContainText('Matching KeyPackages still needed for Bob.')

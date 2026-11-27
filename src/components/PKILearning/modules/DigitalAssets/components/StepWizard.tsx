@@ -44,7 +44,7 @@ interface StepWizardProps {
   steps: Step[]
   currentStepIndex: number
   onNext: () => void
-  onBack: () => void
+  onBack?: () => void
   /**
    * Skip step: go on without running this one. Always available; the step shows as skipped in the
    * strip until it is run. Left out, Skip step uses `onNext`, which a flow that gates Next on the
@@ -228,7 +228,7 @@ export const StepWizard: React.FC<StepWizardProps> = ({
           runLabel={step.actionLabel ?? verbLabel('runStep')}
           running={isExecuting}
           hideNext={!isStepComplete}
-          onNext={last ? (onComplete ?? onBack) : onNext}
+          onNext={last ? (onComplete ?? onBack ?? onNext) : onNext}
           finishLabel={completeLabel}
         />
         {inLesson && keepCompleteInLesson && last && isStepComplete && (

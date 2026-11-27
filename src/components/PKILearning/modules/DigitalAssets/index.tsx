@@ -1,8 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
-import { Trash2, Bitcoin, Hexagon, Zap, GitBranch, ShieldAlert, Landmark } from 'lucide-react'
+import React from 'react'
+import {
+  Bitcoin,
+  Hexagon,
+  Zap,
+  GitBranch,
+  ShieldAlert,
+  Landmark,
+  type LucideIcon,
+} from 'lucide-react'
 import { useModuleStore } from '@/store/useModuleStore'
-import { getModuleDeepLink } from '@/hooks/useModuleDeepLink'
 import { BlockchainCryptoIntroduction } from './components/BlockchainCryptoIntroduction'
 import { BlockchainExercises } from './components/BlockchainExercises'
 import { BitcoinFlow } from './flows/BitcoinFlow'
@@ -11,221 +18,60 @@ import { SolanaFlow } from './flows/SolanaFlow'
 import { HDWalletFlow } from './flows/HDWalletFlow'
 import { PQCMigrationFlow } from './flows/PQCMigrationFlow'
 import { CustodyArchitectureFlow } from './flows/CustodyArchitectureFlow'
-import { ModuleShell, type ModuleSlotApi } from '@/components/PKILearning/common/ModuleShell'
-import { Button } from '@/components/ui/button'
+import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { workshopPartsFromManifest } from '@/components/PKILearning/common/workshopParts'
 import manifest from './manifest'
 
 const MODULE_ID = 'digital-assets'
 
-interface ChainOption {
-  id: string
-  label: string
-  description: string
-  icon: React.ReactNode
+/** What each chain's step shows under its name (the line the chain card carried). */
+const CHAIN_DETAILS: Record<string, { description: string; icon: LucideIcon }> = {
+  bitcoin: { description: 'secp256k1 / ECDSA / SHA-256', icon: Bitcoin },
+  ethereum: { description: 'secp256k1 / ECDSA / Keccak-256', icon: Hexagon },
+  solana: { description: 'Ed25519 / EdDSA / Base58', icon: Zap },
+  'hd-wallet': { description: 'BIP32 / BIP39 / BIP44', icon: GitBranch },
+  'pqc-migration': { description: 'Migration proposals & initiatives', icon: ShieldAlert },
+  'custody-architecture': { description: 'Wallet tiers / HSM / MPC / PQC threats', icon: Landmark },
 }
 
-const CHAINS: ChainOption[] = [
-  {
-    id: 'bitcoin',
-    label: 'Bitcoin',
-    description: 'secp256k1 / ECDSA / SHA-256',
-    icon: <Bitcoin size={24} />,
-  },
-  {
-    id: 'ethereum',
-    label: 'Ethereum',
-    description: 'secp256k1 / ECDSA / Keccak-256',
-    icon: <Hexagon size={24} />,
-  },
-  {
-    id: 'solana',
-    label: 'Solana',
-    description: 'Ed25519 / EdDSA / Base58',
-    icon: <Zap size={24} />,
-  },
-  {
-    id: 'hd-wallet',
-    label: 'HD Wallet',
-    description: 'BIP32 / BIP39 / BIP44',
-    icon: <GitBranch size={24} />,
-  },
-  {
-    id: 'pqc-migration',
-    label: 'PQC Defense',
-    description: 'Migration proposals & initiatives',
-    icon: <ShieldAlert size={24} />,
-  },
-  {
-    id: 'custody-architecture',
-    label: 'Custody Architecture',
-    description: 'Wallet tiers / HSM / MPC / PQC threats',
-    icon: <Landmark size={24} />,
-  },
-]
+/** One part per workshop step, one step per chain, in the manifest's order. */
+const CHAIN_PARTS: WorkshopPart[] = workshopPartsFromManifest(
+  manifest,
+  Object.fromEntries(Object.entries(CHAIN_DETAILS).map(([id, d]) => [id, d.icon])),
+  Bitcoin
+).map((part) => ({ ...part, description: CHAIN_DETAILS[part.id]?.description ?? '' }))
 
 export const DigitalAssetsModule: React.FC = () => {
   const markStepComplete = useModuleStore((s) => s.markStepComplete)
-  const resetModuleProgress = useModuleStore((s) => s.resetModuleProgress)
-  const completedSteps = useModuleStore((s) => s.modules[MODULE_ID]?.completedSteps)
 
-  // The workshop is a bespoke chain-selector (not a generic stepper), so it
-  // rides the ModuleShell `workshop` slot. ModuleShell owns tabs, header, time
-  // tracking; this component owns the selected-chain state. Inbound `?flow=`
-  // deep-links still land on a chain (read once); the shell owns the URL after.
-  // `?step=N` (the manifest's workshop step order, the same order as CHAINS)
-  // opens that chain too, so step links land like every other module's.
-  const [activeChain, setActiveChain] = useState<string | null>(() => {
-    const dl = getModuleDeepLink({ maxStep: CHAINS.length - 1 })
-    return dl.initialFlow ?? (dl.stepGiven ? (CHAINS[dl.initialStep]?.id ?? null) : null)
-  })
-  const [configKey, setConfigKey] = useState(0)
-
-  const selectChain = (chain: string) => {
-    setActiveChain(chain)
-    setConfigKey((prev) => prev + 1)
-  }
-
-  const backToSelection = () => setActiveChain(null)
-
-  const completeChain = () => {
-    if (activeChain) markStepComplete(MODULE_ID, activeChain)
-    backToSelection()
-  }
-
-  // From Learn/Exercises CTAs: optionally pre-select a chain, or route the
-  // "learn more about PQC" scenario back to the Learn tab.
-  const navigateToWorkshop = (api: ModuleSlotApi, chain?: string) => {
-    if (chain === 'learn-pqc') {
-      api.goToTab('learn')
-      return
+  // The workshop is the shell's step strip, one step per chain. `?flow=<chain>` and `?step=N` (the
+  // manifest's step order) both open that chain, and the shell owns the address after that.
+  const renderChain = (
+    index: number,
+    configKey: number,
+    goToStep: (step: number) => void
+  ): React.ReactNode => {
+    const chain = CHAIN_PARTS[index]
+    if (!chain) return null
+    // Back on a chain's first step returns to the chain before it; the first chain has nowhere to
+    // go back to, so it shows no Back there. Finishing a chain records it and opens the next.
+    const onBack = index > 0 ? () => goToStep(index - 1) : undefined
+    const onComplete = () => {
+      markStepComplete(MODULE_ID, chain.id)
+      if (index < CHAIN_PARTS.length - 1) goToStep(index + 1)
     }
-    api.goToWorkshop()
-    if (chain) selectChain(chain)
-  }
-
-  const handleReset = () => {
-    if (confirm('Reset this module’s learning progress and clear the active exercise?')) {
-      resetModuleProgress(MODULE_ID)
-      setActiveChain(null)
-      setConfigKey((prev) => prev + 1)
-    }
-  }
-
-  const workshopContent = (
-    <div className="max-w-7xl mx-auto space-y-6">
-      {/* Reset button */}
-      <div className="flex justify-end">
-        <Button
-          variant="ghost"
-          onClick={handleReset}
-          className="flex items-center gap-2 px-3 py-2 bg-destructive/10 text-status-error rounded hover:bg-destructive/20 transition-colors text-sm border border-destructive/20"
-        >
-          <Trash2 size={16} />
-          Reset module progress
-        </Button>
+    const flowProps = { onBack, onComplete }
+    return (
+      <div data-workshop-step={chain.id} key={`${chain.id}-${configKey}`}>
+        {chain.id === 'bitcoin' && <BitcoinFlow {...flowProps} />}
+        {chain.id === 'ethereum' && <EthereumFlow {...flowProps} />}
+        {chain.id === 'solana' && <SolanaFlow {...flowProps} />}
+        {chain.id === 'hd-wallet' && <HDWalletFlow {...flowProps} />}
+        {chain.id === 'pqc-migration' && <PQCMigrationFlow {...flowProps} />}
+        {chain.id === 'custody-architecture' && <CustodyArchitectureFlow {...flowProps} />}
       </div>
-
-      {!activeChain ? (
-        <>
-          <div className="bg-card border border-border rounded-xl p-6">
-            <h2 className="text-xl font-bold text-foreground mb-2">Choose a Blockchain</h2>
-            <p className="text-muted-foreground text-sm">
-              Select a blockchain to explore its cryptographic primitives hands-on. Each flow walks
-              you through key generation, address derivation, transaction formatting, and digital
-              signing using real cryptographic operations.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {CHAINS.map((chain) => (
-              <Button
-                variant="ghost"
-                key={chain.id}
-                onClick={() => selectChain(chain.id)}
-                className={`bg-card border border-border rounded-xl p-6 h-auto w-full min-w-0 flex flex-col items-start whitespace-normal text-left transition-colors group ${
-                  chain.id === 'pqc-migration'
-                    ? 'hover:border-destructive/50 border-destructive/20'
-                    : chain.id === 'custody-architecture'
-                      ? 'hover:border-accent/50 border-accent/20'
-                      : 'hover:border-primary/50'
-                }`}
-              >
-                <div
-                  className={`mb-3 group-hover:scale-110 transition-transform ${
-                    chain.id === 'pqc-migration'
-                      ? 'text-destructive'
-                      : chain.id === 'custody-architecture'
-                        ? 'text-accent'
-                        : 'text-primary'
-                  }`}
-                >
-                  {chain.icon}
-                </div>
-                <h3 className="text-lg font-bold text-foreground mb-1">{chain.label}</h3>
-                <p className="max-w-full break-words text-xs text-muted-foreground font-mono">
-                  {chain.description}
-                </p>
-                {completedSteps?.includes(chain.id) && (
-                  <span className="text-xs text-status-success">Completed</span>
-                )}
-              </Button>
-            ))}
-          </div>
-        </>
-      ) : (
-        <div data-workshop-step={activeChain}>
-          <Button
-            variant="ghost"
-            onClick={backToSelection}
-            className="mb-4 px-4 py-2 rounded-lg border border-border hover:bg-muted/50 transition-colors text-sm text-foreground"
-          >
-            &larr; Back to Chain Selection
-          </Button>
-          {activeChain === 'bitcoin' && (
-            <BitcoinFlow
-              key={`bitcoin-${configKey}`}
-              onBack={backToSelection}
-              onComplete={completeChain}
-            />
-          )}
-          {activeChain === 'ethereum' && (
-            <EthereumFlow
-              key={`ethereum-${configKey}`}
-              onBack={backToSelection}
-              onComplete={completeChain}
-            />
-          )}
-          {activeChain === 'solana' && (
-            <SolanaFlow
-              key={`solana-${configKey}`}
-              onBack={backToSelection}
-              onComplete={completeChain}
-            />
-          )}
-          {activeChain === 'hd-wallet' && (
-            <HDWalletFlow
-              key={`hdwallet-${configKey}`}
-              onBack={backToSelection}
-              onComplete={completeChain}
-            />
-          )}
-          {activeChain === 'pqc-migration' && (
-            <PQCMigrationFlow
-              key={`pqc-${configKey}`}
-              onBack={backToSelection}
-              onComplete={completeChain}
-            />
-          )}
-          {activeChain === 'custody-architecture' && (
-            <CustodyArchitectureFlow
-              key={`custody-${configKey}`}
-              onBack={backToSelection}
-              onComplete={completeChain}
-            />
-          )}
-        </div>
-      )}
-    </div>
-  )
+    )
+  }
 
   return (
     <ModuleShell
@@ -235,9 +81,24 @@ export const DigitalAssetsModule: React.FC = () => {
       learn={(api) => (
         <BlockchainCryptoIntroduction onNavigateToWorkshop={() => api.goToWorkshop()} />
       )}
-      workshop={workshopContent}
+      workshopParts={CHAIN_PARTS}
+      renderWorkshopStep={(index, configKey, _config, goToStep) =>
+        renderChain(index, configKey, goToStep)
+      }
+      flowOpensStep
       exercises={(api) => (
-        <BlockchainExercises onNavigateToWorkshop={(chain) => navigateToWorkshop(api, chain)} />
+        <BlockchainExercises
+          onNavigateToWorkshop={(chain) => {
+            // From the Learn and Exercises buttons: open a chain's step, or send the "learn about
+            // PQC" scenario back to the Learn tab.
+            if (chain === 'learn-pqc') {
+              api.goToTab('learn')
+              return
+            }
+            const at = CHAIN_PARTS.findIndex((part) => part.id === chain)
+            api.goToWorkshop(at >= 0 ? at : undefined)
+          }}
+        />
       )}
     />
   )

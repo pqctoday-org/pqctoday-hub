@@ -339,6 +339,9 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
       'ai-crypto-attacks': 5,
       'pqc-algorithms': 3,
       'tls-basics': 5,
+      // 2026-11-27: the MLS workshop is one step per tool (the two tools that sat below the
+      // visualizer became steps after the earlier two, whose numbers are unchanged).
+      'mls-group-messaging': 4,
     }))
   it('LEARN_SECTIONS', () => {
     const cbom = golden.LEARN_SECTIONS['cbom']
@@ -538,6 +541,11 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
       'tls-basics': [
         ...golden.WORKSHOP_STEPS['tls-basics'],
         { id: 'downgrade', label: 'Quantum Downgrade Attack' },
+      ],
+      'mls-group-messaging': [
+        ...golden.WORKSHOP_STEPS['mls-group-messaging'],
+        { id: 'crypto-operations', label: 'Live MLS crypto primitives' },
+        { id: 'reinitialization', label: 'Check a proposed group reinitialization' },
       ],
     }
     expect(buildWorkshopSteps(MANIFESTS)).toEqual(expected)

@@ -17,7 +17,7 @@ import { useEthereumSigning } from './ethereum/useEthereumSigning'
 import { useEthereumVerification } from './ethereum/useEthereumVerification'
 
 interface EthereumFlowProps {
-  onBack: () => void
+  onBack?: () => void
   onComplete?: () => void
 }
 

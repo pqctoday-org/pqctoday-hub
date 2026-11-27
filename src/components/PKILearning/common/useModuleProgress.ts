@@ -24,6 +24,24 @@ export interface UseModuleProgressOptions {
   dotSteps?: { id: string }[]
   /** confirm() text for the workshop Reset button */
   resetLabel?: string
+  /**
+   * A module whose workshop steps are named after the old `?flow=` values (Digital Assets: one step
+   * per chain): `?flow=<step id>` opens that step when the address names no `?step=`.
+   */
+  flowOpensStep?: boolean
+}
+
+/** The step the address opens: `?step=N`, else (for a module that asks) the step named by `?flow=`. */
+function initialWorkshopStep(
+  deepLink: ReturnType<typeof getModuleDeepLink>,
+  stepIds: string[],
+  flowOpensStep?: boolean
+): number {
+  if (flowOpensStep && !deepLink.stepGiven && deepLink.initialFlow) {
+    const at = stepIds.indexOf(deepLink.initialFlow)
+    if (at >= 0) return at
+  }
+  return deepLink.initialStep
 }
 
 export function useModuleProgress(moduleId: string, opts: UseModuleProgressOptions = {}) {
@@ -36,7 +54,9 @@ export function useModuleProgress(moduleId: string, opts: UseModuleProgressOptio
   // step's `to` URL: ?tab=workshop&step=N). Use those over the window.location
   // params, which belong to the simulation page, not the embedded module.
   const [activeTab, setActiveTab] = useState(embedInit.initialTab ?? deepLink.initialTab)
-  const [currentPart, setCurrentPart] = useState(embedInit.initialStep ?? deepLink.initialStep)
+  const [currentPart, setCurrentPart] = useState(
+    () => embedInit.initialStep ?? initialWorkshopStep(deepLink, stepIds, opts.flowOpensStep)
+  )
   useSyncDeepLink(activeTab, currentPart)
   // Back and Forward return to the tab (and step) the address names; opening a tab adds an entry
   // (useSyncDeepLink), so the address is the truth. Not in the simulation, which owns its address.

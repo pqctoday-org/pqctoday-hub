@@ -118,7 +118,7 @@ export const WorkshopStepHeader: React.FC<WorkshopStepHeaderProps> = ({
           />
         </div>
       </div>
-      <p className="text-muted-foreground break-words">{stepDescription}</p>
+      {stepDescription && <p className="text-muted-foreground break-words">{stepDescription}</p>}
       {cswp39Step && (
         <div className="mt-1.5">
           <span className="text-[10px] bg-status-info/10 text-status-info border border-status-info/30 px-2 py-0.5 rounded font-medium">

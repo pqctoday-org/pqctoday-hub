@@ -44,7 +44,7 @@ const DIGITAL_ASSETS_KAT_SPECS: KatTestSpec[] = [
 ]
 
 interface PQCMigrationFlowProps {
-  onBack: () => void
+  onBack?: () => void
   onComplete?: () => void
 }
 
@@ -804,6 +804,7 @@ export const PQCMigrationFlow: React.FC<PQCMigrationFlowProps> = ({ onBack, onCo
                 <Button
                   variant="ghost"
                   onClick={() => setCurrentPart(idx)}
+                  aria-label={part.shortTitle}
                   className={`flex flex-col items-center gap-1 group ${
                     idx === currentPart
                       ? 'text-primary'

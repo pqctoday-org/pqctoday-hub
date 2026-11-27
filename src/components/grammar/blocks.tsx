@@ -1366,7 +1366,9 @@ export function StepStrip({
   // The list itself never scrolls: the app gives a scrollable element a region role, and a list
   // that is a region has list items outside a list. The wrapper scrolls instead.
   return (
-    <div className={cn(!vertical && 'overflow-x-auto', className)}>
+    // `relative`: the hidden "(done)" word of a finished step is absolutely placed, and without a
+    // positioned wrapper it sits outside the scroller and widens the whole page on a phone.
+    <div className={cn('relative', !vertical && 'overflow-x-auto', className)}>
       <ol
         aria-label={label}
         data-block="12"

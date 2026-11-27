@@ -34,7 +34,7 @@ const COMPARISON_LIVE_OPERATIONS = [
 ]
 
 interface PQCLiveComparisonFlowProps {
-  onBack: () => void
+  onBack?: () => void
   onComplete?: () => void
 }
 
