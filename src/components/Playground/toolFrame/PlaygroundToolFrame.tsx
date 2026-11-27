@@ -531,6 +531,7 @@ export function PlaygroundToolFrame({
               label: 'Download run record (JSON)',
               onSelect: () => void onDownloadRunRecord(),
             },
+            ...live.downloads,
           ]}
         />
       </div>

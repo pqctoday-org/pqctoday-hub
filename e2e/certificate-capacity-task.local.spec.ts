@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from './fixtures/blockAnalytics'
 import { getViolations, injectAxe } from 'axe-playwright'
+import { closeSetup, downloadFromMenu, openSetup } from './helpers/toolSetup'
 
 for (const width of [1280, 390]) {
   test(`certificate capacity estimate is usable and exportable at ${width}px`, async ({ page }) => {
@@ -38,6 +39,7 @@ for (const width of [1280, 390]) {
       page.getByRole('heading', { name: 'Certificate size and storage explorer' })
     ).toBeVisible()
 
+    await openSetup(page)
     const certCount = page.getByRole('spinbutton', { name: 'Active leaf certificates' })
     const renewal = page.getByRole('spinbutton', { name: 'Leaf renewal interval (days)' })
     const handshakes = page.getByRole('spinbutton', { name: 'Full TLS handshakes per second' })
@@ -60,7 +62,7 @@ for (const width of [1280, 390]) {
     await expect(row).toContainText('5,795')
 
     const download = page.waitForEvent('download')
-    await page.getByRole('button', { name: 'Export educational estimate (CSV)' }).click()
+    await downloadFromMenu(page, 'Download estimate (CSV)')
     const csv = readFileSync(await (await download).path(), 'utf8')
     expect(csv).toContain('ML-DSA-65')
     expect(csv).toContain('5795')
@@ -68,6 +70,7 @@ for (const width of [1280, 390]) {
     expect(csv).toContain('14899')
 
     await template.fill('1024')
+    await closeSetup(page)
     await expect(row).toContainText('6,307')
     await expect(row).toContainText('12,614')
     expect(

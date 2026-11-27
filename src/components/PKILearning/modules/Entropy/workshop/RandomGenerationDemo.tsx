@@ -2,7 +2,6 @@
 import React, { useState, useCallback } from 'react'
 import {
   Dice5,
-  Play,
   Clock,
   ShieldCheck,
   ShieldAlert,
@@ -10,11 +9,13 @@ import {
   Eye,
   Search,
   CheckCircle,
-  XCircle,
   BookOpen,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { CopyButton } from '@/components/ui/CopyButton'
+import { NO_CHOICE_LABEL, OperationBar, SetupSheet, ValueCard, Verdict } from '@/components/grammar'
+import { PlaygroundToolOutput } from '@/components/Playground/toolFrame/PlaygroundToolOutput'
+import { useToolParam } from '@/components/Playground/toolFrame/toolAddress'
+import { useToolOperation } from '@/components/Playground/toolFrame/toolSession'
 import { PlaygroundNextStep } from '@/components/Playground/components/PlaygroundNextStep'
 import { getRandomBytes } from '@/utils/webCrypto'
 import { arrayBufferToHex } from '@/utils/webCrypto'
@@ -207,11 +208,7 @@ const TestComparisonTable: React.FC<{
                         : TEST_GROUP_STATUS[test.group].bad
                       return (
                         <td key={id} className="text-center py-1.5 px-2" title={label}>
-                          {test.passed ? (
-                            <CheckCircle size={14} className="text-success inline-block" />
-                          ) : (
-                            <XCircle size={14} className="text-destructive inline-block" />
-                          )}
+                          <Verdict word={test.passed ? 'Pass' : 'Fail'} />
                           <span className="sr-only">{label}</span>
                         </td>
                       )
@@ -269,17 +266,11 @@ const SourceCard: React.FC<{
       </div>
     ) : result ? (
       <>
-        <div className="flex justify-between items-center mb-1">
-          <p className="text-xs text-muted-foreground">{result.data.length} B returned</p>
-          <CopyButton
-            text={formatHex(result.data)}
-            label="Copy hex"
-            className="h-6 min-h-[24px] px-2 py-0 text-[10px]"
-          />
-        </div>
-        <pre className="font-mono text-[11px] text-foreground bg-muted/30 rounded-lg p-2 overflow-x-auto whitespace-pre-wrap break-all leading-relaxed max-h-20 overflow-y-auto">
-          {formatHex(result.data)}
-        </pre>
+        <ValueCard
+          label="Bytes returned"
+          value={result.data}
+          onCopy={(full) => void navigator.clipboard?.writeText(full)}
+        />
         <BitMatrixGrid data={result.data} compact />
         <details className="text-[10px] text-muted-foreground">
           <summary className="cursor-pointer inline-flex items-center gap-1">
@@ -301,7 +292,18 @@ const SourceCard: React.FC<{
 
 export const RandomGenerationDemo: React.FC = () => {
   const [byteCount, setByteCount] = useState<number>(128)
-  const [enabledSources, setEnabledSources] = useState<SourceId[]>(['webcrypto', 'lcg'])
+  // ?alg= keeps the chosen sources (comma-separated) in the address, so a reload or a shared
+  // link restores them (P3).
+  const [sourcesParam, setSourcesParam] = useToolParam('alg', {
+    initial: 'webcrypto,lcg',
+  })
+  const enabledSources = React.useMemo<SourceId[]>(() => {
+    const ids = (sourcesParam ?? 'webcrypto,lcg')
+      .split(',')
+      .filter((id): id is SourceId => SOURCES.some((src) => src.id === id))
+    return ids.length > 0 ? ids : ['webcrypto', 'lcg']
+  }, [sourcesParam])
+  const runOperation = useToolOperation()
   const [showAdditionalSources, setShowAdditionalSources] = useState(false)
   const [appearancePrediction, setAppearancePrediction] = useState<
     'webcrypto' | 'lcg' | 'cannot-tell' | null
@@ -324,15 +326,17 @@ export const RandomGenerationDemo: React.FC = () => {
     label: `${n} B`,
   }))
 
-  const toggleSource = useCallback((id: SourceId) => {
-    setEnabledSources((prev) => {
-      if (prev.includes(id)) {
-        if (prev.length <= 1) return prev // Keep at least one
-        return prev.filter((s) => s !== id)
+  const toggleSource = useCallback(
+    (id: SourceId) => {
+      if (enabledSources.includes(id)) {
+        if (enabledSources.length <= 1) return // Keep at least one
+        setSourcesParam(enabledSources.filter((s) => s !== id).join(','))
+      } else {
+        setSourcesParam([...enabledSources, id].join(','))
       }
-      return [...prev, id]
-    })
-  }, [])
+    },
+    [enabledSources, setSourcesParam]
+  )
 
   const handleGenerate = useCallback(async () => {
     setLoading(true)
@@ -449,12 +453,12 @@ export const RandomGenerationDemo: React.FC = () => {
         )
       }
 
-      await Promise.allSettled(generators)
+      await runOperation('Generate random bytes', () => Promise.allSettled(generators))
       setResults(newResults)
     } finally {
       setLoading(false)
     }
-  }, [byteCount, enabledSources])
+  }, [byteCount, enabledSources, runOperation])
 
   const handlePredictNext = useCallback(() => {
     if (!lcgState) return
@@ -477,17 +481,20 @@ export const RandomGenerationDemo: React.FC = () => {
     )
   }, [lcgState, seedWindowMs])
 
-  const handleCompareAll = useCallback(() => {
-    const allTestResults: Record<string, TestResult[]> = {}
-    for (const id of enabledSources) {
-      const res = results[id]
-      if (res) {
-        allTestResults[id] = runAllTests(res.data)
+  const handleCompareAll = useCallback(async () => {
+    const allTestResults = await runOperation('Run output checks', () => {
+      const all: Record<string, TestResult[]> = {}
+      for (const id of enabledSources) {
+        const res = results[id]
+        if (res) {
+          all[id] = runAllTests(res.data)
+        }
       }
-    }
+      return all
+    })
     setTestResults(allTestResults)
     setShowTests(true)
-  }, [enabledSources, results])
+  }, [enabledSources, results, runOperation])
 
   const hasResults = Object.keys(results).length > 0
   const gridCols = 'grid-cols-1 md:grid-cols-2'
@@ -514,448 +521,478 @@ export const RandomGenerationDemo: React.FC = () => {
         </div>
       </div>
 
-      <div className="glass-panel p-4 space-y-3" data-testid="appearance-prediction">
-        <div className="text-xs font-bold text-primary uppercase tracking-wider">1 · Predict</div>
-        <h3 className="text-sm font-semibold text-foreground">
-          Which 128 B sample will look less random?
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          Commit to a prediction before generating. You will test whether appearance reveals
-          predictability.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {(
-            [
-              ['webcrypto', 'Web Crypto'],
-              ['lcg', 'Timestamp LCG'],
-              ['cannot-tell', 'Cannot tell from appearance'],
-            ] as const
-          ).map(([id, label]) => (
-            <Button
-              key={id}
-              variant={appearancePrediction === id ? 'secondary' : 'outline'}
-              size="sm"
-              aria-pressed={appearancePrediction === id}
-              onClick={() => setAppearancePrediction(id)}
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
-      </div>
-
-      {/* Source toggles */}
-      <div className="glass-panel p-4">
-        <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
-          2 · Observe — sources
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {SOURCES.filter((src) => src.id === 'webcrypto' || src.id === 'lcg').map((src) => (
-            <Button
-              key={src.id}
-              variant={
-                enabledSources.includes(src.id) ? (src.secure ? 'secondary' : 'outline') : 'ghost'
-              }
-              size="sm"
-              onClick={() => toggleSource(src.id)}
-              disabled={loading}
-              aria-pressed={enabledSources.includes(src.id)}
-              aria-label={`Toggle source: ${src.label}`}
-              className={`gap-1.5 ${
-                enabledSources.includes(src.id) && !src.secure ? 'border-warning/50' : ''
-              }`}
-            >
-              {src.secure ? (
-                <ShieldCheck size={12} />
-              ) : (
-                <ShieldAlert size={12} className="text-warning" />
-              )}
-              {src.label}
-            </Button>
-          ))}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowAdditionalSources((shown) => !shown)}
-            aria-expanded={showAdditionalSources}
-          >
-            {showAdditionalSources ? 'Hide optional sources' : 'Explore more sources'}
-          </Button>
-        </div>
-        {showAdditionalSources && (
-          <div className="mt-3 border-t border-border/50 pt-3 space-y-2">
-            <p className="text-[10px] text-muted-foreground">
-              Optional extensions; the guided comparison uses Web Crypto and the timestamp LCG.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {SOURCES.filter((src) => src.id === 'openssl' || src.id === 'mathrandom').map(
-                (src) => (
-                  <Button
-                    key={src.id}
-                    variant={enabledSources.includes(src.id) ? 'outline' : 'ghost'}
-                    size="sm"
-                    onClick={() => toggleSource(src.id)}
-                    disabled={loading}
-                    aria-pressed={enabledSources.includes(src.id)}
-                    aria-label={`Toggle source: ${src.label}`}
-                    className={
-                      enabledSources.includes(src.id) && !src.secure ? 'border-warning/50' : ''
-                    }
-                  >
-                    {src.secure ? (
-                      <ShieldCheck size={12} />
-                    ) : (
-                      <ShieldAlert size={12} className="text-warning" />
-                    )}
-                    {src.label}
-                  </Button>
-                )
-              )}
-            </div>
-          </div>
-        )}
-        {hasInsecure && (
-          <p className="text-[10px] text-warning mt-2 flex items-center gap-1">
-            <AlertTriangle size={10} />
-            Insecure sources included for educational comparison only
-          </p>
-        )}
-      </div>
-
-      {/* Controls */}
-      <div className="flex flex-wrap items-center gap-4">
-        <FilterDropdown
-          items={byteCountItems}
-          selectedId={String(byteCount)}
-          onSelect={(id) => setByteCount(Number(id))}
-          disabled={loading}
-          label="Bytes"
-          noContainer
-        />
-
-        <Button
-          variant="gradient"
-          onClick={handleGenerate}
-          disabled={loading || appearancePrediction === null}
-        >
-          <Play size={16} className="mr-2" />
-          {loading ? 'Generating...' : 'Generate'}
-        </Button>
-
-        {hasResults && (
-          <div className="flex flex-col items-start gap-1">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleCompareAll}
-              title="Run descriptive output checks and SP 800-90B health-test demonstrations on every active source; results appear in separate groups"
-            >
-              Run Output Checks
-            </Button>
-            <p className="text-[10px] text-muted-foreground mt-0.5">
-              Visual checks and health tests, grouped
-            </p>
-          </div>
-        )}
-      </div>
-
-      {/* Side-by-side results */}
-      <div className={`grid ${gridCols} gap-4`} data-testid="source-results-grid">
-        {enabledSources.map((id) => {
-          const src = SOURCES.find((s) => s.id === id)!
-          return (
-            <SourceCard
-              key={id}
-              source={src}
-              result={results[id] ?? null}
-              error={errors[id] ?? null}
-              loading={loading}
-            />
-          )
-        })}
-      </div>
-
-      {hasResults && (
-        <div
-          className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-2"
-          data-testid="visual-similarity-callout"
-        >
+      <SetupSheet
+        count={3}
+        current={appearancePrediction === null ? NO_CHOICE_LABEL : `${byteCount} B`}
+        className="space-y-6"
+      >
+        <div className="glass-panel p-4 space-y-3" data-testid="appearance-prediction">
+          <div className="text-xs font-bold text-primary uppercase tracking-wider">1 · Predict</div>
           <h3 className="text-sm font-semibold text-foreground">
-            The pictures may look alike. That is the result.
+            Which 128 B sample will look less random?
           </h3>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            A {byteCount} B snapshot is too small—and visual inspection is the wrong tool—to
-            establish unpredictability. The timestamp LCG can resemble Web Crypto here even though
-            its output can be reproduced from a small seed search.
-          </p>
-          <p className="text-xs text-foreground">
-            Your prediction:{' '}
-            <strong>
-              {appearancePrediction === 'cannot-tell'
-                ? 'appearance cannot decide'
-                : appearancePrediction === 'webcrypto'
-                  ? 'Web Crypto would look less random'
-                  : 'the timestamp LCG would look less random'}
-            </strong>
-          </p>
-        </div>
-      )}
-
-      {/* LCG Prediction Demo */}
-      {lcgState && enabledSources.includes('lcg') && (
-        <div className="glass-panel p-4 border-l-4 border-l-warning space-y-3">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-2">
-              <Eye size={16} className="text-warning" />
-              <h3 className="text-sm font-semibold text-foreground">
-                3 · Prove Predictability — Recover and Continue the LCG
-              </h3>
-            </div>
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-destructive/10 text-status-error border border-destructive/20">
-              Not NIST SP 800-90A Approved
-            </span>
-          </div>
-
           <p className="text-xs text-muted-foreground">
-            Visual similarity is not security. First recover the timestamp seed from four observed
-            bytes, then continue the exposed state to predict future output.
+            Commit to a prediction before generating. You will test whether appearance reveals
+            predictability.
           </p>
-
-          <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 space-y-3">
-            <div>
-              <p className="text-xs font-semibold text-foreground">Bound the timestamp window</p>
-              <p className="text-[10px] text-muted-foreground">
-                This browser demonstration searches around the known generation time; a real
-                attacker estimates that time from surrounding events.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {[250, 1000, 5000].map((radius) => (
-                <Button
-                  key={radius}
-                  variant={seedWindowMs === radius ? 'secondary' : 'outline'}
-                  size="sm"
-                  aria-pressed={seedWindowMs === radius}
-                  onClick={() => {
-                    setSeedWindowMs(radius)
-                    setSeedRecovery(null)
-                  }}
-                >
-                  ±{radius.toLocaleString()} ms
-                </Button>
-              ))}
-              <Button variant="outline" size="sm" onClick={handleRecoverSeed}>
-                <Search size={14} className="mr-1.5" />
-                Recover Seed from First 4 Bytes
-              </Button>
-            </div>
-            {seedRecovery && (
-              <p className="text-xs text-success" data-testid="lcg-seed-recovered">
-                Recovered seed 0x{seedRecovery.seed.toString(16).padStart(8, '0')} after checking{' '}
-                {seedRecovery.candidatesChecked.toLocaleString()} candidates. That seed reproduces
-                the stream and determines every later byte.
-              </p>
-            )}
-          </div>
-
-          {/* LCG parameter + seed breakdown */}
-          <details className="bg-muted/30 rounded-lg p-3">
-            <summary className="cursor-pointer text-xs font-medium text-foreground">
-              Inspect LCG parameters and exposed state
-            </summary>
-            <div className="mt-3 space-y-2">
-              <div className="flex items-baseline justify-between flex-wrap gap-2">
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                  Recurrence: state = (a × state + c) mod m
-                </p>
-                <span className="text-[10px] text-muted-foreground italic">
-                  Numerical Recipes parameters (Knuth, The Art of Computer Programming, Volume 2 —
-                  Seminumerical Algorithms, 3rd ed., 1997)
-                </span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono">
-                <div className="space-y-0.5">
-                  <div className="text-[10px] text-muted-foreground uppercase">a (multiplier)</div>
-                  <div className="text-foreground">{lcgState.a.toLocaleString()}</div>
-                </div>
-                <div className="space-y-0.5">
-                  <div className="text-[10px] text-muted-foreground uppercase">c (increment)</div>
-                  <div className="text-foreground">{lcgState.c.toLocaleString()}</div>
-                </div>
-                <div className="space-y-0.5">
-                  <div className="text-[10px] text-muted-foreground uppercase">m (modulus)</div>
-                  <div className="text-foreground">2³²</div>
-                </div>
-              </div>
-              <p className="text-[10px] text-muted-foreground leading-snug border-t border-border/40 pt-2">
-                NIST SP 800-90A Rev. 1 §10 specifies three DRBG mechanisms:{' '}
-                <strong className="text-foreground">Hash_DRBG</strong>,{' '}
-                <strong className="text-foreground">HMAC_DRBG</strong> and{' '}
-                <strong className="text-foreground">CTR_DRBG</strong>. An LCG is not one of them, so
-                it is not an approved DRBG. Each state is a fixed linear function of the previous
-                one, so anyone who learns the state can compute every later output.
-              </p>
-              <div className="border-t border-border/50 pt-2 space-y-1.5">
-                <div className="flex items-baseline gap-2 text-xs font-mono flex-wrap">
-                  <span className="text-[10px] text-muted-foreground uppercase w-16 shrink-0">
-                    Seed
-                  </span>
-                  <span className="text-warning">
-                    0x{lcgState.seed.toString(16).padStart(8, '0')}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground">
-                    = Date.now() &amp; 0xFFFFFFFF
-                  </span>
-                </div>
-                <p className="text-[10px] text-warning leading-snug">
-                  Date.now() has ~1ms resolution — an attacker who knows the approximate generation
-                  time can enumerate ≤ 86,400,000 candidates per day, making brute-force trivial on
-                  any modern CPU.
-                </p>
-                <div className="flex items-baseline gap-2 text-xs font-mono">
-                  <span className="text-[10px] text-muted-foreground uppercase w-16 shrink-0">
-                    State
-                  </span>
-                  <span className="text-foreground">
-                    0x{lcgState.finalState.toString(16).padStart(8, '0')}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </details>
-
-          {!showPrediction ? (
-            <Button variant="outline" size="sm" onClick={handlePredictNext}>
-              <Eye size={14} className="mr-1.5" />
-              Predict Next 4 Bytes
-            </Button>
-          ) : (
-            <div className="space-y-2">
-              <div className="text-xs text-foreground">
-                <span className="font-medium">Predicted:</span>{' '}
-                <code className="font-mono text-warning bg-muted/30 px-1.5 py-0.5 rounded">
-                  {prediction ? formatHex(prediction) : ''}
-                </code>
-              </div>
-              {!predictionVerified ? (
-                <Button variant="outline" size="sm" onClick={handleVerifyPrediction}>
-                  <CheckCircle size={14} className="mr-1.5" />
-                  Advance Same State and Verify
-                </Button>
-              ) : (
-                <p className="text-xs text-success" data-testid="lcg-prediction-verified">
-                  Exact match: continuing from the same exposed state produced these four bytes.
-                </p>
-              )}
-              <p className="text-[10px] text-muted-foreground">
-                An LCG is deterministic: knowing its state determines every later output. Generate
-                starts a new timestamp-seeded run; verification above continues this run instead.
-                LCGs must never be used for cryptographic key generation.
-              </p>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Byte Frequency Histograms */}
-      {hasResults && (
-        <div className="glass-panel p-4 space-y-4">
-          <h3 className="text-sm font-semibold text-foreground">Byte Frequency Distribution</h3>
-          <p className="text-xs text-muted-foreground">
-            Each bar counts bytes in a 16-value range. Every chart uses the same vertical scale;
-            this small sample can describe output, but cannot establish entropy or security.
-          </p>
-          <div className={`grid ${gridCols} gap-6`} data-testid="frequency-grid">
-            {enabledSources.map((id) => {
-              const res = results[id]
-              if (!res) return null
-              const src = SOURCES.find((s) => s.id === id)!
-              return (
-                <FrequencyHistogram
-                  key={id}
-                  label={src.label}
-                  data={res.data}
-                  sharedMaxCount={sharedHistogramMax}
-                />
-              )
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Lag Plots */}
-      {hasResults && (
-        <div className="glass-panel p-4 space-y-4">
-          <h3 className="text-sm font-semibold text-foreground">Autocorrelation (Lag Plot)</h3>
-          <p className="text-xs text-muted-foreground">
-            Plots (byte[i], byte[i+k]) pairs. Random data fills the square uniformly; patterns
-            create lines, clusters, or voids that reveal sequential correlations.
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6" data-testid="lag-plot-grid">
-            {enabledSources.map((id) => {
-              const res = results[id]
-              if (!res) return null
-              return (
-                <div key={id} className="min-w-0">
-                  <p className="text-xs font-medium text-foreground mb-2">
-                    {SOURCES.find((s) => s.id === id)!.label}
-                  </p>
-                  <LagPlot data={res.data} size={220} />
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Test comparison table */}
-      {showTests && Object.keys(testResults).length > 0 && (
-        <TestComparisonTable
-          results={testResults as Record<SourceId, TestResult[]>}
-          enabledSources={enabledSources.filter((id) => testResults[id])}
-        />
-      )}
-
-      {hasResults && (
-        <div className="glass-panel p-4 space-y-3">
-          <div className="text-xs font-bold text-primary uppercase tracking-wider">
-            5 · Conclude
-          </div>
-          <h3 className="text-sm font-semibold text-foreground">
-            What can this experiment establish?
-          </h3>
-          <div className="flex flex-col items-start gap-2">
+          <div className="flex flex-wrap gap-2">
             {(
               [
-                ['visual', 'The secure generator is visibly better'],
-                ['checks', 'Passing these checks proves entropy'],
-                ['predictability', 'Appearance alone cannot establish unpredictability'],
+                ['webcrypto', 'Web Crypto'],
+                ['lcg', 'Timestamp LCG'],
+                ['cannot-tell', 'Cannot tell from appearance'],
               ] as const
             ).map(([id, label]) => (
               <Button
                 key={id}
-                variant={conclusion === id ? 'secondary' : 'outline'}
+                variant={appearancePrediction === id ? 'secondary' : 'outline'}
                 size="sm"
-                aria-pressed={conclusion === id}
-                onClick={() => setConclusion(id)}
-                className="h-auto whitespace-normal text-left"
+                aria-pressed={appearancePrediction === id}
+                onClick={() => setAppearancePrediction(id)}
               >
                 {label}
               </Button>
             ))}
           </div>
-          {conclusion && (
-            <p
-              className={`text-xs ${conclusion === 'predictability' ? 'text-success' : 'text-warning'}`}
-              data-testid="experiment-conclusion"
+        </div>
+
+        {/* Source toggles */}
+        <div className="glass-panel p-4">
+          <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
+            2 · Observe — sources
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {SOURCES.filter((src) => src.id === 'webcrypto' || src.id === 'lcg').map((src) => (
+              <Button
+                key={src.id}
+                variant={
+                  enabledSources.includes(src.id) ? (src.secure ? 'secondary' : 'outline') : 'ghost'
+                }
+                size="sm"
+                onClick={() => toggleSource(src.id)}
+                disabled={loading}
+                aria-pressed={enabledSources.includes(src.id)}
+                aria-label={`Toggle source: ${src.label}`}
+                className={`gap-1.5 ${
+                  enabledSources.includes(src.id) && !src.secure ? 'border-warning/50' : ''
+                }`}
+              >
+                {src.secure ? (
+                  <ShieldCheck size={12} />
+                ) : (
+                  <ShieldAlert size={12} className="text-warning" />
+                )}
+                {src.label}
+              </Button>
+            ))}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowAdditionalSources((shown) => !shown)}
+              aria-expanded={showAdditionalSources}
             >
-              {conclusion === 'predictability'
-                ? 'Correct. Security depends on the generator design, seed quality, state protection, and validation evidence—not a convincing-looking sample.'
-                : 'Not quite. Short samples and passing output checks can coexist with a completely predictable generator.'}
+              {showAdditionalSources ? 'Hide optional sources' : 'Explore more sources'}
+            </Button>
+          </div>
+          {showAdditionalSources && (
+            <div className="mt-3 border-t border-border/50 pt-3 space-y-2">
+              <p className="text-[10px] text-muted-foreground">
+                Optional extensions; the guided comparison uses Web Crypto and the timestamp LCG.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {SOURCES.filter((src) => src.id === 'openssl' || src.id === 'mathrandom').map(
+                  (src) => (
+                    <Button
+                      key={src.id}
+                      variant={enabledSources.includes(src.id) ? 'outline' : 'ghost'}
+                      size="sm"
+                      onClick={() => toggleSource(src.id)}
+                      disabled={loading}
+                      aria-pressed={enabledSources.includes(src.id)}
+                      aria-label={`Toggle source: ${src.label}`}
+                      className={
+                        enabledSources.includes(src.id) && !src.secure ? 'border-warning/50' : ''
+                      }
+                    >
+                      {src.secure ? (
+                        <ShieldCheck size={12} />
+                      ) : (
+                        <ShieldAlert size={12} className="text-warning" />
+                      )}
+                      {src.label}
+                    </Button>
+                  )
+                )}
+              </div>
+            </div>
+          )}
+          {hasInsecure && (
+            <p className="text-[10px] text-warning mt-2 flex items-center gap-1">
+              <AlertTriangle size={10} />
+              Insecure sources included for educational comparison only
             </p>
           )}
         </div>
-      )}
+
+        <div className="flex flex-wrap items-center gap-4">
+          <FilterDropdown
+            items={byteCountItems}
+            selectedId={String(byteCount)}
+            onSelect={(id) => setByteCount(Number(id))}
+            disabled={loading}
+            label="Bytes"
+            noContainer
+          />
+        </div>
+      </SetupSheet>
+
+      <OperationBar
+        runningId={loading ? 'generate' : null}
+        operations={[
+          {
+            id: 'generate',
+            label: 'Generate',
+            onRun: () => void handleGenerate(),
+            done: hasResults,
+            disabled: appearancePrediction === null,
+          },
+          {
+            id: 'checks',
+            label: 'Run output checks',
+            onRun: () => void handleCompareAll(),
+            done: showTests,
+            disabled: !hasResults,
+          },
+        ]}
+        onStartOver={
+          hasResults
+            ? () => {
+                setResults({})
+                setErrors({})
+                setTestResults({})
+                setShowTests(false)
+                setLcgState(null)
+                setConclusion(null)
+              }
+            : undefined
+        }
+      />
+
+      <PlaygroundToolOutput
+        state={
+          Object.keys(errors).length > 0 && !hasResults
+            ? 'error'
+            : loading
+              ? 'running'
+              : hasResults
+                ? 'done'
+                : 'ready'
+        }
+        label="Random output"
+        firstVerb="Generate"
+        error={Object.values(errors)[0]}
+        onRetry={() => void handleGenerate()}
+        valuesSlot={
+          <div className={`grid ${gridCols} gap-4`} data-testid="source-results-grid">
+            {enabledSources.map((id) => {
+              const src = SOURCES.find((s) => s.id === id)!
+              return (
+                <SourceCard
+                  key={id}
+                  source={src}
+                  result={results[id] ?? null}
+                  error={errors[id] ?? null}
+                  loading={loading}
+                />
+              )
+            })}
+          </div>
+        }
+      >
+        {hasResults && (
+          <div
+            className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-2"
+            data-testid="visual-similarity-callout"
+          >
+            <h3 className="text-sm font-semibold text-foreground">
+              The pictures may look alike. That is the result.
+            </h3>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              A {byteCount} B snapshot is too small—and visual inspection is the wrong tool—to
+              establish unpredictability. The timestamp LCG can resemble Web Crypto here even though
+              its output can be reproduced from a small seed search.
+            </p>
+            <p className="text-xs text-foreground">
+              Your prediction:{' '}
+              <strong>
+                {appearancePrediction === 'cannot-tell'
+                  ? 'appearance cannot decide'
+                  : appearancePrediction === 'webcrypto'
+                    ? 'Web Crypto would look less random'
+                    : 'the timestamp LCG would look less random'}
+              </strong>
+            </p>
+          </div>
+        )}
+
+        {/* LCG Prediction Demo */}
+        {lcgState && enabledSources.includes('lcg') && (
+          <div className="glass-panel p-4 border-l-4 border-l-warning space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2">
+                <Eye size={16} className="text-warning" />
+                <h3 className="text-sm font-semibold text-foreground">
+                  3 · Prove Predictability — Recover and Continue the LCG
+                </h3>
+              </div>
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-destructive/10 text-status-error border border-destructive/20">
+                Not NIST SP 800-90A Approved
+              </span>
+            </div>
+
+            <p className="text-xs text-muted-foreground">
+              Visual similarity is not security. First recover the timestamp seed from four observed
+              bytes, then continue the exposed state to predict future output.
+            </p>
+
+            <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 space-y-3">
+              <div>
+                <p className="text-xs font-semibold text-foreground">Bound the timestamp window</p>
+                <p className="text-[10px] text-muted-foreground">
+                  This browser demonstration searches around the known generation time; a real
+                  attacker estimates that time from surrounding events.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {[250, 1000, 5000].map((radius) => (
+                  <Button
+                    key={radius}
+                    variant={seedWindowMs === radius ? 'secondary' : 'outline'}
+                    size="sm"
+                    aria-pressed={seedWindowMs === radius}
+                    onClick={() => {
+                      setSeedWindowMs(radius)
+                      setSeedRecovery(null)
+                    }}
+                  >
+                    ±{radius.toLocaleString()} ms
+                  </Button>
+                ))}
+                <Button variant="outline" size="sm" onClick={handleRecoverSeed}>
+                  <Search size={14} className="mr-1.5" />
+                  Recover Seed from First 4 Bytes
+                </Button>
+              </div>
+              {seedRecovery && (
+                <p className="text-xs text-success" data-testid="lcg-seed-recovered">
+                  Recovered seed 0x{seedRecovery.seed.toString(16).padStart(8, '0')} after checking{' '}
+                  {seedRecovery.candidatesChecked.toLocaleString()} candidates. That seed reproduces
+                  the stream and determines every later byte.
+                </p>
+              )}
+            </div>
+
+            {/* LCG parameter + seed breakdown */}
+            <details className="bg-muted/30 rounded-lg p-3">
+              <summary className="cursor-pointer text-xs font-medium text-foreground">
+                Inspect LCG parameters and exposed state
+              </summary>
+              <div className="mt-3 space-y-2">
+                <div className="flex items-baseline justify-between flex-wrap gap-2">
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                    Recurrence: state = (a × state + c) mod m
+                  </p>
+                  <span className="text-[10px] text-muted-foreground italic">
+                    Numerical Recipes parameters (Knuth, The Art of Computer Programming, Volume 2 —
+                    Seminumerical Algorithms, 3rd ed., 1997)
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono">
+                  <div className="space-y-0.5">
+                    <div className="text-[10px] text-muted-foreground uppercase">
+                      a (multiplier)
+                    </div>
+                    <div className="text-foreground">{lcgState.a.toLocaleString()}</div>
+                  </div>
+                  <div className="space-y-0.5">
+                    <div className="text-[10px] text-muted-foreground uppercase">c (increment)</div>
+                    <div className="text-foreground">{lcgState.c.toLocaleString()}</div>
+                  </div>
+                  <div className="space-y-0.5">
+                    <div className="text-[10px] text-muted-foreground uppercase">m (modulus)</div>
+                    <div className="text-foreground">2³²</div>
+                  </div>
+                </div>
+                <p className="text-[10px] text-muted-foreground leading-snug border-t border-border/40 pt-2">
+                  NIST SP 800-90A Rev. 1 §10 specifies three DRBG mechanisms:{' '}
+                  <strong className="text-foreground">Hash_DRBG</strong>,{' '}
+                  <strong className="text-foreground">HMAC_DRBG</strong> and{' '}
+                  <strong className="text-foreground">CTR_DRBG</strong>. An LCG is not one of them,
+                  so it is not an approved DRBG. Each state is a fixed linear function of the
+                  previous one, so anyone who learns the state can compute every later output.
+                </p>
+                <div className="border-t border-border/50 pt-2 space-y-1.5">
+                  <div className="flex items-baseline gap-2 text-xs font-mono flex-wrap">
+                    <span className="text-[10px] text-muted-foreground uppercase w-16 shrink-0">
+                      Seed
+                    </span>
+                    <span className="text-warning">
+                      0x{lcgState.seed.toString(16).padStart(8, '0')}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground">
+                      = Date.now() &amp; 0xFFFFFFFF
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-warning leading-snug">
+                    Date.now() has ~1ms resolution — an attacker who knows the approximate
+                    generation time can enumerate ≤ 86,400,000 candidates per day, making
+                    brute-force trivial on any modern CPU.
+                  </p>
+                  <div className="flex items-baseline gap-2 text-xs font-mono">
+                    <span className="text-[10px] text-muted-foreground uppercase w-16 shrink-0">
+                      State
+                    </span>
+                    <span className="text-foreground">
+                      0x{lcgState.finalState.toString(16).padStart(8, '0')}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            {!showPrediction ? (
+              <Button variant="outline" size="sm" onClick={handlePredictNext}>
+                <Eye size={14} className="mr-1.5" />
+                Predict Next 4 Bytes
+              </Button>
+            ) : (
+              <div className="space-y-2">
+                <div className="text-xs text-foreground">
+                  <span className="font-medium">Predicted:</span>{' '}
+                  <code className="font-mono text-warning bg-muted/30 px-1.5 py-0.5 rounded">
+                    {prediction ? formatHex(prediction) : ''}
+                  </code>
+                </div>
+                {!predictionVerified ? (
+                  <Button variant="outline" size="sm" onClick={handleVerifyPrediction}>
+                    <CheckCircle size={14} className="mr-1.5" />
+                    Advance Same State and Verify
+                  </Button>
+                ) : (
+                  <p className="text-xs text-success" data-testid="lcg-prediction-verified">
+                    Exact match: continuing from the same exposed state produced these four bytes.
+                  </p>
+                )}
+                <p className="text-[10px] text-muted-foreground">
+                  An LCG is deterministic: knowing its state determines every later output. Generate
+                  starts a new timestamp-seeded run; verification above continues this run instead.
+                  LCGs must never be used for cryptographic key generation.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Byte Frequency Histograms */}
+        {hasResults && (
+          <div className="glass-panel p-4 space-y-4">
+            <h3 className="text-sm font-semibold text-foreground">Byte Frequency Distribution</h3>
+            <p className="text-xs text-muted-foreground">
+              Each bar counts bytes in a 16-value range. Every chart uses the same vertical scale;
+              this small sample can describe output, but cannot establish entropy or security.
+            </p>
+            <div className={`grid ${gridCols} gap-6`} data-testid="frequency-grid">
+              {enabledSources.map((id) => {
+                const res = results[id]
+                if (!res) return null
+                const src = SOURCES.find((s) => s.id === id)!
+                return (
+                  <FrequencyHistogram
+                    key={id}
+                    label={src.label}
+                    data={res.data}
+                    sharedMaxCount={sharedHistogramMax}
+                  />
+                )
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Lag Plots */}
+        {hasResults && (
+          <div className="glass-panel p-4 space-y-4">
+            <h3 className="text-sm font-semibold text-foreground">Autocorrelation (Lag Plot)</h3>
+            <p className="text-xs text-muted-foreground">
+              Plots (byte[i], byte[i+k]) pairs. Random data fills the square uniformly; patterns
+              create lines, clusters, or voids that reveal sequential correlations.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6" data-testid="lag-plot-grid">
+              {enabledSources.map((id) => {
+                const res = results[id]
+                if (!res) return null
+                return (
+                  <div key={id} className="min-w-0">
+                    <p className="text-xs font-medium text-foreground mb-2">
+                      {SOURCES.find((s) => s.id === id)!.label}
+                    </p>
+                    <LagPlot data={res.data} size={220} />
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Test comparison table */}
+        {showTests && Object.keys(testResults).length > 0 && (
+          <TestComparisonTable
+            results={testResults as Record<SourceId, TestResult[]>}
+            enabledSources={enabledSources.filter((id) => testResults[id])}
+          />
+        )}
+
+        {hasResults && (
+          <div className="glass-panel p-4 space-y-3">
+            <div className="text-xs font-bold text-primary uppercase tracking-wider">
+              5 · Conclude
+            </div>
+            <h3 className="text-sm font-semibold text-foreground">
+              What can this experiment establish?
+            </h3>
+            <div className="flex flex-col items-start gap-2">
+              {(
+                [
+                  ['visual', 'The secure generator is visibly better'],
+                  ['checks', 'Passing these checks proves entropy'],
+                  ['predictability', 'Appearance alone cannot establish unpredictability'],
+                ] as const
+              ).map(([id, label]) => (
+                <Button
+                  key={id}
+                  variant={conclusion === id ? 'secondary' : 'outline'}
+                  size="sm"
+                  aria-pressed={conclusion === id}
+                  onClick={() => setConclusion(id)}
+                  className="h-auto whitespace-normal text-left"
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+            {conclusion && (
+              <p
+                className={`text-xs ${conclusion === 'predictability' ? 'text-success' : 'text-warning'}`}
+                data-testid="experiment-conclusion"
+              >
+                {conclusion === 'predictability'
+                  ? 'Correct. Security depends on the generator design, seed quality, state protection, and validation evidence—not a convincing-looking sample.'
+                  : 'Not quite. Short samples and passing output checks can coexist with a completely predictable generator.'}
+              </p>
+            )}
+          </div>
+        )}
+      </PlaygroundToolOutput>
 
       {/* Production entropy products */}
       <div className="glass-panel p-4 space-y-3">

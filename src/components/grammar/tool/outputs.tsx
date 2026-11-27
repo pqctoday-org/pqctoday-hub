@@ -59,6 +59,8 @@ export interface ToolOutputProps {
   onCopyLog?: () => void
   /** Value cards: label, size chip, value, Copy, one line on what it is. */
   values?: (ValueCardProps & { id: string })[]
+  /** Cards a tool draws itself (a source card that holds a value card and more), in the values place. */
+  valuesSlot?: React.ReactNode
   verdicts?: VerdictRowData[]
   /** The test grid (a table of cases). */
   grid?: React.ReactNode
@@ -79,6 +81,7 @@ export function ToolOutput({
   operations,
   onCopyLog,
   values,
+  valuesSlot,
   verdicts,
   grid,
   tables,
@@ -132,6 +135,7 @@ export function ToolOutput({
           ))}
         </div>
       )}
+      {state !== 'ready' && valuesSlot}
       {state !== 'ready' && has(verdicts) && (
         <ul className="flex flex-col gap-1" data-output-part="verdicts">
           {verdicts?.map((v) => (
@@ -154,8 +158,8 @@ export function ToolOutput({
 export interface DeltaRow {
   id: string
   label: string
-  /** One cell per column, already formatted. */
-  cells: string[]
+  /** One cell per column, already formatted (a verdict chip is a node). */
+  cells: React.ReactNode[]
   /** The delta against the baseline row, from `formatRatio` or `formatDelta`; empty on the baseline. */
   delta?: string
 }
@@ -175,12 +179,15 @@ export function DeltaTable({
   deltaHeader?: string
   className?: string
 }) {
+  // From 768 px up this is a table. On a phone each row becomes a record card: the row name as the
+  // card's title, then each value under its column name. The table's own roles stay on the
+  // elements so assistive technology still reads rows and cells.
   return (
-    <div className={cn('overflow-x-auto', className)}>
-      <table className="w-full type-small" data-output-part="table">
+    <div className={cn('md:overflow-x-auto', className)}>
+      <table role="table" className="w-full type-small max-md:block" data-output-part="table">
         <caption className="sr-only">{caption}</caption>
-        <thead>
-          <tr>
+        <thead className="max-md:sr-only">
+          <tr role="row">
             {[rowHeader, ...columns, deltaHeader].map((h, i) => (
               <th
                 key={h}
@@ -192,20 +199,40 @@ export function DeltaTable({
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="max-md:flex max-md:flex-col max-md:gap-2">
           {rows.map((r) => (
-            <tr key={r.id} className="border-t border-border">
-              <th scope="row" className="px-2 py-1 text-left font-semibold">
+            <tr
+              key={r.id}
+              role="row"
+              className="border-t border-border max-md:rounded-2xl max-md:border max-md:bg-card max-md:p-3"
+            >
+              <th
+                scope="row"
+                className="px-2 py-1 text-left font-semibold max-md:block max-md:px-0"
+              >
                 {r.label}
               </th>
               {r.cells.map((c, i) => (
-                <td key={i} className="px-2 py-1 text-right type-code">
+                <td
+                  key={i}
+                  data-label={columns[i]}
+                  className={cn('px-2 py-1 text-right type-code', CARD_FIELD)}
+                >
                   {c}
                 </td>
               ))}
-              <td className="px-2 py-1 text-right type-code" data-delta>
-                {r.delta ?? ''}
-              </td>
+              {r.delta !== undefined && (
+                <td
+                  data-label={deltaHeader}
+                  data-delta
+                  className={cn('px-2 py-1 text-right type-code', CARD_FIELD)}
+                >
+                  {r.delta}
+                </td>
+              )}
+              {r.delta === undefined && (
+                <td aria-hidden="true" data-delta className="max-md:hidden" />
+              )}
             </tr>
           ))}
         </tbody>
@@ -213,6 +240,10 @@ export function DeltaTable({
     </div>
   )
 }
+
+/** A value in a record card on a phone: its column name on the left, the value on the right. */
+const CARD_FIELD =
+  'max-md:flex max-md:items-baseline max-md:justify-between max-md:gap-3 max-md:px-0 max-md:before:type-small max-md:before:font-semibold max-md:before:text-left max-md:before:content-[attr(data-label)]'
 
 /* ------------------------------------------------------------------ OperationBar (T6) */
 

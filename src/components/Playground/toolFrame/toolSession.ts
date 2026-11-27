@@ -41,6 +41,15 @@ export interface ToolSessionState {
   engineBarHost: HTMLElement | null
   /** How many outputs of the tool draw the operation log themselves (T7); the frame then leaves its own out. */
   outputClaims: number
+  /** Extra entries of the Download menu a tool registers (a CSV for each table); the frame adds them after the run record. */
+  downloads: readonly ToolDownload[]
+}
+
+export interface ToolDownload {
+  id: string
+  /** The format word from `DOWNLOAD_FORMAT_LABELS` ("Download CSV"), or the tool's own label for the table. */
+  label: string
+  onSelect: () => void
 }
 
 type Listener = () => void
@@ -54,6 +63,7 @@ export class ToolSessionStore {
     error: null,
     engineBarHost: null,
     outputClaims: 0,
+    downloads: [],
   }
   private listeners = new Set<Listener>()
   private counter = 0
@@ -114,6 +124,9 @@ export class ToolSessionStore {
     if (this.state.error === error) return
     this.set({ error })
   }
+  setDownloads(downloads: readonly ToolDownload[]) {
+    this.set({ downloads })
+  }
   /** A tool's output draws the operation log itself; returns the call that gives the claim back. */
   claimOutput(): () => void {
     this.set({ outputClaims: this.state.outputClaims + 1 })
@@ -143,6 +156,7 @@ const EMPTY_STATE: ToolSessionState = {
   error: null,
   engineBarHost: null,
   outputClaims: 0,
+  downloads: [],
 }
 const NO_SUBSCRIBE = () => () => {}
 
@@ -199,5 +213,28 @@ export function useRegisterToolManifest(
     // The provider reads the latest closure through the ref; registering once per store is enough.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store, Boolean(provider)])
+  return store !== null
+}
+
+/**
+ * Register the tool's own entries of the Download menu (T12), for example one CSV per table. The
+ * latest list is kept; it is removed when the tool goes away. Returns whether a frame draws the menu (false outside a frame, where the tool shows its own button).
+ */
+export function useRegisterToolDownloads(downloads: readonly ToolDownload[]): boolean {
+  const store = useToolSession()
+  const ref = React.useRef(downloads)
+  React.useEffect(() => {
+    ref.current = downloads
+  })
+  const key = downloads.map((d) => `${d.id}:${d.label}`).join('|')
+  React.useEffect(() => {
+    if (!store) return
+    store.setDownloads(
+      key === ''
+        ? []
+        : ref.current.map((d, i) => ({ ...d, onSelect: () => ref.current[i]?.onSelect() }))
+    )
+    return () => store.setDownloads([])
+  }, [store, key])
   return store !== null
 }

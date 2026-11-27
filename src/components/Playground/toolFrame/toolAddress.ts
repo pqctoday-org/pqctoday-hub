@@ -25,38 +25,70 @@ export interface ToolParamOptions {
   push?: boolean
 }
 
-/** One address parameter of a tool: `[value, set]`. `undefined` is "not in the address". */
-export function useToolParam(
-  key: ToolParam,
-  { allowed, initial, push = key === 'tab' }: ToolParamOptions = {}
-): [string | undefined, (next: string | undefined) => void] {
+type Changes = Partial<Record<ToolParam, string | undefined>>
+type Allowed = Partial<Record<ToolParam, readonly string[]>>
+
+/**
+ * Several address parameters of a tool together: `get(key)` and `set(changes, push)`. Changes are
+ * made in one step: two changes made one after the other from the same render would each start
+ * from the old address, and the second would undo the first.
+ */
+export function useToolAddress(allowed: Allowed = {}): {
+  get: (key: ToolParam) => string | undefined
+  set: (changes: Changes, push?: boolean) => void
+} {
   const inFrame = useInToolFrame()
   const router = React.useContext(UNSAFE_LocationContext)
   const navigation = React.useContext(UNSAFE_NavigationContext)
-  const [local, setLocal] = React.useState<string | undefined>(undefined)
+  const [local, setLocal] = React.useState<Changes>({})
   const addressed = inFrame && router !== null && navigation !== null
-  const raw = addressed ? new URLSearchParams(router.location.search).get(key) : local
-  const known = raw !== null && raw !== undefined && (!allowed || allowed.includes(raw))
-  const value = known ? raw : undefined
-
+  const search = addressed ? router.location.search : ''
+  const allowedKey = JSON.stringify(allowed)
+  const get = React.useCallback(
+    (key: ToolParam) => {
+      const raw = addressed ? new URLSearchParams(search).get(key) : local[key]
+      // eslint-disable-next-line security/detect-object-injection -- key is one of three fixed names
+      const ok = allowed[key]
+      return raw !== null && raw !== undefined && (!ok || ok.includes(raw)) ? raw : undefined
+    },
+    // `allowed` is a fresh literal each render; its content is what counts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [addressed, search, local, allowedKey]
+  )
   const set = React.useCallback(
-    (next: string | undefined) => {
+    (changes: Changes, push = false) => {
       if (!addressed) {
-        setLocal(next)
+        setLocal((prev) => ({ ...prev, ...changes }))
         return
       }
-      const { pathname, search, hash, state } = router.location
-      const params = new URLSearchParams(search)
-      if (next === undefined || next === '' || next === initial) params.delete(key)
-      else params.set(key, next)
+      const { pathname, search: current, hash, state } = router.location
+      const params = new URLSearchParams(current)
+      for (const [key, next] of Object.entries(changes)) {
+        if (next === undefined || next === '') params.delete(key)
+        else params.set(key, next)
+      }
       const nextSearch = params.toString()
-      if (nextSearch === search.replace(/^\?/, '')) return
+      if (nextSearch === current.replace(/^\?/, '')) return
       const to = { pathname, search: nextSearch ? `?${nextSearch}` : '', hash }
       const nav = navigation.navigator
       if (push) nav.push(to, state, { preventScrollReset: true })
       else nav.replace(to, state, { preventScrollReset: true })
     },
-    [addressed, router, navigation, key, initial, push]
+    [addressed, router, navigation]
+  )
+  return { get, set }
+}
+
+/** One address parameter of a tool: `[value, set]`. `undefined` is "not in the address". */
+export function useToolParam(
+  key: ToolParam,
+  { allowed, initial, push = key === 'tab' }: ToolParamOptions = {}
+): [string | undefined, (next: string | undefined) => void] {
+  const address = useToolAddress(allowed ? { [key]: allowed } : {})
+  const value = address.get(key)
+  const set = React.useCallback(
+    (next: string | undefined) => address.set({ [key]: next === initial ? undefined : next }, push),
+    [address, key, initial, push]
   )
   return [value, set]
 }

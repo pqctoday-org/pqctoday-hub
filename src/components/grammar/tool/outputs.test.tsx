@@ -65,6 +65,19 @@ describe('ToolOutput', () => {
     }
   })
 
+  it("draws a tool's own cards in the values place, before the verdict rows", () => {
+    render(
+      <ToolOutput
+        state="done"
+        valuesSlot={<div data-testid="own-cards" />}
+        verdicts={[{ id: 'd', label: 'Check', word: 'Pass' }]}
+      />
+    )
+    const cards = screen.getByTestId('own-cards')
+    const verdicts = document.querySelector('[data-output-part="verdicts"]')!
+    expect(cards.compareDocumentPosition(verdicts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('shows verdict rows only with the registry words', () => {
     render(
       <ToolOutput
