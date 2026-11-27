@@ -12,6 +12,15 @@ for (const viewport of [
   { name: 'desktop', width: 1280, height: 900 },
   { name: 'phone', width: 390, height: 844 },
 ]) {
+  async function startQuizFromSetup(page: import('@playwright/test').Page) {
+    // The setup asks one question at a time; the last step says Start.
+    const start = page.getByRole('button', { name: 'Start', exact: true })
+    while ((await start.count()) === 0) {
+      await page.getByRole('button', { name: 'Continue' }).click()
+    }
+    await start.click()
+  }
+
   test(`${viewport.name}: complete a quiz, inspect results and retake`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: viewport.width, height: viewport.height })
@@ -28,10 +37,8 @@ for (const viewport of [
       localStorage.setItem('pqc-feature-mobile-shell', '0')
     })
     await page.goto('/learn/quiz?category=pqc-fundamentals')
-    await expect(page.getByRole('button', { name: 'Start Quiz', exact: true }).last()).toBeVisible({
-      timeout: 15_000,
-    })
-    await page.getByRole('button', { name: 'Start Quiz', exact: true }).last().click()
+    await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible({ timeout: 15_000 })
+    await startQuizFromSetup(page)
 
     const fullQuiz = page.getByRole('button', { name: /^Full quiz/i })
     if (await fullQuiz.isVisible().catch(() => false)) await fullQuiz.click()
@@ -49,23 +56,21 @@ for (const viewport of [
     let answered = 0
     while (
       (await page
-        .getByRole('button', { name: 'See Results' })
+        .getByRole('button', { name: 'See results' })
         .isVisible()
         .catch(() => false)) === false
     ) {
-      const options = page.getByLabel('Answer options')
-      await expect(options).toBeVisible()
-      const radio = options.getByRole('radio')
-      if (await radio.count()) await radio.first().click()
-      else await options.getByRole('button').first().click()
-      await page.getByRole('button', { name: 'Check Answer' }).click()
+      const options = page.getByLabel('Check yourself').locator('input')
+      await expect(options.first()).toBeVisible()
+      await options.first().check()
+      await page.getByRole('button', { name: 'Check answer' }).click()
       answered += 1
-      const next = page.getByRole('button', { name: 'Next Question' })
+      const next = page.getByRole('button', { name: 'Next', exact: true })
       if (await next.isVisible().catch(() => false)) await next.click()
       else break
     }
     expect(answered).toBeGreaterThan(0)
-    await page.getByRole('button', { name: 'See Results' }).click()
+    await page.getByRole('button', { name: 'See results' }).click()
     await expect(page.getByRole('heading', { name: 'Quiz Complete' })).toBeVisible()
     await expect(page.getByText(/\d+ of \d+ correct/)).toBeVisible()
     await page.getByRole('button', { name: 'Review All Answers' }).click()

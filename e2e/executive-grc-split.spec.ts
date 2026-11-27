@@ -328,18 +328,20 @@ test.describe('Executive/GRC split — quiz-taking', () => {
     }) => {
       await seedPersona(page, persona)
       await page.goto('/learn/quiz')
-      await page.waitForSelector('[data-action="start-quiz-timed"]')
-      await page.click('[data-action="start-quiz-timed"]')
+      await page.getByRole('button', { name: 'Continue' }).waitFor()
+      while ((await page.getByRole('button', { name: 'Start', exact: true }).count()) === 0) {
+        await page.getByRole('button', { name: 'Continue' }).click()
+      }
+      await page.getByRole('button', { name: 'Start', exact: true }).click()
 
       // Real interaction: the first question's own answer options, not a
       // mock. The randomly-drawn first question can be single-answer
-      // (role="radio") or multi-select (plain buttons, no radio role —
-      // QuestionCard.tsx) — scope to the shared "Answer options" group
+      // (a radio) or multi-select (a check box) — scope to the Check yourself card
       // rather than assuming one shape, so this doesn't flake on the draw.
-      const options = page.locator('[aria-label="Answer options"] button')
+      const options = page.getByLabel('Check yourself').locator('input')
       await expect(options.first()).toBeVisible({ timeout: 15000 })
-      await options.first().click()
-      await page.getByRole('button', { name: 'Check Answer' }).click()
+      await options.first().check()
+      await page.getByRole('button', { name: 'Check answer' }).click()
 
       // Fast-finish via the app's own e2e hook rather than clicking through
       // a randomized-length pool — see gamification.spec.ts for precedent.
