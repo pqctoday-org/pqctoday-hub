@@ -1553,11 +1553,7 @@ export function WizardStep({
           </div>
         )}
         <fieldset className="flex min-w-0 flex-col gap-2">
-          <legend
-            className={cn('mb-2', panel ? 'type-section-title text-heading' : 'type-section-title')}
-          >
-            {question}
-          </legend>
+          <legend className="type-section-title mb-2">{question}</legend>
           {intro}
           {options.length > 0 && (
             <WizardOptions
