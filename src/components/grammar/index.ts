@@ -30,6 +30,13 @@ export { FacetPill, type FacetPillProps } from './FacetPill'
 // The sort pill beside a list heading (first built for the Library; any list can pass its own options).
 export { SortControl, type SortControlProps } from './SortControl'
 export {
+  VIEW_TOOL_CLASS,
+  ViewSwitch,
+  ViewToggle,
+  type ViewSwitchProps,
+  type ViewToggleProps,
+} from './ViewTools'
+export {
   SegmentedControl,
   type SegmentedControlProps,
   type SegmentedOption,
@@ -80,6 +87,7 @@ export {
   PageHeader,
   PageTabBar,
   RecordRow,
+  TagChip,
   metaDate,
   type Crumb,
   type FacetOption,

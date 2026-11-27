@@ -7,6 +7,7 @@ import { ArrowUpDown } from 'lucide-react'
 import clsx from 'clsx'
 import { useState, useRef, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
+import { VIEW_TOOL_CLASS } from './ViewTools'
 
 export interface SortControlProps<T extends string> {
   value: T
@@ -39,7 +40,8 @@ export function SortControl<T extends string>({ value, onChange, options }: Sort
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-label={`Sort: ${selected?.label ?? 'Sort'}`}
-        className="flex h-auto min-h-[32px] items-center gap-1.5 rounded-full border-2 border-ink bg-card px-3.5 py-1 text-[12.5px] font-bold text-foreground transition-colors hover:bg-muted max-md:min-h-[44px] max-md:min-w-[44px]"
+        data-view-tool="sort"
+        className={VIEW_TOOL_CLASS}
       >
         <ArrowUpDown size={14} aria-hidden="true" />
         <span className="hidden sm:inline">{selected?.label ?? 'Sort'}</span>

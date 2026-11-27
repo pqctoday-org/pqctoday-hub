@@ -29,6 +29,8 @@ export interface SegmentedControlProps {
   /** The id of the visible label that names the group. */
   labelledBy?: string
   disabled?: boolean
+  /** `choice` (default): a setting, ink outline. `tool`: a view tool beside a list heading (ViewTools.tsx). */
+  look?: 'choice' | 'tool'
   className?: string
 }
 
@@ -40,8 +42,10 @@ export function SegmentedControl({
   ariaLabel,
   labelledBy,
   disabled,
+  look = 'choice',
   className,
 }: SegmentedControlProps) {
+  const tool = look === 'tool'
   const refs = React.useRef<(HTMLButtonElement | null)[]>([])
   const checkedIndex = options.findIndex((o) => o.value === value)
   const move = (from: number, step: 1 | -1) => {
@@ -61,7 +65,10 @@ export function SegmentedControl({
       aria-labelledby={labelledBy}
       data-segmented
       className={cn(
-        'inline-flex max-w-full flex-wrap self-start overflow-hidden rounded-xl border-[1.5px] border-ink',
+        'inline-flex max-w-full flex-wrap self-start overflow-hidden',
+        tool
+          ? 'rounded-full border border-border bg-muted'
+          : 'rounded-xl border-[1.5px] border-ink',
         className
       )}
     >
@@ -88,11 +95,19 @@ export function SegmentedControl({
               e.preventDefault()
             }}
             className={cn(
-              'inline-flex min-h-[34px] items-center justify-center gap-1.5 border-r border-border px-[11px] py-1.5 text-[12.5px] font-bold transition-colors last:border-r-0 max-md:min-h-[44px] disabled:cursor-not-allowed disabled:opacity-50',
+              'inline-flex items-center justify-center gap-1.5 font-bold transition-colors max-md:min-h-[44px] disabled:cursor-not-allowed disabled:opacity-50',
+              tool
+                ? 'min-h-[30px] px-3 py-1 text-[12px]'
+                : 'min-h-[34px] border-r border-border px-[11px] py-1.5 text-[12.5px] last:border-r-0',
               'focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-ring focus-visible:-outline-offset-3',
-              checked
-                ? 'bg-highlight text-foreground shadow-[inset_0_-3px_0_hsl(var(--highlight-border))]'
-                : 'bg-card text-fg2 hover:bg-muted-strong'
+              checked &&
+                !tool &&
+                'bg-highlight text-foreground shadow-[inset_0_-3px_0_hsl(var(--highlight-border))]',
+              checked &&
+                tool &&
+                'bg-card text-foreground shadow-[inset_0_-2px_0_hsl(var(--highlight-border))]',
+              !checked &&
+                (tool ? 'text-fg2 hover:bg-muted-strong' : 'bg-card text-fg2 hover:bg-muted-strong')
             )}
           >
             {o.label}

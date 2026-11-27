@@ -60,6 +60,11 @@ export interface BlockFrameProps extends BlockStateProps {
   className?: string
   /** One line under the heading that says what the block holds (Small style). Shown in every state. */
   description?: React.ReactNode
+  /**
+   * A short explanation behind an ⓘ beside the heading (decision 115: no paragraph above the
+   * content); opened and closed in place, kept in the page.
+   */
+  info?: React.ReactNode
   /** Data attributes on the block's section (a guided cue's or a jump link's marker). */
   dataAttrs?: Record<`data-${string}`, string>
   children?: React.ReactNode
@@ -118,10 +123,13 @@ export function BlockFrame({
   emptyNote,
   className,
   description,
+  info,
   dataAttrs,
   children,
 }: BlockFrameProps) {
   const headingId = React.useId()
+  const infoId = React.useId()
+  const [infoOpen, setInfoOpen] = React.useState(false)
   const level = useHeadingLevel()
   return (
     <section
@@ -132,19 +140,50 @@ export function BlockFrame({
       {...dataAttrs}
     >
       {hideTitle ? (
-        <Heading id={headingId} className="type-block-title sr-only">
-          {title}
-        </Heading>
+        <>
+          <Heading id={headingId} className="type-block-title sr-only">
+            {title}
+          </Heading>
+          {aside && status !== 'loading' && (
+            <div className="type-small flex flex-wrap items-center justify-end gap-2 text-muted-foreground">
+              {aside}
+            </div>
+          )}
+        </>
       ) : (
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <Heading id={headingId} className="type-section-title flex-1 text-heading">
             {title}
+            {info && (
+              // eslint-disable-next-line no-restricted-syntax -- a small mark inside the heading line
+              <button
+                type="button"
+                aria-expanded={infoOpen}
+                aria-controls={infoId}
+                aria-label={`About ${title}`}
+                onClick={() => setInfoOpen((v) => !v)}
+                data-block-info
+                className="ml-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full align-middle text-[14px] font-bold text-primary-legible hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid max-md:h-11 max-md:w-11"
+              >
+                <span aria-hidden="true">ⓘ</span>
+              </button>
+            )}
           </Heading>
           {(status === 'loading' ? 'loading…' : aside) && (
             <div className="type-small flex flex-wrap items-center gap-2 text-muted-foreground max-md:max-w-full max-md:flex-nowrap max-md:overflow-x-auto">
               {status === 'loading' ? 'loading…' : aside}
             </div>
           )}
+        </div>
+      )}
+      {info && (
+        <div
+          id={infoId}
+          hidden={!infoOpen}
+          data-block-info-text
+          className="type-small rounded-2xl border border-border bg-card px-3 py-2 text-fg2"
+        >
+          {info}
         </div>
       )}
       {description && <div className="type-small text-muted-foreground">{description}</div>}

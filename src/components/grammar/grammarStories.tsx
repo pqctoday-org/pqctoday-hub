@@ -6,7 +6,7 @@
  * covers; the test fails when an exported component has no story.
  */
 import * as React from 'react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useInRouterContext } from 'react-router'
 import {
   AccordionGroup,
   CardGrid,
@@ -83,6 +83,9 @@ import {
   ProgressLine,
   ContentsRail,
   SectionStepBar,
+  ViewSwitch,
+  ViewToggle,
+  TagChip,
   ClosedSection,
   ListPage,
   StepPage,
@@ -111,6 +114,11 @@ export interface GrammarStory {
 }
 
 const noop = () => {}
+
+/** A story's own router, unless it is drawn inside the app (the gallery route) already. */
+function InRouter({ children }: { children: React.ReactNode }) {
+  return useInRouterContext() ? <>{children}</> : <MemoryRouter>{children}</MemoryRouter>
+}
 
 /** The three tool-frame fields hold their own value in a story, as a page would. */
 function FieldsStory() {
@@ -206,9 +214,9 @@ function RecordReturnStory() {
     return () => useRecordReturnStore.getState().clear()
   }, [])
   return (
-    <MemoryRouter>
+    <InRouter>
       <RecordReturnBar />
-    </MemoryRouter>
+    </InRouter>
   )
 }
 
@@ -250,7 +258,7 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
     id: 'page-shape-list',
     covers: ['ListPage', 'ActiveFilters'],
     render: () => (
-      <MemoryRouter>
+      <InRouter>
         <ListPage
           header={
             <PageHeader
@@ -294,7 +302,7 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
             },
           ]}
         />
-      </MemoryRouter>
+      </InRouter>
     ),
   },
   {
@@ -423,7 +431,16 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
   },
   {
     id: 'buttons',
-    covers: ['RoleButton', 'FacetPill', 'FacetColumn', 'FacetStrip', 'SortControl'],
+    covers: [
+      'RoleButton',
+      'FacetPill',
+      'FacetColumn',
+      'FacetStrip',
+      'SortControl',
+      'ViewSwitch',
+      'ViewToggle',
+      'TagChip',
+    ],
     render: () => (
       <div className="flex flex-wrap items-center gap-2">
         <RoleButton emphasis="primary">Try it</RoleButton>
@@ -453,6 +470,16 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
           ]}
         />
         <FacetPill label="Low" pressed={false} onToggle={noop} />
+        <ViewSwitch
+          options={[
+            { value: 'rows', label: 'Rows' },
+            { value: 'cards', label: 'Cards' },
+          ]}
+          value="rows"
+          onChange={noop}
+        />
+        <ViewToggle label="Advanced search" pressed={false} onToggle={noop} />
+        <TagChip>Hybrid TLS</TagChip>
         <SortControl
           value="name"
           onChange={noop}
@@ -648,9 +675,9 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
     render: () => (
       <div className="relative min-h-[420px]">
         {/* The knowledge-file viewer draws the one RecordViewer; with no tag it is closed. */}
-        <MemoryRouter>
+        <InRouter>
           <KnowledgeRecordViewer tag={null} onClose={noop} />
-        </MemoryRouter>
+        </InRouter>
         <RecordViewer
           record={viewerRecord}
           onClose={noop}
@@ -855,7 +882,7 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
     id: 'numbered-prose',
     covers: ['NumberedProse', 'NumberedSection'],
     render: () => (
-      <MemoryRouter>
+      <InRouter>
         <NumberedProse title="Policy" oldAnchorPrefix="policy-">
           <NumberedSection number={1} slug="scope" title="Scope">
             <p>What the policy covers.</p>
@@ -864,7 +891,7 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
             <p>How the Hub may be used.</p>
           </NumberedSection>
         </NumberedProse>
-      </MemoryRouter>
+      </InRouter>
     ),
   },
   {

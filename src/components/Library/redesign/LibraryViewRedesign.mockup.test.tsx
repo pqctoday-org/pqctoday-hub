@@ -37,15 +37,18 @@ beforeEach(() => {
 })
 
 describe('LibraryViewRedesign (mockup layout)', { timeout: 60_000 }, () => {
-  it('first screen order: eyebrow, title, Lens row, Type row, At a glance, Documents', () => {
+  it('first screen order: eyebrow, title, ONE filter row (lens, then type), At a glance, Documents', () => {
     renderAt()
     const html = document.body.innerHTML
     const at = (s: string) => html.indexOf(s)
     expect(screen.getByText('Library')).toHaveClass('type-eyebrow')
+    // decision 114: the lens pills and the type pills share one row
+    const row = document.querySelector('[data-facet-key="type"]') as HTMLElement
+    expect(within(row).getByRole('group', { name: 'Lens' })).toBeInTheDocument()
     const order = [
       'PQC Library',
       'aria-label="Lens"',
-      'data-facet-key="type"',
+      'aria-label="Filter"',
       'At a glance',
       '>Documents<',
     ].map(at)
@@ -107,28 +110,37 @@ describe('LibraryViewRedesign (mockup layout)', { timeout: 60_000 }, () => {
     expect(shownTotal()).toBe(libraryData.filter((d) => d.categories.includes('KEM')).length)
   })
 
-  it('a row is rich: type chip, ID, publisher, date, summary, topics, Trust, bookmark and Open source', () => {
+  it('a row is two lines (decision 118): type chip, title, lifecycle, bookmark and Open source; ID, publisher, date and summary; Trust and the source process behind the expand', () => {
     renderAt('?prefs=off')
     const item = libraryData.find((d) => d.referenceId === 'FIPS 203')!
     const row = document.querySelector(`[data-record-tag="LIB:${item.referenceId}"]`) as HTMLElement
     expect(within(row).getByText(item.documentTitle)).toBeInTheDocument()
-    expect(within(row).getByText(new RegExp(`^${item.referenceId} · `))).toBeInTheDocument()
-    expect(within(row).getByText(item.shortDescription.trim())).toBeInTheDocument()
-    expect(within(row).getByText(/^Trust \d+$/)).toBeInTheDocument()
-    expect(within(row).getByText('Source process:')).toBeInTheDocument()
+    const line2 = within(row).getByText(new RegExp(`^${item.referenceId} · `))
+    expect(line2.textContent).toContain(item.shortDescription.trim())
+    expect(line2).toHaveClass('line-clamp-1')
     const box = row.closest('li')!
     expect(within(box).getByRole('button', { name: /bookmark/ })).toBeInTheDocument()
     expect(within(box).getByRole('link', { name: /./ })).toHaveAttribute('target', '_blank')
+    const details = box.querySelector('[data-row-details]') as HTMLElement
+    expect(details).not.toBeVisible()
+    fireEvent.click(
+      within(box).getByRole('button', { name: `Show details of ${item.documentTitle}` })
+    )
+    expect(details).toBeVisible()
+    expect(within(details).getByText(/^Trust \d+$/)).toBeInTheDocument()
+    expect(within(details).getByText('Source process:')).toBeInTheDocument()
   })
 
   it('the sort control, the Rows/Cards/Table switch and Advanced search sit with the Documents heading', () => {
     renderAt('?prefs=off')
     const heading = () => screen.getByRole('heading', { name: 'Documents' }).parentElement!
     expect(within(heading()).getByRole('button', { name: /Most referenced/ })).toBeInTheDocument()
-    fireEvent.click(within(heading()).getByRole('button', { name: 'Cards' }))
+    fireEvent.click(within(heading()).getByRole('radio', { name: 'Cards' }))
     expect(params().get('view')).toBe('cards')
     expect(document.querySelectorAll('[data-record-tag]').length).toBeGreaterThan(0)
-    fireEvent.click(within(heading()).getByRole('button', { name: 'Table' }))
+    // view tools have their own look, not the filter pills'
+    expect(heading().querySelectorAll('[data-view-tool]').length).toBe(3)
+    fireEvent.click(within(heading()).getByRole('radio', { name: 'Table' }))
     expect(params().get('view')).toBe('table')
     fireEvent.click(within(heading()).getByRole('button', { name: 'Advanced search' }))
     expect(screen.getByRole('searchbox', { name: 'Advanced search' })).toBeInTheDocument()
@@ -178,10 +190,14 @@ describe('LibraryViewRedesign (mockup layout)', { timeout: 60_000 }, () => {
     ).toBeDisabled()
   })
 
-  it('a "New & updated" pill filters to new or updated documents; their rows carry a New or Updated chip', () => {
+  it('a "New & updated" quick view (in the column, not the Type row) filters to new or updated documents; their rows carry a New or Updated chip', () => {
     renderAt('?prefs=off')
     const fresh = libraryData.filter((d) => d.status === 'New' || d.status === 'Updated')
-    const pill = screen.getAllByRole('button', { name: /^New & updated/ })[0]
+    const typeRow = document.querySelector('[data-facet-key="type"]') as HTMLElement
+    expect(within(typeRow).queryByRole('button', { name: /^New & updated/ })).toBeNull()
+    const pill = within(
+      screen.getByRole('complementary', { name: 'Filter the documents' })
+    ).getByRole('button', { name: /^New & updated/ })
     fireEvent.click(pill)
     expect(params().get('qv')).toBe('new')
     expect(shownTotal()).toBe(fresh.length)
@@ -203,23 +219,23 @@ describe('LibraryViewRedesign (mockup layout)', { timeout: 60_000 }, () => {
     expect(shownTotal()).toBe(libraryData.length)
   })
 
-  it('on a phone the search and the quick views are on the page; Lens and Type rows move into the Filters sheet', () => {
+  it('on a phone one row holds Filters and the search; Lens, Type and the quick views are in the Filters sheet', () => {
     mockPhone.on = true
     renderAt()
     expect(screen.getByRole('searchbox', { name: 'Search library' })).toBeInTheDocument()
-    expect(screen.getByRole('group', { name: 'Quick views' })).toHaveClass('flex-nowrap')
+    expect(screen.queryByRole('group', { name: 'Quick views' })).toBeNull()
     expect(screen.queryByRole('group', { name: 'Lens' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     expect(screen.getByRole('group', { name: 'Lens' })).toBeInTheDocument()
-    expect(screen.getByRole('group', { name: 'Filters' })).toBeInTheDocument()
-    // the sheet holds the same filters; the page itself keeps its own search box and quick-view row
-    expect(screen.getAllByRole('searchbox', { name: 'Search library' })).toHaveLength(2)
+    expect(screen.getByRole('group', { name: 'Quick views' })).toHaveClass('flex-nowrap')
+    expect(screen.getAllByRole('searchbox', { name: 'Search library' })).toHaveLength(1)
   })
 
-  it('the caption under the description counts active and deprecated documents, with the reasons as its hover note', () => {
+  it('the count chip carries the active and deprecated counts as its hover note; no caption line sits above the list', () => {
     renderAt()
-    const caption = document.querySelector('[data-caption]') as HTMLElement
-    expect(caption.textContent).toMatch(/^\d+ active( · \d+ deprecated)?$/)
+    expect(document.querySelector('[data-caption]')).toBeNull()
+    const chip = document.querySelector('[data-chip-count]') as HTMLElement
+    expect(chip.getAttribute('title')).toMatch(/^\d+ active( · \d+ deprecated)?/)
   })
 
   it('each door tile carries its one-line hint, and the At a glance caption says purpose views are not publisher classifications', () => {
@@ -231,9 +247,11 @@ describe('LibraryViewRedesign (mockup layout)', { timeout: 60_000 }, () => {
       'Guidance & report picks',
     ])
       expect(screen.getByText(hint)).toBeInTheDocument()
-    expect(
-      screen.getByText(/they are not classifications assigned by the publishers/)
-    ).toBeInTheDocument()
+    // the note sits behind the At a glance ⓘ, not as a paragraph above the list
+    const note = screen.getByText(/they are not classifications assigned by the publishers/)
+    expect(note).not.toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'About At a glance' }))
+    expect(note).toBeVisible()
   })
 
   it('a "Recently changed" strip shows the new and updated documents, and See all opens that list', () => {

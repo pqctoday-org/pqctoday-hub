@@ -14,7 +14,7 @@ import { useIsBelowMdViewport } from '@/hooks/useIsBelowMdViewport'
 import { cn } from '@/lib/utils'
 import { formatNumberOrMissing } from '@/lib/format'
 import { StickerCard } from '@/components/storybook'
-import { BlockFrame, BlockSkeleton, type BlockStateProps } from './BlockFrame'
+import { BlockFrame, BlockSkeleton, type BlockFrameProps, type BlockStateProps } from './BlockFrame'
 import { Chip } from './Chip'
 import { FacetPill } from './FacetPill'
 import type { ChipWord } from './chipRegistry'
@@ -24,14 +24,11 @@ import { RecordRow, ListFooter, type RecordRowProps } from './parts'
 import { RoleButton, roleButtonClass } from './RoleButton'
 import { verbLabel } from './verbs'
 
-export type BlockBase = BlockStateProps & {
-  title: string
-  hideTitle?: boolean
-  aside?: React.ReactNode
-  className?: string
-  description?: React.ReactNode
-  dataAttrs?: Record<`data-${string}`, string>
-}
+export type BlockBase = BlockStateProps &
+  Pick<
+    BlockFrameProps,
+    'title' | 'hideTitle' | 'aside' | 'className' | 'description' | 'info' | 'dataAttrs'
+  >
 
 /* ------------------------------------------------------------------ 1 Record list */
 
@@ -565,14 +562,17 @@ export function StatTiles({ tiles, ...frame }: StatTilesProps) {
           const inner = (
             <>
               <span
-                className="text-[26px] font-bold leading-[1.15] font-display text-heading"
+                className="text-[26px] font-bold leading-[1.15] font-display text-heading max-md:text-[22px]"
                 data-tile-value
                 data-testid={t.valueTestId}
               >
                 {t.value}
               </span>
               <span className="text-[12.5px] text-muted-foreground">{t.label}</span>
-              {t.hint && <span className="type-small text-muted-foreground">{t.hint}</span>}
+              {/* A phone keeps the tile to number, label and action (the hint stays the hover note). */}
+              {t.hint && (
+                <span className="type-small text-muted-foreground max-md:hidden">{t.hint}</span>
+              )}
               {t.cue && (
                 <span className="type-eyebrow text-status-warning" data-stat-cue>
                   {t.cue}
@@ -596,7 +596,7 @@ export function StatTiles({ tiles, ...frame }: StatTilesProps) {
                   aria-pressed={t.pressed}
                   title={t.title}
                   onClick={t.onSelect}
-                  className="flex min-h-[44px] w-full flex-col items-start gap-0 rounded-2xl border-2 border-ink bg-card px-3.5 py-2.5 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight"
+                  className="flex min-h-[44px] w-full flex-col items-start gap-0 rounded-2xl border-2 border-ink bg-card px-3.5 py-2.5 text-left max-md:py-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight"
                 >
                   {inner}
                 </button>

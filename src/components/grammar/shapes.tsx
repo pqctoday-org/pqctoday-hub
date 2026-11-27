@@ -158,6 +158,8 @@ export interface ListPageProps {
   tiles?: React.ReactNode
   /** `FacetColumn`: the left column on a desktop (pass nothing on a phone; its groups go in the Filters sheet). */
   facets?: React.ReactNode
+  /** The facet column's name (default "Filter the list"). */
+  facetsLabel?: string
   /** The main block: `RecordList`, `DataTable`, `CardGrid` or a chart and its list. Its tools sit in its heading's `aside`. */
   main: React.ReactNode
   /** Everything else, as named closed sections after the main block. */
@@ -175,6 +177,7 @@ export function ListPage({
   activeFilters,
   tiles,
   facets,
+  facetsLabel = 'Filter the list',
   main,
   sections,
   viewer,
@@ -199,7 +202,7 @@ export function ListPage({
         className={cn('grid gap-4', facets ? 'lg:grid-cols-[224px_minmax(0,1fr)]' : '')}
       >
         {facets && (
-          <aside aria-label="Filter the list" data-shape-slot="facets">
+          <aside aria-label={facetsLabel} data-shape-slot="facets">
             {facets}
           </aside>
         )}
