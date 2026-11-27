@@ -2,7 +2,7 @@
 import { ResearcherFieldWatchCard } from '@/components/PersonaJourney/ResearcherFieldWatchCard'
 import { useId, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { ArrowRight, BookOpen, Check, ChevronDown } from 'lucide-react'
+import { ArrowRight, BookOpen, ChevronDown } from 'lucide-react'
 import type { PersonaId } from '@/data/learningPersonas'
 import { PERSONAS } from '@/data/learningPersonas'
 import { essentialsTrackChips } from '@/data/trackChips'
@@ -13,6 +13,7 @@ import {
   type PersonaJourneyBoard,
 } from '@/data/personaConfig'
 import { Button } from '@/components/ui/button'
+import { Chip, RoleButton } from '@/components/grammar'
 import { PROVENANCE_LABEL } from '@/components/PersonaJourney/PersonaBoardView'
 import { boardRelatedLinks } from '@/data/boardRelatedLinks'
 import { DeveloperPythonEntry } from '@/components/PersonaJourney/DeveloperPythonEntry'
@@ -132,18 +133,13 @@ export function MobileHomeBoard({
   const headerRow = (
     <>
       <div className="mb-4 flex items-center justify-between">
-        <span className="text-[13px] font-semibold text-foreground">
+        <span className="type-body font-semibold">
           {PERSONAS[persona].label}
           {roleContext && <span className="text-muted-foreground"> · {roleContext}</span>}
         </span>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={onOpenRoleSwitch}
-          className="h-auto p-0 text-[11.5px] font-bold text-primary"
-        >
+        <RoleButton emphasis="quiet" dense onClick={onOpenRoleSwitch}>
           Change
-        </Button>
+        </RoleButton>
       </div>
     </>
   )
@@ -188,13 +184,11 @@ export function MobileHomeBoard({
 
   const heroText = (
     <>
-      <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-        {board.heroEyebrow}
-      </p>
+      <p className="type-eyebrow">{board.heroEyebrow}</p>
       <h1 className="mt-1.5 text-[22px] font-extrabold leading-tight text-foreground">
         {board.headline}
       </h1>
-      <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground/90">{board.sub}</p>
+      <p className="type-body mt-2 text-muted-foreground">{board.sub}</p>
       <MobilePersonaPageNote route="/" className="mt-3" />
     </>
   )
@@ -202,27 +196,23 @@ export function MobileHomeBoard({
   const ctaButtons = (
     <>
       <div className="mt-4 flex flex-col gap-2.5">
-        <Button
-          type="button"
+        <RoleButton
+          emphasis="primary"
           onClick={() => {
             logRoleBoardCtaClick(persona, active.id, 'cta_primary_href', board.ctaPrimaryHref)
             navigate(board.ctaPrimaryHref)
           }}
-          className="h-11 w-full rounded-[10px] bg-primary text-[13.5px] font-bold text-primary-foreground"
         >
           {board.ctaPrimary}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
+        </RoleButton>
+        <RoleButton
           onClick={() => {
             logRoleBoardCtaClick(persona, active.id, 'cta_secondary_href', board.ctaSecondaryHref)
             navigate(board.ctaSecondaryHref)
           }}
-          className="h-11 w-full rounded-[10px] border-border text-[13.5px] font-bold text-foreground"
         >
           {board.ctaSecondary}
-        </Button>
+        </RoleButton>
       </div>
     </>
   )
@@ -231,15 +221,8 @@ export function MobileHomeBoard({
     <>
       <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Proof points">
         {board.proofChips.map((chip, i) => (
-          <li
-            key={chip}
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-bold',
-              i === 0 ? 'bg-accent/10 text-accent-legible' : 'bg-chip text-chip-foreground'
-            )}
-          >
-            {i === 0 && <Check size={11} aria-hidden="true" />}
-            {chip}
+          <li key={chip}>
+            <Chip family="category" word={i === 0 ? `✓ ${chip}` : chip} />
           </li>
         ))}
       </ul>
@@ -372,18 +355,10 @@ export function MobileHomeBoard({
         modules, workshops and Command Center tools (src/data/boardRelatedLinks.ts). */}
       {relatedLinks.length > 0 && (
         <div className="mt-4">
-          <h2 className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-            Related on this site
-          </h2>
+          <h2 className="type-eyebrow">Related on this site</h2>
           <div className="mt-2 flex flex-wrap gap-2" aria-label="Related on this site">
             {relatedLinks.map((l) => (
-              <Button
-                key={l.to}
-                type="button"
-                variant="ghost"
-                onClick={() => navigate(l.to)}
-                className="h-auto rounded-full px-3 py-1 text-[11px] bg-chip text-chip-foreground font-bold"
-              >
+              <RoleButton key={l.to} dense onClick={() => navigate(l.to)}>
                 {l.name}
                 <span className="sr-only">
                   {l.kind === 'module'
@@ -392,7 +367,7 @@ export function MobileHomeBoard({
                       ? ' (Command Center tool)'
                       : ' (Playground tool)'}
                 </span>
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>
@@ -429,19 +404,17 @@ export function MobileHomeBoard({
           >
             Your next step
           </h2>
-          <Button
-            type="button"
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
             data-testid="exec-next-step-link"
             onClick={() => {
               logRoleBoardCtaClick(persona, active.id, 'decision_next_href', decision.nextHref)
               navigate(decision.nextHref)
             }}
-            className="h-11 w-full rounded-[10px] text-[13.5px] font-bold"
           >
             {decision.nextLabel}
             <ArrowRight size={16} aria-hidden="true" />
-          </Button>
+          </RoleButton>
           <p className="text-[12px] text-muted-foreground">
             After that:{' '}
             <Link
@@ -461,7 +434,7 @@ export function MobileHomeBoard({
 
         {/* Track strip — the essentials only; the full path is optional. */}
         <div className="mt-5 border-t border-border pt-4" data-testid="exec-essentials-track">
-          <h2 className="text-[12.5px] font-bold text-foreground">
+          <h2 className="type-block-title">
             Background, if you want it: {personaData.essentials.length} essentials,{' '}
             {formatTrackMinutes(personaData.essentialsMinutes)}
           </h2>
@@ -470,14 +443,9 @@ export function MobileHomeBoard({
               const moduleId = personaData.essentials[i]
               return (
                 <li key={chip}>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => navigate(`/learn/${moduleId}`)}
-                    className="h-auto rounded-full px-2.5 py-1 text-[10.5px] bg-chip text-chip-foreground font-bold"
-                  >
+                  <RoleButton dense onClick={() => navigate(`/learn/${moduleId}`)}>
                     {chip}
-                  </Button>
+                  </RoleButton>
                 </li>
               )
             })}
@@ -540,29 +508,24 @@ export function MobileHomeBoard({
 
       {/* Track strip */}
       <div className="mt-5 border-t border-border pt-4">
-        <h2 className="text-[12.5px] font-bold text-foreground">{board.trackTitle}</h2>
+        <h2 className="type-block-title">{board.trackTitle}</h2>
         {board.trackNote && (
-          <p className="mt-1 text-[10.5px] text-muted-foreground">{board.trackNote}</p>
+          <p className="type-small mt-1 text-muted-foreground">{board.trackNote}</p>
         )}
         <ul className="mt-2.5 flex flex-wrap gap-1.5">
           {essentialsTrackChips(persona, board.trackChips).map((chip, i) => {
             const moduleId = PERSONAS[persona].essentials[i]
             return (
               <li key={chip}>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => navigate(`/learn/${moduleId}`)}
-                  className="h-auto rounded-full px-2.5 py-1 text-[10.5px] bg-chip text-chip-foreground font-bold"
-                >
+                <RoleButton dense onClick={() => navigate(`/learn/${moduleId}`)}>
                   {chip}
-                </Button>
+                </RoleButton>
               </li>
             )
           })}
           {board.capstoneChip && (
-            <li className="rounded-full bg-accent/10 px-2.5 py-1 text-[10.5px] font-bold text-accent-legible">
-              {board.capstoneChip.label}
+            <li>
+              <Chip family="category" word={board.capstoneChip.label} />
             </li>
           )}
         </ul>
@@ -595,13 +558,9 @@ function MobileHomeSkipped({ onOpenRoleSwitch }: { onOpenRoleSwitch: () => void 
         You're seeing everything, unfiltered. Pick a role any time to get a board tuned to what you
         need.
       </p>
-      <Button
-        type="button"
-        onClick={onOpenRoleSwitch}
-        className="h-11 rounded-[10px] bg-primary px-6 text-[13px] font-bold text-primary-foreground"
-      >
+      <RoleButton emphasis="primary" onClick={onOpenRoleSwitch}>
         Pick a role
-      </Button>
+      </RoleButton>
     </div>
   )
 }
