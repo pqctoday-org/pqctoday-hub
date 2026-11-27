@@ -7,7 +7,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
-import { CuriousSummaryBanner } from '../../common/CuriousSummaryBanner'
+import { ModuleVisualTab } from '../../common/ModuleVisualTab'
 import { CustodyGovernanceModule } from './index'
 import { RegulationControlMapperWorkshop } from './workshop/RegulationControlMapperWorkshop'
 import rawManifest from './manifest'
@@ -89,8 +89,8 @@ describe('CustodyGovernance', () => {
   })
 
   it('loads the plain-language summary for the Visual tab', () => {
-    render(<CuriousSummaryBanner moduleId="custody-governance" isFullPage />)
+    render(<ModuleVisualTab moduleId="custody-governance" />)
     expect(screen.queryByText('No visual summary yet')).not.toBeInTheDocument()
-    expect(screen.getAllByText('What This Is About').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('What this is about').length).toBeGreaterThan(0)
   })
 })

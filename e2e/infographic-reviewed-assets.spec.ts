@@ -37,11 +37,11 @@ for (const width of [1280, 390]) {
             .click()
         }
         await page
-          .getByRole('heading', { name: 'In Simple Terms', exact: true })
+          .getByRole('heading', { name: 'In simple terms', exact: true })
           .scrollIntoViewIfNeeded()
-        const open = page.getByRole('button', { name: 'View infographic full size', exact: true })
+        const open = page.getByRole('button', { name: 'Open infographic full size', exact: true })
         await expect(open).toBeVisible({ timeout: 25000 })
-        const image = open.getByRole('img')
+        const image = page.locator('figure').getByRole('img')
         await expect(image).toHaveAttribute(
           'src',
           new RegExp(`pqcstd_${id}\\.png\\?v=${revision}$`)

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useCallback } from 'react'
-import { Trash2, Shield, Lock, Server } from 'lucide-react'
+import { Shield, Lock, Server } from 'lucide-react'
 import { SuciFlow } from './SuciFlow'
 import { AuthFlow } from './AuthFlow'
 import { ProvisioningFlow } from './ProvisioningFlow'
@@ -11,7 +11,7 @@ import type { SimulationConfig } from './components/FiveGExercises'
 import { useModuleStore } from '@/store/useModuleStore'
 import { ModuleShell } from '@/components/PKILearning/common/ModuleShell'
 import { WorkshopStepHeader } from '../../common/WorkshopStepHeader'
-import { Button } from '@/components/ui/button'
+import { WorkshopStartOver, WorkshopStepFooter } from '../../common/WorkshopStepNav'
 import manifest from './manifest'
 import { getModuleDeepLink } from '@/hooks/useModuleDeepLink'
 
@@ -109,54 +109,7 @@ export const FiveGModule: React.FC = () => {
 
   const workshopContent = (
     <div className="max-w-7xl mx-auto space-y-6">
-      {/* Reset button */}
-      <div className="flex justify-end">
-        <Button
-          variant="ghost"
-          onClick={handleReset}
-          className="flex items-center gap-2 px-3 py-2 bg-destructive/10 text-status-error rounded hover:bg-destructive/20 transition-colors text-sm border border-destructive/20"
-        >
-          <Trash2 size={16} />
-          Reset
-        </Button>
-      </div>
-
-      {/* Part Progress Steps */}
-      <div className="overflow-x-auto px-2 sm:px-0">
-        <div className="flex justify-evenly relative min-w-0">
-          <div className="absolute top-1/2 left-0 w-full h-0.5 bg-border -z-10 hidden sm:block" />
-
-          {PARTS.map((part, idx) => {
-            const Icon = part.icon
-            return (
-              <Button
-                variant="ghost"
-                key={part.id}
-                onClick={() => setCurrentPart(idx)}
-                aria-label={part.title}
-                aria-current={idx === currentPart ? 'step' : undefined}
-                className={`flex flex-col items-center gap-1 group px-1 sm:px-2 py-1 h-auto ${idx === currentPart ? 'text-primary' : 'text-muted-foreground'}`}
-              >
-                <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors bg-background font-bold
-                    ${
-                      idx === currentPart
-                        ? 'border-primary text-primary shadow-[0_0_15px_hsl(var(--primary)/0.3)]'
-                        : idx < currentPart
-                          ? 'border-success text-success'
-                          : 'border-border text-muted-foreground'
-                    }`}
-                >
-                  <Icon size={16} />
-                </div>
-                <span className="block max-w-[68px] truncate text-[11px] font-medium leading-tight sm:max-w-none sm:text-sm">
-                  {part.title.split(':')[0]}
-                </span>
-              </Button>
-            )
-          })}
-        </div>
-      </div>
+      <WorkshopStartOver onClick={handleReset} />
 
       {/* Content Area */}
       <div className="glass-panel p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px] animate-fade-in">
@@ -183,33 +136,14 @@ export const FiveGModule: React.FC = () => {
       </div>
 
       {/* Part Navigation */}
-      <div className="flex flex-col sm:flex-row justify-between gap-3">
-        <Button
-          variant="ghost"
-          onClick={() => handlePartChange(Math.max(0, currentPart - 1))}
-          disabled={currentPart === 0}
-          className="px-6 py-3 min-h-[44px] rounded-lg border border-border hover:bg-muted disabled:opacity-50 transition-colors text-foreground"
-        >
-          &larr; Previous Step
-        </Button>
-        {currentPart === PARTS.length - 1 ? (
-          <Button
-            variant="gradient"
-            onClick={() => markStepComplete(MODULE_ID, PARTS[currentPart].id)}
-            className="px-6 py-3 min-h-[44px] font-bold rounded-lg transition-colors"
-          >
-            Complete Module ✓
-          </Button>
-        ) : (
-          <Button
-            variant="gradient"
-            onClick={() => handlePartChange(currentPart + 1)}
-            className="px-6 py-3 min-h-[44px] font-bold rounded-lg transition-colors"
-          >
-            Next Step &rarr;
-          </Button>
-        )}
-      </div>
+      <WorkshopStepFooter
+        position={currentPart}
+        total={PARTS.length}
+        onBack={() => handlePartChange(Math.max(0, currentPart - 1))}
+        onSkip={() => setCurrentPart(currentPart + 1)}
+        onNext={() => handlePartChange(currentPart + 1)}
+        onFinish={() => markStepComplete(MODULE_ID, PARTS[currentPart].id)}
+      />
     </div>
   )
 

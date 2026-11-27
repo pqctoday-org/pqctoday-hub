@@ -6,8 +6,13 @@ import { FlagButton } from '@/components/ui/FlagButton'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { useModuleStore } from '@/store/useModuleStore'
 import { MODULE_CATALOG } from '../moduleData'
-import { WorkshopStepper, type WorkshopStep } from './WorkshopStepper'
+import { StepStrip } from '@/components/grammar'
 import { WorkshopEvidenceNavigation } from './workshopEvidenceNavigation'
+
+export interface WorkshopStep {
+  id: string
+  label: string
+}
 
 interface WorkshopStepHeaderProps {
   moduleId: string
@@ -119,12 +124,23 @@ export const WorkshopStepHeader: React.FC<WorkshopStepHeaderProps> = ({
         </div>
       )}
       {totalSteps > 1 && (
-        <WorkshopStepper
+        <StepStrip
+          label="Workshop steps"
           steps={resolvedSteps}
-          currentStep={stepIndex}
-          completedSteps={resolvedCompleted}
-          onStepClick={onStepClick}
-          className="mt-3"
+          currentId={resolvedSteps[stepIndex]?.id ?? ''}
+          doneIds={resolvedCompleted ?? []}
+          onSelect={
+            onStepClick
+              ? (id) =>
+                  onStepClick(
+                    Math.max(
+                      0,
+                      resolvedSteps.findIndex((st) => st.id === id)
+                    )
+                  )
+              : undefined
+          }
+          className="mt-3 md:flex-wrap md:overflow-visible"
         />
       )}
       {openWorksheet && (

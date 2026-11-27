@@ -137,11 +137,12 @@ describe('ModuleMigrateTab', () => {
   it('shows 25 rows first and 25 more on request', async () => {
     renderTab('long-list')
     expect(screen.getAllByRole('listitem')).toHaveLength(25)
-    expect(screen.getByText('Showing 25 of 60')).toBeInTheDocument()
+    expect(screen.getByText('Showing 1–25 of 60')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Show 25 more' }))
     expect(screen.getAllByRole('listitem')).toHaveLength(50)
-    await userEvent.click(screen.getByRole('button', { name: 'Show 10 more' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Show 25 more' }))
     expect(screen.getAllByRole('listitem')).toHaveLength(60)
+    expect(screen.getByText('Showing 1–60 of 60')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Show .* more/ })).not.toBeInTheDocument()
   })
 
@@ -155,7 +156,7 @@ describe('ModuleMigrateTab', () => {
 
   it('links product name to repositoryUrl when available', () => {
     renderTab('tls-basics')
-    const link = screen.getByRole('link', { name: /TestProduct/ })
+    const link = screen.getByRole('link', { name: /^TestProduct$/ })
     expect(link).toHaveAttribute('href', 'https://example.com/repo')
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
@@ -165,12 +166,13 @@ describe('ModuleMigrateTab', () => {
     renderTab('tls-basics')
     // FIPSProduct has no repositoryUrl — should not be a link
     expect(screen.getByText('FIPSProduct')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /FIPSProduct/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /^FIPSProduct$/ })).not.toBeInTheDocument()
   })
 
-  it('shows Open in Migrate links that open the product by id', () => {
+  it('shows Open links that open the product in Migrate by id', () => {
     renderTab('tls-basics')
-    const migrateLinks = screen.getAllByRole('link', { name: /Open in Migrate/ })
+    const migrateLinks = screen.getAllByRole('link', { name: /^Open .* in Migrate$/ })
+    expect(migrateLinks[0]).toHaveTextContent(/^Open$/)
     expect(migrateLinks.length).toBeGreaterThanOrEqual(3)
     expect(migrateLinks[0]).toHaveAttribute(
       'href',
@@ -197,6 +199,15 @@ describe('ModuleMigrateTab', () => {
     // Two products have 'Open Source' (TestProduct + PartialFIPS), one has 'Commercial'
     expect(screen.getAllByText('Open Source').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText('Commercial')).toBeInTheDocument()
+  })
+
+  it('draws the license and the support level as grammar chips', () => {
+    renderTab('tls-basics')
+    // eslint-disable-next-line testing-library/no-node-access
+    const chips = document.querySelectorAll('[data-chip-family]')
+    const families = new Set(Array.from(chips).map((c) => c.getAttribute('data-chip-family')))
+    expect(families.has('support')).toBe(true)
+    expect(families.has('category')).toBe(true)
   })
 
   it('keeps only the products the item filter accepts, and the catalog link follows', () => {

@@ -56,7 +56,8 @@ const SOURCES: string[] = [
   path.join(ROOT, 'src/components/RoleHome/RoleHomeView.tsx'),
   path.join(ROOT, 'src/components/Landing/LandingView.tsx'),
   path.join(ROOT, 'src/components/OpenSSLStudio/TLSSimulatorTab.tsx'),
-  path.join(ROOT, 'src/components/PKILearning/common/CuriousSummaryBanner.tsx'),
+  path.join(ROOT, 'src/components/PKILearning/common/curiousSummaryData.ts'),
+  path.join(ROOT, 'src/components/PKILearning/common/ModuleVisualTab.tsx'),
   path.join(ROOT, 'src/data/libraryCuriousPicks.ts'),
   path.join(ROOT, 'src/data/pageRelations.ts'),
   path.join(ROOT, 'src/data/personaConfig.ts'),
@@ -103,7 +104,7 @@ function offenders(test: (s: string) => boolean): string[] {
 }
 
 const CURIOUS_SURFACE =
-  /curious-summary|CuriousGuide|RoleHomeView|LandingView|libraryCuriousPicks|pageRelations|CuriousSummaryBanner|TLSSimulatorTab|modules\/(TLSBasics|PQCCandidates|HybridCrypto)\//
+  /curious-summary|CuriousGuide|RoleHomeView|LandingView|libraryCuriousPicks|pageRelations|curiousSummaryData|ModuleVisualTab|TLSSimulatorTab|modules\/(TLSBasics|PQCCandidates|HybridCrypto)\//
 
 function curiousOffenders(test: (s: string) => boolean): string[] {
   return offenders(test).filter((o) => CURIOUS_SURFACE.test(o.slice(0, o.indexOf(':'))))

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
-import { ExternalLink, Package } from 'lucide-react'
+import { ChevronRight, ExternalLink, Package } from 'lucide-react'
 import { Link } from 'react-router'
 import { getMigrateItemsForModule } from '@/data/migrateData'
 import { LAYERS } from '@/data/infrastructureLayers'
@@ -11,8 +11,8 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { migrateProductHref } from '@/utils/migrateLinks'
 import { FipsStatusBadge } from '@/components/common/FipsStatusBadge'
 import { StoryRow } from '@/components/storybook'
-import { Button } from '@/components/ui/button'
-import { pqcSupportLevel, pqcSupportToneClass } from './pqcSupportLevel'
+import { Chip, ListFooter, verbLabel } from '@/components/grammar'
+import { pqcSupportLevel } from './pqcSupportLevel'
 
 /** Rows shown before "Show more": the list grows 25 at a time. */
 const PAGE_SIZE = 25
@@ -23,16 +23,9 @@ interface ModuleMigrateTabProps {
   itemFilter?: (item: SoftwareItem) => boolean
 }
 
-/** The support chip: the level's word is always shown, colour only repeats it. */
+/** The support chip (family 10): the level's word is always shown, colour only repeats it. */
 function SupportChip({ pqcSupport }: { pqcSupport: string }) {
-  const level = pqcSupportLevel(pqcSupport)
-  return (
-    <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-extrabold leading-none ${pqcSupportToneClass(level)}`}
-    >
-      {level}
-    </span>
-  )
+  return <Chip family="support" word={pqcSupportLevel(pqcSupport)} />
 }
 
 interface LayerGroup {
@@ -61,6 +54,16 @@ function groupByLayer(items: SoftwareItem[]): LayerGroup[] {
   }
 
   return groups
+}
+
+/** The products the tab lists for a module: those that name it, narrowed by the module's own filter. */
+export function moduleToolItems(
+  moduleId: string,
+  toolFilter?: (item: SoftwareItem, activePathId: string | undefined) => boolean,
+  activePathId?: string
+): SoftwareItem[] {
+  const all = getMigrateItemsForModule(moduleId)
+  return toolFilter ? all.filter((item) => toolFilter(item, activePathId)) : all
 }
 
 export function ModuleMigrateTab({ moduleId, itemFilter }: ModuleMigrateTabProps) {
@@ -120,10 +123,8 @@ export function ModuleMigrateTab({ moduleId, itemFilter }: ModuleMigrateTabProps
         <div key={layerId}>
           <div className="flex items-center gap-2 mb-3">
             <Icon size={18} className="text-primary" />
-            <h3 className="text-sm font-semibold text-foreground">{label}</h3>
-            <span className="text-xs px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
-              {total}
-            </span>
+            <h3 className="type-block-title">{label}</h3>
+            <Chip family="category" word={String(total)} />
           </div>
 
           <ul className="space-y-2">
@@ -167,14 +168,14 @@ export function ModuleMigrateTab({ moduleId, itemFilter }: ModuleMigrateTabProps
                 <p className="text-xs text-muted-foreground line-clamp-2">{product.productBrief}</p>
 
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs px-1.5 py-0.5 rounded border border-border text-muted-foreground bg-muted/30">
-                    {product.licenseType}
-                  </span>
+                  <Chip family="category" word={product.licenseType} />
                   <Link
                     to={migrateProductHref(product.productId)}
-                    className="text-xs text-primary-legible hover:underline"
+                    aria-label={`${verbLabel('open')} ${product.softwareName} in Migrate`}
+                    className="inline-flex min-h-[44px] items-center gap-1 type-button text-primary-legible hover:underline"
                   >
-                    Open in Migrate &rsaquo;
+                    {verbLabel('open')}
+                    <ChevronRight size={14} aria-hidden="true" />
                   </Link>
                 </div>
               </StoryRow>
@@ -183,21 +184,11 @@ export function ModuleMigrateTab({ moduleId, itemFilter }: ModuleMigrateTabProps
         </div>
       ))}
 
-      {rowCount > shown && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-muted-foreground" role="status">
-            Showing {Math.min(shown, rowCount)} of {rowCount}
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-[44px]"
-            onClick={() => setShown((n) => n + PAGE_SIZE)}
-          >
-            Show {Math.min(PAGE_SIZE, rowCount - shown)} more
-          </Button>
-        </div>
-      )}
+      <ListFooter
+        shown={Math.min(shown, rowCount)}
+        total={rowCount}
+        onShowMore={() => setShown((n) => n + PAGE_SIZE)}
+      />
     </div>
   )
 }

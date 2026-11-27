@@ -3,6 +3,8 @@
  * Render-parity smoke test for the DNSSECPQC module, mirroring the pattern
  * every other ModuleShell-based module uses (e.g. VPNSSHModule.parity.test.tsx).
  */
+import { moduleHasReferences } from '../../common/ModuleReferencesTab'
+import { moduleToolItems } from '../../common/ModuleMigrateTab'
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -30,8 +32,8 @@ describe('DNSSECPQCModule render parity', () => {
       'Visual',
       'Workshop',
       'Exercises',
-      'References',
-      'Tools & Products',
+      ...(moduleHasReferences('dnssec-pqc', undefined) ? ['References'] : []),
+      ...(moduleToolItems('dnssec-pqc').length > 0 ? ['Tools & Products'] : []),
     ]) {
       expect(screen.getByRole('tab', { name })).toBeInTheDocument()
     }

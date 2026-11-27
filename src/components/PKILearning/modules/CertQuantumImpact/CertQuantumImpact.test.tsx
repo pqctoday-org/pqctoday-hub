@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { moduleHasReferences } from '../../common/ModuleReferencesTab'
+import { moduleToolItems } from '../../common/ModuleMigrateTab'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -36,8 +38,8 @@ describe('CertQuantumImpact render parity', () => {
       'Visual',
       'Workshop',
       'Exercises',
-      'References',
-      'Tools & Products',
+      ...(moduleHasReferences('cert-quantum-impact', undefined) ? ['References'] : []),
+      ...(moduleToolItems('cert-quantum-impact').length > 0 ? ['Tools & Products'] : []),
     ]) {
       expect(screen.getByRole('tab', { name })).toBeInTheDocument()
     }

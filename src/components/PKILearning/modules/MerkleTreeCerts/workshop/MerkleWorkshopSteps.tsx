@@ -7,7 +7,6 @@ import {
   ShieldCheck,
   BarChart3,
   FileCheck,
-  RotateCcw,
   AlertTriangle,
   CheckCircle2,
 } from 'lucide-react'
@@ -18,6 +17,8 @@ import { ProofVerifier } from './ProofVerifier'
 import { SizeComparison } from './SizeComparison'
 import { CTLogSimulator } from './CTLogSimulator'
 import { WorkshopStepHeader } from '../../../common/WorkshopStepHeader'
+import { WorkshopStepFooter } from '../../../common/WorkshopStepNav'
+import { RoleButton, verbLabel } from '@/components/grammar'
 import type { MerkleNode, CertLeaf } from '../utils/merkleTree'
 import { clampStep } from '@/utils/clampStep'
 
@@ -111,59 +112,15 @@ export const MerkleWorkshopSteps: React.FC<{ initialStep?: number }> = ({ initia
             </Button>
           </div>
         ) : (
-          <Button
-            onClick={() => setConfirmingReset(true)}
-            variant="outline"
-            className="flex items-center gap-1 bg-destructive/10 text-status-error border-destructive/20 hover:bg-destructive/20 text-xs h-7"
-          >
-            <RotateCcw size={12} />
-            Reset
-          </Button>
+          <RoleButton emphasis="quiet" onClick={() => setConfirmingReset(true)}>
+            {verbLabel('startOver')}
+          </RoleButton>
         )}
       </div>
 
       <p className="text-xs text-muted-foreground">
         Progress marks page review, not successful tree, proof or signing operations.
       </p>
-
-      {/* Part Progress Steps */}
-      <div className="overflow-x-auto px-2 sm:px-0">
-        <div className="flex justify-evenly relative min-w-0">
-          <div className="absolute top-1/2 left-0 w-full h-0.5 bg-border -z-10 hidden sm:block" />
-
-          {PARTS.map((part, idx) => {
-            const Icon = part.icon
-            const isCompleted = completedSteps.has(idx)
-            return (
-              <Button
-                key={part.id}
-                onClick={() => setCurrentPart(idx)}
-                variant="ghost"
-                title={part.title}
-                aria-label={`Go to step ${idx + 1}: ${part.title}`}
-                aria-current={idx === currentPart ? 'step' : undefined}
-                className={`flex flex-col items-center gap-2 group h-auto px-1 sm:px-2 ${idx === currentPart ? 'text-primary' : 'text-muted-foreground'}`}
-              >
-                <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors bg-background font-bold
-                    ${
-                      idx === currentPart
-                        ? 'border-primary text-primary shadow-[0_0_15px_hsl(var(--primary)/0.3)]'
-                        : isCompleted
-                          ? 'border-success text-success'
-                          : 'border-border text-muted-foreground'
-                    }`}
-                >
-                  <Icon size={18} />
-                </div>
-                <span className="block max-w-[68px] truncate text-[11px] font-medium leading-tight sm:max-w-none sm:text-sm">
-                  {part.title.split(':')[0]}
-                </span>
-              </Button>
-            )
-          })}
-        </div>
-      </div>
 
       {/* Content Area */}
       <div className="glass-panel p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px] animate-fade-in">
@@ -259,33 +216,14 @@ export const MerkleWorkshopSteps: React.FC<{ initialStep?: number }> = ({ initia
       </div>
 
       {/* Part Navigation */}
-      <div className="flex flex-col sm:flex-row justify-between gap-3">
-        <Button
-          onClick={() => handlePartChange(Math.max(0, currentPart - 1))}
-          disabled={currentPart === 0}
-          variant="outline"
-          className="px-6 min-h-[44px] rounded-lg text-foreground"
-        >
-          &larr; Previous Step
-        </Button>
-        {currentPart === PARTS.length - 1 ? (
-          <Button
-            variant="gradient"
-            onClick={() => setCompletedSteps((prev) => new Set(prev).add(currentPart))}
-            className="px-6 min-h-[44px] font-bold"
-          >
-            Complete ✓
-          </Button>
-        ) : (
-          <Button
-            variant="gradient"
-            onClick={() => handlePartChange(currentPart + 1)}
-            className="px-6 min-h-[44px] font-bold"
-          >
-            Next Step &rarr;
-          </Button>
-        )}
-      </div>
+      <WorkshopStepFooter
+        position={currentPart}
+        total={PARTS.length}
+        onBack={() => handlePartChange(Math.max(0, currentPart - 1))}
+        onSkip={() => setCurrentPart(Math.min(PARTS.length - 1, currentPart + 1))}
+        onNext={() => handlePartChange(currentPart + 1)}
+        onFinish={() => setCompletedSteps((prev) => new Set(prev).add(currentPart))}
+      />
     </div>
   )
 }

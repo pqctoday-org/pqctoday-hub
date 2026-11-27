@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo, useCallback } from 'react'
-import { Trash2, Shield, FileText, PenTool, Building2, CheckSquare } from 'lucide-react'
+import { Shield, FileText, PenTool, Building2, CheckSquare } from 'lucide-react'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useHSM } from '@/hooks/useHSM'
 import { WalletComponent } from './components/Wallet/WalletComponent'
@@ -11,6 +11,7 @@ import { RelyingPartyComponent } from './components/RelyingParty/RelyingPartyCom
 import { OverviewComponent } from './components/Overview/OverviewComponent'
 import { ModuleShell } from '@/components/PKILearning/common/ModuleShell'
 import { WorkshopStepHeader } from '../../common/WorkshopStepHeader'
+import { WorkshopStartOver, WorkshopStepFooter } from '../../common/WorkshopStepNav'
 import type { WalletInstance, CryptoKey, VerifiableCredential } from './types'
 import { Button } from '@/components/ui/button'
 import { DigitalIDExercises } from './components/DigitalIDExercises'
@@ -184,54 +185,10 @@ export const DigitalIDModule: React.FC<{ onBack?: () => void }> = ({ onBack }) =
           </Button>
         )}
       </div>
-      <div className="flex justify-end min-h-[36px]">
+      <div className="min-h-[44px]">
         {(wallet.keys.length > 0 || wallet.credentials.length > 0) && (
-          <Button
-            variant="ghost"
-            onClick={handleReset}
-            className="flex items-center gap-2 px-3 py-2 bg-destructive/10 text-status-error rounded hover:bg-destructive/20 transition-colors text-sm border border-destructive/20"
-          >
-            <Trash2 size={16} />
-            Reset
-          </Button>
+          <WorkshopStartOver onClick={handleReset} />
         )}
-      </div>
-
-      {/* Part Progress Steps */}
-      <div className="overflow-x-auto px-2 sm:px-0">
-        <div className="flex justify-evenly relative min-w-0">
-          <div className="absolute top-1/2 left-0 w-full h-0.5 bg-border -z-10 hidden sm:block" />
-
-          {WORKSHOP_STEPS.map((step, idx) => {
-            const Icon = step.icon
-            return (
-              <Button
-                variant="ghost"
-                key={step.id}
-                onClick={() => setCurrentStep(idx)}
-                aria-label={step.title}
-                aria-current={idx === currentStep ? 'step' : undefined}
-                className={`flex flex-col items-center gap-1 group px-1 sm:px-2 py-1 h-auto ${idx === currentStep ? 'text-primary' : 'text-muted-foreground'}`}
-              >
-                <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors bg-background font-bold
-                    ${
-                      idx === currentStep
-                        ? 'border-primary text-primary shadow-[0_0_15px_hsl(var(--primary)/0.3)]'
-                        : idx < currentStep
-                          ? 'border-success text-success'
-                          : 'border-border text-muted-foreground'
-                    }`}
-                >
-                  <Icon size={16} />
-                </div>
-                <span className="block max-w-[68px] truncate text-[11px] font-medium leading-tight sm:max-w-none sm:text-sm">
-                  {step.title.split(':')[0]}
-                </span>
-              </Button>
-            )
-          })}
-        </div>
       </div>
 
       {/* Content Area */}
@@ -250,36 +207,17 @@ export const DigitalIDModule: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       </div>
 
       {/* Navigation */}
-      <div className="flex flex-col sm:flex-row justify-between gap-3">
-        <Button
-          variant="ghost"
-          onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
-          disabled={currentStep === 0}
-          className="px-6 py-3 min-h-[44px] rounded-lg border border-border hover:bg-muted disabled:opacity-50 transition-colors text-foreground"
-        >
-          &larr; Previous Step
-        </Button>
-        {currentStep === WORKSHOP_STEPS.length - 1 ? (
-          <Button
-            variant="gradient"
-            onClick={() => markStepComplete(MODULE_ID, WORKSHOP_STEPS[currentStep].id, currentStep)}
-            className="px-6 py-3 min-h-[44px] font-bold rounded-lg transition-colors"
-          >
-            Complete Module ✓
-          </Button>
-        ) : (
-          <Button
-            variant="gradient"
-            onClick={() => {
-              markStepComplete(MODULE_ID, WORKSHOP_STEPS[currentStep].id, currentStep)
-              setCurrentStep(currentStep + 1)
-            }}
-            className="px-6 py-3 min-h-[44px] font-bold rounded-lg transition-colors"
-          >
-            Next Step &rarr;
-          </Button>
-        )}
-      </div>
+      <WorkshopStepFooter
+        position={currentStep}
+        total={WORKSHOP_STEPS.length}
+        onBack={() => setCurrentStep(Math.max(0, currentStep - 1))}
+        onSkip={() => setCurrentStep(currentStep + 1)}
+        onNext={() => {
+          markStepComplete(MODULE_ID, WORKSHOP_STEPS[currentStep].id, currentStep)
+          setCurrentStep(currentStep + 1)
+        }}
+        onFinish={() => markStepComplete(MODULE_ID, WORKSHOP_STEPS[currentStep].id, currentStep)}
+      />
 
       <div className="text-center text-xs text-muted-foreground max-w-2xl mx-auto">
         <p>

@@ -10,7 +10,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
-import { CuriousSummaryBanner } from '../../common/CuriousSummaryBanner'
+import { ModuleVisualTab } from '../../common/ModuleVisualTab'
 import { PQCAlgorithmsModule } from './index'
 import { PQCAlgorithmsIntroduction } from './components/PQCAlgorithmsIntroduction'
 import { LESSON_OUTLINE } from './data/lessonOutline'
@@ -99,7 +99,7 @@ describe('PQCAlgorithms', () => {
   })
 
   it('loads the plain-language summary for the Visual tab', () => {
-    render(<CuriousSummaryBanner moduleId="pqc-algorithms" isFullPage />)
+    render(<ModuleVisualTab moduleId="pqc-algorithms" />)
     expect(screen.queryByText('No visual summary yet')).not.toBeInTheDocument()
   })
 

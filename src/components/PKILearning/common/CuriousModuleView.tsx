@@ -3,7 +3,7 @@ import { PersonaBlock } from '@/components/shared/PersonaBlock'
 import { useNavigate } from 'react-router'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { MODULE_CATALOG } from '../moduleData'
-import { CuriousSummaryBanner } from './CuriousSummaryBanner'
+import { ModuleVisualTab } from './ModuleVisualTab'
 import { useModuleStore } from '@/store/useModuleStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { PERSONAS } from '@/data/learningPersonas'
@@ -122,7 +122,7 @@ export const CuriousModuleView: React.FC<CuriousModuleViewProps> = ({ moduleId }
         </div>
       </div>
 
-      <CuriousSummaryBanner moduleId={moduleId} isFullPage={true} />
+      <ModuleVisualTab moduleId={moduleId} />
 
       {isOffPath && (
         <p className="text-xs text-muted-foreground text-center px-4 mt-8">

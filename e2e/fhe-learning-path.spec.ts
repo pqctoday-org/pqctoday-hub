@@ -83,7 +83,7 @@ test('curious role stays in its general summary when given an advanced-path deep
   await seedPersona(page, 'curious')
   await page.goto('/learn/homomorphic-encryption?path=hsm-custody')
 
-  await expect(page.getByRole('heading', { name: 'In Simple Terms' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'In simple terms' })).toBeVisible()
   await expect(page.getByText(/HSM custody material is intentionally left out/)).toBeVisible()
   await expect(page.getByRole('button', { name: /Advanced HSM custody/ })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'All sections' })).toHaveCount(0)

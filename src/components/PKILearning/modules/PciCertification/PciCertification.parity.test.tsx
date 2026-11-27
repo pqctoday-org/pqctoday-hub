@@ -4,6 +4,8 @@
  * Render parity + scaffold contract (build spec §4) for PCI Certification. Four authors fill owner files in parallel;
  * these assertions keep their parts wired to the fixed manifest ids.
  */
+import { moduleHasReferences } from '../../common/ModuleReferencesTab'
+import { moduleToolItems } from '../../common/ModuleMigrateTab'
 import { afterEach, describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -61,8 +63,8 @@ describe('PciCertification render parity', () => {
       'Visual',
       'Workshop',
       'Exercises',
-      'References',
-      'Tools & Products',
+      ...(moduleHasReferences('pci-certification', undefined) ? ['References'] : []),
+      ...(moduleToolItems('pci-certification').length > 0 ? ['Tools & Products'] : []),
     ]) {
       expect(screen.getByRole('tab', { name })).toBeInTheDocument()
     }

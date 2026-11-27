@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/**
+ * The Visual tab: block 6, one figure per idea, the five explainer parts in their fixed order,
+ * a part the summary lacks left out, and the picture dialog (focus trapped, Escape closes, focus
+ * returns to the control that opened it).
+ */
+import { describe, it, expect, beforeEach } from 'vitest'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import '@testing-library/jest-dom'
+import { MemoryRouter } from 'react-router'
+import { ModuleVisualTab } from './ModuleVisualTab'
+import { curiousSummaryModuleIds, readExplainer, EXPLAINER_PARTS } from './curiousSummaryData'
+import { usePersonaStore } from '@/store/usePersonaStore'
+
+const view = (id: string) =>
+  render(
+    <MemoryRouter>
+      <ModuleVisualTab moduleId={id} />
+    </MemoryRouter>
+  )
+
+beforeEach(() => {
+  usePersonaStore.getState().setPersona(null)
+  usePersonaStore.getState().setExperienceLevel(null)
+})
+
+const ORDER = [
+  'In simple terms',
+  'What this is about',
+  'Why it matters',
+  'The key takeaway',
+  "What's happening",
+]
+const partHeadings = () =>
+  screen
+    .getAllByRole('heading', { level: 5 })
+    .map((h) => h.textContent)
+    .filter((t) => ORDER.includes(t ?? ''))
+
+describe('readExplainer', () => {
+  it('splits a summary into its parts, in the fixed order, whatever order they were written in', () => {
+    const e = readExplainer(
+      '# T\n\nIntro line.\n\n### The Key Takeaway\n\nC\n\n### What This Is About\n\nA\n\n### What’s Happening\n\nD\n'
+    )
+    expect(e.intro).toBe('Intro line.')
+    expect(e.parts.map((p) => p.label)).toEqual([
+      'What this is about',
+      'The key takeaway',
+      "What's happening",
+    ])
+    expect(e.extras).toEqual([])
+  })
+
+  it('keeps a section that is not one of the four, so no text is lost', () => {
+    const e = readExplainer('## Why it matters\n\nB\n\n## How it is tested\n\nX\n')
+    expect(e.parts.map((p) => p.key)).toEqual(['why'])
+    expect(e.extras.map((x) => x.heading)).toEqual(['How it is tested'])
+  })
+
+  it('ignores a heading-like line inside a code fence', () => {
+    const e = readExplainer('### What this is about\n\n```\n## not a heading\n```\n')
+    expect(e.parts[0].body).toContain('## not a heading')
+    expect(e.extras).toEqual([])
+  })
+})
+
+describe('Visual tab', () => {
+  it('draws one figure with the five parts in order, when the summary has them all', () => {
+    view('tls-basics')
+    expect(partHeadings()).toEqual(ORDER)
+    expect(screen.getAllByRole('img')).toHaveLength(1)
+    expect(screen.getByRole('img')).toHaveAttribute('alt')
+  })
+
+  it('leaves out a part the summary does not have, never shows it empty', () => {
+    // Cbom's summary has no "What's happening".
+    expect(curiousSummaryModuleIds()).toContain('cbom')
+    view('cbom')
+    expect(partHeadings()).not.toContain("What's happening")
+    expect(partHeadings()[0]).toBe('In simple terms')
+    for (const section of document.querySelectorAll('[data-explainer-part]')) {
+      expect((section.textContent ?? '').replace(/\s+/g, ' ').trim().length).toBeGreaterThan(
+        (section.querySelector('h5')?.textContent ?? '').length
+      )
+    }
+  })
+
+  it('has the four named parts in the registry order', () => {
+    expect(EXPLAINER_PARTS.map((p) => p.label)).toEqual(ORDER.slice(1))
+  })
+
+  it('opens the picture dialog, traps focus, closes on Escape and returns focus to the control', async () => {
+    const user = userEvent.setup()
+    view('crypto-agility')
+    const open = screen.getByRole('button', { name: 'Open infographic full size' })
+    await user.click(open)
+    const dialog = screen.getByRole('dialog', { name: 'Infographic full view' })
+    expect(within(dialog).getByRole('img')).toHaveAttribute('alt')
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement))
+    for (let i = 0; i < 3; i++) {
+      await user.tab()
+      expect(dialog).toContainElement(document.activeElement as HTMLElement)
+    }
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(open).toHaveFocus())
+  })
+
+  it('opens the same dialog when the picture itself is clicked', () => {
+    view('crypto-agility')
+    fireEvent.click(screen.getAllByRole('img')[0])
+    expect(screen.getByRole('dialog', { name: 'Infographic full view' })).toBeInTheDocument()
+  })
+
+  it('says there is no visual summary for a lesson without one', () => {
+    view('no-such-lesson-for-visual')
+    expect(screen.getByText('No visual summary yet.')).toBeInTheDocument()
+  })
+})

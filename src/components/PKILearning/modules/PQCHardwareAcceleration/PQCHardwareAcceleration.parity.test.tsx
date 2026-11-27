@@ -3,6 +3,8 @@
  * Render-parity smoke test for the PQCHardwareAcceleration module, mirroring
  * the pattern every other ModuleShell-based module uses.
  */
+import { moduleHasReferences } from '../../common/ModuleReferencesTab'
+import { moduleToolItems } from '../../common/ModuleMigrateTab'
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -28,8 +30,8 @@ describe('PQCHardwareAccelerationModule render parity', () => {
       'Visual',
       'Workshop',
       'Exercises',
-      'References',
-      'Tools & Products',
+      ...(moduleHasReferences('pqc-hw-acceleration', undefined) ? ['References'] : []),
+      ...(moduleToolItems('pqc-hw-acceleration').length > 0 ? ['Tools & Products'] : []),
     ]) {
       expect(screen.getByRole('tab', { name })).toBeInTheDocument()
     }

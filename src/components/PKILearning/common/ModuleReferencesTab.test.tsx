@@ -56,6 +56,18 @@ describe('ModuleReferencesTab — cited standards', () => {
     }
   })
 
+  it('lists the references as a list with a type chip on each row, never a nested tab bar', () => {
+    renderTab('quantum-threats')
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
+    // eslint-disable-next-line testing-library/no-node-access
+    const rows = document.querySelectorAll('[data-related-tab] > li')
+    expect(rows.length).toBeGreaterThan(0)
+    for (const row of Array.from(rows)) {
+      // eslint-disable-next-line testing-library/no-node-access
+      expect(row.querySelector('[data-chip-family="category"]')).not.toBeNull()
+    }
+  })
+
   it('de-dupes a module citing the same standard twice', () => {
     const moduleId = 'soc-implementation-pqc'
     const original = MODULE_CITED_STANDARDS[moduleId] ?? []
@@ -74,7 +86,7 @@ describe('ModuleReferencesTab — cited standards', () => {
     const unknown = 'not-a-real-module-id'
     expect(MODULE_CITED_STANDARDS[unknown]).toBeUndefined()
     renderTab(unknown)
-    expect(screen.getByText('No references yet')).toBeInTheDocument()
+    expect(screen.getByText('No references yet.')).toBeInTheDocument()
   })
 })
 

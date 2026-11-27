@@ -10,7 +10,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
-import { CuriousSummaryBanner } from '../../common/CuriousSummaryBanner'
+import { ModuleVisualTab } from '../../common/ModuleVisualTab'
 import { SoftwareSupplyChainPQCModule } from './index'
 import rawManifest from './manifest'
 import { content } from './content'
@@ -68,9 +68,9 @@ describe('SoftwareSupplyChainPQC', () => {
   })
 
   it('loads the plain-language summary for the Visual tab', () => {
-    render(<CuriousSummaryBanner moduleId="software-supply-chain-pqc" isFullPage />)
+    render(<ModuleVisualTab moduleId="software-supply-chain-pqc" />)
     expect(screen.queryByText('No visual summary yet')).not.toBeInTheDocument()
-    expect(screen.getAllByText('What This Is About').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('What this is about').length).toBeGreaterThan(0)
   })
 
   it('ships its infographic for the Visual tab', () => {
