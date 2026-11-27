@@ -14,7 +14,8 @@ import { GraduationCap } from 'lucide-react'
 import {
   ARCHETYPE_SLOTS,
   CheckYourself,
-  Expander,
+  ForYouLine,
+  NextCards,
   HowItRunsChip,
   OperationLog,
   PageHeader,
@@ -22,8 +23,10 @@ import {
   ProvenanceLine,
   RecordExportBar,
   RoleButton,
-  ToolFrame,
+  ToolBriefCard,
+  ToolPage,
   verbLabel,
+  type ShapeSection,
   type OperationEntry,
   type Pkcs11Key,
   type Pkcs11OriginFilter,
@@ -33,6 +36,9 @@ import {
 import { useSaveArtifact } from '@/components/BusinessCenter/architecturePack/saveArtifact'
 import { NextStepCard } from '@/components/shared/NextStepCard'
 import { PersonaBlock } from '@/components/shared/PersonaBlock'
+import { PERSONAS } from '@/data/learningPersonas'
+import { personaBlocksFor } from '@/data/personaBlocks'
+import { usePersonaStore } from '@/store/usePersonaStore'
 import { RelatedContentPanel } from '@/components/shared/RelatedContentPanel'
 import { EndorseButton } from '@/components/ui/EndorseButton'
 import { FlagButton } from '@/components/ui/FlagButton'
@@ -49,7 +55,7 @@ import { useOptionalHsmContext } from '../hsm/HsmContext'
 import { evidenceForTool } from '../toolEvidence'
 import { WORKSHOP_TOOLS } from '../workshopRegistry'
 import { PlaygroundCapabilityBanner } from '../common/PlaygroundCapabilityBanner'
-import { ToolRunContext } from './ToolRunContext'
+import { ToolRunContext, ToolRunsLine } from './ToolRunContext'
 import { toolCheckQuestions } from './toolChecks'
 import { groupPkcs11Calls, pkcs11CallOrigin } from './pkcs11Calls'
 import { playgroundToolMeta, routeKeyOfTool, type PlaygroundToolMeta } from './toolMeta'
@@ -76,33 +82,66 @@ export interface ToolBriefText {
   runtimeAndPrivacy?: string
 }
 
-function ToolBrief({ brief, evidenceSummary }: { brief: ToolBriefText; evidenceSummary?: string }) {
-  const { first, rest } = splitFirstSentence(brief.whatYouWillDo)
-  const hasMore = Boolean(rest || brief.workedExample || brief.runtimeAndPrivacy || evidenceSummary)
+/** The reader's own note inside the brief card: "For you, <role>: what this means" (or every claimed role when none is set). */
+function ToolForYou({ route }: { route: string }) {
+  const persona = usePersonaStore((st) => st.selectedPersona)
+  const blocks = personaBlocksFor(route)
+  if (!blocks) return null
+  if (!persona) {
+    return (
+      <details className="type-small" data-for-you>
+        <summary className="min-h-[24px] cursor-pointer list-none text-muted-foreground [&::-webkit-details-marker]:hidden">
+          For you: <b className="text-primary">what this means <span aria-hidden="true">▸</span></b>
+        </summary>
+        <div className="pt-2">
+          <PersonaBlock route={route} bare />
+        </div>
+      </details>
+    )
+  }
+  // eslint-disable-next-line security/detect-object-injection -- PersonaId from the typed union
+  if (!blocks[persona]) return null
   return (
-    <section aria-label="What you will do" data-tool-brief className="flex flex-col gap-2">
-      <p className="type-body">{first}</p>
-      {hasMore && (
-        <Expander title="More">
-          <div className="flex flex-col gap-2 type-small">
+    <ForYouLine
+      // eslint-disable-next-line security/detect-object-injection -- PersonaId from the typed union
+      roleName={PERSONAS[persona].label}
+      content={<PersonaBlock route={route} bare className="type-small" />}
+    />
+  )
+}
+
+function ToolBrief({
+  brief,
+  evidenceSummary,
+  routeKey,
+  toolId,
+  module,
+}: {
+  brief: ToolBriefText
+  evidenceSummary?: string
+  routeKey: string
+  toolId: string
+  module?: { to: string; title: string }
+}) {
+  const { first, rest } = splitFirstSentence(brief.whatYouWillDo)
+  const more = rest || evidenceSummary
+  return (
+    <ToolBriefCard
+      whatYouWillDo={first}
+      more={
+        more ? (
+          <>
             {rest && <p>{rest}</p>}
-            {brief.workedExample && (
-              <p>
-                <span className="font-semibold">Worked example: </span>
-                {brief.workedExample}
-              </p>
-            )}
-            {brief.runtimeAndPrivacy && (
-              <p>
-                <span className="font-semibold">Runtime and privacy: </span>
-                {brief.runtimeAndPrivacy}
-              </p>
-            )}
             {evidenceSummary && <p>{evidenceSummary}</p>}
-          </div>
-        </Expander>
-      )}
-    </section>
+          </>
+        ) : undefined
+      }
+      forYou={<ToolForYou route={`/playground/${routeKey}`} />}
+      workedExample={brief.workedExample}
+      runtimeAndPrivacy={brief.runtimeAndPrivacy}
+      practises={module}
+      runsLine={<ToolRunsLine toolId={toolId} />}
+    />
   )
 }
 
@@ -143,63 +182,61 @@ function ToolHeader({
         { label: name },
       ]}
       title={name}
+      titleAside={<HowItRunsChip word={meta.howItRuns} />}
+      actions={
+        module ? (
+          <Link
+            to={module.to}
+            className="inline-flex min-h-[44px] items-center gap-1 type-small font-semibold text-primary-legible underline underline-offset-2"
+          >
+            <GraduationCap className="h-4 w-4" aria-hidden="true" />
+            Back to {module.title}
+          </Link>
+        ) : undefined
+      }
       meta={
-        <div className="flex flex-col gap-2" data-tool-header>
-          <div className="flex flex-wrap items-center gap-2">
-            <HowItRunsChip word={meta.howItRuns} />
-            <ProvenanceLine
-              reviewed={Boolean(latest)}
-              draftedByAi={latest?.authored_by_llm}
-              verified={latest?.merge_timestamp}
-              sourceHref={latest ? '/revisions' : undefined}
-            />
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {back && (
-              <RoleButton emphasis="quiet" dense onClick={back.onBack}>
-                {back.label}
-              </RoleButton>
-            )}
-            {module && (
-              <Link
-                to={module.to}
-                className="inline-flex min-h-[44px] items-center gap-1 type-small text-primary-legible underline underline-offset-2"
-              >
-                <GraduationCap className="h-4 w-4" aria-hidden="true" />
-                Back to {module.title}
-              </Link>
-            )}
-            {endorse && (
-              <span className="ml-auto flex items-center gap-1" data-tool-feedback={routeKey}>
-                <EndorseButton
-                  endorseUrl={buildEndorsementUrl({
-                    category: 'pqc-tool-endorsement',
-                    title: `Endorse: ${name}`,
-                    resourceType: 'Playground Tool',
-                    resourceId: endorse.toolId,
-                    resourceDetails: details,
-                    pageUrl: `/playground/${routeKey}`,
-                  })}
-                  resourceLabel={endorse.toolId}
-                  resourceType="playground-tool"
-                  variant="icon"
-                />
-                <FlagButton
-                  flagUrl={buildFlagUrl({
-                    category: 'pqc-tool-endorsement',
-                    title: `Flag: ${name}`,
-                    resourceType: 'Playground Tool',
-                    resourceId: endorse.toolId,
-                    resourceDetails: details,
-                    pageUrl: `/playground/${routeKey}`,
-                  })}
-                  resourceLabel={endorse.toolId}
-                  resourceType="playground-tool"
-                  variant="icon"
-                />
-              </span>
-            )}
-          </div>
+        <div className="flex flex-wrap items-center gap-2" data-tool-header>
+          <ProvenanceLine
+            reviewed={Boolean(latest)}
+            draftedByAi={latest?.authored_by_llm}
+            verified={latest?.merge_timestamp}
+            sourceHref={latest ? '/revisions' : undefined}
+          />
+          {back && (
+            <RoleButton emphasis="quiet" dense onClick={back.onBack}>
+              {back.label}
+            </RoleButton>
+          )}
+          {endorse && (
+            <span className="ml-auto flex items-center gap-1" data-tool-feedback={routeKey}>
+              <EndorseButton
+                endorseUrl={buildEndorsementUrl({
+                  category: 'pqc-tool-endorsement',
+                  title: `Endorse: ${name}`,
+                  resourceType: 'Playground Tool',
+                  resourceId: endorse.toolId,
+                  resourceDetails: details,
+                  pageUrl: `/playground/${routeKey}`,
+                })}
+                resourceLabel={endorse.toolId}
+                resourceType="playground-tool"
+                variant="icon"
+              />
+              <FlagButton
+                flagUrl={buildFlagUrl({
+                  category: 'pqc-tool-endorsement',
+                  title: `Flag: ${name}`,
+                  resourceType: 'Playground Tool',
+                  resourceId: endorse.toolId,
+                  resourceDetails: details,
+                  pageUrl: `/playground/${routeKey}`,
+                })}
+                resourceLabel={endorse.toolId}
+                resourceType="playground-tool"
+                variant="icon"
+              />
+            </span>
+          )}
         </div>
       }
     />
@@ -208,39 +245,12 @@ function ToolHeader({
 
 /* ------------------------------------------------------------------ next steps (T11) */
 
-function NextToolSuggestion({
-  currentToolId,
-  currentCategory,
-}: {
-  currentToolId: string
-  currentCategory: string
-}) {
+/** The next tools after this one in its category (up to two), in the registry's order. */
+function nextToolsInCategory(currentToolId: string, currentCategory: string) {
   const sameCat = WORKSHOP_TOOLS.filter((t) => t.category === currentCategory && !t.wip)
   const at = sameCat.findIndex((t) => t.id === currentToolId)
   const ordered = at === -1 ? sameCat : [...sameCat.slice(at + 1), ...sameCat.slice(0, at)]
-  const suggestions = ordered.slice(0, 2)
-  if (suggestions.length === 0) return null
-  return (
-    <section aria-label={`Next in ${currentCategory}`} className="flex flex-col gap-2">
-      <h2 className="type-block-title">Next in {currentCategory}</h2>
-      <ul className="flex flex-wrap gap-2">
-        {suggestions.map((t) => {
-          const Icon = t.icon
-          return (
-            <li key={t.id}>
-              <Link
-                to={`/playground/${routeKeyOfTool(t.id)}`}
-                className="flex min-h-[44px] items-center gap-2 rounded-2xl border border-border bg-card px-3 py-2 hover:border-primary"
-              >
-                <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <span className="type-button">{t.name}</span>
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
-    </section>
-  )
+  return ordered.slice(0, 2)
 }
 
 /* ------------------------------------------------------------------ PKCS#11 (T9) */
@@ -430,9 +440,14 @@ export function PlaygroundToolFrame({
   )
   slots.T2 = (
     <div className="flex flex-col gap-3">
-      <ToolBrief brief={brief} evidenceSummary={evidenceForTool(toolId)?.summary} />
+      <ToolBrief
+        brief={brief}
+        evidenceSummary={evidenceForTool(toolId)?.summary}
+        routeKey={routeKey}
+        toolId={toolId}
+        module={module}
+      />
       <ToolRunContext toolId={toolId} />
-      <PersonaBlock route={`/playground/${routeKey}`} />
       {meta.archetype === 'sandboxScenario' && children}
     </div>
   )
@@ -503,12 +518,26 @@ export function PlaygroundToolFrame({
             Try it in the browser: {tryInBrowser.name}
           </Link>
         )}
-        {!exitInLayout && <NextStepCard route={`/playground/${routeKey}`} />}
-        {!exitInLayout && (
-          <RelatedContentPanel id={toolId} entries={playgroundToolRelations(toolId)} />
-        )}
-        <NextToolSuggestion currentToolId={toolId} currentCategory={category} />
-        {meta.archetype !== 'sandboxScenario' && <PlaygroundCapabilityBanner toolId={toolId} />}
+        <NextCards
+          cards={[
+            ...(module
+              ? [
+                  {
+                    id: 'learn',
+                    eyebrow: 'Practise in Learn',
+                    title: module.title,
+                    to: module.to,
+                  },
+                ]
+              : []),
+            ...nextToolsInCategory(toolId, category).map((t) => ({
+              id: t.id,
+              eyebrow: `Next in ${category}`,
+              title: t.name,
+              to: `/playground/${routeKeyOfTool(t.id)}`,
+            })),
+          ]}
+        />
       </div>
     )
   }
@@ -516,6 +545,12 @@ export function PlaygroundToolFrame({
     slots.T12 = (
       <div className="flex flex-col gap-2">
         <ToolEvidenceNotice toolId={toolId} resultBoundary boundaryOnly />
+        <div className="flex flex-wrap items-baseline gap-x-3">
+          <h2 className="type-block-title">Run record</h2>
+          <p className="type-small text-muted-foreground">
+            Inputs, outputs, versions and calls of this run
+          </p>
+        </div>
         <RecordExportBar
           onSave={() => void onSave()}
           saved={
@@ -540,13 +575,50 @@ export function PlaygroundToolFrame({
     if (used.includes(k) && v !== undefined) slots[k] = v
   }
 
+  const sections: ShapeSection[] = []
+  if (!exitInLayout && has('T11')) {
+    sections.push({
+      id: 'next-and-related',
+      title: 'Next step and related content',
+      summary: 'Where this tool leads and what else covers it',
+      content: (
+        <div className="flex flex-col gap-4">
+          <NextStepCard route={`/playground/${routeKey}`} />
+          <RelatedContentPanel id={toolId} entries={playgroundToolRelations(toolId)} />
+        </div>
+      ),
+    })
+  }
+  if (has('T11') && meta.archetype !== 'sandboxScenario') {
+    sections.push({
+      id: 'production-capabilities',
+      title: 'Production tool capabilities and verification',
+      summary: 'What this sample check establishes and what to require in production',
+      content: <PlaygroundCapabilityBanner toolId={toolId} bare />,
+    })
+  }
+
   return (
     <ToolSessionProvider value={session}>
       <HsmContextBridge />
-      <ToolFrame
+      <ToolPage
         archetype={meta.archetype}
-        slots={slots}
-        className="max-md:px-4 [&>[data-tool-slot=T3]:has(>div:empty)]:hidden"
+        header={slots.T1}
+        notice={slots.B}
+        seeded={slots.S}
+        brief={slots.T2}
+        engine={slots.T3}
+        tabs={slots.T4}
+        setup={slots.T5}
+        run={slots.T6}
+        output={slots.T7}
+        checks={slots.T8}
+        panel={slots.T9}
+        checkYourself={slots.T10}
+        next={slots.T11}
+        record={slots.T12}
+        sections={sections}
+        className="max-md:px-4 [&_[data-tool-slot=T3]:has(>div:empty)]:hidden"
       />
     </ToolSessionProvider>
   )

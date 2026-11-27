@@ -6,13 +6,45 @@ import { getPlaygroundCapabilityChecklist } from '@/data/playgroundCapabilityChe
 export interface PlaygroundCapabilityBannerProps {
   toolId: string
   defaultOpen?: boolean
+  /** Only the text, for a closed section that already names it. */
+  bare?: boolean
 }
 
 export const PlaygroundCapabilityBanner: React.FC<PlaygroundCapabilityBannerProps> = ({
   toolId,
   defaultOpen = false,
+  bare = false,
 }) => {
   const spec = getPlaygroundCapabilityChecklist(toolId)
+  if (bare) {
+    return (
+      <div
+        data-testid="playground-capability-banner"
+        className="space-y-2.5 text-sm text-muted-foreground"
+      >
+        <p className="text-xs leading-relaxed sm:text-sm">
+          <span className="font-semibold text-foreground">What this sample check establishes:</span>{' '}
+          {spec.whatCheckEstablishes}
+        </p>
+        <p className="text-xs leading-relaxed sm:text-sm">
+          <span className="font-semibold text-foreground">
+            Browser sandbox limitation (non-certification boundary):
+          </span>{' '}
+          {spec.sandboxLimitation}
+        </p>
+        <div>
+          <p className="text-xs font-semibold text-foreground sm:text-sm">
+            What to require and test in your production tools:
+          </p>
+          <ul className="mt-1 list-disc space-y-1 pl-5 text-xs sm:text-sm">
+            {spec.productionToolRequirements.map((req, idx) => (
+              <li key={idx}>{req}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <details
