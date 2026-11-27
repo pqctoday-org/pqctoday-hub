@@ -194,6 +194,7 @@ export {
   Verdict,
   WizardFooter,
   type CheckQuestion,
+  type CheckYourselfController,
   type EngineBarProps,
   type KnownAnswerRow,
   type OperationEntry,

@@ -1,32 +1,52 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
-import { Brain, Zap, Clock, Sparkles, Building2, X } from 'lucide-react'
-import clsx from 'clsx'
-import { Button } from '@/components/ui/button'
-import { TopicSelector } from './components/TopicSelector'
+import { Building2 } from 'lucide-react'
+import {
+  CardGrid,
+  Chip,
+  DataSourceLine,
+  FacetPill,
+  PageHeader,
+  RoleButton,
+  WizardStep,
+  verbLabel,
+  type GridCard,
+} from '@/components/grammar'
+import { QUIZ_ICON_MAP } from '../../common/quizTopicIcons'
 import { OTHER_ROLES_SCORE_NOTE } from './roleScope'
 import type { QuizCategory, QuizMode, QuizCategoryMeta } from './types'
-import { formatDataSourceLine } from '@/lib/format'
 
 const SECONDS_PER_QUESTION = 45
 const QUICK_POOL_THRESHOLD_MIN = 15
+/** The three lengths a quiz offers, in minutes. */
+const TIME_CHOICES = [5, 15, 45] as const
 
 const DIFFICULTY_OPTIONS = [
-  { id: 'beginner', label: 'Beginner', color: 'text-status-success', bg: 'bg-status-success' },
-  {
-    id: 'intermediate',
-    label: 'Intermediate',
-    color: 'text-status-warning',
-    bg: 'bg-status-warning',
-  },
-  { id: 'advanced', label: 'Advanced', color: 'text-destructive', bg: 'bg-destructive' },
+  { id: 'beginner', label: 'Beginner' },
+  { id: 'intermediate', label: 'Intermediate' },
+  { id: 'advanced', label: 'Advanced' },
 ] as const
+
+type SetupStep = 'who' | 'time' | 'difficulty' | 'topics'
+
+const STEP_QUESTION: Record<SetupStep, string> = {
+  who: 'Who for',
+  time: 'Time',
+  difficulty: 'Difficulty',
+  topics: 'Topics',
+}
+
+const questionsFor = (minutes: number) => Math.round((minutes * 60) / SECONDS_PER_QUESTION)
 
 interface QuizIntroProps {
   previousScores?: Record<string, number>
-  onStart: (mode: QuizMode, categories: QuizCategory[], timeMinutes?: number) => void
+  /** `limit` caps the questions of a run on chosen topics at the length the learner picked. */
+  onStart: (
+    mode: QuizMode,
+    categories: QuizCategory[],
+    timeMinutes?: number,
+    limit?: number
+  ) => void
   quizMetadata?: { filename: string; lastUpdate: Date } | null
   totalPoolSize?: number
   quickPoolSize?: number
@@ -35,13 +55,13 @@ interface QuizIntroProps {
   initialCategories?: QuizCategory[]
   /** Label of the active persona for the suggestion banner */
   personaLabel?: string
-  /** The site-wide role, when one is set; the My role / All roles switch is shown only then. */
+  /** The site-wide role, when one is set; the My role / All roles step is shown only then. */
   roleLabel?: string
   /** This quiz shows every role's questions (never the site-wide role). */
   allRoles?: boolean
   onAllRolesChange?: (allRoles: boolean) => void
   /** Lets the page hand focus to the All roles control after a notice button widens the quiz. */
-  allRolesRadioRef?: React.Ref<HTMLInputElement>
+  allRolesRadioRef?: React.RefObject<HTMLInputElement | null>
   /** Active industry filter from persona store (null = no filter) */
   industryFilter: string | null
   onClearIndustryFilter: () => void
@@ -49,6 +69,11 @@ interface QuizIntroProps {
   onToggleDifficulty: (difficulty: string) => void
 }
 
+/**
+ * The quiz setup (UX grammar v2.1, section 6.3): one panel, one question at a time, in block 9.
+ * Who for, Time, Difficulty, Topics; the last step starts the quiz. Focus layout: a prompt and its
+ * control are all that is on screen.
+ */
 export const QuizIntro: React.FC<QuizIntroProps> = ({
   previousScores,
   onStart,
@@ -70,13 +95,26 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
   const [selectedCategories, setSelectedCategories] = useState<QuizCategory[]>(
     initialCategories ?? []
   )
-  const [timeMinutes, setTimeMinutes] = useState(15)
+  // A link or a checkpoint that names topics asks for those topics whole: start at the longest run.
+  const [timeMinutes, setTimeMinutes] = useState<number>(initialCategories?.length ? 45 : 15)
   // Set when the reader goes back to "My role": the topics only other roles have leave the list, so
   // the ticks on them must leave too, or Start would count topics the reader cannot see.
   const dropHiddenTopicsAfterScopeChange = useRef(false)
-  const reduced = usePrefersReducedMotion()
+  // Set while the reader changes the role scope here, so a change made elsewhere (the notice's
+  // button) can be told apart: that one brings the reader back to the step that shows it.
+  const scopeChangedHere = useRef(false)
 
-  const questionCount = Math.round((timeMinutes * 60) / SECONDS_PER_QUESTION)
+  const showWho = Boolean(roleLabel && onAllRolesChange)
+  const steps: SetupStep[] = [
+    ...(showWho ? (['who'] as const) : []),
+    'time',
+    'difficulty',
+    'topics',
+  ]
+  const [stepIndex, setStepIndex] = useState(0)
+  const step = steps[Math.min(stepIndex, steps.length - 1)]
+
+  const questionCount = questionsFor(timeMinutes)
   const isQuickPool = timeMinutes <= QUICK_POOL_THRESHOLD_MIN
   const activePoolSize = isQuickPool ? quickPoolSize || 0 : totalPoolSize || 0
 
@@ -90,119 +128,88 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
     )
   }, [categories])
 
-  const handleToggleCategory = (categoryId: QuizCategory) => {
+  // The notice's "Show questions for all roles" widens the quiz from outside this panel: show the
+  // step that holds the switch, so the reader can see it and undo it.
+  useEffect(() => {
+    if (!allRoles) {
+      scopeChangedHere.current = false
+      return
+    }
+    if (scopeChangedHere.current) {
+      scopeChangedHere.current = false
+      return
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reacting to a change made outside this panel
+    setStepIndex(0)
+    // The switch mounts with the step; focus it once it has.
+    const frame = requestAnimationFrame(() => allRolesRadioRef?.current?.focus())
+    return () => cancelAnimationFrame(frame)
+  }, [allRoles, allRolesRadioRef])
+
+  const toggleCategory = (id: QuizCategory) =>
     setSelectedCategories((prev) =>
-      prev.includes(categoryId) ? prev.filter((c) => c !== categoryId) : [...prev, categoryId]
+      prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]
     )
+
+  const handleStart = () => {
+    // Topics chosen: those topics, as many questions as the length allows. None chosen: every topic.
+    if (selectedCategories.length > 0) {
+      onStart('category', selectedCategories, timeMinutes, questionCount)
+    } else {
+      onStart('timed', [], timeMinutes)
+    }
   }
 
-  const handleStartTimed = () => {
-    onStart('timed', [], timeMinutes)
-  }
+  const cards: GridCard[] = categories.map((category) => {
+    const Icon = QUIZ_ICON_MAP[category.icon]
+    const best = previousScores?.[category.id]
+    const picked = selectedCategories.includes(category.id)
+    return {
+      id: category.id,
+      title: category.label,
+      chips: (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {Icon && <Icon size={16} aria-hidden="true" />}
+          <Chip family="category" word={`${category.questionCount} questions`} />
+          {best !== undefined && <Chip family="category" word={`Best ${best}%`} />}
+        </div>
+      ),
+      body: <span className="type-small text-muted-foreground">{category.description}</span>,
+      action: {
+        label: verbLabel('add', 'topic'),
+        ariaLabel: `${verbLabel('add', 'topic')}: ${category.label}`,
+        pressed: picked,
+        targetId: `quiz-category-${category.id}`,
+        onClick: () => toggleCategory(category.id),
+      },
+    }
+  })
 
-  const handleQuickPick = () => {
-    setTimeMinutes(5)
-  }
-
-  const handleStartCategory = () => {
-    onStart('category', selectedCategories)
-  }
-
-  return (
-    <div className="space-y-8">
-      <motion.div
-        initial={{ opacity: reduced ? 1 : 0, y: reduced ? 0 : 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduced ? 0 : 0.3 }}
-      >
-        <h1 className="page-title mb-2">PQC Knowledge Quiz</h1>
-        <p className="text-muted-foreground">
-          Test your understanding of post-quantum cryptography across {categories.length} topic
-          areas.
-        </p>
-        {quizMetadata && (
-          <div className="hidden lg:flex items-center justify-center gap-3 text-[10px] md:text-xs text-muted-foreground mt-3 font-mono">
-            <p>
-              Data source: {formatDataSourceLine(quizMetadata.filename, quizMetadata.lastUpdate)}
-            </p>
-          </div>
-        )}
-      </motion.div>
-
-      {/* Industry filter banner */}
-      {industryFilter && (
-        <motion.div
-          initial={{ opacity: reduced ? 1 : 0, y: reduced ? 0 : -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="glass-panel p-3 flex items-center justify-between bg-primary/5 border-primary/30"
-        >
-          <span className="flex items-center gap-2 text-sm text-foreground">
-            <Building2 size={16} className="text-primary" />
-            Quiz filtered for: <span className="font-semibold">{industryFilter}</span>
-          </span>
-          <Button
-            variant="ghost"
-            onClick={onClearIndustryFilter}
-            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <X size={14} />
-            Clear
-          </Button>
-        </motion.div>
-      )}
-
-      {/* Whose questions: this quiz only, never the site-wide role */}
-      {roleLabel && onAllRolesChange && (
-        <div>
-          <h3
-            id="quiz-role-scope-label"
-            className="text-sm font-bold text-foreground uppercase tracking-wider mb-3"
-          >
-            Questions for
-          </h3>
-          <div
-            role="radiogroup"
-            aria-labelledby="quiz-role-scope-label"
-            className="flex flex-wrap gap-2"
-          >
-            {[
-              { value: 'role', all: false, label: `My role (${roleLabel})` },
-              { value: 'all', all: true, label: 'All roles' },
-            ].map((opt) => {
-              const checked = allRoles === opt.all
-              return (
-                <label
-                  key={opt.value}
-                  className={clsx(
-                    'flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 ring-offset-background',
-                    checked
-                      ? 'border-primary bg-primary/10 text-foreground'
-                      : 'border-border text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  <input
-                    ref={opt.all ? allRolesRadioRef : undefined}
-                    type="radio"
-                    name="quiz-role-scope"
-                    value={opt.value}
-                    checked={checked}
-                    onChange={() => {
-                      if (!opt.all) dropHiddenTopicsAfterScopeChange.current = true
-                      onAllRolesChange(opt.all)
-                    }}
-                    aria-describedby={opt.all ? 'quiz-role-scope-hint' : undefined}
-                    className="size-4 shrink-0 accent-primary"
-                  />
-                  <span className="min-w-0 break-words">{opt.label}</span>
-                </label>
-              )
-            })}
-          </div>
+  const last = stepIndex >= steps.length - 1
+  const stepBody: Record<SetupStep, Partial<React.ComponentProps<typeof WizardStep>>> = {
+    who: {
+      options: [
+        { value: 'role', label: `My role (${roleLabel})` },
+        {
+          value: 'all',
+          label: 'All roles',
+          describedBy: 'quiz-role-scope-hint',
+          inputRef: allRolesRadioRef,
+        },
+      ],
+      value: allRoles ? 'all' : 'role',
+      onChange: (v) => {
+        scopeChangedHere.current = true
+        if (v === 'role') dropHiddenTopicsAfterScopeChange.current = true
+        onAllRolesChange?.(v === 'all')
+      },
+      body: (
+        <>
           {/* Always shown, so the reader reads what All roles does before choosing it. */}
           <p
             id="quiz-role-scope-hint"
             data-testid="quiz-role-scope-hint"
-            className="mt-2 text-xs leading-relaxed text-muted-foreground"
+            className="type-small text-muted-foreground"
           >
             All roles changes this quiz only, not your role on the rest of the site.{' '}
             {OTHER_ROLES_SCORE_NOTE}
@@ -210,157 +217,98 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
           <p
             role="status"
             data-testid="quiz-role-scope-status"
-            className="mt-1 text-xs font-medium text-foreground empty:mt-0"
+            className="type-small font-semibold empty:hidden"
           >
             {allRoles && 'Showing questions for all roles.'}
           </p>
+        </>
+      ),
+    },
+    time: {
+      options: TIME_CHOICES.map((m) => ({
+        value: String(m),
+        label: `${m} min · ${questionsFor(m)} questions`,
+      })),
+      value: String(timeMinutes),
+      onChange: (v) => setTimeMinutes(Number(v)),
+      body: (
+        <p className="type-small text-muted-foreground" data-workshop-target="quiz-duration">
+          {questionCount} questions from {activePoolSize > 0 ? activePoolSize : '...'} pool
+        </p>
+      ),
+    },
+    difficulty: {
+      canContinue: true,
+      body: (
+        <div data-workshop-target="quiz-difficulty-row" className="flex flex-wrap gap-2">
+          {DIFFICULTY_OPTIONS.map((opt) => (
+            <FacetPill
+              key={opt.id}
+              label={opt.label}
+              pressed={selectedDifficulties.includes(opt.id)}
+              onToggle={() => onToggleDifficulty(opt.id)}
+            />
+          ))}
+        </div>
+      ),
+    },
+    topics: {
+      canContinue: true,
+      continueTarget: 'quiz-start',
+      body: (
+        <div data-workshop-target="quiz-topic-grid" className="flex flex-col gap-3">
+          {personaLabel && initialCategories && initialCategories.length > 0 && (
+            <p className="type-small text-muted-foreground">
+              {allRoles ? 'Preselected for' : 'Filtered for'} {personaLabel}
+            </p>
+          )}
+          <CardGrid title="Topics" hideTitle cards={cards} />
+          {selectedCategories.length > 0 && (
+            <p className="type-small text-muted-foreground">
+              {selectedCategories.length} topic{selectedCategories.length > 1 ? 's' : ''} selected
+            </p>
+          )}
+        </div>
+      ),
+    },
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="PQC Knowledge Quiz"
+        titleClassName="page-title"
+        summary={`Test your understanding of post-quantum cryptography across ${categories.length} topic areas.`}
+      />
+      {quizMetadata && (
+        <DataSourceLine name={quizMetadata.filename} updated={quizMetadata.lastUpdate} />
+      )}
+
+      {/* Industry filter banner */}
+      {industryFilter && (
+        <div className="glass-panel flex items-center justify-between gap-3 border-primary/30 bg-primary/5 p-3">
+          <span className="flex items-center gap-2 type-body">
+            <Building2 size={16} className="text-primary" aria-hidden="true" />
+            Quiz filtered for: <span className="font-semibold">{industryFilter}</span>
+          </span>
+          <RoleButton emphasis="quiet" dense onClick={onClearIndustryFilter}>
+            Clear
+          </RoleButton>
         </div>
       )}
 
-      {/* Time-based quiz selection */}
-      <div>
-        <h2 className="text-sm font-bold text-foreground uppercase tracking-wider mb-3">
-          All Topics
-        </h2>
-        <motion.div
-          initial={{ opacity: reduced ? 1 : 0, scale: reduced ? 1 : 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: reduced ? 0 : 0.2 }}
-          className="glass-panel p-5"
-        >
-          <div className="flex items-center gap-3 mb-5">
-            <div className="p-2 rounded-lg bg-primary/10 text-primary">
-              <Clock size={20} />
-            </div>
-            <div>
-              <h3 className="font-bold text-foreground">How much time do you have?</h3>
-              <p className="text-xs text-muted-foreground">
-                We&apos;ll pick the right number of questions
-              </p>
-            </div>
-          </div>
-
-          {/* Time slider */}
-          <div className="mb-4">
-            <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
-              <span>5 min</span>
-              <span className="text-sm font-semibold text-foreground">{timeMinutes} min</span>
-              <span>45 min</span>
-            </div>
-            <input
-              type="range"
-              min={5}
-              max={45}
-              step={5}
-              value={timeMinutes}
-              onChange={(e) => setTimeMinutes(Number(e.target.value))}
-              data-workshop-target="quiz-duration-slider"
-              className="w-full accent-primary h-2 rounded-lg cursor-pointer"
-              aria-label="Quiz duration in minutes"
-              aria-valuemin={5}
-              aria-valuemax={45}
-              aria-valuenow={timeMinutes}
-              aria-valuetext={`${timeMinutes} minutes, ${questionCount} questions`}
-            />
-          </div>
-
-          {/* Live readout */}
-          <p className="text-sm text-muted-foreground mb-5 text-center">
-            <span className="font-semibold text-foreground">{questionCount} questions</span>
-            {' from '}
-            {activePoolSize > 0 ? activePoolSize : '...'} pool
-          </p>
-
-          {/* Action buttons */}
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="sm" onClick={handleQuickPick} className="gap-1.5">
-              <Zap size={14} />
-              Short run (5 min)
-            </Button>
-            <div className="flex-grow" />
-            <Button
-              variant="gradient"
-              onClick={handleStartTimed}
-              data-action="start-quiz-timed"
-              data-workshop-target="quiz-start-timed"
-            >
-              Start Quiz
-            </Button>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Difficulty filter */}
-      <div data-workshop-target="quiz-difficulty-row">
-        <h3 className="text-sm font-bold text-foreground uppercase tracking-wider mb-3">
-          Difficulty
-        </h3>
-        <div className="flex flex-wrap gap-2">
-          {DIFFICULTY_OPTIONS.map((opt) => {
-            const isActive = selectedDifficulties.includes(opt.id)
-            return (
-              <Button
-                variant="ghost"
-                key={opt.id}
-                onClick={() => onToggleDifficulty(opt.id)}
-                data-workshop-target={`quiz-difficulty-${opt.id}`}
-                className={clsx(
-                  'px-4 py-2 rounded-full text-sm font-medium transition-all border',
-                  isActive
-                    ? `${opt.bg}/15 ${opt.color} border-current`
-                    : 'bg-muted/30 text-muted-foreground border-transparent opacity-50'
-                )}
-              >
-                {opt.label}
-              </Button>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* Topic selection */}
-      <div data-workshop-target="quiz-topic-grid">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-            {initialCategories && initialCategories.length > 0
-              ? 'Select Topics'
-              : 'Or Select Topics'}
-          </h3>
-          {personaLabel && initialCategories && initialCategories.length > 0 && (
-            <span className="flex items-center gap-1 text-xs text-primary">
-              <Sparkles size={12} />
-              {allRoles ? 'Preselected for' : 'Filtered for'} {personaLabel}
-            </span>
-          )}
-        </div>
-        <TopicSelector
-          categories={categories}
-          selectedCategories={selectedCategories}
-          onToggleCategory={handleToggleCategory}
-          previousScores={previousScores}
-        />
-
-        {selectedCategories.length > 0 && (
-          <motion.div
-            initial={{ opacity: reduced ? 1 : 0, y: reduced ? 0 : 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-4 flex items-center justify-between"
-          >
-            <span className="text-sm text-muted-foreground">
-              {selectedCategories.length} topic{selectedCategories.length > 1 ? 's' : ''} selected
-            </span>
-            <Button
-              variant="gradient"
-              onClick={handleStartCategory}
-              data-action="start-quiz-category"
-              data-workshop-target="quiz-start-category"
-            >
-              <Brain size={16} className="mr-2" />
-              Start Quiz
-            </Button>
-          </motion.div>
-        )}
-      </div>
+      <WizardStep
+        title="Quiz setup"
+        hideTitle
+        step={stepIndex + 1}
+        total={steps.length}
+        question={STEP_QUESTION[step]}
+        last={last}
+        finishLabel={verbLabel('start')}
+        onBack={() => setStepIndex((i) => Math.max(0, i - 1))}
+        onContinue={() => (last ? handleStart() : setStepIndex((i) => i + 1))}
+        {...stepBody[step]}
+      />
     </div>
   )
 }

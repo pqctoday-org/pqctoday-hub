@@ -4,7 +4,10 @@
  * viewer it is a list with type chips grouped in TAB_ORDER, never a nested tab bar (X10). The
  * Assistant keeps its own ResourceTabBar + ResourceStepper over the same grouping.
  */
+import * as React from 'react'
+import { ExternalLink } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { buttonVariants } from '@/components/ui/button-variants'
 import { TAB_ORDER, recordTypeInfo, type ResourceTabKey } from '@/data/recordTypes'
 import { Chip } from './Chip'
 import { EmptyState } from './FixedLines'
@@ -21,6 +24,13 @@ export interface RelatedItem {
   phrase?: string
   /** The relation's name in the knowledge file (`replaced_by`), so the panel can check that its wording pair is approved. */
   relation?: string
+  /** Where the title goes. An address inside the Hub calls `onOpen` (the page routes it); an outside one (`external`) opens in a new tab. */
+  href?: string
+  external?: boolean
+  /** More chips and facts after the title: a status chip, the issuer. */
+  extra?: React.ReactNode
+  /** A line under the row, for what the reader needs before following the link. */
+  note?: React.ReactNode
 }
 
 export interface RelatedPanelProps {
@@ -64,13 +74,38 @@ export function RelatedPanel({
             {g.items.map((it) => (
               <li key={it.tag} className="flex flex-wrap items-center gap-2">
                 <Chip family="category" word={recordTypeInfo(it.type)?.type ?? it.type} />
-                <RoleButton emphasis="quiet" dense onClick={() => onOpen(it.tag)}>
-                  {it.title}
-                </RoleButton>
+                {it.href ? (
+                  <a
+                    href={it.href}
+                    {...(it.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    onClick={(e) => {
+                      const plain = e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey
+                      if (!it.external && plain) {
+                        e.preventDefault()
+                        onOpen(it.tag)
+                      }
+                    }}
+                    className={cn(
+                      buttonVariants({ variant: 'quiet', size: 'dense' }),
+                      'whitespace-normal h-auto text-left'
+                    )}
+                  >
+                    {it.title}
+                    {it.external && <ExternalLink size={12} aria-hidden="true" />}
+                  </a>
+                ) : (
+                  <RoleButton emphasis="quiet" dense onClick={() => onOpen(it.tag)}>
+                    {it.title}
+                  </RoleButton>
+                )}
                 {it.phrase && relationApproved(relations, it.relation) && (
                   <span className="type-small text-muted-foreground">{it.phrase}</span>
                 )}
+                {it.extra}
                 <span className="sr-only">{verbLabel('open')}</span>
+                {it.note && (
+                  <p className="basis-full type-small text-muted-foreground">{it.note}</p>
+                )}
               </li>
             ))}
           </ul>

@@ -10,7 +10,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useModuleStore } from '@/store/useModuleStore'
 import { getModuleDeepLink, useSyncDeepLink } from '@/hooks/useModuleDeepLink'
-import { useEmbedInit } from '@/components/PKILearning/embeddedLearnContext'
+import { useEmbedInit, useEmbeddedLearn } from '@/components/PKILearning/embeddedLearnContext'
 
 export interface UseModuleProgressOptions {
   /** ordered workshop steps (their ids drive completion + the deep-link bound) */
@@ -38,6 +38,20 @@ export function useModuleProgress(moduleId: string, opts: UseModuleProgressOptio
   const [activeTab, setActiveTab] = useState(embedInit.initialTab ?? deepLink.initialTab)
   const [currentPart, setCurrentPart] = useState(embedInit.initialStep ?? deepLink.initialStep)
   useSyncDeepLink(activeTab, currentPart)
+  // Back and Forward return to the tab (and step) the address names; opening a tab adds an entry
+  // (useSyncDeepLink), so the address is the truth. Not in the simulation, which owns its address.
+  const embeddedInSimulation = useEmbeddedLearn()
+  const maxStep = Math.max(0, steps.length - 1)
+  useEffect(() => {
+    if (embeddedInSimulation) return
+    const restore = () => {
+      const dl = getModuleDeepLink({ maxStep })
+      setActiveTab(dl.initialTab)
+      setCurrentPart(dl.initialStep)
+    }
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [embeddedInSimulation, maxStep])
   const [configKey, setConfigKey] = useState(0)
   const startTimeRef = useRef(0)
   const { updateModuleProgress, markStepComplete, modules } = useModuleStore()

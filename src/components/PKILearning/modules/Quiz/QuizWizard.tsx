@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
-import { ChevronLeft, ChevronRight, Check } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { QuizProgress } from './components/QuizProgress'
-import { QuestionCard } from './components/QuestionCard'
-import { FeedbackPanel } from './components/FeedbackPanel'
+import React, { useEffect, useMemo } from 'react'
+import { CheckYourself, RoleButton, type CheckQuestion } from '@/components/grammar'
+import { toCheckQuestion } from '../../common/quizCheckQuestion'
 import { useQuizState } from './hooks/useQuizState'
 import type { QuizQuestion, QuizScoreSummary } from './types'
 import { logQuizAnswer } from '@/utils/analytics'
@@ -23,14 +18,14 @@ interface QuizWizardProps {
   onExit: () => void
 }
 
+const asList = (answer: string | string[] | undefined): string[] =>
+  answer === undefined ? [] : Array.isArray(answer) ? answer : [answer]
+
+/** The quiz: one question at a time in Check yourself (focus layout). The score is kept by the quiz state. */
 export const QuizWizard: React.FC<QuizWizardProps> = ({ questions, onComplete, onExit }) => {
-  const reduced = usePrefersReducedMotion()
   const {
     state,
     currentQuestion,
-    currentAnswer,
-    hasAnswered,
-    isLastQuestion,
     startQuiz,
     selectAnswer,
     submitAnswer,
@@ -73,6 +68,18 @@ export const QuizWizard: React.FC<QuizWizardProps> = ({ questions, onComplete, o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.isComplete])
 
+  const checkQuestions = useMemo(() => state.questions.map(toCheckQuestion), [state.questions])
+  const picked = useMemo(() => {
+    const out: Record<string, string[]> = {}
+    for (const [id, answer] of Object.entries(state.answers)) out[id] = asList(answer)
+    return out
+  }, [state.answers])
+  const checked = useMemo(() => {
+    const out: Record<string, boolean> = {}
+    for (const id of Object.keys(state.results)) out[id] = true
+    return out
+  }, [state.results])
+
   // A run with no question is never shown as a blank quiz: say so and give the way back.
   if (questions.length === 0) {
     return (
@@ -82,121 +89,55 @@ export const QuizWizard: React.FC<QuizWizardProps> = ({ questions, onComplete, o
           The current filters leave no questions for this quiz. Go back to widen the filters or
           choose a different topic.
         </p>
-        <Button variant="outline" onClick={onExit}>
-          Back to topics
-        </Button>
+        <RoleButton onClick={onExit}>Back to topics</RoleButton>
       </div>
     )
   }
 
   if (!currentQuestion) return null
 
-  const handleCheckAnswer = () => {
-    if (currentQuestion && currentAnswer !== undefined) {
+  const handlePick = (q: CheckQuestion, ids: string[]) =>
+    selectAnswer(q.id, q.correctIds !== undefined ? ids : ids[0])
+
+  const handleCheck = () => {
+    const answer = state.answers[currentQuestion.id]
+    if (answer !== undefined) {
       const correct =
         currentQuestion.type === 'multi-select'
           ? [...(currentQuestion.correctAnswer as string[])].sort().join('|') ===
-            [...(currentAnswer as string[])].sort().join('|')
-          : currentAnswer === currentQuestion.correctAnswer
+            [...(answer as string[])].sort().join('|')
+          : answer === currentQuestion.correctAnswer
       logQuizAnswer(currentQuestion.id, correct)
     }
     submitAnswer()
   }
 
-  const handleNext = () => {
-    nextQuestion()
-  }
-
-  const handleFinish = () => {
-    onComplete(buildCompletionData())
-  }
-
-  const questionIds = state.questions.map((q) => q.id)
-  const isSubmitted = state.hasSubmittedCurrent
-
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-4">
+      <h1 className="sr-only">PQC Knowledge Quiz</h1>
       <div className="flex items-center justify-between">
-        <Button
-          variant="ghost"
-          onClick={onExit}
-          className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-        >
-          Exit Quiz
-        </Button>
-        <span className="text-sm text-muted-foreground">
+        <RoleButton emphasis="quiet" onClick={onExit}>
+          Exit quiz
+        </RoleButton>
+        <span className="type-small text-muted-foreground">
           {Object.keys(state.results).length} of {state.questions.length} answered
         </span>
       </div>
-
-      <QuizProgress
-        currentIndex={state.currentIndex}
-        total={state.questions.length}
-        results={state.results}
-        questionIds={questionIds}
+      <CheckYourself
+        questions={checkQuestions}
+        controller={{
+          index: state.currentIndex,
+          onIndexChange: (i) => (i > state.currentIndex ? nextQuestion() : prevQuestion()),
+          picked,
+          onPick: handlePick,
+          checked,
+          onCheck: handleCheck,
+        }}
+        finish={{
+          label: 'See results',
+          onClick: () => onComplete(buildCompletionData()),
+        }}
       />
-
-      <AnimatePresence mode={reduced ? 'sync' : 'wait'}>
-        <motion.div
-          key={currentQuestion.id}
-          initial={{ opacity: reduced ? 1 : 0, x: reduced ? 0 : 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: reduced ? 0 : -20 }}
-          transition={{ duration: reduced ? 0 : 0.2 }}
-          className="glass-panel p-6 md:p-8"
-        >
-          <QuestionCard
-            question={currentQuestion}
-            selectedAnswer={currentAnswer}
-            hasSubmitted={isSubmitted}
-            onSelectAnswer={(answer) => selectAnswer(currentQuestion.id, answer)}
-          />
-
-          {isSubmitted && (
-            <FeedbackPanel
-              questionId={currentQuestion.id}
-              isCorrect={state.results[currentQuestion.id] ?? false}
-              explanation={currentQuestion.explanation}
-              learnMorePath={currentQuestion.learnMorePath}
-            />
-          )}
-        </motion.div>
-      </AnimatePresence>
-
-      {/* Navigation */}
-      <div className="flex items-center justify-between">
-        <Button
-          variant="ghost"
-          onClick={prevQuestion}
-          disabled={state.currentIndex === 0}
-          className="gap-1"
-        >
-          <ChevronLeft size={16} />
-          Previous
-        </Button>
-
-        <div className="flex items-center gap-2">
-          {!isSubmitted && (
-            <Button variant="gradient" onClick={handleCheckAnswer} disabled={!hasAnswered}>
-              <Check size={16} className="mr-1" />
-              Check Answer
-            </Button>
-          )}
-
-          {isSubmitted && !isLastQuestion && (
-            <Button variant="gradient" onClick={handleNext} className="gap-1">
-              Next Question
-              <ChevronRight size={16} />
-            </Button>
-          )}
-
-          {isSubmitted && isLastQuestion && (
-            <Button variant="gradient" onClick={handleFinish}>
-              See Results
-            </Button>
-          )}
-        </div>
-      </div>
     </div>
   )
 }

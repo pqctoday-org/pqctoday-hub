@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
 import { MANIFESTS } from '@/components/PKILearning/manifest/registry'
-import { curiousSummaryModuleIds } from './CuriousSummaryBanner'
+import { curiousSummaryModuleIds } from './curiousSummaryData'
 
 describe('curious summaries are keyed by real module ids', () => {
   it('every curious-summary.md maps to a module id (else its Visual tab is empty)', () => {

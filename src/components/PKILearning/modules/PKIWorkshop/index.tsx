@@ -2,7 +2,6 @@
 /* eslint-disable security/detect-object-injection */
 import React, { useState } from 'react'
 import {
-  Trash2,
   FileKey,
   Key,
   ShieldCheck,
@@ -20,6 +19,7 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { PKIIntroduction } from './components/PKIIntroduction'
 import { PKIExercises } from './components/PKIExercises'
 import { WorkshopStepHeader } from '../../common/WorkshopStepHeader'
+import { WorkshopStartOver, WorkshopStepFooter } from '../../common/WorkshopStepNav'
 import { CSRGenerator } from './CSRGenerator'
 import { RootCAGenerator } from './RootCAGenerator'
 import { CertSigner } from './CertSigner'
@@ -27,7 +27,6 @@ import { CertParser } from './CertParser'
 import { CRLGenerator } from './CRLGenerator'
 import { MTCComparison } from './MTCComparison'
 import { AcmePqcWalkthrough } from './AcmePqcWalkthrough'
-import { ScrollFadeContainer } from '@/components/ui/ScrollFadeContainer'
 import { CertCapacityCalculator } from './CertCapacityCalculator'
 import { ModuleShell } from '@/components/PKILearning/common/ModuleShell'
 import { Button } from '@/components/ui/button'
@@ -256,58 +255,7 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
 
     return (
       <div className="max-w-7xl mx-auto space-y-6">
-        {/* Reset button */}
-        <div className="flex justify-end">
-          <Button
-            variant="ghost"
-            onClick={handleReset}
-            className="flex items-center gap-2 px-3 py-2 bg-destructive/10 text-status-error rounded hover:bg-destructive/20 transition-colors text-sm border border-destructive/20"
-          >
-            <Trash2 size={16} />
-            Reset
-          </Button>
-        </div>
-
-        {/* Part Progress Steps */}
-        <ScrollFadeContainer
-          scrollClassName="px-2 sm:px-0"
-          showScrollHint
-          scrollProps={{ role: 'navigation', 'aria-label': 'PKI workshop steps' }}
-        >
-          <div className="flex justify-evenly relative min-w-0">
-            <div className="absolute top-1/2 left-0 w-full h-0.5 bg-border -z-10 hidden sm:block" />
-
-            {parts.map((part, idx) => {
-              const Icon = part.icon
-              return (
-                <Button
-                  variant="ghost"
-                  key={part.id}
-                  onClick={() => setCurrentStep(idx)}
-                  aria-label={part.title}
-                  aria-current={idx === currentStep ? 'step' : undefined}
-                  className={`flex flex-col items-center gap-1 group px-1 sm:px-2 py-1 h-auto ${idx === currentStep ? 'text-primary' : 'text-muted-foreground'}`}
-                >
-                  <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors bg-background font-bold
-                    ${
-                      idx === currentStep
-                        ? 'border-primary text-primary shadow-[0_0_15px_hsl(var(--primary)/0.3)]'
-                        : idx < currentStep
-                          ? 'border-success text-success'
-                          : 'border-border text-muted-foreground'
-                    }`}
-                  >
-                    <Icon size={16} />
-                  </div>
-                  <span className="block max-w-[68px] truncate text-[11px] font-medium leading-tight sm:max-w-none sm:text-sm">
-                    {part.title.split(':')[0]}
-                  </span>
-                </Button>
-              )
-            })}
-          </div>
-        </ScrollFadeContainer>
+        <WorkshopStartOver onClick={handleReset} />
 
         {/* Content Area */}
         <div
@@ -338,41 +286,20 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
         </div>
 
         {/* Part Navigation */}
-        <div className="flex flex-col sm:flex-row justify-between gap-3">
-          <Button
-            variant="ghost"
-            onClick={() => handlePartChange(Math.max(0, currentStep - 1))}
-            disabled={currentStep === 0}
-            className="px-6 py-3 min-h-[44px] rounded-lg border border-border hover:bg-muted disabled:opacity-50 transition-colors text-foreground"
-          >
-            &larr; Previous Step
-          </Button>
-          {currentStep === parts.length - 1 ? (
-            <div className="space-y-2 sm:text-right">
-              <Button
-                variant="gradient"
-                onClick={() => recordStep(currentStep)}
-                disabled={!earlierStepsRecorded || allStepsRecorded}
-                className="px-6 py-3 min-h-[44px] font-bold rounded-lg transition-colors"
-              >
-                {allStepsRecorded ? 'Workshop steps recorded' : 'Finish workshop'}
-              </Button>
-              {!earlierStepsRecorded && (
-                <p className="text-xs text-muted-foreground">
-                  Review the earlier workshop steps to finish this section.
-                </p>
-              )}
-            </div>
-          ) : (
-            <Button
-              variant="gradient"
-              onClick={() => handlePartChange(Math.min(parts.length - 1, currentStep + 1))}
-              className="px-6 py-3 min-h-[44px] font-bold rounded-lg transition-colors"
-            >
-              Next Step &rarr;
-            </Button>
-          )}
-        </div>
+        <WorkshopStepFooter
+          position={currentStep}
+          total={parts.length}
+          onBack={() => handlePartChange(Math.max(0, currentStep - 1))}
+          onSkip={() => setCurrentStep(Math.min(parts.length - 1, currentStep + 1))}
+          onNext={() => handlePartChange(Math.min(parts.length - 1, currentStep + 1))}
+          onFinish={() => recordStep(currentStep)}
+          finishDisabled={!earlierStepsRecorded || allStepsRecorded}
+        />
+        {currentStep === parts.length - 1 && !earlierStepsRecorded && (
+          <p className="text-xs text-muted-foreground">
+            Review the earlier workshop steps to finish this section.
+          </p>
+        )}
       </div>
     )
   }

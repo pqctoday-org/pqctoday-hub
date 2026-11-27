@@ -18,6 +18,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -27,22 +28,25 @@ import {
 } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import type { LucideIcon } from 'lucide-react'
-import { Trash2, ArrowRight, ArrowLeft, Wrench, CheckCircle2, GraduationCap } from 'lucide-react'
-import { Tabs, TabsContent } from '@/components/ui/tabs'
+import { ArrowRight, ArrowLeft, Wrench, CheckCircle2, GraduationCap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ModuleTabBar } from './ModuleTabBar'
+import { PageTabBar } from '@/components/grammar'
+import { WorkshopStartOver, WorkshopStepFooter } from './WorkshopStepNav'
 import { useEmbeddedLearn } from '../embeddedLearnContext'
 import { getModuleDeepLink } from '@/hooks/useModuleDeepLink'
 import { useIsEmbedded } from '@/embed/EmbedProvider'
 import { ModuleVisualTab } from './ModuleVisualTab'
-import { ModuleReferencesTab } from './ModuleReferencesTab'
-import { ModuleMigrateTab } from './ModuleMigrateTab'
+import { hasCuriousSummary } from './curiousSummaryData'
+import { ModuleExercisesTab } from './ModuleExercisesTab'
+import { ModuleReferencesTab, moduleHasReferences } from './ModuleReferencesTab'
+import { ModuleMigrateTab, moduleToolItems } from './ModuleMigrateTab'
 import { WorkshopStepHeader } from './WorkshopStepHeader'
 import { GlossaryAutoWrap } from './GlossaryAutoWrap'
 import { LearnReader } from './LearnReader'
 import { ModuleNoticeLine } from './ModuleNoticeLine'
 import { useModuleProgress } from './useModuleProgress'
 import { STANDARD_TABS, type ModuleManifest, type ResolvedModuleManifest } from '../manifest/types'
+import { moduleTabFromParam, moduleTabSlug, orderModuleTabs } from '../manifest/moduleTabs'
 import { asResolved } from '../manifest/resolve'
 import type { SoftwareItem } from '@/types/MigrateTypes'
 import {
@@ -73,6 +77,9 @@ import { ModuleFitStrip } from '@/components/Journey/ModuleFitStrip'
 import { ModuleJourneyHeader } from '@/components/Journey/ModuleJourneyHeader'
 import { ModuleCommentsMount } from '@/components/Journey/mountPoints'
 import { useJourneyOrigin } from '@/components/Journey/useJourneyNav'
+
+// When a module is embedded in the Simulation, keep only Learn / Visual / Workshop.
+const HIDE_IN_SIM = new Set(['exercises', 'references', 'tools'])
 
 /** "Phase 4 · Execute" style label for the header context rail (P2.1). Spanning
  *  modules (frameworkPhase is an array) show their first/primary phase. */
@@ -220,8 +227,6 @@ function WorkshopStepper({
   // unchanged. With no path-tagged steps visibleIndices is 0..n-1 and this is
   // exactly the previous behaviour.
   const pos = Math.max(0, visibleIndices.indexOf(currentPart))
-  const isFirst = pos === 0
-  const isLast = pos === visibleIndices.length - 1
   const currentOptional = optionalStepIds.has(parts[currentPart].id)
   const stepTitleRef = useRef<HTMLHeadingElement>(null)
   const pendingStepFocus = useRef<number | null>(null)
@@ -233,6 +238,16 @@ function WorkshopStepper({
       onPartChange(index)
     },
     [currentPart, onPartChange]
+  )
+
+  // Skip step: on to the next step without marking the one you leave as done.
+  const skipToStep = useCallback(
+    (index: number) => {
+      if (index === currentPart) return
+      pendingStepFocus.current = index
+      onPartJump(index)
+    },
+    [currentPart, onPartJump]
   )
 
   useEffect(() => {
@@ -256,12 +271,6 @@ function WorkshopStepper({
     return () => cancelAnimationFrame(raf)
   }, [embedded])
 
-  const remainingRequired = visibleIndices.filter(
-    (i) =>
-      i !== currentPart &&
-      !optionalStepIds.has(parts[i].id) &&
-      !completedSteps.includes(parts[i].id)
-  ).length
   return (
     <div className="max-w-7xl mx-auto space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -270,14 +279,7 @@ function WorkshopStepper({
           {visibleIndices.length} workshop {visibleIndices.length === 1 ? 'step' : 'steps'}. Each
           one opens here, in the module.
         </p>
-        <Button
-          variant="ghost"
-          onClick={onReset}
-          className="flex items-center gap-2 px-3 py-2 bg-destructive/10 text-status-error rounded hover:bg-destructive/20 transition-colors text-sm border border-destructive/20"
-        >
-          <Trash2 size={16} />
-          Reset
-        </Button>
+        <WorkshopStartOver onClick={onReset} />
       </div>
 
       {/* UX batch 2 (2026-09-19, CC-3): the icon step rail that sat here duplicated
@@ -318,36 +320,16 @@ function WorkshopStepper({
         />
       </div>
 
-      <div className="flex flex-col sm:flex-row justify-between gap-3">
-        <Button
-          variant="ghost"
-          onClick={() => moveToStep(visibleIndices[Math.max(0, pos - 1)])}
-          disabled={isFirst}
-          className="px-6 py-3 min-h-[44px] rounded-lg border border-border hover:bg-muted disabled:opacity-50 transition-colors text-foreground"
-          data-workshop-target="learn-stepper-prev"
-        >
-          &larr; Previous Step
-        </Button>
-        {isLast ? (
-          <Button
-            variant="gradient"
-            onClick={() => onComplete(parts[currentPart].id)}
-            className="px-6 py-3 min-h-[44px] font-bold rounded-lg transition-colors"
-            data-workshop-target="learn-stepper-complete"
-          >
-            {remainingRequired > 0 ? 'Complete Step' : 'Complete Module'}
-          </Button>
-        ) : (
-          <Button
-            variant="gradient"
-            onClick={() => moveToStep(visibleIndices[pos + 1])}
-            className="px-6 py-3 min-h-[44px] font-bold rounded-lg transition-colors"
-            data-workshop-target="learn-stepper-next"
-          >
-            Next Step &rarr;
-          </Button>
-        )}
-      </div>
+      {/* Back · Skip step · Next, and Finish on the last step (said once). Back and Next complete the
+          step you leave as they always did; Skip step moves on without marking it done. */}
+      <WorkshopStepFooter
+        position={pos}
+        total={visibleIndices.length}
+        onBack={() => moveToStep(visibleIndices[Math.max(0, pos - 1)])}
+        onSkip={() => skipToStep(visibleIndices[Math.min(visibleIndices.length - 1, pos + 1)])}
+        onNext={() => moveToStep(visibleIndices[pos + 1])}
+        onFinish={() => onComplete(parts[currentPart].id)}
+      />
     </div>
   )
 }
@@ -404,6 +386,7 @@ export const ModuleShell = ({
   const durationLabel = activePathDuration ?? moduleDurationLabel(manifest)
   const {
     activeTab,
+    setActiveTab,
     handleTabChange,
     navigateToTab,
     currentPart,
@@ -446,6 +429,62 @@ export const ModuleShell = ({
     () => new Set(parts.filter((p) => isWorkshopStepOptional(manifest, p.id)).map((p) => p.id)),
     [parts, manifest]
   )
+
+  // The six tabs keep their fixed order; a tab with nothing to show is left out, never replaced
+  // (handoff 6.2). Each test below is the same one the tab's own body uses to decide it is empty.
+  const declaredTabs = manifest.tabs ?? STANDARD_TABS
+  const hasWorkshopBody =
+    declaredTabs.some((t) => t.value === 'workshop') &&
+    (workshop !== undefined || (parts.length > 0 && renderWorkshopStep !== undefined))
+  const hasReferences = useMemo(
+    () => moduleHasReferences(manifest.id, activePathId),
+    [manifest.id, activePathId]
+  )
+  const hasTools = useMemo(
+    () => moduleToolItems(manifest.id, toolFilter, activePathId).length > 0,
+    [manifest.id, toolFilter, activePathId]
+  )
+  const hasVisualSlot = visual !== undefined
+  const hasExercisesSlot = exercises !== undefined
+  const shownTabValues = useMemo(() => {
+    const keep = (value: string) => {
+      switch (value) {
+        case 'visual':
+          return hasVisualSlot || hasCuriousSummary(manifest.id)
+        case 'workshop':
+          return hasWorkshopBody
+        case 'exercises':
+          return hasExercisesSlot
+        case 'references':
+          return hasReferences
+        case 'tools':
+          return hasTools
+        default:
+          return true
+      }
+    }
+    // Embedded in the simulation: Learn, Visual and Workshop only.
+    const embeddedKeeps = (value: string) => !embedded || !HIDE_IN_SIM.has(value)
+    return orderModuleTabs(declaredTabs)
+      .filter((t) => keep(t.value) && embeddedKeeps(t.value))
+      .map((t) => t.value)
+  }, [
+    declaredTabs,
+    hasVisualSlot,
+    hasExercisesSlot,
+    manifest.id,
+    hasWorkshopBody,
+    hasReferences,
+    hasTools,
+    embedded,
+  ])
+  // An address that names a tab this module does not show (an old link, or a tab that is empty)
+  // lands on Learn.
+  const shownTab = shownTabValues.includes(activeTab) ? activeTab : 'learn'
+  useEffect(() => {
+    if (shownTab !== activeTab) setActiveTab(shownTab)
+  }, [shownTab, activeTab, setActiveTab])
+  const tabsBaseId = useId().replace(/:/g, '')
 
   // P2.2 — headline progress + track momentum, read from the same store the
   // catalog ModuleCard uses (workshop steps for workshop modules, else learn
@@ -691,9 +730,15 @@ export const ModuleShell = ({
     <LearnPathPicker manifest={manifest} compact={activeTab === 'workshop'} />
   ) : null
 
-  const tabs = manifest.tabs ?? STANDARD_TABS
-  const present = new Set(tabs.map((t) => t.value))
-  const barTabs = tabs.map((t) => (t.value === 'workshop' ? { ...t, hasDot: workshopDot } : t))
+  const present = new Set<string>(shownTabValues)
+  const barTabs = shownTabValues.map((value) => ({
+    slug: moduleTabSlug(value),
+    label: (declaredTabs.find((t) => t.value === value) ?? { label: value }).label,
+    dot: value === 'workshop' && workshopDot ? true : undefined,
+  }))
+  const tabId = (slug: string) => `${tabsBaseId}-tab-${slug}`
+  const panelId = (slug: string) => `${tabsBaseId}-panel-${slug}`
+  const activeSlug = moduleTabSlug(shownTab)
 
   // The Workshop tab body, shared by the desktop tab strip and (Wave D,
   // 2026-09-18) the phone shell for modules on MOBILE_WORKSHOP_READY.
@@ -809,11 +854,25 @@ export const ModuleShell = ({
             </ul>
           </nav>
         )}
-        <Tabs value={activeTab} onValueChange={handleTabChange}>
-          <ModuleTabBar tabs={barTabs} value={activeTab} onValueChange={handleTabChange} />
-
-          {present.has('learn') && (
-            <TabsContent value="learn">
+        <div>
+          <PageTabBar
+            tabs={barTabs}
+            value={activeSlug}
+            onChange={(slug) => {
+              const value = moduleTabFromParam(slug)
+              if (value) handleTabChange(value)
+            }}
+            label="Module sections"
+            tabId={tabId}
+            panelId={panelId}
+          />
+          <div
+            role="tabpanel"
+            id={panelId(activeSlug)}
+            aria-labelledby={tabId(activeSlug)}
+            className="mt-4"
+          >
+            {shownTab === 'learn' && (
               <LearnReader moduleId={manifest.id} showMap={!embedded && !iframeEmbedded}>
                 {learnRaw !== undefined ? (
                   resolve(learnRaw)
@@ -821,36 +880,29 @@ export const ModuleShell = ({
                   <GlossaryAutoWrap>{resolve(learn)}</GlossaryAutoWrap>
                 )}
               </LearnReader>
-            </TabsContent>
-          )}
-          {present.has('visual') && (
-            <TabsContent value="visual">
-              {visual !== undefined ? resolve(visual) : <ModuleVisualTab moduleId={manifest.id} />}
-            </TabsContent>
-          )}
-          {workshopBody && <TabsContent value="workshop">{workshopBody}</TabsContent>}
-          {present.has('exercises') && (
-            <TabsContent value="exercises">{resolve(exercises)}</TabsContent>
-          )}
-          {present.has('references') && (
-            <TabsContent value="references">
-              <ModuleReferencesTab moduleId={manifest.id} />
-            </TabsContent>
-          )}
-          {present.has('tools') && (
-            <TabsContent value="tools">
-              {toolsIntro ? (
-                <p className="mb-3 text-sm text-muted-foreground" data-testid="tools-intro">
-                  {toolsIntro}
-                </p>
-              ) : null}
-              <ModuleMigrateTab
-                moduleId={manifest.id}
-                itemFilter={toolFilter ? (item) => toolFilter(item, activePathId) : undefined}
-              />
-            </TabsContent>
-          )}
-        </Tabs>
+            )}
+            {shownTab === 'visual' &&
+              (visual !== undefined ? resolve(visual) : <ModuleVisualTab moduleId={manifest.id} />)}
+            {shownTab === 'workshop' && workshopBody}
+            {shownTab === 'exercises' && (
+              <ModuleExercisesTab moduleId={manifest.id}>{resolve(exercises)}</ModuleExercisesTab>
+            )}
+            {shownTab === 'references' && <ModuleReferencesTab moduleId={manifest.id} />}
+            {shownTab === 'tools' && (
+              <>
+                {toolsIntro ? (
+                  <p className="mb-3 text-sm text-muted-foreground" data-testid="tools-intro">
+                    {toolsIntro}
+                  </p>
+                ) : null}
+                <ModuleMigrateTab
+                  moduleId={manifest.id}
+                  itemFilter={toolFilter ? (item) => toolFilter(item, activePathId) : undefined}
+                />
+              </>
+            )}
+          </div>
+        </div>
         {!embedded && !iframeEmbedded ? <ModuleCommentsMount moduleId={manifest.id} /> : null}
         {/* WS22 Stage 3 (2026-08-21) — module→module relations, computed from the
           `track`/`frameworkPhase`/`taxonomy` tags the manifests already carry.

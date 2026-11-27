@@ -468,6 +468,10 @@ export interface GridCard {
     state?: unknown
     /** Data attributes on the action (a catalogue's opener marker). */
     dataAttrs?: Record<`data-${string}`, string>
+    /** The action is a toggle (a card that is picked or not): it carries `aria-pressed` and, when on, the primary look. */
+    pressed?: boolean
+    /** `data-workshop-target` of the action, for the guided cues that point at it. */
+    targetId?: string
   }
   /** Marks the card the page has picked: highlighted and `aria-current`. */
   selected?: boolean
@@ -477,10 +481,12 @@ export interface GridCard {
 
 export interface CardGridProps extends BlockBase {
   cards: GridCard[]
+  /** 1 gives every card the full width, for a page whose one card is a figure. Default: a grid. */
+  columns?: 1
 }
 
 /** StickerCard cards, one action each; one column on a phone. */
-export function CardGrid({ cards, ...frame }: CardGridProps) {
+export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
   const inRouter = useInRouterContext()
   const linkClass =
     'type-button text-primary-legible underline underline-offset-4 min-h-[44px] inline-flex items-center'
@@ -490,7 +496,9 @@ export function CardGrid({ cards, ...frame }: CardGridProps) {
       status={frame.status ?? (cards.length === 0 ? 'empty' : 'ready')}
       emptyThing={frame.emptyThing ?? 'cards'}
     >
-      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <ul
+        className={cn('grid grid-cols-1 gap-4', columns !== 1 && 'md:grid-cols-2 xl:grid-cols-3')}
+      >
         {cards.map((c) => (
           <StickerCard
             as="li"
@@ -529,8 +537,11 @@ export function CardGrid({ cards, ...frame }: CardGridProps) {
                   </a>
                 ) : (
                   <RoleButton
+                    emphasis={c.action.pressed ? 'primary' : 'secondary'}
                     onClick={c.action.onClick}
                     aria-label={c.action.ariaLabel}
+                    aria-pressed={c.action.pressed}
+                    data-workshop-target={c.action.targetId}
                     {...c.action.dataAttrs}
                   >
                     {c.action.label}
@@ -706,32 +717,50 @@ export function TimelineLanes({ lanes, onOpen, ...frame }: TimelineLanesProps) {
 export interface WizardOption {
   value: string
   label: string
+  /** The id of the line that describes this option, read with it by assistive technology. */
+  describedBy?: string
+  /** The option's input, for moving focus to it. */
+  inputRef?: React.Ref<HTMLInputElement>
 }
 
 export interface WizardStepProps extends BlockBase {
   step: number
   total: number
   question: string
-  options: WizardOption[]
+  /** The choices of a single-choice step. A step that asks for a different kind of answer (several
+   *  at once, a card to pick) leaves them out and puts its control in `body`. */
+  options?: WizardOption[]
   /** The chosen value; Continue is disabled until one is chosen. Back keeps the answer. */
-  value: string | null
-  onChange: (value: string) => void
+  value?: string | null
+  onChange?: (value: string) => void
   onContinue: () => void
   onBack?: () => void
   /** The last step says Finish. */
   last?: boolean
+  /** What the last step says instead of Finish ("Start"): the verb of what it begins. */
+  finishLabel?: string
+  /** The step's own control or a line about the choice, under the options (or in their place). */
+  body?: React.ReactNode
+  /** Whether Continue is on. Default: a value has been chosen. A `body` step says when its answer is enough. */
+  canContinue?: boolean
+  /** `data-workshop-target` of the Continue button, for the guided cues that point at it. */
+  continueTarget?: string
 }
 
 export function WizardStep({
   step,
   total,
   question,
-  options,
-  value,
+  options = [],
+  value = null,
   onChange,
   onContinue,
   onBack,
   last,
+  finishLabel,
+  body,
+  canContinue,
+  continueTarget,
   ...frame
 }: WizardStepProps) {
   const name = React.useId()
@@ -742,28 +771,38 @@ export function WizardStep({
       </p>
       <fieldset className="flex flex-col gap-2">
         <legend className="type-body font-semibold mb-2">{question}</legend>
-        <div role="radiogroup" aria-label={question} className="flex flex-col gap-2">
-          {options.map((o) => (
-            <label
-              key={o.value}
-              className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-2xl border border-border bg-card px-4 py-2 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-solid"
-            >
-              <input
-                type="radio"
-                name={name}
-                value={o.value}
-                checked={value === o.value}
-                onChange={() => onChange(o.value)}
-              />
-              <span className="type-body">{o.label}</span>
-            </label>
-          ))}
-        </div>
+        {options.length > 0 && (
+          <div role="radiogroup" aria-label={question} className="flex flex-col gap-2">
+            {options.map((o) => (
+              <label
+                key={o.value}
+                className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-2xl border border-border bg-card px-4 py-2 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-solid"
+              >
+                <input
+                  ref={o.inputRef}
+                  type="radio"
+                  name={name}
+                  value={o.value}
+                  checked={value === o.value}
+                  aria-describedby={o.describedBy}
+                  onChange={() => onChange?.(o.value)}
+                />
+                <span className="type-body">{o.label}</span>
+              </label>
+            ))}
+          </div>
+        )}
+        {body}
       </fieldset>
       <div className="flex gap-2">
         {onBack && step > 1 && <RoleButton onClick={onBack}>{verbLabel('back')}</RoleButton>}
-        <RoleButton emphasis="primary" disabled={value === null} onClick={onContinue}>
-          {last ? verbLabel('finish') : verbLabel('continue')}
+        <RoleButton
+          emphasis="primary"
+          disabled={!(canContinue ?? value !== null)}
+          onClick={onContinue}
+          data-workshop-target={continueTarget}
+        >
+          {last ? (finishLabel ?? verbLabel('finish')) : verbLabel('continue')}
         </RoleButton>
       </div>
     </BlockFrame>

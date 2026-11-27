@@ -124,3 +124,20 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
 - 4.229.0 (catalog pages): `FilterRow` `search.focusToken` (raise the number to move focus to the search box).
 - 4.229.0: `StatTile.extra` (more lines under the hint) and `LaneItem.chips` (chips after a lane item's label), both optional. `RecordRow` is a list item with the button inside it (the same change the foundation branch makes). `AccordionGroup.mountClosed` (false mounts an item's content only while it is open). `GridCard.tag` (a `data-record-tag` on the card). `PageTab.workshopTarget` (a `data-workshop-target` for a guided tour). `DataColumn.phoneText` (the text a title or meta column shows on a phone when `render` returns more than text). `FilterRow` draws no facet group when `facets` is empty (a page whose facet is a row of tiles). `RecordViewer` stacks at the panel level (`z-panel`), above the top bar, so its first row is not hidden under it.
 - 4.229.0 (Migrate and operations pages): `Chip` takes an optional `title` (a hover note). `DataTable` takes optional `pageSize` and `total` (25 at a time with the list footer) and `printAll` (no height cap when printing). `TAB_KEY_ALIASES` gains the five Migrate tab keys. `GridCard` takes optional `selected`, `data` and `action.ariaLabel`. `StripStep` takes optional `data`. `StepStrip` takes optional `disabledIds`.
+- 4.229.0, Learn tabs and quiz (all optional; without them a part renders as before):
+  - `PageTab.dot`: a small in-progress mark, with the tab's title saying "In progress". `PageTabBar`
+    `tabId` and `panelId`: the ids of the tabs and the panel the selected tab controls
+    (`aria-controls`). Every tab carries `data-workshop-target="tab-<slug>"` for guided cues.
+  - `GridCard.action.ariaLabel`, `.pressed` (a toggle card: `aria-pressed`, primary look when on)
+    and `.targetId` (`data-workshop-target`). `CardGrid.columns={1}`: one full-width column.
+  - `WizardStep`: `options`, `value` and `onChange` may be left out when the step has a `body`;
+    `body`, `canContinue`, `finishLabel` (the word of the last step, "Start") and `continueTarget`.
+    `WizardOption.describedBy` and `.inputRef`.
+  - `WizardFooter.nextDisabled` and `.targets` (`data-workshop-target` of Back, Skip step, Run
+    step and Next).
+  - `RelatedItem.href` and `.external` (a row that is a link), `.extra` (chips and facts after the
+    title) and `.note` (a line under the row).
+  - `CheckYourself.controller` (the caller keeps the position, the picks and which answers are
+    checked: choose, then Check answer, then the options lock) and `.finish` (the button that
+    ends a run). `CheckQuestion.correctIds` (several right answers: check boxes), `.eyebrow` (a
+    line above the question) and `.after(correct)` (a link or a follow-up under the feedback).

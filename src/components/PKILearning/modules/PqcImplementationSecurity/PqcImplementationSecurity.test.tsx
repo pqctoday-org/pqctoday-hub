@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { moduleHasReferences } from '../../common/ModuleReferencesTab'
+import { moduleToolItems } from '../../common/ModuleMigrateTab'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -57,8 +59,8 @@ describe('PqcImplementationSecurity module (LM-081)', () => {
       'Visual',
       'Workshop',
       'Exercises',
-      'References',
-      'Tools & Products',
+      ...(moduleHasReferences('pqc-implementation-security', undefined) ? ['References'] : []),
+      ...(moduleToolItems('pqc-implementation-security').length > 0 ? ['Tools & Products'] : []),
     ]) {
       expect(screen.getByRole('tab', { name })).toBeInTheDocument()
     }

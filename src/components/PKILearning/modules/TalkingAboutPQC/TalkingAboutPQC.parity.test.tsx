@@ -4,6 +4,8 @@
  * the in-page description and the standard six-tab set render, and that the
  * Claim Checker reveals its explanation after a choice.
  */
+import { moduleHasReferences } from '../../common/ModuleReferencesTab'
+import { moduleToolItems } from '../../common/ModuleMigrateTab'
 import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -31,8 +33,8 @@ describe('Talking About PQC Accurately module render', () => {
       'Visual',
       'Workshop',
       'Exercises',
-      'References',
-      'Tools & Products',
+      ...(moduleHasReferences('talking-about-pqc', undefined) ? ['References'] : []),
+      ...(moduleToolItems('talking-about-pqc').length > 0 ? ['Tools & Products'] : []),
     ]) {
       expect(screen.getByRole('tab', { name })).toBeInTheDocument()
     }

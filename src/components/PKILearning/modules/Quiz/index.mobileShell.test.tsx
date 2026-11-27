@@ -227,14 +227,15 @@ describe('QuizModule on a phone: the final quiz offers a length choice (owner de
   })
 })
 
-describe('QuizModule on a desktop: "Quick" is not used for a different size than on the phone', () => {
-  it('the 5-minute button is called a short run, and sets the slider to 5 minutes (7 questions)', () => {
+describe('QuizModule on a desktop: lengths are 5, 15 and 45 minutes, and "Quick" is not used for a different size than on the phone', () => {
+  it('offers 5 minutes as a length (7 questions) and has no Quick button', () => {
     mockUseIsMobileShell.mockReturnValue(false)
     renderQuiz('/learn/quiz')
     expect(screen.queryByRole('button', { name: /Quick/i })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Short run (5 min)' }))
-    const slider = screen.getByLabelText('Quiz duration in minutes')
-    expect(slider).toHaveValue('5')
-    expect(slider).toHaveAttribute('aria-valuetext', '5 minutes, 7 questions')
+    // No role is set, so the setup opens on Time.
+    expect(screen.getByRole('radiogroup', { name: 'Time' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: '5 min · 7 questions' }))
+    expect(screen.getByRole('radio', { name: '5 min · 7 questions' })).toBeChecked()
+    expect(screen.getByText('7 questions from', { exact: false })).toBeInTheDocument()
   })
 })

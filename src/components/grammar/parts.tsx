@@ -102,6 +102,8 @@ export interface PageTab {
   count?: number
   /** Written as `data-workshop-target` on the tab, so a workshop cue can point at it. */
   workshopTarget?: string
+  /** A small mark that the tab holds work in progress; the tab's description says "In progress". */
+  dot?: boolean
 }
 
 export interface PageTabBarProps {
@@ -111,10 +113,22 @@ export interface PageTabBarProps {
   onChange: (slug: string) => void
   label: string
   className?: string
+  /** The id of a tab, when the page needs its own (two bars on one page, or a panel that names its tab). Default `tab-<slug>`. */
+  tabId?: (slug: string) => string
+  /** The id of the panel a tab controls. The selected tab then carries `aria-controls`; without it none is set. */
+  panelId?: (slug: string) => string
 }
 
 /** At most 6 tabs. `role="tablist"`: arrows, Home and End move; scrolls sideways on phones. */
-export function PageTabBar({ tabs, value, onChange, label, className }: PageTabBarProps) {
+export function PageTabBar({
+  tabs,
+  value,
+  onChange,
+  label,
+  className,
+  tabId,
+  panelId,
+}: PageTabBarProps) {
   const visible = tabs.filter((t) => !t.hidden)
   if (import.meta.env.DEV && visible.length > 6)
     throw new Error('A page has at most 6 tabs (handoff 4.1, part C)')
@@ -155,9 +169,11 @@ export function PageTabBar({ tabs, value, onChange, label, className }: PageTabB
             }}
             role="tab"
             type="button"
-            id={`tab-${t.slug}`}
+            id={tabId ? tabId(t.slug) : `tab-${t.slug}`}
             aria-selected={selected}
-            data-workshop-target={t.workshopTarget}
+            aria-controls={selected && panelId ? panelId(t.slug) : undefined}
+            title={t.dot ? 'In progress' : undefined}
+            data-workshop-target={t.workshopTarget ?? `tab-${t.slug}`}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(t.slug)}
             onKeyDown={(e) => onKeyDown(e, i)}
@@ -168,6 +184,13 @@ export function PageTabBar({ tabs, value, onChange, label, className }: PageTabB
           >
             {t.label}
             {t.count !== undefined && <span className="ml-1 font-semibold">{t.count}</span>}
+            {t.dot && (
+              <span
+                aria-hidden="true"
+                data-tab-dot
+                className="ml-1.5 inline-block size-1.5 rounded-full bg-primary align-middle"
+              />
+            )}
           </button>
         )
       })}

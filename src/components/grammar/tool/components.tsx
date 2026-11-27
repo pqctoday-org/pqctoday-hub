@@ -205,6 +205,10 @@ export interface WizardFooterProps {
   /** Next, or Finish on the last step (said once; completion is recorded by the caller). */
   onNext: () => void
   className?: string
+  /** Next (or Finish) is off, for a step the learner has not finished yet. The caller says why. */
+  nextDisabled?: boolean
+  /** `data-workshop-target` of each button, for the guided cues that point at them. */
+  targets?: Partial<Record<'back' | 'skip' | 'run' | 'next', string>>
 }
 
 /** Back · Skip step · Run step · Next / Finish, with "Step n of N". */
@@ -216,6 +220,8 @@ export function WizardFooter({
   onRunStep,
   onNext,
   className,
+  targets,
+  nextDisabled,
 }: WizardFooterProps) {
   const last = step >= total
   return (
@@ -223,14 +229,27 @@ export function WizardFooter({
       <p className="type-small mr-auto" aria-live="polite">
         Step {step} of {total}
       </p>
-      {onBack && step > 1 && <RoleButton onClick={onBack}>{verbLabel('back')}</RoleButton>}
+      {onBack && step > 1 && (
+        <RoleButton onClick={onBack} data-workshop-target={targets?.back}>
+          {verbLabel('back')}
+        </RoleButton>
+      )}
       {onSkip && !last && (
-        <RoleButton emphasis="quiet" onClick={onSkip}>
+        <RoleButton emphasis="quiet" onClick={onSkip} data-workshop-target={targets?.skip}>
           {verbLabel('skipStep')}
         </RoleButton>
       )}
-      {onRunStep && <RoleButton onClick={onRunStep}>{verbLabel('runStep')}</RoleButton>}
-      <RoleButton emphasis="primary" onClick={onNext}>
+      {onRunStep && (
+        <RoleButton onClick={onRunStep} data-workshop-target={targets?.run}>
+          {verbLabel('runStep')}
+        </RoleButton>
+      )}
+      <RoleButton
+        emphasis="primary"
+        onClick={onNext}
+        disabled={nextDisabled}
+        data-workshop-target={targets?.next}
+      >
         {last ? verbLabel('finish') : verbLabel('next')}
       </RoleButton>
     </div>
@@ -435,21 +454,76 @@ export interface CheckQuestion {
   options: { id: string; label: string }[]
   correctId: string
   explanation: string
+  /** More than one right answer: the options are check boxes, and the answer is the whole set. Overrides `correctId`. */
+  correctIds?: string[]
+  /** A line above the prompt: the topic and level. */
+  eyebrow?: string
+  /** Under the feedback once the answer is checked: a link to learn more, a follow-up check. */
+  after?: (correct: boolean) => React.ReactNode
 }
+
+/**
+ * The learner's side of a controlled Check yourself: the caller keeps the position, the picks and
+ * which answers are checked (a quiz keeps its score the same way). The learner chooses, then
+ * checks the answer; the options lock once it is checked.
+ */
+export interface CheckYourselfController {
+  /** The question showing, counting from 0. */
+  index: number
+  onIndexChange: (index: number) => void
+  /** What is picked on each question so far, checked or not. */
+  picked: Record<string, string[]>
+  onPick: (question: CheckQuestion, picked: string[]) => void
+  /** The questions whose answer has been checked. */
+  checked: Record<string, boolean>
+  onCheck: (question: CheckQuestion) => void
+}
+
+const sameSet = (a: string[], b: string[]) =>
+  a.length === b.length && [...a].sort().join('|') === [...b].sort().join('|')
 
 /** One card that pages "Question 1 of 2"; options in a fixed order; feedback after choosing. */
 export function CheckYourself({
   questions,
   className,
+  controller,
+  finish,
 }: {
   questions: CheckQuestion[]
   className?: string
+  /** Controlled: choose, then Check answer; the options lock once checked. Without it the feedback follows the choice. */
+  controller?: CheckYourselfController
+  /** On the last question, once its answer is checked: the button that ends the run ("See results"). */
+  finish?: { label: string; onClick: () => void }
 }) {
-  const [index, setIndex] = React.useState(0)
+  const [ownIndex, setOwnIndex] = React.useState(0)
   const [chosen, setChosen] = React.useState<Record<string, string>>({})
+  const index = controller ? controller.index : ownIndex
+  const setIndex = (i: number) => (controller ? controller.onIndexChange(i) : setOwnIndex(i))
   const q = questions[index]
   if (!q) return null
-  const picked = chosen[q.id]
+  const several = q.correctIds !== undefined
+  const pickedIds = controller
+    ? (controller.picked[q.id] ?? [])
+    : chosen[q.id]
+      ? [chosen[q.id]]
+      : []
+  const checked = controller ? Boolean(controller.checked[q.id]) : pickedIds.length > 0
+  const correct = several ? sameSet(pickedIds, q.correctIds ?? []) : pickedIds[0] === q.correctId
+  const last = index >= questions.length - 1
+  const pick = (id: string) => {
+    if (controller) {
+      if (checked) return
+      controller.onPick(
+        q,
+        several
+          ? pickedIds.includes(id)
+            ? pickedIds.filter((p) => p !== id)
+            : [...pickedIds, id]
+          : [id]
+      )
+    } else setChosen((c) => ({ ...c, [q.id]: id }))
+  }
   return (
     <section
       aria-label="Check yourself"
@@ -458,36 +532,74 @@ export function CheckYourself({
       <p className="type-eyebrow">
         Question {index + 1} of {questions.length}
       </p>
+      {q.eyebrow && <p className="type-small text-muted-foreground">{q.eyebrow}</p>}
       <p className="type-body font-semibold mt-1">{q.prompt}</p>
-      <div role="radiogroup" aria-label={q.prompt} className="mt-2 flex flex-col gap-2">
-        {q.options.map((o) => (
-          <label
-            key={o.id}
-            className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-2xl border border-border px-3 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight"
-          >
-            <input
-              type="radio"
-              name={q.id}
-              checked={picked === o.id}
-              onChange={() => setChosen((c) => ({ ...c, [q.id]: o.id }))}
-            />
-            <span className="type-body">{o.label}</span>
-          </label>
-        ))}
+      {several && <p className="type-small text-muted-foreground">Select all that apply</p>}
+      <div
+        role={several ? 'group' : 'radiogroup'}
+        aria-label={q.prompt}
+        className="mt-2 flex flex-col gap-2"
+      >
+        {q.options.map((o) => {
+          const on = pickedIds.includes(o.id)
+          const right = several ? (q.correctIds ?? []).includes(o.id) : o.id === q.correctId
+          return (
+            <label
+              key={o.id}
+              className={cn(
+                'flex min-h-[44px] cursor-pointer items-center gap-3 rounded-2xl border border-border px-3 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight',
+                controller && checked && 'cursor-default',
+                controller && checked && right && 'border-chip-ok-border bg-chip-ok-bg',
+                controller &&
+                  checked &&
+                  on &&
+                  !right &&
+                  'border-chip-critical-border bg-chip-critical-bg'
+              )}
+            >
+              <input
+                type={several ? 'checkbox' : 'radio'}
+                name={q.id}
+                checked={on}
+                disabled={controller ? checked : false}
+                onChange={() => pick(o.id)}
+              />
+              <span className="type-body">{o.label}</span>
+              {controller && checked && right && <span className="sr-only">(right answer)</span>}
+            </label>
+          )
+        })}
       </div>
-      {picked && (
-        <p role="status" className="type-small mt-2">
-          {picked === q.correctId ? 'Correct. ' : 'Not quite. '}
-          {q.explanation}
-        </p>
+      {checked && (
+        <div role="status" className="mt-2">
+          <p className="type-small">
+            {correct ? 'Correct. ' : 'Not quite. '}
+            {q.explanation}
+          </p>
+          {q.after?.(correct)}
+        </div>
       )}
-      <div className="mt-3 flex gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
         {index > 0 && (
-          <RoleButton onClick={() => setIndex((i) => i - 1)}>{verbLabel('back')}</RoleButton>
+          <RoleButton onClick={() => setIndex(index - 1)}>{verbLabel('back')}</RoleButton>
         )}
-        {index < questions.length - 1 && (
-          <RoleButton emphasis="primary" disabled={!picked} onClick={() => setIndex((i) => i + 1)}>
+        {controller && !checked && (
+          <RoleButton
+            emphasis="primary"
+            disabled={pickedIds.length === 0}
+            onClick={() => controller.onCheck(q)}
+          >
+            Check answer
+          </RoleButton>
+        )}
+        {!last && (!controller || checked) && (
+          <RoleButton emphasis="primary" disabled={!checked} onClick={() => setIndex(index + 1)}>
             {verbLabel('next')}
+          </RoleButton>
+        )}
+        {last && finish && controller && checked && (
+          <RoleButton emphasis="primary" onClick={finish.onClick}>
+            {finish.label}
           </RoleButton>
         )}
       </div>

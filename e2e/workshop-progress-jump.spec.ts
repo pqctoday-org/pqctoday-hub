@@ -44,36 +44,37 @@ for (const moduleId of modules) {
           await button.click()
         }
       )
-      const nav = page.getByRole('navigation', { name: 'Workshop steps', exact: true })
+      const nav = page.getByRole('list', { name: 'Workshop steps', exact: true })
       const shellNext = page.locator('[data-workshop-target="learn-stepper-next"]')
       const hasSharedStepper = (await shellNext.count()) === 1
       test.skip(
         !hasSharedStepper && !custom.includes(moduleId),
         'Uses a different workshop progression interface'
       )
-      const steps = nav.getByRole('button')
+      // The strip is a numbered list: the current step is marked on its item, a finished one says (done).
+      const steps = nav.getByRole('listitem')
       const first = steps.first()
       const last = steps.last()
-      const next = hasSharedStepper
-        ? shellNext
-        : page.getByRole('button', { name: /Next Step/ }).last()
+      const next = hasSharedStepper ? shellNext : page.getByRole('button', { name: 'Next' }).last()
       await expect(first).toHaveAttribute('aria-current', 'step', { timeout: 20_000 })
-      await last.click()
+      await last.getByRole('button').click()
       await expect(last).toHaveAttribute('aria-current', 'step')
-      await expect(nav.getByRole('button', { name: /\(completed\)/ })).toHaveCount(0)
+      await expect(nav.getByRole('button', { name: /\(done\)/ })).toHaveCount(0)
       if (hasSharedStepper) {
-        await expect(page.getByRole('button', { name: 'Complete Step', exact: true })).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Finish', exact: true })).toBeVisible()
       }
 
-      await first.click()
+      await first.getByRole('button').click()
       await next.click()
       await expect(steps.nth(1)).toHaveAttribute('aria-current', 'step')
-      await expect(first).toHaveAccessibleName(/\(completed\)/)
-      await expect(nav.getByRole('button', { name: /\(completed\)/ })).toHaveCount(1)
+      await expect(first.getByRole('button')).toHaveAccessibleName(/\(done\)/)
+      await expect(nav.getByRole('button', { name: /\(done\)/ })).toHaveCount(1)
       if (hasSharedStepper) {
         await page.reload()
-        await expect(first).toHaveAccessibleName(/\(completed\)/, { timeout: 20_000 })
-        await expect(nav.getByRole('button', { name: /\(completed\)/ })).toHaveCount(1)
+        await expect(first.getByRole('button')).toHaveAccessibleName(/\(done\)/, {
+          timeout: 20_000,
+        })
+        await expect(nav.getByRole('button', { name: /\(done\)/ })).toHaveCount(1)
       }
     })
   }

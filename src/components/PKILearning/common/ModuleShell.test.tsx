@@ -134,11 +134,18 @@ describe('ModuleShell', () => {
         { value: 'exercises', label: 'Exercises' },
       ],
     }
-    renderShell(<ModuleShell manifest={reduced} learn={<div>L</div>} exercises={<div>E</div>} />)
+    renderShell(
+      <ModuleShell
+        manifest={reduced}
+        learn={<div>L</div>}
+        exercises={<div>E</div>}
+        workshop={<div>W</div>}
+      />
+    )
     expect(screen.getByRole('tab', { name: 'Learn' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Workshop' })).toBeInTheDocument()
-    // Visual is the 2nd standard tab (always inline) — its absence proves exclusion.
-    expect(screen.queryByRole('button', { name: 'Visual' })).not.toBeInTheDocument()
+    // Visual is not in this module's tab set, so it has no tab.
+    expect(screen.queryByRole('tab', { name: 'Visual' })).not.toBeInTheDocument()
   })
 
   it('mounts the workshop stepper body when parts are supplied', () => {
@@ -268,7 +275,7 @@ describe('ModuleShell', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'PREFILL' }))
     expect(screen.getByText('VAL:PREFILL')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
     expect(screen.getByText('VAL:default')).toBeInTheDocument()
     confirmSpy.mockRestore()
   })
@@ -291,7 +298,7 @@ describe('ModuleShell', () => {
     const onReset = vi.fn()
     renderShell(onResetTree(onReset))
     fireEvent.click(screen.getByRole('button', { name: 'GO WORKSHOP' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
     expect(onReset).toHaveBeenCalledTimes(1)
     ok.mockRestore()
   })
@@ -301,7 +308,7 @@ describe('ModuleShell', () => {
     const onReset = vi.fn()
     renderShell(onResetTree(onReset))
     fireEvent.click(screen.getByRole('button', { name: 'GO WORKSHOP' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
     expect(onReset).not.toHaveBeenCalled()
     cancel.mockRestore()
   })
@@ -347,7 +354,7 @@ describe('ModuleShell', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'PREFILL' }))
     expect(screen.getByText('VAL:PREFILL')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
     // confirm cancelled -> prefill survives (reset is a no-op)
     expect(screen.getByText('VAL:PREFILL')).toBeInTheDocument()
     cancel.mockRestore()

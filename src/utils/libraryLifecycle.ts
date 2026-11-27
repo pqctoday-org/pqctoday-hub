@@ -105,6 +105,22 @@ export function parseLifecycleParam(raw: string | null | undefined): LifecycleLa
   return parseLifecycleLabel(raw)
 }
 
+/**
+ * The grammar's lifecycle chip word (family 2) for a library label, or null when the family has
+ * no word for it (Research Paper, Misc, Unverified): those show their own label as a category chip.
+ */
+export const LIFECYCLE_CHIP_WORD: Readonly<
+  Record<LifecycleLabel, 'Final' | 'Draft' | 'Expired' | 'Superseded' | null>
+> = {
+  Released: 'Final',
+  Draft: 'Draft',
+  Expired: 'Expired',
+  Historical: 'Superseded',
+  'Research Paper': null,
+  Misc: null,
+  Unverified: null,
+}
+
 export const LIFECYCLE_STYLES: Record<
   LifecycleLabel,
   { badge: string; label: string; dot: string }

@@ -1,16 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useRef, useState } from 'react'
+/**
+ * The Visual tab's data: each module's plain-language summary (curious-summary.md), its infographic
+ * alt text and its sample note, and the reader that splits a summary into the five explainer parts
+ * (handoff 6.2): In simple terms, What this is about, Why it matters, The key takeaway, What's
+ * happening. Read by ModuleVisualTab (the Visual tab).
+ */
 import { INFOGRAPHIC_IMAGE_REVISIONS } from '@/data/infographicImageRevisions'
-import { useOverlayEscape } from '@/hooks/useOverlayEscape'
-import FocusLock from 'react-focus-lock'
-import { createPortal } from 'react-dom'
-import { ChevronDown, ChevronUp, Lightbulb, X, ImageOff } from 'lucide-react'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import { usePersonaStore } from '../../../store/usePersonaStore'
-import { applyGlossaryToChildren } from '@/utils/parseGlossary'
-import { Button } from '@/components/ui/button'
-import { EmptyState } from '@/components/ui/empty-state'
 
 /**
  * Eagerly load all curious-summary.md files at bundle time.
@@ -92,7 +87,6 @@ const CURIOUS_INFOGRAPHIC_ALT_TEXT: Record<string, string> = {
 }
 
 export { INFOGRAPHIC_SAMPLE_ASSUMPTIONS } from '@/data/infographicSampleAssumptions'
-import { INFOGRAPHIC_SAMPLE_ASSUMPTIONS } from '@/data/infographicSampleAssumptions'
 
 const DIR_TO_MODULE_ID: Record<string, string> = {
   'Module1-Introduction': 'pqc-101',
@@ -205,272 +199,102 @@ for (const [filePath, content] of Object.entries(curiousVariantSummaries)) {
 /** Module ids that have a standard "In Simple Terms" summary (for tests). */
 export const curiousSummaryModuleIds = (): string[] => Object.keys(standardContentByModuleId)
 
-interface CuriousSummaryBannerProps {
-  moduleId: string
-  isFullPage?: boolean
+/** Whether the module has a Visual summary to show. A module without one has no Visual tab. */
+export const hasCuriousSummary = (moduleId: string): boolean =>
+  Object.prototype.hasOwnProperty.call(standardContentByModuleId, moduleId)
+
+/** The summary text of a module: the plain-language variant for a curious reader, else the standard one. */
+export function curiousSummaryText(moduleId: string, curious: boolean): string | undefined {
+  const own = Object.prototype.hasOwnProperty
+  const standard = own.call(standardContentByModuleId, moduleId)
+    ? standardContentByModuleId[moduleId] // eslint-disable-line security/detect-object-injection
+    : undefined
+  if (!curious) return standard
+  const variant = own.call(curiousContentByModuleId, moduleId)
+    ? curiousContentByModuleId[moduleId] // eslint-disable-line security/detect-object-injection
+    : undefined
+  return variant || standard
 }
 
-/**
- * Collapsible "In Simple Terms" banner shown above module tabs when
- * experienceLevel === 'curious'. Renders the module's curious-summary.md.
- */
-export const CuriousSummaryBanner = ({
-  moduleId,
-  isFullPage = false,
-}: CuriousSummaryBannerProps) => {
-  const experienceLevel = usePersonaStore((s) => s.experienceLevel)
-  const selectedPersona = usePersonaStore((s) => s.selectedPersona)
-  const isCuriousMode = experienceLevel === 'curious' || selectedPersona === 'curious'
-  const [expanded, setExpanded] = useState(true)
-  const [lightboxOpen, setLightboxOpen] = useState(false)
+/** The alt text of a module's infographic. */
+export const infographicAltText = (moduleId: string): string =>
+  CURIOUS_INFOGRAPHIC_ALT_TEXT[moduleId] || `Infographic in simple terms for ${moduleId}` // eslint-disable-line security/detect-object-injection
 
-  const lightboxRef = useRef<HTMLDivElement>(null)
-  useOverlayEscape(lightboxOpen, () => setLightboxOpen(false), { rootRef: lightboxRef })
-
-  const idealImgSrc = `/images/infographics/pqcstd_${moduleId}.png`
+/** The address of a module's infographic, with the revision that busts the image cache when the picture changes. */
+export function infographicSrc(moduleId: string): string {
   // Changed visuals need a new URL because image-cache is CacheFirst.
-  const imageRevision =
-    INFOGRAPHIC_IMAGE_REVISIONS[moduleId] ??
+  const revision =
+    INFOGRAPHIC_IMAGE_REVISIONS[moduleId] ?? // eslint-disable-line security/detect-object-injection
     (moduleId === 'ai-security-pqc'
       ? '65181ab040311ff4'
       : moduleId === 'merkle-tree-certs'
         ? 'c443553ff4dc196b'
         : 'pqcstd_v4')
+  return `/images/infographics/pqcstd_${moduleId}.png?v=${revision}`
+}
 
-  const [imgSrc, setImgSrc] = useState(idealImgSrc)
-  const [imgFailed, setImgFailed] = useState(false)
-  // Reset when the module changes (adjust-state-during-render pattern —
-  // avoids a cascading-render setState-in-effect).
-  const [prevIdealImgSrc, setPrevIdealImgSrc] = useState(idealImgSrc)
-  if (prevIdealImgSrc !== idealImgSrc) {
-    setPrevIdealImgSrc(idealImgSrc)
-    setImgSrc(idealImgSrc)
-    setImgFailed(false)
+/** The explainer parts after "In simple terms", in the order they show. */
+export const EXPLAINER_PARTS = [
+  { key: 'about', label: 'What this is about', headings: ['what this is about'] },
+  { key: 'why', label: 'Why it matters', headings: ['why it matters'] },
+  { key: 'takeaway', label: 'The key takeaway', headings: ['the key takeaway'] },
+  { key: 'happening', label: "What's happening", headings: ["what's happening"] },
+] as const
+
+export type ExplainerPartKey = (typeof EXPLAINER_PARTS)[number]['key']
+
+export interface ExplainerSection {
+  heading: string
+  body: string
+}
+
+export interface Explainer {
+  /** The text before the first heading: it belongs to "In simple terms". */
+  intro: string
+  /** The four named parts that this summary has, in the fixed order. A part the summary lacks is absent, never empty. */
+  parts: { key: ExplainerPartKey; label: string; body: string }[]
+  /** Sections whose heading is not one of the four, kept in the order written so no text is lost. */
+  extras: ExplainerSection[]
+}
+
+const normHeading = (h: string) =>
+  h
+    .trim()
+    .toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'")
+
+/** Splits a summary at its `##` and `###` headings (the title line and any heading inside a code fence are not headings). */
+export function readExplainer(markdown: string): Explainer {
+  const text = markdown.replace(/^#\s+.+\n+/, '')
+  const sections: ExplainerSection[] = []
+  const intro: string[] = []
+  let current: { heading: string; lines: string[] } | null = null
+  let fenced = false
+  for (const line of text.split('\n')) {
+    if (/^\s*```/.test(line)) fenced = !fenced
+    const m = !fenced ? /^#{2,3}\s+(.+?)\s*$/.exec(line) : null
+    if (m) {
+      if (current)
+        sections.push({ heading: current.heading, body: current.lines.join('\n').trim() })
+      current = { heading: m[1], lines: [] }
+    } else if (current) current.lines.push(line)
+    else intro.push(line)
   }
-
-  const handleImgError = () => {
-    // Single-variant policy: only pqcstd_*.png is shipped. No fallback chain —
-    // a module without its infographic hides the visual pane entirely rather
-    // than rendering a broken image.
-    setImgFailed(true)
+  if (current) sections.push({ heading: current.heading, body: current.lines.join('\n').trim() })
+  const parts: Explainer['parts'] = []
+  const used = new Set<ExplainerSection>()
+  for (const p of EXPLAINER_PARTS) {
+    const hit = sections.find(
+      (s) => !used.has(s) && (p.headings as readonly string[]).includes(normHeading(s.heading))
+    )
+    if (hit && hit.body) {
+      used.add(hit)
+      parts.push({ key: p.key, label: p.label, body: hit.body })
+    }
   }
-
-  if (!isCuriousMode && !isFullPage) return null
-
-  const content = isCuriousMode
-    ? curiousContentByModuleId[moduleId] || standardContentByModuleId[moduleId] // eslint-disable-line security/detect-object-injection
-    : standardContentByModuleId[moduleId] // eslint-disable-line security/detect-object-injection
-  if (!content) {
-    // On the standalone Visual tab (isFullPage) a missing summary would render
-    // an empty tab — show a purposeful empty state instead. The inline curious
-    // banner still collapses to nothing.
-    return isFullPage ? (
-      <EmptyState
-        icon={<ImageOff size={32} />}
-        title="No visual summary yet"
-        description="This module doesn't have an infographic or plain-language summary yet."
-      />
-    ) : null
+  return {
+    intro: intro.join('\n').trim(),
+    parts,
+    extras: sections.filter((s) => !used.has(s) && s.body),
   }
-
-  // Strip the H1 title — we render our own heading
-  const body = content.replace(/^#\s+.+\n+/, '')
-  const altText =
-    CURIOUS_INFOGRAPHIC_ALT_TEXT[moduleId] || `Infographic in simple terms for ${moduleId}`
-  const sampleNote = INFOGRAPHIC_SAMPLE_ASSUMPTIONS[moduleId] // eslint-disable-line security/detect-object-injection
-
-  return (
-    <div
-      className={
-        isFullPage
-          ? 'w-full overflow-x-hidden'
-          : 'glass-panel border-l-4 border-l-warning/50 mb-3 overflow-hidden'
-      }
-    >
-      {!isFullPage && (
-        <Button
-          variant="ghost"
-          type="button"
-          onClick={() => setExpanded((e) => !e)}
-          className="flex items-center justify-between w-full px-4 py-3 text-left"
-        >
-          <span className="flex items-center gap-2 text-sm font-semibold text-warning">
-            <Lightbulb size={16} className="shrink-0" />
-            In Simple Terms
-          </span>
-          {expanded ? (
-            <ChevronUp size={16} className="text-muted-foreground shrink-0" />
-          ) : (
-            <ChevronDown size={16} className="text-muted-foreground shrink-0" />
-          )}
-        </Button>
-      )}
-
-      {(expanded || isFullPage) && (
-        <div className={isFullPage ? '' : 'px-4 pb-4 -mt-1'}>
-          {/* Mobile Layout: Full-width visual stacked above In Simple Terms */}
-          <div className="md:hidden flex flex-col gap-y-4">
-            {!imgFailed && (
-              <div className="w-full bg-muted/30 rounded-lg border border-border p-2 sm:p-3 flex flex-col items-center">
-                <Button
-                  variant="ghost"
-                  type="button"
-                  onClick={() => setLightboxOpen(true)}
-                  className="block w-full p-0 h-auto bg-transparent hover:bg-transparent cursor-zoom-in"
-                  aria-label="View infographic full size"
-                >
-                  <img
-                    src={`${imgSrc}?v=${imageRevision}`}
-                    alt={altText}
-                    loading="lazy"
-                    onError={handleImgError}
-                    className="w-full h-auto max-h-[60vh] object-contain rounded-md shadow-md"
-                  />
-                </Button>
-                <p className="text-center text-[11px] text-muted-foreground mt-1.5">
-                  Tap image to zoom
-                </p>
-                {sampleNote && (
-                  <div
-                    data-testid="infographic-sample-assumptions"
-                    className="mt-2.5 w-full rounded-md border border-primary/25 bg-card/80 p-2.5 text-left text-xs text-muted-foreground"
-                  >
-                    <p className="font-semibold text-foreground">{sampleNote.title}</p>
-                    <p className="mt-0.5 leading-relaxed">{sampleNote.assumptions}</p>
-                  </div>
-                )}
-              </div>
-            )}
-
-            <div className="overflow-x-auto">
-              <div className="prose prose-sm max-w-none text-muted-foreground prose-headings:text-foreground prose-headings:text-sm prose-headings:font-semibold prose-p:text-sm prose-p:leading-relaxed prose-strong:text-foreground prose-ul:text-sm prose-li:text-sm">
-                <h3 className="text-base font-bold text-foreground mb-3 border-b border-border pb-2 mt-0 flex items-center gap-2">
-                  <Lightbulb size={18} className="text-warning" />
-                  In Simple Terms
-                </h3>
-                <ReactMarkdown
-                  remarkPlugins={[remarkGfm]}
-                  components={{
-                    p({ children, ...props }) {
-                      return <p {...props}>{applyGlossaryToChildren(children)}</p>
-                    },
-                    li({ children, ...props }) {
-                      return <li {...props}>{applyGlossaryToChildren(children)}</li>
-                    },
-                  }}
-                >
-                  {body}
-                </ReactMarkdown>
-              </div>
-            </div>
-          </div>
-
-          {/* Desktop Layout: Visual on left, In Simple Terms on right */}
-          <div
-            className={
-              imgFailed ? 'hidden md:block' : 'hidden md:grid md:grid-cols-[6fr_4fr] gap-x-6'
-            }
-          >
-            {/* Left: Infographic */}
-            {!imgFailed && (
-              <div className="w-full bg-muted/30 rounded-lg border border-border p-3 flex flex-col items-center self-start">
-                <Button
-                  variant="ghost"
-                  type="button"
-                  onClick={() => setLightboxOpen(true)}
-                  className="block w-full p-0 h-auto bg-transparent hover:bg-transparent cursor-zoom-in"
-                  aria-label="View infographic full size"
-                >
-                  <img
-                    src={`${imgSrc}?v=${imageRevision}`}
-                    alt={altText}
-                    loading="lazy"
-                    onError={handleImgError}
-                    className="w-full h-auto object-contain rounded-md shadow-md"
-                  />
-                </Button>
-                <p className="text-center text-[11px] text-muted-foreground mt-2">
-                  Click image to zoom
-                </p>
-                {sampleNote && (
-                  <div
-                    data-testid="infographic-sample-assumptions"
-                    className="mt-2.5 w-full rounded-md border border-primary/25 bg-card/80 p-2.5 text-left text-xs text-muted-foreground"
-                  >
-                    <p className="font-semibold text-foreground">{sampleNote.title}</p>
-                    <p className="mt-0.5 leading-relaxed">{sampleNote.assumptions}</p>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Right: In Simple Terms */}
-            <div className="overflow-x-auto">
-              <div className="prose prose-sm max-w-none text-muted-foreground prose-headings:text-foreground prose-headings:text-sm prose-headings:font-semibold prose-p:text-sm prose-p:leading-relaxed prose-strong:text-foreground prose-ul:text-sm prose-li:text-sm">
-                <h3 className="text-lg font-bold text-foreground mb-4 border-b border-border pb-2 mt-0 flex items-center gap-2">
-                  <Lightbulb size={20} className="text-warning" />
-                  In Simple Terms
-                </h3>
-                <ReactMarkdown
-                  remarkPlugins={[remarkGfm]}
-                  components={{
-                    p({ children, ...props }) {
-                      return <p {...props}>{applyGlossaryToChildren(children)}</p>
-                    },
-                    li({ children, ...props }) {
-                      return <li {...props}>{applyGlossaryToChildren(children)}</li>
-                    },
-                  }}
-                >
-                  {body}
-                </ReactMarkdown>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {lightboxOpen &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <FocusLock returnFocus className="contents">
-            <div
-              ref={lightboxRef}
-              className="fixed inset-0 embed-backdrop z-dialog bg-card/95 backdrop-blur-sm flex items-center justify-center p-4"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Infographic full view"
-            >
-              {/* Invisible backdrop — clicking outside the image closes the lightbox */}
-              <Button
-                variant="ghost"
-                type="button"
-                className="absolute inset-0 w-full h-full p-0 rounded-none bg-transparent hover:bg-transparent cursor-default"
-                onClick={() => setLightboxOpen(false)}
-                aria-label="Close infographic"
-                tabIndex={-1}
-              />
-              <img
-                src={`${imgSrc}?v=${imageRevision}`}
-                alt={altText}
-                className="relative z-10 max-w-full max-h-[90vh] object-contain rounded-md select-none"
-                style={{ touchAction: 'pinch-zoom' }}
-              />
-              <Button
-                variant="ghost"
-                className="absolute top-4 right-4 z-10 text-foreground hover:text-foreground/70 hover:bg-muted/30"
-                onClick={() => setLightboxOpen(false)}
-                aria-label="Close infographic"
-              >
-                <X size={24} />
-              </Button>
-              <p className="absolute bottom-4 left-0 right-0 z-10 text-center text-xs text-muted-foreground pointer-events-none">
-                Pinch to zoom · Tap outside to close
-              </p>
-            </div>
-          </FocusLock>,
-          document.body
-        )}
-    </div>
-  )
 }

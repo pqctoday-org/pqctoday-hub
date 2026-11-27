@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { logModuleTabSwitch } from '@/utils/analytics'
 import { useEmbeddedLearn } from '@/components/PKILearning/embeddedLearnContext'
 import { REORDERED_WORKSHOP_STEPS } from '@/components/PKILearning/manifest/moduleRedirects'
+import { moduleTabFromParam, moduleTabSlug } from '@/components/PKILearning/manifest/moduleTabs'
 
 /**
  * Parses ?tab= and ?step= from the current URL for module deep-linking.
@@ -28,8 +29,11 @@ export function getModuleDeepLink(
   } = opts
   const params = new URLSearchParams(window.location.search)
 
+  // The address names a tab by the slug of its label (`tools-products`); the older value (`tools`)
+  // still works. Either way the module gets the tab's value.
   const tabParam = params.get('tab')
-  const initialTab = tabParam && validTabs.includes(tabParam) ? tabParam : defaultTab
+  const tabValue = moduleTabFromParam(tabParam) ?? tabParam
+  const initialTab = tabValue && validTabs.includes(tabValue) ? tabValue : defaultTab
 
   const stepParam = params.get('step')
   let initialStep = 0
@@ -49,8 +53,9 @@ export function getModuleDeepLink(
 
 /**
  * Keeps URL search params (?tab=, ?step=, ?flow=) in sync with module navigation state.
- * Uses replaceState to avoid polluting browser history. No-op when the module is
- * embedded in the simulation (writing to window.location would corrupt the sim URL).
+ * Opening another tab adds a history entry (Back returns to the tab before); every other change
+ * replaces the entry. No-op when the module is embedded in the simulation (writing to
+ * window.location would corrupt the sim URL).
  */
 export function useSyncDeepLink(
   tab: string,
@@ -60,13 +65,16 @@ export function useSyncDeepLink(
 ) {
   const isEmbed = useEmbeddedLearn()
   const isMounted = useRef(false)
+  const previousTab = useRef(tab)
 
   useEffect(() => {
     if (isEmbed) return
     const url = new URL(window.location.href)
+    const tabChanged = isMounted.current && previousTab.current !== tab
+    previousTab.current = tab
 
     if (tab !== defaultTab) {
-      url.searchParams.set('tab', tab)
+      url.searchParams.set('tab', moduleTabSlug(tab))
     } else {
       url.searchParams.delete('tab')
     }
@@ -96,7 +104,13 @@ export function useSyncDeepLink(
       url.searchParams.delete('flow')
     }
 
-    window.history.replaceState(window.history.state, '', url.toString())
+    // A tab change adds an entry unless the address already says so (Back and Forward set the tab
+    // from the address, and the address then matches).
+    if (tabChanged && url.toString() !== window.location.href) {
+      window.history.pushState(window.history.state, '', url.toString())
+    } else {
+      window.history.replaceState(window.history.state, '', url.toString())
+    }
 
     // Track tab switches — skip the initial mount (deep-link or default)
     if (isMounted.current) {
