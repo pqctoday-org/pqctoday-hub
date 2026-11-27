@@ -11,14 +11,61 @@
  *   B5  no "-$", no "yr" or "mo" glued to a number, no M/D/YYYY
  *   B6  every number on a stat tile carries an Origin chip
  *   B7  every input has an accessible name (axe `label`)
+ *   B8  the worked-example numbers of the two KPI tools equal the live calculation for the sample
+ *
+ * It also pins the archetype behaviour of round 2: the start actions of the frame (Load sample and
+ * Seed from my assessment), the evidence chip on every checklist item, the address keys of each
+ * archetype (?mode, ?step, ?group, ?cell, ?lens, ?view, ?open), the pinned Save and the setup
+ * sheet on a phone.
  */
 import { expect } from '@playwright/test'
 import { injectAxe, checkA11y } from 'axe-playwright'
 import { test } from './fixtures/blockAnalytics'
+import { openSetup } from './helpers/setupSheet'
 import { TOOL_ROUTE_META } from '../src/seo/toolRouteMeta.generated'
 
 const BUSINESS_TOOL_ROUTES = TOOL_ROUTE_META.filter((route) => route.kind === 'business-tool')
 const SNAPSHOT_TOOL = 'crypto-vulnerability-watch'
+
+/**
+ * Tools whose inputs the reader's assessment does not fill: they offer no "Seed from my assessment"
+ * (their starting rows are the Hub sample, or the reader's own Migrate selection). Every other tool
+ * offers it, disabled with a Needs data cue until an assessment is complete.
+ */
+const NO_ASSESSMENT_INPUT = new Set([
+  'raci-builder',
+  'vendor-scorecard',
+  'supply-chain-matrix',
+  'deployment-playbook',
+  'management-tools-audit',
+  'crypto-vulnerability-watch',
+  'program-charter',
+  'infra-modernization-planner',
+  'refresh-cycle-alignment',
+  'accelerated-execution-profile',
+  'data-at-rest-strategy',
+])
+
+/** Tools that show an evidence chip on every checklist item. */
+const CHECKLIST_ITEM_TOOLS = [
+  'audit-checklist',
+  'deployment-playbook',
+  'infra-modernization-planner',
+  'migration-verification',
+]
+
+/** Tools built on the shared form: the Edit and Preview lens is ?mode=. */
+const MODE_TOOLS = [
+  'board-pitch',
+  'policy-generator',
+  'contract-clause',
+  'stakeholder-comms',
+  'hybrid-transition-planner',
+  'mti-negotiator',
+  'crypto-api-refactor-audit',
+  'cloud-responsibility-matrix',
+  'audit-checklist',
+]
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -55,6 +102,15 @@ for (const scheme of ['light', 'dark'] as const) {
           timeout: 20_000,
         })
         await expect(page.getByRole('button', { name: 'Download ▾' })).toHaveCount(1)
+      }
+      // Start actions: every tool that a completed assessment can fill offers the seed action, and with
+      // no assessment it is disabled and says why.
+      const seed = page.getByRole('button', { name: 'Seed from my assessment', exact: true })
+      if (NO_ASSESSMENT_INPUT.has(route.path.split('/').pop() ?? '')) {
+        await expect(seed).toHaveCount(0)
+      } else {
+        await expect(seed).toBeDisabled()
+        await expect(page.locator('[data-seed-needs-data]')).toHaveCount(1)
       }
       const main = page.locator('main')
       // B3
@@ -95,6 +151,27 @@ for (const scheme of ['light', 'dark'] as const) {
             .map((t) => (t.textContent ?? '').slice(0, 40))
         )
       expect(bare, 'a stat tile has no Origin chip').toEqual([])
+      const bareTiles = await page
+        .locator('[data-stat-tile]')
+        .evaluateAll((tiles) =>
+          tiles
+            .filter((t) => !t.querySelector('[data-chip-family="origin"]'))
+            .map((t) => (t.textContent ?? '').slice(0, 40))
+        )
+      expect(bareTiles, 'a numeric tile has no Origin chip').toEqual([])
+      // The management-tools audit marks each of its categories with an evidence chip.
+      if (route.path.endsWith('management-tools-audit')) {
+        expect(await main.locator('[data-chip-family="evidence"]').count()).toBeGreaterThanOrEqual(
+          7
+        )
+      }
+      // Checklist items carry an evidence chip.
+      if (CHECKLIST_ITEM_TOOLS.includes(route.path.split('/').pop() ?? '')) {
+        const items = await main.locator('input[type="checkbox"]').count()
+        const chips = await main.locator('[data-chip-family="evidence"]').count()
+        expect(items).toBeGreaterThan(0)
+        expect(chips, 'a checklist item has no evidence chip').toBeGreaterThanOrEqual(items)
+      }
       // The practice box is gone from the tool page.
       await expect(
         page.getByText('Practice: policy scope, algorithm use and retention risk')
@@ -120,10 +197,146 @@ test.describe('phone', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth
       )
       expect(overflow, `${route.path} widens the phone viewport`).toBeLessThanOrEqual(1)
+      // The record bar's Save is pinned full width at the foot of the screen.
+      const pinned = page.locator('[data-pinned-save]')
+      if ((await pinned.count()) > 0) {
+        const box = await pinned.first().boundingBox()
+        expect(box, `${route.path} pinned Save has a box`).not.toBeNull()
+        expect(box!.width).toBeGreaterThanOrEqual(380)
+        expect(box!.y + box!.height).toBeGreaterThanOrEqual(844 - 120)
+      }
       await injectAxe(page)
       await checkA11y(page, 'main', {
         axeOptions: { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] } },
       })
+    })
+  }
+})
+
+test.describe('archetype address keys', () => {
+  for (const tool of MODE_TOOLS) {
+    test(`${tool}: ?mode=preview shows the preview lens and Edit returns`, async ({ page }) => {
+      await page.goto(`/business/tools/${tool}?mode=preview`)
+      await expect(page.locator('h1')).toHaveCount(1, { timeout: 30_000 })
+      await expect(page.getByRole('button', { name: 'Preview', exact: true })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      )
+      await page.getByRole('button', { name: 'Edit', exact: true }).click()
+      await expect(page).not.toHaveURL(/mode=/)
+      await expect(page.getByRole('button', { name: 'Edit', exact: true })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      )
+    })
+  }
+
+  for (const tool of [
+    'hybrid-transition-planner',
+    'mti-negotiator',
+    'crypto-api-refactor-audit',
+    'cloud-responsibility-matrix',
+  ]) {
+    test(`${tool}: ?step=2 opens the second step and Back returns to the first`, async ({
+      page,
+    }) => {
+      await page.goto(`/business/tools/${tool}?step=2`)
+      await expect(page.locator('h1')).toHaveCount(1, { timeout: 30_000 })
+      const steps = page.locator('ol[data-block="12"] li')
+      await expect(steps.nth(1)).toHaveAttribute('aria-current', 'step')
+      await page.getByRole('button', { name: 'Back', exact: true }).click()
+      await expect(page).not.toHaveURL(/step=/)
+      await expect(steps.nth(0)).toHaveAttribute('aria-current', 'step')
+    })
+  }
+
+  test('audit-checklist: ?group= opens that group, one at a time', async ({ page }) => {
+    await page.goto('/business/tools/audit-checklist?group=policy-governance')
+    await expect(page.locator('h1')).toHaveCount(1, { timeout: 30_000 })
+    const open = page.locator('main h4 button[aria-expanded="true"]')
+    await expect(open).toHaveCount(1)
+    await expect(open).toContainText('Policy & Governance')
+  })
+
+  test('raci-builder: choosing a cell puts it in the address and the detail row restores on reload', async ({
+    page,
+  }) => {
+    await page.goto('/business/tools/raci-builder')
+    await page.getByRole('button', { name: /Crypto Inventory — CISO:/ }).click()
+    await expect(page).toHaveURL(/cell=crypto-inventory\.ciso/)
+    await page.reload()
+    await expect(page.locator('[data-cell-detail]')).toContainText('Crypto Inventory — CISO')
+  })
+
+  test('compliance-timeline: the country filter is a facet pill kept in ?lens=', async ({
+    page,
+  }) => {
+    await page.goto('/business/tools/compliance-timeline')
+    await page.getByRole('button', { name: 'Load sample', exact: true }).click()
+    await expect(page).toHaveURL(/lens=us%2Ceu|lens=us,eu/)
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'United States', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+  })
+
+  test('kpi tools: ?view=architect shows the architect lens', async ({ page }) => {
+    await page.goto('/business/tools/kpi-dashboard?view=architect')
+    await expect(page.getByText('Weighted scorecard — architect lens.')).toBeVisible({
+      timeout: 30_000,
+    })
+  })
+
+  test('vendor-scorecard: ?open= expands that dimension', async ({ page }) => {
+    await page.goto('/business/tools/vendor-scorecard?open=pqc-roadmap')
+    await expect(page.locator('h1')).toHaveCount(1, { timeout: 30_000 })
+    await expect(page.locator('main button[aria-expanded="true"]').first()).toBeVisible()
+  })
+})
+
+test('B8: the KPI worked examples quote what the tool computes for the sample', async ({
+  page,
+}) => {
+  // The dashboard quotes its Executive-lens score: the tool shows the same number after the sample loads.
+  await page.goto('/business/tools/kpi-dashboard')
+  await expect(page.locator('h1')).toHaveCount(1, { timeout: 30_000 })
+  await page.getByRole('button', { name: 'More', exact: true }).first().click()
+  const example = page.locator('p', { hasText: /^Worked example:/ })
+  await expect(example).toContainText('/100 under the Executive lens')
+  const quoted = /Overall Score appears \((\d+)\/100 under the Executive lens\)/.exec(
+    await example.innerText()
+  )
+  expect(quoted, 'the example names its score').not.toBeNull()
+  await page.getByRole('button', { name: 'Load sample baseline' }).click()
+  await expect(page.locator('main')).toContainText(
+    new RegExp(`Overall Score\\s*${quoted?.[1]}\\s*/100`)
+  )
+
+  // Both KPI examples have every figure filled in from the live data: no token is left as written.
+  for (const tool of ['kpi-dashboard', 'kpi-tracker']) {
+    await page.goto(`/business/tools/${tool}`)
+    await expect(page.locator('h1')).toHaveCount(1, { timeout: 30_000 })
+    await page.getByRole('button', { name: 'More', exact: true }).first().click()
+    const text = await page.locator('p', { hasText: /^Worked example:/ }).innerText()
+    expect(text, `${tool}: an example token is left unfilled`).not.toMatch(/\{\{|\}\}/)
+    expect(text, `${tool}: the coverage figure is filled`).toMatch(/\d+% scored-value coverage/)
+  }
+})
+
+test.describe('phone setup sheet', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+  for (const tool of ['cost-model-explorer', 'cost-of-inaction']) {
+    test(`${tool}: the inputs are one setup row that opens as a sheet`, async ({ page }) => {
+      await page.goto(`/business/tools/${tool}`)
+      await expect(page.locator('h1')).toHaveCount(1, { timeout: 30_000 })
+      await expect(page.getByRole('button', { name: /^Setup · \d+ settings/ })).toBeVisible()
+      await expect(page.getByRole('slider').first()).toHaveCount(0)
+      await openSetup(page)
+      await expect(page.getByRole('dialog', { name: 'Setup' })).toBeVisible()
+      await expect(page.getByRole('slider').first()).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog', { name: 'Setup' })).toHaveCount(0)
     })
   }
 })

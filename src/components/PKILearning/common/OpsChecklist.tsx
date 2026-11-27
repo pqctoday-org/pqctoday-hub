@@ -223,15 +223,16 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
         title={title}
         hideTitle
         openId={
-          sections.find((x) => slugify(x.title) === urlGroup)?.title ?? sections[0]?.title ?? null
+          sections.map((x) => slugify(x.title)).find((id) => id === urlGroup) ??
+          (sections[0] ? slugify(sections[0].title) : null)
         }
         onOpenChange={(id) =>
-          setUrlGroup(id === null || id === sections[0]?.title ? null : slugify(id))
+          setUrlGroup(id === null || (sections[0] && id === slugify(sections[0].title)) ? null : id)
         }
         items={sections.map((section) => {
           const sectionChecked = section.items.filter((i) => checkedItems.has(i.id)).length
           return {
-            id: section.title,
+            id: slugify(section.title),
             title: (
               <>
                 <span>{section.title}</span>
