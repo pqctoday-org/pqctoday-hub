@@ -54,18 +54,12 @@ const LESSON_IDS = readdirSync(MODULES_DIR)
   .filter((id): id is string => Boolean(id) && id !== 'quiz' && id !== 'assess')
 
 /**
- * Lessons outside the 38 that still hold a section over the budget (found 26 Nov 2026). Each needs
- * its subsections wrapped as the 38 were; the list can only shrink.
+ * Lessons outside the 38 that still hold a section over the budget. Empty since the seven found on
+ * 26 Nov 2026 (email-signing, stateful-signatures, pqc-hw-acceleration, homomorphic-encryption,
+ * custody-threats-controls, custody-governance, ai-crypto-attacks) were wrapped as the 38 were; a
+ * lesson added here needs the same wrapping, and the list can only shrink.
  */
-const TALL_OUTSIDE_THE_38: Record<string, string[]> = {
-  'email-signing': ['smime', 'cms'],
-  'stateful-signatures': ['state'],
-  'pqc-hw-acceleration': ['our-arm-work', 'gpu-asic-npu'],
-  'homomorphic-encryption': ['fhe-schemes'],
-  'custody-threats-controls': ['case-studies', 'combinations', 'mpc-plus-hsm'],
-  'custody-governance': ['evaluation-questions', 'regulatory-requirements', 'insurance-and-audit'],
-  'ai-crypto-attacks': ['ai-cryptanalysis'],
-}
+const TALL_OUTSIDE_THE_38: Record<string, string[]> = {}
 
 async function openLesson(page: Page, slug: string, query = '') {
   await page.goto(`/learn/${slug}${query}`)
@@ -190,6 +184,54 @@ test.describe('section budget (D2): 1,800 px at 1440 x 900, or steps that each f
           over.filter((o) => !allowed.some((a) => o.startsWith(`${a} `))),
           'sections over the budget that are not on the list'
         ).toEqual([])
+    })
+  }
+})
+
+/** The approved takeaways, by lesson record id and section id, read from the data module. */
+const TAKEAWAY_KEYS = [
+  ...readFileSync(join(ROOT, 'src/data/learnTakeaways.ts'), 'utf8').matchAll(
+    /^\s*'(LM-\d+)\/s:([^']+)':/gm
+  ),
+].map((m) => ({ lm: m[1], section: m[2] }))
+
+/** Lessons that draw one section at a time, so only the section in view can show its takeaway. */
+const ONE_AT_A_TIME = ['pqc-101']
+
+test.describe('approved takeaways: each shows once, at the end of its own section', () => {
+  const lessonByLm = new Map(lessonRecords.map((r) => [r.id, slugOf(r)]))
+  const lms = [...new Set(TAKEAWAY_KEYS.map((k) => k.lm))]
+  test('every takeaway names a lesson of the knowledge file', () => {
+    expect(TAKEAWAY_KEYS.length).toBe(181)
+    for (const lm of lms) expect(lessonByLm.has(lm), lm).toBe(true)
+  })
+  for (const lm of lms) {
+    const slug = lessonByLm.get(lm) as string
+    const sections = TAKEAWAY_KEYS.filter((k) => k.lm === lm).map((k) => k.section)
+    test(`${slug}: ${sections.length} takeaways`, async ({ page }) => {
+      test.setTimeout(90_000)
+      await seedHub(page, { persona: 'developer' })
+      const slotOf = (section: string) =>
+        page.locator(
+          `[data-section-id="${section}"] [data-slot="takeaway"], section[id="${section}"] [data-slot="takeaway"]`
+        )
+      // pqc-101 draws one section at a time: a link to a section opens it.
+      if (ONE_AT_A_TIME.includes(slug)) {
+        for (const section of sections) {
+          await openLesson(page, slug, `?section=${section}`)
+          await expect(slotOf(section), `takeaway of ${section}`).toHaveCount(1)
+          await expect(page.locator('[data-slot="takeaway"]')).toHaveCount(1)
+        }
+        return
+      }
+      await openLesson(page, slug)
+      for (const section of sections) {
+        await expect(slotOf(section), `takeaway of ${section}`).toHaveCount(1)
+        await expect(slotOf(section).locator('[data-fixed-line="provenance"]')).toHaveText(
+          '✓ Reviewed by PQC Today'
+        )
+      }
+      await expect(page.locator('[data-slot="takeaway"]')).toHaveCount(sections.length)
     })
   }
 })
@@ -425,14 +467,19 @@ test.describe('open by default, and the slots that wait for text', () => {
     })
   }
 
-  test('no takeaway, no check and no fold switch is shown while none is written or switched on', async ({
+  test('no check and no fold switch is shown while none is written or switched on; each approved takeaway shows with its provenance line', async ({
     page,
   }) => {
     test.setTimeout(90_000)
     await seedHub(page, { persona: 'developer' })
     await openLesson(page, 'quantum-threats')
-    await expect(page.locator('[data-slot="takeaway"]')).toHaveCount(0)
-    await expect(page.locator('[data-section-slots]')).toHaveCount(0)
+    // crqc, hndl and security-levels have an approved takeaway; the lesson's other sections have none.
+    await expect(page.locator('[data-slot="takeaway"]')).toHaveCount(3)
+    for (const slot of await page.locator('[data-slot="takeaway"]').all()) {
+      await expect(slot.locator('[data-fixed-line="provenance"]')).toHaveText(
+        '✓ Reviewed by PQC Today'
+      )
+    }
     await expect(page.getByRole('region', { name: 'Check yourself' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'One section at a time' })).toHaveCount(0)
   })
@@ -483,6 +530,11 @@ test.describe('axe, both themes, desktop and phone', () => {
     'platform-eng-pqc',
     'qkd',
     'secure-boot-pqc',
+    // the seven lessons whose tall sections were wrapped in subsections (steps)
+    'email-signing',
+    'stateful-signatures',
+    'pqc-hw-acceleration',
+    'ai-crypto-attacks',
   ]
   for (const slug of AXE_LESSONS) {
     for (const theme of ['light', 'dark'] as const) {
@@ -507,4 +559,63 @@ test.describe('axe, both themes, desktop and phone', () => {
       }
     }
   }
+})
+
+test.describe('the Visual tab: "✓ Reviewed by PQC Today" under the summary', () => {
+  const AXE = {
+    axeOptions: { runOnly: { type: 'tag' as const, values: ['wcag2a', 'wcag2aa'] } },
+    includedImpacts: ['critical', 'serious'] as ('critical' | 'serious')[],
+  }
+  for (const slug of ['tls-basics', 'pqc-101', 'custody-governance', 'pqc-hw-acceleration']) {
+    for (const theme of ['light', 'dark'] as const) {
+      for (const [name, size] of [
+        ['desktop', DESKTOP],
+        ['phone', PHONE],
+      ] as const) {
+        test(`${slug} ${theme} ${name}`, async ({ page }) => {
+          test.setTimeout(90_000)
+          await page.setViewportSize(size)
+          await seedHub(page, { persona: 'developer', theme })
+          await page.goto(`/learn/${slug}?tab=visual`)
+          // the phone page also holds the lesson's takeaways, so the line is looked for in the Visual summary
+          const line = page
+            .getByTestId('visual-explainer')
+            .locator('[data-fixed-line="provenance"]')
+          await expect(line).toHaveCount(1, { timeout: 60_000 })
+          await expect(line).toHaveText('✓ Reviewed by PQC Today')
+          await injectAxe(page)
+          await checkA11y(page, 'main', AXE)
+        })
+      }
+    }
+  }
+})
+
+test.describe('the Learn page: ?tab= opens the same view as ?mode=', () => {
+  for (const [mode, name] of [
+    ['browse', 'All modules'],
+    ['guided', 'Guided routing'],
+    ['mypath', 'Recommended order'],
+    ['journey', 'Your journey'],
+  ] as const) {
+    test(`?tab=${mode} and ?mode=${mode} both open ${name}`, async ({ page }) => {
+      test.setTimeout(90_000)
+      await seedHub(page, { persona: 'developer' })
+      for (const key of ['tab', 'mode']) {
+        await page.goto(`/learn?${key}=${mode}`)
+        await expect(page.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true', {
+          timeout: 60_000,
+        })
+      }
+    })
+  }
+
+  test('choosing a view from ?tab= writes ?mode= and no ?tab=', async ({ page }) => {
+    test.setTimeout(90_000)
+    await seedHub(page, { persona: 'developer' })
+    await page.goto('/learn?tab=journey')
+    await page.getByRole('button', { name: 'All modules' }).click({ timeout: 60_000 })
+    await expect(page).toHaveURL(/[?&]mode=browse/)
+    expect(new URL(page.url()).searchParams.has('tab')).toBe(false)
+  })
 })
