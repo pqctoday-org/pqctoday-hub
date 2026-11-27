@@ -1207,6 +1207,7 @@ export const ThreatsDashboard: React.FC<{
   }
   const richRow = (t: ThreatItem) => {
     const atRisk = cryptoFieldDisplay(t.cryptoAtRisk, 6)
+    const recordType = THREAT_RECORD_TYPE_LABELS[getThreatRecordType(t)]
     const fresh: ChipProps | null =
       t.status === 'New'
         ? { family: 'freshness', word: 'New' }
@@ -1217,12 +1218,14 @@ export const ThreatsDashboard: React.FC<{
       tag: t.threatId,
       title: rowTitle(t),
       titleFromSummary: threatTitle(t).fromSummary,
-      before: <Chip family="category" word={THREAT_RECORD_TYPE_LABELS[getThreatRecordType(t)]} />,
+      before: <Chip family="category" word={isPhone ? 'Threat' : recordType} />,
       // Line 2 is the ID and the industry, then the summary; the source and the date are behind the expand.
       meta: [t.threatId, t.industry],
       metaLimit: 2,
       summary: t.description,
-      chips: (
+      chips: isPhone ? (
+        <Chip {...severityChipProps(t.criticality)} />
+      ) : (
         <>
           {fresh && <Chip {...fresh} />}
           <Chip {...severityChipProps(t.criticality)} />
@@ -1234,6 +1237,14 @@ export const ThreatsDashboard: React.FC<{
       details: (
         <>
           <div className="flex flex-wrap items-center gap-1.5">
+            {isPhone && (
+              <>
+                <Chip family="category" word={recordType} />
+                {fresh && <Chip {...fresh} />}
+                <Chip {...classChipProps(t)} />
+                {lensMark(t)}
+              </>
+            )}
             <Chip family="category" word={tierOf(t).label} />
             <TrustScoreBadge resourceType="threats" resourceId={t.threatId} size="sm" />
           </div>

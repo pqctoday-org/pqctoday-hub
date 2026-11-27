@@ -111,19 +111,23 @@ export function PatentsInsightsCharts({ patents, onFilter, selectedYear = null }
   const hasClassical = yearRows.rows.some((r) => r.classical > 0)
   const first = yearRows.rows[0]?.year
   const last = yearRows.rows[yearRows.rows.length - 1]?.year
+  const filingBars = yearRows.rows.map(({ year, pqc, classical }) => ({
+    label: String(year),
+    value: pqc + classical,
+  }))
+  const peakCount = Math.max(0, ...filingBars.map(({ value }) => value))
+  const peakYears = new Intl.ListFormat('en-GB').format(
+    filingBars.filter(({ value }) => value === peakCount).map(({ label }) => label)
+  )
 
   return (
     <>
       <ChartPanel
         title="Patents by filing year"
         hideTitle={false}
-        aside={
-          yearRows.rows.length > 0
-            ? `${yearRows.counted.toLocaleString('en-GB')} catalogue record${yearRows.counted === 1 ? '' : 's'} with filing year · ${first}–${last}`
-            : undefined
-        }
+        aside={first === last ? first?.toString() : `${first}–${last}`}
         layout="columns"
-        bars={yearRows.rows.map((r) => ({ label: String(r.year), value: r.pqc + r.classical }))}
+        bars={filingBars}
         table={
           hasClassical
             ? {
@@ -137,6 +141,14 @@ export function PatentsInsightsCharts({ patents, onFilter, selectedYear = null }
         }
         note={
           <>
+            {peakCount > 0 && (
+              <>
+                {yearRows.counted.toLocaleString('en-GB')} catalogue record
+                {yearRows.counted === 1 ? '' : 's'} with filing year. The largest single-year count
+                is {peakCount.toLocaleString('en-GB')} ({peakYears}
+                ).{' '}
+              </>
+            )}
             {yearRows.excluded > 0 && (
               <>
                 {yearRows.excluded.toLocaleString('en-GB')} selected catalogue record
