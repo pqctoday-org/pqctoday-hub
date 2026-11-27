@@ -1,96 +1,37 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { Scale, ExternalLink } from 'lucide-react'
-import { Link } from 'react-router'
+import { ExternalLink } from 'lucide-react'
 import { useScrollToHash } from '@/hooks/useScrollToHash'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { NumberedProse, NumberedSection, PageHeader } from '@/components/grammar'
 
 // Bump this date whenever a substantive edit is made to this file.
 const EFFECTIVE_DATE = 'October 4, 2026'
 const LAST_UPDATED = 'November 26, 2026'
 
-const TOC_SECTIONS = [
-  { number: 1, slug: 'acceptance', title: 'Acceptance of Terms' },
-  { number: 2, slug: 'license', title: 'License' },
-  {
-    number: 3,
-    slug: 'educational-disclaimer',
-    title: 'Educational Purpose and Cryptographic Disclaimer',
-  },
-  { number: 4, slug: 'export-compliance', title: 'Export Compliance and Sanctions' },
-  { number: 5, slug: 'acceptable-use', title: 'Acceptable Use' },
-  { number: 6, slug: 'no-warranty', title: 'No Warranty' },
-  { number: 7, slug: 'limitation-of-liability', title: 'Limitation of Liability' },
-  { number: 8, slug: 'third-party-content', title: 'Third-Party Content and Attribution' },
-  { number: 9, slug: 'intellectual-property', title: 'Intellectual Property' },
-  { number: 10, slug: 'privacy-analytics', title: 'Privacy and Analytics' },
-  { number: 11, slug: 'modifications', title: 'Modifications' },
-  { number: 12, slug: 'governing-law', title: 'Governing Law' },
-  { number: 13, slug: 'contact', title: 'Contact' },
-] as const
-
-function Section({
-  number,
-  slug,
-  title,
-  children,
-}: {
-  number: number
-  slug: string
-  title: string
-  children: React.ReactNode
-}) {
-  return (
-    <section
-      id={`terms-${slug}`}
-      tabIndex={-1}
-      className="glass-panel p-6 scroll-mt-20 focus-visible:ring-2 focus-visible:ring-primary"
-    >
-      <h2 className="text-lg font-semibold mb-4 font-display text-heading">
-        {number}. {title}
-      </h2>
-      <div className="space-y-3 text-sm leading-relaxed text-secondary">{children}</div>
-    </section>
-  )
-}
-
 export function TermsView() {
   useScrollToHash({ focusTarget: true })
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          <Scale className="text-primary shrink-0" size={28} aria-hidden="true" />
-          <h1 className="text-2xl font-bold font-display text-heading">Terms of Service</h1>
-        </div>
-        <p className="text-muted-foreground text-sm">
-          Legal terms governing the use of PQC Today and its embedded cryptographic software
-        </p>
-        <p className="text-xs text-muted-foreground mt-2">
-          Effective Date: {EFFECTIVE_DATE} &middot; Last Updated: {LAST_UPDATED}
-        </p>
-        <PersonaPageNote route="/terms" className="mt-4" />
-        <p className="text-xs text-muted-foreground mt-1">
-          This document is updated when the platform&apos;s terms materially change; see the date
-          above.
-        </p>
-      </div>
+    <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
+      <PageHeader
+        title="Terms of Service"
+        titleClassName="page-title"
+        summary={
+          <>
+            Legal terms governing the use of PQC Today and its embedded cryptographic software
+            <span className="type-small mt-2 block">
+              Effective Date: {EFFECTIVE_DATE} &middot; Last Updated: {LAST_UPDATED}
+            </span>
+          </>
+        }
+      />
+      <PersonaPageNote route="/terms" />
+      <p className="type-small text-muted-foreground">
+        This document is updated when the platform&apos;s terms materially change; see the date
+        above.
+      </p>
 
-      <nav aria-label="Table of contents" className="glass-panel p-4 mb-6">
-        <h2 className="text-sm font-semibold mb-2 font-display text-heading">Contents</h2>
-        <ol className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-sm list-decimal list-inside">
-          {TOC_SECTIONS.map((s) => (
-            <li key={s.slug}>
-              <Link to={`#terms-${s.slug}`} className="text-accent hover:underline">
-                {s.title}
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </nav>
-
-      <div className="space-y-4">
-        <Section number={1} slug="acceptance" title="Acceptance of Terms">
+      <NumberedProse title="Terms of Service" oldAnchorPrefix="terms-">
+        <NumberedSection number={1} slug="acceptance" title="Acceptance of Terms">
           <p>
             These Terms of Service (&ldquo;Terms&rdquo;) apply to your use of the PQC Today website
             at{' '}
@@ -110,9 +51,9 @@ export function TermsView() {
             Terms. Your rights to use, copy, modify and distribute it come from its licence (section
             2), and these Terms add no conditions to it.
           </p>
-        </Section>
+        </NumberedSection>
 
-        <Section number={2} slug="license" title="License">
+        <NumberedSection number={2} slug="license" title="License">
           <p>
             The Platform&apos;s source code is licensed under the{' '}
             <strong>GNU Affero General Public License v3.0 (AGPL-3.0-only)</strong>, with a
@@ -128,9 +69,9 @@ export function TermsView() {
             </a>
             . Nothing in these Terms restricts rights granted under the AGPL-3.0.
           </p>
-        </Section>
+        </NumberedSection>
 
-        <Section
+        <NumberedSection
           number={3}
           slug="educational-disclaimer"
           title="Educational Purpose and Cryptographic Disclaimer"
@@ -162,9 +103,13 @@ export function TermsView() {
               information, not professional legal, security, or regulatory advice.
             </li>
           </ul>
-        </Section>
+        </NumberedSection>
 
-        <Section number={4} slug="export-compliance" title="Export Compliance and Sanctions">
+        <NumberedSection
+          number={4}
+          slug="export-compliance"
+          title="Export Compliance and Sanctions"
+        >
           <div className="space-y-4">
             <p className="text-xs bg-accent/10 border border-accent/30 rounded px-3 py-2">
               Encryption export controls depend on the item, its distribution and the parties and
@@ -247,9 +192,9 @@ export function TermsView() {
               </p>
             </div>
           </div>
-        </Section>
+        </NumberedSection>
 
-        <Section number={5} slug="acceptable-use" title="Acceptable Use">
+        <NumberedSection number={5} slug="acceptable-use" title="Acceptable Use">
           <p>When using the website, you agree not to:</p>
           <ul className="list-disc pl-5 space-y-1">
             <li>
@@ -269,9 +214,9 @@ export function TermsView() {
             PQC Today, LLC does not endorse use of the Platform to develop weapons, conduct
             surveillance, or violate human rights.
           </p>
-        </Section>
+        </NumberedSection>
 
-        <Section number={6} slug="no-warranty" title="No Warranty">
+        <NumberedSection number={6} slug="no-warranty" title="No Warranty">
           <p className="uppercase font-medium text-foreground">
             The Platform is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo; without
             warranties of any kind, express or implied, including but not limited to warranties of
@@ -283,18 +228,22 @@ export function TermsView() {
             ISO/IEC, and others. Content may be inaccurate, incomplete, or outdated. You should
             independently verify all information before making decisions based on it.
           </p>
-        </Section>
+        </NumberedSection>
 
-        <Section number={7} slug="limitation-of-liability" title="Limitation of Liability">
+        <NumberedSection number={7} slug="limitation-of-liability" title="Limitation of Liability">
           <p className="uppercase font-medium text-foreground">
             To the maximum extent permitted by law, the maintainers, contributors, and affiliates of
             PQC Today shall not be liable for any indirect, incidental, special, consequential, or
             punitive damages, or any loss of profits, data, or goodwill, arising from your use of or
             inability to use the Platform.
           </p>
-        </Section>
+        </NumberedSection>
 
-        <Section number={8} slug="third-party-content" title="Third-Party Content and Attribution">
+        <NumberedSection
+          number={8}
+          slug="third-party-content"
+          title="Third-Party Content and Attribution"
+        >
           <p>
             The Platform references and aggregates content from third-party organizations including
             but not limited to:
@@ -328,9 +277,9 @@ export function TermsView() {
             organizations. All trademarks, service marks, and trade names are the property of their
             respective owners.
           </p>
-        </Section>
+        </NumberedSection>
 
-        <Section number={9} slug="intellectual-property" title="Intellectual Property">
+        <NumberedSection number={9} slug="intellectual-property" title="Intellectual Property">
           <ul className="list-disc pl-5 space-y-1">
             <li>The Platform&apos;s source code is licensed under AGPL-3.0-only.</li>
             <li>
@@ -342,9 +291,9 @@ export function TermsView() {
               subject to their respective licenses and copyright terms.
             </li>
           </ul>
-        </Section>
+        </NumberedSection>
 
-        <Section number={10} slug="privacy-analytics" title="Privacy and Analytics">
+        <NumberedSection number={10} slug="privacy-analytics" title="Privacy and Analytics">
           <p>
             The Platform has no user accounts and no login credentials, and no server of its own
             that processes your data. All cryptographic operations and assessments run entirely in
@@ -398,24 +347,24 @@ export function TermsView() {
             assessments on your device. We do not receive it. It leaves your browser only if you
             share a report link.
           </p>
-        </Section>
+        </NumberedSection>
 
-        <Section number={11} slug="modifications" title="Modifications">
+        <NumberedSection number={11} slug="modifications" title="Modifications">
           <p>
             We reserve the right to modify these Terms at any time. Changes will be indicated by
             updating the &ldquo;Last Updated&rdquo; date. Continued use of the Platform after
             changes constitutes acceptance of the modified Terms.
           </p>
-        </Section>
+        </NumberedSection>
 
-        <Section number={12} slug="governing-law" title="Governing Law">
+        <NumberedSection number={12} slug="governing-law" title="Governing Law">
           <p>
             These Terms are governed by and construed in accordance with the laws of the State of
             Texas, United States, without regard to its conflict of law provisions.
           </p>
-        </Section>
+        </NumberedSection>
 
-        <Section number={13} slug="contact" title="Contact">
+        <NumberedSection number={13} slug="contact" title="Contact">
           <p>
             For questions about these Terms, please open a discussion on{' '}
             <a
@@ -429,14 +378,14 @@ export function TermsView() {
             </a>{' '}
             or contact the maintainers through the repository.
           </p>
-        </Section>
+        </NumberedSection>
+      </NumberedProse>
 
-        {/* Footer note */}
-        <p className="text-xs text-muted-foreground text-center pt-4 pb-8">
-          PQC Today is an open-source, community-driven educational platform. These Terms supplement
-          &mdash; and do not replace &mdash; the rights and obligations under the AGPL-3.0 license.
-        </p>
-      </div>
+      {/* Footer note */}
+      <p className="type-small pb-8 text-center text-muted-foreground">
+        PQC Today is an open-source, community-driven educational platform. These Terms supplement
+        &mdash; and do not replace &mdash; the rights and obligations under the AGPL-3.0 license.
+      </p>
     </div>
   )
 }
