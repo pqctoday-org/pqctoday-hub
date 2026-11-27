@@ -88,3 +88,8 @@ is block 12.
   argument of `rewriteRecordAliases`: old keys a page still uses as a filter are not rewritten to
   `?open=` (Timeline keeps `?country=`). New component `KnowledgeRecordViewer` (part H filled from
   the knowledge file by tag), with `relatedOf` and `toViewerRecord`.
+- 4.229.0 (catalog pages): `ChartPanel` `children` is optional; without it the `bars` show at every
+  width (a bar chart with values), not only on a phone.
+- 4.229.0 (catalog pages, fixes): `RecordRow` is an `li` that holds the `role="button"` row (a list
+  may only hold list items); the facet count no longer uses `opacity-80` (contrast on the
+  selected fill).

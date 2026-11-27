@@ -2,7 +2,7 @@
 import { useMemo } from 'react'
 import { Building2, Compass } from 'lucide-react'
 import type { Leader } from '@/data/leadersData'
-import { LEADER_CATEGORIES } from './LeaderCategorySidebar'
+import { LEADER_CATEGORIES } from './leadersConstants'
 import { Button } from '@/components/ui/button'
 
 // Why each contributor category can help a reader navigate the directory.

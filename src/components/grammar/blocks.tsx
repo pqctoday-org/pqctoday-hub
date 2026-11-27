@@ -292,8 +292,8 @@ export function StatTiles({ tiles, ...frame }: StatTilesProps) {
 /* ------------------------------------------------------------------ 5 Chart panel */
 
 export interface ChartPanelProps extends BlockBase {
-  /** The drawn chart. */
-  children: React.ReactNode
+  /** The drawn chart. Left out, `bars` show at every width instead of phones only. */
+  children?: React.ReactNode
   /** The same data as a real table; "Show as table" swaps it in. */
   table: { columns: string[]; rows: (string | number)[][] }
   /** The source line under the chart. */
@@ -344,9 +344,12 @@ export function ChartPanel({ children, table, source, bars, ...frame }: ChartPan
         </div>
       ) : (
         <>
-          <div className={cn(bars && 'max-md:hidden')}>{children}</div>
+          {children != null && <div className={cn(bars && 'max-md:hidden')}>{children}</div>}
           {bars && (
-            <ul className="flex flex-col gap-2 md:hidden" aria-label="Values">
+            <ul
+              className={cn('flex flex-col gap-2', children != null && 'md:hidden')}
+              aria-label="Values"
+            >
               {bars.map((b) => (
                 <li key={b.label} className="type-small">
                   <div className="flex justify-between">
