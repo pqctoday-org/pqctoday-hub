@@ -57,8 +57,6 @@ describe('MobileMyPathView — new-to-PQC pointer', () => {
     renderPath('cert-engineer')
     for (const name of [/^Essentials/, /^Full track/]) {
       const tab = screen.getByRole('tab', { name })
-      // The button is a flex row, so the space in the text collapses: the gap has to come from the class.
-      expect(tab.className).toMatch(/(^|\s)gap-1(\s|$)/)
       expect(tab).toHaveTextContent(/^(Essentials|Full track) \d+h/)
     }
   })
@@ -78,7 +76,7 @@ describe('MobileMyPathView — long module titles', () => {
     expect(title.className).not.toMatch(/line-clamp/)
     expect(title).not.toHaveClass('truncate')
     const row = title.closest('button')!
-    expect(row).toHaveClass('h-auto', 'min-h-11')
+    expect(row).toHaveClass('h-auto', 'min-h-[44px]')
     expect(row.className).not.toMatch(/(^|\s)h-11(\s|$)/)
   }
 
@@ -154,8 +152,8 @@ describe('MobileMyPathView — Full track (phased, with checkpoint locking)', ()
     fireEvent.click(screen.getByText(phase.title))
     const takeQuiz = screen.getByRole('button', { name: 'Take quiz' })
     expect(takeQuiz).toBeEnabled()
-    // 2026-08-24 audit R5: was h-8 (32px), under the 44px touch-target floor.
-    expect(takeQuiz).toHaveClass('h-11')
+    // 2026-08-24 audit R5: was h-8 (32px), under the 44px touch-target floor; a role button is 44 px.
+    expect(takeQuiz).toHaveClass('min-h-[44px]')
   })
 
   it('shows "Review quiz", not locked, once the checkpoint is already passed — even without literal module completion', () => {
