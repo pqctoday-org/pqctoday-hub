@@ -503,31 +503,23 @@ test("the real PKCS#11 call log and key table show this tab's own run activity",
   await page.getByRole('button', { name: /^Run$/ }).click()
   await expect(page.getByText(/ran in \d+\.\d\ds/)).toBeVisible({ timeout: 20000 })
 
-  // 2026-09-02 redesign (design_handoff_kmip_pkcs11_playground D3c): the
-  // Build tab no longer embeds its own log/key copies — ONE shared call log
-  // and key inventory live on the Inspect tab, and the "N calls · K keys —
-  // Inspect" chip on Build links straight there. Same regression guard,
-  // through the real path a visitor takes.
+  // The call log and key inventory are the tool frame's PKCS#11 panel (Calls and
+  // Keys, `?panel=calls`), fed by every Operate and Build surface. The
+  // "N calls · K keys" chip on Build opens it. Same regression guard, through
+  // the real path a visitor takes.
   await page.locator('[data-tour="pkcs-inspect-chip"]').click()
-  await expect(page.getByRole('tab', { name: 'Inspect', exact: true })).toHaveAttribute(
-    'aria-selected',
-    'true'
-  )
-  // Learn stays mounted (hidden) with its own lesson-mode log — scope to the
-  // visible Inspect panel, not the first DOM match.
-  await expect(page.getByText('PKCS#11 Call Log').locator('visible=true')).toBeVisible()
-  // Origin filter — only the calls the Build suite made.
-  await page.getByRole('button', { name: 'Build', exact: true }).click()
+  const panel = page.locator('[data-pkcs11-panel]')
+  await expect(panel.getByRole('tab', { name: 'Calls' })).toBeVisible()
   // A real function name from the default template's own generate/encrypt
   // steps — not just the panel chrome.
-  await expect(page.getByText(/C_GenerateKey|C_EncryptInit|C_SignInit/).first()).toBeVisible()
+  await expect(panel.getByText(/C_GenerateKey|C_EncryptInit|C_SignInit/).first()).toBeVisible()
 
-  // The key(s) the run just created, via the devSlot discovery scan — the
-  // registry labels discovered objects by key type (CKK_AES / CKK_ML_DSA).
-  await page.getByRole('tab', { name: 'Keys', exact: true }).click()
-  await expect(page.getByText('HSM Key Registry').locator('visible=true')).toBeVisible()
+  // The key(s) the run just created, via the devSlot discovery scan. The
+  // Keys tab lists them by the label the registry gave each discovered
+  // object.
+  await panel.getByRole('tab', { name: 'Keys' }).click()
   await expect(
-    page
+    panel
       .getByText(/CKK_AES|CKK_ML_DSA|AES-256-GCM key|ML-DSA-65/)
       .locator('visible=true')
       .first()

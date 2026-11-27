@@ -58,6 +58,7 @@ import {
   logLinesToOperations,
 } from '@/components/Playground/toolFrame/PlaygroundToolOutput'
 import { useToolParam } from '@/components/Playground/toolFrame/toolAddress'
+import { useToolSession } from '@/components/Playground/toolFrame/toolSession'
 import type { LogEntry } from '@/components/PKILearning/common/WorkshopOperationLog'
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -268,6 +269,22 @@ export const HybridSignatures: React.FC = () => {
   // rather than useHSM, so it does not inherit that hook's logging proxy —
   // without wrapping here, every PKCS#11 call it makes is invisible.
   const [pkcs11Log, setPkcs11Log] = useState<Pkcs11LogEntry[]>([])
+  // The frame's PKCS#11 panel (T9) lists this trace; outside a frame this does nothing.
+  const toolSession = useToolSession()
+  useEffect(() => {
+    if (pkcs11Log.length === 0) {
+      toolSession?.removeHsm('hybrid-signatures')
+      return
+    }
+    toolSession?.publishHsm('hybrid-signatures', {
+      log: pkcs11Log,
+      keys: [],
+      phase: 'session_open',
+      engine: 'rust',
+      error: null,
+    })
+  }, [toolSession, pkcs11Log])
+  useEffect(() => () => toolSession?.removeHsm('hybrid-signatures'), [toolSession])
 
   const [state, setState] = useState<Record<ConstructionId, ConstructionState>>({
     concatenation: {

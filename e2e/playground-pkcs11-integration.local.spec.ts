@@ -3,10 +3,12 @@
 // In-browser PKCS#11 integration validation for the hub playground.
 //
 // Every tool below imports real `hsm_*` helpers from src/wasm/softhsm and/or
-// renders a Pkcs11LogPanel — i.e. each one CLAIMS its crypto runs on the
-// WASM softhsm engine. This spec checks the claim the only way that counts:
-// drive the tool in a real browser and look for genuine C_* call names and
-// CK_RV return codes in the rendered log.
+// feeds the tool frame's PKCS#11 panel — i.e. each one CLAIMS its crypto runs
+// on the WASM softhsm engine. This spec checks the claim the only way that
+// counts: drive the tool in a real browser and look for genuine C_* call names
+// and CK_RV return codes in the frame's Calls tab, and for the keys in its Keys
+// tab. The frame's panel is the one place those are listed (the in-tool logs and
+// key tables at the foot of each page were removed).
 //
 // Why a generic multi-step driver rather than a per-tool script: most of
 // these are staged flows (generate key -> sign -> verify) where later steps
@@ -46,6 +48,11 @@ interface Tool {
    * looks inert and reports zero PKCS#11 activity.
    */
   uploadsFile?: boolean
+  /**
+   * False for tools that never kept a key table (the call log was their only
+   * trace), so the Keys tab is not asserted for them.
+   */
+  keys?: boolean
 }
 
 // Playground-reachable tools whose components claim PKCS#11.
@@ -95,9 +102,10 @@ const TOOLS: Tool[] = [
     id: 'hybrid-sigs',
     label: 'Hybrid Signature Spectrums',
     route: '/playground/hybrid-sigs',
-    // "Retry" is present because this tool's HSM init fails on load, leaving
-    // "Generate Key Pairs" disabled — retry first, then walk the flow.
-    steps: ['Retry', 'Generate Key Pairs', 'Sign', 'Verify'],
+    keys: false,
+    // "Try again" is present because this tool's HSM init fails on load, leaving
+    // "Generate key pair" disabled — retry first, then walk the flow.
+    steps: ['Try again', 'Generate key pair', 'Sign', 'Verify'],
   },
   {
     id: 'pki-workshop',
@@ -227,19 +235,44 @@ async function driveSteps(page: Page, steps: string[]): Promise<number> {
 }
 
 /**
- * Per-panel counts of CRYPTOGRAPHIC calls — the log minus session/slot/token
- * management. Raw log length is the wrong measure: useHSM's initialize()
- * emits ~18 setup calls on mount, and a panel that only appears partway
- * through a flow brings all of them with it, so its arrival alone would read
- * as "the tool did 18 calls' worth of work".
+ * What the frame's PKCS#11 panel holds, read from its own data attributes
+ * (counts come from everything the engine recorded, not from the rows painted):
+ * the cryptographic calls (the frame's own split, which leaves out session,
+ * slot and token management) and the keys. Raw call counts are the wrong
+ * measure: useHSM's initialize() emits ~18 setup calls on mount, so only the
+ * growth across the driven flow counts as the tool's own work.
  */
-async function readLogEntries(page: Page): Promise<number[]> {
-  return page
-    .locator('[data-testid="pkcs11-log-panel"]')
-    .evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-pkcs11-crypto-entries') ?? 0)))
+interface FrameState {
+  /** Present once an engine session has published anything. */
+  present: boolean
+  calls: number
+  cryptoCalls: number
+  keys: number
+}
+async function readFrameState(page: Page): Promise<FrameState> {
+  const el = page.locator('[data-testid="pkcs11-frame"]').first()
+  if (!(await el.count())) return { present: false, calls: 0, cryptoCalls: 0, keys: 0 }
+  const num = async (name: string) => Number((await el.getAttribute(name)) ?? 0)
+  return {
+    present: true,
+    calls: await num('data-pkcs11-calls'),
+    cryptoCalls: await num('data-pkcs11-crypto-calls'),
+    keys: await num('data-pkcs11-keys'),
+  }
 }
 
-const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
+/** Open the frame's panel on its Calls tab, then its Keys tab, and read what each lists. */
+async function readFramePanel(page: Page): Promise<{ calls: string; keys: string }> {
+  const open = page.getByRole('button', { name: 'Show PKCS#11 calls' })
+  if (await open.count()) await open.first().click()
+  const panel = page.locator('[data-pkcs11-panel]').first()
+  await panel.waitFor({ state: 'visible', timeout: 10_000 })
+  await panel.getByRole('tab', { name: 'Calls' }).click()
+  const calls = await panel.innerText()
+  await panel.getByRole('tab', { name: 'Keys' }).click()
+  const keys = await panel.innerText()
+  return { calls, keys }
+}
 
 test.describe('hub playground — in-browser PKCS#11 integration', () => {
   for (const tool of TOOLS) {
@@ -282,108 +315,61 @@ test.describe('hub playground — in-browser PKCS#11 integration', () => {
       // of session setup (C_Initialize / C_GetSlotList / C_InitToken /
       // C_OpenSession / C_Login ...) on mount, so a non-zero log is NOT
       // evidence that the tool's own flow did any crypto. Only the delta is.
-      const entriesBefore = await readLogEntries(page)
+      const before = await readFrameState(page)
 
       const clicks = tool.steps ? await driveSteps(page, tool.steps) : await driveFlow(page)
 
-      // Pkcs11LogPanel's header TOGGLES, and tools differ on whether it
-      // starts open (SSH sim passes defaultOpen) or collapsed (the default).
-      // Blindly clicking it therefore *hid* the rows on tools that shipped it
-      // open — an earlier run of this spec lost evidence that way. So read the
-      // page in both states and union the findings: whichever state exposes
-      // the log, the evidence is captured.
-      const bodyBefore = await page.evaluate(() => document.body.innerText)
-      for (const rx of [/PKCS#11 Call Log/i, /PKCS#11 trace/i, /PKCS#11 Calls/i]) {
-        const header = page.getByText(rx).first()
-        if (await header.count()) {
-          await header.click({ timeout: 5_000 }).catch(() => {})
-          await page.waitForTimeout(900)
-        }
-      }
-      await page.waitForTimeout(1_200)
-      const bodyAfter = await page.evaluate(() => document.body.innerText)
-      const body = `${bodyBefore}\n${bodyAfter}`
-
-      const cCalls = [...new Set(body.match(/\bC_[A-Z][A-Za-z]+/g) ?? [])]
-      const rvs = [...new Set(body.match(/\bCKR_[A-Z_]+/g) ?? [])]
-
-      // ── Dimensions 2 & 3 are read from the shared components' own DOM
-      // hooks, never from rendered prose. ───────────────────────────────
-      //
-      // The first version of this spec pattern-matched panel titles
-      // (/PKCS#11 (Call Log|trace|Calls)/) and inventory copy. That produced
-      // FALSE failures: tools title their panels freely — "PKCS#11 Call Log —
-      // Envelope Encryption", but also "Rust Engine · PKCS#11 Log" (lms-hss)
-      // and "PKCS#11 Hybrid Cert Gen Log" (hybrid-certs), neither of which
-      // matched. Loosening the regex is not the fix, because unrelated prose
-      // mentions PKCS#11 too (a VPN tooltip describes "all PKCS#11 calls ...
-      // logged"), so a looser pattern trades false negatives for false
-      // positives. Pkcs11LogPanel and HsmKeyInspector therefore expose
-      // data-testid + a count attribute, and this reads those.
-      //
-      // Counts come from the FULL log, not the visible rows, so a collapsed or
-      // filtered panel is judged on what the engine recorded rather than on
-      // what happens to be painted.
-      const logCounts = await readLogEntries(page)
-      const logPanelPresent = logCounts.length > 0
-      // A tool may mount several panels (lms-hss shows one per engine), and
-      // some legitimately stay empty — only ALL-zero means "mounted, not fed".
-      const zeroCallCount = logPanelPresent && logCounts.every((n) => n === 0)
-      const logDelta = sum(logCounts) - sum(entriesBefore)
-
-      const inventories = await page.locator('[data-testid="hsm-key-inspector"]').all()
-      const keyCounts = await Promise.all(
-        inventories.map(async (p) => Number((await p.getAttribute('data-hsm-key-count')) ?? 0))
-      )
-      const hasInventory = inventories.length > 0
-      const inventoryEmpty = hasInventory && keyCounts.every((n) => n === 0)
-
-      // A tool with no log panel at all can only be judged from rendered text,
-      // where a C_* name alone proves nothing (several tools print operation
-      // names as static labels via LiveHSMToggle's `operations` prop) — so
-      // there it takes a C_* AND a CKR_* return code, which static copy never
-      // carries.
-      const textEvidence = cCalls.length > 0 && rvs.length > 0
-      const droveTheEngine = logPanelPresent ? logDelta > 0 : textEvidence
+      // The frame's PKCS#11 panel is the one place the calls and keys are
+      // listed. Its data attributes carry the counts of everything the engine
+      // recorded (never the rows painted), and its two tabs carry what a
+      // learner reads: function and return code on Calls, handle and label on Keys.
+      const after = await readFrameState(page)
+      const cryptoDelta = after.cryptoCalls - before.cryptoCalls
+      const panel = after.present ? await readFramePanel(page) : { calls: '', keys: '' }
+      const cCalls = [...new Set(panel.calls.match(/\bC_[A-Z][A-Za-z]+/g) ?? [])]
+      const rvs = [...new Set(panel.calls.match(/\bCKR_[A-Z_]+|mixed/g) ?? [])]
 
       const diag =
-        `clicks=${clicks} logDelta=${logDelta} (before=[${entriesBefore.join(',')}] after=[${logCounts.join(',')}]) ` +
-        `C_*=[${cCalls.join(',')}] CKR=[${rvs.join(',')}] ` +
-        `logPanel=${logPanelPresent ? (zeroCallCount ? 'PRESENT-BUT-0' : 'present') : 'absent'} ` +
-        `inventory=${hasInventory ? (inventoryEmpty ? 'EMPTY' : `populated keys=[${keyCounts.join(',')}]`) : 'absent'}`
+        `clicks=${clicks} cryptoCallsDelta=${cryptoDelta} (before=${before.cryptoCalls} after=${after.cryptoCalls}) ` +
+        `calls=${after.calls} keys=${after.keys} C_*=[${cCalls.join(',')}] CKR=[${rvs.join(',')}] ` +
+        `panel=${after.present ? 'present' : 'absent'}`
 
-      // ── Dimension 1: did the tool's own flow reach the engine? ─────────
-      // Measured as the GROWTH in logged calls across the driven flow, not as
-      // text scraped from the panel. Two earlier instruments were wrong:
-      // scraping rows misses a collapsed panel entirely (hybrid-certs was
-      // reported as making zero calls while its log held 1000 entries), and an
-      // absolute count credits useHSM's ~18 mount-time setup calls to the tool.
-      // The delta comes from the logging proxy wrapping the real module, so it
-      // cannot be faked by static UI copy.
+      // Dimension 1: did the tool's own flow reach the engine? Measured as the
+      // GROWTH in cryptographic calls across the driven flow, taken from the
+      // logging proxy wrapped around the real module, so static UI copy cannot
+      // fake it.
       expect(clicks, `${tool.id}: no action button was driven — ${diag}`).toBeGreaterThan(0)
       expect(
-        droveTheEngine,
+        cryptoDelta,
         `${tool.id}: driving the flow produced no new PKCS#11 calls, so its crypto is not running on the engine — ${diag}`
-      ).toBe(true)
+      ).toBeGreaterThan(0)
 
-      // Dimension 2 — the user can see the trace, and it isn't stuck at zero.
+      // Dimension 2: the learner can see the trace in the frame's panel, with
+      // real function names and CK_RV return codes (static copy carries neither).
       expect(
-        logPanelPresent,
-        `${tool.id}: made real PKCS#11 calls but exposes no call-log panel, so the activity is invisible to a learner — ${diag}`
+        after.present,
+        `${tool.id}: made real PKCS#11 calls but the frame's PKCS#11 panel is not offered, so the activity is invisible to a learner — ${diag}`
       ).toBe(true)
       expect(
-        zeroCallCount,
-        `${tool.id}: log panel is mounted but still reports (0 calls) after a driven flow — mounted, not fed — ${diag}`
-      ).toBe(false)
+        cCalls.length,
+        `${tool.id}: the Calls tab lists no C_* function — ${diag}`
+      ).toBeGreaterThan(0)
+      expect(
+        rvs.length,
+        `${tool.id}: the Calls tab lists no return code — ${diag}`
+      ).toBeGreaterThan(0)
 
-      // Dimension 3 — inventory agrees that keys exist. Only asserted where
-      // the tool surfaces an inventory at all; pure derive/KDF flows
-      // legitimately create no long-lived key objects.
-      if (hasInventory) {
+      // Dimension 3: the Keys tab agrees that keys exist. Only asserted where
+      // the tool kept a key table before the frame's panel replaced it; pure
+      // derive/KDF flows legitimately create no long-lived key objects.
+      if (tool.keys !== false) {
         expect(
-          inventoryEmpty,
-          `${tool.id}: key inventory still reads "No keys yet" after a flow that made real PKCS#11 calls — ${diag}`
-        ).toBe(false)
+          after.keys,
+          `${tool.id}: the Keys tab lists no key after a flow that made real PKCS#11 calls — ${diag}`
+        ).toBeGreaterThan(0)
+        expect(panel.keys, `${tool.id}: the Keys tab shows no key row — ${diag}`).not.toMatch(
+          /No keys/i
+        )
       }
     })
   }

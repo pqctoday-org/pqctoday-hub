@@ -75,7 +75,9 @@ for (const width of [1280, 390]) {
       timeout: 30_000,
     })
 
-    const log = page.getByTestId('pkcs11-log-panel')
+    // The frame's PKCS#11 panel lists the calls the lab made.
+    await page.getByRole('button', { name: 'Show PKCS#11 calls' }).click()
+    const log = page.locator('[data-pkcs11-panel]')
     await expect(log).toContainText('C_GenerateKeyPair')
     await expect(log).toContainText('C_Sign')
     await expect(log).toContainText('C_Verify')

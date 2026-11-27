@@ -7,7 +7,7 @@ import { readAlgorithmLaunch } from '@/data/algorithmLaunch'
 // selectable PQC config) directly in the browser — no Web Workers, no network,
 // no container required.
 
-import { useState, useCallback, useMemo, useRef } from 'react'
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { GateReason } from '@/components/shared/GateReason'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { translateCryptoError } from '@/utils/cryptoErrorHint'
@@ -32,6 +32,7 @@ import {
   useAlgAddress,
   useTabAddress,
 } from '../toolFrame/useToolAddress'
+import { useToolSession } from '../toolFrame/toolSession'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 
@@ -60,8 +61,6 @@ import {
   REAL_PQC,
 } from '@/wasm/openssh-real'
 import type { Pkcs11LogEntry } from '@/wasm/softhsm'
-import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
-import { HsmKeyInspector } from '@/components/shared/HsmKeyInspector'
 import { useHsmContext } from './HsmContext'
 
 interface LogEntry {
@@ -74,12 +73,11 @@ function ts() {
   return new Date().toISOString().slice(11, 23)
 }
 
-const SSH_OUTPUT_TABS = ['run-log', 'pkcs11-calls', 'wire-packets', 'config'] as const
+const SSH_OUTPUT_TABS = ['run-log', 'wire-packets', 'config'] as const
 type SshOutputTab = (typeof SSH_OUTPUT_TABS)[number]
 
 export function SshSimulationPanel() {
-  const { moduleRef, hSessionRef, isReady, autoInit, hsmKeys, removeHsmKey, clearHsmKeys } =
-    useHsmContext()
+  const { moduleRef, hSessionRef, isReady, autoInit } = useHsmContext()
 
   const runGeneration = useRef(0)
   const [phase, setPhase] = useState<
@@ -103,7 +101,24 @@ export function SshSimulationPanel() {
   const [logs, setLogs] = useState<LogEntry[]>([])
   const [pkcs11Log, setPkcs11Log] = useState<Pkcs11LogEntry[]>([])
   const [errorMsg, setErrorMsg] = useState<string>()
-  const [pkcs11BeginnerMode, setPkcs11BeginnerMode] = useState(true)
+
+  // The simulator keeps its own call trace; the frame's PKCS#11 panel (T9) lists it. The keys
+  // reach the panel through the shared HSM context, so they are not sent twice.
+  const toolSession = useToolSession()
+  useEffect(() => {
+    if (pkcs11Log.length === 0) {
+      toolSession?.removeHsm('ssh-sim')
+      return
+    }
+    toolSession?.publishHsm('ssh-sim', {
+      log: pkcs11Log,
+      keys: [],
+      phase: 'session_open',
+      engine: 'rust',
+      error: null,
+    })
+  }, [toolSession, pkcs11Log])
+  useEffect(() => () => toolSession?.removeHsm('ssh-sim'), [toolSession])
   const [wirePacketsView, setWirePacketsView] = useState<'list' | 'diagram' | 'compare'>('diagram')
 
   // PQC-family KEX options excluding the classical baseline (which is the
@@ -496,11 +511,10 @@ export function SshSimulationPanel() {
       {/* Comparison */}
       <SshComparisonPanel classical={classicalResult} pqc={pqcResult} />
 
-      {/* Tabs: logs + PKCS#11 + wire packets */}
+      {/* Tabs: log, wire packets and config. The PKCS#11 calls and keys are the frame's panel (T9). */}
       <Tabs value={outputTab} onValueChange={(v) => setOutputTab(v as SshOutputTab)}>
         <TabsList>
           <TabsTrigger value="run-log">Run Log</TabsTrigger>
-          <TabsTrigger value="pkcs11-calls">PKCS#11 Calls</TabsTrigger>
           <TabsTrigger value="wire-packets">
             Wire Packets{allWirePackets.length > 0 ? ` (${allWirePackets.length})` : ''}
           </TabsTrigger>
@@ -527,48 +541,6 @@ export function SshSimulationPanel() {
               ))
             )}
           </div>
-        </TabsContent>
-
-        <TabsContent value="pkcs11-calls">
-          <div className="flex items-center justify-between px-3 py-2 border-b border-border mb-2">
-            <span className="text-xs font-medium text-muted-foreground">PKCS#11 CALLS</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setPkcs11BeginnerMode((v) => !v)}
-              className="h-6 text-[11px] gap-1 text-muted-foreground hover:text-foreground"
-            >
-              {pkcs11BeginnerMode ? (
-                <>
-                  <Code size={11} /> Show raw
-                </>
-              ) : (
-                <>
-                  <BookOpen size={11} /> Show descriptions
-                </>
-              )}
-            </Button>
-          </div>
-          <Pkcs11LogPanel
-            log={pkcs11Log}
-            title="SSH Simulator — PKCS#11 trace"
-            defaultOpen={true}
-            showBeginnerMode={pkcs11BeginnerMode}
-            emptyMessage="No PKCS#11 calls yet — run a handshake to see activity."
-          />
-
-          {/* The call log shows what happened; this shows what now EXISTS on
-              the token as a result. The VPN simulator has had this for both
-              peers while the SSH simulator had no key view at all, even though
-              both generate keys through the same shared softhsmv3 module. */}
-          <HsmKeyInspector
-            keys={hsmKeys}
-            moduleRef={moduleRef}
-            hSessionRef={hSessionRef}
-            onRemoveKey={removeHsmKey}
-            onClear={() => clearHsmKeys({ sessionHandle: hSessionRef.current })}
-            title="SSH Simulator — HSM Key Registry"
-          />
         </TabsContent>
 
         <TabsContent value="wire-packets" className="flex flex-col gap-2">

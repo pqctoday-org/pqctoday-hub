@@ -484,11 +484,20 @@ export function PlaygroundToolFrame({
     slots.T7 = (
       <div className="flex flex-col gap-2">
         {entries.length > 0 && live.outputClaims === 0 && <OperationLog entries={entries} />}
-        {hasEngine && has('T9') && panelTab === null && (
-          <div>
-            <RoleButton onClick={() => setPanel('calls')}>
-              {verbLabel('showPkcs11Calls')}
-            </RoleButton>
+        {hasEngine && has('T9') && (
+          <div
+            data-testid="pkcs11-frame"
+            data-pkcs11-calls={calls.reduce((n, c) => n + c.count, 0)}
+            data-pkcs11-crypto-calls={calls
+              .filter((c) => c.cryptographic)
+              .reduce((n, c) => n + c.count, 0)}
+            data-pkcs11-keys={keys.length}
+          >
+            {panelTab === null && (
+              <RoleButton onClick={() => setPanel('calls')}>
+                {verbLabel('showPkcs11Calls')}
+              </RoleButton>
+            )}
           </div>
         )}
       </div>
