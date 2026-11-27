@@ -1251,7 +1251,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                   <span className="text-sm font-medium">{uploadedFile.name}</span>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {(uploadedFile.size / 1024).toFixed(1)} KB
+                  {(uploadedFile.size / 1024).toFixed(1)} KiB
                 </p>
                 {fileDigestHex && (
                   <p className="text-[10px] font-mono text-muted-foreground break-all">
@@ -1737,7 +1737,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 <div className="bg-muted/40 rounded p-3 border border-border space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-semibold text-status-error">
-                      {classicalAlgo} · {classicalCmsDer.length.toLocaleString()} bytes DER
+                      {classicalAlgo} · {classicalCmsDer.length.toLocaleString()} B DER
                     </span>
                     <Button
                       variant="ghost"
@@ -1757,7 +1757,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 <div className="bg-primary/5 rounded p-3 border border-primary/20 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-semibold text-primary">
-                      {pqcAlgo} · {pqcCmsDer.length.toLocaleString()} bytes DER
+                      {pqcAlgo} · {pqcCmsDer.length.toLocaleString()} B DER
                     </span>
                     <Button
                       variant="ghost"
@@ -1900,7 +1900,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                     {truncateHex(classicalSigHex, 160)}
                   </pre>
                   <span className="text-[10px] text-muted-foreground">
-                    {classicalSigSize.toLocaleString()} bytes · {classicalMechName}
+                    {classicalSigSize.toLocaleString()} B · {classicalMechName}
                   </span>
                 </div>
               )}
@@ -1937,7 +1937,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                     {truncateHex(pqcSigHex, 160)}
                   </pre>
                   <span className="text-[10px] text-muted-foreground">
-                    {pqcSigSize.toLocaleString()} bytes · pure mode ·{' '}
+                    {pqcSigSize.toLocaleString()} B · pure mode ·{' '}
                     {pqcAlgo.startsWith('ML-DSA') ? 'RFC 9882 §3.1' : 'RFC 9814 §1'}
                   </span>
                 </div>

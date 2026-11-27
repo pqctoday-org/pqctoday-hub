@@ -166,7 +166,7 @@ for (const width of [1280, 390]) {
     await expect(status).toContainText('TC=1')
     await tcp.click()
     await expect(status).toContainText('SERVFAIL')
-    await sample.getByRole('radio', { name: '4096 bytes' }).check()
+    await sample.getByRole('radio', { name: '4096 B' }).check()
     await sample.getByRole('checkbox').uncheck()
     await udp.click()
     await expect(status).toContainText('AD=1')

@@ -70,18 +70,18 @@ describe('Ops source-backed operational controls', () => {
     expect(32 + 1088).toBe(1120)
     expect(1216 + 1120).toBe(2336)
     expect(2336 - 64).toBe(2272)
-    expect(monitoring).toContain('1,216 bytes (32-byte X25519 public value + 1,184-byte')
-    expect(monitoring).toContain('1,120 bytes (32-byte X25519 public value + 1,088-byte')
-    expect(monitoring).toContain('2,336 bytes together, excluding KeyShareEntry/extension framing')
-    expect(monitoring).toContain('hybrid shares add 2,272 bytes')
+    expect(monitoring).toContain('1,216 B (32 B X25519 public value + 1,184 B')
+    expect(monitoring).toContain('1,120 B (32 B X25519 public value + 1,088 B')
+    expect(monitoring).toContain('2,336 B together, excluding KeyShareEntry/extension framing')
+    expect(monitoring).toContain('hybrid shares add 2,272 B')
     expect(monitoring).not.toContain('approximately 3.5–4.5 KB')
   })
 
   it('teaches a measured compression improvement without passing an oversized decompressed message', () => {
     const incident = concept('PQC Incident Response Runbooks')
-    expect(incident).toContain('11,100 bytes as a Certificate handshake')
-    expect(incident).toContain('10,913 bytes as a zlib-level-6 CompressedCertificate handshake')
-    expect(incident).toContain('original 11,096-byte Certificate body')
+    expect(incident).toContain('11,100 B as a Certificate handshake')
+    expect(incident).toContain('10,913 B as a zlib-level-6 CompressedCertificate handshake')
+    expect(incident).toContain('original 11,096 B Certificate body')
     // RFC 8879 framing: original header=4; compressed header+algorithm+length+vector=12.
     const originalBody = 11100 - 4
     const compressedBody = 10913 - 4

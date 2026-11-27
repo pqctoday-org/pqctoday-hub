@@ -45,7 +45,7 @@ for (const width of [1280, 390]) {
     const message = page.getByRole('textbox', { name: 'Message to sign' })
     await message.fill('Firmware manifest approved by PQC Today')
     await page.getByRole('button', { name: '1. Generate Key Pair' }).click()
-    await expect(page.getByText(/32 bytes — extracted via C_GetAttributeValue/)).toBeVisible({
+    await expect(page.getByText(/32 B — extracted via C_GetAttributeValue/)).toBeVisible({
       timeout: 30_000,
     })
     await page.getByRole('button', { name: '2. Sign Message' }).click()

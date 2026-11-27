@@ -107,13 +107,13 @@ const Step1Overview: React.FC = () => (
         </p>
       </div>
       <p className="text-xs text-muted-foreground leading-relaxed">
-        The tradeoff: SLH-DSA signatures are significantly larger (7,856 to 49,856 bytes, FIPS 205
-        Table 2, against about 0.8 to 9 KB for LMS across the SP 800-208 parameter sets, by the RFC
-        8554 byte layout) and signing is slower due to the hypertree traversal. Whether the
-        stateless design is worth that cost depends on the deployment: a signing key that is used
-        from several places, or restored from a backup, makes a leaf counter hard to keep safe. The
-        three lists below are planning heuristics drawn from the sizes and speeds above, not
-        requirements of FIPS 205 or of any policy.
+        The tradeoff: SLH-DSA signatures are significantly larger (7,856 to 49,856 B, FIPS 205 Table
+        2, against about 0.8 to 9 KB for LMS across the SP 800-208 parameter sets, by the RFC 8554
+        byte layout) and signing is slower due to the hypertree traversal. Whether the stateless
+        design is worth that cost depends on the deployment: a signing key that is used from several
+        places, or restored from a backup, makes a leaf counter hard to keep safe. The three lists
+        below are planning heuristics drawn from the sizes and speeds above, not requirements of
+        FIPS 205 or of any policy.
       </p>
     </section>
 
@@ -181,7 +181,7 @@ const Step2Internals: React.FC = () => (
       </h2>
       <p className="text-sm text-muted-foreground leading-relaxed">
         SLH-DSA stacks three primitives. Understanding them explains why signatures are large, why
-        some parameter sets are slow, and what&apos;s actually inside a 7,856-byte signature.
+        some parameter sets are slow, and what&apos;s actually inside a 7,856 B signature.
       </p>
     </section>
 
@@ -532,7 +532,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
               Pre-hash examples (§10.2.2): SHA-256, SHA-512, SHAKE128 and SHAKE256. SHA-256 and
               SHAKE128 are appropriate only for category 1 parameter sets.
             </li>
-            <li>Context strings (0–255 bytes) are supported, identically to pure SLH-DSA</li>
+            <li>Context strings (0–255 B) are supported, identically to pure SLH-DSA</li>
             <li>Use when the protocol mandates pre-hashing (e.g. legacy interop)</li>
           </ul>
         </div>
@@ -571,7 +571,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
       <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside leading-relaxed">
         <li>Supported in both pure SLH-DSA and HashSLH-DSA (Algorithm 23 takes ctx)</li>
         <li>Context must be supplied identically at both sign and verify time</li>
-        <li>Empty context (0 bytes) is the default — most applications use this</li>
+        <li>Empty context (0 B) is the default — most applications use this</li>
         <li>
           PKCS#11 v3.2: passed via{' '}
           <span className="font-mono">CK_SIGN_ADDITIONAL_CONTEXT.pContext</span>

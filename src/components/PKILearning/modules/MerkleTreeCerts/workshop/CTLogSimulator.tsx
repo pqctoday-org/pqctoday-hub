@@ -183,9 +183,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
         <p>
           <strong className="text-foreground">MTC key insight:</strong> In traditional PKI, the CA
           signs every certificate individually — with {caAlgo} that&apos;s{' '}
-          <span className="text-destructive font-mono">
-            {caSize.sig.toLocaleString()} bytes × N
-          </span>{' '}
+          <span className="text-destructive font-mono">{caSize.sig.toLocaleString()} B × N</span>{' '}
           certs. In the current Merkle Tree Certificates Internet-Draft, the CA signs{' '}
           <strong className="text-success">only the tree root once</strong> — one {caAlgo} signature
           covers all N certs in the batch.
@@ -237,7 +235,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
       {caKeyReady && (
         <div className="flex items-center gap-2 text-[10px] text-success">
           <ShieldCheck size={12} />
-          {caAlgo} CA key ready (SoftHSMv3 · FIPS 204 · {caSize.pubKey.toLocaleString()}-byte public
+          {caAlgo} CA key ready (SoftHSMv3 · FIPS 204 · {caSize.pubKey.toLocaleString()} B public
           key)
         </div>
       )}
@@ -335,7 +333,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
                         .join(''),
                       20
                     )}
-                    &hellip; ({signedBatch.caSig.length.toLocaleString()} bytes)
+                    &hellip; ({signedBatch.caSig.length.toLocaleString()} B)
                   </span>
                 </div>
                 <div className="flex gap-2">
@@ -347,7 +345,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
                         .join(''),
                       12
                     )}
-                    &hellip; ({signedBatch.caPubKey.length.toLocaleString()} bytes)
+                    &hellip; ({signedBatch.caPubKey.length.toLocaleString()} B)
                   </span>
                 </div>
               </>
@@ -365,7 +363,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
                 covers all {signedBatch.treeSize} certificate
                 {signedBatch.treeSize !== 1 ? 's' : ''} in this batch. Traditional PKI would require{' '}
                 {signedBatch.treeSize} × {signedBatch.caSig.length.toLocaleString()} B ={' '}
-                {(signedBatch.treeSize * signedBatch.caSig.length).toLocaleString()} bytes of CA
+                {(signedBatch.treeSize * signedBatch.caSig.length).toLocaleString()} B of CA
                 signatures.
               </>
             ) : (
@@ -443,7 +441,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
                         <div>
                           <span className="text-muted-foreground">Key size:</span>{' '}
                           <span className="text-foreground">
-                            {cert.publicKeySize.toLocaleString()} bytes
+                            {cert.publicKeySize.toLocaleString()} B
                           </span>
                         </div>
                         <div>
@@ -777,8 +775,8 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
                   {rfc9162Proof.proof.length} node{rfc9162Proof.proof.length !== 1 ? 's' : ''}
                 </span>
                 <span className="text-muted-foreground">
-                  ({rfc9162Proof.proof.length * 32} bytes vs{' '}
-                  {(proof?.nodes.filter((n) => n.isOld).length ?? 0) * 32} bytes visual)
+                  ({rfc9162Proof.proof.length * 32} B vs{' '}
+                  {(proof?.nodes.filter((n) => n.isOld).length ?? 0) * 32} B visual)
                 </span>
               </div>
               {rfc9162Proof.proof.length > 0 && (

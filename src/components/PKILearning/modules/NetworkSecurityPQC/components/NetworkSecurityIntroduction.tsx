@@ -82,7 +82,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             Post-quantum cryptography introduces fundamental changes to network security operations
             that go beyond algorithm upgrades. Larger{' '}
             <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> certificates (at ML-DSA-65, FIPS 204
-            lists a 1,952-byte public key and a 3,309-byte signature), heavier{' '}
+            lists a 1,952 B public key and a 3,309 B signature), heavier{' '}
             <InlineTooltip term="TLS">TLS</InlineTooltip> handshakes, and new key exchange patterns
             challenge every component of a modern network security stack — from perimeter firewalls
             to inline DPI appliances.
@@ -93,8 +93,8 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
               <div className="text-xs font-bold text-status-error mb-2">Certificate Size</div>
               <div className="text-2xl font-bold text-status-error mb-1">5.3 KB+</div>
               <p className="text-xs text-muted-foreground">
-                One ML-DSA-65 certificate holds a 1,952-byte public key and a 3,309-byte signature
-                (FIPS 204 Table 2), before any other certificate field.
+                One ML-DSA-65 certificate holds a 1,952 B public key and a 3,309 B signature (FIPS
+                204 Table 2), before any other certificate field.
               </p>
             </div>
             <div className="bg-warning/5 rounded-lg p-4 border border-warning/20">
@@ -116,8 +116,8 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
               <div className="text-xs font-bold text-primary mb-2">Chain size vs RSA</div>
               <div className="text-2xl font-bold text-primary mb-1">4.5x</div>
               <p className="text-xs text-muted-foreground">
-                In an IETF C509 draft example, a two-certificate ML-DSA-65 TLS chain is 11,869 bytes
-                against 2,656 bytes for an RSA chain.
+                In an IETF C509 draft example, a two-certificate ML-DSA-65 TLS chain is 11,869 B
+                against 2,656 B for an RSA chain.
               </p>
             </div>
           </div>

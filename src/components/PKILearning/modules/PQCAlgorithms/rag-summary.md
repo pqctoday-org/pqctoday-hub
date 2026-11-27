@@ -66,10 +66,10 @@ The PQC Algorithms: How They Work and How to Choose module (40 minutes, intermed
 
 - FIPS 203 specifies three ML-KEM parameter sets in order of increasing security strength and decreasing performance: ML-KEM-512, ML-KEM-768, and ML-KEM-1024.
 - FIPS 203 states that ML-KEM-512 is claimed for security category 1, ML-KEM-768 for security category 3, and ML-KEM-1024 for security category 5.
-- In FIPS 203, ML-KEM-512 uses an 800-byte encapsulation key, a 1632-byte decapsulation key, and a 768-byte ciphertext.
-- In FIPS 203, ML-KEM-768 uses an 1184-byte encapsulation key, a 2400-byte decapsulation key, and a 1088-byte ciphertext.
-- In FIPS 203, ML-KEM-1024 uses a 1568-byte encapsulation key, a 3168-byte decapsulation key, and a 1568-byte ciphertext.
-- In FIPS 203, ML-KEM-512, ML-KEM-768, and ML-KEM-1024 all produce a shared secret key that is 32 bytes long.
+- In FIPS 203, ML-KEM-512 uses an 800 B encapsulation key, a 1632 B decapsulation key, and a 768 B ciphertext.
+- In FIPS 203, ML-KEM-768 uses an 1184 B encapsulation key, a 2400 B decapsulation key, and a 1088 B ciphertext.
+- In FIPS 203, ML-KEM-1024 uses a 1568 B encapsulation key, a 3168 B decapsulation key, and a 1568 B ciphertext.
+- In FIPS 203, ML-KEM-512, ML-KEM-768, and ML-KEM-1024 all produce a shared secret key that is 32 B long.
 
 **Input checks, rejection handling, and key formats** (for developers)
 
@@ -98,9 +98,9 @@ The PQC Algorithms: How They Work and How to Choose module (40 minutes, intermed
 
 - FIPS 204 defines three ML-DSA parameter sets with different claimed security strength categories: ML-DSA-44 in category 2, ML-DSA-65 in category 3, and ML-DSA-87 in category 5.
 - In the names ML-DSA-44, ML-DSA-65, and ML-DSA-87, FIPS 204 explains that the numerical suffix refers to the dimensions of the matrix A, such as a 6 × 5 matrix in ML-DSA-65.
-- In FIPS 204, ML-DSA-44 has a private key of 2560 bytes, a public key of 1312 bytes, and a signature size of 2420 bytes.
-- In FIPS 204, ML-DSA-65 has a private key of 4032 bytes, a public key of 1952 bytes, and a signature size of 3309 bytes.
-- In FIPS 204, ML-DSA-87 has a private key of 4896 bytes, a public key of 2592 bytes, and a signature size of 4627 bytes.
+- In FIPS 204, ML-DSA-44 has a private key of 2560 B, a public key of 1312 B, and a signature size of 2420 B.
+- In FIPS 204, ML-DSA-65 has a private key of 4032 B, a public key of 1952 B, and a signature size of 3309 B.
+- In FIPS 204, ML-DSA-87 has a private key of 4896 B, a public key of 2592 B, and a signature size of 4627 B.
 - NIST IR 8413 reports that structured lattice finalists for KEMs and signatures could replace existing public-key algorithms in widely used protocols like TLS, IPSec, and SSH, and in certificates, with relatively small or no performance loss.
 - NIST IR 8413 notes that some applications will not work as currently designed if a signature and signed data cannot fit in a single internet packet, so modifying them for Dilithium’s larger signature size may create a transition barrier.
 
@@ -117,7 +117,7 @@ The PQC Algorithms: How They Work and How to Choose module (40 minutes, intermed
 - By default in FIPS 204, the context string is the empty string, though applications may specify a non-empty context string, which should be indicated by the signature's identifier or by the application.
 - FIPS 204 defines a pre-hash variant called HashML-DSA that signs a message digest with domain separation information rather than signing the message directly, though FIPS 204 states that pure ML-DSA is generally preferred.
 - HashML-DSA is domain-separated from ML-DSA and shares the same ML-DSA.KeyGen algorithm for key generation, but adds a pre-hashing step before signing through its separate HashML-DSA.Sign and HashML-DSA.Verify algorithms.
-- To reduce private-key storage space, FIPS 204 notes that an implementation can store only the 32-byte key-generation seed, which is sufficient to generate the other parts of the private key.
+- To reduce private-key storage space, FIPS 204 notes that an implementation can store only the 32 B key-generation seed, which is sufficient to generate the other parts of the private key.
 - Because the seed generated during ML-DSA.KeyGen can be stored for later expansion into the private key, FIPS 204 requires that it be treated with the same safeguards as a private key.
 
 ### Hash-based signatures in brief
@@ -139,8 +139,8 @@ The PQC Algorithms: How They Work and How to Choose module (40 minutes, intermed
 **SLH-DSA parameter sets and signature sizes** (for developers)
 
 - FIPS 205 approves 12 parameter sets for SLH-DSA, instantiated using either the SHA2 or SHAKE hash function family.
-- In FIPS 205 Table 2, the parameter set SLH-DSA-SHA2-128s has a 32-byte public key and a 7,856-byte signature.
-- In FIPS 205 Table 2, the parameter set SLH-DSA-SHA2-256f has a 64-byte public key and a 49,856-byte signature.
+- In FIPS 205 Table 2, the parameter set SLH-DSA-SHA2-128s has a 32 B public key and a 7,856 B signature.
+- In FIPS 205 Table 2, the parameter set SLH-DSA-SHA2-256f has a 64 B public key and a 49,856 B signature.
 
 **Validation and hardware-module requirements** (for validation engineers)
 

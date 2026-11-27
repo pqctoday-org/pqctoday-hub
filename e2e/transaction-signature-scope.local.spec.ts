@@ -50,7 +50,7 @@ for (const width of [1280, 390]) {
           await expect(result).toContainText('Original sample signature verified.')
           const digestFor = () =>
             result
-              .getByText('Double SHA-256 (32 bytes):', { exact: true })
+              .getByText('Double SHA-256 (32 B):', { exact: true })
               .locator('..')
               .locator('code')
               .innerText()

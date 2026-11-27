@@ -96,7 +96,7 @@ export function MeasuredChainExample({ disabled = false, onBusyChange, onInspect
         </p>
         <p className="mt-2">
           TLS 1.3 Certificate body: empty request context, leaf then intermediate, empty per-entry
-          extensions. The separate Handshake message adds its 4-byte header. No TLS records, key
+          extensions. The separate Handshake message adds its 4 B header. No TLS records, key
           exchange, CertificateVerify, compression, connection or server acceptance is measured.
           Sample private keys are not displayed, downloaded or added to your artifact store.
         </p>

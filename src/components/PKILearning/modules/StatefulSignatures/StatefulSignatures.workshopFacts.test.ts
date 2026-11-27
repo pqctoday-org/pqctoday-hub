@@ -31,7 +31,7 @@ describe('Stateful Signatures rag-summary: workshop Steps 3 and 4', () => {
 
   it('prints the comparison sizes the page prints, for named parameter sets', () => {
     expect(rag).toContain(
-      `${COMPARED_SIZES.lms.publicKey}-byte public key and a ${COMPARED_SIZES.lms.signature.toLocaleString('en-US')}-byte signature`
+      `${COMPARED_SIZES.lms.publicKey} B public key and a ${COMPARED_SIZES.lms.signature.toLocaleString('en-US')} B signature`.toLowerCase()
     )
     expect(rag).toContain(
       `${bytesLabel(COMPARED_SIZES.slhdsa192s.publicKey)} and ${bytesLabel(COMPARED_SIZES.slhdsa192s.signature)}`.toLowerCase()
@@ -44,7 +44,7 @@ describe('Stateful Signatures rag-summary: workshop Steps 3 and 4', () => {
     )
     expect(rag).toContain('assigns no nist category to lms')
     // 56 B is the LMS key (m = 32); the 60-byte key is a two-level HSS key
-    expect(rag).toContain('the 60-byte key in rfc 8554 appendix f is a two-level hss key')
+    expect(rag).toContain('the 60 b key in rfc 8554 appendix f is a two-level hss key')
   })
 
   it('names the NIST LMS sample exactly as the vendored file does', () => {

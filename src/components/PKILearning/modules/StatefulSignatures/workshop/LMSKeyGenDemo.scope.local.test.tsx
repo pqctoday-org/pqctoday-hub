@@ -58,19 +58,17 @@ describe('LMS actual structural signature display', () => {
     expect(decoded.getByText(/Nspk .*: 0.*Encoded hierarchy levels: 1/)).toBeInTheDocument()
     expect(screen.getByText(/Selected UI parameters: .*2 level/)).toBeInTheDocument()
     expect(
-      decoded.getByText('C randomizer: offset 12, 32 bytes (end 44, exclusive)')
+      decoded.getByText('C randomizer: offset 12, 32 B (end 44, exclusive)')
     ).toBeInTheDocument()
     expect(
-      decoded.getByText('LMS type (u32 big-endian): offset 1132, 4 bytes (end 1136, exclusive)')
+      decoded.getByText('LMS type (u32 big-endian): offset 1132, 4 B (end 1136, exclusive)')
     ).toBeInTheDocument()
     expect(
-      decoded.getByText(
-        'Authentication path (10 × 32 bytes): offset 1136, 320 bytes (end 1456, exclusive)'
-      )
+      decoded.getByText('Authentication path (10 × 32 B): offset 1136, 320 B (end 1456, exclusive)')
     ).toBeInTheDocument()
     expect(decoded.queryByText(/Signed child public key/)).not.toBeInTheDocument()
     fireEvent.click(
-      decoded.getByText('HSS Nspk (u32 big-endian): offset 0, 4 bytes (end 4, exclusive)')
+      decoded.getByText('HSS Nspk (u32 big-endian): offset 0, 4 B (end 4, exclusive)')
     )
     expect(decoded.getAllByText('00000000').at(0)).toBeVisible()
   })
@@ -79,21 +77,19 @@ describe('LMS actual structural signature display', () => {
     await sign(1)
     const d = within(screen.getByRole('region', { name: 'Decoded HSS signature' }))
     expect(d.getByText(/Nspk .*: 1.*Encoded hierarchy levels: 2/)).toBeInTheDocument()
-    fireEvent.click(d.getByText('HSS Nspk (u32 big-endian): offset 0, 4 bytes (end 4, exclusive)'))
+    fireEvent.click(d.getByText('HSS Nspk (u32 big-endian): offset 0, 4 B (end 4, exclusive)'))
     expect(d.getByText('00000001')).toBeVisible()
     expect(screen.getByText(/Selected UI parameters: .*1 level/)).toBeInTheDocument()
     expect(d.getByRole('region', { name: 'Signed child public key 1' })).toBeInTheDocument()
     expect(
-      d.getByText('Child identifier I: offset 1304, 16 bytes (end 1320, exclusive)')
+      d.getByText('Child identifier I: offset 1304, 16 B (end 1320, exclusive)')
     ).toBeInTheDocument()
     expect(
-      d.getByText('Child root T[1]: offset 1320, 32 bytes (end 1352, exclusive)')
+      d.getByText('Child root T[1]: offset 1320, 32 B (end 1352, exclusive)')
     ).toBeInTheDocument()
-    expect(d.getByText('LMS signature level 1 — 1292 bytes at offset 1352')).toBeInTheDocument()
+    expect(d.getByText('LMS signature level 1 — 1292 B at offset 1352')).toBeInTheDocument()
     expect(
-      d.getByText(
-        'Authentication path (5 × 32 bytes): offset 2484, 160 bytes (end 2644, exclusive)'
-      )
+      d.getByText('Authentication path (5 × 32 B): offset 2484, 160 B (end 2644, exclusive)')
     ).toBeInTheDocument()
   })
   it.each([

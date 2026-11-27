@@ -72,11 +72,11 @@ export const CostModelExplorer: React.FC = () => {
   const revealedCount = revealed ?? 0
   const running = revealed !== null && revealed < rawSamples.length
 
-  const analogicalExplanation = `${formatCurrency(SIM_CONSTANTS.histPerSystem)}/system illustrative anchor × ${inputs.complexity.toFixed(1)}× complexity × ${inputs.systems} systems + ${formatCurrency(programCostFor(inputs.horizonYears))} standing program cost over ${inputs.horizonYears}yr.`
+  const analogicalExplanation = `${formatCurrency(SIM_CONSTANTS.histPerSystem)}/system illustrative anchor × ${inputs.complexity.toFixed(1)}× complexity × ${inputs.systems} systems + ${formatCurrency(programCostFor(inputs.horizonYears))} standing program cost over ${inputs.horizonYears} yr.`
 
   const exportMarkdown = useMemo(() => {
     let md = `# Cost Model Comparison\n\n`
-    md += `**Scenario:** ${inputs.systems} systems · ${formatCurrency(inputs.itBudgetAnnual)} IT budget · ${inputs.complexity.toFixed(1)}× complexity · ${inputs.horizonYears}yr\n\n`
+    md += `**Scenario:** ${inputs.systems} systems · ${formatCurrency(inputs.itBudgetAnnual)} IT budget · ${inputs.complexity.toFixed(1)}× complexity · ${inputs.horizonYears} yr\n\n`
     md += `| Method | Estimate |\n|--------|----------|\n`
     md += `| Parametric (budget-anchored) | ${formatCurrency(comparison.parametric)} |\n`
     md += `| Bottom-up (activity-based) | ${formatCurrency(comparison.bottomUp)} |\n`
@@ -100,14 +100,14 @@ export const CostModelExplorer: React.FC = () => {
       {
         key: 'parametric',
         label: 'Parametric (budget-anchored)',
-        why: `${SIM_CONSTANTS.budgetSharePct}% of IT budget × ${inputs.horizonYears}yr — ignores system count entirely, and is the lens most sensitive to programme duration.`,
+        why: `${SIM_CONSTANTS.budgetSharePct}% of IT budget × ${inputs.horizonYears} yr — ignores system count entirely, and is the lens most sensitive to programme duration.`,
         point: comparison.parametric,
         color: 'hsl(var(--primary))',
       },
       {
         key: 'bottomup',
         label: 'Bottom-up (activity-based)',
-        why: `${formatCurrency(SIM_CONSTANTS.perSystemBase)}/system × complexity × ${inputs.systems} + ${formatCurrency(programCostFor(inputs.horizonYears))} standing program cost over ${inputs.horizonYears}yr.`,
+        why: `${formatCurrency(SIM_CONSTANTS.perSystemBase)}/system × complexity × ${inputs.systems} + ${formatCurrency(programCostFor(inputs.horizonYears))} standing program cost over ${inputs.horizonYears} yr.`,
         point: comparison.bottomUp,
         color: 'hsl(var(--secondary))',
       },

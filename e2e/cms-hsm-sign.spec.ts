@@ -142,7 +142,7 @@ test.describe('S/MIME Workshop — CMS sign+verify and encrypt+decrypt (P0 KAT)'
     // KAT assertion 1: DER structure — hex dump first line must start with SEQUENCE header.
     // CMS SignedData wraps as ContentInfo, outer tag 0x30 (SEQUENCE) + 0x82 or 0x83 length.
     // A stub always returning verifyOk=true cannot produce a valid DER SEQUENCE header.
-    const hexText = await expandDetailsAndReadPre(page, 'First 96 bytes (hex)')
+    const hexText = await expandDetailsAndReadPre(page, 'First 96 B (hex)')
     expect(hexText, 'CMS DER must begin with ASN.1 SEQUENCE (30 82 or 30 83)').toMatch(
       /0000\s+30 8[23]/
     )
@@ -248,7 +248,7 @@ test.describe('S/MIME Workshop — CMS sign+verify and encrypt+decrypt (P0 KAT)'
     }
 
     // KAT assertion 1: DER SEQUENCE header — proves real cms -sign ran via pkcs11-provider
-    const hexText = await expandDetailsAndReadPre(page, 'First 96 bytes (hex)')
+    const hexText = await expandDetailsAndReadPre(page, 'First 96 B (hex)')
     expect(hexText, 'HSM CMS DER must begin with ASN.1 SEQUENCE (30 82 or 30 83)').toMatch(
       /0000\s+30 8[23]/
     )
@@ -349,7 +349,7 @@ test.describe('S/MIME Workshop — CMS sign+verify and encrypt+decrypt (P0 KAT)'
 
     // KAT assertion: DER header check — ML-DSA-87 produces a larger CMS blob (~7 KB)
     // but the outer ASN.1 SEQUENCE is identical in structure.
-    const hexText = await expandDetailsAndReadPre(page, 'First 96 bytes (hex)')
+    const hexText = await expandDetailsAndReadPre(page, 'First 96 B (hex)')
     expect(hexText, 'ML-DSA-87 CMS DER must begin with ASN.1 SEQUENCE').toMatch(/0000\s+30 8[23]/)
     console.log(`[cms-hsm] T5 ML-DSA-87 hex dump first line: ${hexText.split('\n')[0]}`)
 

@@ -548,7 +548,7 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
               <div className="space-y-4">
                 <div className="space-y-2">
                   <span className="text-xs font-bold text-foreground">
-                    Signature Payload ({signatureHex.length / 2} bytes)
+                    Signature Payload ({signatureHex.length / 2} B)
                   </span>
                   <pre className="text-[10px] font-mono bg-muted/60 text-muted-foreground p-3 rounded border border-border break-all whitespace-pre-wrap h-32 overflow-y-auto">
                     {signatureHex}

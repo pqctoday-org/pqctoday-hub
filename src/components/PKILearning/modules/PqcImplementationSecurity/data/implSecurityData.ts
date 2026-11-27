@@ -142,7 +142,7 @@ void decaps_select_ct(uint8_t *out_k, const uint8_t *k_valid,
     remediationRule:
       'Compare the entire ciphertext byte-by-byte with bitwise XOR/OR, derive a full-width constant-time bitmask, select between `K` and `K̄ = J(z || c)` via constant-time `cmov`, and always return success without exposing whether re-encryption matched.',
     verificationTooling: [
-      'Fault/tamper unit tests asserting identical return status and valid 32-byte key length on mutated ciphertexts',
+      'Fault/tamper unit tests asserting identical return status and valid 32 B key length on mutated ciphertexts',
       'Constant-time verification (`dudect` comparing valid vs. 1-bit-flipped ciphertexts)',
       'ACVP ML-KEM decapsulation vectors including implicit-rejection test cases',
     ],
@@ -216,10 +216,10 @@ export const FO_TRACE_STEPS: FoTraceStep[] = [
   {
     stepNumber: 2,
     stage: 'IND-CPA Decryption (K-PKE.Decrypt)',
-    operation: "Decrypt c using secret vector s to obtain candidate 32-byte message m'",
-    validState: "m' = original 32-byte message m (0x7a4f...9c12)",
-    tamperedState: "m' = corrupted 32-byte message m_bad (0xd108...4e7b) due to bit flip in c",
-    brokenState: "m' = corrupted 32-byte message m_bad (0xd108...4e7b)",
+    operation: "Decrypt c using secret vector s to obtain candidate 32 B message m'",
+    validState: "m' = original 32 B message m (0x7a4f...9c12)",
+    tamperedState: "m' = corrupted 32 B message m_bad (0xd108...4e7b) due to bit flip in c",
+    brokenState: "m' = corrupted 32 B message m_bad (0xd108...4e7b)",
     securityNote:
       'Must execute in strict constant time (no secret-dependent division or cache indexing) so K-PKE.Decrypt leaks nothing about s.',
   },
@@ -239,9 +239,8 @@ export const FO_TRACE_STEPS: FoTraceStep[] = [
     stepNumber: 4,
     stage: 'Deterministic Re-Encryption (K-PKE.Encrypt)',
     operation: "Re-encrypt m' under ek with coins r' to produce candidate ciphertext c'",
-    validState: "c' matches received c on all 1,088 bytes (diff_mask = 0x00000000)",
-    tamperedState:
-      "c' differs from received c (diff_mask = 0xFFFFFFFF after scanning all 1,088 bytes)",
+    validState: "c' matches received c on all 1,088 B (diff_mask = 0x00000000)",
+    tamperedState: "c' differs from received c (diff_mask = 0xFFFFFFFF after scanning all 1,088 B)",
     brokenState:
       "c' differs from received c; memcmp() exits early at byte 0 (4 cycles instead of 1,088)",
     securityNote:

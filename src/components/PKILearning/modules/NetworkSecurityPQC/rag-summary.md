@@ -23,10 +23,10 @@ Module covering PQC migration for network security infrastructure including NGFW
 
 ## Key Data Points
 
-- ML-DSA-65 certificate: at least 5,261 bytes (FIPS 204 Table 2: 1,952-byte public key plus 3,309-byte signature)
-- Two-certificate TLS 1.3 chain in an IETF C509 draft example: ML-DSA-65 11,869 bytes, RSA 2,656 bytes, ECDSA 1,651 bytes
+- ML-DSA-65 certificate: at least 5,261 B (FIPS 204 Table 2: 1,952 B public key plus 3,309 B signature)
+- Two-certificate TLS 1.3 chain in an IETF C509 draft example: ML-DSA-65 11,869 B, RSA 2,656 B, ECDSA 1,651 B
 - Middleboxes: the Applied Quantum PQC Migration Framework v2.1 says many have hardcoded buffer sizes or parsing assumptions that break with PQC-sized handshakes and certificates, and advises testing every middlebox on every production network path
-- Measured handshake sizes (Hub sample capture, OpenSSL 3.6.3, 9 Nov 2026; seven handshake-layer messages, leaf and intermediate certificates, record and TCP/IP framing excluded): X25519 with RSA-2048 2,233 bytes; X25519MLKEM768 with RSA-2048 4,499 bytes; ML-KEM-768 with ML-DSA-65 16,944 bytes; no handshake time was measured or simulated
+- Measured handshake sizes (Hub sample capture, OpenSSL 3.6.3, 9 Nov 2026; seven handshake-layer messages, leaf and intermediate certificates, record and TCP/IP framing excluded): X25519 with RSA-2048 2,233 B; X25519MLKEM768 with RSA-2048 4,499 B; ML-KEM-768 with ML-DSA-65 16,944 B; no handshake time was measured or simulated
 - Simulator default values (illustrative, not measurements): NGFW Cipher Analyzer throughput factors; IDS Signature Updater hybrid KEM detection coverage 92% and downgrade attack detection coverage 65% (high false positive risk, requires tuning)
 
 ## Standards References

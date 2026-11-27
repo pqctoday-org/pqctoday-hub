@@ -100,7 +100,7 @@ export const FileSelectionModal: React.FC<Props> = ({
                   <div className="text-xs text-muted-foreground flex items-center gap-2">
                     <span>{file.type}</span>
                     <span>•</span>
-                    <span>{file.size} bytes</span>
+                    <span>{file.size} B</span>
                   </div>
                 </div>
               </Button>

@@ -200,7 +200,7 @@ export function PostProcessingDemo() {
       )
       if (!isCurrent()) return
       if (output.byteLength !== 32)
-        throw new Error('SHA-256 did not return the expected 32-byte digest.')
+        throw new Error('SHA-256 did not return the expected 32 B digest.')
       setDigest(hex(output))
       setStep(5)
     })
@@ -229,8 +229,7 @@ export function PostProcessingDemo() {
         256
       )
       if (!isCurrent()) return
-      if (output.byteLength !== 32)
-        throw new Error('HKDF did not return the expected 32-byte output.')
+      if (output.byteLength !== 32) throw new Error('HKDF did not return the expected 32 B output.')
       setDerived(hex(output))
       setStep(6)
     })
@@ -430,9 +429,9 @@ export function PostProcessingDemo() {
             <section className="glass-panel p-4 space-y-3">
               <h3 className="font-semibold">Sample HKDF with a random placeholder</h3>
               <p className="text-sm">
-                Combine the 32-byte SHA-256 digest with 32 random placeholder bytes using the
-                existing HKDF example. No ML-KEM operation executes, and this does not create a
-                secure hybrid QKD construction.
+                Combine the 32 B SHA-256 digest with 32 random placeholder bytes using the existing
+                HKDF example. No ML-KEM operation executes, and this does not create a secure hybrid
+                QKD construction.
               </p>
               <p className="break-all text-xs font-mono">{digest}</p>
               <Button onClick={calculateHkdf} disabled={busy}>
@@ -444,8 +443,8 @@ export function PostProcessingDemo() {
             <section className="glass-panel p-4 space-y-3" aria-label="Sample HKDF result">
               <h3 className="font-semibold">Sample HKDF Output Calculated</h3>
               <p className="text-sm">
-                This separate example uses the 32-byte digest and 32 random placeholder bytes, not
-                the bounded extraction output. No ML-KEM operation executes; this is not a secure
+                This separate example uses the 32 B digest and 32 random placeholder bytes, not the
+                bounded extraction output. No ML-KEM operation executes; this is not a secure
                 hybrid-QKD construction.
               </p>
               <p className="text-sm">

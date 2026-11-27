@@ -101,14 +101,14 @@ export const TLSSummary: React.FC<TLSSummaryProps> = ({ events, status, mTLSEnab
                 <p className="mt-1">
                   The handshake exchanged{' '}
                   <strong className="text-foreground">
-                    {(handshakeBytes / 1024).toFixed(2)} KB
+                    {(handshakeBytes / 1024).toFixed(2)} KiB
                   </strong>{' '}
                   of data.
                   {appDataBytes > 0 && (
                     <>
                       {' '}
                       Application data used{' '}
-                      <strong className="text-foreground">{appDataBytes} bytes</strong>.
+                      <strong className="text-foreground">{appDataBytes} B</strong>.
                     </>
                   )}
                 </p>

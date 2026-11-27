@@ -851,11 +851,11 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
               },
               {
                 label: 'm / n — Output Length',
-                value: `M${lmsM} (${lmsM} bytes = ${lmsM * 8} bits)`,
+                value: `M${lmsM} (${lmsM} B = ${lmsM * 8} bits)`,
                 body:
                   lmsM === 32
-                    ? 'M32: 32-byte hash output. SP 800-208 §9.2: a generic collision in a 256-bit hash may be found as the number of sampled inputs approaches 2^128.'
-                    : 'M24: 24-byte output (SHA-256/192 or SHAKE256/192), approved by SP 800-208. §9.2: a generic collision may be found as the number of sampled inputs approaches 2^96, which weakens a verifier\u2019s assurance that the signer cannot change a message after signing; the formal security of the scheme is not affected. NSA CNSA 2.0 prefers LMS with SHA-256/192 (CNSA 2.0 FAQ v2.2); M24 signatures are also smaller.',
+                    ? 'M32: 32 B hash output. SP 800-208 §9.2: a generic collision in a 256-bit hash may be found as the number of sampled inputs approaches 2^128.'
+                    : 'M24: 24 B output (SHA-256/192 or SHAKE256/192), approved by SP 800-208. §9.2: a generic collision may be found as the number of sampled inputs approaches 2^96, which weakens a verifier\u2019s assurance that the signer cannot change a message after signing; the formal security of the scheme is not affected. NSA CNSA 2.0 prefers LMS with SHA-256/192 (CNSA 2.0 FAQ v2.2); M24 signatures are also smaller.',
               },
               {
                 label: 'H — Tree Height',
@@ -1116,7 +1116,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                 className="w-4 h-4 accent-primary"
               />
               <span className="text-xs text-muted-foreground">
-                Pre-hash with SHA-256 (hash-then-sign — reduces input to 32 bytes)
+                Pre-hash with SHA-256 (hash-then-sign — reduces input to 32 B)
               </span>
             </label>
           </div>
@@ -1282,7 +1282,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                                 <span>
                                   <span className="text-muted-foreground">Size:</span>{' '}
                                   <span className="text-foreground font-bold">
-                                    {entry.sigSize} B ({(entry.sigSize / 1024).toFixed(1)} KB)
+                                    {entry.sigSize} B ({(entry.sigSize / 1024).toFixed(1)} KiB)
                                   </span>
                                 </span>
                                 <span>
@@ -1330,7 +1330,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                               <div>
                                 <div className="flex items-center justify-between mb-1">
                                   <span className="text-muted-foreground">
-                                    Hex — {entry.sigHex.length / 2} bytes
+                                    Hex — {entry.sigHex.length / 2} B
                                   </span>
                                   <Button
                                     variant="ghost"
@@ -1375,7 +1375,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                 { label: 'Max Signatures', value: formatSignatureCount(maxSigs) },
                 {
                   label: 'State Storage',
-                  value: '4 bytes (monotonic leaf index counter)',
+                  value: '4 B (monotonic leaf index counter)',
                 },
               ].map((row) => (
                 <div key={row.label} className="flex justify-between text-xs">

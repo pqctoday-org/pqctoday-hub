@@ -1,6 +1,6 @@
 ### What This Is About
 
-Post-quantum cryptography fundamentally alters network security operations across the entire enterprise stack. Quantum-safe signature certificates (like ML-DSA) are much larger than their classical counterparts: FIPS 204 lists a 1,952-byte public key and a 3,309-byte signature at ML-DSA-65, and in one IETF draft example a two-certificate ML-DSA-65 TLS chain is 11,869 bytes against 2,656 bytes for an RSA chain. Key exchanges also become heavier and more complex.
+Post-quantum cryptography fundamentally alters network security operations across the entire enterprise stack. Quantum-safe signature certificates (like ML-DSA) are much larger than their classical counterparts: FIPS 204 lists a 1,952 B public key and a 3,309 B signature at ML-DSA-65, and in one IETF draft example a two-certificate ML-DSA-65 TLS chain is 11,869 B against 2,656 B for an RSA chain. Key exchanges also become heavier and more complex.
 
 ### Why It Matters
 
@@ -8,7 +8,7 @@ Because PQC artifacts are so large, they severely stress modern firewalls and De
 
 ### The Key Takeaway
 
-In this module's suggested order, Zero Trust Network Access (ZTNA) Identity Providers come first for migration, as a compromised IdP invalidates all access. Network teams should plan to measure added inspection latency on their own devices (this module simulates no handshake time; in the Hub's sample capture the handshake grew from 2,233 bytes to 16,944 bytes with ML-KEM-768 and ML-DSA-65) and evaluate vendor PQC roadmaps before deploying hybrid traffic across inline security boundaries.
+In this module's suggested order, Zero Trust Network Access (ZTNA) Identity Providers come first for migration, as a compromised IdP invalidates all access. Network teams should plan to measure added inspection latency on their own devices (this module simulates no handshake time; in the Hub's sample capture the handshake grew from 2,233 B to 16,944 B with ML-KEM-768 and ML-DSA-65) and evaluate vendor PQC roadmaps before deploying hybrid traffic across inline security boundaries.
 
 ### What's Happening
 

@@ -59,12 +59,12 @@ describe('IKEv2 panel: real SKEYSEED, SK_* and RFC 8784 PPK mixing', () => {
   it('displayed SKEYSEED, SK_* and PPK-mixed keys recompute from the displayed inputs', async () => {
     render(<ProtocolIntegrationDemo initialProtocol="ikev2" />)
     await run()
-    const ni = bytes(shown('Ni (initiator nonce, 32 bytes)'))
-    const nr = bytes(shown('Nr (responder nonce, 32 bytes)'))
-    const spiI = bytes(shown('SPIi (initiator SPI, 8 bytes, fictional)'))
-    const spiR = bytes(shown('SPIr (responder SPI, 8 bytes, fictional)'))
+    const ni = bytes(shown('Ni (initiator nonce, 32 B)'))
+    const nr = bytes(shown('Nr (responder nonce, 32 B)'))
+    const spiI = bytes(shown('SPIi (initiator SPI, 8 B, fictional)'))
+    const spiR = bytes(shown('SPIr (responder SPI, 8 B, fictional)'))
     const sharedX = bytes(
-      shown('g^ir (ECP-256 shared x coordinate, 32 bytes; both peers computed the same value)')
+      shown('g^ir (ECP-256 shared x coordinate, 32 B; both peers computed the same value)')
     )
     const skeyseed = prf(Buffer.concat([ni, nr]), sharedX)
     expect(shown('SKEYSEED = prf(Ni | Nr, g^ir), PRF-HMAC-SHA-256')).toBe(skeyseed.toString('hex'))
@@ -129,11 +129,11 @@ describe('IKEv2 panel: real SKEYSEED, SK_* and RFC 8784 PPK mixing', () => {
     render(<ProtocolIntegrationDemo initialProtocol="ikev2" />)
     await run()
     const first = [
-      shown('Ni (initiator nonce, 32 bytes)'),
+      shown('Ni (initiator nonce, 32 B)'),
       shown('QKD key_ID (sent as the PPK_ID content)'),
     ]
     await run()
-    expect(shown('Ni (initiator nonce, 32 bytes)')).not.toBe(first[0])
+    expect(shown('Ni (initiator nonce, 32 B)')).not.toBe(first[0])
     expect(shown('QKD key_ID (sent as the PPK_ID content)')).not.toBe(first[1])
   })
 })

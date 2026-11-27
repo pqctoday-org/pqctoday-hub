@@ -39,7 +39,7 @@
 ### Step 3: Container Signing Migration
 
 - 5 signing tools: cosign (current ML-DSA support unconfirmed; separate Sigstore PQC service targeted for mid-2027), Notation (JWS/COSE envelope formats; current ML-DSA support unconfirmed), GPG/OpenPGP (RFC 9980 specifies PQ/T algorithms; GnuPG 2.5.24 documents opt-in RFC 9980 processing and ML-KEM hybrid encryption, but not RFC 9980 signature operations), Sigstore Bundle (on roadmap for separate PQC service, mid-2027 target), Docker Content Trust (retirement scheduled for Dec. 8, 2026)
-- ML-DSA-65 signature size: 3,309B vs ECDSA P-256: 64B (52× larger)
+- ML-DSA-65 signature size: 3,309 B vs ECDSA P-256: 64 B (52× larger)
 - Notation uses Notary Project signature envelopes. The project specifies JWS and COSE; its listed algorithms are RSA-PSS and ECDSA. No Notation or AWS Signer plugin documentation checked here confirms ML-DSA. RFC 10073 now standardizes Composite ML-DSA for X.509/PKIX, but standardization does not prove tool, provider, CA or verifier adoption. Sources: https://github.com/notaryproject/specifications/blob/main/specs/signature-specification.md; https://github.com/notaryproject/specifications/blob/main/specs/signature-envelope-jws.md; https://github.com/aws/aws-signer-notation-plugin; https://www.rfc-editor.org/rfc/rfc10073.html
 - RFC 9980 specifies composite ML-DSA+EdDSA signatures and ML-KEM+ECDH encryption for OpenPGP. GnuPG 2.5.24 documents the opt-in `--allow-9980` mode and ML-KEM hybrid encryption, but its release notes do not document RFC 9980 signature operations; GnuPG's default mode remains oriented toward its distinct LibrePGP format. Do not infer signature support from parsing or encryption support. Sources: https://www.rfc-editor.org/rfc/rfc9980.html; https://lists.gnupg.org/pipermail/gnupg-announce/2026q3/000516.html; https://gnupg.org/documentation/manuals/gnupg/GPG-Esoteric-Options.html
 - Docker Content Trust: Docker states that DCT and notary.docker.io are being retired, with service shutdown scheduled for 8 December 2026, and names Sigstore/Cosign and Notation as alternatives. Verify current service status and migration instructions before acting. Source: https://docs.docker.com/retired/
@@ -56,7 +56,7 @@
 
 **Metrics & Alerts**: A worked TLS observation lab parses two captured OpenSSL 3.6.3 connections with identical cipher/authentication and different negotiated groups. A schema-1 fictional metric feeds five copyable Prometheus rules tested with promtool 3.15.0 against seven positive/negative/collection cases. The sample policy allows both X25519MLKEM768 and X25519; missing groups are not inferred from cipher suites. The browser parses supplied output, while copied promtool commands execute the alert tests. This sits alongside 4 monitoring-source capability requirements (cert-manager, Vault audit log, Istio/Envoy, x509-certificate-exporter) with non-executable examples; certificate algorithms must come from a documented source, since an exporter's expiry metrics do not carry the key algorithm, and missing algorithm data is Unknown
 **SIEM Integration**: 4 capability checklists, not runnable queries (Splunk, Elastic, Datadog, Microsoft Sentinel)
-**Capacity Planner**: ML-DSA-65 sig 3,309B vs ECDSA 64B (52×); TLS cert chain 2.4KB → 17.4KB (7.25×); TLS handshake 4KB → 18KB (4.5×); etcd growth: 3MB → 14MB per 1000 certs
+**Capacity Planner**: ML-DSA-65 sig 3,309 B vs ECDSA 64 B (52×); TLS cert chain 2.4KB → 17.4KB (7.25×); TLS handshake 4KB → 18KB (4.5×); etcd growth: 3MB → 14MB per 1000 certs
 **ACME Lifecycle**: 7 steps; Let's Encrypt is targeting late 2026 for a staging environment that issues MTCs and 2027 for a production-ready environment (its post gives no ML-DSA issuance dates); released cert-manager v1.21.3 does not accept the sample MLDSA setting; the separate pinned-alpha SelfSigned example enables MLDSAPrivateKeys on controller and webhook and demonstrates issuance and renewal. SelfSigned success does not establish ACME issuer support
 
 ### Step 6: Platform Migration Planner
@@ -73,14 +73,14 @@ OpenSSH 10.4 added experimental ML-DSA-44+Ed25519 hybrid signatures, initially o
 
 ### Algorithm Sizes (container signing and TLS)
 
-- ECDSA P-256 signature: 64 bytes
-- ML-DSA-44 signature: 2,420 bytes (38×)
-- ML-DSA-65 signature: 3,309 bytes (52×)
-- SLH-DSA-128f signature: 17,088 bytes (267×)
-- ECDSA P-256 X.509 cert: 800 bytes
-- ML-DSA-65 X.509 cert: 5,800 bytes (7.25×)
-- TLS 1.3 handshake (classical): 4,096 bytes
-- TLS 1.3 handshake (PQC): 18,432 bytes (4.5×)
+- ECDSA P-256 signature: 64 B
+- ML-DSA-44 signature: 2,420 B (38×)
+- ML-DSA-65 signature: 3,309 B (52×)
+- SLH-DSA-128f signature: 17,088 B (267×)
+- ECDSA P-256 X.509 cert: 800 B
+- ML-DSA-65 X.509 cert: 5,800 B (7.25×)
+- TLS 1.3 handshake (classical): 4,096 B
+- TLS 1.3 handshake (PQC): 18,432 B (4.5×)
 - TLS handshake latency P99: 12ms (classical) → 28ms (PQC, +133%)
 
 ### IaC Quantum-Vulnerable Defaults

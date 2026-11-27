@@ -56,7 +56,7 @@ const concat = (...parts: Uint8Array[]): Uint8Array => {
 
 function requireBytes(name: string, value: unknown, length: number): Uint8Array {
   if (!(value instanceof Uint8Array)) throw new Error(`${name} must be a byte array`)
-  if (value.length !== length) throw new Error(`${name} must be exactly ${length} bytes`)
+  if (value.length !== length) throw new Error(`${name} must be exactly ${length} B`)
   return value
 }
 
@@ -97,13 +97,13 @@ export function generateEcp256KeyPair(): { privateKey: Uint8Array; publicKey: Ui
  */
 export function ecp256SharedX(privateKey: Uint8Array, peerPublicKey: Uint8Array): Uint8Array {
   if (!(privateKey instanceof Uint8Array) || privateKey.length !== 32)
-    throw new Error('ECP-256 private key must be 32 bytes')
+    throw new Error('ECP-256 private key must be 32 B')
   if (
     !(peerPublicKey instanceof Uint8Array) ||
     peerPublicKey.length !== 65 ||
     peerPublicKey[0] !== 4
   )
-    throw new Error('Peer public value must be a 65-byte uncompressed point')
+    throw new Error('Peer public value must be a 65 B uncompressed point')
   let shared: Uint8Array
   try {
     shared = p256.getSharedSecret(privateKey, peerPublicKey, true)

@@ -31,10 +31,10 @@ describe('PKI introduction: CNSA 2.0 and size comparison', () => {
 
   it('gives signature and public-key sizes together for the classical and post-quantum rows', () => {
     const text = pageText()
-    expect(text).toMatch(/RSA-2048 signature is 256 bytes/)
-    expect(text).toMatch(/ECDSA P-256 signature is 64 bytes .* 65-byte uncompressed public key/)
-    expect(text).toMatch(/3,309-byte signature and 1,952-byte public key/)
-    expect(text).toMatch(/7,856-byte signature and 32-byte public key/)
-    expect(text).not.toMatch(/Small signatures \(256-512 bytes\)/)
+    expect(text).toMatch(/RSA-2048 signature is 256 B/)
+    expect(text).toMatch(/ECDSA P-256 signature is 64 B .* 65 B uncompressed public key/)
+    expect(text).toMatch(/3,309 B signature and 1,952 B public key/)
+    expect(text).toMatch(/7,856 B signature and 32 B public key/)
+    expect(text).not.toMatch(/Small signatures \(256-512 B\)/)
   })
 })

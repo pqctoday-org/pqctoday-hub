@@ -16,10 +16,8 @@ const flat = (s: string) => s.replace(/\s+/g, ' ')
 describe('Secure Boot lesson: ML-DSA-65 and RSA-2048 certificate sizes', () => {
   it('the introduction states the measured sizes and how they were measured', () => {
     const t = flat(introduction)
-    expect(t).toContain('about <strong>5.5 KB</strong> (5,538 bytes)')
-    expect(t).toContain(
-      '<strong>0.8 KB</strong> (809 bytes) for RSA-2048, measured with OpenSSL 3.6.3'
-    )
+    expect(t).toContain('about <strong>5.5 KB</strong> (5,538 B)')
+    expect(t).toContain('<strong>0.8 KB</strong> (809 B) for RSA-2048, measured with OpenSSL 3.6.3')
     expect(t).toContain('Certificates with more fields are larger.')
   })
 
@@ -58,12 +56,12 @@ describe('Secure Boot lesson: ML-DSA-65 and RSA-2048 certificate sizes', () => {
   it('the db size panel shows the two measured sizes, and the db constant carries them too', () => {
     const t = flat(analyzer)
     expect(t).toContain('0.8 KB')
-    expect(t).toContain('Minimal RSA-2048 cert in db (809 bytes)')
+    expect(t).toContain('Minimal RSA-2048 cert in db (809 B)')
     expect(t).toContain('5.5 KB')
-    expect(t).toContain('Minimal ML-DSA-65 cert in db (5,538 bytes)')
+    expect(t).toContain('Minimal ML-DSA-65 cert in db (5,538 B)')
     expect(t).toContain('measured with OpenSSL 3.6.3; real certificates are larger')
     const c = flat(constants)
-    expect(c).toContain("typicalSize: '0.8 KB per minimal certificate (809 bytes, measured)'")
-    expect(c).toContain("pqcSize: '5.5 KB per minimal certificate (5,538 bytes, measured)'")
+    expect(c).toContain("typicalSize: '0.8 KB per minimal certificate (809 B, measured)'")
+    expect(c).toContain("pqcSize: '5.5 KB per minimal certificate (5,538 B, measured)'")
   })
 })

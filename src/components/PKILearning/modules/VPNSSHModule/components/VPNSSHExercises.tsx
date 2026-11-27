@@ -42,7 +42,7 @@ export const VPNSSHExercises: React.FC<VPNSSHExercisesProps> = ({
       badge: 'Classical',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        "The total handshake is approximately 1,400 bytes across 2 round trips. The KE payload carries a 64-byte ECP-256 public value (RFC 5903). This baseline is quantum-vulnerable to Shor's algorithm.",
+        "The total handshake is approximately 1,400 B across 2 round trips. The KE payload carries a 64 B ECP-256 public value (RFC 5903). This baseline is quantum-vulnerable to Shor's algorithm.",
       config: { step: 0, ikev2Mode: 'classical' },
     },
     {
@@ -53,18 +53,18 @@ export const VPNSSHExercises: React.FC<VPNSSHExercisesProps> = ({
       badge: 'Hybrid',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        'The handshake grows to approximately 3,784 bytes and adds a third round trip for IKE_INTERMEDIATE. IKE_SA_INIT stays small; the ML-KEM encapsulation key (1,184 B) and ciphertext (1,088 B) travel in IKE_INTERMEDIATE, which RFC 7383 can fragment. Switch the ML-KEM size to 1024 and watch the same messages fragment instead of being dropped.',
+        'The handshake grows to approximately 3,784 B and adds a third round trip for IKE_INTERMEDIATE. IKE_SA_INIT stays small; the ML-KEM encapsulation key (1,184 B) and ciphertext (1,088 B) travel in IKE_INTERMEDIATE, which RFC 7383 can fragment. Switch the ML-KEM size to 1024 and watch the same messages fragment instead of being dropped.',
       config: { step: 0, ikev2Mode: 'hybrid' },
     },
     {
       id: 'ssh-classical',
       title: '3. SSH Key Exchange (curve25519-sha256)',
       description:
-        'Observe the classical SSH key exchange using X25519. Step through SSH_MSG_KEXINIT negotiation, ECDH_INIT, and ECDH_REPLY messages. Note the compact 32-byte public keys.',
+        'Observe the classical SSH key exchange using X25519. Step through SSH_MSG_KEXINIT negotiation, ECDH_INIT, and ECDH_REPLY messages. Note the compact 32 B public keys.',
       badge: 'SSH',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'X25519 produces 32-byte public keys and a 32-byte shared secret. The total handshake is under 1 KB. This is the most widely deployed SSH KEX but is quantum-vulnerable.',
+        'X25519 produces 32 B public keys and a 32 B shared secret. The total handshake is under 1 KB. This is the most widely deployed SSH KEX but is quantum-vulnerable.',
       config: { step: 1, sshKex: 'curve25519-sha256' },
     },
     {
@@ -75,7 +75,7 @@ export const VPNSSHExercises: React.FC<VPNSSHExercisesProps> = ({
       badge: 'PQC',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        'The public key grows from 32 bytes to 1,216 bytes (32 + 1,184 = 1,216: X25519 + ML-KEM concatenated). The total handshake is approximately 3,296 bytes — a 3.3x increase. The combined key material is 64 bytes (the 32-byte X25519 secret concatenated with the 32-byte ML-KEM secret) before being hashed into the final session key.',
+        'The public key grows from 32 B to 1,216 B (32 + 1,184 = 1,216: X25519 + ML-KEM concatenated). The total handshake is approximately 3,296 B — a 3.3x increase. The combined key material is 64 B (the 32 B X25519 secret concatenated with the 32 B ML-KEM secret) before being hashed into the final session key.',
       config: { step: 1, sshKex: 'mlkem768x25519-sha256' },
     },
     {

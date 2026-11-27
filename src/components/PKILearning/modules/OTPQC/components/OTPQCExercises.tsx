@@ -109,7 +109,7 @@ export const OT_EXERCISES: OTExerciseScenario[] = [
       'In the Firmware & Project Signing Lab, choose LMS H10/W8, "PLC project / logic downloads", 5,000 signatures a year, 1 HSM, 15 years. Then switch the scheme to ML-DSA-87.',
     badge: 'Signing',
     badgeColor: 'bg-primary/20 text-primary border-primary/50',
-    observe: `An H10 tree holds 1,024 signatures, so at 5,000 a year the key is exhausted after ${signingProjectLms.yearsToExhaustion} years, and the lab warns that keeping a counter consistent across engineering workstations is hard. ML-DSA-87 is stateless — no counter, no exhaustion — at the cost of a 4,627-byte signature. Keep LMS for rare, central vendor firmware releases.`,
+    observe: `An H10 tree holds 1,024 signatures, so at 5,000 a year the key is exhausted after ${signingProjectLms.yearsToExhaustion} years, and the lab warns that keeping a counter consistent across engineering workstations is hard. ML-DSA-87 is stateless — no counter, no exhaustion — at the cost of a 4,627 B signature. Keep LMS for rare, central vendor firmware releases.`,
     config: {
       step: 5,
       signing: {

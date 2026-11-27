@@ -206,8 +206,8 @@ export const LmsAcvpSigVerPanel: React.FC = () => {
         . All 16 cases of both sample folders: four test groups (two per folder) on the SHA-256/192
         sets LMS_SHA256_M24_H5 / LMOTS_SHA256_N24_W1 and LMS_SHA256_M24_H10 / LMOTS_SHA256_N24_W2,
         each with one valid signature and three that must be rejected. The engine verifies LMS
-        through PKCS#11 CKM_HSS, so each NIST key and signature is sent with the 4-byte one-level
-        HSS prefix; the LMS bytes and messages are NIST&apos;s, unchanged. LMS key generation and
+        through PKCS#11 CKM_HSS, so each NIST key and signature is sent with the 4 B one-level HSS
+        prefix; the LMS bytes and messages are NIST&apos;s, unchanged. LMS key generation and
         signature generation, the SHA-256/256 and SHAKE sets, and HSS and XMSS are not run here.
         These are reference samples, not vectors issued by an ACVTS test session: passing them
         establishes no validation.

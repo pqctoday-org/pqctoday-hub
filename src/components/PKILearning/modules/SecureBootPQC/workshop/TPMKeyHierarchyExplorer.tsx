@@ -69,7 +69,7 @@ const TPM_KEYS: TPMKey[] = [
     description:
       "The TPM's primary identity key, provisioned by the manufacturer. The EK's public key is enrolled in the TPM vendor's certificate authority. Used to establish trust in the TPM itself during attestation.",
     currentAlgorithm: 'RSA-2048 or ECC P-256',
-    keySize: 'RSA: 256B pub / P-256: 65B pub',
+    keySize: 'RSA: 256 B pub / P-256: 65 B pub',
     pqcStatus: 'spec-defined',
     pqcNote:
       'TPM 2.0 Library v185 (TCG, 12 March 2026) adds ML-KEM (TPM_ALG_MLKEM, 0x00A0, FIPS 203).',
@@ -88,7 +88,7 @@ const TPM_KEYS: TPMKey[] = [
     description:
       'The primary key of the Storage Hierarchy. All user-created keys are ultimately protected by the SRK. Applications create keys under the SRK (or SRK-derived parent keys). The SRK is not exportable.',
     currentAlgorithm: 'RSA-2048 (default) or ECC P-256',
-    keySize: 'RSA: 256B pub / P-256: 65B pub',
+    keySize: 'RSA: 256 B pub / P-256: 65 B pub',
     pqcStatus: 'spec-defined',
     pqcNote:
       'A storage parent is a restricted-decryption key. TPM 2.0 Library v185 lists ML-KEM among the algorithms such keys can use (Part 1, Table 6: the ML-KEM Labeled KEM for credential protection, salted sessions, and object duplication and import), so a TPM that implements v185 can hold an ML-KEM parent. The software that creates the SRK chooses its algorithm. ML-DSA is sign-only (Part 2, Table 233) and never wraps other keys. On a TPM built to an earlier library version, the hybrid workaround applies: store the ML-DSA software key encrypted under an RSA SRK child key.',
@@ -107,7 +107,7 @@ const TPM_KEYS: TPMKey[] = [
     description:
       'A restricted signing key used for TPM quotes. The AIK signs PCR values to prove system state to a remote verifier. The AIK certificate is issued by a Privacy CA or by TPM vendor direct attestation.',
     currentAlgorithm: 'RSA-2048 or ECC P-256',
-    keySize: 'RSA: 256B pub / P-256: 65B pub',
+    keySize: 'RSA: 256 B pub / P-256: 65 B pub',
     pqcStatus: 'spec-defined',
     pqcNote:
       "TPM 2.0 Library v185 adds ML-DSA (TPM_ALG_MLDSA, 0x00A1, FIPS 204), and TCG's announcement names it for Attestation Keys; new sequence commands sign and verify messages of any size. A TPM that implements v185 can sign with an ML-DSA attestation key. On a TPM built to an earlier library version the interim path is hybrid: the TPM AIK signs a binding token that includes an ML-DSA software key's public key, and the relying party verifies the TPM RSA quote (proves hardware binding) and then the ML-DSA signature (quantum-safe).",
@@ -126,7 +126,7 @@ const TPM_KEYS: TPMKey[] = [
     description:
       'IEEE 802.1AR Initial Device Identity — a long-lived key provisioned at manufacture, used to prove device identity in network access (802.1X, TEAP). Embedded in TPM at factory.',
     currentAlgorithm: 'RSA-2048 or ECC P-256 (per 802.1AR)',
-    keySize: 'RSA: 256B pub / P-256: 65B pub',
+    keySize: 'RSA: 256 B pub / P-256: 65 B pub',
     pqcStatus: 'roadmap',
     pqcNote:
       'IEEE 802.1AR PQC amendment (in progress) adds ML-DSA as a supported DevID algorithm. New device provisioning pipelines can issue ML-DSA-65 IDevID certs. Existing devices cannot migrate DevID (it is factory-provisioned in hardware) — requires hardware refresh.',
@@ -145,7 +145,7 @@ const TPM_KEYS: TPMKey[] = [
     description:
       'The Platform Hierarchy is controlled by the platform owner (OEM). It manages TPM initialization and is typically locked during normal operation. Platform authorization is not a keypair but an auth value.',
     currentAlgorithm: 'HMAC-SHA-256 (auth value, not asymmetric key)',
-    keySize: 'Up to 32 bytes',
+    keySize: 'Up to 32 B',
     pqcStatus: 'quantum-safe',
     pqcNote:
       'This authorization path uses a symmetric key or authorization value. Evaluate its entropy, protection and authorization policy separately from the 256-bit hash output and from attestation signatures.',

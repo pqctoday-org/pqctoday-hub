@@ -57,9 +57,9 @@ export const content: ModuleContent = {
   ],
 
   narratives: {
-    mlDsa65Size: '3,309 bytes',
-    mlDsa44Size: '2,420 bytes',
-    mlKem768Size: '1,184 bytes',
+    mlDsa65Size: '3,309 B',
+    mlDsa44Size: '2,420 B',
+    mlKem768Size: '1,184 B',
   },
 }
 

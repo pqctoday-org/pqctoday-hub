@@ -56,7 +56,7 @@ export const KeyGenStep: React.FC<KeyGenStepProps> = ({ onKeyReady }) => {
       setLogEntries([
         {
           status: 'success',
-          message: `Generated ${algorithm} key (${keyFile.data.length} bytes PEM)`,
+          message: `Generated ${algorithm} key (${keyFile.data.length} B PEM)`,
           durationMs: Math.round(performance.now() - startedAt),
         },
       ])

@@ -65,14 +65,14 @@ export const content: ModuleContent = {
       (3 * getAlgorithm('ML-DSA-44').signatureOrCiphertextBytes +
         2 * getAlgorithm('ML-DSA-44').publicKeyBytes) /
       1024
-    ).toFixed(1)} KB`,
+    ).toFixed(1)} KiB`,
     // 3 signatures + 2 public keys for SLH-DSA-SHA2-128s — same traditional-chain calculation,
     // used for the "hash-based" comparison row in workshop/SizeComparison.tsx.
     slhDsaChain: `${(
       (3 * getAlgorithm('SLH-DSA-SHA2-128s').signatureOrCiphertextBytes +
         2 * getAlgorithm('SLH-DSA-SHA2-128s').publicKeyBytes) /
       1024
-    ).toFixed(0)} KB`,
+    ).toFixed(0)} KiB`,
     // Matches MTC_LANDMARK_PROOF_BYTES in data/mtcConstants.ts (23 sibling hashes x 32
     // bytes) and the "736 bytes" figure quoted in MTCIntroduction.tsx for a ~5.4M-entry
     // LANDMARK subtree. A standalone certificate's proof is the smaller
@@ -80,13 +80,13 @@ export const content: ModuleContent = {
     // projected side by side in draft-ietf-plants-merkle-tree-certs-08 §6.5, and this
     // module previously charged the landmark figure to both. Was originally an
     // unverifiable "900 bytes" approximation.
-    mtcOverhead: '736 bytes (landmark) / 384 bytes (standalone)',
+    mtcOverhead: '736 B (landmark) / 384 B (standalone)',
     // Single sig+key for ML-DSA-65 — the default CA algorithm in CTLogSimulator.tsx,
     // illustrating MTC's "one signature covers the whole batch" model (vs. the 3x sums above).
     mlDsa65Chain: `${(
       (1 * getAlgorithm('ML-DSA-65').signatureOrCiphertextBytes +
         1 * getAlgorithm('ML-DSA-65').publicKeyBytes) /
       1024
-    ).toFixed(1)} KB`,
+    ).toFixed(1)} KiB`,
   },
 }

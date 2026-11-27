@@ -178,8 +178,8 @@ export function CertCapacityCalculator() {
             ))}
           </ul>
           <p className="mt-2">
-            ECDSA DER signatures vary in length; this example uses a 72-byte upper bound. The
-            template allowance is illustrative, not a measured certificate size.
+            ECDSA DER signatures vary in length; this example uses a 72 B upper bound. The template
+            allowance is illustrative, not a measured certificate size.
           </p>
         </details>
       </div>

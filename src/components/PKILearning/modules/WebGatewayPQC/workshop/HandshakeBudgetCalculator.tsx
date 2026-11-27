@@ -81,7 +81,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
           <span>
             Certificate compression (zlib)
             <small className="block text-muted-foreground">
-              Compress only the exact Certificate body. Include the 7-byte ClientHello offer and
+              Compress only the exact Certificate body. Include the 7 B ClientHello offer and
               CompressedCertificate framing; all other cryptographic messages remain.
             </small>
           </span>
@@ -96,7 +96,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
           <span>
             Raw public key alternative
             <small className="block text-muted-foreground">
-              Use the same leaf SPKI, preserve CertificateVerify and count 11 bytes of negotiation.
+              Use the same leaf SPKI, preserve CertificateVerify and count 11 B of negotiation.
               Requires negotiated support and an external identity-to-key trust binding.
             </small>
           </span>
@@ -203,8 +203,8 @@ export const HandshakeBudgetCalculator: React.FC = () => {
         <p className="text-sm">
           The separate ML-DSA-65 MTC authenticated-component model compares{' '}
           {mtc.traditionalTotal.toLocaleString()} B traditional with {mtc.mtcTotal.toLocaleString()}{' '}
-          B standalone (384-byte proof and one CA cosignature), or{' '}
-          {mtc.mtcLandmarkTotal.toLocaleString()} B landmark-relative (736-byte proof and pre-synced
+          B standalone (384 B proof and one CA cosignature), or{' '}
+          {mtc.mtcLandmarkTotal.toLocaleString()} B landmark-relative (736 B proof and pre-synced
           subtree). These include CertificateVerify and their own metadata assumptions, not a
           negotiated whole TLS handshake.
         </p>

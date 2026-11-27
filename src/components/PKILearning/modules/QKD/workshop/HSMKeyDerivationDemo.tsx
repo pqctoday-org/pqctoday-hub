@@ -308,7 +308,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
                 derivedHandle
               )
               if (derived.length !== 32) {
-                throw new Error('The sample derivation did not return the requested 32 bytes.')
+                throw new Error('The sample derivation did not return the requested 32 B.')
               }
               return toHex(derived)
             } finally {
@@ -397,8 +397,8 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-muted-foreground">
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <span className="font-bold text-foreground block mb-1">KEM Shared Secrets</span>
-            ML-KEM encapsulation produces a 32-byte random secret. SP 800-108 derives encryption,
-            MAC, and IV keys with domain separation (label + context).
+            ML-KEM encapsulation produces a 32 B random secret. SP 800-108 derives encryption, MAC,
+            and IV keys with domain separation (label + context).
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <span className="font-bold text-foreground block mb-1">Pre-Shared Keys (PSK)</span>
@@ -584,7 +584,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
               <code className="text-xs font-mono text-foreground break-all">{state.keyId}</code>
             </div>
             <div className="bg-background rounded p-3 border border-border">
-              <div className="text-xs text-muted-foreground mb-1">QKD Secret (32 bytes)</div>
+              <div className="text-xs text-muted-foreground mb-1">QKD Secret (32 B)</div>
               <code className="text-xs font-mono text-primary break-all">{state.qkdSecret}</code>
             </div>
           </div>
@@ -685,8 +685,8 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
           <WhyThisMatters title="Why KDF After Key Exchange?" variant="info">
             <p>
               The shared secret from a KEM or QKD channel has zero domain separation — if used
-              directly as a key, the same 32 bytes would be reused for encryption, MAC, and IV
-              across every session, allowing cross-protocol correlation.
+              directly as a key, the same 32 B would be reused for encryption, MAC, and IV across
+              every session, allowing cross-protocol correlation.
             </p>
             <p>
               Counter-Mode KDF (SP 800-108) addresses this by deriving additional keying material
@@ -701,7 +701,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
               <strong>Choosing L:</strong> L is the requested length of the derived keying material
               in bits: L = 256 for a 256-bit AES key, L = 384 for a 384-bit key for HMAC-SHA-384, L
               = 512 for 512-bit material for HMAC-SHA-512 (an HSM call that takes a byte count would
-              be given 32, 48 or 64 bytes). The label &amp; context bind purpose and session so all
+              be given 32, 48 or 64 B). The label &amp; context bind purpose and session so all
               three can be derived from the same QKD secret without leaking information between
               them.
             </p>
@@ -862,7 +862,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             </div>
             <div className="bg-status-success/10 rounded p-3 border border-status-success/30 text-xs">
               <div className="text-muted-foreground mb-1">
-                Local 32-byte output — see operation origin
+                Local 32 B output — see operation origin
               </div>
               <code className="font-mono text-status-success break-all">{state.sessionKey}</code>
             </div>

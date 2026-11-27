@@ -150,11 +150,10 @@ const TLSPanel: React.FC = () => {
           </a>
         </div>
         <p className="text-xs text-muted-foreground">
-          This worked example computes RFC 9258 importer mechanics from a synthetic 32-byte EPSK,
-          its fake key_ID, and an explicitly public sample context. It selects TLS 1.3 (0x0304),
-          target HKDF-SHA-256 (0x0001, 32 bytes), and EPSK-associated SHA-256. The context is a
-          teaching input, not a QKD channel binding. No TLS handshake, remote key delivery or peer
-          runs here.
+          This worked example computes RFC 9258 importer mechanics from a synthetic 32 B EPSK, its
+          fake key_ID, and an explicitly public sample context. It selects TLS 1.3 (0x0304), target
+          HKDF-SHA-256 (0x0001, 32 B), and EPSK-associated SHA-256. The context is a teaching input,
+          not a QKD channel binding. No TLS handshake, remote key delivery or peer runs here.
         </p>
       </div>
 
@@ -242,18 +241,18 @@ const TLSPanel: React.FC = () => {
           </div>
           <dl className="space-y-3 text-xs">
             {[
-              ['Synthetic EPSK (32 bytes, hex)', result.qkdSecret],
+              ['Synthetic EPSK (32 B, hex)', result.qkdSecret],
               ['External identity (fake key_ID, UTF8)', result.keyId],
               ['Public sample context (not a QKD channel binding)', TLS_SAMPLE_CONTEXT],
               [
                 'Selected target protocol / target KDF / EPSK hash',
-                '0x0304 TLS 1.3 / 0x0001 HKDF-SHA-256, 32 bytes / SHA-256',
+                '0x0304 TLS 1.3 / 0x0001 HKDF-SHA-256, 32 B / SHA-256',
               ],
               ['Serialized ImportedIdentity (hex)', result.serializedIdentity],
               ['SHA-256(ImportedIdentity)', result.identityHash],
               ['epskx = HKDF-Extract(zero salt, EPSK)', result.epskx],
               ['TLS 1.3 HkdfLabel for derived psk (hex)', result.hkdfLabel],
-              ['Calculated IPSK (32 bytes, sample context)', result.ipsk],
+              ['Calculated IPSK (32 B, sample context)', result.ipsk],
               ['Early Secret = HKDF-Extract(zero salt, IPSK)', result.earlySecret],
             ].map(([label, value]) => (
               <div key={label} className="bg-background rounded p-3 border border-border">
@@ -465,7 +464,7 @@ const IKEv2Panel: React.FC = () => {
         <p className="text-xs text-muted-foreground">
           This panel computes the real IKEv2 key derivation for two fictional peers using the Hub
           classical profile (ECP-256, DH group 19; PRF-HMAC-SHA-256; AES-256-CBC with
-          HMAC-SHA-256-128, so every key is 32 bytes). Then it applies RFC 8784: the QKD key is the
+          HMAC-SHA-256-128, so every key is 32 B). Then it applies RFC 8784: the QKD key is the
           post-quantum preshared key (PPK), its ETSI GS QKD 014 key ID is sent as the PPK_ID, and
           each peer fetches the key from its own QKD node by that ID. The PPK is optional: if a peer
           lacks it, the exchange continues as plain IKEv2 and the session is not quantum-safe.
@@ -554,12 +553,12 @@ const IKEv2Panel: React.FC = () => {
               Key derivation calculated locally for two fictional peers; no IKE message was sent
             </div>
             <dl className="space-y-2">
-              <KeyRow label="Ni (initiator nonce, 32 bytes)" value={result.ni} />
-              <KeyRow label="Nr (responder nonce, 32 bytes)" value={result.nr} />
-              <KeyRow label="SPIi (initiator SPI, 8 bytes, fictional)" value={result.spiI} />
-              <KeyRow label="SPIr (responder SPI, 8 bytes, fictional)" value={result.spiR} />
+              <KeyRow label="Ni (initiator nonce, 32 B)" value={result.ni} />
+              <KeyRow label="Nr (responder nonce, 32 B)" value={result.nr} />
+              <KeyRow label="SPIi (initiator SPI, 8 B, fictional)" value={result.spiI} />
+              <KeyRow label="SPIr (responder SPI, 8 B, fictional)" value={result.spiR} />
               <KeyRow
-                label="g^ir (ECP-256 shared x coordinate, 32 bytes; both peers computed the same value)"
+                label="g^ir (ECP-256 shared x coordinate, 32 B; both peers computed the same value)"
                 value={result.sharedX}
               />
               <KeyRow
@@ -907,8 +906,8 @@ const SSHPanel: React.FC = () => {
             <div>
               <dt>Complete serialized exchange-hash input</dt>
               <dd>
-                {checked.bytes.length} bytes; all eight fields in V_C, V_S, I_C, I_S, K_S, Q_C, Q_S,
-                K order
+                {checked.bytes.length} B; all eight fields in V_C, V_S, I_C, I_S, K_S, Q_C, Q_S, K
+                order
               </dd>
             </div>
             <div>
@@ -924,7 +923,7 @@ const SSHPanel: React.FC = () => {
               </dd>
             </div>
             <div>
-              <dt>Host signature (Ed25519 over H, 64 bytes)</dt>
+              <dt>Host signature (Ed25519 over H, 64 B)</dt>
               <dd className="font-mono break-all">{sshSampleHex(result.signature)}</dd>
             </div>
           </dl>

@@ -263,7 +263,7 @@ export function StatefulSignaturesDemo() {
 
       rows.push({
         label: '_set_kat_seed',
-        hex: `96-byte seed: SK_SEED(32×00) ∥ SK_PRF(32×00) ∥ PUB_SEED(32×00)`,
+        hex: `96 B seed: SK_SEED(32×00) ∥ SK_PRF(32×00) ∥ PUB_SEED(32×00)`,
         type: 'header',
       })
       rows.push({ label: 'Seed (96 B)', hex: xmssKatData.kat_seed_hex })
@@ -315,7 +315,7 @@ export function StatefulSignaturesDemo() {
       rows.push({
         label: 'Pubkey match',
         hex: pubkeyMatch
-          ? `✓ MATCH — all ${tc.expected_pub_key_len} bytes identical`
+          ? `✓ MATCH — all ${tc.expected_pub_key_len} B identical`
           : `✗ MISMATCH — first difference at byte ${firstDiff}`,
         type: pubkeyMatch ? 'pass' : 'fail',
       })
@@ -696,7 +696,7 @@ export function StatefulSignaturesDemo() {
                     </div>
                     {verifySignatureHex && (
                       <p className="text-[10px] text-muted-foreground">
-                        {verifySignatureHex.length / 2} bytes
+                        {verifySignatureHex.length / 2} B
                       </p>
                     )}
                   </div>
@@ -976,7 +976,7 @@ export function StatefulSignaturesDemo() {
                     </div>
                     {verifySignatureHex && (
                       <p className="text-[10px] text-muted-foreground">
-                        {verifySignatureHex.length / 2} bytes
+                        {verifySignatureHex.length / 2} B
                       </p>
                     )}
                   </div>
@@ -1243,8 +1243,8 @@ export function StatefulSignaturesDemo() {
                           ],
                           [
                             'State storage',
-                            '4 bytes (current index) per level = 4×L bytes total',
-                            '4 bytes for the global leaf index',
+                            '4 B (current index) per level = 4×L bytes total',
+                            '4 B for the global leaf index',
                           ],
                         ].map(([prop, hss, xmssmt]) => (
                           <tr key={prop}>

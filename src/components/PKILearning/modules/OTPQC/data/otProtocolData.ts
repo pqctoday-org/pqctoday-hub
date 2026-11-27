@@ -126,7 +126,7 @@ export const OT_PROTOCOLS: OTProtocol[] = [
         threat: 'none',
         pqcPath: null,
         notes:
-          'Symmetric and fast enough for 14,400 frames per second. A 2,420-byte ML-DSA-44 signature would not even fit in a 1,500-byte Ethernet payload.',
+          'Symmetric and fast enough for 14,400 frames per second. A 2,420 B ML-DSA-44 signature would not even fit in a 1,500 B Ethernet payload.',
       },
       {
         layerName: 'Group key management',

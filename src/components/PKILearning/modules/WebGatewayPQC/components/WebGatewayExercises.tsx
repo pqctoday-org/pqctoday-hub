@@ -63,7 +63,7 @@ const SCENARIOS: Scenario[] = [
     title: 'High-Traffic Gateway Capacity Planning',
     icon: Zap,
     context:
-      "Your e-commerce platform handles 100,000 TLS handshakes per second during peak sales events on a 16-core HAProxy cluster. In the Hub's sample capture, moving to PQC hybrid raised the handshake from 2,233 to 4,499 bytes, about 2\u00d7 (a sample profile, not your gateway).",
+      "Your e-commerce platform handles 100,000 TLS handshakes per second during peak sales events on a 16-core HAProxy cluster. In the Hub's sample capture, moving to PQC hybrid raised the handshake from 2,233 to 4,499 B, about 2\u00d7 (a sample profile, not your gateway).",
     tasks: [
       'Calculate the handshake-layer byte budget of hybrid PQC handshakes at 100K new connections/sec',
       'Inspect the separate effect of RFC 8879 certificate compression versus connection reuse (lowering the explicit new-handshake rate)',

@@ -65,10 +65,10 @@ export const content: ModuleContent = {
   ],
 
   narratives: {
-    mtuSize: '1,500 bytes',
-    mlDsa65Size: '3,309 bytes',
-    ecdsaSigSize: '72 bytes',
-    mtcProofSize: '~736 bytes (typical; scales 384B-1024B with subtree size)',
+    mtuSize: '1,500 B',
+    mlDsa65Size: '3,309 B',
+    ecdsaSigSize: '72 B',
+    mtcProofSize: '~736 B (typical; scales 384B-1024B with subtree size)',
     ctStandard: 'RFC 9162',
   },
 }

@@ -375,9 +375,9 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             Post-quantum key exchange significantly increases handshake sizes across all protocols.
-            ML-KEM-768 adds approximately <strong>1,184 bytes</strong> for the encapsulation key and{' '}
-            <strong>1,088 bytes</strong> for the ciphertext. For protocols like WireGuard that use
-            UDP, this can cause IP fragmentation issues.
+            ML-KEM-768 adds approximately <strong>1,184 B</strong> for the encapsulation key and{' '}
+            <strong>1,088 B</strong> for the ciphertext. For protocols like WireGuard that use UDP,
+            this can cause IP fragmentation issues.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">

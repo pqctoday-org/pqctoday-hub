@@ -133,7 +133,7 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
       setLogEntries([
         {
           status: 'success',
-          message: `CMP IR completed — cert issued (${out.certPem.length} bytes PEM)`,
+          message: `CMP IR completed — cert issued (${out.certPem.length} B PEM)`,
           durationMs: Math.round(performance.now() - startedAt),
         },
       ])

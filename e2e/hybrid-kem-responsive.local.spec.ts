@@ -64,7 +64,7 @@ for (const width of [1280, 390]) {
     }
 
     await expect(page.getByText(/KEM match: ✓ Verified/)).toBeVisible()
-    await expect(page.getByText('32-byte hybrid session key:', { exact: true })).toBeVisible()
+    await expect(page.getByText('32 B hybrid session key:', { exact: true })).toBeVisible()
     await expectNoSeriousAxeViolations(page)
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
