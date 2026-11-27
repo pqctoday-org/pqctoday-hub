@@ -224,7 +224,7 @@ describe('asking', () => {
     // the earlier answer is one button; only the new one has tabs
     const folded = within(first).getByRole('button', { name: /Earlier answer/ })
     expect(folded).toHaveAttribute('aria-expanded', 'false')
-    expect(folded).toHaveTextContent('3 resources · Learn, Compliance, Library')
+    expect(folded).toHaveTextContent('3 resources · Compliance, Learn, Library')
     expect(within(first).queryByRole('tablist')).toBeNull()
     expect(within(second).getByRole('tablist', { name: 'Resource types' })).toBeInTheDocument()
     expect(screen.getAllByRole('tablist')).toHaveLength(1)
@@ -235,14 +235,14 @@ describe('asking', () => {
     mount()
     await user.type(box(), 'When is the CNSA 2.0 deadline?{Enter}')
     const cnsa = await answered('When is the CNSA 2.0 deadline?')
-    await user.click(within(cnsa).getByRole('button', { name: 'Next resource' }))
-    expect(within(cnsa).getByText('Top 5 · 2 of 3')).toBeInTheDocument()
+    await user.click(within(cnsa).getByRole('button', { name: /^Next resource/ }))
+    expect(within(cnsa).getByText('Learn · 1 of 1')).toBeInTheDocument()
     await user.type(box(), 'What is ML-KEM?{Enter}')
     await answered('What is ML-KEM?')
 
     await user.click(within(cnsa).getByRole('button', { name: /Earlier answer/ }))
     expect(within(cnsa).getByRole('tablist')).toBeInTheDocument()
-    expect(within(cnsa).getByText('Top 5 · 2 of 3')).toBeInTheDocument()
+    expect(within(cnsa).getByText('Learn · 1 of 1')).toBeInTheDocument()
     const mlkem = screen.getByRole('article', { name: 'What is ML-KEM?' })
     expect(within(mlkem).queryByRole('tablist')).toBeNull()
     expect(within(mlkem).getByRole('button', { name: /Earlier answer/ })).toHaveAttribute(
@@ -553,5 +553,63 @@ describe('counting questions for the Conversation Starter badge', () => {
     await user.type(box(), 'ML-DSA{Enter}')
     await answered('ML-DSA')
     expect(asked()).toBe(2)
+  })
+})
+
+describe('archiving, deleting and clearing responses', () => {
+  it('deletes an open response and unfolds the remaining response', async () => {
+    const user = userEvent.setup()
+    mount()
+    await user.type(box(), 'When is the CNSA 2.0 deadline?{Enter}')
+    await answered('When is the CNSA 2.0 deadline?')
+    await user.type(box(), 'What is ML-KEM?{Enter}')
+    await answered('What is ML-KEM?')
+
+    await user.click(screen.getByRole('button', { name: 'Delete: What is ML-KEM?' }))
+    expect(screen.queryByRole('article', { name: 'What is ML-KEM?' })).toBeNull()
+    const remaining = screen.getByRole('article', { name: 'When is the CNSA 2.0 deadline?' })
+    expect(within(remaining).getByRole('tablist')).toBeInTheDocument()
+  })
+
+  it('archives a response to My work and removes it from chat; keeps it when storage fails', async () => {
+    const user = userEvent.setup()
+    let allowSave = false
+    const saveAnswer = vi.fn(() =>
+      allowSave ? ({ ok: true as const, alreadySaved: false }) : ({ ok: false as const })
+    )
+    setSavedAnswersPort({
+      saveAnswer,
+      isAnswerSaved: () => false,
+      saveReference: () => ({ ok: true, alreadySaved: false }),
+      isReferenceSaved: () => false,
+    })
+    mount()
+    await user.type(box(), 'When is the CNSA 2.0 deadline?{Enter}')
+    await answered('When is the CNSA 2.0 deadline?')
+
+    await user.click(screen.getByRole('button', { name: 'Archive: When is the CNSA 2.0 deadline?' }))
+    expect(screen.getByRole('alert')).toHaveTextContent(/not saved/i)
+    expect(screen.getByRole('article', { name: 'When is the CNSA 2.0 deadline?' })).toBeInTheDocument()
+
+    allowSave = true
+    await user.click(screen.getByRole('button', { name: 'Archive: When is the CNSA 2.0 deadline?' }))
+    expect(saveAnswer).toHaveBeenCalledTimes(2)
+    expect(screen.queryByRole('article', { name: 'When is the CNSA 2.0 deadline?' })).toBeNull()
+    expect(screen.getByText('Ask anything. No sign-up or objective needed.')).toBeInTheDocument()
+  })
+
+  it('offers Clear chat when two or more responses exist, clearing turns while keeping draft text', async () => {
+    const user = userEvent.setup()
+    mount()
+    await user.type(box(), 'When is the CNSA 2.0 deadline?{Enter}')
+    await answered('When is the CNSA 2.0 deadline?')
+    expect(screen.queryByRole('button', { name: 'Clear chat' })).toBeNull()
+
+    await user.type(box(), 'What is ML-KEM?{Enter}')
+    await answered('What is ML-KEM?')
+    await user.type(box(), 'draft in progress')
+    await user.click(screen.getByRole('button', { name: 'Clear chat' }))
+    expect(screen.queryByRole('article')).toBeNull()
+    expect(box()).toHaveValue('draft in progress')
   })
 })

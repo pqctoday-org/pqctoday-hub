@@ -90,7 +90,7 @@ export interface ResourceStepperProps {
   tabs: readonly ResourceTab[]
   /** Position of each resource in the engine's order, by tag. */
   rankOf: Readonly<Record<string, number>>
-  nav: CardNav
+  nav: CardNav | undefined
   onNav: (nav: CardNav) => void
   /** Ids shared with the tab bar: the panel, and the tab that names it. */
   panelId: string

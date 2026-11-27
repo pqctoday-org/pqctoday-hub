@@ -18,7 +18,6 @@ import {
   ScrollText,
   Shield,
   ShieldCheck,
-  Star,
   Users,
   Wrench,
   type LucideIcon,
@@ -32,13 +31,9 @@ import {
   type PreparedAnswer,
   type RenderableAnswer,
 } from './answerRules'
-import { COPY } from './copy'
 
 export { TAB_ORDER }
 export type { ResourceTabKey }
-
-/** How many resources "Top 5" holds. */
-export const TOP_COUNT = 5
 
 interface TabDefinition {
   label: string
@@ -52,7 +47,6 @@ interface TabDefinition {
 const railIcon = (path: string, fallback: LucideIcon): LucideIcon => RAIL_ICON_MAP[path] ?? fallback
 
 export const TAB_DEFINITIONS: Record<ResourceTabKey, TabDefinition> = {
-  top: { label: COPY.topFive, icon: Star, prefixes: [], kinds: [] },
   learn: {
     label: 'Learn',
     icon: railIcon('/learn', GraduationCap),
@@ -201,20 +195,41 @@ export function tabOf(row: Pick<AssistantRow, 'tag' | 'kind' | 'type'>): Resourc
 const STRUCTURAL_PREFIX = /\bIndex: \d+ List: \w+\s*/
 const STEP_NAME = /\bstep_\d+_\w+/
 const OMITTED_ROW_TAGS = new Set(['PAGE:changelog', 'PAGE:quiz', 'LM:quiz'])
+const OMITTED_ROW_PREFIXES = [
+  'CHG:',
+  'QZ:',
+  'QC:',
+  'PATH:',
+  'STG:',
+  'TRK:',
+  'NICE:',
+  'workrole:',
+  'roleboard:',
+  'persona:',
+]
+const OMITTED_ROW_KINDS = new Set([
+  'release note',
+  'changelog release',
+  'quiz question',
+  'quiz category',
+  'role path',
+  'industry path',
+  'stage',
+  'track',
+  'nice competency area',
+  'work role',
+  'role board',
+  'role',
+])
 const OMITTED_ROW_PATH = /^\/(?:changelog|learn\/quiz)(?:$|[/?#])/
 
-/** Internal labels, release notes, changelog pages and standalone quizzes are left out of answer cards. */
+/** Internal labels, release notes, standalone quizzes and generic curriculum overview cards are left out of answer cards. */
 function cleanRow(row: AssistantRow): AssistantRow | null {
   const kindLow = row.kind.trim().toLowerCase()
   if (
     OMITTED_ROW_TAGS.has(row.tag) ||
-    row.tag.startsWith('CHG:') ||
-    row.tag.startsWith('QZ:') ||
-    row.tag.startsWith('QC:') ||
-    kindLow === 'release note' ||
-    kindLow === 'changelog release' ||
-    kindLow === 'quiz question' ||
-    kindLow === 'quiz category' ||
+    OMITTED_ROW_PREFIXES.some((p) => row.tag.startsWith(p)) ||
+    OMITTED_ROW_KINDS.has(kindLow) ||
     OMITTED_ROW_PATH.test(row.link ?? '')
   ) {
     return null
@@ -239,7 +254,7 @@ export interface ResourceTab {
 }
 
 export interface ResourceTabs {
-  /** Tabs in `TAB_ORDER`, "Top 5" first; only tabs that hold a resource. */
+  /** Tabs with the best-matching category first, then the remaining matched tabs in `TAB_ORDER`. */
   tabs: ResourceTab[]
   /** Resources shown, once left-out rows and repeats are removed. */
   total: number
@@ -250,13 +265,9 @@ export interface ResourceTabs {
 const EMPTY: ResourceTabs = { tabs: [], total: 0, rankOf: {} }
 
 /**
- * The order of the card: the rows of the first group (the kind of resource the question asks for),
- * then the best row of every other group, in the engine's group order, then those groups' other
- * rows by turns; the groups' `more` rows follow by turns. The answer stays together at the top, and
- * the best resource of each other kind is seen next, whatever group it sits in.
- *
- * A group marked `late` waits: its best row is not a strong match for the question, so its rows come
- * after the rows of the other groups.
+ * The order of the card: strong matches only. The rows of the first group (the kind of resource the
+ * question asks for), then the best row of every other strong group in the engine's group order, then
+ * those groups' other rows by turns. Weak groups marked `late` and overflow `more` rows are omitted.
  */
 function rankedRows(answer: RenderableAnswer, p: PreparedAnswer): AssistantRow[] {
   const groups = answer.groups ?? []
@@ -268,16 +279,9 @@ function rankedRows(answer: RenderableAnswer, p: PreparedAnswer): AssistantRow[]
   }
   const shown = groups.filter((g) => (g.rows ?? []).length > 0)
   let onTime = shown.filter((g) => !g.late).map((g) => g.rows)
-  let late = shown.filter((g) => g.late).map((g) => g.rows)
-  if (onTime.length === 0) [onTime, late] = [late, []]
+  if (onTime.length === 0) onTime = shown.slice(0, 1).map((g) => g.rows)
   const [first = [], ...others] = onTime
-  const ranked = [
-    ...first,
-    ...others.map((l) => l[0]),
-    ...byTurns(others.map((l) => l.slice(1))),
-    ...byTurns(late),
-    ...byTurns(groups.map((g) => g.more ?? [])),
-  ]
+  const ranked = [...first, ...others.map((l) => l[0]), ...byTurns(others.map((l) => l.slice(1)))]
   return p.nameCard ? [nameCardAsRow(p.nameCard), ...ranked] : ranked
 }
 
@@ -319,11 +323,10 @@ export function buildResourceTabs(answer: RenderableAnswer): ResourceTabs {
     icon: TAB_DEFINITIONS[key].icon,
     rows,
   })
-  const tabs: ResourceTab[] = []
-  // "Top 5" shows when there are two or more resources; with one, that resource's own type shows.
-  if (rank.length >= 2) tabs.push(make('top', rank.slice(0, TOP_COUNT)))
+  const leadKey = tabOf(rank[0])
+  const tabs: ResourceTab[] = [make(leadKey, byTab.get(leadKey)!)]
   for (const key of TAB_ORDER) {
-    if (key === 'top') continue
+    if (key === leadKey) continue
     const rows = byTab.get(key)
     if (rows?.length) tabs.push(make(key, rows))
   }
@@ -337,7 +340,7 @@ export interface CardNav {
   index: number
 }
 
-export const START_NAV: CardNav = { tab: 'top', index: 0 }
+export const START_NAV: CardNav = { tab: 'learn', index: 0 }
 
 /** A position that exists in these tabs: an unknown tab or an index out of range falls back. */
 export function settleNav(tabs: readonly ResourceTab[], nav: CardNav | undefined): CardNav {
