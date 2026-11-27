@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router'
 import { Network } from 'lucide-react'
 import { buttonVariants } from '../ui/button-variants'
 import { Skeleton } from '../ui/skeleton'
-import { Chip, EmptyState, ROLE_VARIANT, RoleButton } from '@/components/grammar'
+import { Chip, EmptyState, FramePanel, ROLE_VARIANT, RoleButton } from '@/components/grammar'
 import { SANDBOX_SCENARIOS, SANDBOX_TRACKS } from '@/data/sandboxScenarios'
 import { SANDBOX_TOOL_RECORDS } from '@/data/generated/tools.generated'
 import { getSandboxProtocolRef, protocolMatrixHref } from '@/data/sandboxProtocolMapping'
@@ -192,10 +192,11 @@ export function SandboxScenarioEmbed({
 
   return (
     <div className="space-y-4">
-      <section
-        aria-label="Sandbox scenario"
-        data-scenario-card={scenario.id}
-        className="glass-panel flex flex-col gap-3 p-4"
+      <FramePanel
+        label="Scenario"
+        as="section"
+        dataAttrs={{ 'data-scenario-card': scenario.id }}
+        className="gap-3"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-2">
@@ -252,7 +253,7 @@ export function SandboxScenarioEmbed({
             <p className="text-muted-foreground">{unavailableDetail}</p>
           </div>
         )}
-      </section>
+      </FramePanel>
 
       {!baseUrl && reach === 'checking' && (
         <div className="space-y-3 rounded-lg border border-border bg-background p-4">

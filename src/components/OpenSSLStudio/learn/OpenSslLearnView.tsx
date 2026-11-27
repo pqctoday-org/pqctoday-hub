@@ -86,26 +86,43 @@ function StepRow({
   state,
   selected,
   onSelect,
+  onRun,
+  runDisabled,
 }: {
   step: OpenSslLessonStep
   index: number
   state: StepRunState
   selected: boolean
   onSelect: () => void
+  onRun: () => void
+  runDisabled: boolean
 }) {
   return (
     <li className="flex flex-col gap-1.5">
-      <div className="flex items-start justify-between gap-2">
-        {/* eslint-disable-next-line no-restricted-syntax -- the whole step line is the control that picks which command Run uses */}
-        <button
-          type="button"
-          onClick={onSelect}
-          aria-current={selected ? 'true' : undefined}
-          className="min-h-[28px] flex-1 text-left type-small font-semibold text-foreground max-md:min-h-[44px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-        >
-          {index + 1}. {step.label}
-        </button>
-        <div className="flex shrink-0 items-center gap-2 pt-1">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          {/* eslint-disable-next-line no-restricted-syntax -- the whole step line is the control that picks which command Run uses */}
+          <button
+            type="button"
+            onClick={onSelect}
+            aria-current={selected ? 'true' : undefined}
+            className="min-h-[28px] text-left type-small font-semibold text-foreground max-md:min-h-[44px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          >
+            {index + 1}. {step.label}
+          </button>
+          <MonoBox
+            className={cn(
+              'break-all border-2',
+              selected ? 'border-highlight-border bg-highlight' : 'border-transparent'
+            )}
+          >
+            <OpTokens op={step.op} />
+          </MonoBox>
+        </div>
+        <div className="flex shrink-0 flex-col items-center gap-1.5">
+          <RoleButton onClick={onRun} disabled={runDisabled} aria-label={`Run step ${index + 1}`}>
+            {state.status === 'failed' ? 'Retry' : 'Run'}
+          </RoleButton>
           {state.status === 'running' && (
             <Loader2 size={15} className="animate-spin text-primary" aria-label="Running" />
           )}
@@ -122,14 +139,6 @@ function StepRow({
           )}
         </div>
       </div>
-      <MonoBox
-        className={cn(
-          'break-all border-2',
-          selected ? 'border-highlight-border bg-highlight' : 'border-transparent'
-        )}
-      >
-        <OpTokens op={step.op} />
-      </MonoBox>
       {state.detail && (
         <p
           className={cn(
@@ -153,6 +162,7 @@ export function OpenSslLearnView({
   runCommand,
   onTryInWorkbench,
   filesPanel,
+  onEditConfig,
 }: {
   isReady: boolean
   loadError?: string | null
@@ -161,6 +171,8 @@ export function OpenSslLearnView({
   onTryInWorkbench: (category: OpenSSLCategory) => void
   /** The Files row of the side panel (the engine's file manager); the Studio passes it. */
   filesPanel?: ReactNode
+  /** Opens openssl.cnf in the config editor (the Studio switches to the Workbench, where it lives). */
+  onEditConfig?: () => void
 }) {
   const comparisonSummaryId = useId()
   const [lessonIdx, setLessonIdx] = useState(0)
@@ -348,7 +360,6 @@ export function OpenSslLearnView({
   const allDone = stepStates.every(isDone)
   const firstPending = stepStates.findIndex((st) => !isDone(st))
   const selectedIdx = picked ?? (firstPending === -1 ? 0 : firstPending)
-  const selectedState = stepStates.at(selectedIdx)!
   const shownIdx = outputIdx ?? null
   const shownState = shownIdx === null ? undefined : stepStates.at(shownIdx)
 
@@ -394,6 +405,32 @@ export function OpenSslLearnView({
               )
             )}
 
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
+                  {lesson.tag}
+                </span>
+                <Heading className="type-block-title text-heading">{lesson.title}</Heading>
+              </div>
+              <p className="mt-1.5 type-small text-muted-foreground">{lesson.blurb}</p>
+              <StoryRow padding="none" className="mt-2 px-3 py-2 type-small text-foreground">
+                {lesson.setup}
+              </StoryRow>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <p className="type-eyebrow text-muted-foreground">Steps</p>
+              <div className="flex items-center gap-2">
+                {onEditConfig && (
+                  <RoleButton emphasis="quiet" onClick={onEditConfig}>
+                    Edit config
+                  </RoleButton>
+                )}
+                <RoleButton onClick={runAll} disabled={allDone || !isReady || busy}>
+                  Run all
+                </RoleButton>
+              </div>
+            </div>
             <ol className="flex flex-col gap-2" aria-label="Steps">
               {lesson.steps.map((step, i) => (
                 <StepRow
@@ -406,22 +443,11 @@ export function OpenSslLearnView({
                     setPicked(i)
                     if (stepStates.at(i)!.status !== 'pending') setOutputIdx(i)
                   }}
+                  onRun={() => void runSteps([i])}
+                  runDisabled={busy || !isReady || isDone(stepStates.at(i)!)}
                 />
               ))}
             </ol>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <RoleButton
-                emphasis="primary"
-                onClick={() => void runSteps([selectedIdx])}
-                disabled={busy || !isReady || isDone(selectedState)}
-              >
-                {selectedState.status === 'failed' ? 'Retry' : 'Run'}
-              </RoleButton>
-              <RoleButton onClick={runAll} disabled={allDone || !isReady || busy}>
-                Run all
-              </RoleButton>
-            </div>
 
             <OutputPane
               emptyLine="Run the command to see its output here. Nothing runs until you press Run."
@@ -437,19 +463,6 @@ export function OpenSslLearnView({
                   ))
                 : undefined}
             </OutputPane>
-
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
-                  {lesson.tag}
-                </span>
-                <Heading className="type-block-title text-heading">{lesson.title}</Heading>
-              </div>
-              <p className="mt-1.5 type-small text-muted-foreground">{lesson.blurb}</p>
-              <StoryRow padding="none" className="mt-2 px-3 py-2 type-small text-foreground">
-                {lesson.setup}
-              </StoryRow>
-            </div>
 
             {allDone && comparison && (
               <div className="overflow-x-auto rounded-xl border border-border bg-card p-4">

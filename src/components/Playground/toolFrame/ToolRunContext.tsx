@@ -46,11 +46,6 @@ export function ToolRunContext({ toolId }: { toolId: string }) {
     <section aria-label="Where it runs" data-tool-run-context className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <Chip family="category" word={tool.sandbox ? 'Sandbox' : 'In-browser'} />
-        {tool.sandbox && !runtimeOn && (
-          <p className="type-small">
-            Runs in an access-gated Docker container. Connect the sandbox runtime to launch it.
-          </p>
-        )}
       </div>
       {tool.sandbox && !runtimeOn && (
         <div className="flex flex-wrap items-center gap-3">

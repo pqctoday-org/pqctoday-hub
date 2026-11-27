@@ -146,10 +146,10 @@ export function GlossaryRail({ variant = 'rail', extraSections }: GlossaryRailPr
         all: pqcEntries,
       },
     ]
-    const anyOpen = sections.some((x) => openRows[x.id])
     return (
       <div data-glossary-panel className="flex flex-col">
-        {anyOpen && (
+        {/* The search sits at the top of the panel; typing opens the rows that match. */}
+        {sections.some((x) => x.all.length > 0) && (
           <div className="relative mb-1">
             <Search
               size={12}
@@ -185,7 +185,7 @@ export function GlossaryRail({ variant = 'rail', extraSections }: GlossaryRailPr
             <Expander
               key={x.id}
               title={`${x.title} (${x.all.length})`}
-              open={!!openRows[x.id]}
+              open={!!openRows[x.id] || (q !== '' && x.entries.length > 0)}
               onOpenChange={(o) => setOpenRows((prev) => ({ ...prev, [x.id]: o }))}
             >
               {x.entries.length > 0 && <EntryList entries={x.entries} />}

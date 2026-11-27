@@ -14,7 +14,7 @@ for (const width of [1280, 390]) {
     })
     await page.goto('/playground/openssl-studio')
     await page.getByRole('tab', { name: 'Workbench', exact: true }).click()
-    await page.getByRole('button', { name: 'Hashing', exact: true }).click()
+    await page.getByRole('radio', { name: 'Hashing', exact: true }).click()
     const run = page.getByRole('button', { name: 'Run Command', exact: true })
     await expect(run).toBeEnabled({ timeout: 25_000 })
     await run.click()

@@ -16,6 +16,7 @@ import {
   CheckYourself,
   ForYouLine,
   NextCards,
+  NoticeLine,
   HowItRunsChip,
   OperationLog,
   PageHeader,
@@ -51,6 +52,7 @@ import { runManifestSummaryMarkdown } from '@/services/runEvidence'
 import { downloadRunManifestJson } from '@/services/runRecordExport'
 import type { RunManifest } from '@/services/runManifest'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
+import { useSandboxStore, isSandboxAvailable } from '@/store/useSandboxStore'
 import { useOptionalHsmContext } from '../hsm/HsmContext'
 import { evidenceForTool } from '../toolEvidence'
 import { WORKSHOP_TOOLS } from '../workshopRegistry'
@@ -91,7 +93,10 @@ function ToolForYou({ route }: { route: string }) {
     return (
       <details className="type-small" data-for-you>
         <summary className="min-h-[24px] cursor-pointer list-none text-muted-foreground [&::-webkit-details-marker]:hidden">
-          For you: <b className="text-primary">what this means <span aria-hidden="true">▸</span></b>
+          For you:{' '}
+          <b className="text-primary">
+            what this means <span aria-hidden="true">▸</span>
+          </b>
         </summary>
         <div className="pt-2">
           <PersonaBlock route={route} bare />
@@ -341,6 +346,7 @@ export function PlaygroundToolFrame({
   const [savedAt, setSavedAt] = React.useState<number | null>(null)
   const [originFilter, setOriginFilter] = React.useState<Pkcs11OriginFilter>('all')
   const saveArtifact = useSaveArtifact()
+  const sandboxStatus = useSandboxStore((st) => st.status)
 
   // The provider below wraps the whole frame, so this component reads the store directly.
   const live = React.useSyncExternalStore(session.subscribe, session.getState, session.getState)
@@ -438,6 +444,10 @@ export function PlaygroundToolFrame({
       endorse={{ toolId }}
     />
   )
+  if (has('B') && !isSandboxAvailable(sandboxStatus))
+    slots.B = (
+      <NoticeLine text="Runs in an access-gated Docker container. Connect the sandbox runtime to launch it." />
+    )
   slots.T2 = (
     <div className="flex flex-col gap-3">
       <ToolBrief
@@ -510,16 +520,18 @@ export function PlaygroundToolFrame({
   if (has('T11')) {
     slots.T11 = (
       <div className="flex flex-col gap-4">
-        {tryInBrowser && (
-          <Link
-            to={tryInBrowser.to}
-            className="inline-flex min-h-[44px] items-center type-button text-primary-legible underline underline-offset-2"
-          >
-            Try it in the browser: {tryInBrowser.name}
-          </Link>
-        )}
         <NextCards
           cards={[
+            ...(tryInBrowser
+              ? [
+                  {
+                    id: 'try-in-browser',
+                    eyebrow: 'Try it in the browser',
+                    title: tryInBrowser.name,
+                    to: tryInBrowser.to,
+                  },
+                ]
+              : []),
             ...(module
               ? [
                   {
@@ -536,7 +548,9 @@ export function PlaygroundToolFrame({
               title: t.name,
               to: `/playground/${routeKeyOfTool(t.id)}`,
             })),
-          ]}
+          ]
+            .filter((c, i, all) => all.findIndex((o) => o.to === c.to) === i)
+            .slice(0, 3)}
         />
       </div>
     )

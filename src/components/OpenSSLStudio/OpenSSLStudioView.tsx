@@ -27,6 +27,7 @@ import {
   NoticeLine,
   PageHeader,
   PageTabBar,
+  RoleButton,
   type PageTab,
 } from '@/components/grammar'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
@@ -200,6 +201,8 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
   const forYou = usePersonaForYou('/openssl')
   const phoneGutter = usePhoneGutter(embedded)
   const [caveatOpen, setCaveatOpen] = useState(false)
+  // On phones the Workbench command builder can be folded away to reach the output (decision 95).
+  const [workbenchCollapsed, setWorkbenchCollapsed] = useState(false)
   // The Studio's PKCS#11 calls (the token lifecycle and HSM key generation that cross the
   // JavaScript boundary) are listed by the frame's PKCS#11 panel (T9); outside a frame this
   // does nothing.
@@ -247,6 +250,13 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
     },
     [embedded, setSearchParams, setStudioTab]
   )
+
+  // "Edit config" on Learn: the config editor lives on the Workbench, so go there and open it.
+  const handleEditConfig = useCallback(() => {
+    const configFile = useOpenSSLStore.getState().files.find((f) => f.name === 'openssl.cnf')
+    if (configFile) useOpenSSLStore.getState().setEditingFile(configFile)
+    setStudioTab('workbench')
+  }, [setStudioTab])
 
   return (
     <GlossaryProvider data={OPENSSL_GLOSSARY_DATA}>
@@ -403,6 +413,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
                 runCommand={runCommand}
                 onTryInWorkbench={handleCategoryChange}
                 filesPanel={<WorkbenchFileManager executeCommand={executeCommand} />}
+                onEditConfig={handleEditConfig}
               />
             </div>
           )}
@@ -439,7 +450,20 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
                   label="Command"
                   className="col-span-12 lg:col-span-4 gap-0 overflow-hidden"
                 >
-                  <div className="flex-1 overflow-y-auto custom-scrollbar">
+                  <RoleButton
+                    emphasis="quiet"
+                    onClick={() => setWorkbenchCollapsed((v) => !v)}
+                    aria-expanded={!workbenchCollapsed}
+                    aria-controls="openssl-workbench-body"
+                    className="justify-between md:hidden"
+                  >
+                    {workbenchCollapsed ? 'Show command builder' : 'Hide command builder'}
+                    {workbenchCollapsed ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
+                  </RoleButton>
+                  <div
+                    id="openssl-workbench-body"
+                    className={`flex-1 overflow-y-auto custom-scrollbar${workbenchCollapsed ? ' hidden md:block' : ''}`}
+                  >
                     <Workbench
                       category={category}
                       setCategory={handleCategoryChange}

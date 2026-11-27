@@ -183,7 +183,6 @@ type NavTarget = 'overview' | 'mytools' | (string & {})
 // Presentational atoms
 // ---------------------------------------------------------------------------
 
-
 // ---------------------------------------------------------------------------
 // Sidebar Sandbox-runtime toggle
 // ---------------------------------------------------------------------------
@@ -1099,10 +1098,10 @@ export const PlaygroundWorkshop = () => {
         more={
           <div className="flex flex-col gap-2">
             <p>
-              Execution badges distinguish real cryptography (sample operations on real
-              algorithms), protocol models, calculators, simulations, deterministic demonstrations
-              and sandbox-only scenarios. Docker sandbox scenarios use a separate access-gated
-              runtime. A model or calculator is not evidence of network interoperability.
+              Execution badges distinguish real cryptography (sample operations on real algorithms),
+              protocol models, calculators, simulations, deterministic demonstrations and
+              sandbox-only scenarios. Docker sandbox scenarios use a separate access-gated runtime.
+              A model or calculator is not evidence of network interoperability.
             </p>
             {(role === 'executive' || role === 'grc') && (
               <ExecutiveRedirectBanner
@@ -1195,7 +1194,11 @@ export const PlaygroundWorkshop = () => {
     )
     main = (
       <>
-        <CardGrid title="Full playgrounds" hideTitle cards={FEATURE_PLAYGROUNDS.map(toFeatureCard)} />
+        <CardGrid
+          title="Full playgrounds"
+          hideTitle
+          cards={FEATURE_PLAYGROUNDS.map(toFeatureCard)}
+        />
         <PythonWorkbenchLink />
       </>
     )
