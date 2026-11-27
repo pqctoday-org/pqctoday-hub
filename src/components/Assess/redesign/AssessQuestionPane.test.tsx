@@ -25,12 +25,7 @@ beforeEach(() => {
 function renderFullTrack(initialEntry = '/assess') {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
-      <AssessWizardScreen
-        mode="comprehensive"
-        onComplete={vi.fn()}
-        onExitToChooser={vi.fn()}
-        onSwitchTrack={vi.fn()}
-      />
+      <AssessWizardScreen mode="comprehensive" onComplete={vi.fn()} onSwitchTrack={vi.fn()} />
     </MemoryRouter>
   )
 }

@@ -65,9 +65,16 @@ function renderStandaloneAt(path: string) {
   )
 }
 
-/** A product's row in the table (the phone cards repeat it, hidden by CSS only). */
-const tableRow = (id: string) => document.querySelector(`tbody [data-record-tag="${id}"]`)!
-const productRows = () => document.querySelectorAll('tbody [data-record-tag]')
+/** A product's row in the list. */
+const tableRow = (id: string) =>
+  document.querySelector(`[data-page-part="F"][data-record-tag="${id}"]`)!
+const productRows = () => document.querySelectorAll('[data-page-part="F"][data-record-tag]')
+/** Open an area from the cards (the page starts on the areas, with none open). */
+const openArea = (label: string) =>
+  fireEvent.click(screen.getByRole('button', { name: `Open area ${label}` }))
+/** Open a foundation from its row of choice chips. */
+const openFoundation = (label: string) =>
+  fireEvent.click(screen.getByRole('radio', { name: new RegExp(label) }))
 /** The record viewer of a record, by its title. */
 const viewerOf = (title: string) => screen.queryByLabelText(`Record: ${title}`)
 const closeViewer = (title: string) =>
@@ -96,15 +103,19 @@ describe('MigrationWorkbench (integration)', () => {
   it('renders the asset list; posture shows an empty-state invitation until something is planned', () => {
     renderWorkbench()
     expect(screen.getByRole('heading', { name: 'Pick an area' })).toBeInTheDocument()
-    // An empty plan is an unstarted task, not a bad "0%" score.
-    expect(screen.getByText('Build your migration plan')).toBeInTheDocument()
+    // The planning banner is gone from the top (decision 74): the call to action lives on the
+    // Plan tab, and an empty plan is an unstarted task, not a bad "0%" score.
+    expect(screen.queryByText('Build your migration plan')).not.toBeInTheDocument()
     expect(screen.queryByText('Your readiness')).not.toBeInTheDocument()
   })
 
   it('adding an asset updates plan count without claiming readiness', () => {
     renderWorkbench()
-    // TLS is the default selected asset → its detail "Add to plan" button shows
+    // Opening an area shows its header with "Add to plan"
+    openArea('TLS key exchange')
     fireEvent.click(screen.getByRole('button', { name: /Add TLS key exchange to plan/i }))
+    // The plan's summary is on the Plan tab
+    fireEvent.click(screen.getByRole('tab', { name: /Plan & sequence/i }))
     expect(screen.getByText('Planning coverage')).toBeInTheDocument()
     expect(screen.getByText('0%')).toBeInTheDocument()
     expect(screen.getByText('1 / 10')).toBeInTheDocument()
@@ -113,23 +124,21 @@ describe('MigrationWorkbench (integration)', () => {
 
   it('selecting a different asset swaps the contextual catalog', () => {
     renderWorkbench()
-    fireEvent.click(screen.getByRole('button', { name: 'Open IPsec / IKEv2 VPN' }))
+    openArea('IPsec / IKEv2 VPN')
     // the VPN asset detail card heading appears
     expect(screen.getByRole('heading', { level: 2, name: 'IPsec / IKEv2 VPN' })).toBeInTheDocument()
   })
 
   it('email asset explains that interim controls need review', () => {
     renderWorkbench()
-    fireEvent.click(screen.getByRole('button', { name: 'Open Secure email (S/MIME, PGP)' }))
+    openArea('Secure email (S/MIME, PGP)')
     expect(screen.getByText(/Use an interim-control discussion/i)).toBeInTheDocument()
   })
 
   it('foundation domains are reachable (catalog not orphaned)', () => {
     renderWorkbench()
     // the Foundations section lists the crypto-libraries bucket
-    expect(
-      screen.getByRole('button', { name: 'Open Crypto libraries & frameworks' })
-    ).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /Crypto libraries & frameworks/ })).toBeInTheDocument()
   })
 
   it('Choose records a product in foundation/infrastructure domains (regression)', () => {
@@ -137,7 +146,7 @@ describe('MigrationWorkbench (integration)', () => {
     // to be gated on a null `asset` and did nothing. It must now record the
     // choice keyed on the domain id.
     renderWorkbench()
-    fireEvent.click(screen.getByRole('button', { name: 'Open Crypto libraries & frameworks' }))
+    openFoundation('Crypto libraries & frameworks')
     const chooseButtons = screen.getAllByRole('button', { name: /^Choose / })
     expect(chooseButtons.length).toBeGreaterThan(0)
     fireEvent.click(chooseButtons[0])
@@ -146,7 +155,7 @@ describe('MigrationWorkbench (integration)', () => {
 
   it('a chosen foundation product shows in the Plan tab under its own section', () => {
     renderWorkbench()
-    fireEvent.click(screen.getByRole('button', { name: 'Open Crypto libraries & frameworks' }))
+    openFoundation('Crypto libraries & frameworks')
     fireEvent.click(screen.getAllByRole('button', { name: /^Choose / })[0])
     // switch to the Plan tab — the foundation choice must surface (it was
     // previously dropped because the plan only understood replace-assets)
@@ -198,7 +207,7 @@ describe('MigrationWorkbench (integration)', () => {
 
   it('keeps multiple chosen products in a category, each as its own plan row', () => {
     renderWorkbench()
-    fireEvent.click(screen.getByRole('button', { name: 'Open Crypto libraries & frameworks' }))
+    openFoundation('Crypto libraries & frameworks')
     const chooseButtons = screen.getAllByRole('button', { name: /^Choose / })
     fireEvent.click(chooseButtons[0])
     // the first pick must NOT revert when a second product is chosen
@@ -241,13 +250,14 @@ describe('MigrationWorkbench (integration)', () => {
     useMigrateSelectionStore.setState({ plan: [], tab: 'plan' })
     renderWorkbench()
     fireEvent.click(screen.getByRole('tab', { name: /Plan & sequence/i }))
-    expect(screen.getByText('Nothing in your plan yet')).toBeInTheDocument()
+    expect(screen.getByText('Nothing in your plan yet.')).toBeInTheDocument()
   })
 
   it('contextual catalog renders product rows for the selected asset', () => {
     renderWorkbench()
-    // default tls selected → "Products that replace this" table + at least one Choose button
-    expect(screen.getByText(/Products that replace this/i)).toBeInTheDocument()
+    openArea('TLS key exchange')
+    // an open area → "Products that replace this" list + at least one Choose button
+    expect(screen.getByRole('heading', { name: /Products that replace this/i })).toBeInTheDocument()
     const chooseButtons = screen.getAllByRole('button', { name: /^Choose / })
     expect(chooseButtons.length).toBeGreaterThan(0)
     // choosing records the choice + plans the asset
@@ -267,7 +277,7 @@ describe('MigrationWorkbench (integration)', () => {
     it('?product=<name> switches to Replace, shows only that product, in the viewer', () => {
       renderStandaloneAt(`/migrate?product=${encodeURIComponent(sample.softwareName)}`)
       // filter box stays empty — exact-id filtering, not a substring pre-fill
-      expect(screen.getByLabelText(/Filter products/i)).toHaveValue('')
+      expect(screen.getByLabelText(/Search migrate/i)).toHaveValue('')
       expect(productRows()).toHaveLength(1)
       expect(viewerOf(sample.softwareName)).toBeInTheDocument()
       // The old key becomes ?open=<tag>; the first tab has no ?tab=.
@@ -360,7 +370,7 @@ describe('MigrationWorkbench (integration)', () => {
 
       it('is written when the reader picks a domain', () => {
         renderStandaloneAt('/migrate')
-        fireEvent.click(screen.getByRole('button', { name: 'Open IPsec / IKEv2 VPN' }))
+        openArea('IPsec / IKEv2 VPN')
         expect(search()).toContain('domain=vpn')
       })
 
@@ -396,7 +406,7 @@ describe('MigrationWorkbench (integration)', () => {
 
       it('?q=<free text> pre-fills the Replace filter in the best-matching domain', () => {
         renderStandaloneAt('/migrate?q=IBM')
-        expect(screen.getByLabelText(/Filter products/i)).toHaveValue('IBM')
+        expect(screen.getByLabelText(/Search migrate/i)).toHaveValue('IBM')
       })
 
       it('?layer= picks the mapped domain; with ?q= the text becomes the filter', () => {
@@ -404,7 +414,7 @@ describe('MigrationWorkbench (integration)', () => {
         expect(
           screen.getByRole('heading', { level: 2, name: 'Crypto libraries & frameworks' })
         ).toBeInTheDocument()
-        expect(screen.getByLabelText(/Filter products/i)).toHaveValue('open')
+        expect(screen.getByLabelText(/Search migrate/i)).toHaveValue('open')
       })
 
       it('?cat=<category name> picks the mapped domain', () => {
@@ -430,14 +440,14 @@ describe('MigrationWorkbench (integration)', () => {
 
       it('typing in the filter drops the link params but records the domain', () => {
         renderStandaloneAt('/migrate?layer=Libraries')
-        fireEvent.change(screen.getByLabelText(/Filter products/i), { target: { value: 'x' } })
+        fireEvent.change(screen.getByLabelText(/Search migrate/i), { target: { value: 'x' } })
         expect(search()).not.toContain('layer=')
         expect(search()).toContain('domain=foundations')
       })
     })
 
     describe('Replace filter / facets in the URL (?rq=, ?support=, ?facet=)', () => {
-      const filterBox = () => screen.getByLabelText(/Filter products/i)
+      const filterBox = () => screen.getByLabelText(/Search migrate/i)
       const nonAvailable = productsForDomain('tls').find(
         (p) => (p.pqcStatusCanonical || '').toLowerCase() !== 'available'
       )!
@@ -503,9 +513,10 @@ describe('MigrationWorkbench (integration)', () => {
       })
 
       it('picking another domain clears ?rq= with the filter', () => {
-        renderStandaloneAt('/migrate?rq=open')
-        expect(filterBox()).toHaveValue('open')
-        fireEvent.click(screen.getByRole('button', { name: 'Open IPsec / IKEv2 VPN' }))
+        // The search also narrows the area cards by name, so the text names the area it opens.
+        renderStandaloneAt('/migrate?rq=ipsec')
+        expect(filterBox()).toHaveValue('ipsec')
+        openArea('IPsec / IKEv2 VPN')
         expect(search()).toContain('domain=vpn')
         expect(search()).not.toContain('rq=')
       })
@@ -552,6 +563,7 @@ describe('MigrationWorkbench (integration)', () => {
             <LocationProbe />
           </MemoryRouter>
         )
+        openArea('TLS key exchange')
         fireEvent.click(tableRow(b.productId))
         expect(viewerOf(b.softwareName)).toBeInTheDocument()
         fireEvent.click(screen.getByRole('button', { name: 'go back' }))

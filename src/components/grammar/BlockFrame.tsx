@@ -4,6 +4,7 @@
  * Partial data. A block wraps its content in a BlockFrame; the heading stays in every state.
  */
 import * as React from 'react'
+import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { EmptyState, type EmptyReason } from './FixedLines'
 import { Heading, HeadingLevelBelow, useHeadingLevel } from './headingLevel'
@@ -40,6 +41,13 @@ export interface BlockStateProps {
    * state ("No [thing] yet." and one line on why) instead of the filter sentence.
    */
   emptyReason?: EmptyReason
+  /**
+   * Empty, a block that has nothing yet (not nothing that matches): the first sentence, in place of
+   * "No [thing] match these filters." ("No backlog yet.").
+   */
+  emptyTitle?: string
+  /** Empty: one action after the sentence. A `href` is a link (a Hub address is a router link); otherwise a button. */
+  emptyAction?: { label: string; onClick?: () => void; href?: string }
 }
 
 export interface BlockFrameProps extends BlockStateProps {
@@ -75,6 +83,21 @@ export function BlockSkeleton({ rows = 4, height = 38 }: { rows?: number; height
   )
 }
 
+/** The link of an empty block ("Finish the assessment"): a router link inside a router. */
+function EmptyLink({ href, children }: { href: string; children: React.ReactNode }) {
+  const inRouter = useInRouterContext()
+  const cls = 'type-body font-semibold text-primary-legible underline underline-offset-4'
+  return inRouter && /^\//.test(href) ? (
+    <Link to={href} className={cls}>
+      {children}
+    </Link>
+  ) : (
+    <a href={href} className={cls}>
+      {children}
+    </a>
+  )
+}
+
 export function BlockFrame({
   title,
   hideTitle,
@@ -89,6 +112,8 @@ export function BlockFrame({
   partialNote,
   skeleton,
   emptyReason,
+  emptyTitle,
+  emptyAction,
   errorThing,
   emptyNote,
   className,
@@ -131,11 +156,21 @@ export function BlockFrame({
       {status === 'empty' && emptyReason && <EmptyState thing={emptyThing} reason={emptyReason} />}
       {status === 'empty' && !emptyReason && (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-dashed border-border bg-card px-3 py-2.5">
-          <p className="type-body font-bold">No {emptyThing} match these filters.</p>
+          <p className="type-body font-bold">
+            {emptyTitle ?? `No ${emptyThing} match these filters.`}
+          </p>
           {(emptyNote ?? activeFilter) && (
             <p className="type-body text-muted-foreground">{emptyNote ?? activeFilter}</p>
           )}
-          {onClearFilters ? (
+          {emptyAction ? (
+            emptyAction.href ? (
+              <EmptyLink href={emptyAction.href}>{emptyAction.label}</EmptyLink>
+            ) : (
+              <RoleButton emphasis="secondary" onClick={emptyAction.onClick}>
+                {emptyAction.label}
+              </RoleButton>
+            )
+          ) : onClearFilters ? (
             <RoleButton emphasis={emptyNote ? 'quiet' : 'secondary'} onClick={onClearFilters}>
               {verbLabel('clearFilters')}
             </RoleButton>

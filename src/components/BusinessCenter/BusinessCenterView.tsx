@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { artifactArchive } from './lib/artifactArchive'
-import { PageHeader, StatTiles, StepStrip } from '@/components/grammar'
+import { NoticeLine, PageHeader, PageSection, StatTiles, StepStrip } from '@/components/grammar'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { PreviewBanner } from '@/components/common/PreviewBanner'
 import { Button } from '@/components/ui/button'
@@ -48,6 +48,7 @@ import { PillarDisclaimer } from './widgets/PillarDisclaimer'
 import { ActionItemsSection } from './sections/ActionItemsSection'
 import { CompactLearningBar } from './CompactLearningBar'
 import { LearningFrameBanner } from './LearningFrameBanner'
+import { ARCHITECTURE_PACK_TITLE } from '@/services/architecturePack'
 import {
   deriveDensity,
   showSectionsNav,
@@ -441,6 +442,8 @@ export function BusinessCenterView() {
     [setSearchParams]
   )
 
+  const [showFrame, setShowFrame] = useState(false)
+
   // Filter state
   const [typeFilter, setTypeFilter] = useState('all')
 
@@ -535,8 +538,13 @@ export function BusinessCenterView() {
   const zoneSteps = CSWP39_ZONE_ORDER.map((zone) => ({
     id: zone,
     // eslint-disable-next-line security/detect-object-injection -- `zone` is a ZoneId, a closed union
-    label: CSWP39_ZONE_DETAILS[zone].label,
+    label: CSWP39_ZONE_DETAILS[zone].title,
     count: new Set(getArtifactsForZone(metrics, zone).map((doc) => doc.type)).size,
+    // The count as done out of total ("0/22"); a zone with nothing that applies shows a dash.
+    // eslint-disable-next-line security/detect-object-injection -- `zone` is a ZoneId, a closed union
+    countLabel: ZONE_ARTIFACT_TYPES[zone].length
+      ? `${new Set(getArtifactsForZone(metrics, zone).map((doc) => doc.type)).size}/${ZONE_ARTIFACT_TYPES[zone].length}`
+      : '—',
     data: { 'workshop-target': `business-zone-${zone}` },
   }))
   const createdTypes = zoneSteps.reduce((n, z) => n + z.count, 0)
@@ -545,6 +553,8 @@ export function BusinessCenterView() {
     (n, zone) => n + ZONE_ARTIFACT_TYPES[zone].length,
     0
   )
+  // The architect's pack is the Assets zone's own content; in another zone it follows the zone.
+  const packInZone = selectedPersona === 'architect' && effectiveOpenZone === 'assets'
   const overviewTiles = [
     { id: 'artifacts', label: 'Artifacts created', value: `${createdTypes} / ${totalTypes}` },
     {
@@ -563,7 +573,9 @@ export function BusinessCenterView() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6" data-testid="bc-dashboard-ready">
       <PageHeader
-        title={zoneEmphasis.headline ?? 'Command Center'}
+        eyebrow={zoneEmphasis.headline}
+        title="Command Center"
+        count={{ value: totalTypes, unit: 'plan items' }}
         summary={
           zoneEmphasis.tagline ??
           'Your PQC readiness command center, organised around the NIST CSWP.39 Fig 3 Crypto Agility Strategic Plan (Considerations for Achieving Crypto Agility, Dec 2025, updated June 2026).'
@@ -576,11 +588,19 @@ export function BusinessCenterView() {
       {/* LearningFrame — names what kind of artifact this page is. The
            Command Center is a worked example of a PQC program (NIST CSWP.39
            Fig 3), not a real GRC console. Density label adapts to persona. */}
-      <LearningFrameBanner
-        kind="Worked example"
-        description="A reference Command Center organised around the NIST CSWP.39 Fig 3 strategic plan. Use it to learn the shape of a real PQC program — then build your own off-platform."
-        densityLabel={density}
+      <NoticeLine
+        about="a worked example of a PQC program"
+        notA="a real GRC console"
+        onMore={() => setShowFrame((v) => !v)}
+        className="mb-4"
       />
+      {showFrame && (
+        <LearningFrameBanner
+          kind="Worked example"
+          description="A reference Command Center organised around the NIST CSWP.39 Fig 3 strategic plan. Use it to learn the shape of a real PQC program — then build your own off-platform."
+          densityLabel={density}
+        />
+      )}
 
       <ContextBanner
         industry={metrics.industry}
@@ -591,7 +611,6 @@ export function BusinessCenterView() {
       {/* Role packs — the architect's review document, the operations pack and
            the researcher's evidence bundle.
            Shown even with nothing saved, because the missing-section list is the path. */}
-      {selectedPersona === 'architect' && <ArchitecturePackPanel />}
       {selectedPersona === 'ops' && <OperationsPackPanel />}
       {selectedPersona === 'researcher' && <EvidenceBundlePanel placement="command-center" />}
       {selectedPersona === 'researcher' && <ResearchWorkspacePanel />}
@@ -655,9 +674,63 @@ export function BusinessCenterView() {
             <WelcomeState onExploreZones={requestZoneMap} />
           ) : (
             <div className="space-y-6">
-              {/* HERO: personalised next steps — first content slot. Cap by density
-               (basic=3, intermediate=4, advanced=5). */}
+              {/* The plan: the six zones as one strip (block 12) with how many of each zone's items are
+               done; the zone on show is ?zone=. */}
+              <div id={ZONE_MAP_ANCHOR}>
+                <PageSection
+                  title="CSWP.39 crypto-agility plan"
+                  aside="zones and items done, measured live"
+                >
+                  <div className="flex flex-col gap-2">
+                    <StepStrip
+                      label="CSWP 39 zones"
+                      arrows
+                      marks={false}
+                      steps={zoneSteps}
+                      currentId={effectiveOpenZone}
+                      onSelect={(id) => handleZoneSelect(id as ZoneId)}
+                    />
+                    <p className="type-small text-muted-foreground">
+                      The current zone opens below; counts are items done out of items that apply to
+                      you.
+                    </p>
+                  </div>
+                </PageSection>
+              </div>
+
+              {/* The open zone: its name is the section heading (the page title stays Command Center). */}
+              <PageSection
+                title={CSWP39_ZONE_DETAILS[effectiveOpenZone].title}
+                aside={packInZone ? 'architecture pack' : undefined}
+              >
+                <div className="flex flex-col gap-4">
+                  {packInZone && <ArchitecturePackPanel hideHeading />}
+                  <CSWP39ZonePanel
+                    key={effectiveOpenZone}
+                    zone={effectiveOpenZone}
+                    metrics={metrics}
+                    open
+                    featuredArtifacts={zoneEmphasis.featuredArtifacts[effectiveOpenZone]}
+                    density={density}
+                    titleHidden
+                    {...zoneCallbacks}
+                  />
+                </div>
+              </PageSection>
+
+              {selectedPersona === 'architect' && !packInZone && (
+                <PageSection title={ARCHITECTURE_PACK_TITLE}>
+                  <ArchitecturePackPanel hideHeading />
+                </PageSection>
+              )}
+
+              <PillarDisclaimer className="px-1" />
+
+              {/* Personalised next steps, as cards. Cap by density (basic=3, intermediate=4, advanced=5). */}
               <ActionItemsSection metrics={metrics} cap={actionItemCap(density)} />
+
+              {/* The four counts of the page (block 4). */}
+              <StatTiles title="Command Center at a glance" tiles={overviewTiles} />
 
               {/* What applies to your profile — drives prioritization across the strategic plan */}
               <ApplicabilityPanel variant="summary-card" />
@@ -665,29 +738,6 @@ export function BusinessCenterView() {
               {/* §3-§6 document-section nav — advanced density only. Auditors and
                researchers want it; basic learners get the Fig 3 zone view alone. */}
               {showSectionsNav(density) && <CSWP39SectionsNav onZoneSelect={handleZoneSelect} />}
-
-              {/* The four counts of the page (block 4). */}
-              <StatTiles title="Command Center at a glance" tiles={overviewTiles} />
-
-              {/* CSWP.39 Fig 3 — the six zones as one strip (block 12); the zone on show is ?zone=. */}
-              <div id={ZONE_MAP_ANCHOR} className="flex flex-col gap-3">
-                <StepStrip
-                  label="CSWP 39 zones"
-                  steps={zoneSteps}
-                  currentId={effectiveOpenZone}
-                  onSelect={(id) => handleZoneSelect(id as ZoneId)}
-                />
-                <CSWP39ZonePanel
-                  key={effectiveOpenZone}
-                  zone={effectiveOpenZone}
-                  metrics={metrics}
-                  open
-                  featuredArtifacts={zoneEmphasis.featuredArtifacts[effectiveOpenZone]}
-                  density={density}
-                  {...zoneCallbacks}
-                />
-                <PillarDisclaimer className="px-1 pt-2" />
-              </div>
 
               {/* Bottom cross-cut: learning bar. Collapsed by default at advanced
                density (developer/researcher persona, or no persona picked yet —

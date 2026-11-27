@@ -13,12 +13,7 @@ beforeEach(() => {
 const renderScreen = (mode: 'quick' | 'comprehensive' = 'comprehensive') =>
   render(
     <MemoryRouter>
-      <AssessWizardScreen
-        mode={mode}
-        onComplete={vi.fn()}
-        onExitToChooser={vi.fn()}
-        onSwitchTrack={vi.fn()}
-      />
+      <AssessWizardScreen mode={mode} onComplete={vi.fn()} onSwitchTrack={vi.fn()} />
     </MemoryRouter>
   )
 
@@ -28,7 +23,6 @@ const renderEditScreen = (onSaveEdit: () => void, onCancelEdit: () => void) =>
       <AssessWizardScreen
         mode="comprehensive"
         onComplete={vi.fn()}
-        onExitToChooser={vi.fn()}
         onSwitchTrack={vi.fn()}
         onSaveEdit={onSaveEdit}
         onCancelEdit={onCancelEdit}
@@ -41,9 +35,9 @@ describe('AssessWizardScreen (two-pane wizard, real step bodies)', () => {
     renderScreen()
     // The pane supplies the heading (the step body suppresses its own).
     expect(screen.getByRole('heading', { name: /what industry are you in/i })).toBeInTheDocument()
-    // The step strip lists the steps, and the question pane carries the domain tag.
+    // The step strip lists the steps, with the progress line above it.
     expect(screen.getByRole('list', { name: 'Assessment steps' })).toBeInTheDocument()
-    expect(screen.getAllByText(/Your organization/).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getByRole('progressbar', { name: 'Assessment progress' })).toBeInTheDocument()
     // Consolidated assist strip.
     expect(screen.getByRole('button', { name: /why we ask/i })).toBeInTheDocument()
   })

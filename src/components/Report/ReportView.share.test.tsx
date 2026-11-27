@@ -446,7 +446,7 @@ describe('bare /report with no assessment shows the sample report', () => {
     }
     expect(props.result).toEqual(EXAMPLE_REPORT_RESULT)
     expect(props.sharedView?.sample).toBe(true)
-    expect(screen.getByText(/This is a sample report/)).toBeInTheDocument()
+    expect(screen.getByText(/a sample report for a fictional US bank/)).toBeInTheDocument()
     expect(screen.queryByText('No Report Yet')).not.toBeInTheDocument()
   })
 
@@ -460,19 +460,19 @@ describe('bare /report with no assessment shows the sample report', () => {
   it('keeps the empty state once the visitor has started their own assessment', () => {
     useAssessmentFormStore.getState().setAssessmentStatus('in-progress')
     renderBare()
-    expect(screen.queryByText(/This is a sample report/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/a sample report for a fictional US bank/)).not.toBeInTheDocument()
   })
 
   it('keeps the empty state inside the simulation', () => {
     renderBare(true)
     expect(screen.getByText('No Report Yet')).toBeInTheDocument()
-    expect(screen.queryByText(/This is a sample report/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/a sample report for a fictional US bank/)).not.toBeInTheDocument()
   })
 
   it('shows the same sample, with its banner, on mobile', async () => {
     mockUseIsMobileShell.mockReturnValue(true)
     renderBare()
-    expect(await screen.findByText(/This is a sample report/)).toBeInTheDocument()
+    expect(await screen.findByText(/a sample report for a fictional US bank/)).toBeInTheDocument()
     expect(screen.queryByText('No Report Yet')).not.toBeInTheDocument()
   })
 })

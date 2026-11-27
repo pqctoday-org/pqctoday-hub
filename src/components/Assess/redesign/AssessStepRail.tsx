@@ -1,46 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// The persistent step-map rail — domain-grouped steps with progress, time-left,
-// answered ticks and click-to-edit on any reached step. Replaces the legacy thin
-// StepIndicator.
+// The step map at the top of the question card: the progress line (answered of total, time left)
+// and the steps as wrapping pills — answered ones outlined green, the current one violet, steps not
+// reached yet off. Any step already reached can be opened again.
 import React from 'react'
-import { Zap } from 'lucide-react'
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
-import { Expander, RoleButton, StepStrip } from '@/components/grammar'
-import { DOMAIN_META } from './tones'
-import {
-  STEP_META,
-  TRACK_INFO,
-  isStepAnswered,
-  type AssessStepKey,
-  type AssessTrack,
-} from './assessFlowModel'
-import { FULL_LOCKED_SECTIONS } from './reportContract'
+import { ProgressLine, StepStrip } from '@/components/grammar'
+import { STEP_META, isStepAnswered, type AssessStepKey } from './assessFlowModel'
 import type { AssessFlow } from './useAssessFlow'
-
-const sectionList = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' })
-
-/** Fast-track upsell copy, built from the shared track and report contracts. */
-function fastTrackUnlockCopy(): string {
-  const extra = TRACK_INFO.comprehensive.count - TRACK_INFO.quick.count
-  const sections = sectionList.format(FULL_LOCKED_SECTIONS.map((name) => name.toLowerCase()))
-  return `Answer the ${extra} extra full-track ${extra === 1 ? 'question' : 'questions'} to unlock ${sections}.`
-}
 
 interface AssessStepRailProps {
   flow: AssessFlow
-  mode: AssessTrack
-  onSwitchToFull: () => void
 }
 
-export const AssessStepRail: React.FC<AssessStepRailProps> = ({ flow, mode, onSwitchToFull }) => {
+export const AssessStepRail: React.FC<AssessStepRailProps> = ({ flow }) => {
   const { renderOrder, stepIdx, maxIdx, activeKey } = flow
   const store = useAssessmentStore()
   const furthest = Math.max(maxIdx, stepIdx)
   // Where the reader has actually walked to; answered-but-unvisited steps are
   // reachable (furthest) without making a blank optional step before them look done.
   const walked = Math.max(flow.visitedIdx ?? maxIdx, stepIdx)
-  const currentDomain = DOMAIN_META[STEP_META[activeKey].domain]
 
   // A required step is "answered" once its validator passes (value or "not sure").
   // A freely-optional step (compliance/use-cases/infra) shows a tick once it
@@ -52,15 +31,23 @@ export const AssessStepRail: React.FC<AssessStepRailProps> = ({ flow, mode, onSw
   const minsLeft = Math.max(1, Math.round((total - answeredCount) * 0.4))
 
   return (
-    <aside className="flex w-full min-w-0 flex-col gap-2">
-      <p className="type-small text-muted-foreground">
-        <span className="type-eyebrow">
-          {answeredCount} of {total} answered
-        </span>{' '}
-        · {currentDomain.label} · <span>~{minsLeft} min left</span>
-      </p>
+    <div className="flex min-w-0 flex-col gap-2.5">
+      <ProgressLine
+        label="Assessment progress"
+        value={answeredCount}
+        max={total}
+        caption={
+          <>
+            <b className="text-foreground">
+              {answeredCount} of {total}
+            </b>{' '}
+            answered · ~{minsLeft} min left
+          </>
+        }
+      />
       <StepStrip
         label="Assessment steps"
+        wrap
         steps={renderOrder.map((key) => ({
           id: key,
           // eslint-disable-next-line security/detect-object-injection
@@ -71,16 +58,6 @@ export const AssessStepRail: React.FC<AssessStepRailProps> = ({ flow, mode, onSw
         disabledIds={renderOrder.filter((_, i) => i > furthest)}
         onSelect={(id) => flow.jumpTo(renderOrder.indexOf(id as AssessStepKey))}
       />
-
-      {mode === 'quick' && (
-        <Expander title="Fast track → partial report">
-          <p className="mb-2.5 type-small text-muted-foreground">{fastTrackUnlockCopy()}</p>
-          <RoleButton dense onClick={onSwitchToFull} className="gap-1.5">
-            <Zap size={12} aria-hidden="true" />
-            Switch to full track →
-          </RoleButton>
-        </Expander>
-      )}
-    </aside>
+    </div>
   )
 }

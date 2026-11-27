@@ -60,7 +60,7 @@ describe('AssessViewRedesign fast to full upgrade (?mode=comprehensive)', () => 
     await screen.findByRole('heading', { name: /what industry are you in/i })
     await waitFor(() => expect(screen.getByTestId('where').textContent).not.toMatch(/mode=/))
 
-    await user.click(screen.getByRole('radio', { name: /full track/i }))
+    await user.click(screen.getByRole('tab', { name: /full track/i }))
     await user.click(screen.getByRole('radio', { name: /Finance & Banking/i }))
     await user.click(screen.getByRole('button', { name: /^Continue/i }))
     // The step moves rewrote the URL; the stale ?mode=quick must not pull the track back.
@@ -73,55 +73,48 @@ describe('AssessViewRedesign fast to full upgrade (?mode=comprehensive)', () => 
     renderAt('/assess')
     await screen.findByRole('heading', { name: /what is your pqc migration status/i })
 
-    await user.click(screen.getByRole('radio', { name: /full track/i }))
+    await user.click(screen.getByRole('tab', { name: /full track/i }))
     expect(
       await screen.findByRole('heading', { name: /where do you use cryptography/i })
     ).toBeInTheDocument()
   })
 })
 
-describe('AssessViewRedesign leaving the wizard with a persona selected', () => {
-  it('Back on the first step reaches the track chooser', async () => {
-    const user = userEvent.setup()
+describe('AssessViewRedesign opens on step 1 under the Fast / Full tabs (decision 76)', () => {
+  it('opens on step 1 of Fast track, with no Back on the first step', async () => {
     act(() => usePersonaStore.setState({ selectedPersona: 'grc' }))
     renderAt('/assess')
-    // The persona's recommended track starts straight in the wizard.
     await screen.findByRole('heading', { name: /what industry are you in/i })
-
-    await user.click(screen.getByRole('button', { name: /^Back/i }))
-    expect(await screen.findByRole('button', { name: /start fast track/i })).toBeInTheDocument()
-    expect(useAssessmentStore.getState().assessmentMode).toBeNull()
+    expect(screen.getByRole('tab', { name: 'Fast track' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.queryByRole('button', { name: /^‹ Back/i })).not.toBeInTheDocument()
+    expect(screen.getAllByText('Step 1 of 6').length).toBeGreaterThan(0)
   })
 
-  it('Back also reaches the chooser when the wizard was entered with ?mode=', async () => {
-    const user = userEvent.setup()
+  it('?mode=comprehensive opens the Full track tab', async () => {
     act(() => usePersonaStore.setState({ selectedPersona: 'grc' }))
     renderAt('/assess?mode=comprehensive')
     await screen.findByRole('heading', { name: /what industry are you in/i })
-
-    await user.click(screen.getByRole('button', { name: /^Back/i }))
-    expect(await screen.findByRole('button', { name: /start fast track/i })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Full track' })).toHaveAttribute('aria-selected', 'true')
   })
 
-  it('picking a track from the chooser starts that track again', async () => {
+  it('picking the other tab starts that track', async () => {
     const user = userEvent.setup()
-    act(() => usePersonaStore.setState({ selectedPersona: 'grc' }))
     renderAt('/assess')
     await screen.findByRole('heading', { name: /what industry are you in/i })
-    await user.click(screen.getByRole('button', { name: /^Back/i }))
-    await user.click(await screen.findByRole('button', { name: /start fast track/i }))
-    expect(await screen.findByRole('heading', { name: /what industry are you in/i })).toBeVisible()
-    expect(useAssessmentStore.getState().assessmentMode).toBe('quick')
+    await user.click(screen.getByRole('tab', { name: 'Full track' }))
+    expect(screen.getAllByText('Step 1 of 13').length).toBeGreaterThan(0)
+    expect(useAssessmentStore.getState().assessmentMode).toBe('comprehensive')
   })
 
-  it('Retake from the done screen reaches the chooser', async () => {
+  it('Retake from the done screen starts again on step 1', async () => {
     const user = userEvent.setup()
     act(() => usePersonaStore.setState({ selectedPersona: 'executive' }))
     finishFastTrack()
     renderAt('/assess?screen=done')
 
     await user.click(await screen.findByRole('button', { name: /retake/i }))
-    expect(await screen.findByRole('button', { name: /start fast track/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /what industry are you in/i })).toBeVisible()
+    expect(screen.getByRole('tab', { name: 'Fast track' })).toHaveAttribute('aria-selected', 'true')
   })
 })
 
@@ -179,7 +172,7 @@ describe('AssessViewRedesign fits one screen (decision 25)', () => {
     ).not.toBeInTheDocument()
     // the step strip and the track control stay
     expect(screen.getByRole('list', { name: 'Assessment steps' })).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: /full track/i })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /full track/i })).toBeInTheDocument()
   })
 
   it('"Why we ask" is a closed toggle that opens its line and closes again from the keyboard', async () => {

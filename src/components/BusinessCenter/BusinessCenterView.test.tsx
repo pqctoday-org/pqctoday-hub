@@ -254,7 +254,9 @@ describe('BusinessCenterView', () => {
     renderView()
     // Mock persona is 'executive', so the header reflects the persona-aware
     // headline + tagline from `personaConfig.ts` rather than the generic copy.
-    expect(screen.getByRole('heading', { name: 'Crypto Risk — Board View' })).toBeInTheDocument()
+    // The title stays Command Center (decision 82); the role's headline is the eyebrow above it.
+    expect(screen.getByRole('heading', { level: 1, name: 'Command Center' })).toBeInTheDocument()
+    expect(screen.getByText('Crypto Risk — Board View')).toBeInTheDocument()
     expect(screen.getAllByText(/Quantum-readiness scorecard/)[0]).toBeInTheDocument()
   })
 
@@ -339,13 +341,13 @@ describe('BusinessCenterView', () => {
     expect(steps).toHaveLength(6)
     CSWP39_ZONE_ORDER.forEach((zone, i) =>
       // eslint-disable-next-line security/detect-object-injection -- zone is a ZoneId, a closed union
-      expect(steps[i]).toHaveTextContent(CSWP39_ZONE_DETAILS[zone].label)
+      expect(steps[i]).toHaveTextContent(CSWP39_ZONE_DETAILS[zone].title)
     )
     expect(shownZones()).toHaveLength(1)
 
     // Cross-cuts: action items strip + learning bar
     expect(screen.getByText('Executive Learning Path')).toBeInTheDocument()
-    expect(screen.getByText('Your next steps')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Next steps' })).toBeInTheDocument()
   })
 
   it('shows the four counts of the page above the zone strip', () => {
@@ -355,7 +357,7 @@ describe('BusinessCenterView', () => {
 
     expect(screen.getByRole('heading', { name: 'Command Center at a glance' })).toBeInTheDocument()
     for (const label of ['Artifacts created', 'Zones started', 'Next steps', 'Risk score'])
-      expect(screen.getByText(label)).toBeInTheDocument()
+      expect(screen.getAllByText(label).length).toBeGreaterThan(0)
   })
 
   it('shows context banner when industry and country are set', () => {

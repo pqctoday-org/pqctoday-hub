@@ -29,7 +29,6 @@ import { useHistoryStore } from '@/store/useHistoryStore'
 import { encodeMigrateShareToken, decodeMigrateShareToken } from '@/utils/migrateShareToken'
 import { DOMAINS, type DomainId } from '@/data/migrationAssets'
 import { useMigrationPlan } from './useMigrationPlan'
-import { PostureCommandCenter } from './PostureCommandCenter'
 import { ReplaceTab } from './ReplaceTab'
 import {
   REPLACE_FACET_PARAM,
@@ -315,10 +314,10 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
 
   /** A Replace-tab product opened in the record viewer: ?open=<product id> (push). */
   const onProductOpen = useCallback(
-    (productId: string, domain: DomainId) =>
+    (productId: string, domain?: DomainId) =>
       writeLinkParams((sp) => {
         for (const k of MIGRATE_TRANSIENT_LINK_PARAMS) sp.delete(k)
-        sp.set('domain', domain)
+        if (domain) sp.set('domain', domain)
         sp.set('open', productId)
       }, false),
     [writeLinkParams]
@@ -476,8 +475,10 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
     <div className="mx-auto w-full max-w-[1180px] px-4 pb-12 pt-4 sm:px-6">
       {!embedded && (
         <PageHeader
+          eyebrow="Migrate"
           title="PQC Migration Workbench"
           summary="Explore catalog evidence and build an illustrative post-quantum migration sequence."
+          count={{ value: softwareData.length, unit: 'records' }}
           titleClassName="page-title"
           forYou={persona ? forYou : undefined}
         />
@@ -580,10 +581,6 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
           </ul>
         </div>
       )}
-
-      <div className="mt-2">
-        <PostureCommandCenter posture={posture} onGoToReplace={() => setTab('replace')} />
-      </div>
 
       <PageTabBar
         tabs={MIGRATE_TABS.map((t) => ({

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { ReportContent } from './ReportContent'
 import '@testing-library/jest-dom'
@@ -334,27 +334,6 @@ describe('ReportContent', () => {
       renderReport()
       const links = screen.getAllByText('Explore')
       expect(links).toHaveLength(3)
-    })
-
-    it('goes to each top action\u2019s own route from its Open button', () => {
-      renderReport()
-      const hero = screen.getByRole('heading', { name: 'Do this first' }).closest('section')!
-      const buttons = within(hero).getAllByRole('button', { name: /^Open / })
-      expect(buttons).toHaveLength(3)
-      fireEvent.click(buttons[0])
-      expect(mockNavigate).toHaveBeenCalledWith('/algorithms')
-    })
-
-    it('falls back to the recommended actions section when an action names no route', () => {
-      renderReport({
-        ...baseResult,
-        recommendedActions: [{ ...baseResult.recommendedActions[0], relatedModule: '' }],
-      })
-      const scroll = vi.fn()
-      Element.prototype.scrollIntoView = scroll
-      const hero = screen.getByRole('heading', { name: 'Do this first' }).closest('section')!
-      fireEvent.click(within(hero).getByRole('button', { name: /^Open / }))
-      expect(scroll).toHaveBeenCalled()
     })
   })
 

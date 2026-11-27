@@ -70,6 +70,8 @@ export interface PageSectionProps {
   title: string
   /** Hides the title visually and keeps it for assistive technology. */
   hideTitle?: boolean
+  /** Small text at the right of the heading line ("architecture pack"). */
+  aside?: React.ReactNode
   id?: string
   className?: string
   children?: React.ReactNode
@@ -79,13 +81,29 @@ export interface PageSectionProps {
  * A section of a page: an H2 in the Section title style. The blocks inside it are H3, and a card
  * title inside a block is H4.
  */
-export function PageSection({ title, hideTitle, id, className, children }: PageSectionProps) {
+export function PageSection({
+  title,
+  hideTitle,
+  aside,
+  id,
+  className,
+  children,
+}: PageSectionProps) {
   const headingId = React.useId()
   return (
     <section aria-labelledby={headingId} id={id} className={cn('flex flex-col gap-4', className)}>
-      <h2 id={headingId} className={cn('type-section-title', hideTitle && 'sr-only')}>
-        {title}
-      </h2>
+      {aside && !hideTitle ? (
+        <div className="flex items-baseline gap-2.5">
+          <h2 id={headingId} className="type-section-title flex-1">
+            {title}
+          </h2>
+          <span className="type-small text-muted-foreground">{aside}</span>
+        </div>
+      ) : (
+        <h2 id={headingId} className={cn('type-section-title', hideTitle && 'sr-only')}>
+          {title}
+        </h2>
+      )}
       <HeadingLevelProvider level={3}>{children}</HeadingLevelProvider>
     </section>
   )

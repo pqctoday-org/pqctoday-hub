@@ -5,6 +5,7 @@
  */
 import * as React from 'react'
 import { ChevronDown } from 'lucide-react'
+import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { formatDataSourceLine, formatDate, type DateInput } from '@/lib/format'
 import { RoleButton } from './RoleButton'
@@ -64,15 +65,41 @@ export interface NoticeLineProps {
   /** Opens the longer explanation. */
   onMore?: () => void
   moreHref?: string
+  /** What this page's content is, in a few words, before the "not": "a fast-track report from 6 of 13 answers". */
+  about?: string
+  /** One action after the line ("Start assessment"); a Hub address is a link. */
+  action?: { label: string; href?: string; onClick?: () => void }
   className?: string
 }
 
+function NoticeActionLink({
+  href,
+  onClick,
+  children,
+}: {
+  href: string
+  onClick?: () => void
+  children: React.ReactNode
+}) {
+  const inRouter = useInRouterContext()
+  const cls = 'ml-2 underline underline-offset-2 font-semibold text-primary-legible'
+  return inRouter && /^\//.test(href) ? (
+    <Link to={href} onClick={onClick} className={cls}>
+      {children}
+    </Link>
+  ) : (
+    <a href={href} onClick={onClick} className={cls}>
+      {children}
+    </a>
+  )
+}
+
 /** "About this content: educational — not a [what it could be mistaken for]. More ›" */
-export function NoticeLine({ notA, onMore, moreHref, className }: NoticeLineProps) {
+export function NoticeLine({ notA, onMore, moreHref, about, action, className }: NoticeLineProps) {
   const more = 'More ›'
   return (
     <p data-fixed-line="notice" className={cn('type-small text-muted-foreground', className)}>
-      About this content: educational — not {notA}.{' '}
+      About this content: educational — {about ? `${about}, ` : ''}not {notA}.{' '}
       {moreHref ? (
         <a href={moreHref} className="underline underline-offset-2 text-primary-legible">
           {more}
@@ -87,6 +114,21 @@ export function NoticeLine({ notA, onMore, moreHref, className }: NoticeLineProp
           {more}
         </RoleButton>
       ) : null}
+      {action &&
+        (action.href ? (
+          <NoticeActionLink href={action.href} onClick={action.onClick}>
+            {action.label}
+          </NoticeActionLink>
+        ) : (
+          <RoleButton
+            emphasis="quiet"
+            dense
+            onClick={action.onClick}
+            className="min-h-0 px-1 py-0 align-baseline"
+          >
+            {action.label}
+          </RoleButton>
+        ))}
     </p>
   )
 }

@@ -35,7 +35,6 @@ import { Expander, NoticeLine, PageHeader } from '@/components/grammar'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { logAssessComplete } from '../../../utils/analytics'
-import { AssessTrackChooser } from './AssessTrackChooser'
 import { AssessWizardScreen } from './AssessWizardScreen'
 import { AssessReview } from './AssessReview'
 import { AssessDone } from './AssessDone'
@@ -50,6 +49,7 @@ import {
   type AssessStepKey,
 } from './assessFlowModel'
 import { formatDataSourceLine, formatDateTime } from '@/lib/format'
+import { TRACK_INFO } from './assessFlowModel'
 
 // Legacy-order step labels (the meaning of store.currentStep). Used by the
 // resume banner + the phase overlay, identical to AssessView.
@@ -116,10 +116,6 @@ export const AssessViewRedesign: React.FC<{
   const { myFrameworks, snapshotFrameworks } = useComplianceSelectionStore()
   const recommendedMode = selectedPersona ? PERSONA_RECOMMENDED_MODE[selectedPersona] : null
   const [showResumeBanner, setShowResumeBanner] = useState(false)
-  // Set when the reader deliberately leaves the wizard for the track chooser
-  // (Back on step 1, Retake). Without it the persona auto-skip below would put
-  // them straight back into their recommended track.
-  const [chooserForced, setChooserForced] = useState(false)
   const [showNotice, setShowNotice] = useState(false)
   // Local view state: which screen of the flow is showing. A completed
   // assessment does NOT auto-jump anywhere — the user lands on the wizard (their
@@ -220,7 +216,6 @@ export const AssessViewRedesign: React.FC<{
     const m = searchParams.get('mode')
     if (m !== 'quick' && m !== 'comprehensive') return
     const current = useAssessmentStore.getState().assessmentMode
-    setChooserForced(false)
     if (current !== m) {
       setAssessmentMode(m)
       if (current === 'quick' && m === 'comprehensive') {
@@ -239,20 +234,17 @@ export const AssessViewRedesign: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams])
 
-  // Persona-aware auto-skip of the chooser — render-time derivation (no effect),
-  // identical to AssessView. Respects ?mode / ?prefs=off / prior mode.
-  const personaAutoSkipApplies =
-    !chooserForced &&
-    !assessmentMode &&
-    !!recommendedMode &&
-    searchParams.get('prefs') !== 'off' &&
-    !searchParams.get('mode')
-  const effectiveAssessmentMode: AssessmentMode | null =
-    assessmentMode ?? (personaAutoSkipApplies ? recommendedMode : null)
+  // The page opens on step 1 of Fast track under the Fast / Full tabs (there is no chooser); the
+  // reader's own pick of a tab is kept. The role's recommended track is named in the report line.
+  const effectiveAssessmentMode: AssessmentMode = assessmentMode ?? 'quick'
+  // Once the reader has answered the first question the track on screen is stored with the answers.
+  useEffect(() => {
+    if (!assessmentMode && industry) setAssessmentMode('quick')
+  }, [assessmentMode, industry, setAssessmentMode])
 
   // From the second question on, the header is its title line: the question and Continue stay on
   // one screen. The chooser, review and done screens keep the full header.
-  const compactHeader = !!effectiveAssessmentMode && screen === 'wizard' && currentStep > 0
+  const compactHeader = screen === 'wizard' && currentStep > 0
 
   const personaSeesBusinessCenter = selectedPersona
     ? (PERSONA_NAV_PATHS[selectedPersona]?.includes('/business') ?? false)
@@ -260,15 +252,8 @@ export const AssessViewRedesign: React.FC<{
 
   useSeedAssessFromPersona()
 
-  const handleStart = (mode: AssessmentMode) => {
-    setChooserForced(false)
-    setAssessmentMode(mode)
-  }
-
-  // Leave the wizard for the chooser. Forces the chooser past the persona
-  // auto-skip and drops any ?mode= so neither sends the reader back in.
-  const exitToChooser = () => {
-    setChooserForced(true)
+  // Back to the start (Retake): no track picked, so the page opens on step 1 again.
+  const backToStart = () => {
     setAssessmentMode(null)
     setSearchParams(
       (prev) => {
@@ -290,7 +275,6 @@ export const AssessViewRedesign: React.FC<{
    * is what someone evaluating the tool actually wants to look at.
    */
   const handleStartScenario = (estateId: string) => {
-    setChooserForced(false)
     useAssessmentStore.getState().loadReferenceEstate(estateId)
     setScreen('review')
   }
@@ -299,9 +283,7 @@ export const AssessViewRedesign: React.FC<{
   // across the switch when it exists in the new track; otherwise restart at step 0.
   const handleSwitchTrack = (mode: AssessmentMode) => {
     if (mode === effectiveAssessmentMode) return
-    const curKey = effectiveAssessmentMode
-      ? keyAtStoreIndex(effectiveAssessmentMode, currentStep)
-      : undefined
+    const curKey = keyAtStoreIndex(effectiveAssessmentMode, currentStep)
     setAssessmentMode(mode)
     const upgradeLanding =
       effectiveAssessmentMode === 'quick' && mode === 'comprehensive' ? upgradeToFullStep() : null
@@ -319,7 +301,7 @@ export const AssessViewRedesign: React.FC<{
 
   // Edit a specific answer from the review screen.
   const editFromReview = (key: AssessStepKey) => {
-    if (effectiveAssessmentMode) setStep(storeIndexOf(effectiveAssessmentMode, key))
+    setStep(storeIndexOf(effectiveAssessmentMode, key))
     setEditingFromReview(true)
     setScreen('wizard')
   }
@@ -363,7 +345,7 @@ export const AssessViewRedesign: React.FC<{
   // Retake from done → clear answers, back to the chooser.
   const retake = () => {
     reset()
-    exitToChooser()
+    backToStart()
     setScreen('wizard')
   }
 
@@ -393,9 +375,7 @@ export const AssessViewRedesign: React.FC<{
 
   // Position + label as the wizard's own rail shows them (render order), not the
   // legacy-order number that `currentStep` indexes.
-  const resume = effectiveAssessmentMode
-    ? resumePosition(effectiveAssessmentMode, currentStep)
-    : null
+  const resume = resumePosition(effectiveAssessmentMode, currentStep)
 
   // Register this page's actions with the global top bar (page-action-strip
   // rollout, 2026-08-01) — info/endorse/flag render there now, not as a row
@@ -436,17 +416,44 @@ export const AssessViewRedesign: React.FC<{
     return () => clearPageActions()
   }, [simEmbed])
 
+  // The reference-estate offer: one closed line, only at the start of an untouched wizard. It goes
+  // as soon as the reader answers anything, so it never sits over work in progress.
+  const estateOffer =
+    screen === 'wizard' && currentStep === 0 && assessmentStatus !== 'complete' && !industry ? (
+      <Expander title="No estate of your own to describe?">
+        <p className="type-small text-muted-foreground">
+          Assess a documented example organisation instead — every question pre-answered, and the
+          report says on its face that it came from a reference estate.
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {REFERENCE_ESTATES.map((estate) => (
+            <Button
+              key={estate.id}
+              variant="outline"
+              size="sm"
+              onClick={() => handleStartScenario(estate.id)}
+              title={estate.basis}
+            >
+              {estate.label}
+            </Button>
+          ))}
+        </div>
+      </Expander>
+    ) : null
+
   return (
     <div className={cn('animate-fade-in', phoneGutter)}>
       {!simEmbed && (
         <>
           <PageHeader
+            eyebrow={compactHeader ? undefined : 'Assess'}
             title="PQC Risk Assessment"
             summary={
               compactHeader
                 ? undefined
                 : 'Explore how self-reported inputs can shape PQC priorities, migration questions, and next learning steps.'
             }
+            count={{ value: TRACK_INFO.comprehensive.count, unit: 'questions' }}
             titleClassName="page-title"
             forYou={compactHeader ? undefined : forYou}
             className="mb-2"
@@ -607,39 +614,7 @@ export const AssessViewRedesign: React.FC<{
           problem the review named (a reader asked to describe an estate they do
           not have), and this is where they actually meet it. It disappears the
           moment they answer anything, so it never sits over work in progress. */}
-      {effectiveAssessmentMode &&
-        screen === 'wizard' &&
-        currentStep === 0 &&
-        assessmentStatus !== 'complete' &&
-        !industry && (
-          <Expander title="No estate of your own to describe?" className="mb-2">
-            <p className="type-small text-muted-foreground">
-              Assess a documented example organisation instead — every question pre-answered, and
-              the report says on its face that it came from a reference estate.
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {REFERENCE_ESTATES.map((estate) => (
-                <Button
-                  key={estate.id}
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleStartScenario(estate.id)}
-                  title={estate.basis}
-                >
-                  {estate.label}
-                </Button>
-              ))}
-            </div>
-          </Expander>
-        )}
-
-      {!effectiveAssessmentMode ? (
-        <AssessTrackChooser
-          onStart={handleStart}
-          onStartScenario={handleStartScenario}
-          recommendedMode={recommendedMode}
-        />
-      ) : screen === 'review' ? (
+      {screen === 'review' ? (
         <AssessReview
           mode={effectiveAssessmentMode}
           onEdit={editFromReview}
@@ -658,8 +633,9 @@ export const AssessViewRedesign: React.FC<{
         <AssessWizardScreen
           mode={effectiveAssessmentMode}
           onComplete={goToReview}
-          onExitToChooser={exitToChooser}
           onSwitchTrack={handleSwitchTrack}
+          recommendedMode={recommendedMode}
+          offer={estateOffer}
           onSaveEdit={
             editingFromReview
               ? () => {

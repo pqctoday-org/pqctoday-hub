@@ -36,6 +36,8 @@ import { useAwarenessScore } from '@/hooks/useAwarenessScore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildReportShareUrl } from './sections/reportContentActions'
+import { ReportSummary, answersGiven } from './ReportSummary'
+import { TRACK_INFO } from '@/components/Assess/redesign/assessFlowModel'
 
 /**
  * Persona-flavored maturity tier chip rendered just under the page header
@@ -419,8 +421,17 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
       {!sharedView && <OwnReportProgressTracker />}
       {!simEmbed && (
         <PageHeader
+          eyebrow="Report"
           title="PQC Assessment Report"
           summary="An educational PQC prioritization report derived from your self-reported answers and model assumptions."
+          count={
+            result.assessmentProfile
+              ? {
+                  value: answersGiven(result.assessmentProfile),
+                  unit: `of ${TRACK_INFO.comprehensive.count} answers`,
+                }
+              : undefined
+          }
           titleClassName="page-title"
           forYou={forYou}
           className="mb-3"
@@ -430,8 +441,24 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
       {!simEmbed && (
         <>
           <NoticeLine
+            about={
+              sharedView?.sample
+                ? 'a sample report for a fictional US bank'
+                : result.assessmentProfile?.mode === 'quick'
+                  ? `a fast-track report from ${answersGiven(result.assessmentProfile)} of ${TRACK_INFO.comprehensive.count} answers`
+                  : undefined
+            }
             notA="a system scan or a legal or compliance determination"
             onMore={() => setShowHowToRead((v) => !v)}
+            action={
+              sharedView?.sample
+                ? {
+                    label: 'Start assessment',
+                    href: '/assess',
+                    onClick: () => logReportCta('start-assessment'),
+                  }
+                : undefined
+            }
             className="mb-3"
           />
           {showHowToRead && (
@@ -460,24 +487,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
           animate={{ opacity: 1, y: 0 }}
           className="mb-4"
         >
-          {sharedView.sample ? (
-            <div className="glass-panel rounded-2xl p-3 border-l-4 border-l-primary flex flex-wrap items-center gap-3">
-              <FileBarChart size={16} className="text-primary shrink-0" />
-              <span className="text-sm text-foreground flex-1 min-w-[12rem]">
-                This is a sample report for a fictional US bank. Run your own assessment to see
-                yours.
-              </span>
-              <Link
-                to="/assess"
-                onClick={() => logReportCta('start-assessment')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-primary-foreground text-sm font-bold transition-opacity bg-primary border-2 border-ink hover:bg-primary/90"
-              >
-                <ClipboardCheck size={16} />
-                Start Assessment
-                <ArrowRight size={14} />
-              </Link>
-            </div>
-          ) : (
+          {sharedView.sample ? null : (
             <div className="glass-panel rounded-2xl p-3 border-l-4 border-l-primary flex items-center gap-3">
               <FileBarChart size={16} className="text-primary shrink-0" />
               <span className="text-sm text-foreground">
@@ -543,6 +553,13 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
       {/* `result` is guaranteed truthy here — the `!result` early-return above
           covers the only case where it isn't, so this never had a reachable
           else branch. */}
+      {/* The mockup's four blocks lead the report; the contents rail and the sections follow. */}
+      {!simEmbed && (
+        <div className="mb-6">
+          <ReportSummary result={result} shared={isShared} />
+        </div>
+      )}
+
       <div className="flex flex-col lg:flex-row gap-6 items-start">
         <ReportToc
           sections={tocSections}

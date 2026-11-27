@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
@@ -15,12 +15,7 @@ function renderStep(key: Parameters<typeof storeIndexOf>[1]) {
   useAssessmentStore.getState().setStep(storeIndexOf('comprehensive', key))
   return render(
     <MemoryRouter>
-      <AssessWizardScreen
-        mode="comprehensive"
-        onComplete={vi.fn()}
-        onExitToChooser={vi.fn()}
-        onSwitchTrack={vi.fn()}
-      />
+      <AssessWizardScreen mode="comprehensive" onComplete={vi.fn()} onSwitchTrack={vi.fn()} />
     </MemoryRouter>
   )
 }
@@ -61,9 +56,16 @@ describe('Assess question pane in the wizard block', () => {
     expect(screen.getByRole('group', { name: /Signatures — specific algorithms/ })).toBeVisible()
   })
 
-  it('the track is a segmented radiogroup', () => {
+  it('the track is a pair of tabs under the header, the current one selected', () => {
     renderStep('industry')
-    expect(screen.getByRole('radiogroup', { name: 'Track' })).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: 'Full track' })).toBeChecked()
+    const tabs = screen.getByRole('tablist', { name: 'Assessment track' })
+    expect(within(tabs).getByRole('tab', { name: 'Full track' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    expect(within(tabs).getByRole('tab', { name: 'Fast track' })).toHaveAttribute(
+      'aria-selected',
+      'false'
+    )
   })
 })

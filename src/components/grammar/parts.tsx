@@ -289,13 +289,15 @@ export interface LensBarProps {
 
 /**
  * The lens row: the word "Lens", then one pill per dimension ("Role ▾") that opens its choices.
- * Only the dimensions the page's records have; the rest as a dashed "Not mapped (n%)" pill, never
- * a badge on every card.
+ * Only the dimensions the page's records have; the rest named in one dashed "Not mapped: A, B" pill
+ * at the end, never a badge on every card.
  */
 export function LensBar({ dimensions, onChange, className, pillsLabel = 'Lens' }: LensBarProps) {
   const ordered = LENS_DIMENSIONS.map((d) => dimensions.find((x) => x.dimension === d)).filter(
     (x): x is LensDimensionState => x !== undefined
   )
+  // The dimensions the page's records do not have are named once, in one dashed pill at the end.
+  const notMapped = ordered.filter((d) => !d.control && !d.available)
   return (
     <div
       data-page-part="D"
@@ -322,15 +324,18 @@ export function LensBar({ dimensions, onChange, className, pillsLabel = 'Lens' }
               </span>
             ) : null}
           </React.Fragment>
-        ) : (
-          <span
-            key={d.dimension}
-            className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-dashed border-chip-mute-border px-3 py-1 type-chip text-chip-mute-fg"
-          >
-            {d.dimension}: Not mapped
-            {d.notMappedPercent !== undefined ? ` (${d.notMappedPercent}%)` : ''}
-          </span>
-        )
+        ) : null
+      )}
+      {notMapped.length > 0 && (
+        <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-dashed border-ink px-3 py-1 type-chip text-foreground">
+          Not mapped:{' '}
+          {notMapped
+            .map(
+              (d) =>
+                `${d.dimension}${d.notMappedPercent !== undefined ? ` (${d.notMappedPercent}%)` : ''}`
+            )
+            .join(', ')}
+        </span>
       )}
     </div>
   )

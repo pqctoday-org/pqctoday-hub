@@ -11,7 +11,8 @@ import type { MigrationPosture } from './useMigrationPlan'
 import { downloadPlanCbom } from './cbomExport'
 import { productsForDomain, resolveProductRef, resolveDomainRef } from './workbenchCatalog'
 import { MigrateRecordViewer } from './MigrateRecordViewer'
-import { Chip, StepStrip, RoleButton, verbLabel } from '@/components/grammar'
+import { Chip, RecordList, StepStrip, RoleButton, verbLabel } from '@/components/grammar'
+import { PostureCommandCenter } from './PostureCommandCenter'
 import { DeepLinkNotice } from '../../common/DeepLinkNotice'
 import { useScrollToDeepLinkTarget, deepLinkSelector } from '@/hooks/useScrollToDeepLinkTarget'
 
@@ -201,15 +202,16 @@ export function PlanTab({ posture, onGoToReplace, openRef, onOpenChange }: PlanT
     return (
       <>
         {openNotice}
-        <div className="rounded-2xl border border-dashed border-border p-8 text-center">
-          <p className="text-sm font-semibold text-foreground">Nothing in your plan yet</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Pick the cryptography you run to build a sequenced migration plan.
-          </p>
-          <Button variant="outline" size="sm" className="mt-3" onClick={onGoToReplace}>
-            ← Add what you run
-          </Button>
-        </div>
+        <RecordList
+          title="Your plan"
+          hideTitle={false}
+          rows={[]}
+          toRow={() => ({ tag: '', title: '' })}
+          onOpen={() => {}}
+          emptyTitle="Nothing in your plan yet."
+          emptyNote="Pick the cryptography you run to build a sequenced migration plan."
+          emptyAction={{ label: 'Add what you run ›', onClick: onGoToReplace }}
+        />
       </>
     )
   }
@@ -217,6 +219,7 @@ export function PlanTab({ posture, onGoToReplace, openRef, onOpenChange }: PlanT
   return (
     <div className="flex flex-col gap-4">
       {openNotice}
+      <PostureCommandCenter posture={posture} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">
           An illustrative sequence, starting with externally exposed traffic. Adapt it to your
