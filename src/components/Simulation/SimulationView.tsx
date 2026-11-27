@@ -333,6 +333,7 @@ const ARCH_PHASES = new Set<PhaseId>(['p1', 'p5', 'p6'])
 /** The active phase's four views. 'decide' is the default on every phase switch —
  *  a player should never land on another phase's Resources tab by accident. */
 type PhaseTab = 'decide' | 'progress' | 'resources' | 'signals'
+const PHASE_TAB_SLUGS: readonly PhaseTab[] = ['decide', 'progress', 'resources', 'signals']
 /** W6.4 — what each phone headline figure actually measures. Shown under the
  *  number itself, because a figure a learner cannot interrogate is a figure
  *  they can only take on trust. */
@@ -958,6 +959,26 @@ export function SimulationView() {
     next.delete('run')
     setSearchParams(next, { replace: true })
   }, [searchParams, setSearchParams, startRun])
+
+  // The phase tabs have an address (?tab=resources; Decide, the first tab, has none). An address
+  // that names a tab opens it; choosing a tab adds a history entry (handoff 3.2).
+  const urlTab = searchParams.get('tab')
+  useEffect(() => {
+    if (urlTab && PHASE_TAB_SLUGS.includes(urlTab as PhaseTab) && urlTab !== activePhaseTab)
+      setActivePhaseTab(urlTab as PhaseTab)
+    // Only an address change adopts a tab; a tab change writes the address (next effect).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlTab])
+  const lastWrittenTab = useRef(activePhaseTab)
+  useEffect(() => {
+    if (lastWrittenTab.current === activePhaseTab) return
+    lastWrittenTab.current = activePhaseTab
+    const next = new URLSearchParams(searchParams)
+    if (activePhaseTab === 'decide') next.delete('tab')
+    else next.set('tab', activePhaseTab)
+    if (next.toString() !== searchParams.toString()) setSearchParams(next)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activePhaseTab])
 
   // 09-28 nav remediation (WP5): the URL drives the pane. Back (param gone)
   // closes a pane the URL opened; Forward or a pasted link reopens it. A value
@@ -3790,7 +3811,7 @@ export function SimulationView() {
                 onClick={() => autoRunPlayer.start({ mode: autoRunPlayer.resumeMode })}
                 disabled={autoRunPlayer.running}
                 title="Resume the migration run from where you left off (it picks up at the first step you haven’t completed). Use Reset run to start over from the beginning."
-                className="h-auto rounded-md bg-gradient-to-r from-primary to-secondary px-3 py-1.5 font-mono text-sim-chip font-bold text-background disabled:opacity-40"
+                className="h-auto rounded-md bg-primary px-3 py-1.5 font-mono text-sim-chip font-bold text-background disabled:opacity-40"
               >
                 ▶ Resume
               </Button>
@@ -3811,7 +3832,7 @@ export function SimulationView() {
               onClick={() => setPlayModalOpen(true)}
               disabled={autoRunPlayer.running}
               title="Choose how to play the simulation — Executive Overview, Full Migration Journey, or a single phase, each with an optional deep-dive."
-              className="h-auto rounded-md bg-gradient-to-r from-primary to-secondary px-3 py-1.5 font-mono text-sim-chip font-bold text-background disabled:opacity-40"
+              className="h-auto rounded-md bg-primary px-3 py-1.5 font-mono text-sim-chip font-bold text-background disabled:opacity-40"
             >
               ▶ Play
             </Button>
@@ -4576,7 +4597,7 @@ export function SimulationView() {
                     <Button
                       type="button"
                       onClick={endQuarter}
-                      className="h-auto rounded-md bg-gradient-to-r from-primary to-secondary px-4 py-1.5 text-[12px] font-extrabold text-background"
+                      className="h-auto rounded-md bg-primary px-4 py-1.5 text-[12px] font-extrabold text-background"
                     >
                       End Quarter →
                     </Button>

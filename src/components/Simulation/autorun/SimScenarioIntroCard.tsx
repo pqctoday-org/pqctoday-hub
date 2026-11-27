@@ -54,7 +54,7 @@ export function SimScenarioIntroCard({
         aria-labelledby="sim-scenario-intro-heading"
         className="flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
       >
-        <div className="relative shrink-0 border-b border-border bg-gradient-to-r from-primary/15 to-secondary/15 px-6 py-4 pr-12">
+        <div className="relative shrink-0 border-b border-border bg-highlight px-6 py-4 pr-12">
           <Button
             type="button"
             variant="ghost"
