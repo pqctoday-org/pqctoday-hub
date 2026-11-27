@@ -70,7 +70,7 @@ function card(label: string) {
 async function ready() {
   render(<HybridSignatures />)
   click('Shared-binding model')
-  click(/Generate Key Pairs/)
+  click(/Generate key pair/)
   await tick()
   click(/^Sign$/)
   await tick()
@@ -187,7 +187,7 @@ describe('shared-binding model result attribution', () => {
       fireEvent.change(screen.getByRole('textbox', { name: 'Message to sign' }), {
         target: { value: 'Current sample input' },
       })
-      expect(screen.getByRole('button', { name: /Generate Key Pairs/ })).toBeDisabled()
+      expect(screen.getByRole('button', { name: /Generate key pair/ })).toBeDisabled()
       await tick()
       expect(fixture.sign).toHaveBeenCalledTimes(1)
       expect(fixture.verify).not.toHaveBeenCalled()

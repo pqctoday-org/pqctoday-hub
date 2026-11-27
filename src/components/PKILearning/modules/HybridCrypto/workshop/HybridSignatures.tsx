@@ -45,12 +45,20 @@ import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
 import { hsm_initialize, hsm_initToken, hsm_openUserSession } from '@/wasm/softhsm/session'
 import type { SoftHSMModule } from '@pqctoday/softhsm-wasm'
 import { Button } from '@/components/ui/button'
-import { CopyButton } from '@/components/ui/CopyButton'
-import { ErrorAlert } from '@/components/ui/error-alert'
 import {
-  WorkshopOperationLog,
-  type LogEntry,
-} from '@/components/PKILearning/common/WorkshopOperationLog'
+  OperationBar,
+  RoleButton,
+  SetupSheet,
+  ValueCard,
+  Verdict,
+  verbLabel,
+} from '@/components/grammar'
+import {
+  PlaygroundToolOutput,
+  logLinesToOperations,
+} from '@/components/Playground/toolFrame/PlaygroundToolOutput'
+import { useToolParam } from '@/components/Playground/toolFrame/toolAddress'
+import type { LogEntry } from '@/components/PKILearning/common/WorkshopOperationLog'
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -214,7 +222,14 @@ function getHybridSigErrorHint(err: unknown): string {
 // ── Main component ────────────────────────────────────────────────────────────
 
 export const HybridSignatures: React.FC = () => {
-  const [activeConstruction, setActiveConstruction] = useState<ConstructionId>('concatenation')
+  // ?alg= is the construction: concatenation (the first), nesting or the shared-binding model.
+  const [constructionParam, setConstructionParam] = useToolParam('alg', {
+    allowed: CONSTRUCTIONS.map((c) => c.id),
+    initial: 'concatenation',
+  })
+  const activeConstruction: ConstructionId =
+    (constructionParam as ConstructionId) ?? 'concatenation'
+  const setActiveConstruction = setConstructionParam
   const [logEntries, setLogEntries] = useState<LogEntry[]>([])
 
   // Each closer updates only its own entry, including after a message edit.
@@ -863,199 +878,175 @@ export const HybridSignatures: React.FC = () => {
         )}
       </div>
 
-      {/* Message input */}
-      <div className="space-y-2">
-        <label htmlFor="hybrid-sig-message" className="text-sm font-medium text-foreground">
-          Message to sign
-        </label>
-        <textarea
-          id="hybrid-sig-message"
-          className="w-full h-20 bg-muted border border-input rounded-lg px-3 py-2 text-sm font-mono text-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
-          value={message}
-          onChange={(e) => changeMessage(e.target.value)}
-        />
-      </div>
+      <SetupSheet
+        count={current.sigResult && activeConstruction !== 'silithium' ? 3 : 2}
+        current={meta.label}
+      >
+        {/* Message input */}
+        <div className="space-y-2">
+          <label htmlFor="hybrid-sig-message" className="text-sm font-medium text-foreground">
+            Message to sign
+          </label>
+          <textarea
+            id="hybrid-sig-message"
+            className="w-full h-20 bg-muted border border-input rounded-lg px-3 py-2 text-sm font-mono text-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
+            value={message}
+            onChange={(e) => changeMessage(e.target.value)}
+          />
+        </div>
 
-      {current.sigResult && activeConstruction !== 'silithium' && (
-        <fieldset className="space-y-1 rounded-lg border border-border p-3 text-sm">
-          <legend className="font-semibold">Components to verify</legend>
-          <p className="text-xs text-muted-foreground">
-            Compare the original signature with a copy that changes one component. The message and
-            both public keys stay the same.
-          </p>
-          {VERIFICATION_INPUTS.map(({ id, label }) => (
-            <label key={id} className="flex min-h-10 items-center gap-2">
-              <input
-                type="radio"
-                name={`verify-input-${activeConstruction}`}
-                checked={(current.verificationInput ?? 'original') === id}
-                disabled={current.loading}
-                onChange={() =>
-                  updateState(activeConstruction, {
-                    verificationInput: id,
-                    verifyResult: null,
-                    error: null,
-                  })
-                }
-              />
-              {label}
-            </label>
-          ))}
-        </fieldset>
+        {current.sigResult && activeConstruction !== 'silithium' && (
+          <fieldset className="space-y-1 rounded-lg border border-border p-3 text-sm">
+            <legend className="font-semibold">Components to verify</legend>
+            <p className="text-xs text-muted-foreground">
+              Compare the original signature with a copy that changes one component. The message and
+              both public keys stay the same.
+            </p>
+            {VERIFICATION_INPUTS.map(({ id, label }) => (
+              <label key={id} className="flex min-h-10 items-center gap-2">
+                <input
+                  type="radio"
+                  name={`verify-input-${activeConstruction}`}
+                  checked={(current.verificationInput ?? 'original') === id}
+                  disabled={current.loading}
+                  onChange={() =>
+                    updateState(activeConstruction, {
+                      verificationInput: id,
+                      verifyResult: null,
+                      error: null,
+                    })
+                  }
+                />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+        )}
+      </SetupSheet>
+
+      {current.loading && signPhase && (
+        <p role="status" className="type-small">
+          {signPhase}
+        </p>
       )}
 
-      {/* Action row */}
-      <div className="flex flex-wrap gap-3">
-        <Button
-          variant="outline"
-          onClick={() => handleKeygen(activeConstruction)}
-          disabled={current.loading || hsmBlocked}
-          className="flex items-center gap-2"
-        >
-          {current.loading ? (
-            <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-          ) : (
-            <Fingerprint size={15} />
-          )}
-          Generate Key Pairs
-        </Button>
-        <Button
-          variant="outline"
-          onClick={() => handleSign(activeConstruction)}
-          disabled={!current.keys || current.loading}
-          className="flex items-center gap-2"
-        >
-          {current.loading && signPhase ? (
-            <>
-              <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-              {signPhase}
-            </>
-          ) : current.loading ? (
-            <>
-              <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-              Signing...
-            </>
-          ) : (
-            <>
-              <Lock size={15} />
-              Sign
-            </>
-          )}
-        </Button>
-        <Button
-          variant="gradient"
-          onClick={() => handleVerify(activeConstruction)}
-          disabled={!current.sigResult || current.loading}
-          className="flex items-center gap-2"
-        >
-          {current.loading ? (
-            <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-          ) : (
-            <ShieldCheck size={15} />
-          )}
-          Verify
-        </Button>
-        {activeConstruction === 'silithium' && (
-          <Button
-            variant="outline"
-            onClick={handleRecombinationAttack}
-            disabled={!current.sigResult || current.loading}
-            className="flex items-center gap-2 border-status-warning/40 text-status-warning hover:bg-status-warning/10"
-          >
-            {current.loading ? (
-              <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-            ) : (
-              <Target size={15} />
-            )}
-            Recombination Attack
-          </Button>
-        )}
-      </div>
+      {/* Action row: the operations in order, the next one primary */}
+      <OperationBar
+        runningId={
+          current.loading
+            ? !current.keys
+              ? 'keygen'
+              : !current.sigResult
+                ? 'sign'
+                : 'verify'
+            : null
+        }
+        operations={[
+          {
+            id: 'keygen',
+            label: verbLabel('generateKeyPair'),
+            onRun: () => void handleKeygen(activeConstruction),
+            done: current.keys !== null,
+            disabled: hsmBlocked,
+          },
+          {
+            id: 'sign',
+            label: verbLabel('sign'),
+            onRun: () => void handleSign(activeConstruction),
+            done: current.sigResult !== null,
+            disabled: !current.keys,
+          },
+          {
+            id: 'verify',
+            label: verbLabel('verify'),
+            onRun: () => void handleVerify(activeConstruction),
+            done: current.verifyResult !== null,
+            disabled: !current.sigResult,
+          },
+        ]}
+        extras={
+          activeConstruction === 'silithium' ? (
+            <RoleButton
+              onClick={() => void handleRecombinationAttack()}
+              disabled={!current.sigResult || current.loading}
+            >
+              Recombination Attack
+            </RoleButton>
+          ) : undefined
+        }
+      />
 
-      {/* Operation log + indeterminate progress bar (A7) */}
-      {logEntries.length > 0 && <WorkshopOperationLog entries={logEntries} className="max-h-40" />}
+      <PlaygroundToolOutput
+        state={
+          current.error
+            ? 'error'
+            : current.loading
+              ? 'running'
+              : current.keys || current.sigResult
+                ? 'done'
+                : 'ready'
+        }
+        label="Hybrid signature output"
+        firstVerb={verbLabel('generateKeyPair')}
+        error={current.error ?? undefined}
+        onRetry={() => void handleKeygen(activeConstruction)}
+        operations={logLinesToOperations(logEntries)}
+      >
+        {/* Operation log + indeterminate progress bar (A7) */}
 
-      {/* The operation log above narrates the workshop in prose; this is the
+        {/* The operation log above narrates the workshop in prose; this is the
           actual PKCS#11 wire trace behind it, in the same format every other
           HSM-backed playground uses. ML-DSA-65 runs on softhsmv3 (Rust); the
           EC-Schnorr half is @noble, since PKCS#11 has no Schnorr mechanism. */}
-      <Pkcs11LogPanel
-        log={pkcs11Log}
-        title="Hybrid Signatures — PKCS#11 trace (ML-DSA-65 via softhsmv3)"
-        emptyMessage="No PKCS#11 calls yet — generate a key pair to see the ML-DSA-65 operations. The EC-Schnorr component runs in @noble and will not appear here."
-      />
+        <Pkcs11LogPanel
+          log={pkcs11Log}
+          title="Hybrid Signatures — PKCS#11 trace (ML-DSA-65 via softhsmv3)"
+          emptyMessage="No PKCS#11 calls yet — generate a key pair to see the ML-DSA-65 operations. The EC-Schnorr component runs in @noble and will not appear here."
+        />
 
-      {/* Error */}
-      {current.error && (
-        <ErrorAlert message={current.error} onRetry={() => void handleKeygen(activeConstruction)} />
-      )}
+        {/* Key info */}
+        {current.keys && renderKeys(current.keys)}
 
-      {/* Key info */}
-      {current.keys && renderKeys(current.keys)}
+        {/* Signature result */}
+        {current.sigResult && (
+          <div className="glass-panel p-4 space-y-4">
+            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Lock size={15} className="text-primary" />
+              Signature ({meta.label})
+            </h4>
 
-      {/* Signature result */}
-      {current.sigResult && (
-        <div className="glass-panel p-4 space-y-4">
-          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <Lock size={15} className="text-primary" />
-            Signature ({meta.label})
-          </h4>
-
-          {/* Size comparison */}
-          <div className="flex flex-wrap gap-3 items-center">
-            <SizeBadge bytes={current.sigResult.sizes.totalBytes} label="total" />
-            {activeConstruction === 'silithium' && (
-              <>
-                <SizeBadge bytes={current.sigResult.sizes.ecBytes} label="EC-Schnorr" />
-                <SizeBadge bytes={current.sigResult.sizes.mlBytes} label="ML-DSA" />
-                <span className="text-xs text-muted-foreground">
-                  vs concatenation:{' '}
-                  <span className="font-mono text-foreground">
-                    {current.sigResult.sizes.concatenationBytes} B
-                  </span>{' '}
-                  (saves{' '}
-                  <span className="text-status-success font-semibold">
-                    {current.sigResult.sizes.savedBytes} B
+            {/* Size comparison */}
+            <div className="flex flex-wrap gap-3 items-center">
+              <SizeBadge bytes={current.sigResult.sizes.totalBytes} label="total" />
+              {activeConstruction === 'silithium' && (
+                <>
+                  <SizeBadge bytes={current.sigResult.sizes.ecBytes} label="EC-Schnorr" />
+                  <SizeBadge bytes={current.sigResult.sizes.mlBytes} label="ML-DSA" />
+                  <span className="text-xs text-muted-foreground">
+                    vs concatenation:{' '}
+                    <span className="font-mono text-foreground">
+                      {current.sigResult.sizes.concatenationBytes} B
+                    </span>{' '}
+                    (saves{' '}
+                    <span className="text-status-success font-semibold">
+                      {current.sigResult.sizes.savedBytes} B
+                    </span>
+                    )
                   </span>
-                  )
-                </span>
-              </>
-            )}
-            <span className="text-xs text-muted-foreground ml-auto">
-              {current.sigResult.timingMs.toFixed(1)}ms
-            </span>
-          </div>
-
-          {/* Component hex display */}
-          <div className="space-y-2 text-xs font-mono">
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-0.5">
-                <span className="text-muted-foreground">EC component (R‖s):</span>
-                <CopyButton
-                  text={current.sigResult.components.ecPart}
-                  label="Copy"
-                  className="h-6 min-h-[24px] px-2 py-0 text-[10px]"
-                />
-              </div>
-              <span className="text-foreground break-all">
-                {hexPreview(current.sigResult.components.ecPart, 64)}
+                </>
+              )}
+              <span className="text-xs text-muted-foreground ml-auto">
+                {current.sigResult.timingMs.toFixed(1)}ms
               </span>
             </div>
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-0.5">
-                <span className="text-muted-foreground">ML-DSA component:</span>
-                <CopyButton
-                  text={current.sigResult.components.mlPart}
-                  label="Copy"
-                  className="h-6 min-h-[24px] px-2 py-0 text-[10px]"
-                />
-              </div>
-              <span className="text-foreground break-all">
-                {current.sigResult.components.mlPart}
-              </span>
+
+            {/* Component values */}
+            <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+              <ValueCard label="EC component (R‖s)" value={current.sigResult.components.ecPart} />
+              <ValueCard label="ML-DSA component" value={current.sigResult.components.mlPart} />
             </div>
             {current.sigResult.components.sharedChallenge && (
-              <div className="border-t border-border pt-2">
+              <div className="space-y-1 border-t border-border pt-2 text-xs font-mono">
                 <span className="text-muted-foreground">Shared challenge μ[:32]: </span>
                 <span className="text-primary break-all">
                   {current.sigResult.components.sharedChallenge}
@@ -1071,161 +1062,165 @@ export const HybridSignatures: React.FC = () => {
               </div>
             )}
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Verification result */}
-      {current.verifyResult && (
-        <div role="region" aria-label="Verification results" className="glass-panel p-4 space-y-4">
-          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <ShieldCheck size={15} className="text-primary" />
-            Verification Results
-          </h4>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <ResultBadge
-              label="Full hybrid verify"
-              pass={current.verifyResult.valid}
-              detail={current.verifyResult.valid ? 'Both components valid' : 'Failed'}
-            />
-            <ResultBadge
-              label="EC component in full binding"
-              pass={current.verifyResult.ecValid === true}
-              detail={
-                current.verifyResult.ecValid
-                  ? 'EC component check passed'
-                  : 'EC component check did not pass'
-              }
-            />
-            <ResultBadge
-              label="ML-DSA component in full binding"
-              pass={current.verifyResult.mlValid === true}
-              detail={
-                current.verifyResult.mlValid
-                  ? 'ML-DSA component check passed'
-                  : 'ML-DSA component check did not pass'
-              }
-            />
-            <ResultBadge
-              label="EC-Schnorr alone"
-              pass={current.verifyResult.ecAloneValid}
-              warn={current.verifyResult.ecAloneValid}
-              detail={
-                current.verifyResult.ecAloneValid
-                  ? activeConstruction === 'silithium'
-                    ? 'Raw-message EC check passed in this sample'
-                    : 'Separable ⚠ — EC strips cleanly'
-                  : 'Raw-message EC check did not pass'
-              }
-            />
-            <ResultBadge
-              label="ML-DSA alone"
-              pass={current.verifyResult.mlAloneValid}
-              warn={current.verifyResult.mlAloneValid}
-              detail={
-                current.verifyResult.mlAloneValid
-                  ? 'Separable ⚠ — ML-DSA verifies on raw message alone'
-                  : activeConstruction === 'silithium'
-                    ? 'Raw-message ML-DSA check did not pass'
-                    : activeConstruction === 'nesting' && current.verifyResult.mlValid
-                      ? 'The ML-DSA component verifies on the nested input only'
-                      : 'Raw-message ML-DSA check did not pass'
-              }
-            />
-          </div>
-
-          {/* Separability explanation */}
+        {/* Verification result */}
+        {current.verifyResult && (
           <div
-            className={`flex gap-3 p-3 rounded-lg border text-sm ${
-              current.verifyResult.ecAloneValid
-                ? 'border-status-warning/30 bg-status-warning/5'
-                : 'border-status-success/30 bg-status-success/5'
-            }`}
+            role="region"
+            aria-label="Verification results"
+            className="glass-panel p-4 space-y-4"
           >
-            <Info
-              size={16}
-              className={`shrink-0 mt-0.5 ${current.verifyResult.ecAloneValid ? 'text-status-warning' : 'text-status-success'}`}
-            />
-            <div>
-              {activeConstruction === 'concatenation' && (
-                <p className="text-muted-foreground">
-                  The EC component verified independently. An adversary could strip the ML-DSA
-                  component and present just the EC signature — the verifier would accept it if it
-                  only checks EC. This is the separability attack.
-                </p>
-              )}
-              {activeConstruction === 'nesting' && (
-                <p className="text-muted-foreground">
-                  The EC component still verifies alone (the outer ML-DSA layer doesn&apos;t prevent
-                  extraction). However, swapping the EC signature for a different one would
-                  invalidate the outer ML-DSA sig. This is Weak Non-Separability.
-                </p>
-              )}
-              {activeConstruction === 'silithium' && !current.verifyResult.ecAloneValid && (
-                <p className="text-muted-foreground">
-                  The raw-message EC check did not pass. This local model signs with a shared
-                  challenge that also includes the ML public key. These observed component results
-                  do not prove Strong Non-Separability or the security of published Silithium; that
-                  construction and its analysis are separate research.
-                </p>
-              )}
+            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <ShieldCheck size={15} className="text-primary" />
+              Verification Results
+            </h4>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <ResultBadge
+                label="Full hybrid verify"
+                pass={current.verifyResult.valid}
+                detail={current.verifyResult.valid ? 'Both components valid' : 'Failed'}
+              />
+              <ResultBadge
+                label="EC component in full binding"
+                pass={current.verifyResult.ecValid === true}
+                detail={
+                  current.verifyResult.ecValid
+                    ? 'EC component check passed'
+                    : 'EC component check did not pass'
+                }
+              />
+              <ResultBadge
+                label="ML-DSA component in full binding"
+                pass={current.verifyResult.mlValid === true}
+                detail={
+                  current.verifyResult.mlValid
+                    ? 'ML-DSA component check passed'
+                    : 'ML-DSA component check did not pass'
+                }
+              />
+              <ResultBadge
+                label="EC-Schnorr alone"
+                pass={current.verifyResult.ecAloneValid}
+                warn={current.verifyResult.ecAloneValid}
+                detail={
+                  current.verifyResult.ecAloneValid
+                    ? activeConstruction === 'silithium'
+                      ? 'Raw-message EC check passed in this sample'
+                      : 'Separable ⚠ — EC strips cleanly'
+                    : 'Raw-message EC check did not pass'
+                }
+              />
+              <ResultBadge
+                label="ML-DSA alone"
+                pass={current.verifyResult.mlAloneValid}
+                warn={current.verifyResult.mlAloneValid}
+                detail={
+                  current.verifyResult.mlAloneValid
+                    ? 'Separable ⚠ — ML-DSA verifies on raw message alone'
+                    : activeConstruction === 'silithium'
+                      ? 'Raw-message ML-DSA check did not pass'
+                      : activeConstruction === 'nesting' && current.verifyResult.mlValid
+                        ? 'The ML-DSA component verifies on the nested input only'
+                        : 'Raw-message ML-DSA check did not pass'
+                }
+              />
+            </div>
+
+            {/* Separability explanation */}
+            <div
+              className={`flex gap-3 p-3 rounded-lg border text-sm ${
+                current.verifyResult.ecAloneValid
+                  ? 'border-status-warning/30 bg-status-warning/5'
+                  : 'border-status-success/30 bg-status-success/5'
+              }`}
+            >
+              <Info
+                size={16}
+                className={`shrink-0 mt-0.5 ${current.verifyResult.ecAloneValid ? 'text-status-warning' : 'text-status-success'}`}
+              />
+              <div>
+                {activeConstruction === 'concatenation' && (
+                  <p className="text-muted-foreground">
+                    The EC component verified independently. An adversary could strip the ML-DSA
+                    component and present just the EC signature — the verifier would accept it if it
+                    only checks EC. This is the separability attack.
+                  </p>
+                )}
+                {activeConstruction === 'nesting' && (
+                  <p className="text-muted-foreground">
+                    The EC component still verifies alone (the outer ML-DSA layer doesn&apos;t
+                    prevent extraction). However, swapping the EC signature for a different one
+                    would invalidate the outer ML-DSA sig. This is Weak Non-Separability.
+                  </p>
+                )}
+                {activeConstruction === 'silithium' && !current.verifyResult.ecAloneValid && (
+                  <p className="text-muted-foreground">
+                    The raw-message EC check did not pass. This local model signs with a shared
+                    challenge that also includes the ML public key. These observed component results
+                    do not prove Strong Non-Separability or the security of published Silithium;
+                    that construction and its analysis are separate research.
+                  </p>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Recombination attack result — Silithium only */}
-      {activeConstruction === 'silithium' && current.recombinationResult && (
-        <div className="glass-panel p-4 space-y-3">
-          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <Target size={15} className="text-status-warning" />
-            Recombination Attack Result
-          </h4>
-          <p className="text-xs text-muted-foreground">
-            Keep the legitimate EC public key and original EC signature bytes. A replacement ML
-            signer uses only its own ML secret and the public commitment to sign the new bound
-            input. The legitimate EC secret is not used for this experiment.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <ResultBadge
-              label="Spliced sig verify"
-              pass={current.recombinationResult.valid}
-              detail={
-                current.recombinationResult.valid
-                  ? 'Combined replacement check passed'
-                  : 'Combined replacement check did not pass'
-              }
-            />
-            <ResultBadge
-              label="EC under replacement binding"
-              pass={current.recombinationResult.ecValid === true}
-              detail={
-                current.recombinationResult.ecValid
-                  ? 'EC component check passed'
-                  : 'EC component check did not pass'
-              }
-            />
-            <ResultBadge
-              label="ML-DSA under replacement binding"
-              pass={current.recombinationResult.mlValid === true}
-              detail={
-                current.recombinationResult.mlValid
-                  ? 'ML-DSA component check passed'
-                  : 'ML-DSA component check did not pass'
-              }
-            />
+        {/* Recombination attack result — Silithium only */}
+        {activeConstruction === 'silithium' && current.recombinationResult && (
+          <div className="glass-panel p-4 space-y-3">
+            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Target size={15} className="text-status-warning" />
+              Recombination Attack Result
+            </h4>
+            <p className="text-xs text-muted-foreground">
+              Keep the legitimate EC public key and original EC signature bytes. A replacement ML
+              signer uses only its own ML secret and the public commitment to sign the new bound
+              input. The legitimate EC secret is not used for this experiment.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <ResultBadge
+                label="Spliced sig verify"
+                pass={current.recombinationResult.valid}
+                detail={
+                  current.recombinationResult.valid
+                    ? 'Combined replacement check passed'
+                    : 'Combined replacement check did not pass'
+                }
+              />
+              <ResultBadge
+                label="EC under replacement binding"
+                pass={current.recombinationResult.ecValid === true}
+                detail={
+                  current.recombinationResult.ecValid
+                    ? 'EC component check passed'
+                    : 'EC component check did not pass'
+                }
+              />
+              <ResultBadge
+                label="ML-DSA under replacement binding"
+                pass={current.recombinationResult.mlValid === true}
+                detail={
+                  current.recombinationResult.mlValid
+                    ? 'ML-DSA component check passed'
+                    : 'ML-DSA component check did not pass'
+                }
+              />
+            </div>
+            <div className="flex gap-2 p-3 rounded-lg border border-status-success/20 bg-status-success/5 text-xs text-muted-foreground">
+              <ShieldCheck size={14} className="shrink-0 mt-0.5 text-status-success" />
+              <span>
+                {current.recombinationResult.ecValid === false &&
+                current.recombinationResult.mlValid === true
+                  ? 'Observed: the replacement ML check passed and the original EC response did not pass under the changed binding. The EC public key was unchanged. This is a local binding experiment, not a general security proof.'
+                  : 'Read each component result above. This local experiment does not establish general non-separability or a published-scheme security proof.'}
+              </span>
+            </div>
           </div>
-          <div className="flex gap-2 p-3 rounded-lg border border-status-success/20 bg-status-success/5 text-xs text-muted-foreground">
-            <ShieldCheck size={14} className="shrink-0 mt-0.5 text-status-success" />
-            <span>
-              {current.recombinationResult.ecValid === false &&
-              current.recombinationResult.mlValid === true
-                ? 'Observed: the replacement ML check passed and the original EC response did not pass under the changed binding. The EC public key was unchanged. This is a local binding experiment, not a general security proof.'
-                : 'Read each component result above. This local experiment does not establish general non-separability or a published-scheme security proof.'}
-            </span>
-          </div>
-        </div>
-      )}
+        )}
+      </PlaygroundToolOutput>
 
       {/* Educational disclaimer */}
       <div className="flex gap-2 p-3 bg-muted/50 rounded-lg border border-border text-xs text-muted-foreground">
@@ -1265,24 +1260,9 @@ function ResultBadge({
   warn?: boolean
   detail: string
 }) {
-  const color = pass
-    ? warn
-      ? 'border-status-warning/30 bg-status-warning/5'
-      : 'border-status-success/30 bg-status-success/5'
-    : 'border-status-error/30 bg-status-error/5'
-  const iconColor = pass
-    ? warn
-      ? 'text-status-warning'
-      : 'text-status-success'
-    : 'text-status-error'
-  const Icon = pass ? ShieldCheck : ShieldAlert
-
   return (
-    <div className={`rounded-lg border p-3 ${color}`}>
-      <div className={`flex items-center gap-2 font-semibold text-sm ${iconColor}`}>
-        <Icon size={15} />
-        {pass ? (warn ? 'Warning' : 'Pass') : 'Fail'}
-      </div>
+    <div className="rounded-lg border border-border p-3">
+      <Verdict word={pass ? (warn ? 'Warning' : 'Pass') : 'Fail'} />
       <div className="text-xs text-muted-foreground mt-1 font-medium">{label}</div>
       <div className="text-xs text-muted-foreground mt-0.5">{detail}</div>
     </div>

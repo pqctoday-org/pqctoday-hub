@@ -50,7 +50,6 @@ export function StepSections({ sections, label, defaultId, initialStep }: StepSe
         onSelect={(id) => setIndex(sections.findIndex((s) => s.id === id))}
       />
       <section
-        role="region"
         id={`${stripId}-${current.id}`}
         aria-label={current.title}
         className="rounded-2xl border border-border bg-card px-4 pb-4 pt-3"
