@@ -191,6 +191,14 @@
   --mobile-nav-height: calc(55px + max(22px, env(safe-area-inset-bottom)));
 }
 
+/* The phone record viewer is a bottom sheet (min(40dvh,340px)). When the phone shell's bottom bar
+   is on the page, the sheet sits above it instead of under it, so none of its rows are hidden. */
+@media (max-width: 767px) {
+  body:has([data-mobile-bottom-bar]) aside[data-record-viewer] {
+    bottom: var(--mobile-nav-height);
+  }
+}
+
 @layer base {
   @keyframes keygen-fill {
     from {

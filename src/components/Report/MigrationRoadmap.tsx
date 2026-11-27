@@ -161,7 +161,7 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
     <span
       title={milestone.title}
       className={clsx(
-        'text-xs font-mono px-2 py-1 rounded border',
+        'min-w-0 break-words text-xs font-mono px-2 py-1 rounded border',
         isSoft
           ? 'border-border bg-muted text-muted-foreground'
           : 'border-destructive/30 bg-destructive/10 text-destructive'
@@ -196,14 +196,14 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
         <Button
           variant="ghost"
           onClick={() => setOpen((o) => !o)}
-          className="flex flex-1 h-auto items-center justify-between p-2"
+          className="flex min-w-0 flex-1 h-auto flex-wrap items-center justify-between gap-2 whitespace-normal p-2 text-left"
           aria-expanded={open}
         >
           <div className="flex items-center gap-2 font-semibold text-foreground">
             <Map className="text-primary" size={20} />
             Migration Roadmap
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             {deadlineBadge}
             <ChevronDown
               size={18}

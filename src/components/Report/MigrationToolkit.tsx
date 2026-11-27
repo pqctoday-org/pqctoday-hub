@@ -204,7 +204,7 @@ export const MigrationToolkit: React.FC<MigrationToolkitProps> = ({
       <Button
         variant="ghost"
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full h-auto items-center justify-between print:hidden"
+        className="flex w-full h-auto items-center justify-between whitespace-normal text-left print:hidden"
         aria-expanded={open}
       >
         {titleRow}
