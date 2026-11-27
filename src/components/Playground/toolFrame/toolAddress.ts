@@ -16,6 +16,9 @@ import { useInToolFrame } from './toolSession'
 
 export type ToolParam = 'alg' | 'step' | 'tab'
 
+/** The router-state key that marks an address change made by the tool itself. */
+export const TOOL_CHANGE_MARK = 'toolAddressChange'
+
 export interface ToolParamOptions {
   /** The values the tool knows. Anything else in the address is ignored. */
   allowed?: readonly string[]
@@ -71,8 +74,10 @@ export function useToolAddress(allowed: Allowed = {}): {
       if (nextSearch === current.replace(/^\?/, '')) return
       const to = { pathname, search: nextSearch ? `?${nextSearch}` : '', hash }
       const nav = navigation.navigator
-      if (push) nav.push(to, state, { preventScrollReset: true })
-      else nav.replace(to, state, { preventScrollReset: true })
+      // The route tells a change the tool made itself from a link that arrived: only a link starts the tool over.
+      const marked = { ...(state as object | null), [TOOL_CHANGE_MARK]: true }
+      if (push) nav.push(to, marked, { preventScrollReset: true })
+      else nav.replace(to, marked, { preventScrollReset: true })
     },
     [addressed, router, navigation]
   )
@@ -105,4 +110,25 @@ export function useToolStepParam(
   const [raw, set] = useToolParam('step', { initial: String(clamp(defaultIndex) + 1) })
   const parsed = raw !== undefined && /^\d+$/.test(raw) ? Number(raw) - 1 : undefined
   return [clamp(parsed ?? defaultIndex), (i) => set(String(clamp(i) + 1))]
+}
+
+/**
+ * A step a tool keeps in its own state (a wizard whose later steps need what the earlier ones
+ * made): it starts from `?step=` and writes every change back to the address. The tool's state is
+ * the truth, so a change made inside an async operation is never undone by a stale address.
+ */
+export function useSyncedToolStep(
+  count: number,
+  defaultIndex = 0
+): [number, React.Dispatch<React.SetStateAction<number>>] {
+  const [fromAddress, setAddress] = useToolStepParam(count, defaultIndex)
+  const [step, setStep] = React.useState(fromAddress)
+  const latest = React.useRef({ fromAddress, setAddress })
+  React.useEffect(() => {
+    latest.current = { fromAddress, setAddress }
+  })
+  React.useEffect(() => {
+    if (step !== latest.current.fromAddress) latest.current.setAddress(step)
+  }, [step])
+  return [step, setStep]
 }
