@@ -99,16 +99,21 @@ for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/about')
     await page.getByRole('link', { name: 'Terms of service', exact: true }).first().press('Enter')
-    const contents = page.getByRole('navigation', { name: 'Table of contents' })
-    await contents.getByRole('link', { name: 'License', exact: true }).press('Enter')
-    const license = page.locator('#terms-license')
+    const contents = page.getByRole('navigation', { name: 'Contents' })
+    // On a phone the contents are a sheet: open it first.
+    if (width < 768)
+      await contents.locator('details').evaluate((el: HTMLDetailsElement) => (el.open = true))
+    await contents.getByRole('link', { name: '2. License', exact: true }).press('Enter')
+    const license = page.locator('[id="2-license"]')
     await expect(license).toBeFocused()
     await expect(license.getByRole('link', { name: 'LICENSE file' })).toHaveAttribute(
       'href',
       'https://github.com/pqctoday-org/pqctoday-hub/blob/main/LICENSE'
     )
-    await contents.getByRole('link', { name: 'Privacy and Analytics' }).press('Enter')
-    const privacy = page.locator('#terms-privacy-analytics')
+    if (width < 768)
+      await contents.locator('details').evaluate((el: HTMLDetailsElement) => (el.open = true))
+    await contents.getByRole('link', { name: '10. Privacy and Analytics' }).press('Enter')
+    const privacy = page.locator('[id="10-privacy-and-analytics"]')
     await expect(privacy).toBeFocused()
     await expect(privacy).toContainText(/Google Analytics/)
     await page.reload()

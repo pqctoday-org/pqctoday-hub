@@ -1,95 +1,86 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { Scale, ExternalLink } from 'lucide-react'
-import { Link } from 'react-router'
+import * as React from 'react'
+import { useEffect } from 'react'
+import { ExternalLink } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router'
 import { useScrollToHash } from '@/hooks/useScrollToHash'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { PageHeader, ProseBlock, slugify } from '@/components/grammar'
 
 // Bump this date whenever a substantive edit is made to this file.
 const EFFECTIVE_DATE = 'October 4, 2026'
 const LAST_UPDATED = 'November 26, 2026'
 
-const TOC_SECTIONS = [
-  { number: 1, slug: 'acceptance', title: 'Acceptance of Terms' },
-  { number: 2, slug: 'license', title: 'License' },
-  {
-    number: 3,
-    slug: 'educational-disclaimer',
-    title: 'Educational Purpose and Cryptographic Disclaimer',
-  },
-  { number: 4, slug: 'export-compliance', title: 'Export Compliance and Sanctions' },
-  { number: 5, slug: 'acceptable-use', title: 'Acceptable Use' },
-  { number: 6, slug: 'no-warranty', title: 'No Warranty' },
-  { number: 7, slug: 'limitation-of-liability', title: 'Limitation of Liability' },
-  { number: 8, slug: 'third-party-content', title: 'Third-Party Content and Attribution' },
-  { number: 9, slug: 'intellectual-property', title: 'Intellectual Property' },
-  { number: 10, slug: 'privacy-analytics', title: 'Privacy and Analytics' },
-  { number: 11, slug: 'modifications', title: 'Modifications' },
-  { number: 12, slug: 'governing-law', title: 'Governing Law' },
-  { number: 13, slug: 'contact', title: 'Contact' },
-] as const
-
-function Section({
-  number,
-  slug,
-  title,
-  children,
-}: {
+interface SectionProps {
   number: number
   slug: string
   title: string
   children: React.ReactNode
-}) {
+}
+
+/** One numbered section. The page reads these as data and hands them to the prose block. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- declarative: TermsProse reads the props
+function Section(_props: SectionProps): null {
+  return null
+}
+
+/** `#4-export-compliance-and-sanctions`: the slug of the numbered heading (handoff 3.2). */
+const sectionId = (n: number, title: string) => slugify(`${n}. ${title}`)
+
+/** The old `#terms-<slug>` addresses, which still land on their section. */
+const OLD_ANCHOR = /^#terms-(.+)$/
+
+function TermsProse({ children }: { children: React.ReactNode }) {
+  const items = React.Children.toArray(children).filter(
+    (c): c is React.ReactElement<SectionProps> => React.isValidElement(c)
+  )
+  const { hash } = useLocation()
+  const navigate = useNavigate()
+  useEffect(() => {
+    const old = OLD_ANCHOR.exec(hash)?.[1]
+    const hit = old ? items.find((el) => el.props.slug === old) : undefined
+    if (hit)
+      navigate(
+        { hash: `#${sectionId(hit.props.number, hit.props.title)}` },
+        { replace: true, preventScrollReset: true }
+      )
+  }, [hash, items, navigate])
   return (
-    <section
-      id={`terms-${slug}`}
-      tabIndex={-1}
-      className="glass-panel p-6 scroll-mt-20 focus-visible:ring-2 focus-visible:ring-primary"
-    >
-      <h2 className="text-lg font-semibold mb-4 font-display text-heading">
-        {number}. {title}
-      </h2>
-      <div className="space-y-3 text-sm leading-relaxed text-secondary">{children}</div>
-    </section>
+    <ProseBlock
+      title="Terms of Service"
+      hideTitle
+      sections={items.map((el) => ({
+        id: sectionId(el.props.number, el.props.title),
+        heading: `${el.props.number}. ${el.props.title}`,
+        body: <div className="space-y-3 text-secondary">{el.props.children}</div>,
+      }))}
+    />
   )
 }
 
 export function TermsView() {
   useScrollToHash({ focusTarget: true })
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          <Scale className="text-primary shrink-0" size={28} aria-hidden="true" />
-          <h1 className="page-title">Terms of Service</h1>
-        </div>
-        <p className="text-muted-foreground text-sm">
-          Legal terms governing the use of PQC Today and its embedded cryptographic software
-        </p>
-        <p className="text-xs text-muted-foreground mt-2">
-          Effective Date: {EFFECTIVE_DATE} &middot; Last Updated: {LAST_UPDATED}
-        </p>
-        <PersonaPageNote route="/terms" className="mt-4" />
-        <p className="text-xs text-muted-foreground mt-1">
-          This document is updated when the platform&apos;s terms materially change; see the date
-          above.
-        </p>
-      </div>
+    <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
+      <PageHeader
+        title="Terms of Service"
+        titleClassName="page-title"
+        summary={
+          <>
+            Legal terms governing the use of PQC Today and its embedded cryptographic software
+            <span className="type-small mt-2 block">
+              Effective Date: {EFFECTIVE_DATE} &middot; Last Updated: {LAST_UPDATED}
+            </span>
+          </>
+        }
+      />
+      <PersonaPageNote route="/terms" />
+      <p className="type-small text-muted-foreground">
+        This document is updated when the platform&apos;s terms materially change; see the date
+        above.
+      </p>
 
-      <nav aria-label="Table of contents" className="glass-panel p-4 mb-6">
-        <h2 className="text-sm font-semibold mb-2 font-display text-heading">Contents</h2>
-        <ol className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-sm list-decimal list-inside">
-          {TOC_SECTIONS.map((s) => (
-            <li key={s.slug}>
-              <Link to={`#terms-${s.slug}`} className="text-accent hover:underline">
-                {s.title}
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </nav>
-
-      <div className="space-y-4">
+      <TermsProse>
         <Section number={1} slug="acceptance" title="Acceptance of Terms">
           <p>
             These Terms of Service (&ldquo;Terms&rdquo;) apply to your use of the PQC Today website
@@ -426,13 +417,13 @@ export function TermsView() {
             or contact the maintainers through the repository.
           </p>
         </Section>
+      </TermsProse>
 
-        {/* Footer note */}
-        <p className="text-xs text-muted-foreground text-center pt-4 pb-8">
-          PQC Today is an open-source, community-driven educational platform. These Terms supplement
-          &mdash; and do not replace &mdash; the rights and obligations under the AGPL-3.0 license.
-        </p>
-      </div>
+      {/* Footer note */}
+      <p className="type-small pb-8 text-center text-muted-foreground">
+        PQC Today is an open-source, community-driven educational platform. These Terms supplement
+        &mdash; and do not replace &mdash; the rights and obligations under the AGPL-3.0 license.
+      </p>
     </div>
   )
 }

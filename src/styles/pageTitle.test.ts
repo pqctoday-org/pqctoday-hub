@@ -28,7 +28,7 @@ describe('page-title style', () => {
   // The shared header and every page that sets its own H1 (Hero pages Home and Sponsor are not here).
   const PAGES: Array<[string, RegExp]> = [
     ['src/components/common/PageHeader.tsx', /<h1 className="page-title /],
-    ['src/components/Terms/TermsView.tsx', /<h1 className="page-title">Terms/],
+    ['src/components/Terms/TermsView.tsx', /titleClassName="page-title"/],
     // Pages that compose the grammar's page header name the class in its titleClassName.
     ['src/components/Changelog/ChangelogView.tsx', /titleClassName="page-title"/],
     ['src/components/FAQ/FAQPage.tsx', /'page-title'/],

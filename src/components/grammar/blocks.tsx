@@ -717,7 +717,8 @@ export function ProseBlock({ sections, wide, ...frame }: ProseBlockProps) {
               id={s.id}
               aria-labelledby={s.hideHeading ? undefined : `${s.id}-h`}
               aria-label={s.hideHeading ? s.heading : undefined}
-              className="mb-6 scroll-mt-20"
+              tabIndex={-1}
+              className="mb-6 scroll-mt-20 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
               {...s.dataAttrs}
             >
               {!s.hideHeading && (

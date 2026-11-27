@@ -95,3 +95,4 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
 - 4.229.0 (site pages, Revisions): `PageHeader.summary` takes text or text with a link (`ReactNode`); `ViewerRecord.provenance` is optional (a revision log entry is not a reviewed record and leaves the line out).
 - 4.229.0 (site pages, Explore): `GridCard.action` takes an optional `ariaLabel` (a card whose action word repeats, such as Open, names its topic).
 - 4.229.0 (site pages, About): `ProseSection` takes optional `hideHeading` (the body brings its own heading) and `dataAttrs` (data attributes on the section); `ProseBlock` takes optional `wide` (no 72-character cap on the reading column).
+- 4.229.0 (site pages, Terms): `ProseBlock` sections are focusable targets (`tabIndex=-1`, a focus ring) so a `#slug` jump can focus its section.

@@ -267,7 +267,7 @@ export function MobileAboutView() {
                         {EXPORT_EVENTS_CLAUSE}). {PAGE_ADDRESS_STATEMENT} How to stop it is in
                         section 10 of the{' '}
                         <Link
-                          to="/terms#terms-privacy-analytics"
+                          to="/terms#10-privacy-and-analytics"
                           className="font-semibold text-primary underline"
                         >
                           Terms
