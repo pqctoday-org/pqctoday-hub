@@ -301,7 +301,7 @@ test('B8: the KPI worked examples quote what the tool computes for the sample', 
   // The dashboard quotes its Executive-lens score: the tool shows the same number after the sample loads.
   await page.goto('/business/tools/kpi-dashboard')
   await expect(page.locator('h1')).toHaveCount(1, { timeout: 30_000 })
-  await page.getByRole('button', { name: 'More', exact: true }).first().click()
+  await page.getByRole('button', { name: /About this tool/ }).click()
   const example = page.locator('p', { hasText: /^Worked example:/ })
   await expect(example).toContainText('/100 under the Executive lens')
   const quoted = /Overall Score appears \((\d+)\/100 under the Executive lens\)/.exec(
@@ -318,7 +318,7 @@ test('B8: the KPI worked examples quote what the tool computes for the sample', 
   for (const tool of ['kpi-dashboard', 'kpi-tracker']) {
     await page.goto(`/business/tools/${tool}`)
     await expect(page.locator('h1')).toHaveCount(1, { timeout: 30_000 })
-    await page.getByRole('button', { name: 'More', exact: true }).first().click()
+    await page.getByRole('button', { name: /About this tool/ }).click()
     const text = await page.locator('p', { hasText: /^Worked example:/ }).innerText()
     expect(text, `${tool}: an example token is left unfilled`).not.toMatch(/\{\{|\}\}/)
     expect(text, `${tool}: the coverage figure is filled`).toMatch(/\d+% scored-value coverage/)

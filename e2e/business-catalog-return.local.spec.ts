@@ -52,7 +52,10 @@ for (const width of [1280, 390]) {
       await opener.press('Enter')
       await expect(page).toHaveURL(new RegExp(`/business/tools/${id}$`))
       await page.reload()
-      await page.getByRole('button', { name: 'All Tools' }).press('Enter')
+      await page
+        .getByRole('navigation', { name: 'Breadcrumb' })
+        .getByRole('link', { name: 'Business tools' })
+        .press('Enter')
       await expect(search).toHaveValue(query)
       await expect(opener).toBeFocused()
       const restored = new URL(page.url()).searchParams
@@ -67,12 +70,11 @@ test('phone applies and clears a shared audience filter without losing the query
 }) => {
   await page.setViewportSize({ width: 390, height: 900 })
   await page.goto('/business/tools?audience=developer&q=Hybrid+Transition+Planner')
-  await expect(page.getByText(/Audience: Developer/)).toBeVisible()
+  const active = page.getByRole('group', { name: 'Active filters' })
+  await expect(active.getByRole('button', { name: 'Developer' })).toBeVisible()
   await expect(page.getByText('No tools match these filters.')).toBeVisible()
-  // The audience filter is cleared on its own (the Audience menu back to All); the query stays.
-  const audience = page.getByRole('button', { name: /^Audience/ }).first()
-  await audience.press('Enter')
-  await page.getByRole('option', { name: 'All Audiences' }).press('Enter')
+  // The audience filter is cleared on its own (its pill in the filters in force); the query stays.
+  await active.getByRole('button', { name: 'Developer' }).press('Enter')
   const search = page.getByLabel('Search business tools')
   await expect(search).toHaveValue('Hybrid Transition Planner')
   await expect(page.locator('[data-business-result="hybrid-transition-planner"]')).toBeVisible()
@@ -99,7 +101,10 @@ for (const width of [1280, 390]) {
     await expect(probability).toHaveValue('0')
     await expect(page.getByText(/expected breach loss is \$0 in both scenarios/i)).toBeVisible()
     await closeSetup(page)
-    await page.getByRole('button', { name: 'All Tools' }).press('Enter')
+    await page
+      .getByRole('navigation', { name: 'Breadcrumb' })
+      .getByRole('link', { name: 'Business tools' })
+      .press('Enter')
     await expect(search).toHaveValue('Cost of Inaction')
     await expect(opener).toBeFocused()
   })
