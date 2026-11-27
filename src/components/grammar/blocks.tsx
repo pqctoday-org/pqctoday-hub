@@ -8,29 +8,27 @@
  *  7 AccordionGroup  8 TimelineLanes  9 WizardStep  10 Workbench   11 ProseBlock  12 StepStrip
  */
 import * as React from 'react'
-import { ArrowRight, Bookmark, Check, ChevronDown, SkipForward } from 'lucide-react'
+import { ArrowRight, Bookmark, Check, ExternalLink, SkipForward } from 'lucide-react'
 import { Link, useInRouterContext, useLocation } from 'react-router'
 import { useIsBelowMdViewport } from '@/hooks/useIsBelowMdViewport'
 import { cn } from '@/lib/utils'
 import { formatNumberOrMissing } from '@/lib/format'
 import { StickerCard } from '@/components/storybook'
-import { BlockFrame, BlockSkeleton, type BlockStateProps } from './BlockFrame'
+import { BlockFrame, BlockSkeleton, type BlockFrameProps, type BlockStateProps } from './BlockFrame'
 import { Chip } from './Chip'
 import { FacetPill } from './FacetPill'
 import type { ChipWord } from './chipRegistry'
 import { Heading } from './headingLevel'
+import { ExpanderIcon } from './ClosedSection'
 import { RecordRow, ListFooter, type RecordRowProps } from './parts'
 import { RoleButton, roleButtonClass } from './RoleButton'
 import { verbLabel } from './verbs'
 
-type BlockBase = BlockStateProps & {
-  title: string
-  hideTitle?: boolean
-  aside?: React.ReactNode
-  className?: string
-  description?: React.ReactNode
-  dataAttrs?: Record<`data-${string}`, string>
-}
+export type BlockBase = BlockStateProps &
+  Pick<
+    BlockFrameProps,
+    'title' | 'hideTitle' | 'aside' | 'className' | 'description' | 'info' | 'dataAttrs'
+  >
 
 /* ------------------------------------------------------------------ 1 Record list */
 
@@ -149,6 +147,10 @@ export interface DataTableProps<T> extends BlockBase {
   getChildren?: (row: T) => T[]
   /** The accessible name of a row's toggle ("Show the documents that build on <title>"). */
   childrenLabel?: (row: T, open: boolean, count: number) => string
+  /** The table runs with the page: no inner scroll box (default: a 70vh box that scrolls). */
+  flowing?: boolean
+  /** A row whose children must show (a link or a search reached one of them): open while this is true. */
+  expandWhen?: (row: T) => boolean
 }
 
 const cell = <T,>(col: DataColumn<T>, row: T): React.ReactNode => {
@@ -201,11 +203,19 @@ export function DataTable<T>({
   cellControls,
   getChildren,
   childrenLabel,
+  flowing = false,
+  expandWhen,
   ...frame
 }: DataTableProps<T>) {
   const [shown, setShown] = React.useState(pageSize ?? Number.POSITIVE_INFINITY)
   const [openRows, setOpenRows] = React.useState<ReadonlySet<string>>(new Set())
-  const visible = allRows.slice(0, shown)
+  // A marked row (a link, a highlight) or a row whose children a link opens is always on the page,
+  // even past the 25 shown: the list grows to reach the last one.
+  const lastMarked = allRows.reduce(
+    (last, r, i) => (rowMarked?.(r) || expandWhen?.(r) ? i : last),
+    -1
+  )
+  const visible = allRows.slice(0, Math.max(shown, lastMarked + 1))
   const phone = (role: 'title' | 'meta' | 'status') => columns.filter((c) => c.phone === role)
   const toggleRow = (tag: string) =>
     setOpenRows((prev) => {
@@ -213,11 +223,17 @@ export function DataTable<T>({
       if (!next.delete(tag)) next.add(tag)
       return next
     })
+  const childLabel = (r: T, open: boolean, n: number) =>
+    childrenLabel?.(r, open, n) ?? `${open ? 'Hide' : 'Show'} ${n} dependent${n === 1 ? '' : 's'}`
+  const toggleOnClick = (tag: string) => (e: React.MouseEvent) => {
+    e.stopPropagation()
+    toggleRow(tag)
+  }
   /** A row, then (when it is open) its children, indented; `path` stops a cycle. */
   const tableRows = (r: T, depth: number, path: string[]): React.ReactNode[] => {
     const tag = getTag(r)
     const kids = getChildren && !path.includes(tag) ? getChildren(r) : []
-    const open = openRows.has(tag)
+    const open = openRows.has(tag) || (expandWhen?.(r) ?? false)
     const out: React.ReactNode[] = [
       <tr
         key={`${path.join('>')}>${tag}`}
@@ -264,14 +280,8 @@ export function DataTable<T>({
                   <button
                     type="button"
                     aria-expanded={open}
-                    aria-label={
-                      childrenLabel?.(r, open, kids.length) ??
-                      `${open ? 'Hide' : 'Show'} ${kids.length} dependent${kids.length === 1 ? '' : 's'}`
-                    }
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      toggleRow(tag)
-                    }}
+                    aria-label={childLabel(r, open, kids.length)}
+                    onClick={toggleOnClick(tag)}
                     onKeyDown={(e) => e.stopPropagation()}
                     className="mt-0.5 inline-flex min-h-[24px] min-w-[24px] shrink-0 items-center justify-center rounded-full border border-border text-[10px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                   >
@@ -292,13 +302,61 @@ export function DataTable<T>({
     if (open) for (const k of kids) out.push(...tableRows(k, depth + 1, [...path, tag]))
     return out
   }
+  /** A phone card, then (when open) its children as indented cards; the toggle sits in the card's trailing slot. */
+  const phoneCards = (r: T, depth: number, path: string[]): React.ReactNode[] => {
+    const tag = getTag(r)
+    const kids = getChildren && !path.includes(tag) ? getChildren(r) : []
+    const open = openRows.has(tag) || (expandWhen?.(r) ?? false)
+    const card = (
+      <RecordRow
+        key={`${path.join('>')}>${tag}`}
+        tag={tag}
+        className={depth > 0 ? 'ml-6' : undefined}
+        title={
+          phone('title')
+            .map((c) => phoneText(c, r))
+            .join(' ') || tag
+        }
+        meta={phone('meta')
+          .slice(0, 2)
+          .map((c) => `${c.header} ${phoneText(c, r)}`)}
+        chips={phone('status').map((c) => (
+          <span key={c.key}>{cell(c, r)}</span>
+        ))}
+        onOpen={onOpen as (tag: string) => void}
+        selected={openTag === tag || Boolean(rowMarked?.(r))}
+        dataAttrs={rowAttrs?.(r)}
+        leading={select ? <PickBox select={select} row={r} /> : undefined}
+        trailing={
+          kids.length > 0 ? (
+            <RoleButton
+              emphasis="quiet"
+              dense
+              aria-expanded={open}
+              aria-label={childLabel(r, open, kids.length)}
+              onClick={toggleOnClick(tag)}
+            >
+              {open ? `Hide ${kids.length}` : `Show ${kids.length}`}
+            </RoleButton>
+          ) : undefined
+        }
+      />
+    )
+    const out: React.ReactNode[] = [card]
+    if (open) for (const k of kids) out.push(...phoneCards(k, depth + 1, [...path, tag]))
+    return out
+  }
   return (
     <BlockFrame {...frame} status={frame.status ?? (allRows.length === 0 ? 'empty' : 'ready')}>
       <div
         // A read-only table has no focusable row, so its scrolling area takes focus itself.
         {...(onOpen ? {} : { tabIndex: 0, role: 'region', 'aria-label': `${frame.title} table` })}
         className={cn(
-          'hidden md:block max-h-[70vh] overflow-auto rounded-2xl border border-border',
+          'hidden md:block rounded-2xl border border-border',
+          // Default: a capped box that scrolls inside. `flowing` lets the table run with the page.
+          !flowing && 'max-h-[70vh] overflow-auto',
+          // A flowing table never pushes past its frame (and keeps its sticky head).
+          flowing && 'overflow-x-clip',
           printAll && 'print:block print:max-h-none print:overflow-visible'
         )}
       >
@@ -329,7 +387,13 @@ export function DataTable<T>({
                   )}
                 >
                   {c.sortable && onSort ? (
-                    <RoleButton emphasis="quiet" dense onClick={() => onSort(c.key)}>
+                    // The sort control keeps the head's eyebrow style, so every head reads the same.
+                    <RoleButton
+                      emphasis="quiet"
+                      dense
+                      className="type-eyebrow h-auto whitespace-normal p-0 text-left !no-underline underline-offset-2 hover:!underline"
+                      onClick={() => onSort(c.key)}
+                    >
                       {c.header}
                       {sort?.key === c.key ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ''}
                     </RoleButton>
@@ -361,27 +425,7 @@ export function DataTable<T>({
                 ))}
               </li>
             )
-          return (
-            <RecordRow
-              key={tag}
-              tag={tag}
-              title={
-                phone('title')
-                  .map((c) => phoneText(c, r))
-                  .join(' ') || tag
-              }
-              meta={phone('meta')
-                .slice(0, 2)
-                .map((c) => `${c.header} ${phoneText(c, r)}`)}
-              chips={phone('status').map((c) => (
-                <span key={c.key}>{cell(c, r)}</span>
-              ))}
-              onOpen={onOpen}
-              selected={openTag === tag || Boolean(rowMarked?.(r))}
-              dataAttrs={rowAttrs?.(r)}
-              leading={select ? <PickBox select={select} row={r} /> : undefined}
-            />
-          )
+          return phoneCards(r, 0, [])
         })}
       </ul>
       {pageSize !== undefined && (
@@ -518,14 +562,17 @@ export function StatTiles({ tiles, ...frame }: StatTilesProps) {
           const inner = (
             <>
               <span
-                className="text-[26px] font-bold leading-[1.15] font-display text-heading"
+                className="text-[26px] font-bold leading-[1.15] font-display text-heading max-md:text-[22px]"
                 data-tile-value
                 data-testid={t.valueTestId}
               >
                 {t.value}
               </span>
               <span className="text-[12.5px] text-muted-foreground">{t.label}</span>
-              {t.hint && <span className="type-small text-muted-foreground">{t.hint}</span>}
+              {/* A phone keeps the tile to number, label and action (the hint stays the hover note). */}
+              {t.hint && (
+                <span className="type-small text-muted-foreground max-md:hidden">{t.hint}</span>
+              )}
               {t.cue && (
                 <span className="type-eyebrow text-status-warning" data-stat-cue>
                   {t.cue}
@@ -549,7 +596,7 @@ export function StatTiles({ tiles, ...frame }: StatTilesProps) {
                   aria-pressed={t.pressed}
                   title={t.title}
                   onClick={t.onSelect}
-                  className="flex min-h-[44px] w-full flex-col items-start gap-0 rounded-2xl border-2 border-ink bg-card px-3.5 py-2.5 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight"
+                  className="flex min-h-[44px] w-full flex-col items-start gap-0 rounded-2xl border-2 border-ink bg-card px-3.5 py-2.5 text-left max-md:py-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight"
                 >
                   {inner}
                 </button>
@@ -569,21 +616,105 @@ export function StatTiles({ tiles, ...frame }: StatTilesProps) {
   )
 }
 
+/** The "Show as table" / "Show as chart" switch of a chart block, at the right above the chart. */
+export function TableToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  return (
+    <div className="flex justify-end">
+      <RoleButton emphasis="quiet" dense aria-pressed={on} onClick={onToggle}>
+        {on ? 'Show as chart' : 'Show as table'}
+      </RoleButton>
+    </div>
+  )
+}
+
+/** A plain data table (the same data a chart shows, as a table): headings from `columns`, one row each. */
+export function PlainTable({ columns, rows }: { columns: string[]; rows: (string | number)[][] }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full type-small">
+        <thead>
+          <tr>
+            {columns.map((c) => (
+              <th key={c} scope="col" className="type-eyebrow px-3 py-2 text-left">
+                {c}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i} className="border-t border-border">
+              {r.map((v, j) => (
+                <td key={j} className="px-3 py-2">
+                  {v}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 /* ------------------------------------------------------------------ 5 Chart panel */
 
 export interface ChartPanelProps extends BlockBase {
-  /** The drawn chart. Left out, `bars` show at every width instead of phones only. */
+  /** A drawn chart of the page's own. Left out, the block draws `bars` itself (see `layout`). */
   children?: React.ReactNode
   /** The same data as a real table; "Show as table" swaps it in. */
   table: { columns: string[]; rows: (string | number)[][] }
   /** The source line under the chart. An empty string draws no line (a slot whose wording is not written yet). */
   source: string
-  /** On a phone the chart becomes horizontal bars with their values. */
+  /** The values. With `children` they are the phone's horizontal bars; without, the block draws them at every width. */
   bars?: { label: string; value: number }[]
+  /**
+   * How the block draws `bars` on a desktop when there is no `children`: `bars` (horizontal, the
+   * default) or `columns` (vertical columns on a baseline, the value above and the label under each).
+   * A phone always shows horizontal bars.
+   */
+  layout?: 'bars' | 'columns'
   /** A bar chosen: each bar becomes a button (the page then filters its list by that label). */
   onSelectBar?: (label: string) => void
+  /** The label of the chosen bar: that bar is pressed, the others dimmed. */
+  selectedBar?: string | null
   /** How a bar's value reads ("$1.2M"). Default: the number as it is. */
   formatValue?: (value: number) => string
+  /** A line about the data, above the source line ("Two spellings of one country split the largest group."). */
+  note?: React.ReactNode
+}
+
+/** One column's control: a button named by its label when bars filter, otherwise plain. */
+function BarLabel({
+  label,
+  onSelect,
+  pressed,
+  className,
+  children,
+}: {
+  label: string
+  onSelect?: (label: string) => void
+  pressed: boolean
+  className?: string
+  children: React.ReactNode
+}) {
+  return onSelect ? (
+    // eslint-disable-next-line no-restricted-syntax -- the bar itself is the control
+    <button
+      type="button"
+      aria-pressed={pressed}
+      aria-label={label}
+      onClick={() => onSelect(label)}
+      className={cn(
+        'rounded-md focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        className
+      )}
+    >
+      {children}
+    </button>
+  ) : (
+    <div className={className}>{children}</div>
+  )
 }
 
 export function ChartPanel({
@@ -591,74 +722,100 @@ export function ChartPanel({
   table,
   source,
   bars,
+  layout = 'bars',
   onSelectBar,
+  selectedBar,
   formatValue,
+  note,
   ...frame
 }: ChartPanelProps) {
   const [asTable, setAsTable] = React.useState(false)
   const max = Math.max(1, ...(bars ?? []).map((b) => b.value))
+  const fmt = (v: number) => (formatValue ? formatValue(v) : String(v))
+  const own = children != null
+  const columns = layout === 'columns' && !own && !!bars
+  const dim = (label: string) => !!selectedBar && selectedBar !== label
   return (
-    <BlockFrame {...frame}>
-      <div className="flex justify-end">
-        <RoleButton
-          emphasis="quiet"
-          dense
-          aria-pressed={asTable}
-          onClick={() => setAsTable((v) => !v)}
-        >
-          {asTable ? 'Show as chart' : 'Show as table'}
-        </RoleButton>
-      </div>
+    <BlockFrame {...frame} dataAttrs={{ 'data-chart-panel': layout, ...frame.dataAttrs }}>
+      <TableToggle on={asTable} onToggle={() => setAsTable((v) => !v)} />
       {asTable ? (
-        <div className="overflow-x-auto">
-          <table className="w-full type-small">
-            <thead>
-              <tr>
-                {table.columns.map((c) => (
-                  <th key={c} scope="col" className="type-eyebrow px-3 py-2 text-left">
-                    {c}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {table.rows.map((r, i) => (
-                <tr key={i} className="border-t border-border">
-                  {r.map((v, j) => (
-                    <td key={j} className="px-3 py-2">
-                      {v}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <PlainTable columns={table.columns} rows={table.rows} />
       ) : (
         <>
-          {children != null && <div className={cn(bars && 'max-md:hidden')}>{children}</div>}
+          {own && <div className={cn(bars && 'max-md:hidden')}>{children}</div>}
+          {columns && bars && (
+            <div
+              className="overflow-x-auto rounded-2xl border-2 border-ink bg-card px-4 pb-3 pt-4 max-md:hidden"
+              data-chart-columns
+            >
+              <ul
+                className="flex min-w-[480px] items-end gap-2 border-b-2 border-ink"
+                aria-label="Values"
+              >
+                {bars.map((b) => (
+                  <li key={b.label} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+                    <BarLabel
+                      label={b.label}
+                      onSelect={onSelectBar}
+                      pressed={selectedBar === b.label}
+                      className="flex w-full flex-col items-center gap-1"
+                    >
+                      <span className="type-small font-semibold">{fmt(b.value)}</span>
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'block w-full rounded-t-sm',
+                          dim(b.label) ? 'bg-primary/40' : 'bg-primary'
+                        )}
+                        style={{ height: Math.max(4, Math.round((b.value / max) * 160)) }}
+                      />
+                    </BarLabel>
+                  </li>
+                ))}
+              </ul>
+              <ul className="flex min-w-[480px] gap-2 pt-1" aria-hidden="true">
+                {bars.map((b) => (
+                  <li
+                    key={b.label}
+                    className="type-small min-w-0 flex-1 truncate text-center font-semibold"
+                    title={b.label}
+                  >
+                    {b.label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {bars && (
             <ul
-              className={cn('flex flex-col gap-2', children != null && 'md:hidden')}
+              className={cn('flex flex-col gap-2', (own || columns) && 'md:hidden')}
               aria-label="Values"
             >
               {bars.map((b) => (
                 <li key={b.label} className="type-small">
                   <div className="flex justify-between gap-2">
                     {onSelectBar ? (
-                      <RoleButton emphasis="quiet" dense onClick={() => onSelectBar(b.label)}>
+                      <RoleButton
+                        emphasis="quiet"
+                        dense
+                        aria-pressed={
+                          selectedBar === undefined ? undefined : selectedBar === b.label
+                        }
+                        onClick={() => onSelectBar(b.label)}
+                      >
                         {b.label}
                       </RoleButton>
                     ) : (
                       <span>{b.label}</span>
                     )}
-                    <span className="font-semibold">
-                      {formatValue ? formatValue(b.value) : b.value}
-                    </span>
+                    <span className="font-semibold">{fmt(b.value)}</span>
                   </div>
                   <div className="h-2 rounded-full bg-muted">
                     <div
-                      className="h-2 rounded-full bg-primary"
+                      className={cn(
+                        'h-2 rounded-full',
+                        dim(b.label) ? 'bg-primary/40' : 'bg-primary'
+                      )}
                       style={{ width: `${(b.value / max) * 100}%` }}
                     />
                   </div>
@@ -668,6 +825,7 @@ export function ChartPanel({
           )}
         </>
       )}
+      {note && <div className="type-small">{note}</div>}
       {source && <p className="type-small text-muted-foreground">{source}</p>}
     </BlockFrame>
   )
@@ -753,6 +911,12 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
       ›
     </span>
   )
+  // An action that leaves the Hub (GitHub, a partner page) carries the external-link mark instead.
+  const outGoes = (
+    <ExternalLink size={12} aria-hidden="true" className="ml-1 inline-block align-[-1px]" />
+  )
+  // The block draws its own › after a label: a label that already ends in one is not doubled.
+  const plainLabel = (label: string) => label.replace(/\s*›\s*$/, '')
   const renderAction = (action: NonNullable<GridCard['action']>) =>
     action.href && inRouter && !action.external && /^[/#]/.test(action.href) ? (
       <Link
@@ -763,7 +927,7 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
         onClick={action.onNavigate}
         {...action.dataAttrs}
       >
-        {action.label}
+        {plainLabel(action.label)}
         {goes}
       </Link>
     ) : action.href ? (
@@ -775,8 +939,8 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
         onClick={action.onNavigate}
         {...action.dataAttrs}
       >
-        {action.label}
-        {goes}
+        {plainLabel(action.label)}
+        {action.external ? outGoes : goes}
       </a>
     ) : (
       <RoleButton
@@ -788,7 +952,7 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
         data-workshop-target={action.targetId}
         {...action.dataAttrs}
       >
-        {action.label}
+        {action.pressed === undefined ? plainLabel(action.label) : action.label}
         {action.pressed === undefined && goes}
       </RoleButton>
     )
@@ -926,14 +1090,7 @@ export function AccordionGroup({
                   )}
                 >
                   <span className="min-w-0">{it.title}</span>
-                  <ChevronDown
-                    size={18}
-                    aria-hidden="true"
-                    className={cn(
-                      'shrink-0 text-primary-legible transition-transform motion-reduce:transition-none',
-                      open && 'rotate-180'
-                    )}
-                  />
+                  <ExpanderIcon open={open} />
                 </button>
               </Heading>
               <div id={panelId} role="region" hidden={!open} className="px-3.5 pb-3 pt-2.5">
@@ -978,6 +1135,43 @@ export interface TimelineLanesProps extends BlockBase {
   sequence?: boolean
   /** A sequence: the id of the message the learner has selected (`aria-current`, highlighted). */
   selectedId?: string
+  /**
+   * Long lanes: given, each dated item is its own row (date, then the label and its chips), this
+   * many at a time with the true count in the lane's heading, instead of one wrapping line of items.
+   */
+  pageSize?: number
+}
+
+function LaneRows({
+  items,
+  item,
+  pageSize,
+}: {
+  items: LaneItem[]
+  item: (i: LaneItem) => React.ReactNode
+  pageSize: number
+}) {
+  const [shown, setShown] = React.useState(pageSize)
+  return (
+    <div className="mt-1 max-md:hidden">
+      <ol className="flex flex-col">
+        {items.slice(0, shown).map((i) => (
+          <li
+            key={i.id}
+            className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-baseline gap-x-3 border-t border-border py-1.5 type-small first:border-t-0"
+          >
+            <span className="font-semibold">{i.date}</span>
+            <span className="min-w-0">{item(i)}</span>
+          </li>
+        ))}
+      </ol>
+      <ListFooter
+        shown={Math.min(shown, items.length)}
+        total={items.length}
+        onShowMore={() => setShown((n) => n + pageSize)}
+      />
+    </div>
+  )
 }
 
 const SEQUENCE_COLUMN = ['md:col-start-1', 'md:col-start-2', 'md:col-start-3'] as const
@@ -989,8 +1183,10 @@ export function TimelineLanes({
   onOpen,
   sequence,
   selectedId,
+  pageSize,
   ...frame
 }: TimelineLanesProps) {
+  const listed = pageSize !== undefined
   const all = lanes.flatMap((l) => l.items)
   if (sequence)
     return <MessageSequence lanes={lanes} onOpen={onOpen} selectedId={selectedId} {...frame} />
@@ -1026,15 +1222,19 @@ export function TimelineLanes({
               className="rounded-2xl border border-border bg-card p-3"
             >
               <p className="type-eyebrow">
-                {l.label} <span className="md:hidden">({dated.length})</span>
+                {l.label} <span className={cn(!listed && 'md:hidden')}>({dated.length})</span>
               </p>
-              <ol className="mt-1 flex flex-wrap gap-x-3 gap-y-1 max-md:hidden">
-                {dated.map((i) => (
-                  <li key={i.id} className="type-small">
-                    <span className="font-semibold">{i.date}</span> {item(i)}
-                  </li>
-                ))}
-              </ol>
+              {listed ? (
+                <LaneRows items={dated} item={item} pageSize={pageSize ?? 25} />
+              ) : (
+                <ol className="mt-1 flex flex-wrap gap-x-3 gap-y-1 max-md:hidden">
+                  {dated.map((i) => (
+                    <li key={i.id} className="type-small">
+                      <span className="font-semibold">{i.date}</span> {item(i)}
+                    </li>
+                  ))}
+                </ol>
+              )}
             </li>
           )
         })}
@@ -1879,7 +2079,7 @@ export interface ProgressLineProps {
 export function ProgressLine({ value, max, label, caption, className }: ProgressLineProps) {
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0
   return (
-    <div className={cn('flex items-center gap-3', className)}>
+    <div data-progress-line className={cn('flex items-center gap-3', className)}>
       <div
         role="progressbar"
         aria-label={label}

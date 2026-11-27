@@ -56,7 +56,7 @@ describe('LibraryViewRedesign (grammar)', { timeout: 60_000 }, () => {
     expect(filter.getAllByRole('button')[0]).toHaveTextContent('All')
     fireEvent.click(filter.getAllByRole('button')[1])
     expect(params().get('type')).toMatch(/^[a-z0-9-]+$/)
-    fireEvent.click(screen.getByRole('button', { name: 'Table' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Table' }))
     expect(params().get('view')).toBe('table')
     expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(
       expect.arrayContaining(['Title', 'Issued by', 'Status'])

@@ -15,7 +15,10 @@ import { formatDate, type DateInput } from '@/lib/format'
 import { StoryRow } from '@/components/storybook'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { FacetPill } from './FacetPill'
+import { ToneDot } from './Chip'
+import type { ChipTone } from './chipRegistry'
 import { RoleButton } from './RoleButton'
+import { ViewSwitch } from './ViewTools'
 import { verbLabel } from './verbs'
 
 /* ------------------------------------------------------------------ A Header */
@@ -27,28 +30,54 @@ export interface Crumb {
   onNavigate?: () => void
 }
 
+export interface ForYouLineProps {
+  /** The reader's role, as the page names it ("Security Architect"). */
+  roleName: string
+  content: React.ReactNode
+  className?: string
+}
+
+/** "For you, <role>: what this means ▸" and the note it opens (the page header's line, and a tool page's brief). */
+export function ForYouLine({ roleName, content, className }: ForYouLineProps) {
+  return (
+    <details className={cn('type-small', className)} data-for-you>
+      <summary className="cursor-pointer min-h-[24px] list-none truncate text-muted-foreground max-md:min-h-[44px] max-md:leading-[44px] [&::-webkit-details-marker]:hidden">
+        For you, {roleName}:{' '}
+        <b className="text-primary">
+          what this means <span aria-hidden="true">▸</span>
+        </b>
+      </summary>
+      <div className="pt-2">{content}</div>
+    </details>
+  )
+}
+
 export interface PageHeaderProps {
   breadcrumb?: Crumb[]
   /** The one H1 of the page (Page title style; that class is owned by another branch). */
   title: string
   /** One line under the title (text, or text with a link). */
   summary?: React.ReactNode
-  /** A small line under the summary (the Library's "1670 active · 325 deprecated"); `captionTitle` is its hover note. */
-  caption?: string
-  captionTitle?: string
-  /** The count with its unit, from the knowledge file: "137 algorithms". */
-  count?: { value: number; unit: string }
+  /**
+   * The count with its unit, from the knowledge file: "137 algorithms". `title` is the chip's hover
+   * note (the Library's "1670 active · 325 deprecated"), so no caption line sits under the header.
+   */
+  count?: { value: number; unit: string; title?: string }
   /** "For you, <role>: what this means ▸" */
   forYou?: { role: string; content: React.ReactNode }
   /** Extra class for the title, so the page keeps the shared Page title style. */
   titleClassName?: string
   /** A small label above the title ("Library"), in the Eyebrow style. */
   eyebrow?: string
+  /** A picture above the eyebrow (a page's brand mark on its first screen). Decorative: the title names the page. */
+  mark?: React.ReactNode
 
   /** 1 (the default) is the page's H1; 2 is for a page shown inside a drawer, where the drawer holds the H1. */
   headingLevel?: 1 | 2
   /** What sits right under the title: a chip row, a provenance line, a back link (tool pages). */
   meta?: React.ReactNode
+  /** A chip that sits beside the title (a tool page's "How it runs" word); wraps under it on a phone. */
+  titleAside?: React.ReactNode
   /** Page actions (a button or two) at the right end of the summary line, for a page whose one action is not a tab. */
   actions?: React.ReactNode
   className?: string
@@ -60,14 +89,14 @@ export function PageHeader({
   breadcrumb,
   title,
   summary,
-  caption,
-  captionTitle,
   count,
   forYou,
   titleClassName,
   eyebrow,
+  mark,
   headingLevel = 1,
   meta,
+  titleAside,
   actions,
   className,
   headingId,
@@ -125,19 +154,26 @@ export function PageHeader({
           </ol>
         </nav>
       )}
+      {mark && <div className="mb-1">{mark}</div>}
       {eyebrow && <p className="type-eyebrow text-heading -mb-1">{eyebrow}</p>}
-      {count ? (
-        <div className="flex items-end justify-between gap-3">
-          <Title id={headingId} className={titleClassName}>
-            {title}
-          </Title>
-          <span
-            data-count
-            data-chip-count
-            className="type-chip mb-1 shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-2.5 py-0.5 bg-chip-info-bg text-chip-info-fg border-chip-info-border max-md:hidden"
-          >
-            {count.value.toLocaleString('en-GB')} {count.unit}
-          </span>
+      {count || titleAside ? (
+        <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <Title id={headingId} className={titleClassName}>
+              {title}
+            </Title>
+            {titleAside}
+          </div>
+          {count && (
+            <span
+              data-count
+              data-chip-count
+              title={count.title}
+              className="type-chip mb-1 shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-2.5 py-0.5 bg-chip-info-bg text-chip-info-fg border-chip-info-border"
+            >
+              {count.value.toLocaleString('en-GB')} {count.unit}
+            </span>
+          )}
         </div>
       ) : (
         <Title id={headingId} className={titleClassName}>
@@ -155,22 +191,7 @@ export function PageHeader({
       ) : actions ? (
         <div className="flex flex-wrap items-center gap-1.5">{actions}</div>
       ) : null}
-      {caption && (
-        <p className="type-small text-muted-foreground" title={captionTitle} data-caption>
-          {caption}
-        </p>
-      )}
-      {forYou && (
-        <details className="type-small max-md:hidden">
-          <summary className="cursor-pointer min-h-[24px] list-none text-muted-foreground [&::-webkit-details-marker]:hidden">
-            For you, {forYou.role}:{' '}
-            <b className="text-primary">
-              what this means <span aria-hidden="true">▸</span>
-            </b>
-          </summary>
-          <div className="pt-2">{forYou.content}</div>
-        </details>
-      )}
+      {forYou && <ForYouLine roleName={forYou.role} content={forYou.content} />}
     </header>
   )
 }
@@ -184,6 +205,8 @@ export interface PageTab {
   /** Hidden when there is nothing to show; the others never reorder. */
   hidden?: boolean
   count?: number
+  /** A short muted note after the label ("6 Q · ~3 min"), part of the tab's name. */
+  note?: string
   /** Written as `data-workshop-target` on the tab, so a workshop cue can point at it. */
   workshopTarget?: string
   /** A small mark that the tab holds work in progress; the tab's description says "In progress". */
@@ -274,6 +297,7 @@ export function PageTabBar({
           >
             {t.label}
             {t.count !== undefined && <span className="ml-1 font-semibold">{t.count}</span>}
+            {t.note && <span className="ml-1.5 font-semibold text-muted-foreground">{t.note}</span>}
             {t.dot && (
               <span
                 aria-hidden="true"
@@ -402,6 +426,8 @@ export interface FacetOption {
   slug: string
   label: string
   count?: number
+  /** A kind's colour, shown as a dot before the label (a release's change type); the label stays the name. */
+  tone?: ChipTone
 }
 
 export interface FilterRowProps {
@@ -415,13 +441,17 @@ export interface FilterRowProps {
     value: string
     onChange: (v: string) => void
     label: string
+    /** The hint inside the box when it differs from the label ("Search tools or keywords…"); a wider box when given. */
+    placeholder?: string
     /** Data attributes on the input (a catalogue's search marker, where focus returns when no result is open). */
     dataAttrs?: Record<`data-${string}`, string>
     /** Raise this number to move focus to the search box (after Clear filters). */
     focusToken?: number
   }
-  /** The cards/table switch every catalog has. */
+  /** The cards/table switch every catalog has (a view tool, not a filter). */
   view?: { value: 'cards' | 'table'; onChange: (v: 'cards' | 'table') => void }
+  /** The `LensBar`, drawn first in the same row (decision 114: one filter row: lens, type pills, search). */
+  lens?: React.ReactNode
   className?: string
   /** The word before the pills (the page mockups' "Type"). */
   label?: string
@@ -431,6 +461,11 @@ export interface FilterRowProps {
   extra?: React.ReactNode
   /** One row of pills that scrolls sideways instead of wrapping (a page with many topics: FAQ). */
   scroll?: boolean
+  /**
+   * A page with many values (regions): show this many pills (and always the chosen one), and keep the
+   * rest behind a "More" pill that opens them in the same row. Default: every pill shows.
+   */
+  maxVisible?: number
 }
 
 export function FilterRow({
@@ -445,8 +480,14 @@ export function FilterRow({
   allLabel = 'All',
   extra,
   scroll,
+  maxVisible,
+  lens,
 }: FilterRowProps) {
   const searchBox = React.useRef<HTMLInputElement>(null)
+  const [more, setMore] = React.useState(false)
+  const capped = maxVisible !== undefined && facets.length > maxVisible
+  const shownFacets =
+    capped && !more ? facets.filter((f, i) => i < maxVisible || f.slug === value) : facets
   const focusToken = search?.focusToken
   React.useEffect(() => {
     if (focusToken) searchBox.current?.focus()
@@ -457,6 +498,12 @@ export function FilterRow({
       data-facet-key={facetKey}
       className={cn('flex flex-wrap items-center gap-1.5', className)}
     >
+      {lens && (
+        <div className="contents" data-filter-lens>
+          {lens}
+          <span aria-hidden="true" className="mx-1 h-5 w-px bg-border max-md:hidden" />
+        </div>
+      )}
       {label && <span className="type-eyebrow text-muted-foreground mr-1">{label}</span>}
       {facets.length > 0 && (
         <div
@@ -464,7 +511,7 @@ export function FilterRow({
           aria-label="Filter"
           className={cn(
             'flex items-center gap-1.5',
-            scroll ? 'min-w-0 flex-1 overflow-x-auto pb-1 max-md:basis-full' : 'flex-wrap'
+            scroll ? 'min-w-0 flex-1 basis-full overflow-x-auto pb-1' : 'flex-wrap'
           )}
         >
           <FacetPill
@@ -473,22 +520,39 @@ export function FilterRow({
             onToggle={() => onFacetChange(null)}
             className={scroll ? 'shrink-0 whitespace-nowrap' : undefined}
           />
-          {facets.map((f) => (
+          {shownFacets.map((f) => (
             <FacetPill
               key={f.slug}
               className={scroll ? 'shrink-0 whitespace-nowrap' : undefined}
               label={f.label}
               count={f.count}
+              icon={f.tone ? <ToneDot tone={f.tone} /> : undefined}
               pressed={value === f.slug}
               onToggle={(next) => onFacetChange(next ? f.slug : null)}
             />
           ))}
+          {capped && (
+            <RoleButton
+              emphasis="quiet"
+              dense
+              aria-expanded={more}
+              onClick={() => setMore((m) => !m)}
+            >
+              {more ? 'Fewer filters' : `More filters (${facets.length - shownFacets.length})`}
+            </RoleButton>
+          )}
           {extra}
         </div>
       )}
-      {search && <span className="flex-1" aria-hidden="true" />}
+      {search && !lens && <span className="flex-1" aria-hidden="true" />}
       {search && (
-        <div className="relative max-md:w-full">
+        <div
+          className={cn(
+            'relative max-md:w-full',
+            // In the one filter row the search takes what is left at the right, never less than 120 px.
+            lens && 'ml-auto min-w-[120px] max-w-[220px] flex-1 [&>input]:w-full'
+          )}
+        >
           <Search
             size={13}
             aria-hidden="true"
@@ -498,25 +562,26 @@ export function FilterRow({
             ref={searchBox}
             type="search"
             aria-label={search.label}
-            placeholder={search.label}
+            placeholder={search.placeholder ?? search.label}
             value={search.value}
             onChange={(e) => search.onChange(e.target.value)}
             {...search.dataAttrs}
-            className="min-h-[32px] max-md:min-h-[44px] w-[160px] max-md:w-full max-md:text-base rounded-full border-2 border-ink bg-card pl-8 pr-3 type-small font-semibold"
+            className={cn(
+              search.placeholder ? 'w-[220px]' : 'w-[160px]',
+              'min-h-[32px] max-md:min-h-[44px] max-md:w-full max-md:text-base rounded-full border-2 border-ink bg-card pl-8 pr-3 type-small font-semibold'
+            )}
           />
         </div>
       )}
       {view && (
-        <div role="group" aria-label="View" className="ml-auto flex gap-1">
-          <FacetPill
-            label="Cards"
-            pressed={view.value === 'cards'}
-            onToggle={() => view.onChange('cards')}
-          />
-          <FacetPill
-            label="Table"
-            pressed={view.value === 'table'}
-            onToggle={() => view.onChange('table')}
+        <div className="ml-auto">
+          <ViewSwitch
+            options={[
+              { value: 'cards', label: 'Cards' },
+              { value: 'table', label: 'Table' },
+            ]}
+            value={view.value}
+            onChange={view.onChange}
           />
         </div>
       )}
@@ -538,13 +603,15 @@ export interface RecordRowProps {
   chips?: React.ReactNode
   /** A chip before the title (the record's type: "Standard"). */
   before?: React.ReactNode
+  /** Progress bars shown in a column beside the chips (a module's Learn and Workshop completion). */
+  progress?: { label: string; pct: number; done?: boolean }[]
   /** More than two meta fields ("NIST · 13 Aug 2024 · 2.5 MB"): how many to show (default 2). */
   metaLimit?: number
-  /** One line of what the record is, under the meta line (a rich row). */
+  /** One line of what the record is: it follows the meta on the row's second line, clamped to one line (decision 118). */
   summary?: string
-  /** Extra lines under the summary: a source note, a scope warning. */
+  /** More about the record (Trust, review status, size, source process), behind the row's expand ▸ (decision 118). */
   details?: React.ReactNode
-  /** Topic labels under the summary, as small chips. */
+  /** Topic labels, as tag chips behind the row's expand ▸ (decision 118). */
   topics?: string[]
   /**
    * Controls that belong to the row but not to the whole-row button (a bookmark, an Open source
@@ -569,7 +636,21 @@ export interface RecordRowProps {
   hint?: string
 }
 
-/** The whole row opens the viewer: Enter or click. Rows keep `data-record-tag` so focus can return to them. */
+/** A free word (a topic) in the one chip shape: neutral tone, no glyph. Registry words use `Chip`. */
+export function TagChip({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="type-chip inline-flex items-center rounded-full border-[1.5px] border-chip-neutral-border bg-chip-neutral-bg px-2.5 py-1 whitespace-nowrap text-chip-neutral-fg">
+      {children}
+    </span>
+  )
+}
+
+/**
+ * The rich row (decision 118): two lines plus details on demand. Line 1: the type chip (`before`),
+ * the title, the status chips, the row's own controls. Line 2: the meta fields and the one-line
+ * summary, clamped to one line. Topics and `details` sit behind the expand ▸ and in the viewer.
+ * The whole row opens the viewer: Enter or click. Rows keep `data-record-tag` so focus can return to them.
+ */
 export function RecordRow({
   tag,
   title,
@@ -590,8 +671,13 @@ export function RecordRow({
   dataAttrs,
   trailing,
   hint,
+  progress,
 }: RecordRowProps) {
-  const own = !!actions
+  const [expanded, setExpanded] = React.useState(false)
+  const panelId = React.useId()
+  const hasMore = (topics && topics.length > 0) || !!details
+  const own = !!actions || hasMore
+  const line2 = [...(meta ?? []).slice(0, metaLimit), ...(summary ? [summary] : [])]
   return (
     <li
       className={cn(
@@ -599,6 +685,7 @@ export function RecordRow({
         own &&
           cn(
             'flex flex-wrap items-center rounded-2xl border bg-card text-card-foreground md:flex-nowrap',
+            hasMore && 'md:flex-wrap',
             selected ? 'border-2 border-highlight-border bg-highlight' : 'border-border'
           )
       )}
@@ -636,8 +723,8 @@ export function RecordRow({
         <div className="min-w-0 flex-1">
           <p
             className={cn(
-              'text-[13.5px] font-extrabold leading-[1.1] text-card-foreground',
-              wrap ? 'break-words' : own ? 'line-clamp-2' : 'line-clamp-1'
+              'text-[13.5px] font-extrabold leading-[1.15] text-card-foreground',
+              wrap ? 'break-words' : 'line-clamp-1'
             )}
           >
             {title}
@@ -648,41 +735,49 @@ export function RecordRow({
               </span>
             )}
           </p>
-          {meta && meta.length > 0 && (
-            <p className="line-clamp-1 text-xs leading-[1.2] text-muted-foreground">
-              {meta.slice(0, metaLimit).join(' · ')}
+          {line2.length > 0 && (
+            <p className="line-clamp-1 text-xs leading-[1.3] text-muted-foreground" data-row-line2>
+              {line2.join(' · ')}
             </p>
-          )}
-          {summary && (
-            <p className="mt-1 line-clamp-1 text-xs leading-snug text-muted-foreground">
-              {summary}
-            </p>
-          )}
-          {((topics && topics.length > 0) || details) && (
-            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-              {topics && topics.length > 0 && (
-                <ul className="flex flex-wrap gap-1" aria-label="Topics">
-                  {topics.map((t) => (
-                    <li
-                      key={t}
-                      className="rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground"
-                    >
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {details}
-            </div>
           )}
         </div>
-        {chips && (
+        {progress && progress.length > 0 && (
           <div
-            className={cn(
-              'flex shrink-0 items-center gap-2',
-              own && 'max-md:w-full max-md:flex-wrap'
-            )}
+            className="flex w-24 shrink-0 flex-col gap-1.5 max-sm:w-full max-sm:flex-row max-sm:gap-3 max-sm:[&>div]:flex-1"
+            data-row-progress
           >
+            {progress.map((bar) => (
+              <div key={bar.label}>
+                <div className="flex justify-between text-[10px] leading-none text-muted-foreground">
+                  <span className={cn('font-semibold', bar.done && 'text-status-success')}>
+                    {bar.label}
+                  </span>
+                  <span className={cn(bar.done && 'font-semibold text-status-success')}>
+                    {bar.pct}%
+                  </span>
+                </div>
+                <div
+                  className="mt-0.5 h-1 overflow-hidden rounded-full bg-muted"
+                  role="progressbar"
+                  aria-label={`${bar.label} progress`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={bar.pct}
+                >
+                  <div
+                    className={cn(
+                      'h-full rounded-full',
+                      bar.done ? 'bg-status-success' : 'bg-primary'
+                    )}
+                    style={{ width: `${bar.pct}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {chips && (
+          <div className={cn('flex shrink-0 items-center gap-1.5', own && 'max-md:flex-wrap')}>
             {chips}
           </div>
         )}
@@ -695,15 +790,58 @@ export function RecordRow({
           />
         )}
       </StoryRow>
-      {actions && (
-        <div className="flex shrink-0 items-center gap-1 pr-2 max-md:w-full max-md:justify-end max-md:pb-1">
+      {own && (
+        <div className="flex shrink-0 items-center gap-1 pr-2 max-md:w-full max-md:justify-end max-md:pb-1 md:order-none">
           {actions}
-          <ChevronRight
-            size={16}
-            strokeWidth={3}
-            aria-hidden="true"
-            className="shrink-0 text-primary max-md:hidden"
-          />
+          {hasMore && (
+            // eslint-disable-next-line no-restricted-syntax -- a small text control inside the row box
+            <button
+              type="button"
+              aria-expanded={expanded}
+              aria-controls={panelId}
+              aria-label={`${expanded ? 'Hide' : 'Show'} details of ${title}`}
+              onClick={() => setExpanded((v) => !v)}
+              data-row-expand
+              className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-full text-primary-legible hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-[44px] max-md:min-w-[44px]"
+            >
+              <ChevronRight
+                size={16}
+                strokeWidth={3}
+                aria-hidden="true"
+                className={cn(
+                  'transition-transform motion-reduce:transition-none',
+                  expanded && 'rotate-90'
+                )}
+              />
+            </button>
+          )}
+          {!hasMore && (
+            <ChevronRight
+              size={16}
+              strokeWidth={3}
+              aria-hidden="true"
+              className="shrink-0 text-primary max-md:hidden"
+            />
+          )}
+        </div>
+      )}
+      {hasMore && (
+        <div
+          id={panelId}
+          hidden={!expanded}
+          data-row-details
+          className="flex basis-full flex-col gap-1.5 border-t border-border px-3 pb-2 pt-2"
+        >
+          {topics && topics.length > 0 && (
+            <ul className="flex flex-wrap gap-1" aria-label="Topics">
+              {topics.map((t) => (
+                <li key={t}>
+                  <TagChip>{t}</TagChip>
+                </li>
+              ))}
+            </ul>
+          )}
+          {details}
         </div>
       )}
       {trailing}

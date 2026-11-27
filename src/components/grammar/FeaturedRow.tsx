@@ -21,6 +21,8 @@ export interface FeaturedRowProps {
   title: string
   cards: FeaturedCard[]
   onOpen: (tag: string) => void
+  /** Inside a closed section, whose row is the visible heading: the title stays for a screen reader. */
+  hideTitle?: boolean
   className?: string
 }
 
@@ -29,7 +31,7 @@ export interface FeaturedRowProps {
  * the highlight sticker with a star, cards three across (two on a tablet, one on a phone).
  * Each card opens the record.
  */
-export function FeaturedRow({ title, cards, onOpen, className }: FeaturedRowProps) {
+export function FeaturedRow({ title, cards, onOpen, hideTitle, className }: FeaturedRowProps) {
   if (cards.length === 0) return null
   return (
     <section
@@ -40,7 +42,7 @@ export function FeaturedRow({ title, cards, onOpen, className }: FeaturedRowProp
         className
       )}
     >
-      <div className="mb-2.5 flex items-center gap-1.5">
+      <div className={cn('mb-2.5 flex items-center gap-1.5', hideTitle && 'sr-only')}>
         <Star size={15} aria-hidden="true" className="text-primary" />
         <Heading className="type-block-title">{title}</Heading>
       </div>

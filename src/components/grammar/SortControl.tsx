@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/**
+ * The sort pill beside a list heading (owner decision 51: sort, view switch and Advanced sit beside
+ * the list heading). A list passes its own options; the menu is a listbox under the pill.
+ */
+import { ArrowUpDown } from 'lucide-react'
+import clsx from 'clsx'
+import { useState, useRef, useEffect } from 'react'
+import { Button } from '@/components/ui/button'
+import { VIEW_TOOL_CLASS } from './ViewTools'
+
+export interface SortControlProps<T extends string> {
+  value: T
+  onChange: (value: T) => void
+  options: { id: T; label: string }[]
+}
+
+export function SortControl<T extends string>({ value, onChange, options }: SortControlProps<T>) {
+  const items = options
+  const [isOpen, setIsOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setIsOpen(false)
+      }
+    }
+    if (isOpen) document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [isOpen])
+
+  const selected = items.find((o) => o.id === value)
+
+  return (
+    <div className="relative" ref={ref}>
+      <Button
+        variant="ghost"
+        onClick={() => setIsOpen(!isOpen)}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-label={`Sort: ${selected?.label ?? 'Sort'}`}
+        data-view-tool="sort"
+        className={VIEW_TOOL_CLASS}
+      >
+        <ArrowUpDown size={14} aria-hidden="true" />
+        <span className="hidden sm:inline">{selected?.label ?? 'Sort'}</span>
+      </Button>
+
+      {isOpen && (
+        <div
+          role="listbox"
+          aria-label="Sort by"
+          className="absolute top-full right-0 mt-1 w-40 bg-popover overflow-hidden z-50 glass-panel rounded-2xl"
+        >
+          {items.map((option) => (
+            <Button
+              variant="ghost"
+              key={option.id}
+              role="option"
+              aria-selected={value === option.id}
+              onClick={() => {
+                onChange(option.id)
+                setIsOpen(false)
+              }}
+              className={clsx(
+                'w-full text-left px-3 py-2 text-xs hover:bg-muted/50 transition-colors border-b border-border last:border-0',
+                value === option.id ? 'text-primary bg-muted/30' : 'text-muted-foreground'
+              )}
+            >
+              {option.label}
+            </Button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

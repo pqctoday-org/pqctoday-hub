@@ -12,6 +12,8 @@ const HANDOFF_WORDS: Record<Exclude<ChipFamily, 'category'>, string[]> = {
   // Trust is the Library's word for its trust score (4.229 design round): "Trust 84".
   source: ['Authoritative source', 'Reviewed', 'Not yet reviewed', 'Confidence', 'Trust'],
   freshness: ['New', 'Updated', 'Verified'],
+  // Added 4.229 for the Compliance page: the source's PQC requirement level.
+  pqcStatus: ['Required', 'Expected', 'Guidance', 'Not required', 'Not recorded'],
   howItRuns: ['Real cryptography', 'Protocol model', 'Calculator', 'Simulation', 'Sandbox only'],
   outputKind: [
     'Scenario model',
@@ -39,7 +41,7 @@ describe('chip registry', () => {
   it('holds the ten families with exactly the handoff words', () => {
     for (const [family, words] of Object.entries(HANDOFF_WORDS))
       expect(Object.keys(CHIP_FAMILIES[family as ChipFamily]), family).toEqual(words)
-    expect(Object.keys(CHIP_FAMILIES)).toHaveLength(11) // ten families, family 6 in two parts
+    expect(Object.keys(CHIP_FAMILIES)).toHaveLength(12) // ten handoff families (family 6 in two parts), plus pqcStatus (11, added 4.229)
   })
 
   it('never has an all-caps word, and writes Unknown in sentence case', () => {

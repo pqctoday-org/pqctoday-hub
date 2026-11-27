@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * What a Library document shows in a shared Record row (and card): everything the 4.228.2 card
- * carried, composed for the grammar's rich row. The ID, publisher, date, size and reading time
- * are the meta line; the summary and the source process follow; topics, urgency and revisions are
- * the topic chips; lifecycle, Trust and freshness are the chips; the review status, the bookmark
- * and the Open source link are the row's own controls.
+ * carried, composed for the grammar's two-line rich row (decision 118). Line 1: type chip, title,
+ * New/Updated and lifecycle chips, the bookmark and Open source. Line 2: ID, publisher, date and
+ * the one-line summary. Behind the expand: topics, urgency and revisions as tag chips, Trust, the
+ * review status, the size and the source process.
  */
 import { Bookmark, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -46,23 +46,28 @@ export function libraryTopicsOf(item: LibraryItem): string[] {
   return out
 }
 
+/** Line 1's status chips (decision 118): the New or Updated mark and the lifecycle. */
 export function LibraryRowChips({ item }: { item: LibraryItem }) {
   const fresh = libraryFreshnessChip(item)
-  const trust = trustInfo(item.referenceId)
   return (
     <>
       {fresh && <Chip {...fresh} />}
       <Chip {...libraryLifecycleChip(item)} />
-      {trust.score != null && (
-        <Chip
-          family="source"
-          word="Trust"
-          value={trust.score}
-          title="Trust score: how well this catalog record is sourced and checked. It does not say how mature the document is."
-        />
-      )}
     </>
   )
+}
+
+/** The Trust chip: behind the row's expand and in the card. */
+export function LibraryTrustChip({ item }: { item: LibraryItem }) {
+  const trust = trustInfo(item.referenceId)
+  return trust.score != null ? (
+    <Chip
+      family="source"
+      word="Trust"
+      value={trust.score}
+      title="Trust score: how well this catalog record is sourced and checked. It does not say how mature the document is."
+    />
+  ) : null
 }
 
 export function LibraryRowActions({
@@ -77,7 +82,6 @@ export function LibraryRowActions({
   const source = resolveLibrarySourceAction(item)
   return (
     <>
-      <ReviewedBadge domain="library" entityId={item.referenceId} showUnreviewed={false} compact />
       <Button
         type="button"
         variant="ghost"
@@ -125,28 +129,37 @@ export function libraryRichRow(
   const cms = cmsSourceRole(item)
   return {
     before: item.documentType ? <Chip family="category" word={item.documentType} /> : null,
-    meta: [
-      item.referenceId,
-      libraryIssuer(item),
-      libraryDateText(item),
-      weight?.label ?? '',
-    ].filter(Boolean),
-    metaLimit: 4,
+    meta: [item.referenceId, libraryIssuer(item), libraryDateText(item)].filter(Boolean),
+    metaLimit: 3,
     summary: item.shortDescription?.trim() || MISSING_REVIEWED_SUMMARY,
     details: (
-      <p
-        data-testid="library-row-process"
-        className="line-clamp-1 text-[11px] leading-snug text-muted-foreground"
-      >
-        <span className="font-semibold">Source process:</span> {process}
-        {needsScopeVerification(item) && (
-          <span className="font-semibold text-warning-legible">
-            {' '}
-            · Scope-sensitive — verify the official source.
-          </span>
-        )}
-        {cms && ` · RFC ${cms.number}: ${cms.role}`}
-      </p>
+      <>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <LibraryTrustChip item={item} />
+          <ReviewedBadge
+            domain="library"
+            entityId={item.referenceId}
+            showUnreviewed={false}
+            compact
+          />
+          {weight?.label && (
+            <span className="type-small text-muted-foreground">{weight.label}</span>
+          )}
+        </div>
+        <p
+          data-testid="library-row-process"
+          className="line-clamp-1 text-[11px] leading-snug text-muted-foreground"
+        >
+          <span className="font-semibold">Source process:</span> {process}
+          {needsScopeVerification(item) && (
+            <span className="font-semibold text-warning-legible">
+              {' '}
+              · Scope-sensitive — verify the official source.
+            </span>
+          )}
+          {cms && ` · RFC ${cms.number}: ${cms.role}`}
+        </p>
+      </>
     ),
     topics: libraryTopicsOf(item),
     chips: <LibraryRowChips item={item} />,

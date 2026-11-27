@@ -23,6 +23,8 @@ export interface RecordStripProps extends BlockStateProps {
   count?: string
   /** "See all": the page's own list of what the strip holds. */
   onSeeAll?: () => void
+  /** Inside a closed section, whose row is the visible heading: the title stays for a screen reader. */
+  hideTitle?: boolean
   className?: string
 }
 
@@ -37,12 +39,14 @@ export function RecordStrip({
   onOpen,
   count,
   onSeeAll,
+  hideTitle,
   className,
   ...frame
 }: RecordStripProps) {
   return (
     <BlockFrame
       title={title}
+      hideTitle={hideTitle}
       className={className}
       aside={
         <>

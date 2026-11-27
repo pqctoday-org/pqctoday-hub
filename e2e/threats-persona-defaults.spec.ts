@@ -127,9 +127,9 @@ test('desktop Threats cards and the record viewer do not spill at supported widt
     await expect(page.getByRole('heading', { name: /Quantum Threats/i })).toBeVisible({
       timeout: 15000,
     })
-    await page.getByRole('button', { name: 'Cards', exact: true }).click()
-    await expect(page.getByRole('button', { name: 'Cards', exact: true })).toHaveAttribute(
-      'aria-pressed',
+    await page.getByRole('radio', { name: 'Cards', exact: true }).click()
+    await expect(page.getByRole('radio', { name: 'Cards', exact: true })).toHaveAttribute(
+      'aria-checked',
       'true'
     )
 
@@ -167,10 +167,10 @@ test('desktop Threats controls complete the core journey from the keyboard', asy
   })
 
   // The cards / table switch is a pair of facet pills.
-  const cards = page.getByRole('button', { name: 'Cards', exact: true })
+  const cards = page.getByRole('radio', { name: 'Cards', exact: true })
   await cards.focus()
   await page.keyboard.press('Enter')
-  await expect(cards).toHaveAttribute('aria-pressed', 'true')
+  await expect(cards).toHaveAttribute('aria-checked', 'true')
 
   // A card's one action opens the record viewer.
   const opener = page
@@ -192,10 +192,10 @@ test('desktop Threats controls complete the core journey from the keyboard', asy
   await page.keyboard.press('Escape')
   await expect(viewer).toHaveCount(0)
 
-  const table = page.getByRole('button', { name: 'Table', exact: true })
+  const table = page.getByRole('radio', { name: 'Table', exact: true })
   await table.focus()
   await page.keyboard.press('Enter')
-  await expect(table).toHaveAttribute('aria-pressed', 'true')
+  await expect(table).toHaveAttribute('aria-checked', 'true')
 
   // A severity tile filters the table and says it is pressed.
   const critical = page.getByRole('button', { name: /Critical/ }).first()

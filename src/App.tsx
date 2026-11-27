@@ -31,6 +31,10 @@ const P11ShimGate = import.meta.env.DEV
 const KmipShimGate = import.meta.env.DEV
   ? lazyWithRetry(() => import('./dev-gate/KmipShimGate'))
   : null
+// The grammar's consistency sheet: every shared part in every variant (development only).
+const GrammarGallery = import.meta.env.DEV
+  ? lazyWithRetry(() => import('./dev-gate/GrammarGallery'))
+  : null
 
 // Lazy load route components with automatic retry on chunk fetch failures
 const TimelineView = lazyWithRetry(() =>
@@ -319,6 +323,7 @@ function App() {
       </Route>
       {P11ShimGate && <Route path="dev-gate/p11-shim" element={<P11ShimGate />} />}
       {KmipShimGate && <Route path="dev-gate/kmip-shim" element={<KmipShimGate />} />}
+      {GrammarGallery && <Route path="dev-gate/grammar" element={<GrammarGallery />} />}
       <Route
         path="openssl"
         element={

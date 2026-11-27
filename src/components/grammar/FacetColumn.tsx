@@ -17,6 +17,8 @@ export interface FacetColumnItem {
   mark?: React.ReactNode
   /** Put forward for the reader's role: a star before the label, always visible, with its note as the hover text. */
   emphasis?: boolean
+  /** Small muted lines under the row (what a region holds). Optional; a row without it looks as before. */
+  detail?: React.ReactNode
 }
 
 export interface FacetColumnGroup {
@@ -68,28 +70,30 @@ function Group({ group }: { group: FacetColumnGroup }) {
       </button>
       <div id={bodyId} hidden={!open} className="flex flex-col gap-1.5">
         {group.items?.map((it) => (
-          <FacetPill
-            key={it.id}
-            block
-            label={it.label}
-            count={it.count}
-            icon={
-              it.mark || it.emphasis ? (
-                <>
-                  {it.emphasis && (
-                    <span data-facet-emphasis>
-                      <Star size={12} aria-hidden="true" className="fill-primary text-primary" />
-                      <span className="sr-only">For your role</span>
-                    </span>
-                  )}
-                  {it.mark}
-                </>
-              ) : undefined
-            }
-            title={it.title}
-            pressed={it.pressed}
-            onToggle={it.onToggle}
-          />
+          <div key={it.id} className="flex flex-col gap-0.5" data-facet-item={it.id}>
+            <FacetPill
+              block
+              label={it.label}
+              count={it.count}
+              icon={
+                it.mark || it.emphasis ? (
+                  <>
+                    {it.emphasis && (
+                      <span data-facet-emphasis>
+                        <Star size={12} aria-hidden="true" className="fill-primary text-primary" />
+                        <span className="sr-only">For your role</span>
+                      </span>
+                    )}
+                    {it.mark}
+                  </>
+                ) : undefined
+              }
+              title={it.title}
+              pressed={it.pressed}
+              onToggle={it.onToggle}
+            />
+            {it.detail && <div className="type-small px-3 text-muted-foreground">{it.detail}</div>}
+          </div>
         ))}
         {group.children}
       </div>

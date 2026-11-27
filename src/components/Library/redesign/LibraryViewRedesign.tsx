@@ -45,7 +45,6 @@ import { LIBRARY_CSV_COLUMNS } from '@/utils/csvExportConfigs'
 import {
   LIBRARY_SEARCH_SORT_OPTIONS,
   LIBRARY_SORT_OPTIONS,
-  SortControl,
   type SortOption,
 } from '@/components/Library/SortControl'
 import { libraryDefaultSortForPersona } from '@/data/libraryPersonaConfig'
@@ -90,7 +89,6 @@ import {
   CardGrid,
   DataTable,
   FacetColumn,
-  FacetPill,
   FacetStrip,
   FeaturedRow,
   FilterRow,
@@ -99,8 +97,12 @@ import {
   PageHeader,
   RecordList,
   RecordStrip,
-  RoleButton,
+  ListPage,
+  SortControl,
   StatTiles,
+  ViewSwitch,
+  ViewToggle,
+  type ShapeSection,
   slugify,
   type BlockStatus,
   type DataColumn,
@@ -112,6 +114,7 @@ import { libraryLifecycleChip } from './libraryChips'
 import {
   LibraryRowActions,
   LibraryRowChips,
+  LibraryTrustChip,
   libraryDateText,
   libraryIssuer,
   libraryRichRow,
@@ -846,31 +849,38 @@ export function LibraryViewRedesign({
         : []
     )
     .map((t) => ({ slug: t.slug, label: t.name, count: t.count }))
+  // ── The ONE filter row (decision 114): lens pills, type pills (the rest behind More filters), search ──
+  const librarySearch = {
+    value: filterText,
+    onChange: setFilterText,
+    label: 'Search library',
+  }
+  const onTypeChange = (slug: string | null) => {
+    const next = new URLSearchParams(params)
+    if (slug) next.set('type', slug)
+    else next.delete('type')
+    setParams(next, { replace: true })
+  }
   const typeRow = (
     <FilterRow
       facetKey="type"
       label="Type"
-      extra={
-        <FacetPill
-          label={QUICK_VIEW_LABELS.get('new')!}
-          count={pipeline.purposeCounts.new}
-          pressed={quickView === 'new'}
-          onToggle={(on) => setParam('qv', on ? 'new' : null)}
-        />
-      }
+      lens={lensBar}
+      maxVisible={1}
       facets={typeFacets}
       value={activeDocType ? slugify(activeDocType) : null}
-      onFacetChange={(slug) => {
-        const next = new URLSearchParams(params)
-        if (slug) next.set('type', slug)
-        else next.delete('type')
-        setParams(next, { replace: true })
-      }}
-      search={{
-        value: filterText,
-        onChange: setFilterText,
-        label: 'Search library',
-      }}
+      onFacetChange={onTypeChange}
+      search={librarySearch}
+    />
+  )
+  // The Filters sheet (phones) holds the lens, the type pills, the quick views and the column.
+  const sheetTypeRow = (
+    <FilterRow
+      facetKey="type"
+      label="Type"
+      facets={typeFacets}
+      value={activeDocType ? slugify(activeDocType) : null}
+      onFacetChange={onTypeChange}
     />
   )
 
@@ -1031,12 +1041,29 @@ export function LibraryViewRedesign({
   ]
   const facetColumn = <FacetColumn groups={facetGroups} />
 
+  const quickStrip = (
+    <FacetStrip
+      label="Quick views"
+      items={[
+        { id: 'all', label: 'All documents', count: pipeline.purposeCounts.all },
+        ...quickViews,
+      ].map((q) => ({
+        id: q.id,
+        label: q.label,
+        count: q.count,
+        pressed: quickView === q.id,
+        onToggle: (on: boolean) => setParam('qv', on && q.id !== 'all' ? q.id : null),
+      }))}
+    />
+  )
+
   const filtersSheet = (
     <FilterDrawer
       filterContent={
         <>
           {lensBar}
-          {typeRow}
+          {sheetTypeRow}
+          {quickStrip}
           {facetColumn}
         </>
       }
@@ -1081,30 +1108,26 @@ export function LibraryViewRedesign({
     bookmarked: libraryBookmarks.includes(item.referenceId),
     onToggle: toggleLibraryBookmark,
   })
-  const viewChoices: { id: ViewMode; label: string }[] = [
-    { id: 'rows', label: 'Rows' },
-    { id: 'cards', label: 'Cards' },
-    { id: 'table', label: 'Table' },
+  const viewChoices: { value: ViewMode; label: string }[] = [
+    { value: 'rows', label: 'Rows' },
+    { value: 'cards', label: 'Cards' },
+    { value: 'table', label: 'Table' },
   ]
+  // View tools (sort, the view switch, Advanced search) have their own look, not the filter pills'.
   const documentsTools = (
     <>
       <SortControl value={sortBy} onChange={(s) => setParam('sort', s)} options={sortOptions} />
-      <div role="group" aria-label="View" className="flex gap-1">
-        {viewChoices.map((v) => (
-          <FacetPill
-            key={v.id}
-            label={v.label}
-            pressed={view === v.id}
-            onToggle={() => setParam('view', v.id === 'rows' ? null : v.id)}
-          />
-        ))}
-      </div>
-      <FacetPill
+      <ViewSwitch
+        options={viewChoices}
+        value={view}
+        onChange={(v) => setParam('view', v === 'rows' ? null : v)}
+      />
+      <ViewToggle
         label="Advanced search"
         icon={<SlidersHorizontal size={13} aria-hidden="true" />}
         iconOnlyOnPhone
         pressed={advancedOpen}
-        onToggle={() => setAdvancedOpen((o) => !o)}
+        onToggle={setAdvancedOpen}
       />
     </>
   )
@@ -1172,6 +1195,7 @@ export function LibraryViewRedesign({
           <div className="flex flex-wrap items-center gap-1.5">
             {item.documentType && <Chip family="category" word={item.documentType} />}
             <LibraryRowChips item={item} />
+            <LibraryTrustChip item={item} />
           </div>
         ),
         body: (
@@ -1235,118 +1259,110 @@ export function LibraryViewRedesign({
     next.set('prefs', 'off')
     setParams(next, { replace: true })
   }
-  const quickStrip = (
-    <FacetStrip
-      label="Quick views"
-      items={[
-        { id: 'all', label: 'All documents', count: pipeline.purposeCounts.all },
-        ...quickViews,
-      ].map((q) => ({
-        id: q.id,
-        label: q.label,
-        count: q.count,
-        pressed: quickView === q.id,
-        onToggle: (on: boolean) => setParam('qv', on && q.id !== 'all' ? q.id : null),
-      }))}
-    />
-  )
 
-  return (
-    <div className={cn('animate-fade-in flex flex-col gap-2 pb-24', phoneGutter)}>
-      {!simEmbed && (
-        <PageHeader
-          eyebrow="Library"
-          title="PQC Library"
-          summary="The standards, drafts and guidance that define post-quantum cryptography."
-          caption={`${libraryCorpusHealth.active} active${
+  const header = simEmbed ? null : (
+    <PageHeader
+      eyebrow="Library"
+      title="PQC Library"
+      summary="The standards, drafts and guidance that define post-quantum cryptography."
+      count={{
+        value: recordCount,
+        unit: 'records',
+        // The corpus health moves into the count chip's hover note (no caption line above the list).
+        title: [
+          `${libraryCorpusHealth.active} active${
             libraryCorpusHealth.deprecated > 0
               ? ` · ${libraryCorpusHealth.deprecated} deprecated`
               : ''
-          }`}
-          captionTitle={
-            libraryCorpusHealth.reasonCounts.length > 0
-              ? `Why: ${libraryCorpusHealth.reasonCounts.map((r) => `${r.reason} (${r.count})`).join(', ')}`
-              : undefined
-          }
-          count={{ value: recordCount, unit: 'records' }}
-          forYou={forYou}
-          titleClassName="page-title"
-        />
-      )}
+          }`,
+          libraryCorpusHealth.reasonCounts.length > 0
+            ? `Why: ${libraryCorpusHealth.reasonCounts.map((r) => `${r.reason} (${r.count})`).join(', ')}`
+            : '',
+        ]
+          .filter(Boolean)
+          .join('. '),
+      }}
+      forYou={forYou}
+      titleClassName="page-title"
+    />
+  )
 
-      {deepLinkNotice && (
-        <DeepLinkNotice
-          kind={deepLinkNotice.kind}
-          message={deepLinkNotice.message}
-          onUndo={deepLinkNotice.undoParams ? undoWidening : undefined}
-          onDismiss={dismissDeepLinkNotice}
-        />
-      )}
-
-      {isPhone ? (
-        <>
-          <div className="mt-1 flex items-center gap-1.5">{filtersSheet}</div>
-          <FilterRow
-            facetKey="q"
-            facets={[]}
-            value={null}
-            onFacetChange={() => {}}
-            search={{ value: filterText, onChange: setFilterText, label: 'Search library' }}
-          />
-          {quickStrip}
-        </>
-      ) : (
-        <>
-          <div className="mt-2.5">{lensBar}</div>
-          {typeRow}
-        </>
-      )}
-
-      {activeFilterChips.length > 0 && (
-        <div role="group" aria-label="Active filters" className="flex flex-wrap items-center gap-2">
-          {activeFilterChips.map((chip) => (
-            <FacetPill key={chip.id} label={chip.label} pressed onToggle={chip.onClear} />
-          ))}
-          <RoleButton emphasis="quiet" dense onClick={resetFilters}>
-            Clear filters
-          </RoleButton>
-        </div>
-      )}
-
-      {!simEmbed && <ChangedSinceSaved placement="library" />}
-
-      {showOnlyLibraryBookmarks && !simEmbed && <EvidenceBundlePanel placement="library" />}
-      {showOnlyLibraryBookmarks && !simEmbed && <BookmarksToCollection />}
-
-      <StatTiles
-        title="At a glance"
-        hideTitle={false}
-        aside="standards and documents"
-        description="Purpose views are pqctoday browsing aids derived from catalog metadata and categories; they are not classifications assigned by the publishers."
-        status={shownStatus?.glance}
-        onRetry={() => setShownStatus(undefined)}
-        tiles={tiles}
-        className="mt-3"
-      />
-
-      <div className="mt-3 grid gap-4 lg:grid-cols-[224px_minmax(0,1fr)]">
-        {!isPhone && <aside aria-label="Filter the documents">{facetColumn}</aside>}
-        <div className="flex min-w-0 flex-col gap-2">
-          {view === 'table' ? tableBlock : view === 'cards' ? cardsBlock : rowsBlock}
-          {view === 'cards' && documentsStatus !== 'error' && total > 0 && (
-            <ListFooter
-              shown={Math.min(cardsShown, total)}
-              total={total}
-              onShowMore={() => setCardsShown((n) => n + 25)}
+  const notice =
+    deepLinkNotice || !simEmbed ? (
+      <>
+        {deepLinkNotice && (
+          <div data-notice>
+            <DeepLinkNotice
+              kind={deepLinkNotice.kind}
+              message={deepLinkNotice.message}
+              onUndo={deepLinkNotice.undoParams ? undoWidening : undefined}
+              onDismiss={dismissDeepLinkNotice}
             />
-          )}
-        </div>
-      </div>
+          </div>
+        )}
+        {!simEmbed && (
+          <div data-notice className="empty:hidden">
+            <ChangedSinceSaved placement="library" />
+          </div>
+        )}
+      </>
+    ) : null
 
-      {!simEmbed && recentlyChanged.length > 0 && (
+  // Phone: one row, the Filters sheet and the search; everything else is in the sheet.
+  const filters = isPhone ? (
+    <div data-filter-part className="flex items-center gap-1.5">
+      {filtersSheet}
+      <div className="min-w-0 flex-1">
+        <FilterRow
+          facetKey="q"
+          facets={[]}
+          value={null}
+          onFacetChange={() => {}}
+          search={librarySearch}
+        />
+      </div>
+    </div>
+  ) : (
+    typeRow
+  )
+
+  const tilesBlock = (
+    <StatTiles
+      title="At a glance"
+      hideTitle={false}
+      aside="standards and documents"
+      info="Purpose views are pqctoday browsing aids derived from catalog metadata and categories; they are not classifications assigned by the publishers."
+      status={shownStatus?.glance}
+      onRetry={() => setShownStatus(undefined)}
+      tiles={tiles}
+    />
+  )
+
+  const main = (
+    <>
+      {view === 'table' ? tableBlock : view === 'cards' ? cardsBlock : rowsBlock}
+      {view === 'cards' && documentsStatus !== 'error' && total > 0 && (
+        <ListFooter
+          shown={Math.min(cardsShown, total)}
+          total={total}
+          onShowMore={() => setCardsShown((n) => n + 25)}
+        />
+      )}
+    </>
+  )
+
+  const sections: ShapeSection[] = []
+  if (!simEmbed && recentlyChanged.length > 0)
+    sections.push({
+      id: 'recently-changed',
+      title: 'Recently changed',
+      summary: 'New and updated documents, newest first',
+      count: `${pipeline.activityItems.length} docs`,
+      defaultOpen: true,
+      content: (
         <RecordStrip
           title="Recently changed"
-          className="mt-3"
+          hideTitle
           count={`${pipeline.activityItems.length} docs`}
           onSeeAll={seeAllNew}
           onOpen={(tag) => openDetail(tag.slice(4))}
@@ -1366,12 +1382,19 @@ export function LibraryViewRedesign({
             }
           })}
         />
-      )}
-
-      {!simEmbed && personaLabel && startPicks.length > 0 && (
+      ),
+    })
+  if (!simEmbed && personaLabel && startPicks.length > 0)
+    sections.push({
+      id: 'start-here',
+      title: `Start here — picked for ${personaLabel}`,
+      summary: 'Three documents to read first in your role',
+      count: Math.min(3, startPicks.length),
+      defaultOpen: true,
+      content: (
         <FeaturedRow
           title={`Start here — picked for ${personaLabel}`}
-          className="mt-3"
+          hideTitle
           onOpen={(tag) => openDetail(tag.slice(4))}
           cards={startPicks.map((pick) => {
             const item = libraryData.find((i) => i.referenceId === pick.referenceId)
@@ -1391,16 +1414,45 @@ export function LibraryViewRedesign({
             }
           })}
         />
-      )}
+      ),
+    })
+  if (showOnlyLibraryBookmarks && !simEmbed)
+    sections.push({
+      id: 'saved-documents',
+      title: 'Your saved documents',
+      summary: 'Bundle them as evidence or add them to a collection',
+      count: pipeline.purposeCounts.bookmarked,
+      defaultOpen: true,
+      content: (
+        <>
+          <EvidenceBundlePanel placement="library" />
+          <BookmarksToCollection />
+        </>
+      ),
+    })
 
-      <LibraryRecordViewer
-        item={detailItem}
-        onClose={closeDetail}
-        onOpenRef={openDetail}
-        onToggleBookmark={toggleLibraryBookmark}
-        bookmarked={detailItem ? libraryBookmarks.includes(detailItem.referenceId) : undefined}
-      />
-    </div>
+  return (
+    <ListPage
+      className={cn('animate-fade-in pb-24', phoneGutter)}
+      header={header}
+      notice={notice}
+      filters={filters}
+      activeFilters={{ filters: activeFilterChips, onClearAll: resetFilters }}
+      tiles={tilesBlock}
+      facets={isPhone ? undefined : facetColumn}
+      facetsLabel="Filter the documents"
+      main={main}
+      sections={sections}
+      viewer={
+        <LibraryRecordViewer
+          item={detailItem}
+          onClose={closeDetail}
+          onOpenRef={openDetail}
+          onToggleBookmark={toggleLibraryBookmark}
+          bookmarked={detailItem ? libraryBookmarks.includes(detailItem.referenceId) : undefined}
+        />
+      }
+    />
   )
 }
 

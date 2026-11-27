@@ -8,6 +8,8 @@ export interface ChoiceChipOption {
   label: string
   /** A hover note on the chip. */
   title?: string
+  /** A small icon before the label (decorative; the label names the chip). */
+  icon?: React.ReactNode
   /** A chip or word after the label (for example how the option runs). */
   marker?: React.ReactNode
   /** `data-testid` of this chip, for a page's own checks. */
@@ -98,6 +100,11 @@ export function ChoiceChips({
               }}
               {...(disabled ? ({ disabled: true } as object) : {})}
             >
+              {o.icon && (
+                <span aria-hidden="true" className="mr-1.5 inline-flex align-middle">
+                  {o.icon}
+                </span>
+              )}
               {o.label}
               {o.suffix && (
                 <>
