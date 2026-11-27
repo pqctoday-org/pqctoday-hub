@@ -239,7 +239,18 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
     // forms the page merely tolerates.
     // `rq` = Replace-tab filter text, `facet` = its facets
     // (`pqc:available,certified:linked`; see replaceTabParams.ts).
-    queryKeys: ['tab', 'product', 'productIds', 'domain', 'vendor', 'open', 'share', 'rq', 'facet', 'support'],
+    queryKeys: [
+      'tab',
+      'product',
+      'productIds',
+      'domain',
+      'vendor',
+      'open',
+      'share',
+      'rq',
+      'facet',
+      'support',
+    ],
     description: 'Migrate catalog',
   },
   {
