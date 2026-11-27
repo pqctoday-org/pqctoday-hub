@@ -100,6 +100,10 @@
   --color-chip: hsl(var(--chip));
   --color-chip-foreground: hsl(var(--chip-foreground));
   --color-ribbon: hsl(var(--ribbon));
+  /* Hover and secondary-text tokens of the boards: --pri-h, --mut2 and --fg2. */
+  --color-primary-hover: hsl(var(--primary-hover));
+  --color-muted-strong: hsl(var(--muted-strong));
+  --color-fg2: hsl(var(--fg2));
   --color-logo-tile: hsl(var(--logo-tile));
   /* Overlay behind modals and drawers: use as `bg-scrim/60`. */
   --color-scrim: hsl(var(--scrim));
@@ -488,6 +492,10 @@
     /* The tile the brand logo sits on: the pale ground #F8FAFC the light logo was drawn on.
        Dark mode uses the dark logo on its own navy (see .dark). */
     --logo-tile: 210 40% 98%;
+    /* Board tokens the build lacked: --pri-h (primary hover, darker), --mut2 (hover fill) and --fg2 (secondary text). */
+    --primary-hover: 190 76.3% 18.2%; /* #0B4652 */
+    --muted-strong: 201.8 45.8% 90.6%; /* #DCEAF2 */
+    --fg2: 33.7 9.8% 32.2%; /* #5A534A */
   }
 
   /* Dark Mode Overrides */
@@ -617,6 +625,9 @@
     --caution-foreground: 37.9 75.7% 77.5%; /* #F1D19A */
     --scrim: 197 45% 5%; /* overlay behind modals and drawers: deeper than the ground */
     --logo-tile: 222 74% 10.6%; /* #07132F the dark logo's own navy ground */
+    --primary-hover: 185.3 55.6% 71.8%; /* #8FD8DF */
+    --muted-strong: 195 36.7% 19.2%; /* #1F3A43 */
+    --fg2: 189.5 18.8% 80.2%; /* #C3D3D6 */
   }
 
   /* On screen: render as transparent block so report content is visible.
@@ -852,6 +863,9 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-family-sans);
+    /* The boards' base text: 14 px on a 1.45 line. Parts that set their own size are unaffected. */
+    font-size: 14px;
+    line-height: 1.45;
     height: auto;
     width: 100%;
     overflow-x: hidden;

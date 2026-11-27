@@ -213,7 +213,7 @@ export function PageTabBar({
       role="tablist"
       aria-label={label}
       data-page-part="C"
-      className={cn('flex gap-1 overflow-x-auto border-b border-border', className)}
+      className={cn('flex gap-0.5 overflow-x-auto border-b border-border', className)}
     >
       {visible.map((t, i) => {
         const selected = t.slug === value
@@ -235,8 +235,12 @@ export function PageTabBar({
             onClick={() => onChange(t.slug)}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
-              'min-h-[44px] shrink-0 whitespace-nowrap px-4 type-button border-b-[3px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
-              selected ? 'border-primary text-heading' : 'border-transparent text-muted-foreground'
+              // The board's tab: 13 px, 800, 39 px high (44 px on a phone); the chosen tab is ink text
+              // over a 3 px violet underline, the others are the secondary text colour.
+              'min-h-[39px] shrink-0 whitespace-nowrap px-3 py-2 font-sans text-[13px] font-extrabold leading-tight max-md:min-h-[44px] border-b-[3px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+              selected
+                ? 'border-highlight-border text-foreground'
+                : 'border-transparent text-fg2 hover:text-foreground'
             )}
           >
             {t.label}

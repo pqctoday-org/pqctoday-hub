@@ -13,10 +13,10 @@
  * adapter (`relatedAdapter.tsx`) when the record brings no `related` list of its own.
  */
 import * as React from 'react'
-import { MoreHorizontal } from 'lucide-react'
+import { MoreHorizontal, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
-import { StickerCard } from '@/components/storybook'
+import { StoryRow } from '@/components/storybook'
 import { labelFor } from '@/data/recordTypes'
 import { Chip, type ChipProps } from './Chip'
 import { ProvenanceLine, type ProvenanceLineProps } from './FixedLines'
@@ -148,6 +148,81 @@ export function RecordViewer({
     return I ? <I size={14} aria-hidden="true" /> : null
   }
 
+  const actions = (
+    <div
+      className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border px-4 py-3"
+      data-slot="V9"
+    >
+      <RoleButton
+        dense
+        className="max-md:min-h-[44px]"
+        emphasis="primary"
+        onClick={() => onCopyLink(R.tag)}
+      >
+        {icon('copyLink')}
+        {verbLabel('copyLink')}
+      </RoleButton>
+      {onSave && (
+        <RoleButton
+          dense
+          className="max-md:min-h-[44px]"
+          aria-pressed={saved ?? R.saved}
+          onClick={() => onSave(R.tag)}
+        >
+          {icon('save')}
+          {verbLabel('save')}
+        </RoleButton>
+      )}
+      <RoleButton
+        dense
+        className="max-md:min-h-[44px]"
+        onClick={() => {
+          onAskAssistant(R.tag)
+          // One right panel: the Assistant takes the viewer's place and offers the way back.
+          useRecordReturnStore.getState().begin({
+            tag: R.tag,
+            title: R.title ?? R.tag,
+            path: `${window.location.pathname}${window.location.search}`,
+          })
+        }}
+      >
+        {icon('ask')}
+        {verbLabel('ask')}
+      </RoleButton>
+      {(onEndorse || onFlag) && (
+        <div className="relative">
+          <RoleButton
+            dense
+            className="max-md:min-h-[44px]"
+            aria-haspopup="menu"
+            aria-expanded={menu}
+            aria-label="More actions"
+            onClick={() => setMenu((v) => !v)}
+          >
+            <MoreHorizontal size={16} aria-hidden="true" />
+          </RoleButton>
+          {menu && (
+            <div
+              role="menu"
+              className="absolute bottom-full left-0 z-10 mb-1 flex flex-col rounded-2xl border border-border bg-popover p-1"
+            >
+              {onEndorse && (
+                <RoleButton emphasis="quiet" dense role="menuitem" onClick={() => onEndorse(R.tag)}>
+                  {verbLabel('endorse')}
+                </RoleButton>
+              )}
+              {onFlag && (
+                <RoleButton emphasis="quiet" dense role="menuitem" onClick={() => onFlag(R.tag)}>
+                  {verbLabel('flag')}
+                </RoleButton>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+
   return (
     <aside
       ref={panel}
@@ -157,24 +232,45 @@ export function RecordViewer({
       data-expanded={expanded || undefined}
       style={{ ['--viewer-cap' as string]: CAP }}
       className={cn(
-        'flex flex-col bg-card text-card-foreground',
-        // Desktop: the right-hand drawer, one width.
-        'md:fixed md:inset-y-0 md:right-0 md:z-panel md:w-[min(520px,100vw)] md:border-l-2 md:border-ink',
+        // The board's sticker card: 2 px ink outline, 24 px corners, the flat 6 px edge underneath.
+        'flex flex-col overflow-hidden bg-card text-card-foreground border-2 border-ink shadow-[0_6px_0_hsl(var(--edge))] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        // Desktop: a card at the right edge, 480 px wide, 12 px in from the screen.
+        'md:fixed md:inset-y-3 md:right-3 md:z-panel md:w-[min(480px,calc(100vw-1.5rem))] md:rounded-3xl',
         // Phone: a bottom sheet, capped, or the whole screen once expanded.
-        'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-panel max-md:rounded-t-3xl max-md:border-t-2 max-md:border-ink',
+        'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-panel max-md:rounded-t-3xl max-md:border-b-0 max-md:shadow-none',
         expanded ? 'max-md:top-0 max-md:rounded-none' : 'max-md:max-h-[var(--viewer-cap)]',
         className
       )}
     >
-      {/* Title row and actions never scroll away. */}
-      <div className="shrink-0 border-b border-border p-3" data-slot="title-row">
-        <div className="flex flex-wrap items-center gap-2" data-slot="V1">
-          <Chip family="category" word={R.typeLabel} />
-          {R.status && <Chip {...R.status} />}
-          {R.chips?.map((c) => (
-            <Chip key={`${c.family}-${c.word}`} {...c} />
-          ))}
-          <code className="type-code text-muted-foreground">{R.tag}</code>
+      {/* Title row never scrolls away; the actions are pinned at the bottom. */}
+      <div className="shrink-0 px-4 pb-1 pt-3.5" data-slot="title-row">
+        <div className="flex items-start gap-2">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2" data-slot="V1">
+            <Chip family="category" word={R.typeLabel} />
+            {R.status && <Chip {...R.status} />}
+            {R.chips?.map((c) => (
+              <Chip key={`${c.family}-${c.word}`} {...c} />
+            ))}
+            <code className="type-code text-muted-foreground">{R.tag}</code>
+          </div>
+          <RoleButton
+            emphasis="quiet"
+            dense
+            className="-mt-1.5 shrink-0 px-2 max-md:min-h-[44px] md:hidden"
+            onClick={() => setExpanded((v) => !v)}
+            aria-pressed={expanded}
+          >
+            {verbLabel('expand')}
+          </RoleButton>
+          <RoleButton
+            emphasis="quiet"
+            dense
+            className="-mr-2 -mt-1.5 shrink-0 px-2 max-md:min-h-[44px]"
+            onClick={onClose}
+          >
+            <X size={16} aria-hidden="true" />
+            {verbLabel('close')}
+          </RoleButton>
         </div>
         <Heading level={2} className="type-section-title mt-1" data-slot="V2">
           {R.title ?? R.tag}
@@ -202,100 +298,22 @@ export function RecordViewer({
             {R.identityNote}
           </p>
         )}
-        <div className="mt-2 flex flex-wrap items-center gap-2" data-slot="V9">
-          <RoleButton
-            emphasis="primary"
-            dense
-            onClick={() => {
-              onAskAssistant(R.tag)
-              // One right panel: the Assistant takes the viewer's place and offers the way back.
-              useRecordReturnStore.getState().begin({
-                tag: R.tag,
-                title: R.title ?? R.tag,
-                path: `${window.location.pathname}${window.location.search}`,
-              })
-            }}
-          >
-            {icon('ask')}
-            {verbLabel('ask')}
-          </RoleButton>
-          <RoleButton dense onClick={() => onCopyLink(R.tag)}>
-            {icon('copyLink')}
-            {verbLabel('copyLink')}
-          </RoleButton>
-          {onSave && (
-            <RoleButton dense aria-pressed={saved ?? R.saved} onClick={() => onSave(R.tag)}>
-              {icon('save')}
-              {verbLabel('save')}
-            </RoleButton>
-          )}
-          {(onEndorse || onFlag) && (
-            <div className="relative">
-              <RoleButton
-                dense
-                aria-haspopup="menu"
-                aria-expanded={menu}
-                aria-label="More actions"
-                onClick={() => setMenu((v) => !v)}
-              >
-                <MoreHorizontal size={16} aria-hidden="true" />
-              </RoleButton>
-              {menu && (
-                <div
-                  role="menu"
-                  className="absolute right-0 z-10 mt-1 flex flex-col rounded-2xl border border-border bg-popover p-1"
-                >
-                  {onEndorse && (
-                    <RoleButton
-                      emphasis="quiet"
-                      dense
-                      role="menuitem"
-                      onClick={() => onEndorse(R.tag)}
-                    >
-                      {verbLabel('endorse')}
-                    </RoleButton>
-                  )}
-                  {onFlag && (
-                    <RoleButton
-                      emphasis="quiet"
-                      dense
-                      role="menuitem"
-                      onClick={() => onFlag(R.tag)}
-                    >
-                      {verbLabel('flag')}
-                    </RoleButton>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-          <RoleButton
-            emphasis="quiet"
-            dense
-            className="md:hidden"
-            onClick={() => setExpanded((v) => !v)}
-            aria-pressed={expanded}
-          >
-            {verbLabel('expand')}
-          </RoleButton>
-          <RoleButton emphasis="quiet" dense className="ml-auto" onClick={onClose}>
-            {icon('close')}
-            {verbLabel('close')}
-          </RoleButton>
-        </div>
       </div>
 
       <HeadingLevelProvider level={3}>
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-3">
-          <div data-slot="V4" className="flex flex-col gap-1">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 pt-2">
+          <div data-slot="V4" className="flex flex-col gap-1.5">
             {R.summary ? <p className="type-body">{R.summary}</p> : null}
             {R.provenance && <ProvenanceLine {...R.provenance} />}
           </div>
           {R.facts && R.facts.length > 0 && (
-            <dl data-slot="V5" className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 type-small">
+            <dl
+              data-slot="V5"
+              className="grid grid-cols-[minmax(0,120px)_1fr] gap-x-3 gap-y-1 text-[12.5px]"
+            >
               {R.facts.map((f) => (
                 <React.Fragment key={f.key}>
-                  <dt className="type-eyebrow">{f.label ?? labelFor(f.key)}</dt>
+                  <dt className="font-bold text-muted-foreground">{f.label ?? labelFor(f.key)}</dt>
                   <dd>{f.full ? f.value : firstSentence(f.value)}</dd>
                 </React.Fragment>
               ))}
@@ -303,13 +321,14 @@ export function RecordViewer({
           )}
           {R.detail && <div data-slot="V6">{R.detail}</div>}
           {R.sourceAndTrust && (
-            <StickerCard padding="default" data-slot="V7">
+            <StoryRow as="div" padding="none" className="p-3" data-slot="V7">
               <Heading className="type-block-title">Source &amp; trust</Heading>
               {R.sourceAndTrust}
-            </StickerCard>
+            </StoryRow>
           )}
           <div data-slot="V8">
             <RelatedPanel
+              paged
               items={own ?? adapted.items ?? []}
               loading={own === undefined && adapted.items === null}
               relations={relations ?? adapted.relations}
@@ -318,6 +337,7 @@ export function RecordViewer({
           </div>
         </div>
       </HeadingLevelProvider>
+      {actions}
     </aside>
   )
 }

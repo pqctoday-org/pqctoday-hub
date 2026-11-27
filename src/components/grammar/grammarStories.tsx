@@ -272,6 +272,10 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
         />
         <ProvenanceLine reviewed={false} />
         <NoticeLine notA="legal advice" onMore={noop} />
+        <NoticeLine
+          notA="a certification"
+          more={<p>The longer explanation, folded behind More ›.</p>}
+        />
         <EmptyState
           thing="linked records"
           reason="not-recorded"
@@ -591,7 +595,7 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
   },
   {
     id: 'tool-fields',
-    covers: ['PairedSlider', 'PickerField', 'SwitchField'],
+    covers: ['PairedSlider', 'PickerField', 'SwitchField', 'SegmentedControl'],
     render: () => <FieldsStory />,
   },
   {

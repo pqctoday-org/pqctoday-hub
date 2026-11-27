@@ -589,46 +589,34 @@ export function AlgorithmsView({
       <NoticeLine
         notA="algorithm certification, product validation, compliance, or a performance prediction"
         className="mb-4"
+        more={
+          <div className="flex flex-col gap-2">
+            <section aria-label="Educational boundary">
+              <strong className="text-foreground">Educational boundary.</strong> This explorer
+              compares algorithm standards, catalogue records, protocol maturity, and tests included
+              in PQC Today. It does not certify an algorithm, validate a product, establish
+              compliance, or predict performance on your system. Follow each source and measure your
+              own implementation before making a deployment decision.
+            </section>
+            <section aria-label="Catalogue evidence health" className="text-muted-foreground">
+              <p>
+                <strong className="text-foreground">Catalogue evidence health:</strong>{' '}
+                {catalogueFreshness.label}. This is the imported file date, not proof that every row
+                was reviewed on that date. The source file does not yet record a row reviewer,
+                verification method, source locator, or next-review date.
+              </p>
+              <p className="mt-1" data-testid="catalogue-row-counts">
+                {algorithmData.length} catalogue rows shown
+                {withheldTotal > 0 &&
+                  `; ${withheldTotal} withheld (${withheldParts.join(', ')}) because they cannot support a defensible comparison yet`}
+                . Of the rows shown, {catalogueQuality.missingSource} lack either a source
+                identifier or status link and {catalogueQuality.researchGaps} have at least one
+                missing or unresearched field. Open a row to inspect its available provenance.
+              </p>
+            </section>
+          </div>
+        }
       />
-
-      <p
-        data-testid="algorithms-phone-notice"
-        className="mb-4 type-small text-muted-foreground md:hidden"
-      >
-        Educational comparison only, not certification or validation. The evidence date is the
-        imported file date, not a review of each row.
-      </p>
-
-      <aside
-        aria-label="Educational boundary"
-        className="mb-4 hidden rounded-lg md:block border border-status-info/30 bg-status-info/5 px-4 py-3 text-sm leading-relaxed text-foreground/85"
-      >
-        <strong className="text-foreground">Educational boundary.</strong> This explorer compares
-        algorithm standards, catalogue records, protocol maturity, and tests included in PQC Today.
-        It does not certify an algorithm, validate a product, establish compliance, or predict
-        performance on your system. Follow each source and measure your own implementation before
-        making a deployment decision.
-      </aside>
-
-      <aside
-        aria-label="Catalogue evidence health"
-        className="mb-4 hidden rounded-lg md:block border border-border bg-muted/20 px-4 py-3 text-xs leading-relaxed text-muted-foreground"
-      >
-        <p>
-          <strong className="text-foreground">Catalogue evidence health:</strong>{' '}
-          {catalogueFreshness.label}. This is the imported file date, not proof that every row was
-          reviewed on that date. The source file does not yet record a row reviewer, verification
-          method, source locator, or next-review date.
-        </p>
-        <p className="mt-1" data-testid="catalogue-row-counts">
-          {algorithmData.length} catalogue rows shown
-          {withheldTotal > 0 &&
-            `; ${withheldTotal} withheld (${withheldParts.join(', ')}) because they cannot support a defensible comparison yet`}
-          . Of the rows shown, {catalogueQuality.missingSource} lack either a source identifier or
-          status link and {catalogueQuality.researchGaps} have at least one missing or unresearched
-          field. Open a row to inspect its available provenance.
-        </p>
-      </aside>
 
       <AlgorithmEntryStrip
         persona={selectedPersona}

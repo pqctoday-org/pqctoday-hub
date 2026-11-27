@@ -8,7 +8,7 @@
  *  7 AccordionGroup  8 TimelineLanes  9 WizardStep  10 Workbench   11 ProseBlock  12 StepStrip
  */
 import * as React from 'react'
-import { Bookmark, Check, SkipForward } from 'lucide-react'
+import { Bookmark, Check, ChevronDown, SkipForward } from 'lucide-react'
 import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { formatNumberOrMissing } from '@/lib/format'
@@ -824,13 +824,16 @@ export function AccordionGroup({
       status={frame.status ?? (items.length === 0 ? 'empty' : 'ready')}
       emptyThing={frame.emptyThing ?? 'items'}
     >
-      <div className="flex flex-col">
+      <div
+        data-accordion
+        className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card"
+      >
         {items.map((it, index) => {
           const open = openId === it.id
           // The panel's id is by position: an item id may hold spaces, which an id reference cannot.
           const panelId = `${base}-${index}`
           return (
-            <div key={it.id} className="border-b border-border" {...it.dataAttrs}>
+            <div key={it.id} className="border-b border-border last:border-b-0" {...it.dataAttrs}>
               <Heading>
                 {/* eslint-disable-next-line no-restricted-syntax -- the whole row is the control */}
                 <button
@@ -838,13 +841,23 @@ export function AccordionGroup({
                   aria-expanded={open}
                   aria-controls={panelId}
                   onClick={() => setOpenId(open ? null : it.id)}
-                  className="flex min-h-[44px] w-full items-center justify-between gap-3 py-2 text-left type-body font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                  className={cn(
+                    'flex min-h-[44px] w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-[13.5px] font-bold transition-colors hover:bg-muted-strong/60 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid',
+                    open && 'bg-highlight'
+                  )}
                 >
-                  {it.title}
-                  <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+                  <span className="min-w-0">{it.title}</span>
+                  <ChevronDown
+                    size={18}
+                    aria-hidden="true"
+                    className={cn(
+                      'shrink-0 text-primary-legible transition-transform motion-reduce:transition-none',
+                      open && 'rotate-180'
+                    )}
+                  />
                 </button>
               </Heading>
-              <div id={panelId} role="region" hidden={!open} className="pb-3">
+              <div id={panelId} role="region" hidden={!open} className="px-3.5 pb-3 pt-2.5">
                 {(open || mountClosed) && it.content}
               </div>
             </div>

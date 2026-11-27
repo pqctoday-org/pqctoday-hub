@@ -3,7 +3,7 @@ import * as React from 'react'
 import { cn } from '../../lib/utils'
 import { storyInputClass, storyTextareaClass } from './variants'
 
-/** Single-line input: pill with an ink outline. Pass `aria-invalid` to mark an error. */
+/** Single-line input: 16px corners and an ink outline. Pass `aria-invalid` to mark an error. */
 export const StoryInput = React.forwardRef<
   HTMLInputElement,
   React.InputHTMLAttributes<HTMLInputElement>

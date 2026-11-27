@@ -64,30 +64,76 @@ export interface NoticeLineProps {
   /** Opens the longer explanation. */
   onMore?: () => void
   moreHref?: string
+  /**
+   * The longer explanation, kept in the page: More › opens it under the band and closes it again.
+   * A page with a banner of its own (the Algorithms and Compliance banners) folds its text here, so
+   * nothing is lost and the first screen stays one slim line.
+   */
+  more?: React.ReactNode
+  /** The folded explanation is open on arrival. */
+  defaultOpen?: boolean
   className?: string
 }
 
-/** "About this content: educational — not a [what it could be mistaken for]. More ›" */
-export function NoticeLine({ notA, onMore, moreHref, className }: NoticeLineProps) {
-  const more = 'More ›'
+const MORE_CLASS =
+  'shrink-0 rounded-full px-1 text-[12.5px] font-extrabold text-primary-legible hover:text-heading max-md:min-h-[44px] max-md:px-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
+
+/**
+ * Part B, the notice band: a slim row with an ⓘ mark, "About this content: educational — not [what
+ * it could be mistaken for]." and More ›, in a pill with the 2 px ink outline. More › is a link
+ * (`moreHref`), a callback (`onMore`) or the opener of a folded explanation (`more`).
+ */
+export function NoticeLine({
+  notA,
+  onMore,
+  moreHref,
+  more,
+  defaultOpen = false,
+  className,
+}: NoticeLineProps) {
+  const [open, setOpen] = React.useState(defaultOpen)
+  const foldId = React.useId()
+  const label = 'More ›'
   return (
-    <p data-fixed-line="notice" className={cn('type-small text-muted-foreground', className)}>
-      About this content: educational — not {notA}.{' '}
-      {moreHref ? (
-        <a href={moreHref} className="underline underline-offset-2 text-primary-legible">
-          {more}
-        </a>
-      ) : onMore ? (
-        <RoleButton
-          emphasis="quiet"
-          dense
-          onClick={onMore}
-          className="min-h-0 px-1 py-0 align-baseline"
+    <div data-fixed-line="notice" className={cn('flex flex-col gap-2', className)}>
+      <div className="flex min-h-[32px] items-center gap-2 rounded-[22px] border-2 border-ink bg-muted px-3.5 py-1 max-md:min-h-[44px]">
+        <span aria-hidden="true" className="shrink-0 text-[13px] font-bold text-warning-legible">
+          ⓘ
+        </span>
+        <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-fg2">
+          About this content: educational — not {notA}.
+        </p>
+        {moreHref ? (
+          <a href={moreHref} className={cn(MORE_CLASS, 'inline-flex items-center')}>
+            {label}
+          </a>
+        ) : onMore || more ? (
+          // eslint-disable-next-line no-restricted-syntax -- a slim band holds a text control, which Button's 36 px pill cannot be
+          <button
+            type="button"
+            className={MORE_CLASS}
+            aria-expanded={more ? open : undefined}
+            aria-controls={more ? foldId : undefined}
+            onClick={() => {
+              if (more) setOpen((v) => !v)
+              onMore?.()
+            }}
+          >
+            {label}
+          </button>
+        ) : null}
+      </div>
+      {more && (
+        <div
+          id={foldId}
+          hidden={!open}
+          data-notice-more
+          className="rounded-2xl border border-border bg-card p-3 text-[12.5px] leading-relaxed text-fg2"
         >
           {more}
-        </RoleButton>
-      ) : null}
-    </p>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -111,14 +157,20 @@ export interface EmptyStateProps {
   className?: string
 }
 
-/** "No [thing] yet." + one line on why + one action. */
+/** "No [thing] yet." + one line on why + one action: the board's dashed tile, on one row. */
 export function EmptyState({ thing, reason, action, className }: EmptyStateProps) {
   return (
-    <div data-fixed-line="empty" className={cn('flex flex-col items-start gap-2 py-4', className)}>
-      <p className="type-body font-semibold">No {thing} yet.</p>
-      <p className="type-small text-muted-foreground">{EMPTY_REASON_TEXT[reason]}</p>
+    <div
+      data-fixed-line="empty"
+      className={cn(
+        'flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-dashed border-border bg-card px-3 py-2.5',
+        className
+      )}
+    >
+      <p className="type-body font-bold">No {thing} yet.</p>
+      <p className="type-body text-muted-foreground">{EMPTY_REASON_TEXT[reason]}</p>
       {action && (
-        <RoleButton emphasis="secondary" onClick={action.onClick}>
+        <RoleButton emphasis="quiet" onClick={action.onClick}>
           {action.label}
         </RoleButton>
       )}

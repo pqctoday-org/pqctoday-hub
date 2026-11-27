@@ -192,7 +192,7 @@ describe('Eyebrow', () => {
 })
 
 describe('StoryInput and StoryTextarea', () => {
-  it('draw an outlined card-fill field: pill when single-line, 16px corners for the text area', () => {
+  it('draw an outlined card-fill field with 16px corners', () => {
     render(
       <>
         <StoryInput aria-label="Ask" />
@@ -207,7 +207,8 @@ describe('StoryInput and StoryTextarea', () => {
       expect(el.className).toContain('bg-card')
       expect(el.className).toContain('focus-visible:outline-3')
     }
-    expect(i.className).toContain('rounded-full')
+    // The boards' fields have 16px corners, single-line and text area alike (blocks lane, decision 35).
+    expect(i.className).toContain('rounded-2xl')
     expect(t.className).toContain('rounded-2xl')
   })
 
