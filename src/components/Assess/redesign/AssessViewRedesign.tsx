@@ -14,14 +14,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { motion } from 'framer-motion'
-import {
-  ClipboardCheck,
-  RotateCcw,
-  PlayCircle,
-  FileBarChart,
-  X,
-  LayoutDashboard,
-} from 'lucide-react'
+import { RotateCcw, PlayCircle, FileBarChart, X, LayoutDashboard } from 'lucide-react'
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
 import type { AssessmentMode } from '../../../store/useAssessmentStore'
 import { useComplianceSelectionStore } from '../../../store/useComplianceSelectionStore'
@@ -38,7 +31,7 @@ import { usePersonaStore } from '../../../store/usePersonaStore'
 import { PERSONA_NAV_PATHS, PERSONA_RECOMMENDED_MODE } from '../../../data/personaConfig'
 import { useSeedAssessFromPersona } from '../../../hooks/assessment/useSeedAssessFromPersona'
 import { Button } from '../../ui/button'
-import { PageHeader } from '../../common/PageHeader'
+import { NoticeLine, PageHeader } from '@/components/grammar'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { logAssessComplete } from '../../../utils/analytics'
@@ -126,6 +119,7 @@ export const AssessViewRedesign: React.FC<{
   // (Back on step 1, Retake). Without it the persona auto-skip below would put
   // them straight back into their recommended track.
   const [chooserForced, setChooserForced] = useState(false)
+  const [showNotice, setShowNotice] = useState(false)
   // Local view state: which screen of the flow is showing. A completed
   // assessment does NOT auto-jump anywhere — the user lands on the wizard (their
   // saved answers) and chooses: edit + regenerate, or use the "View Report" banner.
@@ -453,17 +447,25 @@ export const AssessViewRedesign: React.FC<{
       {!simEmbed && (
         <>
           <PageHeader
-            icon={ClipboardCheck}
             title="PQC Risk Assessment"
-            description="Explore how self-reported inputs can shape PQC priorities, migration questions, and next learning steps."
+            summary="Explore how self-reported inputs can shape PQC priorities, migration questions, and next learning steps."
+            titleClassName="page-title"
+            className="mb-3"
           />
+          <NoticeLine
+            notA="a scan, audit, or compliance determination"
+            onMore={() => setShowNotice((v) => !v)}
+            className="mb-3"
+          />
+          {showNotice && (
+            <div className="mb-6 rounded-xl border border-primary/25 bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
+              <strong className="text-foreground">Educational self-assessment.</strong> Results are
+              a transparent prioritization model based on your answers and stated defaults. They are
+              not a scan, audit, compliance determination, certification result, or prediction of
+              when a cryptographically relevant quantum computer will arrive.
+            </div>
+          )}
           <PersonaPageNote route="/assess" className="mb-6" />
-          <div className="mb-6 rounded-xl border border-primary/25 bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
-            <strong className="text-foreground">Educational self-assessment.</strong> Results are a
-            transparent prioritization model based on your answers and stated defaults. They are not
-            a scan, audit, compliance determination, certification result, or prediction of when a
-            cryptographically relevant quantum computer will arrive.
-          </div>
         </>
       )}
 

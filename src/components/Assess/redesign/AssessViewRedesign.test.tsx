@@ -139,6 +139,6 @@ describe('AssessViewRedesign resume banner', () => {
       await screen.findByText(/You left off at step 9 of 13 \(Migration status\)/)
     ).toBeInTheDocument()
     // and the wizard beneath it agrees
-    expect(screen.getAllByText('Step 9 / 13').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Step 9 of 13').length).toBeGreaterThan(0)
   })
 })

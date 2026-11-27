@@ -68,9 +68,7 @@ describe('AssessStepRail after Edit Answers', () => {
 
   it('leaves every step clickable when the flow reports them all reachable', () => {
     render(<AssessStepRail flow={fullFlow(12)} mode="comprehensive" onSwitchToFull={vi.fn()} />)
-    const steps = screen
-      .getAllByRole('button', { name: /^\d+\s*\S/ })
-      .filter((b) => b.closest('li'))
+    const steps = screen.getAllByRole('button').filter((b) => b.closest('li'))
     expect(steps).toHaveLength(13)
     steps.forEach((b) => expect(b).toBeEnabled())
   })

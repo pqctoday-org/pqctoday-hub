@@ -746,6 +746,8 @@ export interface StepStripProps {
   currentId: string
   /** Completed steps carry a tick. */
   doneIds?: string[]
+  /** Steps the reader cannot reach yet: shown, but not selectable. */
+  disabledIds?: string[]
   onSelect?: (id: string) => void
   label: string
   className?: string
@@ -756,6 +758,7 @@ export function StepStrip({
   steps,
   currentId,
   doneIds = [],
+  disabledIds = [],
   onSelect,
   label,
   className,
@@ -788,7 +791,12 @@ export function StepStrip({
           <li key={s.id} aria-current={current ? 'step' : undefined} {...dataAttrs}>
             {onSelect ? (
               // eslint-disable-next-line no-restricted-syntax -- the whole stage is the control
-              <button type="button" onClick={() => onSelect(s.id)} className={cls}>
+              <button
+                type="button"
+                disabled={disabledIds.includes(s.id)}
+                onClick={() => onSelect(s.id)}
+                className={cn(cls, 'disabled:opacity-60')}
+              >
                 {body}
               </button>
             ) : (

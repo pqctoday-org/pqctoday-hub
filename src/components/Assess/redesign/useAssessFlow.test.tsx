@@ -188,28 +188,29 @@ describe('useAssessFlow ?step deep link', () => {
 
   it('opening a link whose step differs from the stored step settles on the link step', () => {
     expect(useAssessmentStore.getState().currentStep).toBe(0)
-    const { result } = renderHook(useFlowWithUrl, { wrapper: wrapperAt('/assess?step=5') })
+    // The address counts from 1: ?step=6 is the question the store calls 5.
+    const { result } = renderHook(useFlowWithUrl, { wrapper: wrapperAt('/assess?step=6') })
     expect(useAssessmentStore.getState().currentStep).toBe(5)
-    expect(result.current.location.search).toBe('?step=5')
+    expect(result.current.location.search).toBe('?step=6')
     expect(counter.renders).toBeLessThan(RENDER_CAP)
   })
 
   it('following an older link while further along moves back to the link step', () => {
-    const { result } = renderHook(useFlowWithUrl, { wrapper: wrapperAt('/assess?step=5') })
+    const { result } = renderHook(useFlowWithUrl, { wrapper: wrapperAt('/assess?step=6') })
     act(() => useAssessmentStore.getState().setStep(8))
-    expect(result.current.location.search).toBe('?step=8')
+    expect(result.current.location.search).toBe('?step=9')
 
     counter.renders = 0
-    act(() => result.current.navigate('/assess?step=5'))
+    act(() => result.current.navigate('/assess?step=6'))
     expect(useAssessmentStore.getState().currentStep).toBe(5)
-    expect(result.current.location.search).toBe('?step=5')
+    expect(result.current.location.search).toBe('?step=6')
     expect(counter.renders).toBeLessThan(RENDER_CAP)
   })
 
   it('keeps writing the stored step to the link as the reader moves on', () => {
     const { result } = renderHook(useFlowWithUrl, { wrapper: wrapperAt('/assess') })
-    expect(result.current.location.search).toBe('?step=0')
+    expect(result.current.location.search).toBe('?step=1')
     act(() => useAssessmentStore.getState().setStep(3))
-    expect(result.current.location.search).toBe('?step=3')
+    expect(result.current.location.search).toBe('?step=4')
   })
 })
