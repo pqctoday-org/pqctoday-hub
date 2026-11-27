@@ -297,6 +297,7 @@ export function KnownAnswerTable({
 }) {
   const passed = rows.filter((r) => r.status === 'Pass').length
   const notTested = rows.filter((r) => r.status === 'Warning').length
+  const failed = rows.filter((r) => r.status === 'Fail').length
   const ran = rows.length - notTested
   return (
     <section aria-label="Known-answer checks" className={cn('flex flex-col gap-2', className)}>
@@ -304,6 +305,12 @@ export function KnownAnswerTable({
         <span data-testid="kat-pass-count">
           {passed} of {ran} passed
         </span>
+        {failed > 0 && (
+          <>
+            {' · '}
+            <span data-testid="kat-fail-count">{failed} failed</span>
+          </>
+        )}
         {notTested > 0 && (
           <>
             {' · '}
