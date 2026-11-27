@@ -672,11 +672,21 @@ export const SourceCombiningDemo: React.FC = () => {
         {requestA && requestB && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <ValueCard label="Source A — request samples" value={requestA} onCopy={copyHex} />
+              <ValueCard
+                label="Source A — request samples"
+                note="Simulated raw samples from Source A, which undergo SP 800-90B health tests before conditioning."
+                value={requestA}
+                onCopy={copyHex}
+              />
               <FrequencyHistogram data={requestA} />
             </div>
             <div className="space-y-2">
-              <ValueCard label="Source B — request samples" value={requestB} onCopy={copyHex} />
+              <ValueCard
+                label="Source B — request samples"
+                note="Simulated raw samples from Source B, which undergo SP 800-90B health tests before conditioning."
+                value={requestB}
+                onCopy={copyHex}
+              />
               <FrequencyHistogram data={requestB} />
             </div>
           </div>
@@ -819,7 +829,12 @@ export const SourceCombiningDemo: React.FC = () => {
           )}
           {combinedResult && (
             <>
-              <ValueCard label="Assembled input" value={combinedResult} onCopy={copyHex} />
+              <ValueCard
+                label="Assembled input"
+                note="Health-tested samples from Source A and Source B combined using SP 800-90C concatenation."
+                value={combinedResult}
+                onCopy={copyHex}
+              />
               {includedInputs.length === 2 && (
                 <div className="rounded-lg border border-border bg-muted/30 p-3">
                   <p className="text-xs text-muted-foreground leading-relaxed">
@@ -868,7 +883,12 @@ export const SourceCombiningDemo: React.FC = () => {
           {hsmError && <ErrorAlert message={translateCryptoError(`HSM error: ${hsmError}`)} />}
           {conditionedResult && (
             <>
-              <ValueCard label="Conditioned output" value={conditionedResult} onCopy={copyHex} />
+              <ValueCard
+                label="Conditioned output"
+                note="The assembled input after Hash_df, SHA-256, HMAC, or AES-CMAC conditioning via SoftHSMv3."
+                value={conditionedResult}
+                onCopy={copyHex}
+              />
               <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {CONDITIONING_DESCRIPTIONS[conditioningMode]}
@@ -911,7 +931,12 @@ export const SourceCombiningDemo: React.FC = () => {
           </Button>
           {expandedResult && (
             <>
-              <ValueCard label="Expanded output" value={expandedResult} onCopy={copyHex} />
+              <ValueCard
+                label="Expanded output"
+                note="The output expanded from the conditioned result in the combining chain."
+                value={expandedResult}
+                onCopy={copyHex}
+              />
               <FrequencyHistogram data={expandedResult} />
               <Button
                 variant="outline"
@@ -977,6 +1002,7 @@ export const SourceCombiningDemo: React.FC = () => {
           <ValueCard
             onCopy={copyHex}
             label="Attacker sets A = B: A ⊕ B (first 32 B)"
+            note="The first 32 B of A ⊕ B when an attacker sets Source A equal to Source B."
             value={xorBytes(requestB.slice(0, 32), requestB.slice(0, 32))}
           />
         )}

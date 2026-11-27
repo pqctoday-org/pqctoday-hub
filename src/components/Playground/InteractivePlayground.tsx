@@ -169,9 +169,9 @@ export const InteractivePlayground = () => {
                 heading: 'Quick start',
                 body: (
                   <p>
-                    Start with the <strong>Key Store</strong> tab to generate a key pair, then
-                    switch to <strong>Sign &amp; Verify</strong> to create and verify a digital
-                    signature. The log panel at the bottom shows every operation in real time.
+                    Start with the <strong>Keys</strong> tab to generate a key pair, then switch to{' '}
+                    <strong>Sign &amp; verify</strong> to create and verify a digital signature. The{' '}
+                    <strong>Inspect</strong> tab lists every operation.
                   </p>
                 ),
               },

@@ -23,7 +23,7 @@ const PRACTICE_STATE_TIP =
 const STATUS_LABEL: Record<ExecutiveDocumentApprovalStatus, string> = {
   draft: 'Draft',
   'in-review': 'In review',
-  approved: 'Approved',
+  approved: 'Ready',
 }
 
 const STATUS_STYLE: Record<ExecutiveDocumentApprovalStatus, string> = {

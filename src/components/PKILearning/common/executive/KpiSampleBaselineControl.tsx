@@ -2,6 +2,7 @@
 import React from 'react'
 import { Button } from '@/components/ui/button'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { verbLabel } from '@/components/grammar'
 
 interface KpiSampleBaselineControlProps {
   loaded: boolean
@@ -29,7 +30,7 @@ export const KpiSampleBaselineControl: React.FC<KpiSampleBaselineControlProps> =
         </Button>
       ) : (
         <Button type="button" variant="outline" size="sm" onClick={onLoad}>
-          Load sample baseline
+          {verbLabel('loadSample')}
         </Button>
       )}
       <span role="status">

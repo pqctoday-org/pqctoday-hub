@@ -605,7 +605,7 @@ export const TokenMigrationLab: React.FC = () => {
         operations={[
           {
             id: 'sign',
-            label: isLive ? verbLabel('sign') : 'Show Signature Illustration',
+            label: isLive ? verbLabel('sign') : 'Show signature illustration',
             onRun: () => void handleSign(),
             done: signed,
             disabled: waitingForHsm,
@@ -631,7 +631,7 @@ export const TokenMigrationLab: React.FC = () => {
                 : 'ready'
         }
         label="Token signing output"
-        firstVerb={isLive ? verbLabel('sign') : 'Show Signature Illustration'}
+        firstVerb={isLive ? verbLabel('sign') : 'Show signature illustration'}
         error={
           signError
             ? `Signing failed. ${signError}`

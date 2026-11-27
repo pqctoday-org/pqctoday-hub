@@ -12,10 +12,12 @@ import { useToolStart, useToolStartFrame } from '../lib/toolSeedContext'
 export interface ToolStartBarProps {
   loadSample?: () => void
   seedFromAssessment?: () => void
+  /** One line on what "Seed from my assessment" fills for this tool. */
+  seedNote?: string
 }
 
-export function ToolStartBar({ loadSample, seedFromAssessment }: ToolStartBarProps) {
-  useToolStart({ loadSample, seedFromAssessment })
+export function ToolStartBar({ loadSample, seedFromAssessment, seedNote }: ToolStartBarProps) {
+  useToolStart({ loadSample, seedFromAssessment, seedNote })
   const inFrame = useToolStartFrame()
   const assessmentReady = useAssessmentStore((s) => s.assessmentStatus === 'complete')
   if (inFrame) return null
@@ -25,6 +27,7 @@ export function ToolStartBar({ loadSample, seedFromAssessment }: ToolStartBarPro
       sources={[]}
       onLoadSample={loadSample}
       onSeedFromAssessment={seedFromAssessment}
+      seedNote={seedNote}
       assessmentReady={assessmentReady}
     />
   )

@@ -691,6 +691,7 @@ export const HybridCertFormats: React.FC = () => {
           }
           label={`Output: ${fmt.label}`}
           firstVerb="Generate"
+          readyLine="No output yet; enable the HSM and generate this certificate format to inspect its signature, legacy acceptance, and TLS applicability."
           error={result?.error}
           onRetry={generating === null && hsm.isReady ? () => generateFormat(fmt.id) : undefined}
           values={
@@ -969,7 +970,7 @@ export const HybridCertFormats: React.FC = () => {
           operations={[
             {
               id: 'all',
-              label: 'Generate All Current Formats',
+              label: 'Generate all current formats',
               onRun: () => void generateAll(),
               done: Object.keys(results).length > 0,
               disabled: generating !== null || !hsm.isReady,

@@ -90,7 +90,7 @@ const { pubHandle, privHandle } = hsm_generateECKeyPair(
   'sign'   // usage: CKA_SIGN on private, CKA_VERIFY on public
 )`,
         language: 'javascript',
-        actionLabel: 'Generate Source Key',
+        actionLabel: 'Generate source key',
         diagram: <BitcoinFlowDiagram />,
       },
       {
@@ -126,7 +126,7 @@ const point = spki.slice(23) // 65 bytes uncompressed or 33 bytes compressed
 const prefix = (point[64] & 1) === 0 ? 0x02 : 0x03   // y-parity → prefix byte
 const pubKeyBytes = new Uint8Array([prefix, ...point.slice(1, 33)]) // 33 bytes`,
         language: 'javascript',
-        actionLabel: 'Extract Public Key',
+        actionLabel: 'Extract public key',
       },
       {
         id: 'address',
@@ -174,7 +174,7 @@ const ripemd = ripemd160(sha)
 // 3. Base58Check — prepend version byte 0x00 (mainnet P2PKH; testnet uses 0x6f) → address
 const address = base58check.encode([0x00, ...ripemd])`,
         language: 'javascript',
-        actionLabel: 'Create Source Address',
+        actionLabel: 'Create source address',
         diagram: <BitcoinFlowDiagram />,
       },
       {
@@ -191,7 +191,7 @@ const address = base58check.encode([0x00, ...ripemd])`,
   module, hSession, 'secp256k1', false, 'sign'
 )`,
         language: 'javascript',
-        actionLabel: 'Generate Recipient Key',
+        actionLabel: 'Generate recipient key',
       },
       {
         id: 'recipient_address',
@@ -211,7 +211,7 @@ const pubKeyBytes = extractCompressedPoint(spki)
 // Derive P2PKH address — same pipeline as step 3 (0x00 = mainnet P2PKH version byte)
 const address = base58check.encode([0x00, ...ripemd160(sha256(pubKeyBytes))])`,
         language: 'javascript',
-        actionLabel: 'Create Recipient Address',
+        actionLabel: 'Create recipient address',
       },
       {
         id: 'format_tx',
@@ -232,7 +232,7 @@ const address = base58check.encode([0x00, ...ripemd160(sha256(pubKeyBytes))])`,
   recipientAddress: "${editableRecipientAddress || recipientAddress || '...'}"
 }`,
         language: 'javascript',
-        actionLabel: 'Format Transaction',
+        actionLabel: 'Format transaction',
         explanationTable: [
           {
             label: 'Version',
@@ -310,7 +310,7 @@ const address = base58check.encode([0x00, ...ripemd160(sha256(pubKeyBytes))])`,
           'View the transaction structure that will be hashed and signed. This demo uses a simplified JSON representation for readability. Production Bitcoin transactions use a specific binary format with little-endian integers, VarInts, and script bytecode.',
         code: '',
         language: 'javascript',
-        actionLabel: 'Visualize Message',
+        actionLabel: 'Visualize message',
         explanationTable: [
           {
             label: 'Version',
@@ -392,7 +392,7 @@ const sighash = sha256(sha256(rawTxBytes))
 const signature = hsm_ecdsaSign(module, hSession, privHandle, sighash, CKM_ECDSA)
 // Returns raw r||s (64 bytes) — must DER-encode before broadcasting to Bitcoin network`,
         language: 'javascript',
-        actionLabel: 'Sign Transaction',
+        actionLabel: 'Sign transaction',
       },
       {
         id: 'verify',
@@ -416,7 +416,7 @@ const signature = hsm_ecdsaSign(module, hSession, privHandle, sighash, CKM_ECDSA
 const sighash = sha256(sha256(rawTxBytes))
 const isValid = hsm_ecdsaVerify(module, hSession, pubHandle, sighash, sig, CKM_ECDSA)`,
         language: 'javascript',
-        actionLabel: 'Verify Signature',
+        actionLabel: 'Verify signature',
       },
     ],
     [sourceAddress, recipientAddress, editableRecipientAddress]

@@ -75,7 +75,7 @@ test.describe('hybrid certificate formats — browser smoke', () => {
     const baseline = (await diag(page)).hsmObjects
     expect(baseline).not.toBeNull()
 
-    const generateAll = page.getByRole('button', { name: /Generate All Current Formats/ })
+    const generateAll = page.getByRole('button', { name: /Generate all current formats/ })
     const clear = page.getByRole('button', { name: /Clear results/ })
 
     for (let round = 1; round <= 3; round++) {

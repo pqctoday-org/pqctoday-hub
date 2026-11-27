@@ -10,6 +10,7 @@ import {
   INDEX_CATEGORIES,
   SIDEBAR_CATEGORIES,
   featurePlaygroundsFor,
+  indexCategoryName,
 } from './cryptoLabMeta'
 import { playgroundIndexCounts } from './indexCounts'
 import { usePersonaStore } from '@/store/usePersonaStore'
@@ -456,7 +457,9 @@ describe('Playground index: category cards and counts from the route table', () 
         (el) => el.getAttribute('data-category-card') === cat
       ) as HTMLElement
       expect(card, cat).not.toBeNull()
-      expect(within(card).getByRole('button', { name: `Open ${cat}` })).toBeInTheDocument()
+      expect(
+        within(card).getByRole('button', { name: `Open ${indexCategoryName(cat)}` })
+      ).toBeInTheDocument()
       expect(card.querySelectorAll('[data-chip-family="howItRuns"]').length, cat).toBeGreaterThan(0)
     }
   })
@@ -483,9 +486,11 @@ describe('Playground index: category cards and counts from the route table', () 
 
   it('opens the merged category from its card and lists all four tools, each with its own category chip', () => {
     renderWorkbench()
-    fireEvent.click(screen.getByRole('button', { name: 'Open Blockchain & Digital Assets' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Open Digital identity and digital assets' })
+    )
     expect(
-      screen.getByRole('heading', { name: 'Blockchain & Digital Assets', level: 1 })
+      screen.getByRole('heading', { name: 'Digital identity and digital assets', level: 1 })
     ).toBeInTheDocument()
     expect(screen.getByText('Bitcoin Transaction')).toBeInTheDocument()
     expect(screen.getByText('EUDI Wallet Architecture')).toBeInTheDocument()
@@ -494,7 +499,7 @@ describe('Playground index: category cards and counts from the route table', () 
   it('an older ?cat=Digital Identity link lands on the merged category', () => {
     renderWorkbench('/playground?cat=Digital%20Identity')
     expect(
-      screen.getByRole('heading', { name: 'Blockchain & Digital Assets', level: 1 })
+      screen.getByRole('heading', { name: 'Digital identity and digital assets', level: 1 })
     ).toBeInTheDocument()
     expect(screen.getByText('EUDI Wallet Architecture')).toBeInTheDocument()
   })

@@ -145,7 +145,7 @@ export const EntropyExercises: React.FC<EntropyExercisesProps> = ({
       id: 'bit-corruption-threshold',
       title: '8. Corruption Without Structure',
       description:
-        'Switch to Bit Flipper mode. Press Flip 10% a few times, then All Zeros. Decide why the checks barely react to random flips but all react to All Zeros, and what that means for spotting a degraded or tampered source from its output.',
+        'Switch to Bit flipper mode. Press Flip 10% a few times, then All Zeros. Decide why the checks barely react to random flips but all react to All Zeros, and what that means for spotting a degraded or tampered source from its output.',
       badge: 'Interactive',
       badgeColor: 'bg-success/20 text-success border-success/50',
       borderColor: 'border-success',
@@ -158,7 +158,7 @@ export const EntropyExercises: React.FC<EntropyExercisesProps> = ({
       id: 'live-degradation',
       title: '9. Live Degradation: Which Health Test Fires?',
       description:
-        'Switch to Live Monitor. Stream Web Crypto, then switch to All Zeros, then to Repeating 0xDEADBEEF. For each bad source, predict which SP 800-90B health test fires before you look.',
+        'Switch to Live monitor. Stream Web Crypto, then switch to All Zeros, then to Repeating 0xDEADBEEF. For each bad source, predict which SP 800-90B health test fires before you look.',
       badge: 'Real-time',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       borderColor: 'border-secondary',

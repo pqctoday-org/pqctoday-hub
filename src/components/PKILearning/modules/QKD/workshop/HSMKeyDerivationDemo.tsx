@@ -365,26 +365,39 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
   const outputValues = [
     ...(state.sessionKey && state.sessionId
       ? [
-          { id: 'session-id', label: 'Session ID (KDF context)', value: state.sessionId },
+          {
+            id: 'session-id',
+            label: 'Session ID (KDF context)',
+            value: state.sessionId,
+            note: 'The Context bit string of per-session data fed to the SP 800-108 counter-mode KDF.',
+          },
           {
             id: 'output',
             label: 'Output',
             value: state.sessionKey,
+            note: 'The key derived by the SP 800-108 counter-mode KDF from this session context.',
           },
         ]
       : []),
     ...(state.comparison
       ? [
-          { id: 'repeated-output', label: 'Repeated context', value: state.comparison.repeatedKey },
+          {
+            id: 'repeated-output',
+            label: 'Repeated context',
+            value: state.comparison.repeatedKey,
+            note: 'The same Context bit string repeated to compare SP 800-108 counter-mode derivations.',
+          },
           {
             id: 'changed-session-id',
             label: 'Changed context · Session ID',
             value: state.comparison.changedSessionId,
+            note: 'The Context bit string fed to the SP 800-108 counter-mode KDF with one bit changed.',
           },
           {
             id: 'changed-output',
             label: 'Changed context · Output',
             value: state.comparison.changedKey,
+            note: 'The key derived by the SP 800-108 counter-mode KDF with one bit changed in Context.',
           },
         ]
       : []),
@@ -845,7 +858,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
         operations={[
           {
             id: OPERATION_IDS[0],
-            label: 'Fetch QKD Key',
+            label: 'Fetch QKD key',
             onRun: stepHandlers[0],
             done: currentStep > 0,
             disabled: currentStep !== 0,
@@ -860,15 +873,15 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
           {
             id: OPERATION_IDS[2],
             label: hsm.isReady
-              ? 'Attempt Sample HSM Derivation'
-              : 'Show Illustrative Random Output',
+              ? 'Attempt sample HSM derivation'
+              : 'Show illustrative random output',
             onRun: stepHandlers[2],
             done: currentStep > 2,
             disabled: currentStep !== 2,
           },
           {
             id: OPERATION_IDS[3],
-            label: 'See How the Key Is Used',
+            label: 'See how the key is used',
             onRun: stepHandlers[3],
             done: currentStep > 3,
             disabled: currentStep !== 3,
@@ -897,7 +910,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
                   : 'ready'
         }
         label="Key derivation output"
-        firstVerb="Fetch QKD Key"
+        firstVerb="Fetch QKD key"
         error={operationError ? `Sample operation failed: ${operationError}` : undefined}
         onRetry={currentStep < STEPS.length ? stepHandlers[currentStep] : undefined}
         values={outputValues}

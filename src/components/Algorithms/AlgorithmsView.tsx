@@ -45,7 +45,7 @@ import {
   transitionRowSlug,
 } from './highlightMatch'
 import { formatDataSourceLine } from '@/lib/format'
-import { PageHeader, PageTabBar, StatTiles, type PageTab } from '@/components/grammar'
+import { NoticeLine, PageHeader, PageTabBar, StatTiles, type PageTab } from '@/components/grammar'
 
 const ALGO_PERSONA_HINTS: Record<PersonaId, string> = {
   executive:
@@ -586,9 +586,22 @@ export function AlgorithmsView({
 
       {!simEmbed && <PersonaPageNote route="/algorithms" className="mb-4" />}
 
+      <NoticeLine
+        notA="algorithm certification, product validation, compliance, or a performance prediction"
+        className="mb-4"
+      />
+
+      <p
+        data-testid="algorithms-phone-notice"
+        className="mb-4 type-small text-muted-foreground md:hidden"
+      >
+        Educational comparison only, not certification or validation. The evidence date is the
+        imported file date, not a review of each row.
+      </p>
+
       <aside
         aria-label="Educational boundary"
-        className="mb-4 rounded-lg border border-status-info/30 bg-status-info/5 px-4 py-3 text-sm leading-relaxed text-foreground/85"
+        className="mb-4 hidden rounded-lg md:block border border-status-info/30 bg-status-info/5 px-4 py-3 text-sm leading-relaxed text-foreground/85"
       >
         <strong className="text-foreground">Educational boundary.</strong> This explorer compares
         algorithm standards, catalogue records, protocol maturity, and tests included in PQC Today.
@@ -599,7 +612,7 @@ export function AlgorithmsView({
 
       <aside
         aria-label="Catalogue evidence health"
-        className="mb-4 rounded-lg border border-border bg-muted/20 px-4 py-3 text-xs leading-relaxed text-muted-foreground"
+        className="mb-4 hidden rounded-lg md:block border border-border bg-muted/20 px-4 py-3 text-xs leading-relaxed text-muted-foreground"
       >
         <p>
           <strong className="text-foreground">Catalogue evidence health:</strong>{' '}

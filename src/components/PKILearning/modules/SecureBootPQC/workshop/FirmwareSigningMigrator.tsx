@@ -1164,7 +1164,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
         'Select algorithms, upload a firmware binary (or use the mock UEFI manifest), and review the pure-mode signing configuration.',
       code: `// Pure mode per RFC 9882 §3.1 / RFC 9814 §1\n// No caller pre-hashing — algorithm handles internally`,
       language: 'javascript',
-      actionLabel: 'Confirm Configuration',
+      actionLabel: 'Confirm configuration',
       customControls: (
         <div className="space-y-5">
           {/* Standard refs */}
@@ -1478,7 +1478,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
       description: `Generate both a ${classicalAlgo} keypair and a ${pqcAlgo} keypair via C_GenerateKeyPair (PKCS#11 v3.2). Key sizes are exact per FIPS 186-5 / FIPS 204 / FIPS 205.`,
       code: `// C_GenerateKeyPair × 2\n// Classical: ${classicalAlgo} (FIPS 186-5)\n// PQC: ${pqcAlgo} (${pqcAlgo.startsWith('ML-DSA') ? 'FIPS 204' : 'FIPS 205'})`,
       language: 'javascript',
-      actionLabel: 'Generate Both Keys',
+      actionLabel: 'Generate both keys',
       customControls: (
         <div className="space-y-5">
           {/* Standard refs */}
@@ -1505,7 +1505,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 ) : (
                   <>
                     <Key size={14} className="mr-1.5" />
-                    Generate Both Keys
+                    Generate both keys
                   </>
                 )}
               </Button>
@@ -1609,7 +1609,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
       description: `Sign the firmware manifest with both ${classicalAlgo} (${hashAlgo}) and ${pqcAlgo} (pure mode). Compare signature sizes and download CMS .p7s envelopes.`,
       code: `// C_Sign (classical) + C_SignMessage (PQC pure)\n// CMS SignedData per RFC 5652 / RFC 9882 / RFC 9814`,
       language: 'javascript',
-      actionLabel: 'Sign Both',
+      actionLabel: 'Sign both',
       customControls: (
         <div className="space-y-5">
           {/* Standard refs */}
@@ -1727,7 +1727,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 />
               ) : (
                 <p className="type-small text-muted-foreground">
-                  {isLive ? '— click Sign Both to generate —' : '— waiting for simulation —'}
+                  {isLive ? '— click Sign both to generate —' : '— waiting for simulation —'}
                 </p>
               )}
               <p className="text-[10px] text-muted-foreground">Quantum-vulnerable · FIPS 186-5</p>
@@ -1752,7 +1752,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 />
               ) : (
                 <p className="type-small text-muted-foreground">
-                  {isLive ? '— click Sign Both to generate —' : '— waiting for simulation —'}
+                  {isLive ? '— click Sign both to generate —' : '— waiting for simulation —'}
                 </p>
               )}
               <p className="text-[10px] text-muted-foreground">
@@ -1873,7 +1873,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
       description: `Verify both signatures via C_MessageVerifyInit / C_VerifyMessage / C_MessageVerifyFinal. Review the full migration comparison table and NSA CNSA 2.0 requirements.`,
       code: `// C_MessageVerifyInit + C_VerifyMessage + C_MessageVerifyFinal × 2\n// Pure mode: no pre-hash per RFC 9882/9814`,
       language: 'javascript',
-      actionLabel: 'Verify Both Signatures',
+      actionLabel: 'Verify both signatures',
       customControls: (
         <div className="space-y-5">
           {/* Standard refs */}
@@ -1899,7 +1899,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                     Verifying…
                   </>
                 ) : (
-                  'Verify Both Signatures'
+                  'Verify both signatures'
                 )}
               </Button>
               <RoleButton
@@ -1990,10 +1990,10 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               ) : (
                 <>
                   <p className="text-xs text-muted-foreground">
-                    The signed sample has manifest sequence {SAMPLE_MANIFEST_SEQUENCE}. The
-                    changed-manifest toggle modifies that sequence. The minimum below represents the
-                    fictional device’s stored sequence. This example uses the sequence rule
-                    described in{' '}
+                    The signed sample has manifest sequence {SAMPLE_MANIFEST_SEQUENCE}. The tamper
+                    test&apos;s Changed copy row modifies that sequence. The minimum below
+                    represents the fictional device’s stored sequence. This example uses the
+                    sequence rule described in{' '}
                     <a
                       href="https://www.rfc-editor.org/rfc/rfc9124.html#section-4.3.1"
                       target="_blank"

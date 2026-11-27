@@ -44,6 +44,7 @@ import {
   SIDEBAR_CATEGORIES,
   indexCategoryDescription,
   indexCategoryFromParam,
+  indexCategoryName,
   indexCategoryOf,
   roleLabel,
   PERSONA_CHIP_LABEL,
@@ -814,7 +815,7 @@ export const PlaygroundWorkshop = () => {
     const counts = categoryToolCounts(cat)
     return {
       id: cat,
-      title: cat,
+      title: indexCategoryName(cat),
       chips: (
         <div className="flex flex-wrap items-center gap-1.5">
           {howItRunsWordsOf(cat).map((word) => (
@@ -835,7 +836,7 @@ export const PlaygroundWorkshop = () => {
       ),
       action: {
         label: verbLabel('open'),
-        ariaLabel: `${verbLabel('open')} ${cat}`,
+        ariaLabel: `${verbLabel('open')} ${indexCategoryName(cat)}`,
         onClick: () => setActiveNav(cat),
       },
       dataAttrs: { 'data-category-card': cat },
@@ -886,7 +887,7 @@ export const PlaygroundWorkshop = () => {
               label={
                 <>
                   <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{cat}</span>
+                  <span className="truncate">{indexCategoryName(cat)}</span>
                 </>
               }
               count={count}
@@ -1045,7 +1046,7 @@ export const PlaygroundWorkshop = () => {
     mainBody = (
       <section>
         <PageHeader
-          title={cat}
+          title={indexCategoryName(cat)}
           titleClassName="page-title"
           summary={indexCategoryDescription(cat)}
           count={{

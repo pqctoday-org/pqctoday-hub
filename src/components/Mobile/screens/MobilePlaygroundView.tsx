@@ -22,6 +22,7 @@ import {
 } from '@/components/Playground/workshopRegistry'
 import {
   INDEX_CATEGORIES,
+  indexCategoryName,
   indexCategoryFromParam,
   indexCategoryOf,
   roleLabel,
@@ -231,7 +232,7 @@ export function MobilePlaygroundView() {
         facetKey="cat"
         facets={INDEX_CATEGORIES.map((cat) => ({
           slug: cat,
-          label: cat,
+          label: indexCategoryName(cat),
           count: categoryCounts.get(cat) ?? 0,
         }))}
         value={category}

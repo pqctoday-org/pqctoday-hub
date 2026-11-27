@@ -106,7 +106,7 @@ test.describe('PKCS#11 frame panel: origin filter and decoded parameters', () =>
     test.setTimeout(120_000)
     await seed(page)
     await page.goto('/playground/kdf-derivation')
-    await page.getByRole('button', { name: /Fetch QKD Key/ }).click({ timeout: 60_000 })
+    await page.getByRole('button', { name: /Fetch QKD key/ }).click({ timeout: 60_000 })
     await page.getByRole('button', { name: /Import into HSM/ }).click({ timeout: 60_000 })
     await expect(page.getByRole('button', { name: 'Show PKCS#11 calls' })).toBeVisible({
       timeout: 60_000,

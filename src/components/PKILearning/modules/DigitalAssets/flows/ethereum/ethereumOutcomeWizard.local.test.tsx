@@ -163,14 +163,14 @@ describe('Ethereum outcomes use the existing real wizard error and retry path', 
       error: 'Denied',
       files: [],
     })
-    await user.click(screen.getByRole('button', { name: 'Sign Sample JSON Hash' }))
+    await user.click(screen.getByRole('button', { name: 'Sign sample JSON hash' }))
     await screen.findByText('OpenSSL sample signing failed: Denied')
     // Skip step is always on; Next step stays hidden until the step has run.
     expect(screen.queryByRole('button', { name: 'Next step' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Skip step' })).toBeEnabled()
     expect(screen.queryByRole('button', { name: 'Next step' })).not.toBeInTheDocument()
     expect(inputs.actions.setSignature).toHaveBeenCalledExactlyOnceWith(null)
-    await user.click(screen.getByRole('button', { name: 'Sign Sample JSON Hash' }))
+    await user.click(screen.getByRole('button', { name: 'Sign sample JSON hash' }))
     await screen.findByRole('button', { name: 'Next step' })
     expect(inputs.actions.setSignature).toHaveBeenLastCalledWith(signatureFixture)
     await user.click(screen.getByRole('button', { name: 'Next step' }))
@@ -199,7 +199,7 @@ describe('Ethereum outcomes use the existing real wizard error and retry path', 
       complete = vi.fn(),
       user = userEvent.setup()
     view = render(<Harness inputs={inputs} onComplete={complete} />)
-    await user.click(screen.getByRole('button', { name: 'Sign Sample JSON Hash' }))
+    await user.click(screen.getByRole('button', { name: 'Sign sample JSON hash' }))
     await user.click(await screen.findByRole('button', { name: 'Next step' }))
     vi.mocked(extractKeyFromOpenSSLOutput).mockResolvedValue(
       secp256k1.getPublicKey(new Uint8Array(32).fill(2), false)

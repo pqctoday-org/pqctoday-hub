@@ -12,7 +12,7 @@ export const DRAFT_PREVIEW_TEXT: {
   generatedLine: ((date: string) => string) | null
   /** True once the Draft chip's wording is approved. */
   showDraftChip: boolean
-} = { generatedLine: null, showDraftChip: false }
+} = { generatedLine: (date) => `Generated ${date}`, showDraftChip: false }
 
 export function DraftPreviewStamp({
   at = new Date(),

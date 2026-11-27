@@ -41,7 +41,7 @@ export function useEthereumTransaction({
       ),
       code: `const transaction = {\n  nonce: 0,\n  gasPrice: "20000000000", // 20 Gwei\n  gasLimit: 21000,\n  to: "${state.editableRecipientAddress || state.recipientAddress || '...'}",\n  value: "100000000000000000", // 0.1 ETH\n  data: "",\n  chainId: 1\n};`,
       language: 'javascript',
-      actionLabel: 'Prepare Sample Fields',
+      actionLabel: 'Prepare sample fields',
     },
     {
       id: 'visualize_msg',
@@ -90,7 +90,7 @@ const sampleJson = JSON.stringify({
 const sampleBytes = new TextEncoder().encode(sampleJson);
 const digest = keccak_256(sampleBytes);`,
       language: 'javascript',
-      actionLabel: 'Encode Sample JSON',
+      actionLabel: 'Encode sample JSON',
       explanationTable: [
         {
           label: 'Nonce',

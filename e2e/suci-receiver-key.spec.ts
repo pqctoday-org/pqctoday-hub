@@ -26,10 +26,10 @@ for (const fixture of [
     }
     await expect(page.getByText(/Running in PKCS#11/)).toBeVisible({ timeout: 45_000 })
     const next = page.getByRole('button', { name: 'Next step', exact: true })
-    const decrypt = page.getByRole('button', { name: 'Decrypt PSC1 Envelope at SIDF' })
+    const decrypt = page.getByRole('button', { name: 'Decrypt PSC1 envelope at SIDF' })
     for (let step = 0; step < 15; step++) {
       if (await decrypt.isVisible()) break
-      await page.getByRole('button', { name: 'Execute Step', exact: true }).click()
+      await page.getByRole('button', { name: 'Run step', exact: true }).click()
       await expect(next).toBeEnabled({ timeout: 15_000 })
       await next.click()
     }

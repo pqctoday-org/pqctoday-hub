@@ -770,7 +770,7 @@ export const HsmPlayground = () => {
             </TabsTrigger>
           </TabsList>
           <p className="text-xs text-muted-foreground mt-2">
-            One log and one key inventory, fed by every Operate and Build surface — no separate
+            Mechanisms and the key inventory, fed by every Operate and Build surface — no separate
             copies inside each panel.
           </p>
           <TabsContent value="mechanisms">

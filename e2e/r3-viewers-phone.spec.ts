@@ -171,7 +171,11 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(limits).toContainText(
         'do not establish institutional review or endorsement of this profile'
       )
-      await expect(sheet.getByText('review flag recorded')).toBeVisible()
+      await expect(
+        sheet.getByText(
+          'Review flag recorded in the source data; this does not establish endorsement.'
+        )
+      ).toBeVisible()
       await injectAxe(page)
       await checkA11y(page, undefined, A11Y)
     })

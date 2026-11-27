@@ -2839,7 +2839,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       const algLabel = (keys: typeof initKeys) => keys.variant
       strongSwanEngine.dispatchLog({
         level: 'info',
-        text: `[CERT] Certs signed by softhsmv3 — initiator=${algLabel(initKeys)} responder=${algLabel(respKeys)}. Private keys remain in HSM. Click Start Daemon to begin.`,
+        text: `[CERT] Certs signed by softhsmv3 — initiator=${algLabel(initKeys)} responder=${algLabel(respKeys)}. Private keys remain in HSM. Click Run IKEv2 exchange to begin.`,
       })
     } catch (err: unknown) {
       setSabError(translateCryptoError(err instanceof Error ? err.message : String(err)))
@@ -3088,7 +3088,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       dualWorkerReadyRef.current = true
       strongSwanEngine.dispatchLog({
         level: 'info',
-        text: `[CERT-WORKER] ML-DSA-${variant} certs provisioned in worker softhsm. Click Start Daemon.`,
+        text: `[CERT-WORKER] ML-DSA-${variant} certs provisioned in worker softhsm. Click Run IKEv2 exchange.`,
       })
     } catch (err: unknown) {
       const msg = translateCryptoError(err instanceof Error ? err.message : String(err))
@@ -3386,7 +3386,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             </span>
             IKE wire protocol: charon serializes real IKE_SA_INIT / IKE_INTERMEDIATE / IKE_AUTH
             messages and exchanges them between the two workers over a SharedArrayBuffer wire —
-            inspect the bytes in Live Wire Capture. (The step diagram&apos;s payload sizes are a
+            inspect the bytes in Message sequence. (The step diagram&apos;s payload sizes are a
             teaching model from <code className="text-[10px] mx-0.5">ikev2Constants.ts</code>.)
           </div>
           <div>
@@ -3428,7 +3428,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             <strong className="text-foreground">Roadmap:</strong> remaining work is the ESP data
             plane (userspace libipsec port) so payload traffic actually crosses the CHILD_SA. For a
             kernel-backed deployment today, use the &ldquo;Launch full-fidelity sandbox&rdquo;
-            button in the Raw Config tab (runs real strongSwan 6.0.5 in Docker).
+            button in the Config tab (runs real strongSwan 6.0.5 in Docker).
           </div>
         </div>
       </div>
@@ -3445,7 +3445,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" />
-            Ready: click Generate Certs or Start Daemon
+            Ready: click Generate Certs or Run IKEv2 exchange
           </span>
         ) : ssState === 'LOADING' ? (
           <span
@@ -3502,7 +3502,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 For Dual Cert auth: click <strong>Generate Certs</strong> first
               </li>
               <li>
-                Click <strong>Start Daemon</strong> and watch the IKEv2 exchange
+                Click <strong>Run IKEv2 exchange</strong> and watch the IKEv2 exchange
               </li>
             </ol>
           </div>
@@ -4224,7 +4224,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 onChange={(e) => setRpcMode(e.target.checked)}
                 className="accent-primary"
               />
-              HSM RPC
+              Route crypto through main-thread HSM
             </label>
           )}
           {currentStep === 0 && (ssState === 'UNINITIALIZED' || ssState === 'READY') ? (
@@ -4508,7 +4508,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 data-testid="vpn-start-daemon"
                 ref={startDaemonBtnRef}
               >
-                Start Daemon
+                {verbLabel('run', 'IKEv2 exchange')}
               </Button>
             </div>
           ) : (
@@ -4589,7 +4589,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
       <div className="pt-4 border-t border-border space-y-3">
         <h2 className="text-sm font-bold flex items-center gap-2 mb-3">
-          <ArrowRight size={16} /> Live Wire Capture
+          <ArrowRight size={16} /> Message sequence
         </h2>
         <p className="text-[10px] text-muted-foreground -mt-2">
           Real IKE messages routed between the two charon WASM workers. Click a packet to inspect

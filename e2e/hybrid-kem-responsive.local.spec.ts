@@ -40,12 +40,12 @@ for (const width of [1280, 390]) {
     await expectNoSeriousAxeViolations(page)
 
     const actions = [
-      'Generate Alice Keypair',
-      'Generate Bob Keypair',
+      'Generate Alice key pair',
+      'Generate Bob key pair',
       'Compute ECDH',
-      'Generate ML-KEM Keypair',
+      'Generate ML-KEM key pair',
       'Encapsulate',
-      'Decapsulate & Combine',
+      'Decapsulate and combine',
     ]
     for (const [index, action] of actions.entries()) {
       const actionButton = page.getByRole('button', { name: action, exact: true })

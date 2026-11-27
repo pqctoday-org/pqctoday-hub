@@ -87,8 +87,28 @@ export function indexCategoryMembers(category: WorkshopCategory): WorkshopCatego
   return [category, ...CATEGORIES.filter((c) => c !== category && indexCategoryOf(c) === category)]
 }
 
+/** What the index calls a category that holds more than its own tools: the card, the sidebar and the page title. */
+const INDEX_CATEGORY_NAME: Readonly<Partial<Record<WorkshopCategory, string>>> = {
+  'Blockchain & Digital Assets': 'Digital identity and digital assets',
+}
+
+/** The name the index shows for a category. */
+export function indexCategoryName(category: WorkshopCategory): string {
+  // eslint-disable-next-line security/detect-object-injection -- a typed WorkshopCategory, not user input
+  return INDEX_CATEGORY_NAME[category] ?? category
+}
+
+/** The line the index shows for a merged category, in place of its members' lines joined. */
+const INDEX_CATEGORY_DESCRIPTION: Readonly<Partial<Record<WorkshopCategory, string>>> = {
+  'Blockchain & Digital Assets':
+    'Digital identity and EUDI wallets, secp256k1 and Ed25519 transactions, and HD wallet key derivation.',
+}
+
 /** What an index category says about itself: each member's own line, joined. */
 export function indexCategoryDescription(category: WorkshopCategory): string {
+  // eslint-disable-next-line security/detect-object-injection -- a typed WorkshopCategory, not user input
+  const own = INDEX_CATEGORY_DESCRIPTION[category]
+  if (own) return own
   return indexCategoryMembers(category)
     .map((c) => CATEGORY_META[c].description)
     .join(' ')

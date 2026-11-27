@@ -448,6 +448,7 @@ export const MigrationVerification: React.FC = () => {
             closure: { ...SEED_STATE.closure, bauOwners: { ...SEED_STATE.closure.bauOwners } },
           })
         }
+        seedNote="Seed from my assessment creates one verification record per selected Migrate product, at most 8, with empty evidence."
         // One verification record for each product the reader selected on Migrate.
         seedFromAssessment={() =>
           setState((prev) => ({

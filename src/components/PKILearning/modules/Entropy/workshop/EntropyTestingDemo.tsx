@@ -81,9 +81,9 @@ type TestingMode = 'static' | 'bitflip' | 'streaming'
 
 /** The three views, in the order they are drawn, with the slug of each visible label for ?tab=. */
 const MODE_TABS: { mode: TestingMode; slug: string; label: string }[] = [
-  { mode: 'static', slug: 'static-tests', label: 'Static Tests' },
-  { mode: 'bitflip', slug: 'bit-flipper', label: 'Bit Flipper' },
-  { mode: 'streaming', slug: 'live-monitor', label: 'Live Monitor' },
+  { mode: 'static', slug: 'static-tests', label: 'Static tests' },
+  { mode: 'bitflip', slug: 'bit-flipper', label: 'Bit flipper' },
+  { mode: 'streaming', slug: 'live-monitor', label: 'Live monitor' },
 ]
 const SAMPLE_TYPES: SampleType[] = ['good', 'bad-zeros', 'bad-pattern', 'bad-increment']
 
@@ -398,6 +398,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <ValueCard
               label={`Sample data: ${sampleLabel}`}
+              note="Loaded sample bytes from the chosen input (Generate Random, All Zeros, Incrementing, Repeating Pattern, or Paste Hex), treated as raw noise-source output."
               value={sampleData}
               onCopy={(full) => void navigator.clipboard?.writeText(full)}
             />

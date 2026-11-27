@@ -637,6 +637,8 @@ function OpenCertificate({
     title: record.productName,
     issuedBy: record.vendor || undefined,
     // A snapshot of the issuer's own register: the Hub has not reviewed this record itself.
+    summary:
+      "This record is a snapshot of the issuer's own register and has not been reviewed by the Hub.",
     provenance: { reviewed: false, verified: null, sourceHref: record.link || undefined },
     facts,
     detail: (

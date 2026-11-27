@@ -308,7 +308,7 @@ test('B8: the KPI worked examples quote what the tool computes for the sample', 
     await example.innerText()
   )
   expect(quoted, 'the example names its score').not.toBeNull()
-  await page.getByRole('button', { name: 'Load sample baseline' }).click()
+  await page.getByRole('button', { name: 'Load sample' }).click()
   // The headline is one stat tile: "<score> / 100 · <lens> · <coverage>".
   await expect(page.getByTestId('kpi-overall-score')).toHaveText(
     new RegExp(`^${quoted?.[1]} / 100 · Executive lens`)

@@ -267,7 +267,7 @@ export const HpkeWorkshop: React.FC = () => {
                   ? `const mlkem = hsm_generateMLKEMKeyPair(M, s, ${info.kind === 'hybrid' ? info.pqVariant : 768})\nconst ec = hsm_generateECKeyPair(M, s, '${ecCurveOf(kemId)}', false)\nconst ekH = concat(ekPQ, ekT)  // PQ-component-first`
                   : `const { pubHandle, privHandle } = hsm_generateECKeyPair(\n  M, s, '${ecCurveOf(kemId)}', false\n)`,
         language: 'javascript',
-        actionLabel: 'Generate Recipient Keypair',
+        actionLabel: 'Generate recipient key pair',
         explanationTable: [
           {
             label: 'Mechanism',
@@ -307,7 +307,7 @@ export const HpkeWorkshop: React.FC = () => {
               ? `// No sender static key: ML-KEM has no Auth interface (draft-ietf-hpke-pq)\nconst psk = crypto.getRandomValues(new Uint8Array(32))`
               : `const skS = hsm_generateECKeyPair(M, s, '${ecCurveOf(kemId)}', false)\nconst psk = crypto.getRandomValues(new Uint8Array(32))`,
         language: 'javascript',
-        actionLabel: 'Provision Sender Key + PSK',
+        actionLabel: 'Provision sender key and PSK',
         explanationTable: [
           {
             label: 'Used by this mode?',
@@ -411,7 +411,7 @@ export const HpkeWorkshop: React.FC = () => {
               ? `const ctx = keyScheduleSecure(hctx, mode, kemId, kdfId, aeadId, sharedSecretHandle, info, psk, pskId)\nconst { ct } = sealHandle(hctx, ctx.keyHandle, aeadId, ctx.baseNonce, 0, aad, pt)`
               : `const ctx = keySchedule(hctx, mode, kemId, kdfId, aeadId, sharedSecret, info, psk, pskId)\nconst { ct } = seal(hctx, ctx.keyBytes, aeadId, ctx.baseNonce, 0, aad, pt)`,
         language: 'javascript',
-        actionLabel: engineMode === 'candidate' ? 'Seal' : 'Derive Keys & Seal',
+        actionLabel: engineMode === 'candidate' ? 'Seal' : 'Derive keys and seal',
         explanationTable: [
           {
             label: 'AEAD',
@@ -488,7 +488,7 @@ export const HpkeWorkshop: React.FC = () => {
               ? `const ctx2 = keyScheduleSecure(hctx, mode, kemId, kdfId, aeadId, recipientSharedSecretHandle, info, psk, pskId)\nconst pt = openHandle(hctx, ctx2.keyHandle, aeadId, ctx2.baseNonce, 0, aad, ct)`
               : `const ctx2 = keySchedule(hctx, mode, kemId, kdfId, aeadId, sharedSecret, info, psk, pskId)\nconst pt = open(hctx, ctx2.keyBytes, aeadId, ctx2.baseNonce, 0, aad, ct)`,
         language: 'javascript',
-        actionLabel: engineMode === 'candidate' ? 'Open' : 'Derive Keys & Open',
+        actionLabel: engineMode === 'candidate' ? 'Open' : 'Derive keys and open',
         explanationTable: [
           {
             label: 'Expected plaintext',

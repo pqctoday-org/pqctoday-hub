@@ -69,7 +69,7 @@ async function click(name: string | RegExp, ms: number) {
   })
 }
 async function fetchSample() {
-  await click(/Fetch QKD Key/, 600)
+  await click(/Fetch QKD key/, 600)
 }
 
 describe('QKD sample HSM step outcomes and origins', () => {
@@ -83,13 +83,13 @@ describe('QKD sample HSM step outcomes and origins', () => {
     expect(screen.getByText('CKA_EXTRACTABLE = TRUE')).toBeInTheDocument()
     await click('Import into HSM', 300)
     expect(screen.getByRole('alert')).toHaveTextContent('sample create failed')
-    expect(screen.getByRole('button', { name: op('Attempt Sample HSM Derivation') })).toBeDisabled()
+    expect(screen.getByRole('button', { name: op('Attempt sample HSM derivation') })).toBeDisabled()
     expect(fixture.derived).not.toHaveBeenCalled()
     expect(fixture.imported).toHaveBeenCalledTimes(1)
     await click('Import into HSM', 300)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: op('Attempt Sample HSM Derivation') })
+      screen.getByRole('button', { name: op('Attempt sample HSM derivation') })
     ).toBeInTheDocument()
     expect(fixture.imported).toHaveBeenCalledTimes(2)
   })
@@ -103,7 +103,7 @@ describe('QKD sample HSM step outcomes and origins', () => {
     await click('Import into HSM', 300)
     expect(screen.getByRole('alert')).toHaveTextContent('sample registry failed')
     expect(fixture.derived).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', { name: op('Attempt Sample HSM Derivation') })).toBeDisabled()
+    expect(screen.getByRole('button', { name: op('Attempt sample HSM derivation') })).toBeDisabled()
   })
 
   it('derivation error and wrong output length cannot produce a key; successful retry retains the unchanged call contract', async () => {
@@ -113,15 +113,15 @@ describe('QKD sample HSM step outcomes and origins', () => {
     fixture.derived.mockImplementationOnce(() => {
       throw new Error('sample PRF rejected')
     })
-    await click('Attempt Sample HSM Derivation', 400)
+    await click('Attempt sample HSM derivation', 400)
     expect(screen.getByRole('alert')).toHaveTextContent('sample PRF rejected')
     expect(
       screen.queryByRole('heading', { name: /Step 4: Session Key Output/ })
     ).not.toBeInTheDocument()
     fixture.derived.mockReturnValueOnce(new Uint8Array(0))
-    await click('Attempt Sample HSM Derivation', 400)
+    await click('Attempt sample HSM derivation', 400)
     expect(screen.getByRole('alert')).toHaveTextContent('requested 32 B')
-    await click('Attempt Sample HSM Derivation', 400)
+    await click('Attempt sample HSM derivation', 400)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('displayed in JavaScript')
     // Original and repeated context show the same key; the changed context a different one.
@@ -158,7 +158,7 @@ describe('QKD sample HSM step outcomes and origins', () => {
     })
     expect(fixture.imported).not.toHaveBeenCalled()
     await click('Import into HSM', 300)
-    await click('Show Illustrative Random Output', 400)
+    await click('Show illustrative random output', 400)
     expect(screen.getByText('Illustrative random output — no KDF executed.')).toBeInTheDocument()
     // An illustration runs no KDF, so it shows no repeated/changed-context comparison.
     expect(screen.queryByText('Repeated context')).not.toBeInTheDocument()
@@ -182,7 +182,7 @@ describe('QKD sample HSM step outcomes and origins', () => {
     await click('Import into HSM', 300)
     expect(screen.getByRole('alert')).toHaveTextContent('unavailable or still initializing')
     expect(
-      screen.getByRole('button', { name: op('Show Illustrative Random Output') })
+      screen.getByRole('button', { name: op('Show illustrative random output') })
     ).toBeDisabled()
     expect(fixture.imported).not.toHaveBeenCalled()
     expect(fixture.derived).not.toHaveBeenCalled()
@@ -192,7 +192,7 @@ describe('QKD sample HSM step outcomes and origins', () => {
     const view = render(<HSMKeyDerivationDemo />)
     await fetchSample()
     await click('Import into HSM', 300)
-    fireEvent.click(screen.getByRole('button', { name: op('Attempt Sample HSM Derivation') }))
+    fireEvent.click(screen.getByRole('button', { name: op('Attempt sample HSM derivation') }))
     fixture.hsm.isReady = false
     fixture.hsm.phase = 'idle'
     fixture.hsm.moduleRef.current = null
@@ -219,13 +219,13 @@ describe('QKD sample HSM step outcomes and origins', () => {
       view.rerender(<HSMKeyDerivationDemo />)
       expect(fixture.hsm.isReady).toBe(true)
       expect(fixture.hsm.engine).toBe('rust')
-      await click('Attempt Sample HSM Derivation', 0)
+      await click('Attempt sample HSM derivation', 0)
       expect(screen.getByRole('alert')).toHaveTextContent('different HSM module or session')
       expect(fixture.derived).not.toHaveBeenCalled()
       expect(fixture.imported).toHaveBeenCalledTimes(1)
       expect(screen.getByRole('button', { name: op('Import into HSM') })).toBeEnabled()
       await click('Import into HSM', 300)
-      await click('Attempt Sample HSM Derivation', 400)
+      await click('Attempt sample HSM derivation', 400)
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(fixture.imported).toHaveBeenCalledTimes(2)
       expect(fixture.derived.mock.calls[0][0]).toBe(fixture.hsm.moduleRef.current)
@@ -237,7 +237,7 @@ describe('QKD sample HSM step outcomes and origins', () => {
     const view = render(<HSMKeyDerivationDemo />)
     fireEvent.click(
       screen.getByRole('button', {
-        name: /Fetch QKD Key/,
+        name: /Fetch QKD key/,
       })
     )
     view.unmount()

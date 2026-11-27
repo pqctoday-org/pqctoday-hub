@@ -156,7 +156,7 @@ export const SkillsTeamPlan: React.FC = () => {
       {seedInstances !== '' && !seedDismissed && state.estateInstances === seedInstances && (
         <PreFilledBanner
           sources={['your /migrate selection']}
-          summary={`Estate size seeded from ${myProducts.length} product${myProducts.length === 1 ? '' : 's'} in your /migrate selection. This is an editable instance-count assumption.`}
+          summary="Seed from my assessment fills the estate instance-count assumption from your Migrate selection."
           onClear={() => {
             setSeedDismissed(true)
             updateContext({ estateInstances: '' })

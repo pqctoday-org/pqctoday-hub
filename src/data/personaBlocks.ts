@@ -41,7 +41,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/playground/hybrid-encrypt': {
     developer:
-      "Walk the six steps from Generate Alice Keypair to the HKDF-SHA-256 combiner: each step's Field / Value / Description table names the PKCS#11 mechanism your code calls for X25519, ML-KEM-768 encapsulation and the final 32 B session key.",
+      "Walk the six steps from Generate Alice Keypair to the HKDF-SHA-256 combiner: each step's Field, Value, What it means table names the PKCS#11 mechanism your code calls for X25519, ML-KEM-768 encapsulation and the final 32 B session key.",
     architect:
       'The combiner is the design point: both the X25519 and the ML-KEM-768 secrets feed HKDF, so the session key stays secure if either component survives, and the step tables show the size each component adds to the exchange.',
     researcher:
@@ -49,7 +49,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/playground/envelope-encrypt': {
     architect:
-      'Set the KEK algorithm to RSA-2048 and then ML-KEM-768 and run the five steps for each: the Artifact Sizes by Step chart shows what the three-step encapsulate, KDF and AES-wrap flow costs against a one-step RSA-OAEP wrap.',
+      'Set the KEK algorithm to RSA-2048 and then ML-KEM-768 and run the five steps for each: the Artifact sizes by step table shows what the three-step encapsulate, KDF and AES-wrap flow costs against a one-step RSA-OAEP wrap.',
     researcher:
       'Choose AES-KW, AES-KWP or AES-GCM as the wrap mechanism and compare the wrapped-key sizes in the Envelope Encryption Flow; the KMS PQC Known Answer Tests panel checks the ML-KEM and wrap implementations and labels each result with its evidence class.',
     ops: 'Run the ML-KEM-768 / AES-KW flow with Run envelope encryption: the PKCS#11 call log is the sequence of calls a KMS makes for every data key, which is what a migration changes on your HSM partitions.',
@@ -76,13 +76,13 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/playground/slh-dsa': {
     developer:
-      'Pick a parameter set from the twelve FIPS 205 variants, keep Pure mode (the recommended default), then run 1. Generate Key Pair, 2. Sign Message and 3. Verify Signature: the PKCS#11 call log shows the exact C_GenerateKeyPair, C_Sign and C_Verify sequence your code would issue.',
+      'Pick a parameter set from the twelve FIPS 205 variants, keep Pure mode (the recommended default), then run 1. Generate key pair, 2. Sign and 3. Verify: the PKCS#11 call log shows the exact C_GenerateKeyPair, C_Sign and C_Verify sequence your code would issue.',
     architect:
       'Compare SHA2-128s against the f variants and the 192/256 levels: the same message signs to very different signature sizes, and the Stateful vs Stateless comparison panel says when a stateless scheme is worth that size over LMS or XMSS.',
     researcher:
       'Open Algorithm checks to see the SLH-DSA sign and verify round trips (functional, no external expected value), a SHA-256 NIST reference sample and the NIST SLH-DSA sigVer reference cases run in-browser, then switch between Pure and pre-hash mode to see what changes on the wire.',
     'cert-engineer':
-      'Pick a parameter set from the twelve FIPS 205 variants, keep Pure mode, then run 1. Generate Key Pair, 2. Sign Message and 3. Verify Signature: the PKCS#11 call log is the exact sequence a test harness drives through the module interface.',
+      'Pick a parameter set from the twelve FIPS 205 variants, keep Pure mode, then run 1. Generate key pair, 2. Sign and 3. Verify: the PKCS#11 call log is the exact sequence a test harness drives through the module interface.',
   },
   '/playground/lms-hss': {
     developer:
@@ -90,13 +90,13 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     architect:
       'Press Simulate State Loss after a few signatures: the What happens if state is lost panel shows why a stateful key can never be restored from backup, which decides where these keys may live in your design.',
     researcher:
-      'Sign with the Rust engine and press Verify Signature (C++ engine), then tick Tamper with message or Tamper with signature: the cross-engine verification shows the exact byte flip that breaks C_Verify.',
+      'Sign with the Rust engine and press Verify, then tick Tamper with message or Tamper with signature: the cross-engine verification shows the exact byte flip that breaks C_Verify.',
     'cert-engineer':
       'Sign until the Signature Counter runs out and the token returns CKR_KEY_EXHAUSTED, then press Simulate State Loss: state handling is what a module that signs with LMS has to get right, and a stateful key can never be restored from backup.',
   },
   '/playground/hybrid-sigs': {
     developer:
-      'Choose Concatenation, Nesting or Shared-binding model, then Generate Key Pairs, Sign and Verify. Compare the actual full-binding and raw-message EC/ML checks. Concatenation and nesting use the PKCS#11 trace for ML-DSA; the local shared-binding model runs in JavaScript and is not published Silithium or a security proof.',
+      'Choose Concatenation, Nesting or Shared-binding model, then Generate key pair, Sign and Verify. Compare the actual full-binding and raw-message EC/ML checks. Concatenation and nesting use the PKCS#11 trace for ML-DSA; the local shared-binding model runs in JavaScript and is not published Silithium or a security proof.',
     architect:
       'Compare the observed component checks and the public-only ML replacement experiment. The local shared-binding model is not published Silithium or a non-separability proof. For a production certificate decision, require a versioned standard/profile, relying-party compatibility checks and implementation evidence from your own tools.',
     researcher:
@@ -106,7 +106,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/playground/kdf-derivation': {
     developer:
-      'Press Fetch QKD Key to start from the ETSI QKD 014 REST step, then follow the SP 800-108 counter-mode derivation: the label and context inputs are what bind the derived key to one purpose, and the same call applies to a KEM shared secret or a PSK.',
+      'Press Fetch QKD key to start from the ETSI QKD 014 REST step, then follow the SP 800-108 counter-mode derivation: the label and context inputs are what bind the derived key to one purpose, and the same call applies to a KEM shared secret or a PSK.',
     architect:
       'Read KBKDF vs HKDF — Choosing the Right KDF before the run: it says when SP 800-108 counter mode and when HKDF is the right choice for splitting one master secret into encryption, MAC and IV keys.',
     researcher:
@@ -122,27 +122,27 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/playground/tls-simulator': {
     developer:
-      'Choose a key share such as X25519MLKEM768 and a signature algorithm such as mldsa65 on the client and server panels, then Start Full Interaction: the TXT and HEX views show every handshake message and the Config File tab is the OpenSSL configuration that produces it.',
+      'Choose a key share such as X25519MLKEM768 and a signature algorithm such as mldsa65 on the client and server panels, then Run handshake: the TXT and HEX views show every handshake message and Config is the OpenSSL configuration that produces it.',
     architect:
       'Compare the handshake with P-256 against ML-KEM-768 and a hybrid: the message sizes and the Trusted Root CA and mTLS options show what a PQC certificate chain adds to every connection.',
     researcher:
       'The supported set is listed at the top (pure ML-DSA certificates, hybrid key shares per the IETF drafts); use INSPECT and the HEX view to check the key share and signature encodings against the drafts.',
-    ops: 'Set the server side the way your edge is configured, tick Require Client Certificate (mTLS) if you use it, and run the interaction: the Config File tab is the snippet shape you will deploy, and the Learn module holds the Apache, nginx, HAProxy and Caddy versions.',
+    ops: 'Set the server side the way your edge is configured, tick Require client certificate (mTLS) if you use it, and run the interaction: Config is the snippet shape you will deploy, and the Learn module holds the Apache, nginx, HAProxy and Caddy versions.',
     curious:
-      'Leave the settings as they are and press Start Full Interaction: your browser runs a real TLS 1.3 connection whose key exchange (X25519MLKEM768) is post-quantum, while the RSA certificate that proves who the server is stays classical. It is a teaching run, not a test of any product or of what your own browser uses.',
+      'Leave the settings as they are and press Run handshake: your browser runs a real TLS 1.3 connection whose key exchange (X25519MLKEM768) is post-quantum, while the RSA certificate that proves who the server is stays classical. It is a teaching run, not a test of any product or of what your own browser uses.',
   },
   '/playground/vpn-sim': {
     developer:
-      'Pick Classical (ECP-256), Hybrid (ECP-256 + ML-KEM) or Pure PQC (ML-KEM), Start Daemon, and step through IKE_SA_INIT and IKE_AUTH: the Live Wire Capture and Packet Inspector show the payloads, and Raw Config is the strongSwan configuration behind them.',
+      'Pick Classical (ECP-256), Hybrid (ECP-256 + ML-KEM) or Pure PQC (ML-KEM), press Run IKEv2 exchange, and step through IKE_SA_INIT and IKE_AUTH: the Message sequence and Packet Inspector show the payloads, and Config is the strongSwan configuration behind them.',
     architect:
       'Enable IKE Message Fragmentation (RFC 7383) and lower the MTU to see why IKE_SA_INIT cannot fragment and where a hybrid key share breaks a tunnel; the SKEYSEED Chaining panel explains the RFC 9370 intermediate exchange.',
-    ops: 'Use Raw Config, then Download config bundle (.zip): it is the client and server configuration for the mode you chose, and Run algorithm matrix shows which combinations complete before you schedule a cutover.',
+    ops: 'Use Config, then Download config bundle (.zip): it is the client and server configuration for the mode you chose, and Run algorithm matrix shows which combinations complete before you schedule a cutover.',
     researcher:
       "Open What's Real vs Simulated in This Build first: key generation and signing run on softhsmv3 PKCS#11 in the two token slots, and the Tunnel Statistics compare handshake sizes across the three modes.",
   },
   '/playground/pqc-ssh-sim': {
     developer:
-      'Pick a key exchange such as mlkem768-curve25519-sha256 (marked REAL) and a host key like ssh-mldsa-65, press Run comparison, and read the Run Log, PKCS#11 Calls and Wire Packets tabs beside the classical baseline.',
+      'Pick a key exchange such as mlkem768-curve25519-sha256 (marked REAL) and a host key like ssh-mldsa-65, press Run comparison, read the Run Log and Wire Packets tabs beside the classical baseline, and use Show PKCS#11 calls.',
     architect:
       'Compare the displayed algorithm identifiers, byte counts and timing for the classical and PQC samples. Check the retained result origin: a modeled operation trace does not measure network round trips or establish authentication. The Host Trust & TOFU note explains the host-key transition context.',
     researcher:
@@ -150,7 +150,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/playground/suci-flow': {
     developer:
-      "Execute the steps from Home Network Key Generation through the UE's SUCI construction with Execute Step: Profile A uses Curve25519 and AES-128, and the Operator view shows the exact values a network's de-concealment side would compute.",
+      "Execute the steps from Home Network Key Generation through the UE's SUCI construction with Run step: Profile A uses Curve25519 and AES-128, and the Operator view shows the exact values a network's de-concealment side would compute.",
     architect:
       'Switch between Operator view and IMSI-catcher view: the catcher sees only ephemeral ciphertext, never the SUPI, which is the property a PQC profile has to preserve when Curve25519 is replaced; Customize… changes the profile and identifiers.',
     researcher:
@@ -191,13 +191,13 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/playground/entropy-test': {
     researcher:
-      'Load Generate Random, then All Zeros, Repeating Pattern and Incrementing under Static Tests: the grouped results show which visual check and which SP 800-90B health test each bad sample trips — Incrementing trips no health test at all — and the page says an entropy estimate needs the NIST SP 800-90B EntropyAssessment tool on raw data.',
+      'Load Generate Random, then All Zeros, Repeating Pattern and Incrementing under Static tests: the grouped results show which visual check and which SP 800-90B health test each bad sample trips — Incrementing trips no health test at all — and the page says an entropy estimate needs the NIST SP 800-90B EntropyAssessment tool on raw data.',
     architect:
-      'Use the Bit Flipper and the Live Monitor to see which corruption the checks notice and which they miss; the point for a design is that ML-KEM and ML-DSA key generation depends on entropy these output checks cannot measure.',
+      'Use the Bit flipper and the Live monitor to see which corruption the checks notice and which they miss; the point for a design is that ML-KEM and ML-DSA key generation depends on entropy these output checks cannot measure.',
     developer:
       "Paste Hex from your own generator's output and run the static tests to see the grouped results; Run reference samples under Primitive self-checks compares SHA-256 and HMAC with public NIST ACVP-Server reference samples — algorithm correctness only, not an entropy test.",
     'cert-engineer':
-      'Run the Static Tests and read the grouped results: the two SP 800-90B health tests are reported apart from the visual checks, and the page points to the NIST SP 800-90B EntropyAssessment tool for the estimate an entropy-source validation needs.',
+      'Run the Static tests and read the grouped results: the two SP 800-90B health tests are reported apart from the visual checks, and the page points to the NIST SP 800-90B EntropyAssessment tool for the estimate an entropy-source validation needs.',
   },
   '/playground/drbg-demo': {
     architect:
@@ -355,7 +355,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/business/tools/risk-treatment-plan': {
     executive:
-      'Load sample entries or build the register first, then read the Migration Priority Order: it is the sequence of what gets fixed first and why, and each move up or down has to carry a stated reason.',
+      'Load sample or build the register first, then read the Migration Priority Order: it is the sequence of what gets fixed first and why, and each move up or down has to carry a stated reason.',
     grc: 'Click the heatmap cell for each risk, choose Mitigate, Accept, Transfer or Avoid with a rationale: the Treatment Summary is the treatment plan a risk framework expects, one decision per entry.',
   },
   '/business/tools/compliance-checklist': {
@@ -457,7 +457,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   '/business/tools/crypto-vulnerability-watch': {
     executive:
       'The digest lists the top CVEs by severity for the products you selected on Migrate, joined through CPE from the NVD snapshot: a short list you will actually read, not everything.',
-    grc: 'Open Migrate to select the products in your estate (or Load sample watchlist to preview), then read the CVE digest per product with How this data is sourced open: it is the vulnerability-management evidence for the crypto components you depend on.',
+    grc: 'Open Migrate to select the products in your estate (or Load sample to preview), then read the CVE digest per product with How this data is sourced open: it is the vulnerability-management evidence for the crypto components you depend on.',
   },
   '/business/tools/program-charter': {
     executive:
@@ -1028,7 +1028,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
       'The handshake is the prerequisite for every hybrid-PQC rollout; the simulator shows what a PQC certificate chain and a hybrid key share add to each connection.',
     researcher:
       'The simulator supports pure ML-DSA certificates and the IETF hybrid key shares; inspect the encodings against the drafts listed at the top of the tool.',
-    ops: "Set the server side as your edge is configured and run the simulator: the Config File tab and the module's Apache, nginx, HAProxy and Caddy snippets are what you deploy.",
+    ops: "Set the server side as your edge is configured and run the simulator: Config and the module's Apache, nginx, HAProxy and Caddy snippets are what you deploy.",
     curious:
       'The padlock in your browser is TLS; the module shows what happens in the handshake and what changes when the algorithms inside it go post-quantum.',
   },

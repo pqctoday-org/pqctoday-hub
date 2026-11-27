@@ -225,7 +225,7 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
     goodAnswer:
       'Each high risk maps to a treatment someone has actually agreed to fund. Accepting a risk is a valid answer — leaving it blank is not.',
     workedExample:
-      'Load sample entries, click the Likelihood 4 / Impact 5 cell, choose Mitigate and write the rationale: it appears in the Treatment Summary and in the Migration Priority Order, where you can move it up or down and say why.',
+      'Load sample, click the Likelihood 4 / Impact 5 cell, choose Mitigate and write the rationale: it appears in the Treatment Summary and in the Migration Priority Order, where you can move it up or down and say why.',
     description: 'Visualise residual risk and draft treatment strategies per risk category',
     icon: Flame,
     keywords: ['heatmap', 'treatment', 'residual', 'risk', 'mitigation', 'strategy'],
@@ -239,7 +239,7 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
     goodAnswer:
       'Every "yes" points at evidence that exists today. A checklist of intentions passes no audit.',
     workedExample:
-      "Under 'Add frameworks to this checklist', pick an industry and a primary jurisdiction (or Load sample frameworks) and add the frameworks in scope: each one gets its own checklist with a deadline, a compliance owner and controls such as 'Crypto inventory mapped to this framework'. Frameworks starred on /compliance are added automatically.",
+      "Under 'Add frameworks to this checklist', pick an industry and a primary jurisdiction (or Load sample) and add the frameworks in scope: each one gets its own checklist with a deadline, a compliance owner and controls such as 'Crypto inventory mapped to this framework'. Frameworks starred on /compliance are added automatically.",
     description:
       'Per-framework PQC compliance checklist seeded from your starred frameworks and assessment',
     icon: ClipboardCheck,
@@ -303,7 +303,7 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
     goodAnswer:
       'Three to five measures that would move if the programme stalled. Anything that stays flat either way is reporting, not measurement.',
     workedExample:
-      'On a new worksheet, click Load sample baseline: the KPIs you normally type in get fictional values labelled Hub sample baseline, so the Overall Score appears ({{kpi-score:executive}}/100 under the Executive lens). Switch to the Architect lens and the same values re-weight to {{kpi-score:architect}}/100. Move a slider to replace a sample value with your own; Clear sample baseline removes only the sample values. Catalogue calculations use only products you selected in Migrate, and the combined score still needs {{kpi-min-coverage}}% scored-value coverage, which is not verified evidence.',
+      'On a new worksheet, click Load sample: the KPIs you normally type in get fictional values labelled Hub sample baseline, so the Overall Score appears ({{kpi-score:executive}}/100 under the Executive lens). Switch to the Architect lens and the same values re-weight to {{kpi-score:architect}}/100. Move a slider to replace a sample value with your own; Clear sample baseline removes only the sample values. Catalogue calculations use only products you selected in Migrate, and the combined score still needs {{kpi-min-coverage}}% scored-value coverage, which is not verified evidence.',
     description:
       'Build a PQC governance scorecard with a catalog readiness benchmark, crown-jewel coverage, HNDL window coverage, and training completion. Choose this over KPI Tracker Template when you want board-level KPIs and dated browser snapshots to compare progress over time.',
     icon: BarChart3,
@@ -397,7 +397,7 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
     goodAnswer:
       'A trend, not a snapshot. Two data points is a line; the value starts at the third.',
     workedExample:
-      'Choose the Executive lens and click Load sample baseline: fictional values labelled Hub sample baseline fill the KPIs you normally enter, and the Overall Score appears. Switch to the Ops lens to see the same values re-weighted, then replace sample values with hypothetical progress of your own. Missing or unconfirmed saved values stay unassessed; the combined score requires {{kpi-min-coverage}}% scored-value coverage. Sample notes and review labels do not verify evidence or establish readiness.',
+      'Choose the Executive lens and click Load sample: fictional values labelled Hub sample baseline fill the KPIs you normally enter, and the Overall Score appears. Switch to the Ops lens to see the same values re-weighted, then replace sample values with hypothetical progress of your own. Missing or unconfirmed saved values stay unassessed; the combined score requires {{kpi-min-coverage}}% scored-value coverage. Sample notes and review labels do not verify evidence or establish readiness.',
     description:
       'Track PQC migration KPIs with a program start year, a Risk Posture measure from your assessment, and framework mappings in exports. Choose this over KPI Dashboard Builder when you want roadmap start-year context and your assessment planning index alongside your scores.',
     icon: Activity,
@@ -586,7 +586,7 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
     goodAnswer:
       'A short list you will actually read. A watch that surfaces everything gets ignored like everything else.',
     workedExample:
-      'Bookmark OpenSSL on Migrate (or click Load sample watchlist) and switch off the MEDIUM and LOW chips: the tiles count products tracked, filtered CVEs, Critical + High and CPE coverage gaps, and expanding OpenSSL lists its top 20 CVEs by ID, score, date and summary.',
+      'Bookmark OpenSSL on Migrate (or click Load sample) and switch off the MEDIUM and LOW chips: the tiles count products tracked, filtered CVEs, Critical + High and CPE coverage gaps, and expanding OpenSSL lists its top 20 CVEs by ID, score, date and summary.',
     description:
       'NIST NVD CVE digest for the products on your /migrate selection, joined via CPE — the top CVEs per product by severity from the current snapshot',
     icon: ShieldAlert,

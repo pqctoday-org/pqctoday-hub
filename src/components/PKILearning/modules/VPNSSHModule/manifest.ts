@@ -22,7 +22,7 @@ const manifest: ModuleManifest = {
   // Round 9, wave 2 (2026-09-19): "Start here" — one real workshop step, written from that step's component.
   startHere: {
     step: 'ikev2-handshake',
-    text: 'Choose a key exchange mode — Classical, Hybrid or Pure PQC — and an ML-KEM size, then press Start Daemon: a real IKEv2 exchange runs between initiator and responder, phase by phase in the diagram.',
+    text: 'Choose a key exchange mode — Classical, Hybrid or Pure PQC — and an ML-KEM size, then press Run IKEv2 exchange: a real IKEv2 exchange runs between initiator and responder, phase by phase in the diagram.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.VPNSSHModule })),

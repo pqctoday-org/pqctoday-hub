@@ -43,12 +43,12 @@ describe('the IKEv2 capture as a message sequence', () => {
     const { rerender } = render(
       <VpnWireVisualization tunnelEstablished={false} mtu={1280} fragmentationEnabled />
     )
-    expect(screen.getAllByRole('button', { name: 'FRAG' })).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: 'Fragmented' })).toHaveLength(2)
     rerender(
       <VpnWireVisualization tunnelEstablished={false} mtu={1280} fragmentationEnabled={false} />
     )
-    expect(screen.getAllByRole('button', { name: 'DROPPED' })).toHaveLength(2)
-    fireEvent.click(screen.getAllByRole('button', { name: 'DROPPED' })[1])
+    expect(screen.getAllByRole('button', { name: 'Dropped' })).toHaveLength(2)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Dropped' })[1])
     expect(useVpnPacketStore.getState().selectedIndex).toBe(1)
     expect(
       screen.getAllByRole('listitem').filter((li) => li.getAttribute('aria-current') === 'true')

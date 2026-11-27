@@ -50,6 +50,7 @@ export function VendorConcentrationRiskPanel({ openRef }: { openRef?: string } =
           label: risk.title,
           value: risk.headline,
           hint: risk.detail,
+          cue: risk.severe ? 'Review cue' : undefined,
           origin: { word: 'Catalogue' as const },
         }))}
       />

@@ -49,6 +49,8 @@ export interface ToolOutputProps {
   label?: string
   /** Ready: the first operation, in the dictionary's words ("Generate key pair"). */
   firstVerb?: string
+  /** Ready: one line saying what this output will show, in place of the standard empty line. */
+  readyLine?: string
   /** Error: the cause, as the engine reported it. The settings stay as they were. */
   error?: string
   /** Error: runs the same operation again. */
@@ -74,6 +76,7 @@ export function ToolOutput({
   state,
   label = 'Output',
   firstVerb,
+  readyLine,
   error,
   onRetry,
   operations,
@@ -97,7 +100,13 @@ export function ToolOutput({
     >
       {state === 'ready' && (
         <div className="flex flex-col gap-1">
-          <EmptyState thing="output" reason="not-recorded" />
+          {readyLine ? (
+            <p data-fixed-line="empty" className="type-small text-muted-foreground py-4">
+              {readyLine}
+            </p>
+          ) : (
+            <EmptyState thing="output" reason="not-recorded" />
+          )}
           {firstVerb && (
             <p className="type-small" data-first-verb>
               <span className="type-eyebrow">{verbLabel('next')}</span> {firstVerb}
