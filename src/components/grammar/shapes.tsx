@@ -186,7 +186,11 @@ export function ListPage({
   const ref = React.useRef<HTMLDivElement>(null)
   useFirstScreenCheck(ref, 'list')
   return (
-    <div ref={ref} data-page-shape="list" className={cn('flex flex-col gap-3', className)}>
+    <div
+      ref={ref}
+      data-page-shape="list"
+      className={cn('flex flex-col gap-3 max-md:gap-2', className)}
+    >
       <Slot name="header">{header}</Slot>
       <Slot name="notice">{notice}</Slot>
       <Slot name="tabs">{tabs}</Slot>

@@ -383,3 +383,4 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
     hide the hint and shrink the number on a phone.
   - Library is the first page on `ListPage`. The development-only route `/dev-gate/grammar`
     renders every story.
+- 4.229.0 (grammar lane, after the base review): `FilterRow` with a `lens` fits its type pills to the one line by itself (the rest go behind More filters, the search keeps the right end); the rich row on a phone is two lines (title, up to two lines, with the status chips; then the type chip and the last two meta fields), its own controls behind the expand; `StatTiles` stay one row on a phone (number and label) and take `columns` (3 to 6 from 768 px); `NextCard.note` (a line on why it comes next).
