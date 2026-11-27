@@ -664,6 +664,8 @@ export interface AccordionItem {
   id: string
   title: React.ReactNode
   content: React.ReactNode
+  /** Data attributes on the item (a deep link's marker and a guided cue's target). */
+  dataAttrs?: Record<`data-${string}`, string>
 }
 
 export interface AccordionGroupProps extends BlockBase {
@@ -704,7 +706,7 @@ export function AccordionGroup({
         {items.map((it) => {
           const open = openId === it.id
           return (
-            <div key={it.id} className="border-b border-border">
+            <div key={it.id} className="border-b border-border" {...it.dataAttrs}>
               <h4>
                 {/* eslint-disable-next-line no-restricted-syntax -- the whole row is the control */}
                 <button

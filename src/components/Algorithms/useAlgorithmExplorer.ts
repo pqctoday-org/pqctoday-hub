@@ -639,6 +639,11 @@ export function useAlgorithmExplorer(
   // Read through a ref so updateSearchParams keeps a stable identity.
   const activeTabRef = useRef(activeTab)
   activeTabRef.current = activeTab
+  // The first tab (the Transition Guide) has no key in the address when it is the tab a reader
+  // lands on: a link without ?tab opens it, so writing the key would only repeat that. A reader
+  // whose own landing tab is another one keeps the key, or the link would open theirs instead.
+  const landingTabRef = useRef(personaDefaults.tab)
+  landingTabRef.current = personaDefaults.tab
 
   const updateSearchParams = useCallback(
     (
@@ -657,7 +662,9 @@ export function useAlgorithmExplorer(
               next.set(key, value)
             }
           }
-          if (!next.has('tab') && TAB_PINNING_PARAMS.some((k) => next.has(k))) {
+          const keyless =
+            activeTabRef.current === 'transition' && landingTabRef.current === 'transition'
+          if (!next.has('tab') && !keyless && TAB_PINNING_PARAMS.some((k) => next.has(k))) {
             next.set('tab', slugOfTab(activeTabRef.current))
           }
           return next
@@ -795,7 +802,10 @@ export function useAlgorithmExplorer(
       // unless any other Algorithms state param is set, which always pins
       // the tab (a recipient's persona default may differ).
       const pinned = TAB_PINNING_PARAMS.some((k) => searchParams.has(k))
-      updateSearchParams({ tab: tab !== personaDefaults.tab || pinned ? slugOfTab(tab) : null })
+      const keyless = tab === 'transition' && personaDefaults.tab === 'transition'
+      updateSearchParams({
+        tab: !keyless && (tab !== personaDefaults.tab || pinned) ? slugOfTab(tab) : null,
+      })
     },
     [updateSearchParams, personaDefaults.tab, searchParams]
   )

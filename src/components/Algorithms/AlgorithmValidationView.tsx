@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { ShieldAlert, FlaskConical, ChevronDown, Grid3x3 } from 'lucide-react'
-import clsx from 'clsx'
-import { Button } from '@/components/ui/button'
+import { ShieldAlert, FlaskConical, Grid3x3 } from 'lucide-react'
+import { AccordionGroup } from '@/components/grammar'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { ImplementationAttacksView } from './ImplementationAttacksView'
 import { KATView } from './KATView'
@@ -46,13 +45,11 @@ interface AlgorithmValidationViewProps {
 }
 
 /**
- * "Validation" tab — houses the two interactive reference views that used to be
- * buried as the 5th/6th accordion sections of the Detailed Comparison tab:
- * Implementation Attacks (side-channel / fault reference) and known-answer checks
- * (live in-browser known-answer-test vectors). Each is a collapsible section so
- * the heavy KAT runner only mounts when opened. Which sections open by default
- * comes from ALGORITHM_PERSONA_DEFAULTS.openSections (researcher: both), plus
- * the `?section=kat` deep link (e.g. the Entry Strip's "Run a live test" CTA).
+ * "Validation" tab: the three reference views that used to be buried in the Detailed Comparison
+ * tab, as one accordion (block 7): Implementation Attacks (side-channel / fault reference),
+ * known-answer checks (live in-browser known-answer-test vectors) and the coverage matrix. One
+ * section is open at a time and `?section=` names it; a section's own parameters (`?attack`,
+ * `?kat`, `?polarity`) open it. The heavy KAT runner mounts only while its section is open.
  */
 export function AlgorithmValidationView({
   sectionParam,
@@ -66,36 +63,28 @@ export function AlgorithmValidationView({
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const attackProfile = matchAttackProfile(attackParam)
   // Params that live inside one section open it, as ?attack opens attacks.
-  const impliedSections = (): ValidationSection[] => [
-    ...(attackParam ? (['attacks'] as const) : []),
-    ...(katParam ? (['kat'] as const) : []),
-    ...(polarityParam ? (['coverage'] as const) : []),
-  ]
-  const [open, setOpen] = useState<Set<ValidationSection>>(() => {
-    const defaults = new Set<ValidationSection>(getAlgorithmDefaults(selectedPersona).openSections)
-    if (isSection(sectionParam)) defaults.add(sectionParam)
-    for (const s of impliedSections()) defaults.add(s)
-    return defaults
-  })
+  const impliedSection = (): ValidationSection | null =>
+    attackParam ? 'attacks' : katParam ? 'kat' : polarityParam ? 'coverage' : null
+  const [open, setOpen] = useState<ValidationSection | null>(
+    () =>
+      (isSection(sectionParam) ? sectionParam : null) ??
+      impliedSection() ??
+      getAlgorithmDefaults(selectedPersona).openSections[0] ??
+      null
+  )
 
-  // Same-route navigation (Back/Forward, an in-app link) changes ?section /
-  // ?attack / ?kat / ?polarity without remounting — open the named section(s)
-  // then too.
+  // Same-route navigation (Back/Forward, an in-app link) changes ?section / ?attack / ?kat /
+  // ?polarity without remounting: open the named section then too.
   useEffect(() => {
-    const want: ValidationSection[] = [
-      ...(isSection(sectionParam) ? [sectionParam] : []),
-      ...impliedSections(),
-    ]
-    if (want.length === 0) return
-
-    setOpen((prev) => (want.every((w) => prev.has(w)) ? prev : new Set([...prev, ...want])))
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- impliedSections reads these params
+    const want = (isSection(sectionParam) ? sectionParam : null) ?? impliedSection()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- URL→state sync
+    if (want) setOpen(want)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- impliedSection reads these params
   }, [sectionParam, attackParam, katParam, polarityParam])
 
-  // Scroll to the linked section — but not when the reader just toggled it
-  // here (their click already put it where they are looking). With no
-  // ?section, an arriving ?polarity link scrolls to the coverage section —
-  // but not a polarity the reader later picks there.
+  // Scroll to the linked section — but not when the reader just toggled it here (their click
+  // already put it where they are looking). With no ?section, an arriving ?polarity link
+  // scrolls to the coverage section — but not a polarity the reader later picks there.
   const [selfWrittenSection, setSelfWrittenSection] = useState<string | null>(null)
   const [arrivalPolarity] = useState(polarityParam)
   const linkedSection: ValidationSection | null = isSection(sectionParam)
@@ -113,43 +102,34 @@ export function AlgorithmValidationView({
     selfWrittenSection !== linkedSection
       ? linkedSection
       : null
-  // block 'start': a section is taller than the viewport, so centring it
-  // would land in its middle (the KAT link landed on the AES tiles).
+  // block 'start': a section is taller than the viewport, so centring it would land in its
+  // middle (the KAT link landed on the AES tiles).
   useScrollToDeepLinkTarget(
     scrollSection ? `section|${scrollSection}` : null,
     scrollSection ? deepLinkSelector(`validation-${scrollSection}`) : null,
     { block: 'start' }
   )
 
-  const toggle = (id: ValidationSection) => {
-    const willOpen = !open.has(id)
-    const next = new Set(open)
-    if (willOpen) next.add(id)
-    else next.delete(id)
+  // Opening a section writes ?section; closing it (or opening another) clears the param, and the
+  // section's own parameters with it (its profile or matrix is no longer on screen).
+  const change = (next: ValidationSection | null) => {
+    const closing = open !== null && open !== next ? open : null
     setOpen(next)
     if (!onUpdateParams) return
-    // ?section names the section last opened; closing it falls back to
-    // another open one, or clears the param. Closing Implementation Attacks
-    // also clears ?attack (its profile is no longer on screen).
-    const section = willOpen
-      ? id
-      : sectionParam === id || !isSection(sectionParam)
-        ? ((['attacks', 'kat', 'coverage'] as const).find((s) => next.has(s)) ?? null)
-        : sectionParam
-    setSelfWrittenSection(section)
+    setSelfWrittenSection(next)
     onUpdateParams({
-      section,
-      ...(id === 'attacks' && !willOpen ? { attack: null } : {}),
-      ...(id === 'coverage' && !willOpen ? { case: null, polarity: null } : {}),
-      ...(id === 'kat' && !willOpen ? { kat: null } : {}),
+      section: next,
+      ...(closing === 'attacks' ? { attack: null } : {}),
+      ...(closing === 'coverage' ? { case: null, polarity: null } : {}),
+      ...(closing === 'kat' ? { kat: null } : {}),
     })
   }
 
-  // The three sections are tall: the coverage matrix and open-gaps register sit
-  // far below the other two, so a strip at the top links straight to each.
-  // Opening writes ?section like the section's own header does.
+  // The three sections are tall: the coverage matrix and open-gaps register sit far below the
+  // other two, so a strip at the top links straight to each. Opening writes ?section like the
+  // section's own header does.
   const jumpTo = (id: ValidationSection) => {
-    if (!open.has(id)) toggle(id)
+    if (open !== id) change(id)
     else {
       setSelfWrittenSection(id)
       onUpdateParams?.({ section: id })
@@ -240,44 +220,32 @@ export function AlgorithmValidationView({
           </span>
         ))}
       </nav>
-      {sections.map(({ id, icon, label, caption, content }) => {
-        const isOpen = open.has(id)
-        return (
-          <section
-            key={id}
-            className="glass-panel min-w-0 max-w-full overflow-hidden scroll-mt-28"
-            data-workshop-target={`section-validation-${id}`}
-            data-deeplink-id={`validation-${id}`}
-          >
-            <Button
-              variant="ghost"
-              onClick={() => toggle(id)}
-              aria-expanded={isOpen}
-              className="flex h-auto w-full min-w-0 max-w-full items-center justify-between gap-3 overflow-hidden rounded-none px-4 py-3 text-left transition-colors hover:bg-muted/30"
-            >
-              <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                <span className="shrink-0 text-primary">{icon}</span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="break-words text-sm font-semibold text-foreground">{label}</span>
-                  <span className="whitespace-normal break-words text-xs font-normal text-muted-foreground">
-                    {caption}
-                  </span>
+      <AccordionGroup
+        title="Validation"
+        hideTitle
+        openId={open}
+        onOpenChange={(id) => change(isSection(id) ? id : null)}
+        mountClosed={false}
+        items={sections.map(({ id, icon, label, caption, content }) => ({
+          id,
+          dataAttrs: {
+            'data-deeplink-id': `validation-${id}`,
+            'data-workshop-target': `section-validation-${id}`,
+          },
+          title: (
+            <span className="flex min-w-0 flex-1 items-center gap-2.5">
+              <span className="shrink-0 text-primary">{icon}</span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="break-words">{label}</span>
+                <span className="type-small whitespace-normal break-words font-normal text-muted-foreground">
+                  {caption}
                 </span>
               </span>
-              <ChevronDown
-                size={18}
-                className={clsx(
-                  'shrink-0 text-muted-foreground transition-transform',
-                  isOpen && 'rotate-180'
-                )}
-              />
-            </Button>
-            {isOpen && (
-              <div className="min-w-0 max-w-full border-t border-border p-4">{content}</div>
-            )}
-          </section>
-        )
-      })}
+            </span>
+          ),
+          content: <div className="min-w-0 max-w-full">{content}</div>,
+        }))}
+      />
     </div>
   )
 }
