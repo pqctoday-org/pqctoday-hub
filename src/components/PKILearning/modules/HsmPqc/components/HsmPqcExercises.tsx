@@ -36,7 +36,7 @@ export const HsmPqcExercises: React.FC<HsmPqcExercisesProps> = ({
       id: 'pkcs11-keygen',
       title: '1. PKCS#11 Key Generation — Generate ML-KEM-768 keypair and compare buffer sizes',
       description:
-        'In the PKCS#11 Simulator workshop, step through the key generation operation. Observe C_GenerateKeyPair with CKM_ML_KEM_KEY_PAIR_GEN. Compare the 1,184-byte ML-KEM-768 public key with the 256-byte RSA-2048 modulus.',
+        'In the PKCS#11 Simulator workshop, step through the key generation operation. Observe C_GenerateKeyPair with CKM_ML_KEM_KEY_PAIR_GEN. Compare the 1,184 B ML-KEM-768 public key with the 256 B RSA-2048 modulus.',
       badge: 'KEM',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
@@ -47,11 +47,11 @@ export const HsmPqcExercises: React.FC<HsmPqcExercisesProps> = ({
       id: 'ml-dsa-signing',
       title: '2. ML-DSA Signing in HSM — Sign and verify with ML-DSA-65',
       description:
-        'Continue through the PKCS#11 Simulator to the signing operations (Steps 5-6). Observe the message-based signing calls (C_MessageSignInit / C_SignMessage and C_MessageVerifyInit / C_VerifyMessage) using CKM_ML_DSA. Note the hedged signing output and the 3,309-byte signature size. Expand the on-prem vs cloud notes to see vendor support status.',
+        'Continue through the PKCS#11 Simulator to the signing operations (Steps 5-6). Observe the message-based signing calls (C_MessageSignInit / C_SignMessage and C_MessageVerifyInit / C_VerifyMessage) using CKM_ML_DSA. Note the hedged signing output and the 3,309 B signature size. Expand the on-prem vs cloud notes to see vendor support status.',
       badge: 'Signing',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'ML-DSA-65 signatures are 3,309 bytes (vs 64 bytes for ECDSA P-256 — a 51x increase). Hedged signing (rnd drawn from a random source instead of all zero) is the default variant in FIPS 204 section 3.4, which says the deterministic variant "should not be used on platforms where side-channel attacks are a concern and where they cannot be otherwise mitigated". PKCS#11 v3.2 lets the caller choose (CKH_HEDGE_PREFERRED, CKH_HEDGE_REQUIRED or CKH_DETERMINISTIC_REQUIRED), so which variant a given HSM uses by default is a product property: look for it in the module documentation and Security Policy rather than assuming it.',
+        'ML-DSA-65 signatures are 3,309 B (vs 64 B for ECDSA P-256 — a 51x increase). Hedged signing (rnd drawn from a random source instead of all zero) is the default variant in FIPS 204 section 3.4, which says the deterministic variant "should not be used on platforms where side-channel attacks are a concern and where they cannot be otherwise mitigated". PKCS#11 v3.2 lets the caller choose (CKH_HEDGE_PREFERRED, CKH_HEDGE_REQUIRED or CKH_DETERMINISTIC_REQUIRED), so which variant a given HSM uses by default is a product property: look for it in the module documentation and Security Policy rather than assuming it.',
       config: { step: 0 },
     },
     {

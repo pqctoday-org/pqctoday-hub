@@ -982,7 +982,7 @@ export const COMPOSITE_PROFILE_CHOICES: readonly CompositeProfileChoice[] = [
     profile: COMPOSITE_PROFILE_MLDSA44_ED25519_SHA512,
     shortLabel: 'ML-DSA-44 + Ed25519',
     useWhen:
-      'When performance or bandwidth is a concern. Smallest traditional half of any profile: 32-byte key, 64-byte signature.',
+      'When performance or bandwidth is a concern. Smallest traditional half of any profile: 32 B key, 64 B signature.',
     recommended: true,
   },
   {
@@ -1082,7 +1082,7 @@ export async function buildCompositeMessageRepresentative(
   ctx: Uint8Array
 ): Promise<Uint8Array> {
   if (ctx.length > 255) {
-    throw new Error(`Composite-sig application context exceeds 255 bytes (got ${ctx.length})`)
+    throw new Error(`Composite-sig application context exceeds 255 B (got ${ctx.length})`)
   }
   const labelBytes = new TextEncoder().encode(profile.signatureLabel)
   const phBuffer = await crypto.subtle.digest(profile.preHash, message as BufferSource)
@@ -1158,7 +1158,7 @@ export async function buildCompositeCertDraft19(
 
     if (mldsaSig.length !== profile.mldsaSigBytes) {
       throw new Error(
-        `Composite signer returned ML-DSA signature of ${mldsaSig.length} bytes; ` +
+        `Composite signer returned ML-DSA signature of ${mldsaSig.length} B; ` +
           `profile ${profile.label} expects ${profile.mldsaSigBytes}. ` +
           `Check ML-DSA parameter set matches OID ${profile.mldsaOid}.`
       )
@@ -1191,8 +1191,8 @@ export async function buildCompositeCertDraft19OneCall(
     const signature = await compositeSign(tbsDer)
     if (signature.length <= profile.mldsaSigBytes) {
       throw new Error(
-        `Composite signer returned ${signature.length} bytes; profile ${profile.label} needs the ` +
-          `${profile.mldsaSigBytes}-byte ML-DSA signature plus the traditional signature.`
+        `Composite signer returned ${signature.length} B; profile ${profile.label} needs the ` +
+          `${profile.mldsaSigBytes} B ML-DSA signature plus the traditional signature.`
       )
     }
     return signature
@@ -1828,7 +1828,7 @@ export function buildParsedText(
       } else if (ext.extnID === '2.5.29.19') {
         extLines.push(`            CA:${readBasicConstraints(cert)?.cA ? 'TRUE' : 'FALSE'}`)
       } else {
-        extLines.push(`            present (${ext.extnValue.buffer.byteLength} bytes)`)
+        extLines.push(`            present (${ext.extnValue.buffer.byteLength} B)`)
       }
     }
   }
@@ -1864,40 +1864,38 @@ export function buildParsedText(
         ? 'X9.62 uncompressed point'
         : classical.kind === 'rsa-pss'
           ? 'RSAPublicKey, DER'
-          : 'RFC 8032, raw 32 bytes'
+          : 'RFC 8032, raw 32 B'
     const tradSigEncoding =
       classical.kind === 'ecdsa'
         ? 'Ecdsa-Sig-Value, DER'
         : classical.kind === 'rsa-pss'
           ? 'RSASSA-PSS, fixed-width'
-          : 'RFC 8032, raw 64 bytes'
+          : 'RFC 8032, raw 64 B'
 
     spkiLines.push(
       `        Public Key Algorithm: ${compositeProfile.label} [Composite OID ${compositeProfile.compositeOid}]`
     )
     spkiLines.push(
-      `        CompositePublicKey — raw concatenation, ${info.publicKeySizeBytes} bytes total:`
+      `        CompositePublicKey — raw concatenation, ${info.publicKeySizeBytes} B total:`
     )
     if (tradPkBytes > 0) {
       spkiLines.push(
-        `            [0..${mldsaPkBytes - 1}]  ${mldsaLabel} — ${mldsaPkBytes} bytes  (FIPS 204, lattice-based)`
+        `            [0..${mldsaPkBytes - 1}]  ${mldsaLabel} — ${mldsaPkBytes} B  (FIPS 204, lattice-based)`
       )
       spkiLines.push(
-        `            [${mldsaPkBytes}..${info.publicKeySizeBytes - 1}]  ${tradFamilyLabel}  — ${tradPkBytes} bytes  (${tradPkEncoding})`
+        `            [${mldsaPkBytes}..${info.publicKeySizeBytes - 1}]  ${tradFamilyLabel}  — ${tradPkBytes} B  (${tradPkEncoding})`
       )
     } else {
       spkiLines.push(
-        `            (unexpected key size — expected > ${mldsaPkBytes} bytes for a composite key)`
+        `            (unexpected key size — expected > ${mldsaPkBytes} B for a composite key)`
       )
     }
     spkiLines.push('        No ASN.1 wrapping: the BIT STRING holds the raw bytes directly.')
     spkiLines.push('        Signature splits the same way — ML-DSA first:')
     if (tradSigBytes > 0) {
+      spkiLines.push(`            [0..${mldsaSigBytes - 1}]  ${mldsaLabel} — ${mldsaSigBytes} B`)
       spkiLines.push(
-        `            [0..${mldsaSigBytes - 1}]  ${mldsaLabel} — ${mldsaSigBytes} bytes`
-      )
-      spkiLines.push(
-        `            [${mldsaSigBytes}..${info.signatureSizeBytes - 1}]  ${tradFamilyLabel} — ${tradSigBytes} bytes (${tradSigEncoding})`
+        `            [${mldsaSigBytes}..${info.signatureSizeBytes - 1}]  ${tradFamilyLabel} — ${tradSigBytes} B (${tradSigEncoding})`
       )
     }
     spkiLines.push('        -- verifier MUST validate BOTH components')
@@ -1906,12 +1904,12 @@ export function buildParsedText(
     spkiLines.push(`            Public-Key: (${info.publicKeySizeBytes * 8} bit)`)
     spkiLines.push('        [SubjectAltPublicKeyInfo extension OID 2.5.29.72]')
     spkiLines.push('            Public Key Algorithm: ML-DSA-65  [PQC key in extension]')
-    spkiLines.push('            Public-Key: 1952 bytes')
+    spkiLines.push('            Public-Key: 1952 B')
   } else if (formatHint === 'chameleon') {
     spkiLines.push(`        Public Key Algorithm: ${algLabel}  [primary PQC key]`)
     spkiLines.push(`            Public-Key: (${info.publicKeySizeBytes * 8} bit)`)
     spkiLines.push('        [DeltaCertificateDescriptor extension]')
-    spkiLines.push('            Delta key: EC P-256  — 65 bytes  (classical, in extension)')
+    spkiLines.push('            Delta key: EC P-256  — 65 B  (classical, in extension)')
   } else {
     spkiLines.push(`        Public Key Algorithm: ${algLabel}`)
     spkiLines.push(`            Public-Key: (${info.publicKeySizeBytes * 8} bit)`)
@@ -1921,7 +1919,7 @@ export function buildParsedText(
     'Certificate:',
     '    Data:',
     '        Version: 3 (0x2)',
-    `        Serial Number: (random 16 bytes)`,
+    `        Serial Number: (random 16 B)`,
     `        Signature Algorithm: ${algLabel}`,
     `    Issuer: ${issuerDisplay}`,
     '    Validity',
@@ -1931,6 +1929,6 @@ export function buildParsedText(
     ...spkiLines,
     ...extLines,
     `    Signature Algorithm: ${algLabel}`,
-    `    Signature Value: ${info.signatureSizeBytes} bytes`,
+    `    Signature Value: ${info.signatureSizeBytes} B`,
   ].join('\n')
 }

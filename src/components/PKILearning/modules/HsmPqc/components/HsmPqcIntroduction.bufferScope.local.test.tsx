@@ -16,8 +16,8 @@ describe('HSM reader API output sizing scope', () => {
       </EmbedProvider>
     )
     fireEvent.click(screen.getByRole('heading', { name: 'PKCS#11 v3.2 PQC Mechanisms' }))
-    const explanation = screen.getByText(/a 64-byte buffer is insufficient/)
-    expect(explanation).toHaveTextContent('3,309 bytes (ML-DSA-65)')
+    const explanation = screen.getByText(/a 64 B buffer is insufficient/)
+    expect(explanation).toHaveTextContent('3,309 B (ML-DSA-65)')
     expect(explanation).toHaveTextContent(
       /For functions using PKCS#11's variable-output convention/
     )

@@ -136,7 +136,7 @@ export async function buildCompositeCmsSignedData(
 
   if (mldsaSig.length !== profile.mldsaSigBytes) {
     throw new Error(
-      `Composite ML-DSA signer returned ${mldsaSig.length} bytes; profile ${profile.label} expects ${profile.mldsaSigBytes}`
+      `Composite ML-DSA signer returned ${mldsaSig.length} B; profile ${profile.label} expects ${profile.mldsaSigBytes}`
     )
   }
 

@@ -55,7 +55,7 @@ const PRIMITIVE_SELF_CHECK_SPECS: KatTestSpec[] = [
   },
   {
     id: 'entropy-sha256-abc',
-    useCase: 'SHA-256 (3-byte input)',
+    useCase: 'SHA-256 (3 B input)',
     standard: 'FIPS 180-4 (ACVP sample vector)',
     referenceUrl: 'https://csrc.nist.gov/pubs/fips/180-4/upd1/final',
     libraryRefId: 'FIPS-180-4',
@@ -97,16 +97,16 @@ function resolveInitialSample(type?: SampleType): { data: Uint8Array; label: str
   if (!type) return null
   switch (type) {
     case 'good':
-      return { data: getRandomBytes(64), label: 'Random (64 bytes)' }
+      return { data: getRandomBytes(64), label: 'Random (64 B)' }
     case 'bad-zeros':
-      return { data: new Uint8Array(BAD_SAMPLE_ZEROS), label: 'All Zeros (64 bytes)' }
+      return { data: new Uint8Array(BAD_SAMPLE_ZEROS), label: 'All Zeros (64 B)' }
     case 'bad-pattern':
       return {
         data: new Uint8Array(BAD_SAMPLE_PATTERN_1024),
-        label: 'Repeating Pattern (1,024 bytes)',
+        label: 'Repeating Pattern (1,024 B)',
       }
     case 'bad-increment':
-      return { data: new Uint8Array(BAD_SAMPLE_INCREMENT), label: 'Incrementing (64 bytes)' }
+      return { data: new Uint8Array(BAD_SAMPLE_INCREMENT), label: 'Incrementing (64 B)' }
   }
 }
 
@@ -140,20 +140,20 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
       case 'good': {
         const bytes = getRandomBytes(64)
         setSampleData(bytes)
-        setSampleLabel('Random (64 bytes)')
+        setSampleLabel('Random (64 B)')
         break
       }
       case 'bad-zeros':
         setSampleData(new Uint8Array(BAD_SAMPLE_ZEROS))
-        setSampleLabel('All Zeros (64 bytes)')
+        setSampleLabel('All Zeros (64 B)')
         break
       case 'bad-pattern':
         setSampleData(new Uint8Array(BAD_SAMPLE_PATTERN_1024))
-        setSampleLabel('Repeating Pattern (1,024 bytes)')
+        setSampleLabel('Repeating Pattern (1,024 B)')
         break
       case 'bad-increment':
         setSampleData(new Uint8Array(BAD_SAMPLE_INCREMENT))
-        setSampleLabel('Incrementing (64 bytes)')
+        setSampleLabel('Incrementing (64 B)')
         break
     }
   }, [])
@@ -165,7 +165,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
       return
     }
     setSampleData(parsed.bytes)
-    setSampleLabel(`Pasted Hex (${parsed.bytes.length} bytes)`)
+    setSampleLabel(`Pasted Hex (${parsed.bytes.length} B)`)
     setTestResults(null)
     setPasteHexError(null)
   }, [pasteHex])
@@ -284,9 +284,9 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
             </Button>
           </div>
           <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed">
-            Samples are 64 bytes, except Repeating Pattern: it is 1,024 bytes, so the Adaptive
-            Proportion test runs on full 512-sample windows as SP 800-90B &sect;4.4.2 specifies and
-            the 1,024-sample startup minimum (&sect;4.3 item 4) is met.
+            Samples are 64 B, except Repeating Pattern: it is 1,024 B, so the Adaptive Proportion
+            test runs on full 512-sample windows as SP 800-90B &sect;4.4.2 specifies and the
+            1,024-sample startup minimum (&sect;4.3 item 4) is met.
           </p>
 
           {/* Paste hex input */}
@@ -382,7 +382,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
                 </pre>
               </div>
               <div className="text-[10px] text-muted-foreground mt-1.5">
-                {sampleData.length} bytes ({sampleData.length * 8} bits)
+                {sampleData.length} B ({sampleData.length * 8} bits)
               </div>
             </div>
 
@@ -417,7 +417,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
                 An SP 800-90B entropy estimate needs at least{' '}
                 {SP800_90B_MIN_SEQUENTIAL_SAMPLES.toLocaleString('en-US')} sequential raw
                 noise-source samples taken directly from the noise source (&sect;3.1.1). One
-                estimator on a {sampleData?.length ?? 0}-byte buffer would be a fake result, so this
+                estimator on a {sampleData?.length ?? 0} B buffer would be a fake result, so this
                 step does not compute one. Run the estimators with the NIST SP 800-90B Entropy
                 Assessment tool (link below) on real raw data; the module&rsquo;s entropy-evidence
                 workshop is where that belongs.

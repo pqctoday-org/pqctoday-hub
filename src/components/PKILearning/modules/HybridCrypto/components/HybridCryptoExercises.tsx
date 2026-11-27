@@ -43,7 +43,7 @@ export const HybridCryptoExercises: React.FC<HybridCryptoExercisesProps> = ({
       badge: 'KEM',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'X25519MLKEM768 public key (1,216 bytes) is roughly X25519 (32 bytes) + ML-KEM-768 (1,184 bytes). The hybrid overhead is minimal compared to the PQC component alone.',
+        'X25519MLKEM768 public key (1,216 B) is roughly X25519 (32 B) + ML-KEM-768 (1,184 B). The hybrid overhead is minimal compared to the PQC component alone.',
       config: { step: 0, category: 'kem' },
     },
     {
@@ -54,7 +54,7 @@ export const HybridCryptoExercises: React.FC<HybridCryptoExercisesProps> = ({
       badge: 'Signatures',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'ML-DSA-65 private keys (4,032 bytes) are 126x larger than ECDSA P-256 (32 bytes). Signatures are 3,309 bytes vs 64 bytes (raw ECDSA; ~72 bytes when DER-encoded). This is the main PQC migration challenge for bandwidth-constrained systems.',
+        'ML-DSA-65 private keys (4,032 B) are 126x larger than ECDSA P-256 (32 B). Signatures are 3,309 B vs 64 B (raw ECDSA; ~72 B when DER-encoded). This is the main PQC migration challenge for bandwidth-constrained systems.',
       config: { step: 0, category: 'signature' },
     },
     {

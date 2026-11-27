@@ -177,7 +177,7 @@ function clearAgreementResults(ctx: FiveGService) {
 
 function requireSharedSecret(hex: string): string {
   if (!/^[0-9a-f]{64}$/i.test(hex))
-    throw new Error('Shared-secret derivation failed: expected 32 bytes of actual output.')
+    throw new Error('Shared-secret derivation failed: expected 32 B of actual output.')
   return hex
 }
 
@@ -262,7 +262,7 @@ export async function computeSharedSecret(
 
         outputLog += `Step 1: X25519 Shared Secret(Classic)
 > C_DeriveKey(CKM_ECDH1_DERIVE)
-> Z_ecdh(32 bytes):
+> Z_ecdh(32 B):
 ${zEcdhHex}
 
 `
@@ -505,7 +505,7 @@ Step 3: ECDH Key Agreement(${profile === 'B' ? 'P-256' : 'Curve25519'})
 > C_DeriveKey(CKM_ECDH1_DERIVE)
 
 Step 4: Output Shared Secret(Z)
-[EDUCATIONAL] Resulting Shared Secret(32 bytes):
+[EDUCATIONAL] Resulting Shared Secret(32 B):
 ${sharedSecretHex}
 
 [SUCCESS] Shared secret(Z) established.`
@@ -628,7 +628,7 @@ Step 1: Input Shared Secret (Z)
 Z: ${zHex}
 
 Step 2: SharedInfo = raw ephemeral public key (per 3GPP TS 33.501 §C.3.4)
-  Note: ASN.1/SPKI wrapper stripped — ${profile === 'A' ? '32-byte X25519 key' : profile === 'B' ? '65-byte uncompressed P-256 point (demo; spec: 33-byte compressed key per TS 33.501 Annex C)' : sharedInfo.length > 0 ? '32-byte X25519 key (hybrid mode)' : 'empty (pure PQC mode)'}
+  Note: ASN.1/SPKI wrapper stripped — ${profile === 'A' ? '32 B X25519 key' : profile === 'B' ? '65 B uncompressed P-256 point (demo; spec: 33 B compressed key per TS 33.501 Annex C)' : sharedInfo.length > 0 ? '32 B X25519 key (hybrid mode)' : 'empty (pure PQC mode)'}
 ${sharedInfoHex ? sharedInfoHex.substring(0, 64) + (sharedInfoHex.length > 64 ? '...' : '') : '(empty)'}
 
 Step 3: KDF Iteration 1 — ${hashName}(Z || 0x00000001 || SharedInfo)

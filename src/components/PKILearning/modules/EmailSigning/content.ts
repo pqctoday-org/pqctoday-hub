@@ -57,6 +57,6 @@ export const content: ModuleContent = {
 
   narratives: {
     classicalSigAlg: 'ECDSA-P256',
-    kemCtSize: '1,088 bytes',
+    kemCtSize: '1,088 B',
   },
 }

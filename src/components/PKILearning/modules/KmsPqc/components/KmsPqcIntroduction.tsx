@@ -113,7 +113,7 @@ const AWS_EXCHANGE_PATHS: ExchangePath[] = [
     mechanism: [
       'The partner gets the public key with GetPublicKey and encapsulates with its own library; AWS KMS Decapsulate recovers the secret.',
       "AWS KMS Encapsulate works only with the public key of a KMS ML-KEM key. Encapsulating to a partner's HSM key therefore happens in the caller's own library.",
-      'AWS KMS Decapsulate returns the 32-byte ML-KEM shared secret in plaintext to the calling application.',
+      'AWS KMS Decapsulate returns the 32 B ML-KEM shared secret in plaintext to the calling application.',
     ],
     quantumSafe:
       'Yes for the key establishment (FIPS 203). The secret then lives outside the HSM, so any wrapping or key derivation done with it is the application’s job.',
@@ -525,8 +525,8 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
               </div>
               <div className="text-muted-foreground">&darr;</div>
               <div className="p-2 rounded bg-warning/10 text-warning text-xs font-bold">
-                Store: KEM ciphertext + wrapped DEK (1,088 + 40 = 1,128 bytes of data fields; a
-                complete HKE1 project sample envelope is 1,191 bytes vs 284 bytes for RSA-2048)
+                Store: KEM ciphertext + wrapped DEK (1,088 + 40 = 1,128 B of data fields; a complete
+                HKE1 project sample envelope is 1,191 B vs 284 B for RSA-2048)
               </div>
             </div>
           </div>
@@ -584,8 +584,8 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
                   </div>
                   {mode.completeEnvelopeBytes && (
                     <div className="text-[10px] text-warning">
-                      Complete HKE1 sample envelope: {mode.completeEnvelopeBytes.toLocaleString()}{' '}
-                      bytes (project sample format, not a standard)
+                      Complete HKE1 sample envelope: {mode.completeEnvelopeBytes.toLocaleString()} B
+                      (project sample format, not a standard)
                     </div>
                   )}
                   <p className="text-[10px] text-foreground/70">{mode.useCase}</p>
@@ -729,10 +729,10 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
               </div>
             </div>
             <p className="text-xs text-muted-foreground">
-              At 300 TLS certificates, comparing the 256-byte RSA-2048 modulus with the 2,017 raw
-              bytes of an ML-DSA-65 public key and an uncompressed P-256 point gives a difference of
-              about 528 KB. Measure the complete encoded certificate chains, including signatures,
-              to budget rotation bandwidth.
+              At 300 TLS certificates, comparing the 256 B RSA-2048 modulus with the 2,017 raw bytes
+              of an ML-DSA-65 public key and an uncompressed P-256 point gives a difference of about
+              528 KB. Measure the complete encoded certificate chains, including signatures, to
+              budget rotation bandwidth.
             </p>
           </div>
 

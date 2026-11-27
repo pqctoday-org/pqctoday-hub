@@ -93,7 +93,7 @@ describe('EnergyUtilitiesPqc module (LM-082)', () => {
     expect(
       screen.getByText(/FAIL — Exceeds Hard Real-Time \/ Layer 2 Constraint/i)
     ).toBeInTheDocument()
-    expect(screen.getByText(/2,420 bytes/i)).toBeInTheDocument()
+    expect(screen.getAllByText(/2,420 B/i).length).toBeGreaterThan(0)
 
     // Switch to HMAC-SHA-256 (32 B) -> PASS
     const hmacBtn = screen.getByRole('button', { name: /HMAC-SHA-256/i })
@@ -173,7 +173,7 @@ describe('EnergyUtilitiesPqc module (LM-082)', () => {
     fireEvent.click(rubricButtons[0])
     expect(rubricButtons[0]).toHaveAttribute('aria-expanded', 'true')
     expect(
-      screen.getByText(/2,420-byte ML-DSA-44 signature exceeds a 1,500-byte Layer 2 Ethernet MTU/i)
+      screen.getByText(/2,420 B ML-DSA-44 signature exceeds a 1,500 B Layer 2 Ethernet MTU/i)
     ).toBeInTheDocument()
 
     fireEvent.click(

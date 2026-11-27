@@ -70,7 +70,7 @@ export const PROVIDER_CLAIMS: readonly ProviderClaim[] = [
     id: 'AWS-KMS-API-Decapsulate',
     providerId: 'aws',
     sentence:
-      'AWS KMS Decapsulate returns the 32-byte ML-KEM shared secret in plaintext to the calling application.',
+      'AWS KMS Decapsulate returns the 32 B ML-KEM shared secret in plaintext to the calling application.',
   },
   {
     id: 'AWS-KMS-API-Encapsulate',
@@ -408,7 +408,7 @@ export const FLOWS: readonly ExchangeFlow[] = [
         apiName: 'ML-KEM.Encaps (FIPS 203)',
         params: ['input = the encapsulation key'],
         detail:
-          'The partner obtains a ciphertext to send and a 32-byte secret it keeps. In the simulation this runs on the in-browser HSM and the secret is read out so you can compare it.',
+          'The partner obtains a ciphertext to send and a 32 B secret it keeps. In the simulation this runs on the in-browser HSM and the secret is read out so you can compare it.',
         keyLocation: 'caller-memory',
         quantumSafe: 'yes',
       },
@@ -481,7 +481,7 @@ export const FLOWS: readonly ExchangeFlow[] = [
         actor: 'application',
         title: 'Combine the two secrets',
         apiName: 'HKDF-SHA-256 (RFC 5869)',
-        params: ['input = ML-KEM secret, then ECDH secret', 'output = 32-byte KEK'],
+        params: ['input = ML-KEM secret, then ECDH secret', 'output = 32 B KEK'],
         detail:
           'The ML-KEM secret goes first. The derived key wraps the key object with AES-KW (RFC 3394) on the partner side and unwraps it into a new key object on your side. The exported key is never read out.',
         keyLocation: 'caller-memory',

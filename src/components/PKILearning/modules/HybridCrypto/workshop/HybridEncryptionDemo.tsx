@@ -61,7 +61,7 @@ const STEPS: Step[] = [
     id: 'alice-keygen',
     title: 'Step 1 — Alice X25519 Keypair',
     description:
-      'Alice generates an ephemeral X25519 (Curve25519) keypair. The 32-byte public key will be shared with Bob for ECDH key agreement.',
+      'Alice generates an ephemeral X25519 (Curve25519) keypair. The 32 B public key will be shared with Bob for ECDH key agreement.',
     code: `const { pubHandle, privHandle } = hsm_generateECKeyPair(\n  module, session,\n  'X25519', false, 'Alice X25519'\n)`,
     language: 'javascript',
     actionLabel: 'Generate Alice Keypair',
@@ -74,7 +74,7 @@ const STEPS: Step[] = [
       {
         label: 'Curve',
         value: 'X25519 (Curve25519)',
-        description: 'Montgomery-form elliptic curve; public key is the 32-byte u-coordinate',
+        description: 'Montgomery-form elliptic curve; public key is the 32 B u-coordinate',
       },
       {
         label: 'CKA_DERIVE',
@@ -83,8 +83,8 @@ const STEPS: Step[] = [
       },
       {
         label: 'Public Key Size',
-        value: '32 bytes',
-        description: 'Compact vs 65 bytes for an uncompressed P-256 public key',
+        value: '32 B',
+        description: 'Compact vs 65 B for an uncompressed P-256 public key',
       },
     ],
   },
@@ -115,7 +115,7 @@ const STEPS: Step[] = [
     id: 'ecdh-agree',
     title: 'Step 3 — ECDH Key Agreement',
     description:
-      'ECDH is computed in both directions (Alice→Bob and Bob→Alice) and the 32-byte shared secrets are compared. The Diffie-Hellman property guarantees both parties arrive at the same value without ever transmitting the secret.',
+      'ECDH is computed in both directions (Alice→Bob and Bob→Alice) and the 32 B shared secrets are compared. The Diffie-Hellman property guarantees both parties arrive at the same value without ever transmitting the secret.',
     code: `const ssA = hsm_ecdhDerive(module, session, alicePriv, bobPubBytes)\nconst ssB = hsm_ecdhDerive(module, session, bobPriv, alicePubBytes)\n// assert toHex(ssA) === toHex(ssB)`,
     language: 'javascript',
     actionLabel: 'Compute ECDH',
@@ -134,7 +134,7 @@ const STEPS: Step[] = [
       },
       {
         label: 'Output',
-        value: '32-byte CKK_GENERIC_SECRET (CKA_DERIVE=true)',
+        value: '32 B CKK_GENERIC_SECRET (CKA_DERIVE=true)',
         description: 'Its bytes become the second half of the HKDF input in Step 6',
       },
       {
@@ -160,19 +160,19 @@ const STEPS: Step[] = [
       },
       {
         label: 'Public Key (ek)',
-        value: '1,184 bytes',
+        value: '1,184 B',
         description: 'FIPS 203 §7.2 ML-KEM-768 encapsulation key size',
       },
       {
         label: 'Decapsulation Key (dk)',
-        value: '2,400 bytes',
+        value: '2,400 B',
         description:
           'Includes ek for internal re-encryption and z for implicit rejection (FIPS 203 §6.3)',
       },
       {
         label: 'Shared Secret',
-        value: 'Always 32 bytes',
-        description: 'All ML-KEM parameter sets produce a 32-byte shared secret (FIPS 203 §7)',
+        value: 'Always 32 B',
+        description: 'All ML-KEM parameter sets produce a 32 B shared secret (FIPS 203 §7)',
       },
     ],
   },
@@ -180,14 +180,14 @@ const STEPS: Step[] = [
     id: 'mlkem-encap',
     title: 'Step 5 — ML-KEM Encapsulation',
     description:
-      "Alice encapsulates a fresh random shared secret using Bob's ML-KEM-768 public key. The 1,088-byte ciphertext is sent to Bob. Only Bob (holding the private decapsulation key) can recover the same 32-byte shared secret.",
+      "Alice encapsulates a fresh random shared secret using Bob's ML-KEM-768 public key. The 1,088 B ciphertext is sent to Bob. Only Bob (holding the private decapsulation key) can recover the same 32 B shared secret.",
     code: `const { ciphertextBytes, secretHandle } =\n  hsm_encapsulate(module, session, kemPubHandle, 768)`,
     language: 'javascript',
     actionLabel: 'Encapsulate',
     explanationTable: [
       {
         label: 'Ciphertext',
-        value: '1,088 bytes',
+        value: '1,088 B',
         description: 'ML-KEM-768 ciphertext size (FIPS 203 §7)',
       },
       {
@@ -208,14 +208,14 @@ const STEPS: Step[] = [
     id: 'hkdf-combine',
     title: 'Step 6 — Decapsulate & HKDF Combine',
     description:
-      'Bob decapsulates the ML-KEM ciphertext, then concatenates the two shared secrets, ML-KEM first and X25519 second (the order RFC 10024 §4.3 gives for X25519MLKEM768), and feeds the 64 bytes into HKDF-SHA-256 to get a 32-byte hybrid session key. Feeding the concatenation into an SP 800-56C KDF such as HKDF is the combiner form CMVP IG D.S accepts, and SP 800-227 §4.6 describes the aim: the result is secure if at least one component is. A quantum break of X25519 alone, or a flaw in ML-KEM alone, should not expose the session key.',
+      'Bob decapsulates the ML-KEM ciphertext, then concatenates the two shared secrets, ML-KEM first and X25519 second (the order RFC 10024 §4.3 gives for X25519MLKEM768), and feeds the 64 B into HKDF-SHA-256 to get a 32 B hybrid session key. Feeding the concatenation into an SP 800-56C KDF such as HKDF is the combiner form CMVP IG D.S accepts, and SP 800-227 §4.6 describes the aim: the result is secure if at least one component is. A quantum break of X25519 alone, or a flaw in ML-KEM alone, should not expose the session key.',
     code: `const kemSS = hsm_extractKeyValue(module, session,\n  hsm_decapsulate(module, session, kemPriv, ct, 768))\n// RFC 10024 §4.3 order for X25519MLKEM768: ML-KEM_ss || X25519_ss\nconst ikm = concat(kemSS, ecdhSS)            // 64 bytes\nconst ikmHandle = hsm_importGenericSecret(module, session, ikm)\nconst hybridKey = hsm_hkdf(\n  module, session, ikmHandle,\n  CKM_SHA256, true, true,\n  undefined,                                  // no salt: HKDF uses HashLen zero bytes\n  encode('hybrid-kem-x25519-mlkem768-v1'),\n  32\n)`,
     language: 'javascript',
     actionLabel: 'Decapsulate & Combine',
     explanationTable: [
       {
         label: 'HKDF-Extract IKM',
-        value: 'ML-KEM shared secret || X25519 shared secret (64 bytes)',
+        value: 'ML-KEM shared secret || X25519 shared secret (64 B)',
         description:
           'Both secrets are the input key material, concatenated in the RFC 10024 §4.3 order for X25519MLKEM768 (ML-KEM first). IG D.S approves a concatenation of the shared secrets fed into an SP 800-56C KDF, and names HKDF (RFC 5869) as included',
       },
@@ -233,7 +233,7 @@ const STEPS: Step[] = [
       },
       {
         label: 'Output',
-        value: '32 bytes (256-bit hybrid session key)',
+        value: '32 B (256-bit hybrid session key)',
         description:
           'Meant to stay secret if either the X25519 or the ML-KEM-768 secret does (SP 800-227 §4.6: a well-designed multi-algorithm scheme is secure if at least one component is)',
       },
@@ -382,7 +382,7 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
         return (
           `Alice→Bob ECDH shared secret:\n${toHex(ssABytes)}\n\n` +
           `Bob→Alice ECDH shared secret:\n${toHex(ssBBytes)}\n\n` +
-          `Match: ${match ? '✓ Verified — both parties derive identical 32-byte shared secret' : '✗ MISMATCH — unexpected error'}\n\n` +
+          `Match: ${match ? '✓ Verified — both parties derive identical 32 B shared secret' : '✗ MISMATCH — unexpected error'}\n\n` +
           `Mechanism: CKM_ECDH1_DERIVE (0x1050), KDF: CKD_NULL`
         )
       }
@@ -414,8 +414,8 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
         })
         hsm.addStepLog('Step 4 — ML-KEM-768 Keypair')
         return (
-          `ML-KEM-768 pub handle : ${pubHandle}  (1,184-byte encapsulation key)\n` +
-          `ML-KEM-768 priv handle: ${privHandle} (2,400-byte decapsulation key)\n\n` +
+          `ML-KEM-768 pub handle : ${pubHandle}  (1,184 B encapsulation key)\n` +
+          `ML-KEM-768 priv handle: ${privHandle} (2,400 B decapsulation key)\n\n` +
           `Mechanism: CKM_ML_KEM_KEY_PAIR_GEN\n` +
           `Standard:  FIPS 203 (Module-Lattice-Based Key-Encapsulation Mechanism Standard)`
         )
@@ -446,7 +446,7 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
         })
         hsm.addStepLog('Step 5 — ML-KEM Encapsulation')
         return (
-          `Ciphertext (${ciphertextBytes.length} bytes):\n` +
+          `Ciphertext (${ciphertextBytes.length} B):\n` +
           `${toHex(ciphertextBytes).slice(0, 128)}...[truncated]\n\n` +
           `Encapsulated KEM shared secret (32 B):\n${toHex(kemSSBytes)}\n\n` +
           `Mechanism: C_EncapsulateKey(CKM_ML_KEM)\n` +
@@ -532,7 +532,7 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
           `  IKM  (ML-KEM SS || X25519 SS, 64 B):\n    ${toHex(combined.ikm)}\n` +
           `  Salt: none (HKDF default: 32 zero bytes)\n` +
           `  Info: "${HYBRID_KEM_INFO}"\n\n` +
-          `32-byte hybrid session key:\n${toHex(combined.key)}\n\n` +
+          `32 B hybrid session key:\n${toHex(combined.key)}\n\n` +
           `Combiner form: both secrets concatenated, ML-KEM first (RFC 10024 §4.3), then HKDF\n` +
           `  (an SP 800-56C KDF, as CMVP IG D.S accepts). Meant to stay secret if either\n` +
           `  • X25519 ECDH remains unbroken (classical assumption), or\n` +
@@ -560,9 +560,8 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
         <p className="text-sm text-muted-foreground mt-1">
           Live PKCS#11 demo: X25519 ECDH + ML-KEM-768 encapsulation + HKDF-SHA-256 over the
           concatenated secrets (ML-KEM first, as RFC 10024 §4.3 orders X25519MLKEM768). Both secrets
-          contribute to the 32-byte hybrid session key, which stays secret as long as either
-          component is unbroken, given an approved combiner form such as concatenation into an HKDF
-          (
+          contribute to the 32 B hybrid session key, which stays secret as long as either component
+          is unbroken, given an approved combiner form such as concatenation into an HKDF (
           <a
             href="/library?ref=FIPS%20203"
             className="text-primary underline"

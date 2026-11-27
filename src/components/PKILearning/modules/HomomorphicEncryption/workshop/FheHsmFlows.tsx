@@ -1139,7 +1139,7 @@ const KeySizePanel: React.FC<{ highlighted: KeyId[] }> = ({ highlighted }) => {
       <p className="text-[10px] text-muted-foreground leading-snug">
         The thin line marks one RSA-2048 key pair (~1.5 KB). If that key pair were 1 cm long, the{' '}
         {biggest.label.toLowerCase()} would be about {asDistance(biggest.bytes)} long. The secret
-        the HSM must protect is the 32-byte seed, smaller than the RSA key it replaces.
+        the HSM must protect is the 32 B seed, smaller than the RSA key it replaces.
       </p>
     </div>
   )

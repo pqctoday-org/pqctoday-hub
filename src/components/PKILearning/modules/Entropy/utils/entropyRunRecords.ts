@@ -62,7 +62,7 @@ async function sha256Hex(hex: string): Promise<string> {
 
 /** A long hex output as "sha256:<digest> (<n> bytes)". */
 async function digestOf(hex: string): Promise<string> {
-  return `sha256:${await sha256Hex(hex)} (${hex.length / 2} bytes)`
+  return `sha256:${await sha256Hex(hex)} (${hex.length / 2} B)`
 }
 
 function describeSource(s: KatVectorSource) {

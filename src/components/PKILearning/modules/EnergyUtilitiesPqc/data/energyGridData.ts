@@ -38,13 +38,13 @@ export const GRID_ARCHITECTURE_ZONES: GridArchitectureZone[] = [
     cryptoRole:
       'Symmetric HMAC-SHA-256 / AES-256-GCM message authentication for GOOSE/SV; asymmetric key distribution via GDOI/TLS; hash-based or ML-DSA firmware verification.',
     latencyBudget: '< 4 ms (protection-relay trip GOOSE/SV); < 100 ms (MMS supervisory)',
-    mtuOrFrameLimit: '1,500-byte Ethernet frame (Layer 2 GOOSE/SV)',
+    mtuOrFrameLimit: '1,500 B Ethernet frame (Layer 2 GOOSE/SV)',
     hndlRisk: 'medium',
     integrityRisk: 'critical',
     pqcMigrationPattern:
-      'Keep symmetric HMAC-SHA-256 (32-byte tag) on the <4 ms GOOSE/SV data plane. Migrate out-of-band key distribution (GDOI KDC / TLS 1.3 RFC 10024) and MMS control sessions to ML-KEM-768 hybrid key agreement; use LMS-SHA256 or ML-DSA-44/65 for offline IED firmware signing.',
+      'Keep symmetric HMAC-SHA-256 (32 B tag) on the <4 ms GOOSE/SV data plane. Migrate out-of-band key distribution (GDOI KDC / TLS 1.3 RFC 10024) and MMS control sessions to ML-KEM-768 hybrid key agreement; use LMS-SHA256 or ML-DSA-44/65 for offline IED firmware signing.',
     whatNotToDo:
-      'Never place 2,420-byte ML-DSA-44 or 3,309-byte ML-DSA-65 signatures inside a <4 ms Layer 2 GOOSE protection-relay tripping loop.',
+      'Never place 2,420 B ML-DSA-44 or 3,309 B ML-DSA-65 signatures inside a <4 ms Layer 2 GOOSE protection-relay tripping loop.',
     productionVerification:
       'Measure end-to-end GOOSE trip latency in a hardware-in-the-loop (HIL) relay testbed and inspect GDOI/TLS KDC cipher suites via packet capture.',
   },
@@ -63,7 +63,7 @@ export const GRID_ARCHITECTURE_ZONES: GridArchitectureZone[] = [
     cryptoRole:
       'WAN tunnel key establishment (IKEv2 / TLS 1.3), DNP3-SA symmetric session-key authentication, and PKI certificate authentication between control centers (NERC CIP-012).',
     latencyBudget: '50–500 ms (SCADA polling & WAN telecontrol)',
-    mtuOrFrameLimit: '1,400–1,500-byte IP/WAN MTU (watch IPsec/TLS fragmentation)',
+    mtuOrFrameLimit: '1,400–1,500 B IP/WAN MTU (watch IPsec/TLS fragmentation)',
     hndlRisk: 'high',
     integrityRisk: 'critical',
     pqcMigrationPattern:
@@ -86,13 +86,13 @@ export const GRID_ARCHITECTURE_ZONES: GridArchitectureZone[] = [
     cryptoRole:
       'Symmetric AES-GCM / GMAC application-layer security on constrained meters; PKI certificate provisioning and head-end TLS/VPN backhaul.',
     latencyBudget: '1–30 s (meter polling); hours (fleet firmware rollout)',
-    mtuOrFrameLimit: '127–1,280 bytes (RF-mesh MAC/6LoWPAN frames; severe fragmentation overhead)',
+    mtuOrFrameLimit: '127–1,280 B (RF-mesh MAC/6LoWPAN frames; severe fragmentation overhead)',
     hndlRisk: 'high',
     integrityRisk: 'critical',
     pqcMigrationPattern:
       'Protect collector-to-head-end backhaul immediately with hybrid TLS 1.3 (X25519MLKEM768) or IKEv2 RFC 9370. On legacy RF-mesh meters, rely on 256-bit symmetric AES/HMAC session keys derived from diversified master keys; specify ML-KEM-768 and LMS-SHA256/ML-DSA-44 hardware support in next-generation meter RFPs.',
     whatNotToDo:
-      'Do not push multi-kilobyte ML-DSA certificate chains over 127-byte RF-mesh frames without validating 6LoWPAN reassembly and battery/duty-cycle budgets.',
+      'Do not push multi-kilobyte ML-DSA certificate chains over 127 B RF-mesh frames without validating 6LoWPAN reassembly and battery/duty-cycle budgets.',
     productionVerification:
       'Audit collector-to-HES TLS cipher logs and test DLMS/COSEM security suite key-rotation procedures in an AMI lab bench before field staging.',
   },
@@ -110,7 +110,7 @@ export const GRID_ARCHITECTURE_ZONES: GridArchitectureZone[] = [
     cryptoRole:
       'Mutual TLS (mTLS) device identity certificates (historically ECDSA P-256), firmware verification, and cloud-aggregator API transport.',
     latencyBudget: '100 ms–2 s (dispatch telemetry & inverter curtailment)',
-    mtuOrFrameLimit: '1,500-byte IP/LTE MTU (constrained MCU flash/RAM on legacy inverters)',
+    mtuOrFrameLimit: '1,500 B IP/LTE MTU (constrained MCU flash/RAM on legacy inverters)',
     hndlRisk: 'medium',
     integrityRisk: 'critical',
     pqcMigrationPattern:
@@ -164,7 +164,7 @@ export const GRID_LINK_PROFILES: GridLinkProfile[] = [
     throughputKbps: 50,
     headerOverheadBytes: 40,
     notes:
-      'Constrained 127-byte MAC frames; large handshake payloads trigger multi-hop fragmentation storms.',
+      'Constrained 127 B MAC frames; large handshake payloads trigger multi-hop fragmentation storms.',
   },
   {
     id: 'iccp-fiber',
@@ -202,7 +202,7 @@ export const GRID_CRYPTO_MECHANISMS: GridCryptoMechanism[] = [
     typicalComputeMs: 0.05,
     quantumStatus: 'quantum-safe',
     detail:
-      '32-byte MAC tag with 256-bit key. Meets <4 ms GOOSE/SV budgets when session keys are distributed via PQC.',
+      '32 B MAC tag with 256-bit key. Meets <4 ms GOOSE/SV budgets when session keys are distributed via PQC.',
   },
   {
     id: 'ecdsa-p256',
@@ -213,8 +213,7 @@ export const GRID_CRYPTO_MECHANISMS: GridCryptoMechanism[] = [
     publicKeyBytes: 64,
     typicalComputeMs: 1.2,
     quantumStatus: 'vulnerable',
-    detail:
-      'Compact 64-byte signature and 64-byte public key, but broken by Shor’s algorithm on a CRQC.',
+    detail: 'Compact 64 B signature and 64 B public key, but broken by Shor’s algorithm on a CRQC.',
   },
   {
     id: 'rsa-2048',
@@ -226,7 +225,7 @@ export const GRID_CRYPTO_MECHANISMS: GridCryptoMechanism[] = [
     typicalComputeMs: 3.5,
     quantumStatus: 'vulnerable',
     detail:
-      '256-byte signature and 256-byte public key; vulnerable to Shor’s algorithm and slow on legacy IED CPUs.',
+      '256 B signature and 256 B public key; vulnerable to Shor’s algorithm and slow on legacy IED CPUs.',
   },
   {
     id: 'ml-kem-768',
@@ -238,7 +237,7 @@ export const GRID_CRYPTO_MECHANISMS: GridCryptoMechanism[] = [
     typicalComputeMs: 0.8,
     quantumStatus: 'quantum-safe',
     detail:
-      '1,184-byte public key and 1,088-byte ciphertext (32-byte shared secret). Ideal for control-plane session setup, not per-frame GOOSE.',
+      '1,184 B public key and 1,088 B ciphertext (32 B shared secret). Ideal for control-plane session setup, not per-frame GOOSE.',
   },
   {
     id: 'ml-dsa-44',
@@ -250,7 +249,7 @@ export const GRID_CRYPTO_MECHANISMS: GridCryptoMechanism[] = [
     typicalComputeMs: 2.1,
     quantumStatus: 'quantum-safe',
     detail:
-      '2,420-byte signature and 1,312-byte public key. Exceeds a single 1,500-byte Ethernet MTU — suited for firmware/cert signing, not L2 GOOSE.',
+      '2,420 B signature and 1,312 B public key. Exceeds a single 1,500 B Ethernet MTU — suited for firmware/cert signing, not L2 GOOSE.',
   },
   {
     id: 'ml-dsa-65',
@@ -262,7 +261,7 @@ export const GRID_CRYPTO_MECHANISMS: GridCryptoMechanism[] = [
     typicalComputeMs: 3.2,
     quantumStatus: 'quantum-safe',
     detail:
-      '3,309-byte signature and 1,952-byte public key. Recommended for control-center PKI and firmware roots, not constrained RF-mesh or L2 GOOSE.',
+      '3,309 B signature and 1,952 B public key. Recommended for control-center PKI and firmware roots, not constrained RF-mesh or L2 GOOSE.',
   },
 ]
 
@@ -315,7 +314,7 @@ export const FIELD_ASSET_PROFILES: FieldAssetProfile[] = [
     defaultConfidentialityYears: 10,
     defaultMigrationLeadYears: 7,
     hardwareConstraint:
-      'Millions of low-power MCUs over 127-byte RF-mesh frames; physical truck-roll replacement takes 5–10 years.',
+      'Millions of low-power MCUs over 127 B RF-mesh frames; physical truck-roll replacement takes 5–10 years.',
     interimMitigation:
       'Upgrade collector-to-head-end backhaul to hybrid TLS 1.3 immediately and rotate 256-bit symmetric DLMS/COSEM keys via diversified KEKs.',
     replacementStrategy:

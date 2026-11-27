@@ -219,9 +219,9 @@ export const HSM_PKCS11_OPERATIONS: PKCS11Operation[] = [
   Public Key Handle:  0x00000042
   Private Key Handle: 0x00000043
   Algorithm:          ML-KEM-768
-  Public Key Size:    1,184 bytes
+  Public Key Size:    1,184 B
   Token Object:       YES (persistent)`,
-    classicalEquivalent: 'CKM_RSA_PKCS_KEY_PAIR_GEN → RSA-2048 (256-byte public key)',
+    classicalEquivalent: 'CKM_RSA_PKCS_KEY_PAIR_GEN → RSA-2048 (256 B public key)',
     vendorNotes: {
       onPrem:
         'Thales Luna 7.9.0 or newer, Entrust nShield v13.8+ (ML-KEM: v13.8.3+), Utimaco Quantum Protect: PQC support through a firmware module',
@@ -241,13 +241,13 @@ export const HSM_PKCS11_OPERATIONS: PKCS11Operation[] = [
 )`,
     description: 'Extract the ML-KEM-768 public key for distribution.',
     detail:
-      'Public keys can always be exported (CKA_SENSITIVE does not apply). The 1,184-byte public key is used by peers to encapsulate shared secrets. In TLS 1.3, this would be sent in the key_share extension. Buffer must accommodate the larger PQC key size — applications using fixed 256-byte buffers will fail.',
+      'Public keys can always be exported (CKA_SENSITIVE does not apply). The 1,184 B public key is used by peers to encapsulate shared secrets. In TLS 1.3, this would be sent in the key_share extension. Buffer must accommodate the larger PQC key size — applications using fixed 256 B buffers will fail.',
     output: `CKR_OK
   Attribute:    CKA_VALUE
-  Length:       1,184 bytes
+  Length:       1,184 B
   Key Type:     CKK_ML_KEM
   Exportable:   YES (public key)`,
-    classicalEquivalent: 'Same API call — but RSA-2048 public key modulus is 256 bytes',
+    classicalEquivalent: 'Same API call — but RSA-2048 public key modulus is 256 B',
     vendorNotes: {
       onPrem: 'All vendors: standard PKCS#11 call, no vendor-specific extensions needed',
       cloud: 'Cloud HSMs may return via vendor SDK wrapper rather than raw PKCS#11',
@@ -268,15 +268,15 @@ export const HSM_PKCS11_OPERATIONS: PKCS11Operation[] = [
   &hSharedSecretKey   // Output: handle to new secret key object holding the shared secret
 )`,
     description:
-      'Use ML-KEM encapsulation to derive a 32-byte shared secret, created as a secret key object on the token.',
+      'Use ML-KEM encapsulation to derive a 32 B shared secret, created as a secret key object on the token.',
     detail:
-      'PKCS#11 v3.2 adds C_EncapsulateKey specifically for KEM operations. Unlike C_WrapKey (which wraps an existing key), C_EncapsulateKey derives a NEW key object from the KEM shared secret and simultaneously outputs the KEM ciphertext. The 1,088-byte ciphertext is sent to the private key holder; the derived 32-byte secret is created as a generic secret key on the token (CKA_EXTRACTABLE follows the template and defaults to CK_TRUE), which an application then uses as AES-256 key material (for example through a key-derivation step).',
+      'PKCS#11 v3.2 adds C_EncapsulateKey specifically for KEM operations. Unlike C_WrapKey (which wraps an existing key), C_EncapsulateKey derives a NEW key object from the KEM shared secret and simultaneously outputs the KEM ciphertext. The 1,088 B ciphertext is sent to the private key holder; the derived 32 B secret is created as a generic secret key on the token (CKA_EXTRACTABLE follows the template and defaults to CK_TRUE), which an application then uses as AES-256 key material (for example through a key-derivation step).',
     output: `CKR_OK
   Derived Key Handle: 0x00000044 (CKK_GENERIC_SECRET)
   Mechanism:          CKM_ML_KEM
-  KEM Ciphertext:     1,088 bytes
-  Shared Secret:      32 bytes (derived key object)`,
-    classicalEquivalent: 'CKM_RSA_PKCS_OAEP → 256-byte ciphertext (direct encryption)',
+  KEM Ciphertext:     1,088 B
+  Shared Secret:      32 B (derived key object)`,
+    classicalEquivalent: 'CKM_RSA_PKCS_OAEP → 256 B ciphertext (direct encryption)',
     vendorNotes: {
       onPrem:
         'Thales Luna: CKM_ML_KEM through the vendor-defined CA_EncapsulateKey and CA_DecapsulateKey (the standard C_EncapsulateKey is not yet implemented; Luna ML-KEM programming guide, updated 2025-12-16). Entrust nShield: ML-KEM reached the PKCS#11 API in Security World v13.9.3 (firmware v13.8.3 or later, PostQuantum feature enabled); in v13.9.0 it was nCore-only. Utimaco: through PKCS#11 vendor-defined mechanisms in the Quantum Protect package',
@@ -298,7 +298,7 @@ export const HSM_PKCS11_OPERATIONS: PKCS11Operation[] = [
   &hRecoveredKey      // Handle to the recovered shared-secret key
 )`,
     description:
-      'Decapsulate to recover the same 32-byte shared secret (usable as AES-256 key material).',
+      'Decapsulate to recover the same 32 B shared secret (usable as AES-256 key material).',
     detail:
       'PKCS#11 v3.2 C_DecapsulateKey takes the KEM ciphertext, performs ML-KEM decapsulation with the private key (its CKA_DECAPSULATE attribute must be CK_TRUE) and creates the recovered shared secret as a new key object. The spec sets CKA_EXTRACTABLE on the new key to the value in the input template, with a default of CK_TRUE if not provided, so set CKA_EXTRACTABLE to CK_FALSE in the template if the shared secret must not leave the token.',
     output: `CKR_OK
@@ -332,14 +332,14 @@ C_SignMessage(
 )
 C_MessageSignFinal(hSession)`,
     description: 'Create a digital signature using ML-DSA-65.',
-    detail: 'ML-DSA-65 produces 3,309-byte signatures (vs 64 bytes for ECDSA P-256).',
+    detail: 'ML-DSA-65 produces 3,309 B signatures (vs 64 B for ECDSA P-256).',
     output: `CKR_OK
-  Signature Length: 3,309 bytes
+  Signature Length: 3,309 B
   Algorithm:       ML-DSA-65
   NIST Level:      3
   Hedged Signing:  YES (rnd ≠ 0, per FIPS 204 §3.4)
   Note:            Hedged mode recommended for side-channel protection`,
-    classicalEquivalent: 'CKM_ECDSA with P-256 → 64-byte signature (51x smaller)',
+    classicalEquivalent: 'CKM_ECDSA with P-256 → 64 B signature (51x smaller)',
     vendorNotes: {
       onPrem: 'All vendors: native ML-DSA with hedged signing. Entrust also supports SLH-DSA',
       cloud:
@@ -368,9 +368,9 @@ C_MessageVerifyFinal(hSession)`,
     output: `CKR_OK
   Verification:    VALID
   Algorithm:       ML-DSA-65
-  Public Key Size: 1,952 bytes
+  Public Key Size: 1,952 B
   Signature Valid: TRUE`,
-    classicalEquivalent: 'CKM_ECDSA verify — same API, 64-byte signature input',
+    classicalEquivalent: 'CKM_ECDSA verify — same API, 64 B signature input',
     vendorNotes: {
       onPrem: 'All vendors: native verification. Public key can also verify outside HSM',
       cloud:
@@ -400,9 +400,9 @@ C_GenerateKeyPair(hSession,
     detail:
       'These are two independent C_GenerateKeyPair calls. Giving both pairs the same CKA_ID is only a grouping convention: PKCS#11 v3.2 says the key identifier of a public key and its private key should be the same, describes CKA_ID as intended to distinguish among multiple keys, and states that Cryptoki does not enforce these associations. The convention is not a hybrid requirement, and linking the keys neither combines them nor adds security. The metadata only helps an application find the pairs: set the same CKA_ID on both and read it back with C_GetAttributeValue. PKCS#11 v3.2 defines no composite or hybrid PQC key type. The security of a hybrid scheme comes from the standard or protocol that defines how its components are used together, so a real design must follow that standard’s combiner, context and authentication rules. For example, composite ML-DSA (Internet-Draft draft-ietf-lamps-pq-composite-sigs, the successor of draft-ounsworth-pq-composite-sigs) keeps the component keys in one composite private key and signs a message representative that prepends a fixed prefix, an algorithm-specific label and the application context to a hash of the message; composite ML-KEM (draft-ietf-lamps-pq-composite-kem) defines a KEM combiner over both shared secrets.',
     output: `CKR_OK
-  EC Public Key:     0x00000050 (65 bytes, P-256)
+  EC Public Key:     0x00000050 (65 B, P-256)
   EC Private Key:    0x00000051
-  ML-KEM Public Key: 0x00000052 (1,184 bytes)
+  ML-KEM Public Key: 0x00000052 (1,184 B)
   ML-KEM Private Key: 0x00000053
   CKA_ID (both pairs, application convention): "pair-group-001"`,
     classicalEquivalent:

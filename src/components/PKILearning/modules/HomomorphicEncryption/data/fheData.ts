@@ -71,7 +71,7 @@ export const FHE_KEYS: FheKey[] = [
     secret: true,
     what: 'A polynomial with tiny coefficients ({-1, 0, 1} or small Gaussian) in Z_q[X]/(X^N+1). TFHE adds a short binary LWE key.',
     sizeOrder:
-      '~16 KB packed at N = 2¹⁶, ~16 MB expanded in NTT/RNS form (estimate); regenerable from a 32-byte seed. TFHE: a few hundred bytes of key bits, ~24 KB as stored',
+      '~16 KB packed at N = 2¹⁶, ~16 MB expanded in NTT/RNS form (estimate); regenerable from a 32 B seed. TFHE: a few hundred bytes of key bits, ~24 KB as stored',
   },
   {
     id: 'pk',

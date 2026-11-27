@@ -225,9 +225,9 @@ export const BitFlipExperiment: React.FC = () => {
             </div>
           ))}
           <p className="text-[10px] text-muted-foreground leading-relaxed">
-            Visual checks describe these 64 bytes only and give no security verdict. The health
-            tests treat each byte as a raw noise-source sample at an assumed H = 8 bits/sample; on
-            browser output they are a demonstration only.
+            Visual checks describe these 64 B only and give no security verdict. The health tests
+            treat each byte as a raw noise-source sample at an assumed H = 8 bits/sample; on browser
+            output they are a demonstration only.
           </p>
         </div>
       </div>

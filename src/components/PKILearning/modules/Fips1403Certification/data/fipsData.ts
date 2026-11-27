@@ -1024,7 +1024,7 @@ export const ALGORITHM_RECORD_MODULES: Readonly<Record<RecordModuleId, RecordMod
       'Security Function Implementations, the function table: Table 7 (pages 17 to 33).',
     ],
     recordDates: [
-      'Certificate #5497: validation history 8/19/2026 Initial, 8/21/2026 Update.',
+      'Certificate #5497: validation history 19 Aug 2026 Initial, 21 Aug 2026 Update.',
       'Security Policy: "version 1.1 of the QASM Cryptographic Module". PDF file date 13 Aug 2026. The document has no revision table.',
       'Algorithm validation A5631: version 1.1, type HARDWARE, "First Validated: 8/14/2024".',
     ],
@@ -1394,13 +1394,13 @@ export const ALGORITHM_RECORD_ITEMS: readonly AlgorithmRecordItem[] = [
       },
       {
         id: 'header',
-        text: 'Algorithm tests for an implementation called QASM Cryptographic Module, version 1.1, hardware, were first validated on 8/14/2024.',
+        text: 'Algorithm tests for an implementation called QASM Cryptographic Module, version 1.1, hardware, were first validated on 14 Aug 2024.',
         ok: true,
         why: 'Correct. These are the header fields of A5631.',
       },
       {
         id: 'status',
-        text: 'The QASM module is Active until its sunset date of 8/18/2031.',
+        text: 'The QASM module is Active until its sunset date of 18 Aug 2031.',
         ok: false,
         why: 'Needs the module records. Status and sunset date are fields of certificate #5497.',
       },
@@ -1592,7 +1592,7 @@ export const FIPS_FRESHNESS_CLAIMS: FreshnessClaim[] = [
   {
     id: 'cert-module-records-5497-certificate',
     claim:
-      'Certificate #5497 (QASM Cryptographic Module) as read for the step "Read the algorithm records": Active, overall Level 3, sunset 8/18/2031, validation history 8/19/2026 Initial and 8/21/2026 Update, four cited algorithm validations (A5631, A6119, A6409, A6410); Security Policy (PDF file date 13 Aug 2026) Table 4 page 13, Table 5 pages 16 to 17, Table 7 pages 23 to 24 and 30',
+      'Certificate #5497 (QASM Cryptographic Module) as read for the step "Read the algorithm records": Active, overall Level 3, sunset 18 Aug 2031, validation history 19 Aug 2026 Initial and 21 Aug 2026 Update, four cited algorithm validations (A5631, A6119, A6409, A6410); Security Policy (PDF file date 13 Aug 2026) Table 4 page 13, Table 5 pages 16 to 17, Table 7 pages 23 to 24 and 30',
     source: DATA_SOURCE,
     asOf: ALGORITHM_RECORDS_AS_OF['5497'],
     recheck: cmvpCertificateUrl('5497'),
@@ -1600,7 +1600,7 @@ export const FIPS_FRESHNESS_CLAIMS: FreshnessClaim[] = [
   {
     id: 'cert-module-records-5497-a5631',
     claim:
-      'Algorithm validation A5631 as read for the step "Read the algorithm records": first validated 8/14/2024; ML-DSA SigGen rows list "Deterministic: Yes, No"; LMS rows and no HSS row; 88 capability rows',
+      'Algorithm validation A5631 as read for the step "Read the algorithm records": first validated 14 Aug 2024; ML-DSA SigGen rows list "Deterministic: Yes, No"; LMS rows and no HSS row; 88 capability rows',
     source: DATA_SOURCE,
     asOf: ALGORITHM_RECORDS_AS_OF['5497'],
     recheck: CAVP_VALIDATION_URLS.A5631,
@@ -1608,7 +1608,7 @@ export const FIPS_FRESHNESS_CLAIMS: FreshnessClaim[] = [
   {
     id: 'cert-module-records-5450-certificate',
     claim:
-      'Certificate #5450 (Luna T7) as read for the step "Read the algorithm records": Active, overall Level 3, sunset 7/28/2031, validation history 7/29/2026 Initial only, four cited algorithm validations (A6645, A6646, A7879, A7880) against two in the Security Policy; Security Policy (PDF file date 27 Jul 2026) Tables 4 and 5 pages 13, 14, 16 and 17, Table 7 page 21',
+      'Certificate #5450 (Luna T7) as read for the step "Read the algorithm records": Active, overall Level 3, sunset 28 Jul 2031, validation history 29 Jul 2026 Initial only, four cited algorithm validations (A6645, A6646, A7879, A7880) against two in the Security Policy; Security Policy (PDF file date 27 Jul 2026) Tables 4 and 5 pages 13, 14, 16 and 17, Table 7 page 21',
     source: DATA_SOURCE,
     asOf: ALGORITHM_RECORDS_AS_OF['5450'],
     recheck: cmvpCertificateUrl('5450'),
@@ -1616,7 +1616,7 @@ export const FIPS_FRESHNESS_CLAIMS: FreshnessClaim[] = [
   {
     id: 'cert-module-records-5450-a7879',
     claim:
-      'Algorithm validation A7879 as read for the step "Read the algorithm records": first validated 1/16/2026; ML-DSA SigGen rows list interfaces external and internal, "External Mu: Yes, No" and "Deterministic: Yes, No"; SHAKE rows',
+      'Algorithm validation A7879 as read for the step "Read the algorithm records": first validated 16 Jan 2026; ML-DSA SigGen rows list interfaces external and internal, "External Mu: Yes, No" and "Deterministic: Yes, No"; SHAKE rows',
     source: DATA_SOURCE,
     asOf: ALGORITHM_RECORDS_AS_OF['5450'],
     recheck: CAVP_VALIDATION_URLS.A7879,
@@ -1624,7 +1624,7 @@ export const FIPS_FRESHNESS_CLAIMS: FreshnessClaim[] = [
   {
     id: 'cert-module-records-5450-a7880',
     claim:
-      'Algorithm validation A7880 as read for the step "Read the algorithm records": first validated 1/16/2026; ML-DSA SigGen rows as on A7879; SHAKE-128 and SHAKE-256 rows (the Security Policy cites SHAKE with A7879 only)',
+      'Algorithm validation A7880 as read for the step "Read the algorithm records": first validated 16 Jan 2026; ML-DSA SigGen rows as on A7879; SHAKE-128 and SHAKE-256 rows (the Security Policy cites SHAKE with A7879 only)',
     source: DATA_SOURCE,
     asOf: ALGORITHM_RECORDS_AS_OF['5450'],
     recheck: CAVP_VALIDATION_URLS.A7880,

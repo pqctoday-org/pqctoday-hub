@@ -62,7 +62,7 @@ export const EMVPaymentExercises: React.FC<ExercisesProps> = ({
       badge: 'Provisioning',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe:
-        'RSA-2048 chain: ~1.2 KB (3 \u00d7 384 bytes). ML-DSA-44 chain: ~11.5 KB (3 \u00d7 3,832 bytes, each a 2,420 B signature + 1,312 B key + ~100 B of fields). FN-DSA-512: ~5.1 KB (3 \u00d7 1,687 bytes, each a 666 B signature + 897 B key + ~124 B of fields). The card itself carries only the issuer and ICC certificates (about 0.8 KB for RSA, 7.7 KB for ML-DSA-44, 3.4 KB for FN-DSA-512). FN-DSA is ~2.3\u00d7 smaller than ML-DSA but 4.4\u00d7 larger than RSA. At 5.1 KB, FN-DSA is smaller than ML-DSA at 11.5 KB; whether either fits depends on the chip and the application profile (the 32-64 KB card NVM range is this module\u2019s assumption). FIPS 206 standardization for FN-DSA (Falcon) is still pending, so it is not yet a deployable option.',
+        'RSA-2048 chain: ~1.2 KB (3 \u00d7 384 B). ML-DSA-44 chain: ~11.5 KB (3 \u00d7 3,832 B, each a 2,420 B signature + 1,312 B key + ~100 B of fields). FN-DSA-512: ~5.1 KB (3 \u00d7 1,687 B, each a 666 B signature + 897 B key + ~124 B of fields). The card itself carries only the issuer and ICC certificates (about 0.8 KB for RSA, 7.7 KB for ML-DSA-44, 3.4 KB for FN-DSA-512). FN-DSA is ~2.3\u00d7 smaller than ML-DSA but 4.4\u00d7 larger than RSA. At 5.1 KB, FN-DSA is smaller than ML-DSA at 11.5 KB; whether either fits depends on the chip and the application profile (the 32-64 KB card NVM range is this module\u2019s assumption). FIPS 206 standardization for FN-DSA (Falcon) is still pending, so it is not yet a deployable option.',
       config: { step: 2 },
     },
     {

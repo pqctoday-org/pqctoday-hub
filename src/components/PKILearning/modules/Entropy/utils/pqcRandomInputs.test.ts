@@ -41,11 +41,11 @@ describe('PQC random-input matrix (FIPS 203/204/205, checked 2026-09-24)', () =>
     ])
   })
 
-  it('ML-KEM KeyGen: d and z, 32 bytes each, shall 128/192/256 (FIPS 203 §3.3, Table 2)', () => {
+  it('ML-KEM KeyGen: d and z, 32 B each, shall 128/192/256 (FIPS 203 §3.3, Table 2)', () => {
     const r = row('ml-kem-keygen')
     expect(r.standard).toBe('FIPS 203')
     expect(r.inputs).toEqual(['d', 'z'])
-    expect(r.length).toBe('32 bytes each')
+    expect(r.length).toBe('32 B each')
     expect(rules('ml-kem-keygen')).toEqual([
       'ML-KEM-1024:shall:256',
       'ML-KEM-512:shall:128',
@@ -53,18 +53,18 @@ describe('PQC random-input matrix (FIPS 203/204/205, checked 2026-09-24)', () =>
     ])
   })
 
-  it('ML-KEM Encaps: m, 32 bytes, same rule as KeyGen (FIPS 203 §3.3)', () => {
+  it('ML-KEM Encaps: m, 32 B, same rule as KeyGen (FIPS 203 §3.3)', () => {
     const r = row('ml-kem-encaps')
     expect(r.inputs).toEqual(['m'])
-    expect(r.length).toBe('32 bytes')
+    expect(r.length).toBe('32 B')
     expect(rules('ml-kem-encaps')).toEqual(rules('ml-kem-keygen'))
   })
 
-  it('ML-DSA KeyGen: ξ, 32 bytes; ML-DSA-44 shall 128 AND should 192 (FIPS 204 §3.6.1)', () => {
+  it('ML-DSA KeyGen: ξ, 32 B; ML-DSA-44 shall 128 AND should 192 (FIPS 204 §3.6.1)', () => {
     const r = row('ml-dsa-keygen')
     expect(r.standard).toBe('FIPS 204')
     expect(r.inputs).toEqual(['ξ'])
-    expect(r.length).toBe('32 bytes')
+    expect(r.length).toBe('32 B')
     expect(rules('ml-dsa-keygen')).toEqual([
       'ML-DSA-44:shall:128',
       'ML-DSA-44:should:192',
@@ -77,7 +77,7 @@ describe('PQC random-input matrix (FIPS 203/204/205, checked 2026-09-24)', () =>
   it('ML-DSA hedged signing: rnd has NO mandatory RBG strength (FIPS 204 §3.6.1)', () => {
     const r = row('ml-dsa-sign-hedged')
     expect(r.inputs).toEqual(['rnd'])
-    expect(r.length).toBe('32 bytes')
+    expect(r.length).toBe('32 B')
     expect(r.strengthRules).toEqual([])
     expect(r.sources.map((s) => s.quote).join(' ')).toContain('should ideally be generated')
     expect(r.sources.map((s) => s.quote).join(' ')).toContain('even a weak RBG may be preferable')
@@ -86,7 +86,7 @@ describe('PQC random-input matrix (FIPS 203/204/205, checked 2026-09-24)', () =>
 
   it('ML-DSA deterministic signing: rnd = {0}^32, no fresh randomness (FIPS 204 §5.2)', () => {
     const r = row('ml-dsa-sign-deterministic')
-    expect(r.length).toBe('32 bytes, fixed to {0}^32')
+    expect(r.length).toBe('32 B, fixed to {0}^32')
     expect(r.strengthRules).toEqual([])
   })
 

@@ -125,10 +125,10 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
           Grid protocols cannot adopt post-quantum algorithms uniformly. In an IEC 61850 digital
           substation secured by IEC 62351, Generic Object Oriented Substation Events (GOOSE) and
           Sampled Values (SV) carry protection-relay tripping messages under a strict{' '}
-          <strong>&lt;4 ms</strong> end-to-end latency budget on 1,500-byte Layer 2 Ethernet frames.
-          An <InlineTooltip term="ML-DSA">ML-DSA-44</InlineTooltip> signature is 2,420 bytes (and
-          ML-DSA-65 is 3,309 bytes) — exceeding a single Ethernet MTU and making per-frame
-          asymmetric PQC signatures unusable inside the protection loop.
+          <strong>&lt;4 ms</strong> end-to-end latency budget on 1,500 B Layer 2 Ethernet frames. An{' '}
+          <InlineTooltip term="ML-DSA">ML-DSA-44</InlineTooltip> signature is 2,420 B (and ML-DSA-65
+          is 3,309 B) — exceeding a single Ethernet MTU and making per-frame asymmetric PQC
+          signatures unusable inside the protection loop.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -137,7 +137,7 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
               IEC 62351-6 &amp; GDOI (RFC 8052)
             </h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Keep symmetric <strong>HMAC-SHA-256</strong> (32-byte MAC) or{' '}
+              Keep symmetric <strong>HMAC-SHA-256</strong> (32 B MAC) or{' '}
               <strong>AES-256-GCM</strong> on the &lt;4 ms GOOSE/SV data plane. Migrate out-of-band
               group key distribution (GDOI KDC) and MMS supervisory TLS sessions to hybrid{' '}
               <InlineTooltip term="ML-KEM">ML-KEM-768</InlineTooltip>.
@@ -195,9 +195,9 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
             </h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Terminate hybrid ML-KEM-768 VPN/TLS tunnels at ruggedized substation routers, AMI
-              collectors, and DER site gateways. On constrained RF-mesh meters (127-byte MAC
-              frames), use 256-bit symmetric AES/HMAC session keys with diversified master keys
-              instead of pushing multi-kilobyte PQC certificate chains over narrowband radio.
+              collectors, and DER site gateways. On constrained RF-mesh meters (127 B MAC frames),
+              use 256-bit symmetric AES/HMAC session keys with diversified master keys instead of
+              pushing multi-kilobyte PQC certificate chains over narrowband radio.
             </p>
           </div>
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">

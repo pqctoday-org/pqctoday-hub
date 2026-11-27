@@ -533,7 +533,7 @@ const Z = zKemBytes`,
             .toUpperCase()
           const keySource = kEncRaw ? 'K_enc from ANSI X9.63-KDF' : 'random (run derive_keys first)'
           hsmResult = `MSIN digits:    ${msinDigits}
-MSIN BCD:       ${msinBcdHex} (${msinBcd.length} bytes, nibble-swapped per TS 23.003)
+MSIN BCD:       ${msinBcdHex} (${msinBcd.length} B, nibble-swapped per TS 23.003)
 Algorithm:      AES-${keyBits}-CTR | IV: ${Array.from(zeroIv)
             .map((b) => b.toString(16).padStart(2, '0'))
             .join('')
@@ -542,7 +542,7 @@ Key source:     ${keySource}
 
 > C_Encrypt(CKM_AES_CTR)
 
-Ciphertext: ${ctHex} (${ct.ciphertext.length} bytes)
+Ciphertext: ${ctHex} (${ct.ciphertext.length} B)
 
 MSIN encrypted via SoftHSM3 WASM. (Completed)
 
@@ -599,7 +599,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
               ? 'K_mac from ANSI X9.63-KDF (SHA3-256)'
               : 'K_mac from ANSI X9.63-KDF'
             : 'ephemeral key (run derive_keys first)'
-          hsmResult = `Key source: ${macKeySource}\nMAC input: ${macInput.length} bytes\nMAC tag (hex): ${macHex}\n\nMAC computed via SoftHSM3 WASM. (Completed)\n\nDetailed C-level traces are captured in the PKCS#11 Call Log.`
+          hsmResult = `Key source: ${macKeySource}\nMAC input: ${macInput.length} B\nMAC tag (hex): ${macHex}\n\nMAC computed via SoftHSM3 WASM. (Completed)\n\nDetailed C-level traces are captured in the PKCS#11 Call Log.`
         }
 
         const osslResult = await fiveGService.computeMAC()
@@ -785,7 +785,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
 
               hsmResult = `ML-KEM encap:
   hnPub handle: ${hsmHandlesRef.current.hnPubHandle}
-  → KEM Ciphertext: ${ciphertextBytes.length} bytes
+  → KEM Ciphertext: ${ciphertextBytes.length} B
   → Z_kem (hex): ${zKemHex.slice(0, 64)}...
 
 X25519 ECDH:
@@ -801,7 +801,7 @@ ML-KEM + ECDH hybrid executed via SoftHSM3 WASM. (Encapsulated + Derived)`
             } else {
               // Pure PQC: Z = Z_kem directly
               hsmHandlesRef.current.combinedZBytes = undefined
-              hsmResult = `hnPub handle: ${hsmHandlesRef.current.hnPubHandle}\n→ Ciphertext length: ${ciphertextBytes.length} bytes\n→ Shared secret handle: ${secretHandle}\n→ Z_kem (hex): ${zKemHex.slice(0, 64)}...\n\nML-KEM Encapsulation executed via SoftHSM3 WASM. (Pure PQC mode)`
+              hsmResult = `hnPub handle: ${hsmHandlesRef.current.hnPubHandle}\n→ Ciphertext length: ${ciphertextBytes.length} B\n→ Shared secret handle: ${secretHandle}\n→ Z_kem (hex): ${zKemHex.slice(0, 64)}...\n\nML-KEM Encapsulation executed via SoftHSM3 WASM. (Pure PQC mode)`
             }
           } else {
             const M = hsm.moduleRef.current!
@@ -963,11 +963,11 @@ ML-KEM + ECDH hybrid executed via SoftHSM3 WASM. (Encapsulated + Derived)`
               .toUpperCase()
             hsmResult = `Base key handle: ${hsmHandlesRef.current.sharedSecretHandle}
 KDF: ANSI X9.63-KDF (SHA-256) per 3GPP TS 33.501 §C.3.4
-SharedInfo: raw ${profile === 'A' ? '32-byte X25519' : '65-byte P-256 (demo; the Annex C.4.4.1 vectors use the 33-byte compressed key)'} ephemeral public key
+SharedInfo: raw ${profile === 'A' ? '32 B X25519' : '65 B P-256 (demo; the Annex C.4.4.1 vectors use the 33 B compressed key)'} ephemeral public key
 Counter: 0x00000001 → block1, 0x00000002 → block2
 block1 = SHA-256(Z ‖ 0x00000001 ‖ SharedInfo): ${block1Hex}
-→ K_enc handle: ${kEncHandle} | K_enc (${kEnc.length} bytes): ${kEncHex}
-→ K_mac handle: ${kMacHandle} | K_mac (${kMac.length} bytes): ${kMacHex}
+→ K_enc handle: ${kEncHandle} | K_enc (${kEnc.length} B): ${kEncHex}
+→ K_mac handle: ${kMacHandle} | K_mac (${kMac.length} B): ${kMacHex}
 
 Note: ECDH inside HSM; KDF via SubtleCrypto SHA-256 (no CKM_ANSI_X9_63_KDF in PKCS#11 v3.2). (Derived)`
           } else {
@@ -1063,11 +1063,11 @@ KDF: ANSI X9.63-KDF (SHA3-256) — this project's choice, not a specified one.
      name "Profile C" and the 0x3 identifier come from Khan, Purification &
      Chang, Information 2025, 16, 617 (open access) — a research proposal.
      (C_Digest(CKM_SHA3_256) inside HSM; no CKM_ANSI_X9_63_KDF in PKCS#11 v3.2)
-SharedInfo: ${sharedInfoC.length > 0 ? `raw X25519 ephemeral key (${sharedInfoC.length} bytes, C_GetAttributeValue CKA_EC_POINT)` : 'empty (Pure PQC mode)'}
+SharedInfo: ${sharedInfoC.length > 0 ? `raw X25519 ephemeral key (${sharedInfoC.length} B, C_GetAttributeValue CKA_EC_POINT)` : 'empty (Pure PQC mode)'}
 block1 = SHA3-256(Z ‖ 0x00000001 ‖ SharedInfo): ${block1CHex}
 block2 = SHA3-256(Z ‖ 0x00000002 ‖ SharedInfo): ${block2CHex}
-→ K_enc handle: ${kEncHandleC} | K_enc (${kEnc.length} bytes, AES-256): ${block1CHex}
-→ K_mac handle: ${kMacHandleC} | K_mac (${kMac.length} bytes, HMAC-SHA3-256): ${block2CHex}
+→ K_enc handle: ${kEncHandleC} | K_enc (${kEnc.length} B, AES-256): ${block1CHex}
+→ K_mac handle: ${kMacHandleC} | K_mac (${kMac.length} B, HMAC-SHA3-256): ${block2CHex}
 
 (Derived. Profile C is a research proposal (Khan et al., Information 2025, 16, 617);
  the KDF and the hybrid combiner above are this project's own. Not a 3GPP profile.)`
@@ -1142,21 +1142,21 @@ block2 = SHA3-256(Z ‖ 0x00000002 ‖ SharedInfo): ${block2CHex}
               hsmResult = `1. Parsed ${wire.length} received bytes (PSC1, ${PSC1_FORMAT_LABEL.toLowerCase()})
    mode ${recovery.header.mode}, PLMN ${recovery.header.mcc}-${recovery.header.mnc}, key ID ${recovery.header.keyId}
 
-2. ML-KEM-768 decapsulation of the received ciphertext (${parsedWire.kemCiphertext.length} bytes):
+2. ML-KEM-768 decapsulation of the received ciphertext (${parsedWire.kemCiphertext.length} B):
    → Z_kem (hex): ${toHex(t.kemSecret).slice(0, 64)}
 ${
   t.ecdhSecret
-    ? `   X25519 ECDH with the TRANSMITTED ephemeral key (${parsedWire.ephemeralPublicKey.length} bytes):
+    ? `   X25519 ECDH with the TRANSMITTED ephemeral key (${parsedWire.ephemeralPublicKey.length} B):
    → Z_ecdh (hex): ${toHex(t.ecdhSecret).slice(0, 64)}
    Z = SHA256(Z_ecdh ‖ Z_kem) = ${toHex(t.z).slice(0, 48)}... [this project's own combiner, not specified by 3GPP]`
     : '   Z = Z_kem directly (Pure PQC mode)'
 }
 
-3. SHA3-256 counter KDF (SharedInfo: ${parsedWire.ephemeralPublicKey.length > 0 ? 'the transmitted 32-byte ephemeral key' : 'empty'}):
-   → K_enc (32 bytes, AES-256): ${toHex(t.kEnc)}
-   → K_mac (32 bytes, HMAC-SHA3-256): ${toHex(t.kMac)}
+3. SHA3-256 counter KDF (SharedInfo: ${parsedWire.ephemeralPublicKey.length > 0 ? 'the transmitted 32 B ephemeral key' : 'empty'}):
+   → K_enc (32 B, AES-256): ${toHex(t.kEnc)}
+   → K_mac (32 B, HMAC-SHA3-256): ${toHex(t.kMac)}
 
-4. Verifying MAC (HMAC-SHA3-256 over all ${parsedWire.macInput.length} bytes before the tag, cut to 8)...
+4. Verifying MAC (HMAC-SHA3-256 over all ${parsedWire.macInput.length} B before the tag, cut to 8)...
    Recomputed tag: ${toHex(t.recomputedTag)}
    Received tag:   ${toHex(t.receivedTag)}
    Result: [OK] MAC VALID
@@ -1321,8 +1321,8 @@ ephPub bytes: ${ephPubBytes.length}
 → SIDF Shared Secret Handle: ${sidfSecretHandle}
 → Z (hex): ${sidfZHex.slice(0, 64)}...
 KDF: ANSI X9.63-KDF (SHA-256) per 3GPP TS 33.501 §C.3.4
-→ K_enc (${sidfKEnc.length} bytes): ${sidfKEncHex}
-→ K_mac (${sidfKMac.length} bytes): ${sidfKMacHex}
+→ K_enc (${sidfKEnc.length} B): ${sidfKEncHex}
+→ K_mac (${sidfKMac.length} B): ${sidfKMacHex}
 
 ${macLine}
 
@@ -1476,7 +1476,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
               </div>
               <div className="text-xs mt-1">Curve25519 (X25519) + AES-128</div>
               <div className="text-xs text-muted-foreground mt-1">
-                Faster Montgomery-curve ECDH, 32-byte keys
+                Faster Montgomery-curve ECDH, 32 B keys
               </div>
             </Button>
 
@@ -1540,9 +1540,9 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
             <p className="text-xs italic text-muted-foreground mb-3">
               Educational preview of proposed Profile C (research proposal by Khan et al. 2025; 3GPP
               TS 33.501 Rel-19 ratifies Profiles A &amp; B only, while PQC SUCI options remain under
-              Rel-20 TR 33.703 study). The envelope it builds, PSC1 (1,116 bytes pure, 1,148 bytes
-              hybrid for a 9-digit MSIN), is a project sample format, not a standard; Profile A and
-              Profile B encodings are unchanged.
+              Rel-20 TR 33.703 study). The envelope it builds, PSC1 (1,116 B pure, 1,148 B hybrid
+              for a 9-digit MSIN), is a project sample format, not a standard; Profile A and Profile
+              B encodings are unchanged.
             </p>
             <div className="flex gap-4">
               <Button

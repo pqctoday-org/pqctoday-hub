@@ -204,7 +204,7 @@ const BitMatrixGridInner: React.FC<BitMatrixGridProps> = ({
               <span className="inline-block w-2 h-2 rounded-[1px] bg-muted/60" /> 0
             </span>
             <span className="ml-auto">
-              {data.length} bytes ({data.length * 8} bits)
+              {data.length} B ({data.length * 8} bits)
             </span>
           </>
         ) : (
@@ -223,7 +223,7 @@ const BitMatrixGridInner: React.FC<BitMatrixGridProps> = ({
               />{' '}
               0xFF
             </span>
-            <span className="ml-auto">{data.length} bytes</span>
+            <span className="ml-auto">{data.length} B</span>
           </>
         )}
       </div>

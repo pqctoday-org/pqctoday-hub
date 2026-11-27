@@ -72,8 +72,7 @@ const concat = (...parts: Uint8Array[]): Uint8Array => {
 }
 
 const u16 = (n: number): Uint8Array => {
-  if (!Number.isInteger(n) || n < 0 || n > 0xffff)
-    throw new Error('HKE1 field exceeds 65,535 bytes')
+  if (!Number.isInteger(n) || n < 0 || n > 0xffff) throw new Error('HKE1 field exceeds 65,535 B')
   return new Uint8Array([n >> 8, n & 0xff])
 }
 
@@ -146,7 +145,7 @@ const equal = (a: Uint8Array, b: Uint8Array) =>
 
 /** Strict parser: any deviation from the layout throws. Reads only the received bytes. */
 export function parseHke1(wire: Uint8Array): ParsedHke1 {
-  if (wire.length < HKE1_HEADER_BYTES) throw new Error('HKE1: shorter than the 18-byte header')
+  if (wire.length < HKE1_HEADER_BYTES) throw new Error('HKE1: shorter than the 18 B header')
   if (new TextDecoder().decode(wire.subarray(0, 4)) !== HKE1_MAGIC)
     throw new Error('HKE1: unknown version')
   const mode = wire[4]

@@ -98,21 +98,21 @@ export const ENVELOPE_ENCRYPTION_STEPS: EnvelopeEncryptionStep[] = [
       'Generate ML-KEM-768 key pair. Public encapsulation key is distributed to clients.',
     classicalArtifact: 'RSA-2048 modulus',
     pqcArtifact: 'ML-KEM-768 Encapsulation Key',
-    classicalSize: '256 bytes',
-    pqcSize: '1,184 bytes',
+    classicalSize: '256 B',
+    pqcSize: '1,184 B',
   },
   {
     id: 'encapsulate',
     step: 2,
     title: 'Encapsulate / Wrap',
     classicalDescription:
-      'Client uses RSA-OAEP to directly encrypt the 32-byte DEK with the KEK public key. One step.',
+      'Client uses RSA-OAEP to directly encrypt the 32 B DEK with the KEK public key. One step.',
     pqcDescription:
       'Client runs ML-KEM.Encaps(ek) → produces ciphertext (ct) and shared secret (ss). Two outputs from one operation.',
     classicalArtifact: 'RSA-OAEP Ciphertext (wrapped DEK)',
-    pqcArtifact: 'ML-KEM Ciphertext + 32-byte Shared Secret',
-    classicalSize: '256 bytes ciphertext',
-    pqcSize: '1,088 bytes ciphertext + 32 bytes ss',
+    pqcArtifact: 'ML-KEM Ciphertext + 32 B Shared Secret',
+    classicalSize: '256 B ciphertext',
+    pqcSize: '1,088 B ciphertext + 32 B ss',
   },
   {
     id: 'derive-kek',
@@ -125,7 +125,7 @@ export const ENVELOPE_ENCRYPTION_STEPS: EnvelopeEncryptionStep[] = [
     classicalArtifact: '(skipped)',
     pqcArtifact: '256-bit AES Wrapping Key',
     classicalSize: 'N/A',
-    pqcSize: '32 bytes',
+    pqcSize: '32 B',
   },
   {
     id: 'wrap-dek',
@@ -133,24 +133,24 @@ export const ENVELOPE_ENCRYPTION_STEPS: EnvelopeEncryptionStep[] = [
     title: 'Wrap DEK',
     classicalDescription: '(DEK is already wrapped in step 2 via RSA-OAEP)',
     pqcDescription:
-      'Use AES-256-KW (RFC 3394) to wrap the 32-byte DEK with the derived wrapping key. Store the KEM ciphertext alongside the wrapped DEK.',
+      'Use AES-256-KW (RFC 3394) to wrap the 32 B DEK with the derived wrapping key. Store the KEM ciphertext alongside the wrapped DEK.',
     classicalArtifact: 'Wrapped DEK (from step 2)',
-    pqcArtifact: 'AES-KW Wrapped DEK (40 bytes)',
-    classicalSize: `256 bytes ciphertext; ${hke1TotalBytes(1)} bytes as a complete HKE1 sample envelope`,
-    pqcSize: `1,088 + 40 = 1,128 bytes of data fields; ${hke1TotalBytes(2).toLocaleString('en-US')} bytes as a complete HKE1 sample envelope`,
+    pqcArtifact: 'AES-KW Wrapped DEK (40 B)',
+    classicalSize: `256 B ciphertext; ${hke1TotalBytes(1)} B as a complete HKE1 sample envelope`,
+    pqcSize: `1,088 + 40 = 1,128 B of data fields; ${hke1TotalBytes(2).toLocaleString('en-US')} B as a complete HKE1 sample envelope`,
   },
   {
     id: 'decrypt',
     step: 5,
     title: 'Decapsulate / Unwrap',
     classicalDescription:
-      'Server uses RSA-OAEP private key to decrypt the ciphertext → recovers the 32-byte DEK directly.',
+      'Server uses RSA-OAEP private key to decrypt the ciphertext → recovers the 32 B DEK directly.',
     pqcDescription:
       'Server runs ML-KEM.Decaps(dk, ct) → shared secret → HKDF → wrapping key → AES-KW unwrap → DEK. Multi-step but all happens server-side.',
     classicalArtifact: 'Recovered DEK',
-    pqcArtifact: 'Recovered DEK (same 32 bytes)',
-    classicalSize: '32 bytes',
-    pqcSize: '32 bytes',
+    pqcArtifact: 'Recovered DEK (same 32 B)',
+    classicalSize: '32 B',
+    pqcSize: '32 B',
   },
 ]
 
@@ -158,13 +158,13 @@ export const HYBRID_COMBINER_MODES: HybridCombinerMode[] = [
   {
     id: 'x25519-mlkem768',
     name: 'X25519 + ML-KEM-768',
-    classical: 'X25519 (32-byte shared secret)',
-    pqc: 'ML-KEM-768 (32-byte shared secret)',
+    classical: 'X25519 (32 B shared secret)',
+    pqc: 'ML-KEM-768 (32 B shared secret)',
     // ML-KEM secret first, the order RFC 10024 uses for X25519MLKEM768. This module's combiner is
     // its own HKDF call; the secret order is a design choice of this module.
     combiner: 'HKDF-SHA-256(mlkem_ss || x25519_ss, info="hybrid-kek")',
     outputKeySize: 32,
-    totalOverhead: '32 + 1,088 = 1,120 bytes ciphertext (ephemeral key and KEM ciphertext only)',
+    totalOverhead: '32 + 1,088 = 1,120 B ciphertext (ephemeral key and KEM ciphertext only)',
     completeEnvelopeBytes: hke1TotalBytes(3),
     useCase:
       "KMS key wrap, general purpose — this module's own combiner, one of the choices SP 800-227 Section 4.6 allows. The TLS group X25519MLKEM768 (RFC 10024) is a different construction: it concatenates the same two secrets, ML-KEM first, and feeds them to the TLS 1.3 key schedule, not to this HKDF call",
@@ -172,22 +172,22 @@ export const HYBRID_COMBINER_MODES: HybridCombinerMode[] = [
   {
     id: 'p256-mlkem768',
     name: 'ECDH P-256 + ML-KEM-768',
-    classical: 'ECDH P-256 (32-byte shared secret)',
-    pqc: 'ML-KEM-768 (32-byte shared secret)',
+    classical: 'ECDH P-256 (32 B shared secret)',
+    pqc: 'ML-KEM-768 (32 B shared secret)',
     combiner: 'HKDF-SHA-256(ecdh_ss || mlkem_ss, info="hybrid-kek")',
     outputKeySize: 32,
-    totalOverhead: '65 + 1,088 = 1,153 bytes ciphertext',
+    totalOverhead: '65 + 1,088 = 1,153 B ciphertext',
     useCase:
       'FIPS-oriented — P-256 is a FIPS-approved curve, and RFC 10024 puts its secret first in SecP256r1MLKEM768. Whether a hybrid counts as FIPS-approved depends on the module\u2019s validated algorithms and the current CMVP implementation guidance; check both and the module\u2019s Security Policy',
   },
   {
     id: 'p384-mlkem1024',
     name: 'ECDH P-384 + ML-KEM-1024',
-    classical: 'ECDH P-384 (48-byte shared secret)',
-    pqc: 'ML-KEM-1024 (32-byte shared secret)',
+    classical: 'ECDH P-384 (48 B shared secret)',
+    pqc: 'ML-KEM-1024 (32 B shared secret)',
     combiner: 'HKDF-SHA-256(ecdh_ss || mlkem_ss, info="hybrid-kek")',
     outputKeySize: 32,
-    totalOverhead: '97 + 1,568 = 1,665 bytes ciphertext',
+    totalOverhead: '97 + 1,568 = 1,665 B ciphertext',
     useCase:
       'High-security environments, NIST Level 5 — the pairing standardised as the TLS group SecP384r1MLKEM1024 (RFC 10024) and registered as MLKEM1024-P384 in the HPKE post-quantum draft. RFC 10024 defines no X25519 + ML-KEM-1024 group',
   },
@@ -199,7 +199,7 @@ export const HYBRID_COMBINER_MODES: HybridCombinerMode[] = [
     combiner:
       'SHA3-256(ss_mlkem || ss_x25519 || ct_x25519 || pk_x25519 || label), label=0x5c2e2f2f5e5c',
     outputKeySize: 32,
-    totalOverhead: '1,120 bytes (combined)',
+    totalOverhead: '1,120 B (combined)',
     useCase: 'Google Cloud KMS — X-Wing hybrid KEM (draft-connolly-cfrg-xwing-kem-11)',
   },
 ]

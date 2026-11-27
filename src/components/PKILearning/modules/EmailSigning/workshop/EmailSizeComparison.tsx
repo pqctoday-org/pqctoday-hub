@@ -131,15 +131,15 @@ export function EmailSizeComparison() {
         For these certificates, the complete DER ratio is{' '}
         {(pq.certDerBytes / rsa.certDerBytes).toFixed(2)}×; complete SPKI DER is{' '}
         {(pq.spkiDerBytes / rsa.spkiDerBytes).toFixed(2)}×. The RSA modulus is {rsa.componentBytes}{' '}
-        bytes, while the complete RSA public key SPKI is {rsa.spkiDerBytes} bytes. The ML-DSA
-        component is its packed public key.
+        B, while the complete RSA public key SPKI is {rsa.spkiDerBytes} B. The ML-DSA component is
+        its packed public key.
       </p>
       <div className="space-y-2" aria-label="Measured certificate size bars">
         {measured.map(({ sample, value }) => (
           <div key={sample.id}>
             <div className="flex justify-between gap-2 text-xs">
               <span>{sample.label} certificate DER</span>
-              <span>{value.certDerBytes} bytes</span>
+              <span>{value.certDerBytes} B</span>
             </div>
             <div className="h-3 rounded bg-muted">
               <div

@@ -99,7 +99,7 @@ const KEM_RISKS: RiskItem[] = [
   },
   {
     title: 'Larger messages and denial of service',
-    body: 'The X25519MLKEM768 key share is 1,216 bytes instead of 32. In IKEv2, additional key exchanges before authentication increase the risk of denial-of-service attacks, because post-quantum KEMs can cost more than traditional key exchanges.',
+    body: 'The X25519MLKEM768 key share is 1,216 B instead of 32. In IKEv2, additional key exchanges before authentication increase the risk of denial-of-service attacks, because post-quantum KEMs can cost more than traditional key exchanges.',
     sources: [{ label: 'ETSI TR 103 966', refId: 'ETSI-TR-103-966' }],
   },
   {
@@ -137,7 +137,7 @@ const SIGNATURE_RISKS: RiskItem[] = [
   },
   {
     title: 'Formats, size and approval',
-    body: 'No hybrid certificate format is universally accepted yet: composite certificates are not backward compatible, and GSMA PQ.03 considers it premature to recommend hybrid certificates. A composite ML-DSA-65 + ECDSA P-256 signature is about 3.4 KB, of which 64 bytes are the ECDSA part. The FIPS 140-3 IG has no section on composite signatures.',
+    body: 'No hybrid certificate format is universally accepted yet: composite certificates are not backward compatible, and GSMA PQ.03 considers it premature to recommend hybrid certificates. A composite ML-DSA-65 + ECDSA P-256 signature is about 3.4 KB, of which 64 B are the ECDSA part. The FIPS 140-3 IG has no section on composite signatures.',
     sources: [
       { label: 'GSMA PQ.03', refId: 'GSMA PQ.03 PQC Guidelines' },
       { label: 'FIPS 140-3 IG', refId: 'NIST-FIPS140-3-IG-PQC' },

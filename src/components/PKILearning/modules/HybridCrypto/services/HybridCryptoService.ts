@@ -985,7 +985,7 @@ export class HybridCryptoService {
       const checks = [
         ...this.chainChecks(der, ca.certDer),
         ...checkProfile(parseCertificate(der), { keyUsage: ['digitalSignature'], cA: false }),
-        { name: 'ML-DSA-65 public key is 1,952 bytes', ok: ee.publicKey.length === 1952 },
+        { name: 'ML-DSA-65 public key is 1,952 B', ok: ee.publicKey.length === 1952 },
       ]
       await st.enter('Verification')
       return {
@@ -1401,7 +1401,7 @@ export class HybridCryptoService {
     return {
       publicKey,
       checks: [
-        { name: 'ML-KEM-768 public key is 1,184 bytes', ok: publicKey.length === 1184 },
+        { name: 'ML-KEM-768 public key is 1,184 B', ok: publicKey.length === 1184 },
         {
           name: 'ML-KEM public key: CKA_ENCAPSULATE set, no CKA_VERIFY',
           ok: pub.ckEncapsulate === true && pub.ckVerify !== true,
@@ -1518,7 +1518,7 @@ export class HybridCryptoService {
           ...checkProfile(parseCertificate(der), { keyUsage: ['keyEncipherment'], cA: false }),
           ...kem.checks,
           {
-            name: 'Composite public key is 1,216 bytes, ML-KEM component first',
+            name: 'Composite public key is 1,216 B, ML-KEM component first',
             ok:
               compositePub.length === 1216 && kem.publicKey.every((b, i) => compositePub[i] === b),
           },

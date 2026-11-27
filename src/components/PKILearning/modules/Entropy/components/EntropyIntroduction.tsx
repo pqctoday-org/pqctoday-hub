@@ -515,13 +515,13 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             <Atom size={16} className="text-primary" /> Random inputs in FIPS 203, 204 and 205
           </h3>
           <p className="text-xs text-foreground/80 mb-3">
-            Random-input length is not security strength. A 32-byte input does not by itself mean
-            256 bits of entropy or a 256-bit RBG requirement: each standard sets the minimum RBG
+            Random-input length is not security strength. A 32 B input does not by itself mean 256
+            bits of entropy or a 256-bit RBG requirement: each standard sets the minimum RBG
             security strength per parameter set. Only the additional randomness used for hedged
             signing has no mandatory minimum strength; key generation does.
           </p>
           <p data-testid="pqc-length-example" className="text-xs text-foreground/80 mb-3">
-            <strong>Example.</strong> ML-KEM-768 encapsulation uses a 32-byte random input, but the
+            <strong>Example.</strong> ML-KEM-768 encapsulation uses a 32 B random input, but the
             length alone does not tell you whether the generator is suitable. FIPS 203 requires an
             approved random bit generator with at least 192-bit security strength for ML-KEM-768.
             Read the generator&rsquo;s documented strength and approval evidence rather than infer
@@ -530,15 +530,15 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           </p>
           <p data-testid="mldsa-two-inputs" className="text-xs text-foreground/80 mb-3">
             <strong>ML-DSA uses randomness for two different purposes.</strong> Creating the key
-            pair uses a fresh 32-byte seed (ξ) that must come from an approved random bit generator
+            pair uses a fresh 32 B seed (ξ) that must come from an approved random bit generator
             &mdash; for example, at least 192-bit strength for ML-DSA-65 (FIPS 204 §3.6.1). Signing
-            in the default hedged mode uses an additional fresh 32-byte value (rnd) that helps
-            protect against side-channel and fault attacks. An approved generator is recommended,
-            but other methods of generating fresh random values are allowed, with no numerical
-            minimum strength; it must be generated inside the signing module (§5.4). Both inputs are
-            32 bytes long, but their generator requirements are not the same. The flexibility
-            allowed for the signing input does not apply to key generation. The table below gives
-            the rule for every parameter set.
+            in the default hedged mode uses an additional fresh 32 B value (rnd) that helps protect
+            against side-channel and fault attacks. An approved generator is recommended, but other
+            methods of generating fresh random values are allowed, with no numerical minimum
+            strength; it must be generated inside the signing module (§5.4). Both inputs are 32 B
+            long, but their generator requirements are not the same. The flexibility allowed for the
+            signing input does not apply to key generation. The table below gives the rule for every
+            parameter set.
           </p>
           <ResponsiveTable
             caption="Random input and RBG rule for each FIPS 203, 204 and 205 operation"

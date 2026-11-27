@@ -173,7 +173,7 @@ export const PKCS11_MECHANISMS: PKCS11Mechanism[] = [
     type: 'classical',
     mechanismCode: '0x000003b0',
     description: 'PBKDF2 key derivation (BIP39 seed generation, PKCS#11 v3.2 §6.37.4)',
-    keySize: 'Variable (1–512 bytes)',
+    keySize: 'Variable (1–512 B)',
     pkcs11Version: 'v3.2',
   },
   {
@@ -183,7 +183,7 @@ export const PKCS11_MECHANISMS: PKCS11Mechanism[] = [
     mechanismCode: '0x0000402a',
     description:
       'HKDF key derivation via Extract+Expand (SUCI Profile C hybrid key combination, TLS 1.3, Signal)',
-    keySize: 'Variable (1–512 bytes)',
+    keySize: 'Variable (1–512 B)',
     pkcs11Version: 'v3.0+',
   },
   {
@@ -193,7 +193,7 @@ export const PKCS11_MECHANISMS: PKCS11Mechanism[] = [
     mechanismCode: '0x000003ac',
     description:
       'NIST SP 800-108 Counter mode KBKDF — PRF(Ki, [i]_r ∥ Label ∥ Context). Supports HMAC-SHA2/SHA3 and AES-CMAC PRFs.',
-    keySize: 'Variable (1–512 bytes)',
+    keySize: 'Variable (1–512 B)',
     pkcs11Version: 'v3.2',
   },
   {
@@ -203,7 +203,7 @@ export const PKCS11_MECHANISMS: PKCS11Mechanism[] = [
     mechanismCode: '0x000003ad',
     description:
       'NIST SP 800-108 Feedback mode KBKDF — K(i) = PRF(Ki, K(i−1) ∥ Label ∥ Context). Optional IV seed for initial K(0).',
-    keySize: 'Variable (1–512 bytes)',
+    keySize: 'Variable (1–512 B)',
     pkcs11Version: 'v3.2',
   },
   {
@@ -625,7 +625,7 @@ export const FIPS_VALIDATIONS: FipsValidationEntry[] = [
     level: 'Level 3',
     certLink:
       'https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5450',
-    note: 'Hardware module. Sunset date 7/28/2031.',
+    note: 'Hardware module. Sunset date 28 Jul 2031.',
   },
   {
     vendorId: 'thales-luna',
@@ -676,7 +676,7 @@ export const FIPS_VALIDATIONS: FipsValidationEntry[] = [
     date: '2026-07-30',
     certLink:
       'https://csrc.nist.gov/projects/cryptographic-module-validation-program/modules-in-process/modules-in-process-list',
-    note: 'On the CMVP Modules in Process list with status "Review" (7/30/2026). The list does not show firmware version, algorithms or level. A queue position is not evidence of the outcome.',
+    note: 'On the CMVP Modules in Process list with status "Review" (30 Jul 2026). The list does not show firmware version, algorithms or level. A queue position is not evidence of the outcome.',
   },
   {
     vendorId: 'utimaco',
@@ -728,7 +728,7 @@ export const FIPS_VALIDATIONS: FipsValidationEntry[] = [
     level: 'Level 3',
     certLink:
       'https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4086',
-    note: 'A FIPS 140-2 certificate, moved to the Historical list at sunset. A Futurex GSP4000 module is on the Modules in Process list ("Pending Resubmission", 7/17/2026).',
+    note: 'A FIPS 140-2 certificate, moved to the Historical list at sunset. A Futurex GSP4000 module is on the Modules in Process list ("Pending Resubmission", 17 Jul 2026).',
   },
   {
     vendorId: 'crypto4a-qxhsm',
@@ -741,7 +741,7 @@ export const FIPS_VALIDATIONS: FipsValidationEntry[] = [
     level: 'Level 3',
     certLink:
       'https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5497',
-    note: 'Hardware module. Sunset date 8/18/2031. The approved-algorithm list includes ML-KEM, ML-DSA, SLH-DSA and LMS.',
+    note: 'Hardware module. Sunset date 18 Aug 2031. The approved-algorithm list includes ML-KEM, ML-DSA, SLH-DSA and LMS.',
   },
   {
     vendorId: 'crypto4a-qxhsm',
@@ -767,7 +767,7 @@ export const FIPS_VALIDATIONS: FipsValidationEntry[] = [
     level: 'Level 3',
     certLink:
       'https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5282',
-    note: 'Hardware module. Sunset date 5/19/2031. The approved-algorithm list includes ML-KEM and ML-DSA.',
+    note: 'Hardware module. Sunset date 19 May 2031. The approved-algorithm list includes ML-KEM and ML-DSA.',
   },
   {
     vendorId: 'sansec',

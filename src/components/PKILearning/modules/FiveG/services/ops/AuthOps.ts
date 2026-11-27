@@ -133,11 +133,11 @@ Step 1: Computing Concealed SQN
   > SQN⊕AK: ${bytesToHex(concealedSQN)}
 
 Step 2: Assembling AUTN = (SQN⊕AK) || AMF || MAC-A
-  > Concealed SQN (6 bytes): ${bytesToHex(concealedSQN)}
-  > AMF (2 bytes):           ${bytesToHex(AMF)}
-  > MAC-A (8 bytes):         ${bytesToHex(MAC)}
+  > Concealed SQN (6 B): ${bytesToHex(concealedSQN)}
+  > AMF (2 B):           ${bytesToHex(AMF)}
+  > MAC-A (8 B):         ${bytesToHex(MAC)}
 
-Step 3: Final AUTN (16 bytes)
+Step 3: Final AUTN (16 B)
   > AUTN: ${bytesToHex(AUTN)}
 
 [EXECUTED] Assembled in this browser from the MILENAGE sample outputs.

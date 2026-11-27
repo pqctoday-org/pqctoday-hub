@@ -1346,7 +1346,7 @@ export function runAwsMlKemEstablishment(ctx: Hctx, variant: MlKemVariant = 768)
     secretReturnedToCaller,
     partnerSecret,
     secretsMatch: equalBytes(partnerSecret, secretReturnedToCaller),
-    kekDerivationInfo: 'HKDF-SHA-256(secret, info = "cloud-kms-exchange ML-KEM KEK") -> 32 bytes',
+    kekDerivationInfo: 'HKDF-SHA-256(secret, info = "cloud-kms-exchange ML-KEM KEK") -> 32 B',
     wrapped,
     wrappedBytes: wrapped.length,
     sourceKcv: source.kcv,
@@ -1448,7 +1448,7 @@ export function runAwsHybridEstablishment(ctx: Hctx, variant: MlKemVariant = 768
       'ECDH secret (from DeriveSharedSecret)',
     ],
     kekDerivationInfo:
-      'HKDF-SHA-256(mlkem_secret || ecdh_secret, info = "cloud-kms-exchange hybrid KEK") -> 32 bytes',
+      'HKDF-SHA-256(mlkem_secret || ecdh_secret, info = "cloud-kms-exchange hybrid KEK") -> 32 B',
     wrapped,
     wrappedBytes: wrapped.length,
     sourceKcv: source.kcv,
@@ -1472,13 +1472,13 @@ export function observeClassical(r: ClassicalImportResult): StepObservations {
         r.rsaKeyReused
           ? 'reused from an earlier run in this HSM session (generating it is slow)'
           : 'generated just now'
-      }; the public modulus is ${r.rsaPartBytes} bytes`,
+      }; the public modulus is ${r.rsaPartBytes} B`,
     ],
     source: [
       'EC P-256 key pair created; the private key to export is a key object, sensitive, and its value is never read out',
     ],
     wrap: [
-      `Wrapped blob: ${r.wrappedBytes} bytes = ${r.rsaPartBytes} bytes RSA-OAEP + ${r.kwpPartBytes} bytes AES-KWP`,
+      `Wrapped blob: ${r.wrappedBytes} B = ${r.rsaPartBytes} B RSA-OAEP + ${r.kwpPartBytes} B AES-KWP`,
       `Checked by hand: the RSA part opens to the temporary AES-${p.aesKeyBits} key and the KWP part opens to the original private key: ${yesNo(r.structureVerified)}`,
     ],
     import: [
@@ -1494,7 +1494,7 @@ export function observeHpke(r: HpkeImportResult): StepObservations {
       `${r.suite.apiName} (kem_id 0x${r.suite.kemId.toString(16).padStart(4, '0')}, kdf_id 0x${r.suite.kdfId
         .toString(16)
         .padStart(4, '0')}, aead_id 0x${r.suite.aeadId.toString(16).padStart(4, '0')})`,
-      `Public key: ${r.publicKeyBytes} bytes. Generated with ${r.keygenMechanisms.join(' + ')}`,
+      `Public key: ${r.publicKeyBytes} B. Generated with ${r.keygenMechanisms.join(' + ')}`,
     ],
     seal: [
       `Third-party engine: ${HPKE_ENGINE_LABEL[r.senderEngine]}`,
@@ -1503,8 +1503,8 @@ export function observeHpke(r: HpkeImportResult): StepObservations {
       ...(r.note ? [r.note] : []),
     ],
     send: [
-      `enc: ${r.encBytes} bytes. ciphertext: ${r.ctBytes} bytes (the ${EXPORT_KEY_BYTES}-byte key plus ${r.overheadBytes} bytes of authentication tag)`,
-      `Sent: ${r.wireBytes} bytes`,
+      `enc: ${r.encBytes} B. ciphertext: ${r.ctBytes} B (the ${EXPORT_KEY_BYTES} B key plus ${r.overheadBytes} B of authentication tag)`,
+      `Sent: ${r.wireBytes} B`,
     ],
     open: [
       `Provider engine: ${HPKE_ENGINE_LABEL[r.engine]}`,
@@ -1517,17 +1517,17 @@ export function observeHpke(r: HpkeImportResult): StepObservations {
 
 export function observeAwsMlKem(r: AwsMlKemResult): StepObservations {
   return {
-    public: [`Encapsulation key: ${r.encapsulationKeyBytes} bytes (ML-KEM-${r.variant})`],
+    public: [`Encapsulation key: ${r.encapsulationKeyBytes} B (ML-KEM-${r.variant})`],
     encap: [
-      `Ciphertext to send: ${r.ciphertextBytes} bytes. Secret kept by the partner: ${r.partnerSecret.length} bytes`,
+      `Ciphertext to send: ${r.ciphertextBytes} B. Secret kept by the partner: ${r.partnerSecret.length} B`,
     ],
     decap: [
-      `Secret returned to the caller: ${r.secretReturnedToCaller.length} bytes, in plaintext`,
+      `Secret returned to the caller: ${r.secretReturnedToCaller.length} B, in plaintext`,
       `Same secret as the partner’s: ${yesNo(r.secretsMatch)}`,
     ],
     kek: [
       r.kekDerivationInfo,
-      `AES-KW output: ${r.wrappedBytes} bytes for a ${EXPORT_KEY_BYTES}-byte key`,
+      `AES-KW output: ${r.wrappedBytes} B for a ${EXPORT_KEY_BYTES} B key`,
       `The unwrapped key has the same key check value as the original (${r.importedKcv}): ${yesNo(r.matches)}`,
       'Only the shared secret reached the application in plaintext; the exported key was wrapped and unwrapped as a key object and never read out.',
     ],
@@ -1537,17 +1537,17 @@ export function observeAwsMlKem(r: AwsMlKemResult): StepObservations {
 export function observeAwsHybrid(r: AwsHybridResult): StepObservations {
   return {
     ecdh: [
-      `Raw ECDH secret (${r.curve}) returned to the caller: ${r.ecdhSecretBytes} bytes`,
+      `Raw ECDH secret (${r.curve}) returned to the caller: ${r.ecdhSecretBytes} B`,
       `Same secret as the partner’s: ${yesNo(r.ecdhSecretsMatch)}`,
     ],
     mlkem: [
-      `ML-KEM-${r.variant} secret returned to the caller: ${r.mlkemSecretBytes} bytes`,
+      `ML-KEM-${r.variant} secret returned to the caller: ${r.mlkemSecretBytes} B`,
       `Same secret as the partner’s: ${yesNo(r.mlkemSecretsMatch)}`,
     ],
     combine: [
       `Input order: ${r.combinerInputOrder.join(', then ')}`,
       r.kekDerivationInfo,
-      `AES-KW output: ${r.wrappedBytes} bytes for a ${EXPORT_KEY_BYTES}-byte key`,
+      `AES-KW output: ${r.wrappedBytes} B for a ${EXPORT_KEY_BYTES} B key`,
       `The unwrapped key has the same key check value as the original (${r.importedKcv}): ${yesNo(r.matches)}`,
       'Only the shared secret reached the application in plaintext; the exported key was wrapped and unwrapped as a key object and never read out.',
     ],

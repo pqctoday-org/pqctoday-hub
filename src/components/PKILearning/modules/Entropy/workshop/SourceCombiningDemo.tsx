@@ -195,7 +195,7 @@ const FrequencyHistogram: React.FC<{ data: Uint8Array }> = ({ data }) => {
           <div
             key={i}
             className="flex-1 flex flex-col items-center justify-end h-full"
-            title={`Bin ${i}: ${count} bytes`}
+            title={`Bin ${i}: ${count} B`}
           >
             <div
               className="w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
@@ -847,7 +847,7 @@ export const SourceCombiningDemo: React.FC = () => {
           {combinedResult && (
             <>
               <HexDisplay
-                label={`Assembled input (${combinedResult.length} bytes)`}
+                label={`Assembled input (${combinedResult.length} B)`}
                 data={combinedResult}
               />
               {includedInputs.length === 2 && (
@@ -898,7 +898,7 @@ export const SourceCombiningDemo: React.FC = () => {
           {hsmError && <ErrorAlert message={translateCryptoError(`HSM error: ${hsmError}`)} />}
           {conditionedResult && (
             <>
-              <HexDisplay label="Conditioned output (32 bytes)" data={conditionedResult} />
+              <HexDisplay label="Conditioned output (32 B)" data={conditionedResult} />
               <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {CONDITIONING_DESCRIPTIONS[conditioningMode]}
@@ -930,18 +930,18 @@ export const SourceCombiningDemo: React.FC = () => {
             Step 5: Expand with HKDF — demonstration only
           </h3>
           <p className="text-xs text-muted-foreground">
-            HKDF-Expand (RFC 5869) stretches the block to 64 bytes so the diagnostics have something
-            to look at. HKDF is not an SP 800-90A DRBG, and this pipeline is not an SP 800-90C RBG
+            HKDF-Expand (RFC 5869) stretches the block to 64 B so the diagnostics have something to
+            look at. HKDF is not an SP 800-90A DRBG, and this pipeline is not an SP 800-90C RBG
             construction. In a real design the conditioned entropy seeds an approved DRBG — see the
             DRBG State Machine step.
           </p>
           <Button variant="outline" onClick={handleExpand} disabled={isRunning}>
             <ArrowRight size={16} className="mr-2" />
-            Expand to 64 bytes
+            Expand to 64 B
           </Button>
           {expandedResult && (
             <>
-              <HexDisplay label="Expanded output (64 bytes)" data={expandedResult} />
+              <HexDisplay label="Expanded output (64 B)" data={expandedResult} />
               <FrequencyHistogram data={expandedResult} />
               <Button
                 variant="outline"
@@ -1011,7 +1011,7 @@ export const SourceCombiningDemo: React.FC = () => {
 
         {activeCounterexample === 'malicious-cancellation' && requestB && (
           <HexDisplay
-            label="Attacker sets A = B: A ⊕ B (first 32 bytes)"
+            label="Attacker sets A = B: A ⊕ B (first 32 B)"
             data={xorBytes(requestB.slice(0, 32), requestB.slice(0, 32))}
           />
         )}

@@ -266,15 +266,14 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   <span className="font-mono text-primary">CKK_ML_KEM</span>
                   <p className="text-muted-foreground mt-1">
                     Key type for ML-KEM (FIPS 203) key encapsulation mechanism. Public keys are
-                    1,184 bytes (ML-KEM-768), requiring applications to accommodate larger buffer
-                    sizes.
+                    1,184 B (ML-KEM-768), requiring applications to accommodate larger buffer sizes.
                   </p>
                 </div>
                 <div>
                   <span className="font-mono text-primary">CKK_ML_DSA</span>
                   <p className="text-muted-foreground mt-1">
-                    Key type for ML-DSA (FIPS 204) digital signatures. Signatures are 3,309 bytes
-                    (ML-DSA-65), so a 64-byte buffer is insufficient. For functions using
+                    Key type for ML-DSA (FIPS 204) digital signatures. Signatures are 3,309 B
+                    (ML-DSA-65), so a 64 B buffer is insufficient. For functions using
                     PKCS#11&apos;s variable-output convention, first query the required length with
                     a null output buffer, then allocate accordingly. Handle CKR_BUFFER_TOO_SMALL
                     using the returned required length; insufficient capacity does not itself

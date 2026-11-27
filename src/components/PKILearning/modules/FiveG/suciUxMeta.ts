@@ -46,12 +46,12 @@ const ATTACKER_BY_STEP: Record<string, Partial<Record<SuciProfile, string>>> = {
   provision_usim: {
     A: 'Nothing — SIM personalization is an out-of-band factory step.',
     B: 'Nothing — SIM personalization is an out-of-band factory step.',
-    C: 'Nothing — even the 1184-byte ML-KEM pubkey is loaded off-air.',
+    C: 'Nothing — even the 1184 B ML-KEM pubkey is loaded off-air.',
   },
   retrieve_key: {
     A: 'Nothing — the USIM reads EF_SUCI_Calc_Info locally inside the secure element.',
     B: 'Nothing — the USIM reads EF_SUCI_Calc_Info locally inside the secure element.',
-    C: 'Nothing — the USIM reads the 1184-byte HN pubkey locally.',
+    C: 'Nothing — the USIM reads the 1184 B HN pubkey locally.',
   },
   gen_ephemeral_key: {
     A: 'No modeled radio output yet. The ephemeral public key is included later in the SUCI; the software comparison also holds sample private-key bytes.',
@@ -74,9 +74,9 @@ const ATTACKER_BY_STEP: Record<string, Partial<Record<SuciProfile, string>>> = {
     C: 'Still nothing on air — the AES-256-CTR ciphertext is buffered for Step 10.',
   },
   compute_mac: {
-    A: 'Nothing yet — the 8-byte HMAC-SHA-256 tag is buffered for Step 10.',
-    B: 'Nothing yet — the 8-byte HMAC-SHA-256 tag is buffered for Step 10.',
-    C: 'Nothing yet — the 8-byte HMAC-SHA3-256 tag is buffered for Step 10.',
+    A: 'Nothing yet — the 8 B HMAC-SHA-256 tag is buffered for Step 10.',
+    B: 'Nothing yet — the 8 B HMAC-SHA-256 tag is buffered for Step 10.',
+    C: 'Nothing yet — the 8 B HMAC-SHA3-256 tag is buffered for Step 10.',
   },
   visualize_suci: {
     A: 'Still nothing — this is a local inspection, no packets are sent.',
@@ -84,9 +84,9 @@ const ATTACKER_BY_STEP: Record<string, Partial<Record<SuciProfile, string>>> = {
     C: 'Still nothing — this is a local inspection, no packets are sent.',
   },
   assemble_suci: {
-    A: 'Now it goes on air: scheme ID (1) + routing indicator + 32-byte raw X25519 eph pub + ciphertext (same length as MSIN) + 8-byte MAC tag. NO plaintext IMSI.',
-    B: 'Now it goes on air: scheme ID (2) + routing indicator + 33-byte compressed P-256 eph pub + ciphertext + 8-byte MAC tag. NO plaintext IMSI.',
-    C: 'Now it goes on air as one PSC1 byte string (a project sample format, not a standard): 15-byte header + (hybrid only: 32-byte X25519 eph pub) + 1088-byte ML-KEM ciphertext + encrypted MSIN + 8-byte MAC tag over all of it. NO plaintext IMSI.',
+    A: 'Now it goes on air: scheme ID (1) + routing indicator + 32 B raw X25519 eph pub + ciphertext (same length as MSIN) + 8 B MAC tag. NO plaintext IMSI.',
+    B: 'Now it goes on air: scheme ID (2) + routing indicator + 33 B compressed P-256 eph pub + ciphertext + 8 B MAC tag. NO plaintext IMSI.',
+    C: 'Now it goes on air as one PSC1 byte string (a project sample format, not a standard): 15 B header + (hybrid only: 32 B X25519 eph pub) + 1088 B ML-KEM ciphertext + encrypted MSIN + 8 B MAC tag over all of it. NO plaintext IMSI.',
   },
   sidf_decryption: {
     A: 'Nothing extra — decryption happens at the Home Network SIDF, not over the air.',
@@ -120,7 +120,7 @@ const PE_DEFAULT: Record<string, string[]> = {
   ],
   compute_shared_secret: [
     'The SIM combined its ephemeral private key with the home network public key.',
-    'The result (Z) is a 32-byte shared secret that only the SIM and the home network can derive.',
+    'The result (Z) is a 32 B shared secret that only the SIM and the home network can derive.',
     'The walkthrough assumes uncompromised private keys; this sample does not establish that assumption for production tools.',
   ],
   derive_keys: [
@@ -159,18 +159,18 @@ const PE_DEFAULT: Record<string, string[]> = {
 const PE_PROFILE_C_OVERRIDES: Record<string, string[]> = {
   init_network_key: [
     'The PQC research example uses ML-KEM-768; hybrid mode additionally uses X25519. It is not a standardized 3GPP Profile C.',
-    'The large ML-KEM public key is 1184 bytes — orders of magnitude bigger than Profile A/B pubkeys.',
+    'The large ML-KEM public key is 1184 B — orders of magnitude bigger than Profile A/B pubkeys.',
     'HSM mode uses protected key handles; its separate software comparison retains sample private-key material in browser files and memory.',
   ],
   compute_shared_secret: [
-    'ML-KEM encapsulation just produced Z_kem plus a 1088-byte ciphertext that only the HN can decapsulate.',
+    'ML-KEM encapsulation just produced Z_kem plus a 1088 B ciphertext that only the HN can decapsulate.',
     'In hybrid mode, the SIM also did classical X25519 ECDH to get Z_ecdh.',
     'Hybrid mode uses this project’s SHA-256(Z_ecdh ‖ Z_kem) construction. This sample does not establish a general security guarantee for hybrid designs.',
   ],
   derive_keys: [
     'Z was expanded using SHA3-256 (instead of SHA-256) for added resilience; ATIS describes SHA-256 as secure against quantum attacks for now and advises planning for larger margins such as SHA-384.',
     'K_enc is now 256 bits (AES-256); ML-KEM-768 is in NIST security category 3 (FIPS 203).',
-    'K_mac uses HMAC-SHA3-256 — the full 32-byte output; only 8 bytes go on air.',
+    'K_mac uses HMAC-SHA3-256 — the full 32 B output; only 8 B go on air.',
   ],
   encrypt_msin: [
     'Your MSIN was encrypted with AES-256-CTR (stronger than Profiles A/B).',

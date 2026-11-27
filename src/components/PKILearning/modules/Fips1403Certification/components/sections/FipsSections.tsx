@@ -228,7 +228,7 @@ const CERT_ANATOMY: readonly { field: string; value: string; means: string }[] =
   },
   {
     field: 'Status / Sunset Date',
-    value: 'Active · 8/18/2031',
+    value: 'Active · 18 Aug 2031',
     means:
       'Validations expire. Full validations get five years, interim ones two (Manual §7.1.15).',
   },
@@ -262,7 +262,7 @@ const CERT_ANATOMY: readonly { field: string; value: string; means: string }[] =
   {
     field: 'Related Files / Validation History',
     value:
-      'Security Policy · Consolidated Certificate · 8/19/2026 Initial, 8/21/2026 Update (atsec)',
+      'Security Policy · Consolidated Certificate · 19 Aug 2026 Initial, 21 Aug 2026 Update (atsec)',
     means: 'The Security Policy holds the rules; the history shows every revalidation and the lab.',
   },
 ]

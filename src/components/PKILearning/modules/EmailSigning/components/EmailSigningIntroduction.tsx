@@ -420,7 +420,7 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
             },
             {
               t: 'Message Size Impact',
-              d: 'ML-DSA-65 signatures are ~3.3 KB (3,309 B, FIPS 204; vs ~72 bytes DER-encoded for ECDSA). As an illustration, one signature plus a leaf and an intermediate certificate that each carry a 1,952 B key and a 3,309 B signature add roughly 14 KB before base64 encoding, which matters for mobile clients and constrained networks.',
+              d: 'ML-DSA-65 signatures are ~3.3 KB (3,309 B, FIPS 204; vs ~72 B DER-encoded for ECDSA). As an illustration, one signature plus a leaf and an intermediate certificate that each carry a 1,952 B key and a 3,309 B signature add roughly 14 KB before base64 encoding, which matters for mobile clients and constrained networks.',
             },
             {
               t: 'Fallback Is Not Hybrid',

@@ -6,7 +6,7 @@ Cryptographic security depends on the quality of randomness, known as entropy. A
 
 ## Why It Matters
 
-Predictable random seeds lead to total key recovery attacks. The post-quantum standards spell out exactly which random values they draw: ML-KEM (FIPS 203) draws two 32-byte values to make a key pair and a fresh 32-byte value for every encapsulation, and ML-DSA (FIPS 204) draws one 32-byte seed to make a key pair. A 32-byte value is not the same thing as "256 bits of security". What the standards require is an approved random bit generator whose security strength matches the parameter set — for example, at least 192 bits for ML-KEM-768. Furthermore, if random numbers repeat during the generation of Stateful Signatures (like LMS or XMSS), it causes catastrophic tree security failures.
+Predictable random seeds lead to total key recovery attacks. The post-quantum standards spell out exactly which random values they draw: ML-KEM (FIPS 203) draws two 32 B values to make a key pair and a fresh 32 B value for every encapsulation, and ML-DSA (FIPS 204) draws one 32 B seed to make a key pair. A 32 B value is not the same thing as "256 bits of security". What the standards require is an approved random bit generator whose security strength matches the parameter set — for example, at least 192 bits for ML-KEM-768. Furthermore, if random numbers repeat during the generation of Stateful Signatures (like LMS or XMSS), it causes catastrophic tree security failures.
 
 ## The Key Takeaway
 
