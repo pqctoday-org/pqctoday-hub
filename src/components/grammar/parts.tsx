@@ -28,14 +28,16 @@ export interface PageHeaderProps {
   breadcrumb?: Crumb[]
   /** The one H1 of the page (Page title style; that class is owned by another branch). */
   title: string
-  /** One line under the title. */
-  summary?: string
+  /** One line under the title (text, or text with a link). */
+  summary?: React.ReactNode
   /** The count with its unit, from the knowledge file: "137 algorithms". */
   count?: { value: number; unit: string }
   /** "For you, <role>: what this means ▸" */
   forYou?: { role: string; content: React.ReactNode }
   /** Extra class for the title, so the page keeps the shared Page title style. */
   titleClassName?: string
+  /** 1 (the default) is the page's H1; 2 is for a page shown inside a drawer, where the drawer holds the H1. */
+  headingLevel?: 1 | 2
   className?: string
 }
 
@@ -46,8 +48,10 @@ export function PageHeader({
   count,
   forYou,
   titleClassName,
+  headingLevel = 1,
   className,
 }: PageHeaderProps) {
+  const Title = headingLevel === 2 ? 'h2' : 'h1'
   return (
     <header data-page-part="A" className={cn('flex flex-col gap-2', className)}>
       {breadcrumb && breadcrumb.length > 0 && (
@@ -68,7 +72,7 @@ export function PageHeader({
           </ol>
         </nav>
       )}
-      <h1 className={titleClassName}>{title}</h1>
+      <Title className={titleClassName}>{title}</Title>
       {summary && <p className="type-body text-muted-foreground">{summary}</p>}
       {count && (
         <p className="type-small text-muted-foreground" data-count>
@@ -253,7 +257,13 @@ export interface FilterRowProps {
   /** The active facet slug, or null for all. */
   value: string | null
   onFacetChange: (slug: string | null) => void
-  search?: { value: string; onChange: (v: string) => void; label: string }
+  search?: {
+    value: string
+    onChange: (v: string) => void
+    label: string
+    /** Data attributes on the input (a catalogue's search marker, where focus returns when no result is open). */
+    dataAttrs?: Record<`data-${string}`, string>
+  }
   /** The cards/table switch every catalog has. */
   view?: { value: 'cards' | 'table'; onChange: (v: 'cards' | 'table') => void }
   className?: string
@@ -292,6 +302,7 @@ export function FilterRow({
           placeholder={search.label}
           value={search.value}
           onChange={(e) => search.onChange(e.target.value)}
+          {...search.dataAttrs}
           className="min-h-[44px] max-md:text-base rounded-full border-2 border-ink bg-card px-4 type-small"
         />
       )}

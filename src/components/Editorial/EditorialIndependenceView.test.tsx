@@ -15,18 +15,16 @@ const renderView = () =>
 describe('EditorialIndependenceView', () => {
   it('renders a per-section anchor for every table-of-contents entry', () => {
     renderView()
-    const tocLinks = screen.getAllByRole('link', { name: /./ })
-    const anchorHrefs = tocLinks
+    const contents = screen.getByRole('navigation', { name: 'Contents' })
+    const anchorHrefs = [...contents.querySelectorAll('a')]
       .map((a) => a.getAttribute('href'))
-      .filter(
-        (href): href is string =>
-          !!href?.startsWith('/editorial-independence#editorial-independence-')
-      )
+      .filter((href): href is string => !!href?.startsWith('#'))
+    // The rail is in the page twice (a sheet on phones, a rail on desktop): 7 sections each.
     expect(anchorHrefs.length).toBeGreaterThanOrEqual(7)
     for (const href of anchorHrefs) {
-      const id = href.split('#')[1]
-      expect(document.getElementById(id)).not.toBeNull()
+      expect(document.getElementById(href.slice(1))).not.toBeNull()
     }
+    expect(document.getElementById('1-what-sponsorship-buys-and-what-it-does-not')).not.toBeNull()
   })
 
   it('does not claim a distinct "Consultant tier" funding source (matches /sponsor: Supporter/Sponsor/Patron)', () => {

@@ -50,7 +50,7 @@ function RevisionAuditCollapsible() {
             className="overflow-hidden"
           >
             <div className="pt-4">
-              <GlobalRevisionsFeed pageSize={10} />
+              <GlobalRevisionsFeed />
             </div>
           </motion.div>
         )}

@@ -41,10 +41,11 @@ describe('MobileBusinessToolsView', () => {
     }
   })
 
-  it('shows the real tool count, excluding the dropped tool', () => {
+  it('states the count of every tool on the page (the file holds 37): the openable cards and the one that needs a laptop', () => {
     renderView()
-    expect(screen.getByText(`${MOBILE_TOOLS.length} tools`)).toBeInTheDocument()
-    // 37 real tools minus the 1 dropped — never the design doc's stale "six".
+    expect(screen.getByText(`${BUSINESS_TOOLS.length} tools`)).toBeInTheDocument()
+    expect(BUSINESS_TOOLS).toHaveLength(37)
+    // 37 real tools minus the 1 dropped is the openable list — never the design doc's stale "six".
     expect(MOBILE_TOOLS.length).toBeLessThan(BUSINESS_TOOLS.length)
     expect(MOBILE_TOOLS.length).toBeGreaterThan(30)
   })

@@ -28,14 +28,17 @@ describe('page-title style', () => {
   // The shared header and every page that sets its own H1 (Hero pages Home and Sponsor are not here).
   const PAGES: Array<[string, RegExp]> = [
     ['src/components/common/PageHeader.tsx', /<h1 className="page-title /],
-    ['src/components/Terms/TermsView.tsx', /<h1 className="page-title">Terms/],
-    ['src/components/Changelog/ChangelogView.tsx', /<h1 className="page-title">Changelog/],
-    ['src/components/FAQ/FAQPage.tsx', /<h1 className="page-title">/],
-    ['src/components/Revisions/RevisionsView.tsx', /<h1 className="page-title">Content/],
-    [
-      'src/components/Editorial/EditorialIndependenceView.tsx',
-      /<h1 className="page-title">Editorial/,
-    ],
+    ['src/components/Terms/TermsView.tsx', /titleClassName="page-title"/],
+    // Pages that compose the grammar's page header name the class in its titleClassName.
+    ['src/components/Changelog/ChangelogView.tsx', /titleClassName="page-title"/],
+    ['src/components/FAQ/FAQPage.tsx', /'page-title'/],
+    ['src/components/Revisions/RevisionsView.tsx', /titleClassName="page-title"/],
+    ['src/components/Explore/ExploreView.tsx', /titleClassName="page-title"/],
+    ['src/components/About/AboutView.tsx', /titleClassName="page-title"/],
+    ['src/components/Mobile/screens/MobileAboutView.tsx', /<h1 className="page-title"/],
+    ['src/components/Mobile/screens/MobilePlaygroundView.tsx', /<h1 className="page-title"/],
+    ['src/components/Mobile/screens/MobileBusinessToolsView.tsx', /titleClassName="page-title"/],
+    ['src/components/Editorial/EditorialIndependenceView.tsx', /titleClassName="page-title"/],
     ['src/components/Playground/PlaygroundWorkshop.tsx', /<h1 className="page-title">/],
     ['src/components/Playground/InteractivePlayground.tsx', /<h1 className="page-title /],
     ['src/components/Simulation/SimulationView.tsx', /<h1 className="page-title /],
@@ -73,5 +76,15 @@ describe('page-title style', () => {
     'src/components/Mobile/screens/MobileHomeBoard.tsx',
   ])('%s is a hero exception and does not use the page-title class', (file) => {
     expect(read(file)).not.toMatch(/<h1[^>]*page-title/)
+  })
+
+  it('the Home "show me everything" hero uses the grammar Hero style, with no size of its own', () => {
+    expect(read('src/components/Landing/LandingView.tsx')).toMatch(
+      /<motion\.h1[^>]*[\s\S]*?type-hero/
+    )
+  })
+
+  it('the Sponsor hero uses the grammar Hero style, with no size of its own', () => {
+    expect(read('src/components/Sponsor/SponsorView.tsx')).toMatch(/<h1 className="type-hero/)
   })
 })

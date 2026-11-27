@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import * as React from 'react'
 import { Button, type ButtonProps } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button-variants'
 
 /**
  * The three button roles of the UX grammar (handoff 2.2). A role is a look and a rule:
@@ -38,3 +39,8 @@ export const RoleButton = React.forwardRef<HTMLButtonElement, RoleButtonProps>(
   )
 )
 RoleButton.displayName = 'RoleButton'
+
+/** The class of a role button, for a link that must look like one (a real <a> or router Link). */
+export function roleButtonClass(emphasis: ButtonRole = 'secondary', dense = false): string {
+  return buttonVariants({ variant: ROLE_VARIANT[emphasis], size: dense ? 'dense' : 'role' })
+}

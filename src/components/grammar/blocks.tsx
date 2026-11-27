@@ -9,6 +9,7 @@
  */
 import * as React from 'react'
 import { Check } from 'lucide-react'
+import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { formatNumberOrMissing } from '@/lib/format'
 import { StickerCard } from '@/components/storybook'
@@ -188,7 +189,7 @@ export function CompareBlock({ fields, columns, onRemove, ...frame }: CompareBlo
     <BlockFrame
       {...frame}
       status={frame.status ?? (cols.length === 0 ? 'empty' : 'ready')}
-      emptyThing="records to compare"
+      emptyThing={frame.emptyThing ?? 'records to compare'}
     >
       <div className="overflow-x-auto">
         <table className="w-full type-small">
@@ -377,8 +378,20 @@ export interface GridCard {
   title: string
   body?: React.ReactNode
   chips?: React.ReactNode
-  /** One action per card. */
-  action: { label: string; onClick?: () => void; href?: string }
+  /** Data attributes on the card (a catalogue's result marker, for returning focus to the card that was opened). */
+  dataAttrs?: Record<`data-${string}`, string>
+  /** One action per card; a card that only informs has none. `external` opens `href` in a new tab. */
+  action?: {
+    label: string
+    onClick?: () => void
+    href?: string
+    ariaLabel?: string
+    external?: boolean
+    /** Router state sent with a Hub link (where to come back to). */
+    state?: unknown
+    /** Data attributes on the action (a catalogue's opener marker). */
+    dataAttrs?: Record<`data-${string}`, string>
+  }
 }
 
 export interface CardGridProps extends BlockBase {
@@ -387,30 +400,54 @@ export interface CardGridProps extends BlockBase {
 
 /** StickerCard cards, one action each; one column on a phone. */
 export function CardGrid({ cards, ...frame }: CardGridProps) {
+  const inRouter = useInRouterContext()
+  const linkClass =
+    'type-button text-primary-legible underline underline-offset-4 min-h-[44px] inline-flex items-center'
   return (
     <BlockFrame
       {...frame}
       status={frame.status ?? (cards.length === 0 ? 'empty' : 'ready')}
-      emptyThing="cards"
+      emptyThing={frame.emptyThing ?? 'cards'}
     >
       <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {cards.map((c) => (
-          <StickerCard as="li" key={c.id} className="flex flex-col gap-2">
+          <StickerCard as="li" key={c.id} className="flex flex-col gap-2" {...c.dataAttrs}>
             <h4 className="type-block-title">{c.title}</h4>
             {c.chips}
             {c.body && <div className="type-body">{c.body}</div>}
-            <div className="mt-auto pt-2">
-              {c.action.href ? (
-                <a
-                  href={c.action.href}
-                  className="type-button text-primary-legible underline underline-offset-4 min-h-[44px] inline-flex items-center"
-                >
-                  {c.action.label}
-                </a>
-              ) : (
-                <RoleButton onClick={c.action.onClick}>{c.action.label}</RoleButton>
-              )}
-            </div>
+            {c.action && (
+              <div className="mt-auto pt-2">
+                {c.action.href && inRouter && !c.action.external && /^[/#]/.test(c.action.href) ? (
+                  <Link
+                    to={c.action.href}
+                    state={c.action.state}
+                    aria-label={c.action.ariaLabel}
+                    className={linkClass}
+                    {...c.action.dataAttrs}
+                  >
+                    {c.action.label}
+                  </Link>
+                ) : c.action.href ? (
+                  <a
+                    href={c.action.href}
+                    aria-label={c.action.ariaLabel}
+                    {...(c.action.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className={linkClass}
+                    {...c.action.dataAttrs}
+                  >
+                    {c.action.label}
+                  </a>
+                ) : (
+                  <RoleButton
+                    onClick={c.action.onClick}
+                    aria-label={c.action.ariaLabel}
+                    {...c.action.dataAttrs}
+                  >
+                    {c.action.label}
+                  </RoleButton>
+                )}
+              </div>
+            )}
           </StickerCard>
         ))}
       </ul>
@@ -430,17 +467,32 @@ export interface AccordionGroupProps extends BlockBase {
   items: AccordionItem[]
   /** Closed by default. */
   defaultOpenId?: string | null
+  /** Controlled use: the open item's id (null is all closed). The address can then hold it (?q=). */
+  openId?: string | null
+  /** Called with the id that was opened, or null when the open item was closed. */
+  onOpenChange?: (id: string | null) => void
 }
 
 /** Header buttons with aria-expanded; one open at a time. */
-export function AccordionGroup({ items, defaultOpenId = null, ...frame }: AccordionGroupProps) {
-  const [openId, setOpenId] = React.useState<string | null>(defaultOpenId)
+export function AccordionGroup({
+  items,
+  defaultOpenId = null,
+  openId: controlledOpenId,
+  onOpenChange,
+  ...frame
+}: AccordionGroupProps) {
+  const [ownOpenId, setOwnOpenId] = React.useState<string | null>(defaultOpenId)
+  const openId = controlledOpenId === undefined ? ownOpenId : controlledOpenId
+  const setOpenId = (id: string | null) => {
+    setOwnOpenId(id)
+    onOpenChange?.(id)
+  }
   const base = React.useId()
   return (
     <BlockFrame
       {...frame}
       status={frame.status ?? (items.length === 0 ? 'empty' : 'ready')}
-      emptyThing="items"
+      emptyThing={frame.emptyThing ?? 'items'}
     >
       <div className="flex flex-col">
         {items.map((it) => {
@@ -508,7 +560,7 @@ export function TimelineLanes({ lanes, onOpen, ...frame }: TimelineLanesProps) {
     <BlockFrame
       {...frame}
       status={frame.status ?? (all.length === 0 ? 'empty' : 'ready')}
-      emptyThing="dates"
+      emptyThing={frame.emptyThing ?? 'dates'}
     >
       <ul className="flex flex-col gap-2">
         {lanes.map((l) => {
@@ -655,14 +707,20 @@ export interface ProseSection {
   id: string
   heading: string
   body: React.ReactNode
+  /** The body brings its own heading (an existing section component): the contents rail still lists `heading`, the block adds no second one. */
+  hideHeading?: boolean
+  /** Extra data attributes for the section element (a workshop cue target). */
+  dataAttrs?: Record<`data-${string}`, string>
 }
 
 export interface ProseBlockProps extends BlockBase {
   sections: ProseSection[]
+  /** No 72-character cap on the reading column, for sections that hold tables or feeds. */
+  wide?: boolean
 }
 
 /** A contents rail (a details sheet on phones), `#slug` anchors and a reading column. */
-export function ProseBlock({ sections, ...frame }: ProseBlockProps) {
+export function ProseBlock({ sections, wide, ...frame }: ProseBlockProps) {
   const toc = (
     <ol className="flex flex-col gap-1 type-small">
       {sections.map((s) => (
@@ -686,12 +744,22 @@ export function ProseBlock({ sections, ...frame }: ProseBlockProps) {
           </details>
           <div className="max-md:hidden">{toc}</div>
         </nav>
-        <div className="max-w-[72ch]">
+        <div className={cn(!wide && 'max-w-[72ch]', 'min-w-0')}>
           {sections.map((s) => (
-            <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="mb-6">
-              <h4 id={`${s.id}-h`} className="type-section-title mb-2">
-                {s.heading}
-              </h4>
+            <section
+              key={s.id}
+              id={s.id}
+              aria-labelledby={s.hideHeading ? undefined : `${s.id}-h`}
+              aria-label={s.hideHeading ? s.heading : undefined}
+              tabIndex={-1}
+              className="mb-6 scroll-mt-20 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+              {...s.dataAttrs}
+            >
+              {!s.hideHeading && (
+                <h4 id={`${s.id}-h`} className="type-section-title mb-2">
+                  {s.heading}
+                </h4>
+              )}
               <div className="type-body">{s.body}</div>
             </section>
           ))}

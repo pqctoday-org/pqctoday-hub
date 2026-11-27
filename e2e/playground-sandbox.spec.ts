@@ -95,9 +95,9 @@ test.describe('Crypto Lab Workbench — Sandbox facet', () => {
 
     const card = page.locator('[data-tool-card]', { hasText: SANDBOX_TILE }).first()
     await expect(card).toBeVisible({ timeout: 10000 })
-    await expect(card.getByText('Sandbox', { exact: true })).toBeVisible()
+    await expect(card.getByText('Sandbox only', { exact: true })).toBeVisible()
     // Online → not locked.
-    await expect(card.getByText('needs runtime')).toHaveCount(0)
+    await expect(card.getByText('Needs runtime')).toHaveCount(0)
   })
 
   test('when the probe fails, sandbox scenarios dim/lock in place rather than disappearing (Phase 9.4)', async ({
@@ -115,8 +115,8 @@ test.describe('Crypto Lab Workbench — Sandbox facet', () => {
     // The scenario card stays in the grid, dimmed.
     const card = page.locator('[data-tool-card]', { hasText: SANDBOX_TILE }).first()
     await expect(card).toBeVisible({ timeout: 10000 })
-    await expect(card.getByText('Sandbox', { exact: true })).toBeVisible()
-    await expect(card.getByText('needs runtime')).toBeVisible()
+    await expect(card.getByText('Sandbox only', { exact: true })).toBeVisible()
+    await expect(card.getByText('Needs runtime')).toBeVisible()
     await expect(card).toHaveClass(/opacity-60/)
 
     // Clicking it opens the detail modal gated behind "Start sandbox runtime",

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { ArrowUpRight, BookOpen, List, Route, X } from 'lucide-react'
 import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { RoleButton, verbLabel } from '@/components/grammar'
 import type { PersonaId } from '@/data/learningPersonas'
 import { pageRelationsFor } from '@/data/pageRelations'
 import { nextStepFor } from '@/data/nextSteps'
@@ -36,7 +36,7 @@ function RelatedPages({ persona }: { persona: PersonaId | null }) {
       {next && (
         <Link
           to={next.to}
-          className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+          className="inline-flex items-center gap-1 font-medium text-primary-legible underline underline-offset-2"
           title={next.why}
         >
           {next.label} <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -48,7 +48,11 @@ function RelatedPages({ persona }: { persona: PersonaId | null }) {
           {related.map((r, i) => (
             <span key={r.to}>
               {i > 0 && ' · '}
-              <Link to={r.to} className="text-primary hover:underline" title={r.reason}>
+              <Link
+                to={r.to}
+                className="text-primary-legible underline underline-offset-2"
+                title={r.reason}
+              >
                 {r.title}
               </Link>
             </span>
@@ -81,15 +85,10 @@ export function NavigateGuide({ persona, onTour, onList, onDismiss }: NavigateGu
         <h2 id="navigate-guide-title" className="text-sm font-semibold text-foreground">
           Explore how the hub connects
         </h2>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="-my-1 -mr-1 ml-auto h-7 w-7 shrink-0"
-          onClick={onDismiss}
-          aria-label="Close guide"
-        >
+        <RoleButton emphasis="quiet" dense className="ml-auto shrink-0" onClick={onDismiss}>
           <X className="h-4 w-4" aria-hidden="true" />
-        </Button>
+          {verbLabel('close')}
+        </RoleButton>
       </div>
       <p className="text-xs leading-relaxed text-muted-foreground">
         Each node is a hub record; each line is a declared relationship in the dataset. Darker nodes
@@ -106,14 +105,14 @@ export function NavigateGuide({ persona, onTour, onList, onDismiss }: NavigateGu
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" size="sm" className="h-8 gap-1.5 text-xs" onClick={onTour}>
+        <RoleButton emphasis="primary" dense className="gap-1.5" onClick={onTour}>
           <Route className="h-3.5 w-3.5" aria-hidden="true" />
           Start guided tour
-        </Button>
-        <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" onClick={onList}>
+        </RoleButton>
+        <RoleButton dense className="gap-1.5" onClick={onList}>
           <List className="h-3.5 w-3.5" aria-hidden="true" />
           Open accessible list
-        </Button>
+        </RoleButton>
       </div>
       <RelatedPages persona={persona} />
     </section>

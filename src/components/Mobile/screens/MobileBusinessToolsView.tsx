@@ -19,6 +19,8 @@ import { getBusinessRoleSequence } from '@/data/businessRoleConfig'
 import { businessToolEvidence } from '@/data/businessToolEvidence'
 import { rankBusinessTools } from '@/data/businessToolRank'
 import { filterBusinessTools } from '@/data/businessToolFilters'
+import { Chip, OutputKindChip, PageHeader } from '@/components/grammar'
+import { outputKindOf } from '@/components/BusinessCenter/lib/outputKind'
 
 // crypto-architecture-diagram dropped entirely (per audit, 2026-08-24): its
 // core value is a live Mermaid topology diagram (`MermaidDiagram.tsx`,
@@ -112,10 +114,12 @@ export function MobileBusinessToolsView() {
 
   return (
     <div className="px-4 pb-4 pt-4">
-      <div className="mb-4">
-        <h1 className="sr-only">Business Tools</h1>
-        <p className="text-[11.5px] text-muted-foreground">{MOBILE_TOOLS.length} tools</p>
-      </div>
+      <PageHeader
+        title="Business Tools"
+        titleClassName="page-title"
+        count={{ value: BUSINESS_TOOLS.length, unit: 'tools' }}
+        className="mb-4"
+      />
 
       <input
         ref={searchInput}
@@ -294,9 +298,7 @@ function ToolCardMobile({ tool, onSelect }: { tool: BusinessTool; onSelect: () =
           created 36 inaccessible nested controls on the phone catalogue. */}
       <div className="flex flex-wrap items-center gap-1.5">
         {tool.audience && tool.audience !== 'business' && (
-          <span className="rounded bg-secondary/10 px-1.5 py-0.5 text-sim-chip font-semibold leading-none text-secondary">
-            {AUDIENCE_BADGE[tool.audience]}
-          </span>
+          <Chip family="category" word={AUDIENCE_BADGE[tool.audience]} />
         )}
         <Cswp39SectionBadge sectionRef={tool.cswp39SectionRef} subSection={tool.cswp39SubSection} />
         <MobileBusinessToolEvidenceNotice toolId={tool.id} compact />
@@ -372,14 +374,8 @@ function MobileBusinessToolEvidenceNotice({
   if (!evidence) return null
 
   if (compact) {
-    return (
-      <span
-        className="inline-flex rounded-full border border-primary/30 bg-primary/5 px-2 py-0.5 text-[10px] font-semibold text-primary"
-        aria-label={`Output type: ${evidence.label}`}
-      >
-        {evidence.label}
-      </span>
-    )
+    const kind = outputKindOf(toolId)
+    return kind ? <OutputKindChip word={kind} /> : null
   }
 
   return (

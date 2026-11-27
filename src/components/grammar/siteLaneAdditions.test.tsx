@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The optional props the site pages added to the grammar: a controlled accordion, a level-2 header
+// for pages shown in a drawer, the role-button class for links, and an empty state that names its thing.
+import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import {
+  AccordionGroup,
+  CardGrid,
+  NumberedProse,
+  NumberedSection,
+  PageHeader,
+  ProseBlock,
+  roleButtonClass,
+} from './index'
+import { MemoryRouter, useLocation } from 'react-router'
+
+const items = [
+  { id: 'a', title: 'First', content: <p>Alpha</p> },
+  { id: 'b', title: 'Second', content: <p>Beta</p> },
+]
+
+describe('AccordionGroup, controlled', () => {
+  it('shows the item named by openId and reports each change', () => {
+    const onOpenChange = vi.fn()
+    const { rerender } = render(
+      <AccordionGroup title="Group" items={items} openId="b" onOpenChange={onOpenChange} />
+    )
+    expect(screen.getByRole('button', { name: /Second/ })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: /First/ })).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(screen.getByRole('button', { name: /First/ }))
+    expect(onOpenChange).toHaveBeenLastCalledWith('a')
+    // The owner decides: until openId changes, the open item stays.
+    expect(screen.getByRole('button', { name: /Second/ })).toHaveAttribute('aria-expanded', 'true')
+    rerender(
+      <AccordionGroup title="Group" items={items} openId={null} onOpenChange={onOpenChange} />
+    )
+    expect(screen.queryAllByRole('button', { expanded: true })).toHaveLength(0)
+    fireEvent.click(screen.getByRole('button', { name: /First/ }))
+    fireEvent.click(screen.getByRole('button', { name: /First/ }))
+    expect(onOpenChange).toHaveBeenLastCalledWith('a')
+  })
+
+  it('stays closed by default and uncontrolled without openId', () => {
+    render(<AccordionGroup title="Group" items={items} />)
+    expect(screen.getAllByRole('button', { expanded: false })).toHaveLength(2)
+    fireEvent.click(screen.getByRole('button', { name: /First/ }))
+    expect(screen.getByRole('button', { name: /First/ })).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('names what is missing in its empty state', () => {
+    render(<AccordionGroup title="Group" items={[]} status="empty" emptyThing="questions" />)
+    expect(screen.getByText('No questions match these filters.')).toBeInTheDocument()
+  })
+})
+
+describe('CardGrid empty state', () => {
+  it('names what is missing', () => {
+    render(<CardGrid title="Cards" cards={[]} emptyThing="tools" />)
+    expect(screen.getByText('No tools match these filters.')).toBeInTheDocument()
+  })
+})
+
+describe('PageHeader level', () => {
+  it('is an H1 by default and an H2 inside a drawer', () => {
+    const { rerender } = render(<PageHeader title="Title" />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Title' })).toBeInTheDocument()
+    rerender(<PageHeader title="Title" headingLevel={2} />)
+    expect(screen.getByRole('heading', { level: 2, name: 'Title' })).toBeInTheDocument()
+  })
+})
+
+describe('roleButtonClass', () => {
+  it('gives a link the look of a role button', () => {
+    expect(roleButtonClass('primary')).toContain('bg-primary')
+    expect(roleButtonClass()).toContain('border-ink')
+    expect(roleButtonClass('quiet', true)).toContain('min-h-[36px]')
+  })
+})
+
+describe('ProseBlock options', () => {
+  it('lists a section whose body brings its own heading without adding a second heading', () => {
+    render(
+      <ProseBlock
+        title="Prose"
+        hideTitle
+        wide
+        sections={[
+          {
+            id: 'about-sbom',
+            heading: 'Software Bill of Materials',
+            hideHeading: true,
+            dataAttrs: { 'data-workshop-target': 'section-sbom' },
+            body: <h2>Software Bill of Materials</h2>,
+          },
+        ]}
+      />
+    )
+    expect(screen.getAllByRole('heading', { name: 'Software Bill of Materials' })).toHaveLength(1)
+    // the contents rail is in the page twice (a sheet on phones, a rail on desktop)
+    for (const link of screen.getAllByRole('link', {
+      name: 'Software Bill of Materials',
+      hidden: true,
+    }))
+      expect(link).toHaveAttribute('href', '#about-sbom')
+    const section = document.getElementById('about-sbom')!
+    expect(section).toHaveAttribute('data-workshop-target', 'section-sbom')
+    expect(section).toHaveAttribute('aria-label', 'Software Bill of Materials')
+  })
+})
+
+describe('NumberedProse', () => {
+  const Where = () => <output data-testid="where">{useLocation().hash}</output>
+  const page = (hash: string) =>
+    render(
+      <MemoryRouter initialEntries={[`/policy${hash}`]}>
+        <NumberedProse title="Policy" oldAnchorPrefix="policy-">
+          <NumberedSection number={4} slug="requests" title="Requests to modify content">
+            <p>Body</p>
+          </NumberedSection>
+        </NumberedProse>
+        <Where />
+      </MemoryRouter>
+    )
+
+  it('names each section by the slug of its numbered heading', () => {
+    page('')
+    expect(document.getElementById('4-requests-to-modify-content')).not.toBeNull()
+    expect(
+      screen.getByRole('heading', { name: '4. Requests to modify content' })
+    ).toBeInTheDocument()
+  })
+
+  it('sends an older #policy-<slug> address to the new anchor', async () => {
+    page('#policy-requests')
+    expect(await screen.findByText('#4-requests-to-modify-content')).toBeInTheDocument()
+  })
+})
+
+describe('CardGrid action options', () => {
+  it('has no action for a card that only informs, and opens an external action in a new tab', () => {
+    render(
+      <MemoryRouter>
+        <CardGrid
+          title="Cards"
+          cards={[
+            { id: 'a', title: 'Plain card' },
+            {
+              id: 'b',
+              title: 'Tier',
+              action: { label: 'Sponsor', href: 'https://example.org/x', external: true },
+            },
+            { id: 'c', title: 'Inside', action: { label: 'Open page', href: '/revisions' } },
+          ]}
+        />
+      </MemoryRouter>
+    )
+    expect(screen.getAllByRole('link')).toHaveLength(2)
+    const external = screen.getByRole('link', { name: 'Sponsor' })
+    expect(external).toHaveAttribute('target', '_blank')
+    expect(external).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(screen.getByRole('link', { name: 'Open page' })).toHaveAttribute('href', '/revisions')
+  })
+})

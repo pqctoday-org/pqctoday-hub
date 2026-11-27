@@ -245,6 +245,9 @@ export default defineConfig([
                 '!@/components/BusinessCenter/lib',
                 '@/components/BusinessCenter/lib/*',
                 '!@/components/BusinessCenter/lib/cswp39Tier',
+                // lib/outputKind.ts — the five Output-kind words of each Business tool, a pure
+                // table (no JSX); the phone catalogue shows the same chip as the desktop grid.
+                '!@/components/BusinessCenter/lib/outputKind',
                 '!@/components/BusinessCenter/sections',
                 '@/components/BusinessCenter/sections/*',
                 '!@/components/BusinessCenter/sections/ActionItemsSection',
@@ -703,6 +706,9 @@ export default defineConfig([
                 '!@/components/Journey/ModuleFitStrip',
                 '!@/components/Journey/ModuleJourneyHeader',
                 '!@/components/Journey/mountPoints',
+                // grammar — the UX grammar's shared parts (chips, buttons, page header, blocks):
+                // one set of components for desktop and phone, so the two cannot drift.
+                '!@/components/grammar',
               ],
               message:
                 'src/components/Mobile may not import a desktop view component. If the data it needs is trapped inside one, extract it as a pure-move (IMPLEMENTATION-PLAN.md §5.4) rather than importing the component. If this IS a pure logic/data module (no JSX), add an explicit 4-line exception above instead (see the comment above this rule).',

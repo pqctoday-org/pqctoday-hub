@@ -70,7 +70,8 @@ describe('AboutView', () => {
       </MemoryRouter>
     )
     // SBOM is collapsed by default — expand it first
-    const sbomHeader = screen.getAllByText('Software Bill of Materials (SBOM)')[0]
+    // (the contents rail lists the same name as a link, so ask for the section's button)
+    const sbomHeader = screen.getByRole('button', { name: /Software Bill of Materials \(SBOM\)/ })
     fireEvent.click(sbomHeader)
     // Verify a few key packages from the SBOM list
     expect(screen.getByText('React')).toBeInTheDocument()
@@ -207,5 +208,24 @@ describe('AboutView', () => {
       expect(screen.getByRole('heading', { name: 'About' })).toBeInTheDocument()
       expect(screen.queryByText('Transparency & Disclaimer')).not.toBeInTheDocument()
     })
+  })
+})
+
+describe('AboutView as a page of prose', () => {
+  it('has one visible H1, a contents rail that lists every section, and four count tiles', () => {
+    render(
+      <MemoryRouter>
+        <AboutView />
+      </MemoryRouter>
+    )
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    const rail = screen.getByRole('navigation', { name: 'Contents' })
+    expect(rail.querySelectorAll('a[href^="#about-"]').length).toBeGreaterThanOrEqual(10)
+    expect(document.getElementById('about-sbom')).toHaveAttribute(
+      'data-workshop-target',
+      'section-sbom'
+    )
+    expect(screen.getByText('learning modules')).toBeInTheDocument()
+    expect(screen.getByText('business planning tools')).toBeInTheDocument()
   })
 })

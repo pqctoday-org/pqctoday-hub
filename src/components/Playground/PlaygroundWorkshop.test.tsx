@@ -229,7 +229,7 @@ describe('Crypto Lab Workbench', () => {
     // dimmed/locked (Phase 9.4) — never removed from the list entirely.
     const card = screen.getByText('OpenSSL TLS 1.3 + Composite Cert').closest('[data-tool-card]')
     expect(card).not.toBeNull()
-    expect(within(card as HTMLElement).getByText('Sandbox')).toBeInTheDocument()
+    expect(within(card as HTMLElement).getByText('Sandbox only')).toBeInTheDocument()
     expect(card).toHaveClass('opacity-60')
 
     // The category also surfaces a hint with a Connect-runtime CTA.
@@ -251,7 +251,7 @@ describe('Crypto Lab Workbench', () => {
     revealSandboxScenarios()
     const card = screen.getByText('OpenSSL TLS 1.3 + Composite Cert').closest('[data-tool-card]')
     expect(card).not.toBeNull()
-    expect(within(card as HTMLElement).getByText('Sandbox')).toBeInTheDocument()
+    expect(within(card as HTMLElement).getByText('Sandbox only')).toBeInTheDocument()
 
     // Online → opening it offers "Open tool", not a runtime prompt.
     fireEvent.click(within(card as HTMLElement).getByRole('button', { name: 'Preview' }))
@@ -337,7 +337,11 @@ describe('WS8c — device fitness badge', () => {
     renderWorkbench('/playground?cat=Protocol%20Simulations')
     const card = screen.getByText('PQC VPN Simulator').closest('[data-tool-card]')
     const badge = within(card as HTMLElement).getByText('Needs a desktop')
-    expect(badge).toHaveAttribute('title', expect.stringContaining('SharedArrayBuffer'))
+    // the chip sits in a span that names the missing capability
+    expect(badge.parentElement).toHaveAttribute(
+      'title',
+      expect.stringContaining('SharedArrayBuffer')
+    )
   })
 
   it('stays silent for a tool that declares no requirements', () => {
@@ -355,7 +359,7 @@ describe('WS8c — device fitness badge', () => {
     revealSandboxScenarios()
     const card = screen.getByText('OpenSSL TLS 1.3 + Composite Cert').closest('[data-tool-card]')
     expect(within(card as HTMLElement).queryByText('Needs a desktop')).toBeNull()
-    expect(within(card as HTMLElement).getByText('Sandbox')).toBeInTheDocument()
+    expect(within(card as HTMLElement).getByText('Sandbox only')).toBeInTheDocument()
   })
 })
 

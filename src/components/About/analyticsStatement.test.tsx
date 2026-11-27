@@ -73,7 +73,7 @@ describe('the About page says the same about analytics on a laptop and on a phon
     phoneText()
     expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute(
       'href',
-      '/terms#terms-privacy-analytics'
+      '/terms#10-privacy-and-analytics'
     )
   })
 

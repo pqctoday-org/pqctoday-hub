@@ -26,7 +26,8 @@ import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { useScrollToHash } from '@/hooks/useScrollToHash'
 import { MobileAboutView } from '@/components/Mobile/screens/MobileAboutView'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
-import { BrandLogo } from '@/components/brand/BrandLogo'
+import { PageHeader, ProseBlock, StatTiles, roleButtonClass } from '@/components/grammar'
+import { MODULE_COUNT, TOOL_COUNT, CATALOG_COUNT, PATENT_COUNT } from './aboutCounts'
 
 export function AboutView() {
   const { hash } = useLocation()
@@ -71,111 +72,108 @@ export function AboutView() {
     return <MobileAboutView />
   }
 
-  return (
-    <div ref={containerRef} className="max-w-6xl mx-auto space-y-6 md:space-y-8">
-      {/* /about has never had a level-one heading — VisionSection's "About PQC
-          Today" is an <h2>, and this page deliberately omits the standard
-          PageHeader (which is what supplies the h1 elsewhere). axe's
-          `page-has-heading-one` therefore fires here, intermittently enough
-          that the smoke gate had been passing by luck; confirmed present on
-          origin/main too, so it predates the B+ work.
+  const sections: { slug: string; heading: string; node: React.ReactNode; show?: boolean }[] = [
+    {
+      slug: 'vision',
+      heading: 'About PQC Today',
+      node: <VisionSection defaultExpanded={isExecutive} />,
+    },
+    // B+ remediation 1.1 (2026-08-10): placed second, directly under Vision
+    // and above everything else, because the review traced relevance
+    // penalties on other pages back to this one unexplained mechanic —
+    // it has to be read early to do its job.
+    {
+      slug: 'personalization',
+      heading: 'How this hub adapts to you',
+      node: <PersonalizationSection />,
+    },
+    { slug: 'release-notes', heading: 'Release Notes', node: <ReleaseNotesSection /> },
+    { slug: 'transparency', heading: 'Transparency & Disclaimer', node: <TransparencySection /> },
+    { slug: 'trust-engine', heading: 'Content Audit Trail', node: <TrustEngineSection /> },
+    // Cloud sync, community, embedding docs, and appearance are standalone-only
+    {
+      slug: 'cloud-sync',
+      heading: 'Google Drive Sync — Privacy Terms',
+      node: <CloudSyncPrivacySection />,
+      show: !isEmbedded,
+    },
+    { slug: 'community', heading: 'Community', node: <CommunitySection />, show: !isEmbedded },
+    { slug: 'data-foundation', heading: 'Platform Data', node: <DataFoundationSection /> },
+    {
+      slug: 'sbom',
+      heading: 'Software Bill of Materials (SBOM)',
+      node: <SbomSection openFromLink={hash === '#about-sbom'} />,
+    },
+    { slug: 'security-audit', heading: 'Recorded Security Review', node: <SecurityAuditSection /> },
+    { slug: 'data-privacy', heading: 'Data Privacy', node: <DataPrivacySection /> },
+    { slug: 'enterprise', heading: 'Enterprise', node: <EnterpriseSection />, show: !isEmbedded },
+    { slug: 'license', heading: 'Open Source License', node: <LicenseSection /> },
+    { slug: 'rag-ai', heading: 'PQC Assistant', node: <RagAiSection /> },
+    {
+      slug: 'cryptobuff',
+      heading: 'Cryptography Buff',
+      node: <CryptoBuffSection />,
+      show: !isEmbedded,
+    },
+    { slug: 'appearance', heading: 'Appearance', node: <AppearanceSection />, show: !isEmbedded },
+  ]
 
-          Visually hidden rather than a new visible title: the page already
-          reads as "About PQC Today" two lines below, and adding a second
-          visible one to satisfy a linter would be the tail wagging the dog.
-          Screen readers and axe both get the landmark they need. */}
-      <h1 className="sr-only">About PQC Today</h1>
-      <BrandLogo variant="full" size={144} className="mx-auto" />
+  return (
+    <div ref={containerRef} className="mx-auto flex max-w-6xl flex-col gap-6 md:gap-8">
+      <PageHeader
+        title="About PQC Today"
+        titleClassName="page-title"
+        summary="Preparing the world for the quantum cryptographic transition"
+      />
       <PersonaPageNote route="/about" />
-      <nav
-        aria-label="Project sources and policies"
-        className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-primary underline"
-      >
-        <Link to="#about-sbom">Find a software component</Link>
-        <Link to="/editorial-independence">Editorial independence</Link>
-        <Link to="/terms">Terms of service</Link>
-        <Link to="/sponsor">Sponsorship</Link>
+      <nav aria-label="Project sources and policies" className="flex flex-wrap gap-3">
+        <Link to="#about-sbom" className={roleButtonClass('quiet')}>
+          Find a software component
+        </Link>
+        <Link to="/editorial-independence" className={roleButtonClass('quiet')}>
+          Editorial independence
+        </Link>
+        <Link to="/terms" className={roleButtonClass('quiet')}>
+          Terms of service
+        </Link>
+        <Link to="/sponsor" className={roleButtonClass('quiet')}>
+          Sponsorship
+        </Link>
       </nav>
+      <StatTiles
+        title="The Hub in numbers"
+        tiles={[
+          { id: 'modules', label: 'learning modules', value: MODULE_COUNT.toLocaleString('en-GB') },
+          {
+            id: 'tools',
+            label: 'business planning tools',
+            value: TOOL_COUNT.toLocaleString('en-GB'),
+          },
+          {
+            id: 'catalog',
+            label: 'migration catalog products',
+            value: CATALOG_COUNT.toLocaleString('en-GB'),
+          },
+          { id: 'patents', label: 'PQC patents', value: PATENT_COUNT.toLocaleString('en-GB') },
+        ]}
+      />
       {isExecutive && !isEmbedded && <ExecutiveAboutSummary />}
-      <AboutSection slug="vision">
-        <VisionSection defaultExpanded={isExecutive} />
-      </AboutSection>
-      {/* B+ remediation 1.1 (2026-08-10): placed second, directly under Vision
-          and above everything else, because the review traced relevance
-          penalties on other pages back to this one unexplained mechanic —
-          it has to be read early to do its job. */}
-      <AboutSection slug="personalization">
-        <PersonalizationSection />
-      </AboutSection>
-      <AboutSection slug="release-notes">
-        <ReleaseNotesSection />
-      </AboutSection>
-      <AboutSection slug="transparency">
-        <TransparencySection />
-      </AboutSection>
-      <AboutSection slug="trust-engine">
-        <TrustEngineSection />
-      </AboutSection>
-      {/* Cloud sync, community, embedding docs, and appearance are standalone-only */}
-      {!isEmbedded && (
-        <AboutSection slug="cloud-sync">
-          <CloudSyncPrivacySection />
-        </AboutSection>
-      )}
-      {!isEmbedded && (
-        <AboutSection slug="community">
-          <CommunitySection />
-        </AboutSection>
-      )}
-      <AboutSection slug="data-foundation">
-        <DataFoundationSection />
-      </AboutSection>
-      <AboutSection slug="sbom">
-        <SbomSection openFromLink={hash === '#about-sbom'} />
-      </AboutSection>
-      <AboutSection slug="security-audit">
-        <SecurityAuditSection />
-      </AboutSection>
-      <AboutSection slug="data-privacy">
-        <DataPrivacySection />
-      </AboutSection>
-      {!isEmbedded && (
-        <AboutSection slug="enterprise">
-          <EnterpriseSection />
-        </AboutSection>
-      )}
-      <AboutSection slug="license">
-        <LicenseSection />
-      </AboutSection>
-      <AboutSection slug="rag-ai">
-        <RagAiSection />
-      </AboutSection>
-      {!isEmbedded && (
-        <AboutSection slug="cryptobuff">
-          <CryptoBuffSection />
-        </AboutSection>
-      )}
-      {!isEmbedded && (
-        <AboutSection slug="appearance">
-          <AppearanceSection />
-        </AboutSection>
-      )}
+      <ProseBlock
+        title="About this site"
+        hideTitle
+        wide
+        sections={sections
+          .filter((section) => section.show !== false)
+          .map((section) => ({
+            id: `about-${section.slug}`,
+            heading: section.heading,
+            hideHeading: true,
+            dataAttrs: { 'data-workshop-target': `section-${section.slug}` },
+            body: section.node,
+          }))}
+      />
 
       <AboutNextStepCTA />
     </div>
   )
 }
-
-/**
- * Wrapper that gives each /about section a stable HTML anchor (`id="about-{slug}"`)
- * and a workshop selector (`data-workshop-target="section-{slug}"`). Workshop cues
- * use `scroll-to` + `spotlight` to walk a viewer through the about page.
- */
-const AboutSection: React.FC<{ slug: string; children: React.ReactNode }> = ({
-  slug,
-  children,
-}) => (
-  <div id={`about-${slug}`} data-workshop-target={`section-${slug}`} className="scroll-mt-20">
-    {children}
-  </div>
-)

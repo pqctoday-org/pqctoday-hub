@@ -67,7 +67,7 @@ describe('NavigateGuide', () => {
       <NavigateGuide persona={null} onTour={() => {}} onList={() => {}} onDismiss={onDismiss} />
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Close guide' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
 
     expect(onDismiss).toHaveBeenCalledOnce()
   })

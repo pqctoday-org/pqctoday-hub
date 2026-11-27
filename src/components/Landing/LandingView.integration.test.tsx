@@ -177,10 +177,12 @@ describe('LandingView wired end-to-end under the real MainLayout', () => {
     // no waiting for the useEffect's dynamic imports to settle.
     usePersonaStore.setState({ hasSkippedPersonalization: true })
     renderApp()
-    expect(screen.getByText('Timeline Events')).toBeInTheDocument()
-    expect(screen.getByText(String(ALGORITHM_COUNT_ESTIMATE))).toBeInTheDocument()
-    expect(screen.getByText(String(TIMELINE_EVENT_COUNT_ESTIMATE))).toBeInTheDocument()
-    expect(screen.getByText(String(LIBRARY_COUNT_ESTIMATE))).toBeInTheDocument()
+    expect(screen.getByText('Timeline events')).toBeInTheDocument()
+    expect(screen.getByText(ALGORITHM_COUNT_ESTIMATE.toLocaleString('en-GB'))).toBeInTheDocument()
+    expect(
+      screen.getByText(TIMELINE_EVENT_COUNT_ESTIMATE.toLocaleString('en-GB'))
+    ).toBeInTheDocument()
+    expect(screen.getByText(LIBRARY_COUNT_ESTIMATE.toLocaleString('en-GB'))).toBeInTheDocument()
     expect(screen.queryByText('...')).not.toBeInTheDocument()
   })
 
