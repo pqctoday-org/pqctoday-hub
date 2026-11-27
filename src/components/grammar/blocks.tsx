@@ -614,8 +614,10 @@ export function AccordionGroup({
       emptyThing={frame.emptyThing ?? 'items'}
     >
       <div className="flex flex-col">
-        {items.map((it) => {
+        {items.map((it, index) => {
           const open = openId === it.id
+          // The panel's id is by position: an item id may hold spaces, which an id reference cannot.
+          const panelId = `${base}-${index}`
           return (
             <div key={it.id} className="border-b border-border">
               <h4>
@@ -623,7 +625,7 @@ export function AccordionGroup({
                 <button
                   type="button"
                   aria-expanded={open}
-                  aria-controls={`${base}-${it.id}`}
+                  aria-controls={panelId}
                   onClick={() => setOpenId(open ? null : it.id)}
                   className="flex min-h-[44px] w-full items-center justify-between gap-3 py-2 text-left type-body font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                 >
@@ -631,7 +633,7 @@ export function AccordionGroup({
                   <span aria-hidden="true">{open ? '▴' : '▾'}</span>
                 </button>
               </h4>
-              <div id={`${base}-${it.id}`} role="region" hidden={!open} className="pb-3">
+              <div id={panelId} role="region" hidden={!open} className="pb-3">
                 {(open || mountClosed) && it.content}
               </div>
             </div>

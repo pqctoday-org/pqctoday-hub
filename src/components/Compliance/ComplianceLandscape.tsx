@@ -267,30 +267,59 @@ export function ComplianceLandscape({
     ]
   }, [])
 
-  const filterState: LandscapeFilterState = {
-    org: orgFilter,
-    industry: industryFilter,
-    region: regionFilter,
-    regionScope,
-    highlightId: highlightFrameworkId,
-    country: countryFilter,
-    deadline: deadlineFilter,
-    search: searchFilterText,
-    semanticIds,
-    showOnlyMine,
-    myFrameworks,
-    sort: sortBy,
-  }
-  const baseFrameworks = filterFrameworks(sourceFrameworks, filterState)
+  // The persona's default region blocs arrive as a fresh array each render; the key says when they change.
+  const regionScopeKey = regionScope.join('|')
+  const filterState = useMemo<LandscapeFilterState>(
+    () => ({
+      org: orgFilter,
+      industry: industryFilter,
+      region: regionFilter,
+      regionScope,
+      highlightId: highlightFrameworkId,
+      country: countryFilter,
+      deadline: deadlineFilter,
+      search: searchFilterText,
+      semanticIds,
+      showOnlyMine,
+      myFrameworks,
+      sort: sortBy,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- regionScope is keyed by regionScopeKey
+    [
+      orgFilter,
+      industryFilter,
+      regionFilter,
+      regionScopeKey,
+      highlightFrameworkId,
+      countryFilter,
+      deadlineFilter,
+      searchFilterText,
+      semanticIds,
+      showOnlyMine,
+      myFrameworks,
+      sortBy,
+    ]
+  )
+  const baseFrameworks = useMemo(
+    () => filterFrameworks(sourceFrameworks, filterState),
+    [sourceFrameworks, filterState]
+  )
   // The jurisdiction cards count every region, so the one picked still shows its neighbours.
-  const forCards = filterFrameworks(sourceFrameworks, filterState, { skipRegion: true })
+  const forCards = useMemo(
+    () => filterFrameworks(sourceFrameworks, filterState, { skipRegion: true }),
+    [sourceFrameworks, filterState]
+  )
 
   // Quick-filter toggles applied on top of the base result.
-  const displayedFrameworks = pqcRequiredOnly
-    ? baseFrameworks.filter((f) => hasPQCMandate(f.pqcRequirement))
-    : hasDeadlineOnly
-      ? baseFrameworks.filter((f) => extractYear(f.deadline) !== null)
-      : baseFrameworks
+  const displayedFrameworks = useMemo(
+    () =>
+      pqcRequiredOnly
+        ? baseFrameworks.filter((f) => hasPQCMandate(f.pqcRequirement))
+        : hasDeadlineOnly
+          ? baseFrameworks.filter((f) => extractYear(f.deadline) !== null)
+          : baseFrameworks,
+    [baseFrameworks, pqcRequiredOnly, hasDeadlineOnly]
+  )
 
   /**
    * Role reduction (B+ remediation 4.6): a persona with an emphasis set sees that set, and the
@@ -348,7 +377,9 @@ export function ComplianceLandscape({
   // Scroll to and briefly ring a framework's row when deep-linked via ?framework=<id>.
   useScrollToDeepLinkTarget(
     highlightFrameworkId ?? null,
-    highlightFrameworkId ? `[data-record-tag="${CSS.escape(frameworkTag(highlightFrameworkId))}"]` : null
+    highlightFrameworkId
+      ? `[data-record-tag="${CSS.escape(frameworkTag(highlightFrameworkId))}"]`
+      : null
   )
 
   const pqcCount = displayedFrameworks.filter((f) => hasPQCMandate(f.pqcRequirement)).length
@@ -387,8 +418,7 @@ export function ComplianceLandscape({
     setCountryFilter('All')
     if (showOnlyMine) setShowOnlyMine(false)
   }
-  const anyFilter =
-    readerNarrowed || secondaryFilterCount > 0 || pqcRequiredOnly || hasDeadlineOnly
+  const anyFilter = readerNarrowed || secondaryFilterCount > 0 || pqcRequiredOnly || hasDeadlineOnly
 
   const tiles: StatTile[] = [
     {
@@ -442,7 +472,7 @@ export function ComplianceLandscape({
       ),
       action: {
         label: verbLabel('open'),
-        ariaLabel: `${selected ? 'Show every region instead of' : 'Show only'} ${s.region}`,
+        ariaLabel: `Show only ${s.region}`,
         pressed: selected,
         onClick: () => setRegionFilter(selected ? 'All' : s.region),
       },
