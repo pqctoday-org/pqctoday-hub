@@ -22,7 +22,8 @@ import {
   formatMoney,
   formatMoney as formatCurrency,
 } from '@/lib/format'
-import { PairedSlider } from '@/components/grammar'
+import { ChartPanel, PairedSlider, SetupSheet, StatTiles } from '@/components/grammar'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 
 const DRAWS = 1000
 const DRAW_SEED = 42
@@ -192,8 +193,25 @@ export const CostModelExplorer: React.FC = () => {
     return { counts, peak, min, max }
   }, [rawSamples, revealedCount])
 
+  const SAMPLE_INPUTS: CostModelInputs = {
+    systems: 250,
+    itBudgetAnnual: 50_000_000,
+    complexity: 1.0,
+    horizonYears: 5,
+  }
+  const startWith = (next: CostModelInputs) => {
+    setInputs(next)
+    setRevealed(null)
+  }
+
   return (
     <div className="space-y-6">
+      <ToolStartBar
+        loadSample={() => startWith(SAMPLE_INPUTS)}
+        seedFromAssessment={() =>
+          startWith(costingInputsForSector(useSimulationStore.getState().sector))
+        }
+      />
       {savedInputs && (
         <PreFilledBanner
           sources={['your last saved scenario']}
@@ -218,66 +236,103 @@ export const CostModelExplorer: React.FC = () => {
           <Sliders size={16} className="text-primary" />
           Your scenario
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <PairedSlider
-            id="cme-systems"
-            label="Systems in scope"
-            min={10}
-            max={5000}
-            step={10}
-            value={inputs.systems}
-            onChange={(n) => update('systems', n)}
-          />
-          <PairedSlider
-            id="cme-budget"
-            label="Annual IT budget"
-            min={5_000_000}
-            max={500_000_000}
-            step={5_000_000}
-            value={inputs.itBudgetAnnual}
-            onChange={(n) => update('itBudgetAnnual', n)}
-            prefix="$"
-            formatEnd={(v) => formatMoney(v)}
-          />
-          <PairedSlider
-            id="cme-complexity"
-            label="Complexity / legacy factor"
-            min={0.5}
-            max={2.0}
-            step={0.1}
-            value={inputs.complexity}
-            onChange={(n) => update('complexity', n)}
-            suffix="×"
-            formatEnd={(v) => `${v.toFixed(1)}×`}
-          />
-          <PairedSlider
-            id="cme-horizon"
-            label="Planning horizon (years)"
-            min={1}
-            max={10}
-            step={1}
-            value={inputs.horizonYears}
-            onChange={(n) => update('horizonYears', n)}
-            suffix="yr"
-            formatEnd={(v) => formatDuration(v, 'yr')}
-          />
-        </div>
+        <SetupSheet
+          count={4}
+          current={`${inputs.systems} systems · ${formatMoney(inputs.itBudgetAnnual)}`}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <PairedSlider
+              id="cme-systems"
+              label="Systems in scope"
+              min={10}
+              max={5000}
+              step={10}
+              value={inputs.systems}
+              onChange={(n) => update('systems', n)}
+            />
+            <PairedSlider
+              id="cme-budget"
+              label="Annual IT budget"
+              min={5_000_000}
+              max={500_000_000}
+              step={5_000_000}
+              value={inputs.itBudgetAnnual}
+              onChange={(n) => update('itBudgetAnnual', n)}
+              prefix="$"
+              formatEnd={(v) => formatMoney(v)}
+            />
+            <PairedSlider
+              id="cme-complexity"
+              label="Complexity / legacy factor"
+              min={0.5}
+              max={2.0}
+              step={0.1}
+              value={inputs.complexity}
+              onChange={(n) => update('complexity', n)}
+              suffix="×"
+              formatEnd={(v) => `${v.toFixed(1)}×`}
+            />
+            <PairedSlider
+              id="cme-horizon"
+              label="Planning horizon (years)"
+              min={1}
+              max={10}
+              step={1}
+              value={inputs.horizonYears}
+              onChange={(n) => update('horizonYears', n)}
+              suffix="yr"
+              formatEnd={(v) => formatDuration(v, 'yr')}
+            />
+          </div>
+        </SetupSheet>
       </div>
 
-      {/* Comparison chart */}
-      <div className="glass-panel p-4">
-        <div className="flex items-center justify-between mb-4">
-          <div className="text-sm font-semibold text-foreground">
-            Five ways to price the same migration
-          </div>
-          <div className="text-xs text-muted-foreground">
-            spread{' '}
-            <span className="font-mono font-bold text-status-warning">
-              {comparison.spreadRatio.toFixed(1)}×
-            </span>
-          </div>
-        </div>
+      <StatTiles
+        title="Estimates"
+        tiles={[
+          {
+            id: 'parametric',
+            label: 'Parametric',
+            value: formatCurrency(comparison.parametric),
+            hint: 'Budget-anchored',
+            origin: { word: 'Model' },
+          },
+          {
+            id: 'bottom-up',
+            label: 'Bottom-up',
+            value: formatCurrency(comparison.bottomUp),
+            hint: 'Activity-based',
+            origin: { word: 'Model' },
+          },
+          {
+            id: 'monte-carlo',
+            label: 'Monte Carlo P50',
+            value: formatCurrency(comparison.monteCarlo.p50),
+            hint: `P10–P90 ${formatCurrency(comparison.monteCarlo.p10)}–${formatCurrency(comparison.monteCarlo.p90)}`,
+            origin: { word: 'Model' },
+          },
+          {
+            id: 'spread',
+            label: 'Spread across methods',
+            value: `×${comparison.spreadRatio.toFixed(1)}`,
+            hint: `Cost of inaction ${formatCurrency(comparison.aleReference)} is a reference line`,
+            origin: { word: 'Model' },
+          },
+        ]}
+      />
 
+      <ChartPanel
+        title="Five ways to price the same migration"
+        table={{
+          columns: ['Method', 'Estimate', 'Range'],
+          rows: rows.map((row) => [
+            row.label,
+            row.band ? formatCurrency(row.band.mid) : formatCurrency(row.point ?? 0),
+            row.band ? `${formatCurrency(row.band.lo)} – ${formatCurrency(row.band.hi)}` : '',
+          ]),
+        }}
+        source="Hub cost model, driven by the sliders above"
+      >
         <div className="relative space-y-3">
           {/* ALE reference line across the whole chart */}
           <div
@@ -326,7 +381,9 @@ export const CostModelExplorer: React.FC = () => {
             </div>
           ))}
         </div>
+      </ChartPanel>
 
+      <div className="glass-panel p-4">
         <p className="text-xs text-foreground/90 mt-4 bg-muted/50 rounded-lg p-3">
           On this scenario the five migration-cost methods range from{' '}
           <strong>

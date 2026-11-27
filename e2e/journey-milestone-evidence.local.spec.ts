@@ -2,6 +2,7 @@
 import { text } from 'node:stream/consumers'
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures/blockAnalytics'
+import { reveal } from './helpers/reveal'
 import { chooseDownload } from './helpers/artifactDownload'
 
 const milestones = [
@@ -72,10 +73,10 @@ for (const width of [1280, 390]) {
     await verifyProgress(0)
     await milestone(0).press('Enter')
     await page.getByRole('button', { name: 'Load sample frameworks' }).click()
-    await page
-      .getByLabel('Compliance owner', { exact: true })
-      .first()
-      .fill('Sample compliance owner')
+    const owner = page.getByLabel('Compliance owner', { exact: true }).first()
+    // The checklist opens one group at a time: open the one that holds the field.
+    await reveal(page, owner)
+    await owner.fill('Sample compliance owner')
     await page.getByRole('button', { name: 'Preview', exact: true }).click()
     expect(await downloadMarkdown(page)).toContain('Sample compliance owner')
 

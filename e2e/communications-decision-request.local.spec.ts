@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { backToEdit } from './helpers/reveal'
 import { chooseDownload } from './helpers/artifactDownload'
 
 for (const width of [1280, 390]) {
@@ -40,6 +41,7 @@ for (const width of [1280, 390]) {
     expect(markdown).not.toContain(boardDecision)
 
     await page.reload()
+    await backToEdit(page)
     await expect(recipient.getByRole('radio', { name: 'External partners' })).toHaveAttribute(
       'aria-checked',
       'true'

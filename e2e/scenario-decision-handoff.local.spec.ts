@@ -2,6 +2,8 @@
 import { text } from 'node:stream/consumers'
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures/blockAnalytics'
+import { choosePicker } from './helpers/artifactDownload'
+import { reveal } from './helpers/reveal'
 
 interface Case {
   tool: string
@@ -85,16 +87,15 @@ const cases: Case[] = [
     preview: true,
     async setUp(page) {
       await page.getByRole('button', { name: 'Load sample frameworks' }).click()
-      await page
-        .getByLabel('Compliance owner', { exact: true })
-        .first()
-        .fill('Training owner for archive services')
+      const owner = page.getByLabel('Compliance owner', { exact: true }).first()
+      await reveal(page, owner)
+      await owner.fill('Training owner for archive services')
     },
-    revise: (page) =>
-      page
-        .getByLabel('Compliance owner', { exact: true })
-        .first()
-        .fill('Training owner for gateway services'),
+    async revise(page) {
+      const owner = page.getByLabel('Compliance owner', { exact: true }).first()
+      await reveal(page, owner)
+      await owner.fill('Training owner for gateway services')
+    },
     before: 'Training owner for archive services',
     after: 'Training owner for gateway services',
     decision: 'The new owner should document applicability to the gateway service before sign-off.',
@@ -102,10 +103,15 @@ const cases: Case[] = [
   {
     tool: 'infra-modernization-planner',
     async setUp(page) {
+      // The planner opens one group at a time; the two dates are in the HSM and KMS group.
+      await reveal(page, page.getByLabel('Planned HSM readiness date'))
       await page.getByLabel('Planned HSM readiness date').fill('2027-11-01')
       await page.getByLabel('Planned PKI cutover date').fill('2027-11-05')
     },
-    revise: (page) => page.getByLabel('Planned HSM readiness date').fill('2027-11-06'),
+    async revise(page) {
+      await reveal(page, page.getByLabel('Planned HSM readiness date'))
+      await page.getByLabel('Planned HSM readiness date').fill('2027-11-06')
+    },
     before: 'readiness date precedes the PKI cutover',
     after: 'Schedule conflict. The PKI cutover precedes its HSM readiness date.',
     decision: 'Pause the PKI cutover until the HSM owner confirms readiness for a new date.',
@@ -157,20 +163,25 @@ const cases: Case[] = [
     tool: 'cloud-responsibility-matrix',
     preview: true,
     async setUp(page) {
-      await page
+      // The planner shows one step at a time: the service models and the asset classes are on different steps.
+      const faas = page
         .getByRole('group', { name: 'Service-model mix', exact: true })
         .getByRole('checkbox', { name: /FaaS/ })
-        .check()
-      await page
+      await reveal(page, faas)
+      await faas.check()
+      const payloads = page
         .getByRole('group', { name: 'Asset classes in scope' })
         .getByRole('checkbox', { name: /FaaS function payloads/ })
-        .check()
+      await reveal(page, payloads)
+      await payloads.check()
     },
-    revise: (page) =>
-      page
+    async revise(page) {
+      const faas = page
         .getByRole('group', { name: 'Service-model mix', exact: true })
         .getByRole('checkbox', { name: /FaaS/ })
-        .uncheck(),
+      await reveal(page, faas)
+      await faas.uncheck()
+    },
     before: '| FaaS function payloads | FaaS |',
     after: 'Unverified',
     decision:
@@ -215,14 +226,10 @@ const cases: Case[] = [
     tool: 'hybrid-transition-planner',
     preview: true,
     async setUp(page) {
-      await page.getByRole('button', { name: 'Sample TLS peer capability', exact: true }).click()
-      await page
-        .getByRole('option', { name: 'Supports selected hybrid group', exact: true })
-        .click()
+      await choosePicker(page, 'Sample TLS peer capability', 'Supports selected hybrid group')
     },
     async revise(page) {
-      await page.getByRole('button', { name: 'Sample TLS peer capability', exact: true }).click()
-      await page.getByRole('option', { name: 'Classical group only', exact: true }).click()
+      await choosePicker(page, 'Sample TLS peer capability', 'Classical group only')
     },
     before: 'Shared hybrid group is eligible for the modeled exchange.',
     after: 'Connection blocked by the sample policy.',

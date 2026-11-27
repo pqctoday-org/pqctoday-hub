@@ -77,7 +77,7 @@ it('loads the fictional scenario and exports its actual inputs and results as CS
       <BreachScenarioSimulator />
     </MemoryRouter>
   )
-  fireEvent.click(screen.getByRole('button', { name: 'Load fictional finance scenario' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Load sample' }))
   expect(screen.getAllByLabelText('Years of Stored Data (HNDL)')[0]).toHaveValue('5')
   const csv = await downloadMarkdown('.csv')
   expect(csv).toContain('Scenario,Industry,Finance & Banking,')

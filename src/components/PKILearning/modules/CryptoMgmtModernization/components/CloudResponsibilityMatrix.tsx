@@ -1149,6 +1149,7 @@ export const CloudResponsibilityMatrix: React.FC = () => {
 
       <ArtifactBuilder
         title="Cloud Shared-Responsibility Crypto Matrix"
+        layout="steps"
         description="Fill in the cloud posture and crypto inventory; the engine returns a per-cell responsibility matrix with PQC availability + watch-outs."
         sections={sections}
         initialData={savedFormData}

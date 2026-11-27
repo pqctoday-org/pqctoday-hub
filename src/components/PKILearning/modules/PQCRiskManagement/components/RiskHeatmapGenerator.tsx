@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
-import { StatTiles } from '@/components/grammar'
+import { StatTiles, useToolUrlParamOrLocal } from '@/components/grammar'
+import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import React, { useMemo, useState, useCallback } from 'react'
 import {
   Grid3X3,
@@ -546,19 +547,37 @@ function RiskHeatmapGrid({
   )
 }
 
+const VIEW_MODES = ['inherent', 'residual'] as const
+
 // --- Main Component ---
 
 export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ riskEntries }) => {
   const savedInputs = useSavedArtifactInputs<SavedTreatmentInputs>('risk-treatment-plan')
-  const [selectedCell, setSelectedCell] = useState<{ row: number; col: number } | null>(null)
+  // Inside the Business tool frame the chosen cell is ?cell=r<row>c<col> and the view is ?lens=; elsewhere the part keeps them.
+  const routed = useToolStartFrame()
+  const [cellParam, setCellParam] = useToolUrlParamOrLocal('cell', undefined, routed)
+  const selectedCell = useMemo(() => {
+    const m = /^r(\d+)c(\d+)$/.exec(cellParam ?? '')
+    return m ? { row: Number(m[1]), col: Number(m[2]) } : null
+  }, [cellParam])
   const [treatmentDecisions, setTreatmentDecisions] = useState<Record<string, TreatmentDecision>>(
     savedInputs?.treatmentDecisions ?? {}
   )
   const [residualOverrides, setResidualOverrides] = useState<Record<string, ResidualOverride>>(
     savedInputs?.residualOverrides ?? {}
   )
-  const [viewMode, setViewMode] = useState<'inherent' | 'residual'>(
+  const [urlLens, setUrlLens] = useToolUrlParamOrLocal('lens', VIEW_MODES, routed)
+  const [savedViewMode, setSavedViewMode] = useState<'inherent' | 'residual'>(
     savedInputs?.viewMode ?? 'inherent'
+  )
+  // An address that names the view wins over the saved one.
+  const viewMode = urlLens ?? savedViewMode
+  const setViewMode = useCallback(
+    (mode: 'inherent' | 'residual') => {
+      setSavedViewMode(mode)
+      setUrlLens(mode === 'inherent' ? null : mode)
+    },
+    [setUrlLens]
   )
   const [userPriorityOrder, setUserPriorityOrder] = useState<string[] | null>(
     savedInputs?.userPriorityOrder ?? null
@@ -640,9 +659,12 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
     return riskEntries.length > 0 ? Math.round((treatedCount / riskEntries.length) * 100) : 0
   }, [riskEntries.length, treatedCount])
 
-  const handleCellClick = useCallback((row: number, col: number) => {
-    setSelectedCell((prev) => (prev?.row === row && prev?.col === col ? null : { row, col }))
-  }, [])
+  const handleCellClick = useCallback(
+    (row: number, col: number) => {
+      setCellParam(selectedCell?.row === row && selectedCell?.col === col ? null : `r${row}c${col}`)
+    },
+    [selectedCell, setCellParam]
+  )
 
   const selectedEntries = useMemo(() => {
     if (!selectedCell) return []
@@ -652,13 +674,16 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
 
   const selectedScore = selectedCell ? (5 - selectedCell.row) * (selectedCell.col + 1) : null
 
-  const handleDecisionChange = useCallback((id: string, decision: TreatmentDecision) => {
-    setTreatmentDecisions((prev) => {
-      const next = { ...prev, [id]: decision }
-      if (Object.keys(prev).length === 0) setViewMode('residual')
-      return next
-    })
-  }, [])
+  const handleDecisionChange = useCallback(
+    (id: string, decision: TreatmentDecision) => {
+      setTreatmentDecisions((prev) => {
+        const next = { ...prev, [id]: decision }
+        if (Object.keys(prev).length === 0) setViewMode('residual')
+        return next
+      })
+    },
+    [setViewMode]
+  )
 
   const handleResidualChange = useCallback((id: string, override: ResidualOverride) => {
     setResidualOverrides((prev) => ({ ...prev, [id]: override }))

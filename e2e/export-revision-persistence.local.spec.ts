@@ -2,6 +2,7 @@
 import { text } from 'node:stream/consumers'
 import { test, expect } from './fixtures/blockAnalytics'
 import { chooseDownload } from './helpers/artifactDownload'
+import { backToEdit, reveal } from './helpers/reveal'
 
 const cases = [
   { tool: 'program-charter', field: 'Sponsor name' },
@@ -61,6 +62,8 @@ for (const { tool, field, preview, setup, placeholder } of cases) {
           ? page.getByPlaceholder(field, { exact: true })
           : page.getByLabel(field, { exact: true })
       ).first()
+      // A checklist opens one group at a time: open the one that holds the field.
+      await reveal(page, input)
       await input.fill(original)
       const openPreview = page.getByRole('button', { name: 'Preview', exact: true })
       if (preview) await openPreview.click()
@@ -89,6 +92,7 @@ for (const { tool, field, preview, setup, placeholder } of cases) {
       expect(saved).toEqual({ hasCurrent: true, hasOld: false })
       await expect(page.getByRole('button', { name: 'Copied', exact: true })).toHaveCount(0)
       await page.reload()
+      await backToEdit(page)
       await expect(input).toHaveValue(revised)
     })
   }

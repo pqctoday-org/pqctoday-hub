@@ -834,6 +834,7 @@ export const HybridTransitionPlanner: React.FC = () => {
 
       <ArtifactBuilder
         title="Hybrid Algorithm Transition Plan"
+        layout="steps"
         description="Fill in the inventory and constraint sections, then preview the recommended pathway."
         sections={sections}
         initialData={savedFormData}

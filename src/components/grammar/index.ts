@@ -199,6 +199,14 @@ export {
   type RecordKeyAlias,
 } from './url/recordUrl'
 export { useGrammarUrl, useRecordParam, type GrammarUrl } from './url/useGrammarUrl'
+export {
+  TOOL_URL_KEYS,
+  useToolStepParam,
+  useToolUrlParam,
+  useToolUrlParamOrLocal,
+  withToolParam,
+  type ToolUrlKey,
+} from './url/useToolUrl'
 
 // Tool frame (T1 to T12) and the shared tool components
 export {
@@ -219,6 +227,7 @@ export {
   DOWNLOAD_FORMAT_LABELS,
   EngineBar,
   EvidenceChip,
+  FormulaLine,
   HowItRunsChip,
   KnownAnswerTable,
   OperationLog,
@@ -275,3 +284,5 @@ export {
   type ToolOutputState,
   type VerdictRowData,
 } from './tool/outputs'
+// The pinned Save of the record bar (T12)
+export { PinSaveOnPhoneContext } from './tool/components'

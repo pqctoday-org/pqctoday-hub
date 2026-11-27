@@ -23,6 +23,7 @@ import {
 } from 'recharts'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { ExportableArtifact } from '@/components/PKILearning/common/executive/ExportableArtifact'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
@@ -63,7 +64,7 @@ import {
   formatMoney,
   formatMoney as formatCurrency,
 } from '@/lib/format'
-import { PairedSlider, PickerField, StatTiles } from '@/components/grammar'
+import { FormulaLine, PairedSlider, PickerField, StatTiles } from '@/components/grammar'
 import { ORG_SIZE_TIER_OPTIONS, orgSizeTierLabel } from '@/data/orgSizeTiers'
 
 const REGULATORY_ASSUMPTIONS_NOTE =
@@ -220,6 +221,17 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
     setAssumptions(defaults)
     setCountText(String(defaults.productsToMigrate))
   }, [computeDefaultAssumptions])
+
+  // The two ways back to a filled screen: the Hub's cold-start sample (no assessment data), and the
+  // defaults computed from the reader's own assessment.
+  const loadSample = () => {
+    const sample = {
+      ...computeDefaultAssumptions(),
+      applicableFrameworks: Math.min(data.frameworksByIndustry.length, 5),
+    }
+    setAssumptions(sample)
+    setCountText(String(sample.productsToMigrate))
+  }
 
   const updateAssumption = useCallback(
     <K extends keyof ROIAssumptions>(key: K, value: ROIAssumptions[K]) => {
@@ -518,6 +530,8 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
         </div>
       )}
 
+      <ToolStartBar loadSample={loadSample} seedFromAssessment={resetToComputedDefaults} />
+
       {savedAssumptions && (
         <PreFilledBanner
           sources={['your last saved ROI assumptions']}
@@ -632,20 +646,18 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
               formatEnd={(v) => `${v}%`}
             />
           </div>
-          <div className="bg-muted/50 rounded-lg p-3">
-            <p className="text-xs font-mono text-muted-foreground">
-              Capex: {assumptions.productsToMigrate.toLocaleString('en-US')} systems or products (
-              {productCountSourceLabel(assumptions.productsSource)}) ×{' '}
-              {formatCurrency(assumptions.costPerProduct)} ={' '}
-              <span className="text-primary font-bold">
-                {formatCurrency(financials.totalMigrationCost)}
-              </span>{' '}
-              + Opex {formatCurrency(financials.annualOpex)}/yr ×{' '}
-              {formatDuration(assumptions.horizonYears, 'yr')} ={' '}
-              <span className="text-primary font-bold">{formatCurrency(financials.totalCost)}</span>{' '}
-              total
-            </p>
-          </div>
+          <FormulaLine>
+            Capex: {assumptions.productsToMigrate.toLocaleString('en-US')} systems or products (
+            {productCountSourceLabel(assumptions.productsSource)}) ×{' '}
+            {formatCurrency(assumptions.costPerProduct)} ={' '}
+            <span className="text-primary font-bold">
+              {formatCurrency(financials.totalMigrationCost)}
+            </span>{' '}
+            + Opex {formatCurrency(financials.annualOpex)}/yr ×{' '}
+            {formatDuration(assumptions.horizonYears, 'yr')} ={' '}
+            <span className="text-primary font-bold">{formatCurrency(financials.totalCost)}</span>{' '}
+            total
+          </FormulaLine>
         </div>
       </details>
 

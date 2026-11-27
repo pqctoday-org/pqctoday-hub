@@ -3,6 +3,7 @@ import { text } from 'node:stream/consumers'
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures/blockAnalytics'
 import { chooseDownload } from './helpers/artifactDownload'
+import { closeSetup, openSetup } from './helpers/setupSheet'
 
 async function markdown(page: Page) {
   const [file] = await Promise.all([page.waitForEvent('download'), chooseDownload(page, 'md')])
@@ -30,6 +31,7 @@ for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/business/tools/cost-of-inaction')
     const assumptions = page.getByRole('region', { name: 'Scenario assumptions' })
+    const industry = page.getByRole('button', { name: 'Industry', exact: true })
     for (const [previous, sector, amount, provenance] of [
       ['', 'Finance & Banking', '$6,300,000', 'IBM 2026 global sector average (USD)'],
       [
@@ -59,8 +61,12 @@ for (const width of [1280, 390]) {
       ['Automotive', 'Other', '$4,990,000', 'IBM 2026 global average (USD)'],
     ]) {
       if (previous) {
-        await page.getByRole('button', { name: previous, exact: true }).click()
+        // The industry picker is the shared select: its name is the field label, its text the value.
+        await openSetup(page)
+        await expect(industry).toContainText(previous)
+        await industry.click()
         await page.getByRole('option', { name: sector, exact: true }).click()
+        await closeSetup(page)
       }
       const benchmark = assumptions.locator('dd').filter({ hasText: provenance })
       await expect(benchmark).toContainText(amount)

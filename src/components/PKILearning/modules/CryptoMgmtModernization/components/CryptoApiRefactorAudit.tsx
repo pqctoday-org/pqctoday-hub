@@ -831,6 +831,7 @@ export const CryptoApiRefactorAudit: React.FC = () => {
 
       <ArtifactBuilder
         title="Crypto API Refactor Audit"
+        layout="steps"
         description="Fill in the stack inventory and refactor scope; the engine returns a phased refactor plan with language-specific call-site checklist."
         sections={sections}
         initialData={savedFormData}

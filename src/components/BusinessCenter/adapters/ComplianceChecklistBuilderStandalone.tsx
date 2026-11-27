@@ -25,6 +25,7 @@ import { Button } from '@/components/ui/button'
 import { ArtifactBuilder } from '@/components/PKILearning/common/executive'
 import type { ArtifactSection, ArtifactField } from '@/components/PKILearning/common/executive'
 import type { ArtifactFormData } from '@/components/PKILearning/common/executive/ArtifactBuilder'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { rowsToSpreadsheetCsv } from '@/services/export/csvExport'
@@ -500,6 +501,7 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <ToolStartBar seedFromAssessment={() => setSeedCleared(false)} />
       {sources.length > 0 && (
         <PreFilledBanner
           sources={sources}
@@ -640,6 +642,7 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
       )}
       <ArtifactBuilder
         title="PQC Compliance Checklist"
+        layout="groups"
         description="Educational per-framework planning checklist of the PQC controls that compliance audits probe. Checking items here records planning scope — it does not verify a deployed system or replace production GRC, CBOM, or attestation tools. Add frameworks above or star them on /compliance; complete the assessment to flag PQC-required frameworks."
         sections={sections}
         controlledForm={controlledForm}

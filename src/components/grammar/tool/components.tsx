@@ -7,6 +7,7 @@
  */
 import * as React from 'react'
 import { CheckCircle2, Loader2, MinusCircle, XCircle } from 'lucide-react'
+import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { formatBytes, formatDuration, formatHex, formatSessionTime } from '@/lib/format'
 import { Chip, type ChipProps } from '../Chip'
@@ -721,6 +722,23 @@ export function CheckYourself({
   )
 }
 
+/* ------------------------------------------------------------------ FormulaLine (T7, scenario models) */
+
+/** The formula behind a scenario model's numbers, as one monospace line under its output. */
+export function FormulaLine({
+  children,
+  className,
+}: {
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <p data-slot-part="formula" className={cn('type-code rounded-2xl bg-muted/50 p-3', className)}>
+      {children}
+    </p>
+  )
+}
+
 /* ------------------------------------------------------------------ RecordExportBar (T12) */
 
 /** The Download menu's format names, one table so every tool says them the same way. */
@@ -741,8 +759,13 @@ export const BLANK_DOWNLOADS: { id: string; label: string; onSelect: () => void 
   ['markdown', 'pdf', 'docx'] as const
 ).map((id) => ({ id, label: DOWNLOAD_FORMAT_LABELS[id], onSelect: () => {} }))
 
+/** A tool frame sets this so every record bar inside it pins Save at the bottom of a phone. */
+export const PinSaveOnPhoneContext = React.createContext(false)
+
 export interface RecordExportBarProps {
   onSave?: () => void
+  /** On a phone, Save sits full width at the bottom of the screen (above the navigation bar). */
+  pinSave?: boolean
   /** After saving: the real store the code wrote to, the time, and what Open does. */
   saved?: { store: string; at?: Date | number; onOpen: () => void }
   /** The saved record changed after the save: the status adds "edited since". */
@@ -765,6 +788,7 @@ export interface RecordExportBarProps {
 /** Save · Copy · Download ▾ · Print, and "Saved to <store> · HH:MM · Open ›". */
 export function RecordExportBar({
   onSave,
+  pinSave,
   saved,
   editedSinceSave,
   saveTarget,
@@ -777,6 +801,8 @@ export function RecordExportBar({
   className,
 }: RecordExportBarProps) {
   const [menu, setMenu] = React.useState(false)
+  const pinFromFrame = React.useContext(PinSaveOnPhoneContext)
+  const pinned = pinSave ?? pinFromFrame
   const root = React.useRef<HTMLDivElement>(null)
   const trigger = React.useRef<HTMLButtonElement>(null)
   // Esc closes the menu and returns to its button; a click elsewhere closes it too.
@@ -801,14 +827,23 @@ export function RecordExportBar({
   return (
     <div data-slot-part="export-bar" className={cn('flex flex-wrap items-center gap-2', className)}>
       {onSave && (
-        <RoleButton
-          emphasis="primary"
-          onClick={onSave}
-          disabled={disabled}
-          data-workshop-target={saveTarget}
+        <div
+          data-pinned-save={pinned || undefined}
+          className={cn(
+            pinned &&
+              'max-md:fixed max-md:inset-x-0 max-md:bottom-[var(--mobile-nav-height,0px)] max-md:z-40 max-md:border-t max-md:border-border max-md:bg-background max-md:p-2'
+          )}
         >
-          {verbLabel('save')}
-        </RoleButton>
+          <RoleButton
+            emphasis="primary"
+            onClick={onSave}
+            disabled={disabled}
+            data-workshop-target={saveTarget}
+            className={cn(pinned && 'max-md:h-12 max-md:w-full')}
+          >
+            {verbLabel('save')}
+          </RoleButton>
+        </div>
       )}
       {onCopy && (
         <RoleButton onClick={onCopy} disabled={disabled}>
@@ -879,11 +914,19 @@ export function RecordExportBar({
 
 /* ------------------------------------------------------------------ SeededFromLine (S) */
 
-/** One chip per pre-fill source and "Start blank". */
+/**
+ * One chip per pre-fill source, "Start blank", and the start actions of a tool that has none
+ * entered yet: "Load sample" and "Seed from my assessment". Without a completed assessment the
+ * seed action is disabled and a "Needs data ›" chip says why (it links to the assessment).
+ */
 export function SeededFromLine({
   sources,
   onStartBlank,
   details,
+  onLoadSample,
+  onSeedFromAssessment,
+  assessmentReady = true,
+  needsDataHref = '/assess',
   className,
 }: {
   sources: string[]
@@ -891,14 +934,44 @@ export function SeededFromLine({
   onStartBlank?: () => void
   /** What was seeded, in the tool's own words; shown under "Details", closed until asked for. */
   details?: string[]
+  /** The tool has a sample to load. */
+  onLoadSample?: () => void
+  /** The tool can fill itself from the reader's assessment. */
+  onSeedFromAssessment?: () => void
+  /** False: the assessment is not complete, so the seed action is disabled with a "Needs data ›" cue. */
+  assessmentReady?: boolean
+  /** Where the "Needs data ›" cue leads (a Hub address). */
+  needsDataHref?: string
   className?: string
 }) {
+  const inRouter = useInRouterContext()
+  const needsData = <OriginChip word="Needs data ›" />
   return (
     <div data-slot-part="seeded-from" className={cn('flex flex-col gap-1', className)}>
       <div className="flex flex-wrap items-center gap-2">
         {sources.map((s) => (
           <OriginChip key={s} word="Seeded" from={s} />
         ))}
+        {onLoadSample && (
+          <RoleButton dense onClick={onLoadSample}>
+            {verbLabel('loadSample')}
+          </RoleButton>
+        )}
+        {onSeedFromAssessment && (
+          <>
+            <RoleButton dense onClick={onSeedFromAssessment} disabled={!assessmentReady}>
+              {verbLabel('seedFromAssessment')}
+            </RoleButton>
+            {!assessmentReady &&
+              (inRouter ? (
+                <Link to={needsDataHref} className="rounded-full" data-seed-needs-data>
+                  {needsData}
+                </Link>
+              ) : (
+                needsData
+              ))}
+          </>
+        )}
         {onStartBlank && (
           <RoleButton emphasis="quiet" dense onClick={onStartBlank}>
             {verbLabel('startBlank')}

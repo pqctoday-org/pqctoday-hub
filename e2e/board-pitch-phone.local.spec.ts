@@ -47,6 +47,8 @@ test('phone: record, preview and restore the Board Pitch assumptions', async ({ 
   ).toEqual([])
 
   await page.reload()
+  // The lens is in the address: after a reload the preview is still open, so go back to the form.
+  await page.getByRole('button', { name: 'Edit', exact: true }).click()
   const restored = page.getByRole('textbox', { name: 'Sources and assumptions used' })
   await expect(restored).toHaveValue(
     'Synthetic estimate; Finance owner; reviewed 2026-11-18; ±30% range.'

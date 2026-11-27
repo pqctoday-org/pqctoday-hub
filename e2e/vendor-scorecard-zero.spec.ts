@@ -21,10 +21,8 @@ for (const { route, width } of [
       )
     })
     await page.goto(route)
-    const score = page
-      .getByText('PQC Readiness — Manual assessment', { exact: true })
-      .locator('..')
-      .locator('[aria-live="polite"]')
+    // The headline is one stat tile: "<score> / 100 · <lens> · <coverage>", or Not assessed.
+    const score = page.getByTestId('vendor-score')
     const algorithm = page.getByRole('button', { name: /^PQC Algorithm Support Catalogue entry/ })
     const fips = page.getByRole('button', { name: /^FIPS 140-3 Validation Product entry/ })
     const zero = page.getByRole('button', { name: 'Record zero', exact: true })
@@ -34,11 +32,13 @@ for (const { route, width } of [
       await algorithm.click()
     }
     await zero.click()
-    await expect(score).toHaveText('0')
+    await expect(score).toHaveText(/^0 \/ 100 · Manual assessment/)
 
     await fips.click()
     await page.getByRole('slider', { name: 'FIPS 140-3 Validation' }).press('End')
-    await expect(score).toHaveText(String(Math.round((100 * 20) / (25 + 20))))
+    await expect(score).toHaveText(
+      new RegExp(`^${Math.round((100 * 20) / (25 + 20))} / 100 · Manual assessment`)
+    )
 
     async function download() {
       const pending = page.waitForEvent('download')
@@ -53,13 +53,13 @@ for (const { route, width } of [
     expect(measured).toContain('| PQC Algorithm Support | 0/100 | 25% | Manual |')
     expect(measured).toContain('| Published PQC Roadmap | Not assessed | 15% (not counted) |')
     await page.reload()
-    await expect(score).toHaveText('44')
+    await expect(score).toHaveText(/^44 \/ 100 · Manual assessment/)
 
     if (!(await page.getByRole('slider', { name: 'PQC Algorithm Support' }).count())) {
       await algorithm.click()
     }
     await clear.click()
-    await expect(score).toHaveText('100')
+    await expect(score).toHaveText(/^100 \/ 100 · Manual assessment/)
     expect(await download()).toContain('| PQC Algorithm Support | Not assessed |')
 
     await fips.click()

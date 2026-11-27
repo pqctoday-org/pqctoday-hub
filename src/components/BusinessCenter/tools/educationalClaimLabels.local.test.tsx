@@ -117,7 +117,9 @@ describe('educational selections do not establish performed checks', () => {
   })
   it('preserves a preselected TLS topic in exported and saved sample inputs without verification', () => {
     render(<InfraModernizationPlanner />)
-    expect(screen.getByRole('button', { name: 'TLS 1.3' })).toHaveAttribute('aria-pressed', 'true')
+    // The planner groups its inputs as an accordion; the protocol topics are in the Network group.
+    fireEvent.click(screen.getByRole('button', { name: /^Network & Middleboxes/ }))
+    expect(screen.getByRole('switch', { name: 'TLS 1.3' })).toBeChecked()
     expect(screen.getByTestId('export-content')).toHaveTextContent(
       'Selected protocol planning topics: - TLS 1.3'
     )
@@ -129,7 +131,7 @@ describe('educational selections do not establish performed checks', () => {
     const doc = saved.mock.calls[0][0]
     expect(doc.inputs.protocols['TLS 1.3']).toBe(true)
     expect(doc.data).toContain('This tool executes no handshakes')
-    fireEvent.click(screen.getByRole('button', { name: 'TLS 1.3' }))
+    fireEvent.click(screen.getByRole('switch', { name: 'TLS 1.3' }))
     expect(screen.getByTestId('export-content')).toHaveTextContent('No protocol topics selected.')
   })
   it('allows skipping straight to the last Merkle page but claims only self-marked review', () => {

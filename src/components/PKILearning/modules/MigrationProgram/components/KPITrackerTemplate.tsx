@@ -11,6 +11,7 @@ import React, { useMemo, useCallback, useState, useEffect, useRef } from 'react'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { useKpiPersonaView } from '@/components/PKILearning/common/executive/useKpiPersonaView'
 import { useSavedArtifactInputs, useSavedArtifactOutput } from '@/hooks/useSavedArtifactInputs'
 import type { RoadmapOutput } from '../types'
 import { usePersonaStore } from '@/store/usePersonaStore'
@@ -216,7 +217,7 @@ export const KPITrackerTemplate: React.FC<KPITrackerTemplateProps> = ({ roadmapO
   // resetting on every visit.
   const savedInputs = useSavedArtifactInputs<SavedKpiTrackerInputs>('kpi-tracker')
 
-  const [personaOverride, setPersonaOverride] = useState<KpiPersonaId | null>(
+  const [personaOverride, setPersonaOverride] = useKpiPersonaView(
     savedInputs?.personaOverride ?? null
   )
   const activePersona: KpiPersonaId = personaOverride ?? coercePersona(globalPersona)

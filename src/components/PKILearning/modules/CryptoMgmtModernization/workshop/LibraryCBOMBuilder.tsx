@@ -3,7 +3,6 @@ import { DOWNLOAD_FORMAT_LABELS } from '@/components/grammar'
 import { HsmCapabilityEvidence } from '@/components/PKILearning/common/HsmCapabilityEvidence'
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { FlaskConical } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   CRYPTO_LIBRARIES,
@@ -38,6 +37,9 @@ import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { useAlgorithmTransitionsForAssessment } from '@/hooks/useAlgorithmTransitionsForAssessment'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { FacetPill, useToolUrlParamOrLocal } from '@/components/grammar'
+import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import { SampleDataBadge } from '@/components/BusinessCenter/widgets/SampleDataBadge'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { useLiveCmvpStatus } from '@/hooks/useLiveCmvpStatus'
@@ -138,9 +140,17 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
       : null
   // An explicitly saved scope stays selected even when its current inputs
   // are empty; do not substitute unrelated catalogue records on restore.
-  const [mode, setMode] = useState<Mode>(
+  const routed = useToolStartFrame()
+  const [urlMode, setUrlMode] = useToolUrlParamOrLocal('lens', VALID_MODES, routed)
+  const [ownMode, setOwnMode] = useState<Mode>(
     initialSbomDraft?.mode ?? savedMode ?? (hasAssessmentCrypto ? 'assessment' : 'libs')
   )
+  // The inventory view is ?lens=<view> inside the Business tool frame; the address wins over the saved view.
+  const mode: Mode = urlMode ?? ownMode
+  const setMode = (next: Mode) => {
+    setOwnMode(next)
+    setUrlMode(next)
+  }
   const [selectedSbom, setSelectedSbom] = useState<string>(
     initialSbomDraft?.selectedSbom ??
       (savedInputs?.selectedSbom && SAMPLE_SBOMS.some((s) => s.id === savedInputs.selectedSbom)
@@ -489,49 +499,22 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
         or validity; check the original source for its standard, module and configuration scope.
       </p>
 
+      <ToolStartBar seedFromAssessment={() => setMode('assessment')} />
+
       <div className="flex flex-wrap gap-2" role="group" aria-label="CBOM inventory view">
-        {(hasAssessmentCrypto || mode === 'assessment') && (
-          <Button
-            variant={mode === 'assessment' ? 'gradient' : 'outline'}
-            aria-pressed={mode === 'assessment'}
-            onClick={() => setMode('assessment')}
-            className="text-xs"
-          >
-            From your assessment
-          </Button>
-        )}
-        <Button
-          variant={mode === 'sbom' ? 'gradient' : 'outline'}
-          aria-pressed={mode === 'sbom'}
-          onClick={() => setMode('sbom')}
-          className="text-xs"
-        >
-          SBOM → CBOM
-        </Button>
-        <Button
-          variant={mode === 'libs' ? 'gradient' : 'outline'}
-          aria-pressed={mode === 'libs'}
-          onClick={() => setMode('libs')}
-          className="text-xs"
-        >
-          Library posture
-        </Button>
-        <Button
-          variant={mode === 'hsm' ? 'gradient' : 'outline'}
-          aria-pressed={mode === 'hsm'}
-          onClick={() => setMode('hsm')}
-          className="text-xs"
-        >
-          HSM inventory
-        </Button>
-        <Button
-          variant={mode === 'files' ? 'gradient' : 'outline'}
-          aria-pressed={mode === 'files'}
-          onClick={() => setMode('files')}
-          className="text-xs"
-        >
-          File artifacts
-        </Button>
+        {(
+          [
+            ...(hasAssessmentCrypto || mode === 'assessment'
+              ? ([['assessment', 'From your assessment']] as const)
+              : []),
+            ['sbom', 'SBOM → CBOM'],
+            ['libs', 'Library posture'],
+            ['hsm', 'HSM inventory'],
+            ['files', 'File artifacts'],
+          ] as const
+        ).map(([id, label]) => (
+          <FacetPill key={id} label={label} pressed={mode === id} onToggle={() => setMode(id)} />
+        ))}
       </div>
 
       {mode === 'assessment' && (

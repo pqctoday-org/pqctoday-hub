@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useEffect, useMemo, useState } from 'react'
-import { TrendingDown, AlertTriangle, DollarSign, Calendar, Info, Clock } from 'lucide-react'
+import { Calendar, Info, Clock } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { ExportableArtifact } from '@/components/PKILearning/common/executive/ExportableArtifact'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useModuleStore } from '@/store/useModuleStore'
@@ -43,7 +44,7 @@ import {
   type BreachProbabilityOrigin,
 } from '@/utils/breachProbabilityOrigin'
 import { formatDateStamp, formatDuration, formatMoney as fmt } from '@/lib/format'
-import { OriginChip, PairedSlider, PickerField } from '@/components/grammar'
+import { PairedSlider, PickerField, SetupSheet, StatTiles } from '@/components/grammar'
 import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
 
 interface CostOfInactionAnalyzerProps {
@@ -452,120 +453,148 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
     migrationCostRecon,
   ])
 
+  // Every input back at its starting value, for one industry: the Hub sample, or the assessment's own.
+  const startFrom = (industry: string) => {
+    setSelectedIndustry(industry)
+    setDelayYears(2)
+    setAnnualBreachProbPct(DELAY_MODEL_DEFAULTS.annualBreachProbPct)
+    setProbabilityAnchorTier('average')
+    setAnnualBreachProbabilityOrigin(anchorOrigin('average'))
+    setMigrationDurationYears(DELAY_MODEL_DEFAULTS.migrationDurationYears)
+    setMigrationCostOverrideUSD(null)
+    setDiscountRatePct(DELAY_MODEL_DEFAULTS.discountRatePct)
+    setVerifiedAnnualConsequenceUSD(0)
+    setVerifiedOneTimeConsequenceUSD(0)
+    setVerifiedConsequenceSource('')
+    setConfirmedConsequenceScope(null)
+  }
+
   return (
     <div className="space-y-6">
+      <ToolStartBar
+        loadSample={() => startFrom('Finance & Banking')}
+        seedFromAssessment={() => startFrom(data.industry || 'Finance & Banking')}
+      />
       {savedInputs && (
         <PreFilledBanner
           sources={['your last saved cost-of-inaction scenario']}
           summary="Restored your last saved cost-of-inaction scenario — adjust the controls below to update it."
         />
       )}
-      {/* Controls */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="space-y-2">
-          <div className="text-sm font-medium text-foreground">Industry</div>
-          <FilterDropdown
-            items={DELAY_COST_PROFILES.map((p) => ({ id: p.industry, label: p.industry }))}
-            selectedId={selectedIndustry}
-            ariaLabel="Industry"
-            onSelect={(industry) => {
-              setSelectedIndustry(industry)
-              setMigrationCostOverrideUSD(null)
-            }}
-          />
-        </div>
-        <PairedSlider
-          id="inaction-delay"
-          label="Migration delay"
-          min={1}
-          max={8}
-          value={delayYears}
-          onChange={(n) => setDelayYears(n)}
-          suffix="yr"
-          formatEnd={(v) => formatDuration(v, 'yr')}
-        />
-        <div className="space-y-2">
-          <PickerField
-            id="inaction-org-size"
-            label="Organization size"
-            options={ORG_SIZE_TIER_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
-            value={
-              ORG_SIZE_TIER_OPTIONS.find(
-                (o) => annualBreachProbPct === ANNUAL_BREACH_PROBABILITY_PCT[o.value]
-              )?.value ?? ''
-            }
-            onChange={(v) => {
-              const tier = v as OrgSizeTier
-              setAnnualBreachProbPct(ANNUAL_BREACH_PROBABILITY_PCT[tier])
-              setProbabilityAnchorTier(tier)
-              setAnnualBreachProbabilityOrigin(anchorOrigin(tier))
-            }}
-          />
-          {/* The IRIS tier anchors are fractional (8.7 / 9.3 / 12.8), so an implicit step of 1
-              would snap the selected tier to a whole number as soon as the slider was touched. */}
+      {/* Controls: on a phone they collapse to one setup row that opens as a sheet. */}
+      <SetupSheet
+        count={6}
+        current={`${selectedIndustry} · ${formatDuration(delayYears, 'yr')} delay`}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="space-y-2">
+            <div className="text-sm font-medium text-foreground">Industry</div>
+            <FilterDropdown
+              items={DELAY_COST_PROFILES.map((p) => ({ id: p.industry, label: p.industry }))}
+              selectedId={selectedIndustry}
+              ariaLabel="Industry"
+              onSelect={(industry) => {
+                setSelectedIndustry(industry)
+                setMigrationCostOverrideUSD(null)
+              }}
+            />
+          </div>
           <PairedSlider
-            id="inaction-prob"
-            label="Annual breach probability"
+            id="inaction-delay"
+            label="Migration delay"
+            min={1}
+            max={8}
+            value={delayYears}
+            onChange={(n) => setDelayYears(n)}
+            suffix="yr"
+            formatEnd={(v) => formatDuration(v, 'yr')}
+          />
+          <div className="space-y-2">
+            <PickerField
+              id="inaction-org-size"
+              label="Organization size"
+              options={ORG_SIZE_TIER_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+              value={
+                ORG_SIZE_TIER_OPTIONS.find(
+                  (o) => annualBreachProbPct === ANNUAL_BREACH_PROBABILITY_PCT[o.value]
+                )?.value ?? ''
+              }
+              onChange={(v) => {
+                const tier = v as OrgSizeTier
+                setAnnualBreachProbPct(ANNUAL_BREACH_PROBABILITY_PCT[tier])
+                setProbabilityAnchorTier(tier)
+                setAnnualBreachProbabilityOrigin(anchorOrigin(tier))
+              }}
+            />
+            {/* The IRIS tier anchors are fractional (8.7 / 9.3 / 12.8), so an implicit step of 1
+              would snap the selected tier to a whole number as soon as the slider was touched. */}
+            <PairedSlider
+              id="inaction-prob"
+              label="Annual breach probability"
+              min={0}
+              max={25}
+              step={0.1}
+              value={annualBreachProbPct}
+              onChange={(n) => {
+                setAnnualBreachProbPct(n)
+                setAnnualBreachProbabilityOrigin('learner-assumption')
+              }}
+              suffix="%"
+              formatEnd={(v) => `${v}%`}
+            />
+          </div>
+          {annualBreachProbPct === 0 && (
+            <p className="text-sm text-muted-foreground">
+              At 0% assumed annual breach probability, expected breach loss is $0 in both scenarios.
+              The comparison still includes migration spending and any verified consequences you
+              entered.
+            </p>
+          )}
+          <PairedSlider
+            id="inaction-migration-duration"
+            label="Migration takes"
+            min={1}
+            max={6}
+            value={migrationDurationYears}
+            onChange={(n) => setMigrationDurationYears(n)}
+            suffix="yr"
+            formatEnd={(v) => formatDuration(v, 'yr')}
+          />
+          <div className="space-y-2">
+            <label
+              htmlFor="inaction-migration-cost"
+              className="text-sm font-medium text-foreground"
+            >
+              Migration cost (USD)
+            </label>
+            <input
+              id="inaction-migration-cost"
+              type="number"
+              min={0}
+              step={10000}
+              value={migrationCostUSD}
+              onChange={(e) => setMigrationCostOverrideUSD(Math.max(0, Number(e.target.value)))}
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+            />
+            <p className="text-xs text-muted-foreground">
+              {migrationCostOverrideUSD === null
+                ? 'Suggested scenario value; replace it with a reviewed finance estimate.'
+                : 'Learner-entered value.'}
+            </p>
+          </div>
+          <PairedSlider
+            id="inaction-discount-rate"
+            label="Discount rate"
             min={0}
-            max={25}
-            step={0.1}
-            value={annualBreachProbPct}
-            onChange={(n) => {
-              setAnnualBreachProbPct(n)
-              setAnnualBreachProbabilityOrigin('learner-assumption')
-            }}
+            max={20}
+            step={0.5}
+            value={discountRatePct}
+            onChange={(n) => setDiscountRatePct(n)}
             suffix="%"
             formatEnd={(v) => `${v}%`}
           />
         </div>
-        {annualBreachProbPct === 0 && (
-          <p className="text-sm text-muted-foreground">
-            At 0% assumed annual breach probability, expected breach loss is $0 in both scenarios.
-            The comparison still includes migration spending and any verified consequences you
-            entered.
-          </p>
-        )}
-        <PairedSlider
-          id="inaction-migration-duration"
-          label="Migration takes"
-          min={1}
-          max={6}
-          value={migrationDurationYears}
-          onChange={(n) => setMigrationDurationYears(n)}
-          suffix="yr"
-          formatEnd={(v) => formatDuration(v, 'yr')}
-        />
-        <div className="space-y-2">
-          <label htmlFor="inaction-migration-cost" className="text-sm font-medium text-foreground">
-            Migration cost (USD)
-          </label>
-          <input
-            id="inaction-migration-cost"
-            type="number"
-            min={0}
-            step={10000}
-            value={migrationCostUSD}
-            onChange={(e) => setMigrationCostOverrideUSD(Math.max(0, Number(e.target.value)))}
-            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
-          />
-          <p className="text-xs text-muted-foreground">
-            {migrationCostOverrideUSD === null
-              ? 'Suggested scenario value; replace it with a reviewed finance estimate.'
-              : 'Learner-entered value.'}
-          </p>
-        </div>
-        <PairedSlider
-          id="inaction-discount-rate"
-          label="Discount rate"
-          min={0}
-          max={20}
-          step={0.5}
-          value={discountRatePct}
-          onChange={(n) => setDiscountRatePct(n)}
-          suffix="%"
-          formatEnd={(v) => `${v}%`}
-        />
-      </div>
+      </SetupSheet>
 
       <details className="rounded-lg border border-border bg-muted/20 p-4">
         <summary className="cursor-pointer text-sm font-semibold text-foreground">
@@ -812,76 +841,54 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
         </section>
       )}
 
-      {/* Key metrics (NPV over the horizon) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="glass-panel p-4 border bg-primary/5 border-primary/20">
-          <div className="flex items-center gap-2 mb-1">
-            <DollarSign size={14} className="text-primary" />
-            <span className="text-xs text-muted-foreground">
-              Migrate Now ({formatDuration(inputs.horizonYears, 'yr')} NPV)
-            </span>
-          </div>
-          <div className="text-2xl font-bold text-primary">{fmt(nowResult.total)}</div>
-          <div className="text-xs text-muted-foreground mt-1">
-            Migration + residual HNDL exposure
-          </div>
-          <OriginChip word="Model" className="mt-2" />
-        </div>
-        <div className="glass-panel p-4 border bg-status-warning/5 border-status-warning/20">
-          <div className="flex items-center gap-2 mb-1">
-            <TrendingDown size={14} className="text-status-warning" />
-            <span className="text-xs text-muted-foreground">
-              Delay {formatDuration(delayYears, 'yr')} ({formatDuration(inputs.horizonYears, 'yr')}{' '}
-              NPV)
-            </span>
-          </div>
-          <div className="text-2xl font-bold text-status-warning">{fmt(delayedResult.total)}</div>
-          <div className="text-xs text-muted-foreground mt-1">
-            Accumulated exposure + delay premium
-          </div>
-          <OriginChip word="Model" className="mt-2" />
-        </div>
-        <div
-          className={`glass-panel p-4 border ${
-            costOfInaction < 0
-              ? 'bg-status-warning/5 border-status-warning/20'
-              : 'bg-status-error/5 border-status-error/20'
-          }`}
-        >
-          <div className="flex items-center gap-2 mb-1">
-            <AlertTriangle
-              size={14}
-              className={costOfInaction < 0 ? 'text-status-warning' : 'text-status-error'}
-            />
-            <span className="text-xs text-muted-foreground">Incremental NPV of deferral</span>
-          </div>
-          <div
-            className={`text-2xl font-bold ${
-              costOfInaction < 0 ? 'text-status-warning' : 'text-status-error'
-            }`}
-          >
-            {fmt(costOfInaction)}
-          </div>
-          <div className="text-xs text-muted-foreground mt-1">
-            Delay scenario minus migrate-now scenario
-          </div>
-          <OriginChip word="Model" className="mt-2" />
-          {/* A negative figure is a real result, not an error, and it must be
-              explained rather than left to read as "$0 risk". At a high
-              discount rate with no binding mandate, deferring the migration
-              capex can outweigh the extra breach exposure it buys. */}
-          {costOfInaction < 0 && (
-            <div className="text-xs text-status-warning mt-2 leading-relaxed">
-              Negative: at a {inputs.discountRatePct}% discount rate
-              {mandate.mandateType !== 'HARD' && ' and with no binding mandate'}, deferring the
-              migration spend lowers the total expected discounted cost under these assumptions.
-              That is a financing result, not a safety verdict. Set the discount rate to 0% to
-              inspect undiscounted modelled dollars; that is not the same as an inflation-adjusted
-              real-dollar analysis.
-            </div>
-          )}
-        </div>
-      </div>
+      {/* Key metrics (NPV over the horizon): every number says where it came from. */}
+      <StatTiles
+        title="Key metrics"
+        tiles={[
+          {
+            id: 'migrate-now',
+            label: `Migrate Now (${formatDuration(inputs.horizonYears, 'yr')} NPV)`,
+            value: fmt(nowResult.total),
+            hint: 'Migration + residual HNDL exposure',
+            origin: { word: 'Model' },
+          },
+          {
+            id: 'delay',
+            label: `Delay ${formatDuration(delayYears, 'yr')} (${formatDuration(inputs.horizonYears, 'yr')} NPV)`,
+            value: fmt(delayedResult.total),
+            hint: 'Accumulated exposure + delay premium',
+            origin: { word: 'Model' },
+          },
+          {
+            id: 'incremental-npv',
+            label: 'Incremental NPV of deferral',
+            value: fmt(costOfInaction),
+            hint: 'Delay scenario minus migrate-now scenario',
+            origin: { word: 'Model' },
+            // A negative figure is a real result, not an error, and it must be explained rather than
+            // left to read as "$0 risk". At a high discount rate with no binding mandate, deferring
+            // the migration capex can outweigh the extra breach exposure it buys.
+            extra:
+              costOfInaction < 0 ? (
+                <span className="type-small text-status-warning">
+                  Negative: at a {inputs.discountRatePct}% discount rate
+                  {mandate.mandateType !== 'HARD' && ' and with no binding mandate'}, deferring the
+                  migration spend lowers the total expected discounted cost under these assumptions.
+                  That is a financing result, not a safety verdict. Set the discount rate to 0% to
+                  inspect undiscounted modelled dollars; that is not the same as an
+                  inflation-adjusted real-dollar analysis.
+                </span>
+              ) : undefined,
+          },
+          {
+            id: 'scenario-range',
+            label: 'Range, slow to fast',
+            value: `${fmt(scenarioLow)} to ${fmt(scenarioHigh)}`,
+            hint: 'Slow and fast GRI survey bands',
+            origin: { word: 'Model' },
+          },
+        ]}
+      />
 
       <div className="rounded-lg border border-border bg-muted/20 p-4 text-sm">
         <h2 className="font-semibold text-foreground">CRQC scenario range</h2>

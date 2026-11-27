@@ -8,6 +8,8 @@ import { RiskHeatmapGenerator } from '@/components/PKILearning/modules/PQCRiskMa
 import { useRiskRegisterStore, DEFAULT_RISK_ENTRIES } from '@/store/useRiskRegisterStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { useRiskRegisterSeed } from './RiskRegisterBuilderStandalone'
 import { isExecutiveBankOverview } from '@/components/Simulation/autorun/autoRunFill'
 import { bankRiskEntries, BANK_CASE_NOTE } from '@/components/Simulation/autorun/executiveBankCase'
 import { useSimulationStore } from '@/store/useSimulationStore'
@@ -28,6 +30,8 @@ export function RiskHeatmapGeneratorStandalone() {
   const riskEntries = useRiskRegisterStore((s) => s.riskEntries)
   const setRiskEntries = useRiskRegisterStore((s) => s.setRiskEntries)
   const navigate = useNavigate()
+  const { fullSeed } = useRiskRegisterSeed()
+  const seedFromAssessment = () => setRiskEntries(fullSeed)
   const { myFrameworks, myProducts, myThreats } = useExecutiveModuleData()
   const seededFromAssessment =
     riskEntries.length > 0 && riskEntries[0]?.id?.startsWith('assess-risk-')
@@ -60,6 +64,7 @@ export function RiskHeatmapGeneratorStandalone() {
   if (riskEntries.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
+        <ToolStartBar seedFromAssessment={seedFromAssessment} />
         <div className="text-muted-foreground">
           <Grid3X3 size={32} />
         </div>
@@ -88,6 +93,7 @@ export function RiskHeatmapGeneratorStandalone() {
 
   return (
     <div className="space-y-3">
+      <ToolStartBar seedFromAssessment={seedFromAssessment} />
       {seededFromAssessment && (
         <PreFilledBanner
           sources={['your Risk Register']}

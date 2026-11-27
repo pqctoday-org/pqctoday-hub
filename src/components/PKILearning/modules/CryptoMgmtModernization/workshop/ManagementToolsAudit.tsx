@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
-import { PairedSlider, StatTiles } from '@/components/grammar'
+import { Chip, EvidenceChip, PairedSlider, StatTiles } from '@/components/grammar'
 import React, { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -404,11 +404,9 @@ export const ManagementToolsAudit: React.FC = () => {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="font-bold text-foreground text-sm">{tool.name}</span>
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${LEVEL_COLORS[lvl]}`}
-                    >
-                      {LEVEL_LABELS[lvl]}
-                    </span>
+                    <Chip family="category" word={LEVEL_LABELS[lvl]} />
+                    {/* The reader's own rating is a claim; until they record one it is Unknown. */}
+                    <EvidenceChip word={lvl === 0 ? 'Unknown' : 'Recorded'} />
                   </div>
                   <p className="text-xs text-muted-foreground mb-1">{tool.description}</p>
                   <div className="text-[10px] text-muted-foreground">

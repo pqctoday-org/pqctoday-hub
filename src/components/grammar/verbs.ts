@@ -67,6 +67,7 @@ export const VERBS = {
   showPkcs11Calls: { label: 'Show PKCS#11 calls' },
   add: { label: (thing: string) => `Add ${thing}` },
   loadSample: { label: 'Load sample' },
+  seedFromAssessment: { label: 'Seed from my assessment' },
   clearAll: { label: 'Clear all' },
   copy: { label: 'Copy' },
   copySummary: { label: 'Copy summary' },

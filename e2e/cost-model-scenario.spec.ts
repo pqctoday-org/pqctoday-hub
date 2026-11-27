@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect } from './fixtures/blockAnalytics'
 import { chooseDownload } from './helpers/artifactDownload'
+import { closeSetup, openSetup } from './helpers/setupSheet'
 
 for (const { route, width } of [
   { route: '/business/tools/cost-model-explorer', width: 1280 },
@@ -21,6 +22,7 @@ for (const { route, width } of [
       )
     })
     await page.goto(route)
+    await openSetup(page)
     for (const label of [
       'Systems in scope',
       'Annual IT budget',
@@ -29,6 +31,7 @@ for (const { route, width } of [
     ]) {
       await page.getByRole('slider', { name: label, exact: true }).press('Home')
     }
+    await closeSetup(page)
     const run = page.getByRole('button', { name: 'Run Monte Carlo', exact: true })
     const percentiles = page.getByRole('region', { name: 'Monte Carlo animation percentiles' })
     await run.click()
@@ -38,7 +41,9 @@ for (const { route, width } of [
       await expect(percentiles.getByText(value, { exact: true })).toBeVisible()
     }
 
+    await openSetup(page)
     await page.getByRole('slider', { name: 'Planning horizon (years)' }).press('ArrowRight')
+    await closeSetup(page)
     await expect(percentiles).toHaveCount(0)
     await expect(page.getByText('0 / 1,000 draws', { exact: true })).toBeVisible()
     await run.click()
@@ -51,7 +56,7 @@ for (const { route, width } of [
     await chooseDownload(page, 'md')
     let markdown = ''
     for await (const chunk of await (await pending).createReadStream()) markdown += chunk.toString()
-    expect(markdown).toContain('10 systems · $5.0M IT budget · 0.5× complexity · 2 yr')
+    expect(markdown).toContain('10 systems · $5M IT budget · 0.5× complexity · 2 yr')
     expect(markdown).toContain('| Parametric (budget-anchored) | $800K |')
     expect(markdown).toContain('| Bottom-up (activity-based) | $1.5M |')
     expect(markdown).toContain('| Analogical (illustrative anchor) | $1.5M |')

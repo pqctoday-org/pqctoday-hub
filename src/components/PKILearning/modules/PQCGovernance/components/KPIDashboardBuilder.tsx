@@ -13,6 +13,7 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { useKpiPersonaView } from '@/components/PKILearning/common/executive/useKpiPersonaView'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import {
   DataDrivenScorecard,
@@ -171,8 +172,8 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
 
   // Scoped persona override (does not mutate global persona store) — restored
   // from the last saved dashboard if one exists.
-  const [personaOverride, setPersonaOverride] = useState<KpiPersonaId | null>(
-    () => savedInputs?.activePersona ?? null
+  const [personaOverride, setPersonaOverride] = useKpiPersonaView(
+    savedInputs?.activePersona ?? null
   )
   const activePersona: KpiPersonaId = personaOverride ?? coercePersona(globalPersona)
 

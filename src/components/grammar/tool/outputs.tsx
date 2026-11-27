@@ -337,8 +337,8 @@ export function OperationBar({
 export interface SetupSheetProps {
   /** How many settings the setup holds. */
   count: number
-  /** The current value of the one that matters most ("SHA2-128s"). */
-  current: string
+  /** The current value of the one that matters most ("SHA2-128s", "Average org · 5 yr"). */
+  current?: string
   /** The setup fields. They stay mounted whether the sheet is open or not. */
   children: React.ReactNode
   className?: string
@@ -371,9 +371,9 @@ export function SetupSheet({ count, current, children, className }: SetupSheetPr
         aria-controls={id}
         onClick={() => setOpen(true)}
       >
-        <span>Setup</span>
-        <span className="type-small">
-          {count} {count === 1 ? 'setting' : 'settings'} · {current}
+        <span>
+          Setup · {count} {count === 1 ? 'setting' : 'settings'}
+          {current ? ` · ${current}` : ''}
         </span>
       </RoleButton>
       {open && (
