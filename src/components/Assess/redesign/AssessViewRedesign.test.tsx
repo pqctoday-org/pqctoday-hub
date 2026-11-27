@@ -60,7 +60,7 @@ describe('AssessViewRedesign fast to full upgrade (?mode=comprehensive)', () => 
     await screen.findByRole('heading', { name: /what industry are you in/i })
     await waitFor(() => expect(screen.getByTestId('where').textContent).not.toMatch(/mode=/))
 
-    await user.click(screen.getByRole('tab', { name: /full track/i }))
+    await user.click(screen.getByRole('radio', { name: /full track/i }))
     await user.click(screen.getByRole('radio', { name: /Finance & Banking/i }))
     await user.click(screen.getByRole('button', { name: /^Continue/i }))
     // The step moves rewrote the URL; the stale ?mode=quick must not pull the track back.
@@ -73,7 +73,7 @@ describe('AssessViewRedesign fast to full upgrade (?mode=comprehensive)', () => 
     renderAt('/assess')
     await screen.findByRole('heading', { name: /what is your pqc migration status/i })
 
-    await user.click(screen.getByRole('tab', { name: /full track/i }))
+    await user.click(screen.getByRole('radio', { name: /full track/i }))
     expect(
       await screen.findByRole('heading', { name: /where do you use cryptography/i })
     ).toBeInTheDocument()

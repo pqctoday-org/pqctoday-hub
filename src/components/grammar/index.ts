@@ -111,6 +111,7 @@ export {
   StatTiles,
   StepStrip,
   TimelineLanes,
+  WizardOptions,
   WizardStep,
   Workbench,
   type AccordionGroupProps,

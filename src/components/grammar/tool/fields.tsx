@@ -152,6 +152,8 @@ export function PairedSlider({
 export interface PickerOption {
   value: string
   label: string
+  /** A small mark before the label of a check chip (multi-select only). */
+  icon?: React.ReactNode
 }
 
 interface PickerBase {
@@ -190,6 +192,7 @@ export function PickerField(props: PickerFieldProps) {
             <FacetPill
               key={o.value}
               label={o.label}
+              icon={o.icon}
               pressed={chosen.has(o.value)}
               onToggle={(on) =>
                 props.onChange(

@@ -1,18 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo } from 'react'
 
-import {
-  AlertTriangle,
-  ArrowLeftRight,
-  ArrowRight,
-  Hash,
-  Info,
-  Pen,
-  ShieldCheck,
-} from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Info } from 'lucide-react'
 
 import { Button } from '../../ui/button'
+
+import { PickerField } from '@/components/grammar'
+import { toggledValue } from './toggledValue'
 
 import clsx from 'clsx'
 
@@ -31,40 +25,13 @@ import { CbomImportPanel } from '../CbomImportPanel'
 interface CryptoCategory {
   id: string
   label: string
-  icon: LucideIcon
-  borderColor: string
-  iconColor: string
 }
 
 const CRYPTO_CATEGORIES: CryptoCategory[] = [
-  {
-    id: 'Key Exchange',
-    label: 'Key Exchange',
-    icon: ArrowLeftRight,
-    borderColor: 'border-primary',
-    iconColor: 'text-primary',
-  },
-  {
-    id: 'Signatures',
-    label: 'Signatures',
-    icon: Pen,
-    borderColor: 'border-accent',
-    iconColor: 'text-accent',
-  },
-  {
-    id: 'Symmetric Encryption',
-    label: 'Symmetric Encryption',
-    icon: ShieldCheck,
-    borderColor: 'border-success',
-    iconColor: 'text-success-legible',
-  },
-  {
-    id: 'Hash & MAC',
-    label: 'Hash & MAC',
-    icon: Hash,
-    borderColor: 'border-warning',
-    iconColor: 'text-warning',
-  },
+  { id: 'Key Exchange', label: 'Key Exchange' },
+  { id: 'Signatures', label: 'Signatures' },
+  { id: 'Symmetric Encryption', label: 'Symmetric Encryption' },
+  { id: 'Hash & MAC', label: 'Hash & MAC' },
 ]
 
 const Step3Crypto = ({ hideHeading = false, hideHints = false }: EmbeddedStepProps = {}) => {
@@ -103,8 +70,6 @@ const Step3Crypto = ({ hideHeading = false, hideHints = false }: EmbeddedStepPro
       })
     }
   }
-
-  const isDisabled = false // smart defaults keep options interactive
 
   return (
     <div className="space-y-4">
@@ -168,81 +133,47 @@ const Step3Crypto = ({ hideHeading = false, hideHints = false }: EmbeddedStepPro
         />
       )}
 
-      {/* Category cards — multi-select */}
-      <div
-        className={clsx(
-          'grid grid-cols-2 md:grid-cols-4 gap-2 transition-opacity',
-          isDisabled && 'opacity-40 pointer-events-none'
-        )}
-        role="group"
-        aria-label="Algorithm category selection"
-        aria-disabled={isDisabled}
-      >
-        {CRYPTO_CATEGORIES.map((cat) => {
-          const Icon = cat.icon
-          const isSelected = currentCryptoCategories.includes(cat.id)
-          return (
-            <Button
-              key={cat.id}
-              variant="ghost"
-              aria-pressed={isSelected}
-              onClick={() => handleCategoryToggle(cat)}
-              className={clsx(
-                'h-auto p-3 flex-col items-start gap-1.5 border',
-                isSelected
-                  ? `${cat.borderColor} bg-primary/10 text-primary hover:bg-primary/10`
-                  : 'border-border text-muted-foreground hover:border-primary/30 hover:text-foreground hover:bg-transparent'
-              )}
-            >
-              <span className={clsx('flex items-center gap-1.5', isSelected && cat.iconColor)}>
-                <Icon size={15} />
-                <span className="font-semibold text-xs">{cat.label}</span>
-              </span>
-            </Button>
-          )
-        })}
-      </div>
+      {/* Algorithm categories — check chips (several choices) */}
+      <PickerField
+        multi
+        id="assess-crypto-categories"
+        label="Algorithm category selection"
+        options={CRYPTO_CATEGORIES.map((cat) => ({ value: cat.id, label: cat.label }))}
+        value={currentCryptoCategories}
+        onChange={(next) => {
+          const changed = toggledValue(currentCryptoCategories, next)
+          const cat = CRYPTO_CATEGORIES.find((c) => c.id === changed)
+          if (cat) handleCategoryToggle(cat)
+        }}
+      />
 
       {/* Per-category specific algorithm chips */}
-      {currentCryptoCategories.length > 0 && !isDisabled && (
+      {currentCryptoCategories.length > 0 && (
         <div className="space-y-3 pt-2">
           {CRYPTO_CATEGORIES.filter((cat) => currentCryptoCategories.includes(cat.id)).map(
             (cat) => {
               const algos = algosByCategory[cat.id] ?? []
               if (algos.length === 0) return null
+              const inCategory = currentCrypto.filter((k) => algos.some((a) => a.storedKey === k))
               return (
-                <div key={cat.id} className="glass-panel rounded-2xl p-3 space-y-2">
-                  <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-                    {cat.label} — specific algorithms
-                    <span className="normal-case font-normal ml-1 text-muted-foreground">
-                      (none selected = all included)
-                    </span>
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {algos.map((algo) => {
-                      const isActive = currentCrypto.includes(algo.storedKey)
-                      const isVulnerable = ALGORITHM_DB[algo.storedKey]?.quantumVulnerable ?? false
-                      return (
-                        <Button
-                          key={algo.storedKey}
-                          variant="ghost"
-                          type="button"
-                          onClick={() => toggleCrypto(algo.storedKey)}
-                          className={clsx(
-                            'h-auto text-xs px-2.5 py-1 rounded-full border gap-1',
-                            isActive
-                              ? 'bg-primary/10 text-primary border-primary/40 font-medium hover:bg-primary/10'
-                              : 'bg-background/30 text-muted-foreground border-border/40 hover:border-border hover:text-foreground hover:bg-transparent'
-                          )}
-                        >
-                          {algo.displayLabel}
-                          {isVulnerable && (
-                            <AlertTriangle size={10} className="text-warning shrink-0" />
-                          )}
-                        </Button>
-                      )
-                    })}
-                  </div>
+                <div key={cat.id} className="glass-panel rounded-2xl p-3">
+                  <PickerField
+                    multi
+                    id={`assess-crypto-${cat.id}`}
+                    label={`${cat.label} — specific algorithms (none selected = all included)`}
+                    options={algos.map((algo) => ({
+                      value: algo.storedKey,
+                      label: algo.displayLabel,
+                      icon: ALGORITHM_DB[algo.storedKey]?.quantumVulnerable ? (
+                        <AlertTriangle size={10} aria-hidden="true" />
+                      ) : undefined,
+                    }))}
+                    value={inCategory}
+                    onChange={(next) => {
+                      const changed = toggledValue(inCategory, next)
+                      if (changed) toggleCrypto(changed)
+                    }}
+                  />
                 </div>
               )
             }

@@ -6,6 +6,7 @@ import { useAssessmentStore } from '../../../store/useAssessmentStore'
 import { InlineTooltip } from '../../ui/InlineTooltip'
 
 import { Button } from '../../ui/button'
+import { Chip, WizardOptions } from '@/components/grammar'
 import clsx from 'clsx'
 
 import { PersonaHint } from './PersonaHint'
@@ -104,37 +105,19 @@ const Step10CryptoAgility = ({
           Recommended for {industry || 'your industry'}. You can adjust any selection.
         </p>
       )}
-      <div
-        className="space-y-3 transition-opacity"
-        role="radiogroup"
-        aria-label="Crypto agility level"
-      >
-        {options.map((opt) => (
-          <Button
-            key={opt.value}
-            variant="ghost"
-            role="radio"
-            aria-checked={cryptoAgility === opt.value}
-            onClick={() => setCryptoAgility(opt.value)}
-            className={clsx(
-              'w-full h-auto p-4 flex-col items-start whitespace-normal border',
-              cryptoAgility === opt.value
-                ? 'border-primary bg-primary/10 text-primary hover:bg-primary/10'
-                : 'border-border text-muted-foreground hover:border-primary/30 hover:bg-transparent'
-            )}
-          >
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-sm">{opt.label}</span>
-              {recommendedOptions?.includes(opt.value) && (
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-primary/15 text-primary">
-                  Recommended
-                </span>
-              )}
-            </div>
-            <p className="text-xs mt-1 opacity-80">{opt.description}</p>
-          </Button>
-        ))}
-      </div>
+      <WizardOptions
+        label="Crypto agility level"
+        options={options.map((opt) => ({
+          value: opt.value,
+          label: opt.label,
+          description: opt.description,
+          badge: recommendedOptions?.includes(opt.value) ? (
+            <Chip family="category" word="Recommended" />
+          ) : undefined,
+        }))}
+        value={cryptoAgility || null}
+        onChange={(v) => setCryptoAgility(v as Parameters<typeof setCryptoAgility>[0])}
+      />
     </div>
   )
 }

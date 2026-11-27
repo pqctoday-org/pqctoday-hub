@@ -146,7 +146,9 @@ test.describe('Assess — no auto-jump to report for a completed assessment', ()
 
 test('sample report states the educational limits before its findings', async ({ page }) => {
   await page.goto('/report?example=1')
+  // The one-line notice carries the limits; More opens the longer reading guide.
+  await page.getByRole('button', { name: 'More ›' }).click({ timeout: 15000 })
   await expect(page.getByText(/How to read this report/i)).toBeVisible({ timeout: 15000 })
-  await expect(page.getByText(/not a system scan/i)).toBeVisible()
+  await expect(page.getByText(/not a system scan/i).first()).toBeVisible()
   await expect(page.getByText(/fictional US bank/i)).toBeVisible()
 })

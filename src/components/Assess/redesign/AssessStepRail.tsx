@@ -5,9 +5,8 @@
 // StepIndicator.
 import React from 'react'
 import { Zap } from 'lucide-react'
-import { Button } from '../../ui/button'
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
-import { StepStrip } from '@/components/grammar'
+import { RoleButton, StepStrip } from '@/components/grammar'
 import { DOMAIN_META } from './tones'
 import {
   STEP_META,
@@ -74,21 +73,13 @@ export const AssessStepRail: React.FC<AssessStepRailProps> = ({ flow, mode, onSw
       />
 
       {mode === 'quick' && (
-        <div className="rounded-xl border border-status-warning/30 bg-status-warning/10 p-3">
-          <div className="mb-1 text-[11px] font-bold text-status-warning">
-            Fast track → partial report
-          </div>
-          <p className="mb-2.5 text-[11px] leading-relaxed text-muted-foreground">
-            {fastTrackUnlockCopy()}
-          </p>
-          <Button
-            variant="ghost"
-            onClick={onSwitchToFull}
-            className="h-auto w-full gap-1.5 rounded-lg border border-status-warning/40 bg-status-warning/15 py-1.5 text-[11px] font-bold text-status-warning hover:bg-status-warning/20 hover:text-status-warning"
-          >
-            <Zap size={12} />
+        <div className="rounded-2xl border border-border bg-card p-3">
+          <div className="mb-1 type-small font-semibold">Fast track → partial report</div>
+          <p className="mb-2.5 type-small text-muted-foreground">{fastTrackUnlockCopy()}</p>
+          <RoleButton dense onClick={onSwitchToFull} className="w-full gap-1.5">
+            <Zap size={12} aria-hidden="true" />
             Switch to full track →
-          </Button>
+          </RoleButton>
         </div>
       )}
     </aside>

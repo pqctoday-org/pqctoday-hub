@@ -160,6 +160,62 @@ test.describe('Migrate: replace what you own and plan', () => {
   }
 })
 
+test.describe('Migrate: evidence gaps and vulnerabilities', () => {
+  test('evidence gaps are four tiles with an Origin chip, one H1, no expander list', async ({
+    page,
+  }) => {
+    await prepare(page)
+    await page.goto('/migrate?tab=evidence-gaps')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+    const tiles = page.getByRole('heading', { name: 'Catalog concentration & evidence signals' })
+    await expect(tiles).toBeVisible()
+    await expect(page.locator('[data-chip-family="origin"]')).toHaveCount(4)
+    expect(await page.locator('main [aria-expanded]').count()).toBeLessThan(10)
+  })
+
+  test('vulnerabilities: severity filter pills, one product open at a time, CVE rows open the viewer', async ({
+    page,
+  }) => {
+    await prepare(page)
+    await page.goto('/migrate?tab=vulnerabilities')
+    await page.getByRole('button', { name: 'Load sample', exact: true }).click()
+    const critical = page.getByRole('button', { name: 'Critical', exact: true })
+    await expect(critical).toHaveAttribute('aria-pressed', 'true')
+    await critical.click()
+    await expect(critical).toHaveAttribute('aria-pressed', 'false')
+    await critical.click()
+    // One product open at a time: opening a second closes the first.
+    const openssl = page.getByRole('button', { name: /^OpenSSL/ })
+    const strongswan = page.getByRole('button', { name: /^strongSwan/ })
+    await openssl.click()
+    await expect(openssl).toHaveAttribute('aria-expanded', 'true')
+    await strongswan.click()
+    await expect(strongswan).toHaveAttribute('aria-expanded', 'true')
+    await expect(openssl).toHaveAttribute('aria-expanded', 'false')
+    const row = page
+      .locator('[role="region"]:not([hidden]) tbody [data-record-tag^="CVE-"]')
+      .first()
+    await row.scrollIntoViewIfNeeded()
+    await row.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('aside[data-record-viewer]')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('aside[data-record-viewer]')).toHaveCount(0)
+  })
+
+  for (const tab of ['evidence-gaps', 'vulnerabilities']) {
+    for (const theme of ['light', 'dark'] as const) {
+      test(`${tab} has no serious accessibility violations (${theme})`, async ({ page }) => {
+        await prepare(page, theme)
+        await page.goto(`/migrate?tab=${tab}`)
+        await setTheme(page, theme)
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        await scan(page)
+      })
+    }
+  }
+})
+
 test.describe('Command Center: the zone strip', () => {
   test('shows six zones on a strip and one panel, with ?zone= kept in the address', async ({
     page,
@@ -202,6 +258,43 @@ test.describe('Assess: step strip and ?step=', () => {
     await expect(page).toHaveURL(/[?&]step=2(&|$)/)
     await page.getByRole('button', { name: 'Back' }).click()
     await expect(page).toHaveURL(/[?&]step=1(&|$)/)
+  })
+
+  test('industry is a radiogroup, Continue is off until one is chosen, and the role line is closed', async ({
+    page,
+  }) => {
+    await prepare(page)
+    await page.goto('/assess?mode=comprehensive')
+    await expect(page.getByRole('radiogroup', { name: /what industry are you in/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled()
+    await expect(page.getByText(/For you, .*: what this means/)).toBeVisible()
+    await expect(page.locator('details[open]')).toHaveCount(0)
+    await page.getByRole('radio', { name: /Finance & Banking/i }).click()
+    await expect(page.getByRole('button', { name: 'Continue' })).toBeEnabled()
+  })
+
+  test('a multi-select question is check chips with aria-pressed, kept across a reload', async ({
+    page,
+  }) => {
+    await prepare(page)
+    await page.goto('/assess?mode=comprehensive')
+    await page.getByRole('radio', { name: /Finance & Banking/i }).click()
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await page.getByRole('radio', { name: 'United States', exact: true }).click()
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await expect(page).toHaveURL(/[?&]step=3(&|$)/)
+    const chip = page.getByRole('button', { name: 'Signatures', exact: true })
+    await expect(chip).toHaveAttribute('aria-pressed', 'false')
+    await chip.click()
+    await expect(chip).toHaveAttribute('aria-pressed', 'true')
+    await expect(
+      page.getByRole('group', { name: /Signatures — specific algorithms/ })
+    ).toBeVisible()
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Signatures', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
   })
 
   for (const theme of ['light', 'dark'] as const) {

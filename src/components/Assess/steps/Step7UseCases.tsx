@@ -11,6 +11,9 @@ import { industryUseCaseConfigs, getIndustryConfigs } from '../../../data/indust
 
 import { Button } from '../../ui/button'
 
+import { PickerField } from '@/components/grammar'
+import { toggledValue } from './toggledValue'
+
 import clsx from 'clsx'
 
 import { PersonaHint } from './PersonaHint'
@@ -104,58 +107,43 @@ const Step7UseCases = ({ hideHeading = false, hideHints = false }: EmbeddedStepP
                 </p>
               </div>
             </div>
-            <div
-              className="grid grid-cols-1 md:grid-cols-2 gap-2"
-              role="group"
-              aria-label={`${industry} use cases`}
-            >
-              {industryUseCases.map((uc) => (
-                <Button
-                  key={uc.id}
-                  variant="ghost"
-                  aria-pressed={cryptoUseCases.includes(uc.label)}
-                  onClick={() => toggleCryptoUseCase(uc.label)}
-                  className={clsx(
-                    'h-auto p-3 justify-start border',
-                    cryptoUseCases.includes(uc.label)
-                      ? 'border-primary bg-primary/10 text-primary hover:bg-primary/10'
-                      : 'border-border text-muted-foreground hover:border-primary/30 hover:text-foreground hover:bg-transparent'
-                  )}
-                >
-                  {uc.label}
-                </Button>
-              ))}
-            </div>
+            <PickerField
+              multi
+              id="assess-industry-use-cases"
+              label={`${industry} use cases`}
+              options={industryUseCases.map((uc) => ({ value: uc.label, label: uc.label }))}
+              value={cryptoUseCases.filter((v) => industryUseCases.some((uc) => uc.label === v))}
+              onChange={(next) => {
+                const changed = toggledValue(
+                  cryptoUseCases.filter((v) => industryUseCases.some((uc) => uc.label === v)),
+                  next
+                )
+                if (changed) toggleCryptoUseCase(changed)
+              }}
+            />
           </>
         )}
 
         {universalUseCases.length > 0 && (
           <div className={clsx(industryUseCases.length > 0 && 'border-t border-border pt-3 mt-2')}>
-            {industryUseCases.length > 0 && (
-              <p className="text-xs text-muted-foreground font-medium mb-2">General use cases</p>
-            )}
-            <div
-              className="grid grid-cols-1 md:grid-cols-2 gap-2"
-              role="group"
-              aria-label="General cryptographic use cases"
-            >
-              {universalUseCases.map((uc) => (
-                <Button
-                  key={uc}
-                  variant="ghost"
-                  aria-pressed={cryptoUseCases.includes(uc)}
-                  onClick={() => toggleCryptoUseCase(uc)}
-                  className={clsx(
-                    'h-auto p-3 justify-start border',
-                    cryptoUseCases.includes(uc)
-                      ? 'border-primary bg-primary/10 text-primary hover:bg-primary/10'
-                      : 'border-border text-muted-foreground hover:border-primary/30 hover:text-foreground hover:bg-transparent'
-                  )}
-                >
-                  {uc}
-                </Button>
-              ))}
-            </div>
+            <PickerField
+              multi
+              id="assess-general-use-cases"
+              label={
+                industryUseCases.length > 0
+                  ? 'General use cases'
+                  : 'General cryptographic use cases'
+              }
+              options={universalUseCases.map((uc) => ({ value: uc, label: uc }))}
+              value={cryptoUseCases.filter((v) => universalUseCases.includes(v))}
+              onChange={(next) => {
+                const changed = toggledValue(
+                  cryptoUseCases.filter((v) => universalUseCases.includes(v)),
+                  next
+                )
+                if (changed) toggleCryptoUseCase(changed)
+              }}
+            />
           </div>
         )}
       </div>
