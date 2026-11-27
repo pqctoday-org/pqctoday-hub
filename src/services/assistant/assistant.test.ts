@@ -225,6 +225,19 @@ describe('lessons under their own name, plain matches, and questions nothing is 
     }
   })
 
+  it('answers a question that is a word every object has (constructor, toString) like any other unknown word, not as a failed load', async () => {
+    for (const q of [
+      'constructor',
+      'toString',
+      'valueOf',
+      'hasOwnProperty',
+      'What is a constructor?',
+    ]) {
+      const a = await answer(q)
+      expect(a.state, q).not.toBe('data-not-loaded')
+    }
+  })
+
   it('searches a question nothing is recognised in by its own words', async () => {
     const fiveG = held(await answer('5g'))
     expect(fiveG.state).toBe('broad')

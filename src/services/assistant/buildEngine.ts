@@ -157,7 +157,8 @@ export const NOT_ANSWERED_FAMILIES: ReadonlySet<string> = new Set(['changelog'])
 function answerableCore(core: KnowledgeCore): KnowledgeCore {
   const records = core.records.filter((r) => !NOT_ANSWERED_FAMILIES.has(r.family))
   const kept = new Set(records.map((r) => r.id))
-  const aliases: KnowledgeCore['aliases'] = {}
+  // No prototype: a name a visitor types ("constructor") must not read an inherited property as its table entry.
+  const aliases: KnowledgeCore['aliases'] = Object.create(null)
   for (const [name, list] of Object.entries(core.aliases)) {
     const left = list.filter(([id]) => kept.has(id))
     if (left.length) aliases[name] = left
@@ -197,7 +198,7 @@ export function buildEngineInput(
       fields,
     }
   })
-  const aliases: Model['aliases'] = {}
+  const aliases: Model['aliases'] = Object.create(null)
   for (const [name, list] of Object.entries(core.aliases)) {
     aliases[name] = list.map(([id, kind]) => ({ id, kind }))
   }

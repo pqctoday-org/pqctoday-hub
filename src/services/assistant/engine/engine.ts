@@ -143,7 +143,8 @@ export class Engine {
   }
 
   wholeName(q: string): string[] | null {
-    if (q in this.names.types) return [q]
+    // `hasOwn`: a question such as "constructor" or "toString" is not a record tag.
+    if (Object.hasOwn(this.names.types, q)) return [q]
     let r = this.spotNames(q)
     if (r.ids.length && r.span && r.span[0] === 0 && r.span[1] === r.toks.length) return r.ids
     const stripped = q.replace(/^(?:the|a|an)\s+/i, '')
