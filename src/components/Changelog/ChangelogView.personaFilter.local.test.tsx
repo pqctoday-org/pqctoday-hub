@@ -89,7 +89,8 @@ describe('changelog role tags precede untagged keyword guesses', () => {
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search changelog entries' }), {
       target: { value: '' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'New Features' }))
+    // The release kinds are now one facet (only the chosen kind is listed), not a toggle that hides a kind
+    fireEvent.click(screen.getByRole('button', { name: 'Bug Fixes' }))
     expect(screen.queryByText('Fixture NIST architect-only')).not.toBeInTheDocument()
     expect(screen.queryByText('Fixture shared explicit')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'For me' }))

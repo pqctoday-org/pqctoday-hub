@@ -134,11 +134,11 @@ describe('educational selections do not establish performed checks', () => {
   })
   it('allows skipping straight to the last Merkle page but claims only self-marked review', () => {
     render(<MerkleWorkshopSteps initialStep={4} />)
-    fireEvent.click(screen.getByRole('button', { name: /Complete/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Finish' }))
     expect(screen.getByText('Workshop review marked complete')).toBeInTheDocument()
     expect(screen.getByText(/Navigation and this button do not establish/)).toBeInTheDocument()
     expect(screen.queryByText(/You have built a Merkle tree/)).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
     fireEvent.click(screen.getByRole('button', { name: 'Yes, reset' }))
     expect(screen.queryByText('Workshop review marked complete')).not.toBeInTheDocument()
   })
