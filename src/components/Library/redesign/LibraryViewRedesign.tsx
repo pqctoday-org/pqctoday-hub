@@ -866,7 +866,6 @@ export function LibraryViewRedesign({
       facetKey="type"
       label="Type"
       lens={lensBar}
-      maxVisible={1}
       facets={typeFacets}
       value={activeDocType ? slugify(activeDocType) : null}
       onFacetChange={onTypeChange}

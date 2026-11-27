@@ -42,6 +42,8 @@ export const VERBS = {
   ask: { label: 'Ask Assistant', icon: 'bot' },
   close: { label: 'Close', icon: 'x' },
   copyLink: { label: 'Copy link', icon: 'link' },
+  // A step page's resume link (Assess, quiz setup): the boards' word.
+  saveLink: { label: 'Save link', icon: 'link' },
   share: { label: 'Share', icon: 'share-2' },
   save: { label: 'Save', icon: 'bookmark' },
   showMore: { label: 'Show 25 more' },

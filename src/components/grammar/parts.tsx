@@ -484,16 +484,50 @@ export function FilterRow({
   lens,
 }: FilterRowProps) {
   const searchBox = React.useRef<HTMLInputElement>(null)
+  const row = React.useRef<HTMLDivElement>(null)
   const [more, setMore] = React.useState(false)
-  const capped = maxVisible !== undefined && facets.length > maxVisible
+  // With the lens in the row (decision 114: ONE filter row), the type pills that do not fit on the
+  // one line go behind More filters, so the search keeps its place at the right end of the row.
+  const [fit, setFit] = React.useState(facets.length)
+  const autoFit = !!lens && maxVisible === undefined && !more
+  const limit = maxVisible ?? (autoFit ? fit : facets.length)
+  const capped = facets.length > limit
   const shownFacets =
-    capped && !more ? facets.filter((f, i) => i < maxVisible || f.slug === value) : facets
+    capped && !more ? facets.filter((f, i) => i < limit || f.slug === value) : facets
+  React.useLayoutEffect(() => {
+    if (!autoFit || !row.current) return
+    const el = row.current
+    const wrapped = () => {
+      const items = Array.from(
+        el.querySelectorAll<HTMLElement>(
+          '[data-page-part="D"], [aria-label="Filter"] > *, [data-fit-item]'
+        )
+      )
+      if (items.length < 2) return false
+      const top = items[0].getBoundingClientRect().top
+      return items.some((i) => i.getBoundingClientRect().top > top + 4)
+    }
+    if (wrapped() && fit > 0) setFit((n) => Math.max(0, n - 1))
+  })
+  React.useEffect(() => {
+    if (!autoFit || !row.current || typeof ResizeObserver === 'undefined') return
+    let width = row.current.clientWidth
+    const ro = new ResizeObserver(([entry]) => {
+      const w = entry.contentRect.width
+      // Wider: start again from every pill and let the layout effect take off what does not fit.
+      if (w > width + 1) setFit(facets.length)
+      width = w
+    })
+    ro.observe(row.current)
+    return () => ro.disconnect()
+  }, [autoFit, facets.length])
   const focusToken = search?.focusToken
   React.useEffect(() => {
     if (focusToken) searchBox.current?.focus()
   }, [focusToken])
   return (
     <div
+      ref={row}
       data-page-part="E"
       data-facet-key={facetKey}
       className={cn('flex flex-wrap items-center gap-1.5', className)}
@@ -547,6 +581,7 @@ export function FilterRow({
       {search && !lens && <span className="flex-1" aria-hidden="true" />}
       {search && (
         <div
+          data-fit-item
           className={cn(
             'relative max-md:w-full',
             // In the one filter row the search takes what is left at the right, never less than 120 px.
@@ -713,18 +748,19 @@ export function RecordRow({
         className={cn(
           'flex min-h-[44px] cursor-pointer items-center gap-2.5 px-3 py-2',
           selected && !own && 'border-2',
-          own && 'min-w-0 flex-1 border-0 bg-transparent max-md:flex-wrap',
+          own && 'min-w-0 flex-1 border-0 bg-transparent',
           (leading || trailing) && 'min-w-0 flex-1',
           'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
           className
         )}
       >
-        {before && <div className="shrink-0 self-start pt-0.5">{before}</div>}
+        {/* On a phone the type chip leads line 2 instead (two lines, decision 118). */}
+        {before && <div className="shrink-0 self-start pt-0.5 max-md:hidden">{before}</div>}
         <div className="min-w-0 flex-1">
           <p
             className={cn(
               'text-[13.5px] font-extrabold leading-[1.15] text-card-foreground',
-              wrap ? 'break-words' : 'line-clamp-1'
+              wrap ? 'break-words' : 'line-clamp-1 max-md:line-clamp-2'
             )}
           >
             {title}
@@ -736,9 +772,24 @@ export function RecordRow({
             )}
           </p>
           {line2.length > 0 && (
-            <p className="line-clamp-1 text-xs leading-[1.3] text-muted-foreground" data-row-line2>
+            <p
+              className="line-clamp-1 text-xs leading-[1.3] text-muted-foreground max-md:hidden"
+              data-row-line2
+            >
               {line2.join(' · ')}
             </p>
+          )}
+          {(before || (meta && meta.length > 0)) && (
+            // Phone line 2: the type chip, then the last two meta fields (publisher, date).
+            <div
+              className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs leading-[1.3] text-muted-foreground md:hidden"
+              data-row-line2-phone
+            >
+              {before && <span className="shrink-0">{before}</span>}
+              <span className="truncate">
+                {(meta ?? []).slice(0, metaLimit).slice(-2).join(' · ')}
+              </span>
+            </div>
           )}
         </div>
         {progress && progress.length > 0 && (
@@ -777,7 +828,7 @@ export function RecordRow({
           </div>
         )}
         {chips && (
-          <div className={cn('flex shrink-0 items-center gap-1.5', own && 'max-md:flex-wrap')}>
+          <div className="flex shrink-0 items-center gap-1.5 self-start max-md:pt-0.5 md:self-center">
             {chips}
           </div>
         )}
@@ -791,8 +842,9 @@ export function RecordRow({
         )}
       </StoryRow>
       {own && (
-        <div className="flex shrink-0 items-center gap-1 pr-2 max-md:w-full max-md:justify-end max-md:pb-1 md:order-none">
-          {actions}
+        <div className="flex shrink-0 items-center gap-1 pr-2">
+          {/* With details to open, a phone keeps the row's own controls behind the expand. */}
+          {actions && <span className={cn('contents', hasMore && 'max-md:hidden')}>{actions}</span>}
           {hasMore && (
             // eslint-disable-next-line no-restricted-syntax -- a small text control inside the row box
             <button
@@ -832,6 +884,11 @@ export function RecordRow({
           data-row-details
           className="flex basis-full flex-col gap-1.5 border-t border-border px-3 pb-2 pt-2"
         >
+          {actions && (
+            <div className="flex flex-wrap items-center gap-1 md:hidden" data-row-phone-actions>
+              {actions}
+            </div>
+          )}
           {topics && topics.length > 0 && (
             <ul className="flex flex-wrap gap-1" aria-label="Topics">
               {topics.map((t) => (
