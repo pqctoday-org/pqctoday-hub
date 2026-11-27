@@ -49,7 +49,10 @@ for (const [tool, module, query] of lessons) {
         return expectedStep === null || (url.searchParams.get('step') ?? '0') === expectedStep
       })
       if (module === 'digital-assets') {
-        await expect(page.getByRole('button', { name: /Back to Chain Selection/ })).toBeVisible()
+        // The chain the tool came from is the workshop's current step.
+        await expect(
+          page.locator(`[data-workshop-step="${query.replace('flow=', '')}"]`)
+        ).toBeVisible()
       } else if (tool === 'kdf-derivation') {
         await expect(
           page.getByRole('heading', { name: /Local Key-Delivery Illustration/ })

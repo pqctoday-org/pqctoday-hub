@@ -42,17 +42,45 @@ test.describe('MLS — Group Messaging module', () => {
     expect(errors).toEqual([])
   })
 
-  test('Workshop tab renders TreeKEM and Provider components', async ({ page }) => {
+  test('Workshop tab shows one tool per step: TreeKEM, Provider, crypto primitives, reinitialization', async ({
+    page,
+  }) => {
     await suppressWhatsNew(page)
     await page.goto(ROUTE)
     await page.getByRole('tab', { name: 'Workshop', exact: true }).first().click()
-    // TreeKEMVisualizer is the first workshop block; ProviderArchitecture follows.
-    // Use page text rather than role-based selectors since these are static
-    // sections, not interactive controls.
-    await expect(page.getByText(/TreeKEM|treekem|Ratchet Tree/i).first()).toBeVisible({
-      timeout: 15_000,
-    })
-    await expect(page.getByText(/Provider|openmls|PKCS#11/i).first()).toBeVisible()
+    // The first step is the TreeKEM visualizer; each Next step opens the following tool.
+    const steps = page.getByRole('list', { name: 'Workshop steps' })
+    await expect(steps.getByRole('listitem')).toHaveCount(4)
+    await expect(page.locator('[data-workshop-step="treekem"]')).toBeVisible({ timeout: 15_000 })
+    await expect(
+      page.getByRole('heading', { name: 'TreeKEM ratchet tree', exact: true })
+    ).toBeVisible()
+    const next = page.locator('[data-workshop-target="learn-stepper-next"]')
+    await next.click()
+    await expect(page.locator('[data-workshop-step="provider-arch"]')).toBeVisible()
+    await expect(page.getByText(/Signature key custody/i)).toBeVisible()
+    await next.click()
+    await expect(page.locator('[data-workshop-step="crypto-operations"]')).toBeVisible()
+    await expect(page.getByText(/Live MLS crypto primitives/i).first()).toBeVisible()
+    await next.click()
+    await expect(page.locator('[data-workshop-step="reinitialization"]')).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: 'Check a proposed group reinitialization' })
+    ).toBeVisible()
+    await expect(next).toHaveCount(0)
+    await expect(page.locator('[data-workshop-target="learn-stepper-complete"]')).toBeVisible()
+  })
+
+  test('each step address opens its own tool', async ({ page }) => {
+    await suppressWhatsNew(page)
+    const anchors = ['treekem', 'provider-arch', 'crypto-operations', 'reinitialization']
+    for (const [index, anchor] of anchors.entries()) {
+      await page.goto(`${ROUTE}?tab=workshop&step=${index}`)
+      await expect(page.locator(`[data-workshop-step="${anchor}"]`)).toBeVisible({
+        timeout: 15_000,
+      })
+      await expect(page.locator('[data-workshop-step]')).toHaveCount(1)
+    }
   })
 
   test('References tab loads without error', async ({ page }) => {
@@ -115,9 +143,15 @@ test.describe('MLS — Playground tool', () => {
       .getByRole('link', { name: /MLS Group Messaging/i })
       .first()
       .click()
-    await expect(page.getByRole('heading', { name: /TreeKEM ratchet tree/i })).toBeVisible({
+    await expect(
+      page.getByRole('heading', { name: 'TreeKEM ratchet tree', exact: true })
+    ).toBeVisible({
       timeout: 15_000,
     })
+    // The Learn workshop shows one tool per step; the Playground tool shows them together.
+    if (page.url().includes('/learn/')) {
+      await page.locator('[data-workshop-target="learn-stepper-next"]').click()
+    }
     await expect(page.getByRole('heading', { name: /openmls_pqctoday_crypto/i })).toBeVisible()
     // The matrix link resolves via moduleLink = '/learn/mls-group-messaging?tab=workshop'.
     // Accept either /learn or /playground — both render the same playground component.

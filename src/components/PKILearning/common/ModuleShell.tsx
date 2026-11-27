@@ -175,6 +175,9 @@ export interface ModuleShellProps {
    *  cleared — e.g. an assessed risk register or selected jurisdictions. Does
    *  NOT fire if the user cancels the confirm. Omit it and nothing extra clears. */
   onReset?: () => void
+  /** Workshop steps named after the old `?flow=` values: an address with `?flow=<step id>` and no
+   *  `?step=` opens that step. Off for every module that uses `?flow=` for something else. */
+  flowOpensStep?: boolean
   /** One sentence shown above the Tools & Products list, for a lesson whose listed
    *  products are things that were tested rather than tools the lesson teaches with. */
   toolsIntro?: ReactNode
@@ -357,6 +360,7 @@ export const ModuleShell = ({
   workshopParts,
   renderWorkshopStep,
   onReset,
+  flowOpensStep,
   toolsIntro,
   toolFilter,
   children,
@@ -405,6 +409,7 @@ export const ModuleShell = ({
     // the active path (identical to workshopSteps for an untagged module)
     dotSteps: manifest.workshopSteps?.filter((st) => requiredStepIds.includes(st.id)),
     resetLabel: `Restart ${manifest.title}?`,
+    flowOpensStep,
   })
 
   // Indices of `parts` visible on the active path, and where the stepper

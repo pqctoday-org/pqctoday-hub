@@ -43,3 +43,20 @@ describe('WorkshopStepHeader', () => {
     expect(btn).toBeInTheDocument()
   })
 })
+
+describe('WorkshopStepHeader without a description', () => {
+  it('draws no empty description line', () => {
+    render(
+      <WorkshopStepHeader
+        moduleId="kms-pqc"
+        stepId="key-hierarchy"
+        stepTitle="Key Hierarchy"
+        stepDescription=""
+        stepIndex={0}
+        totalSteps={1}
+      />
+    )
+    expect(screen.getByText('Key Hierarchy')).toBeInTheDocument()
+    expect(screen.queryAllByText((_, el) => el?.tagName === 'P')).toHaveLength(0)
+  })
+})

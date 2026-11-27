@@ -3,11 +3,12 @@ import { TLSSimulatorCapabilities } from './components/TLSSimulatorCapabilities'
 import { parseTLSSimulationResult } from './utils/parseTLSSimulationResult'
 import { requireSampleTrustInputs } from './utils/sampleTrust'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
-import { Play, Loader2 } from 'lucide-react'
+import { Play, Loader2, Settings, Table, KeyRound, ShieldAlert } from 'lucide-react'
 import { useTLSStore } from '@/store/tls-learning.store'
 import { useModuleStore } from '@/store/useModuleStore'
 import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { ModuleShell } from '@/components/PKILearning/common/ModuleShell'
+import { workshopPartsFromManifest } from '@/components/PKILearning/common/workshopParts'
 import { TLSClientPanel } from './TLSClientPanel'
 import { TLSServerPanel } from './TLSServerPanel'
 import { TLSNegotiationResults } from './components/TLSNegotiationResults'
@@ -44,24 +45,25 @@ const TLS_HSM_OPERATIONS = [
 
 import { useSampleTrustDefaults } from './utils/useSampleTrustDefaults'
 import manifest from './manifest'
-import { useWorkshopStepAnchor } from '../../common/useWorkshopStepAnchor'
 
 const MODULE_ID = 'tls-basics'
 /** The Workshop step that holds the downgrade scenario (the last one in the manifest). */
 const DOWNGRADE_STEP_INDEX = (manifest.workshopSteps ?? []).findIndex((s) => s.id === 'downgrade')
 
-/** Open the Workshop and bring the downgrade scenario on screen (the Workshop shows every step on one page). */
-function openDowngradeScenario(goToWorkshop: (step?: number) => void) {
-  goToWorkshop(DOWNGRADE_STEP_INDEX)
-  window.setTimeout(() => {
-    document
-      .querySelector('[data-workshop-step="downgrade"]')
-      ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
-  }, 100)
-}
+/** One part per workshop step: the step's name comes from the manifest. */
+const TLS_PARTS = workshopPartsFromManifest(
+  manifest,
+  {
+    simulate: Play,
+    config: Settings,
+    comparison: Table,
+    'hsm-demo': KeyRound,
+    downgrade: ShieldAlert,
+  },
+  Play
+)
 
 export const TLSBasicsModule: React.FC = () => {
-  useWorkshopStepAnchor(manifest.workshopSteps)
   const { updateModuleProgress, markStepComplete } = useModuleStore()
 
   /* The TLS simulator's HSM mode (live softhsm keygen + cert-mint at session
@@ -291,91 +293,114 @@ export const TLSBasicsModule: React.FC = () => {
     }
   }, [hsm, markStepComplete])
 
-  return (
-    <ModuleShell
-      manifest={manifest}
-      title="TLS 1.3 Basics"
-      description="Learn about TLS 1.3, configure handshake parameters, and explore PQC migration trade-offs."
-      learn={(api) => <TLSIntroduction onNavigateToSimulate={() => api.goToWorkshop()} />}
-      visual={(api) => (
-        <div className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            The quantum downgrade attack scenario is now the last step of the Workshop.{' '}
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-7 px-2 text-sm text-primary"
-              onClick={() => openDowngradeScenario(api.goToWorkshop)}
-            >
-              Open the downgrade attack scenario
-            </Button>
-          </p>
-          <ModuleVisualTab moduleId={MODULE_ID} />
+  /** Start over: the shell asks first, then clears what the parts hold. */
+  const resetWorkshopState = () => {
+    setResults(null)
+    clearSession()
+    hsmAttempt.current++
+    setHsmLines([])
+    setHsmRunning(false)
+    setHsmError(null)
+    setHsmValidated(false)
+  }
+
+  // Run controls and results: the simulation step and the configuration step both show them, so a
+  // learner who changes a setting can run it without leaving the step that holds the settings.
+  const runControls = (
+    <div className="flex justify-end gap-3">
+      {results && (
+        <Button
+          variant="ghost"
+          onClick={() => {
+            setResults(null)
+            clearSession()
+          }}
+          className="btn btn-secondary flex items-center gap-2 px-4 py-3"
+        >
+          Reset
+        </Button>
+      )}
+      <Button
+        variant="ghost"
+        onClick={triggerSimulation}
+        disabled={isSimulating}
+        className="btn btn-primary flex items-center gap-2 px-6 py-3 text-lg"
+      >
+        {isSimulating ? (
+          <span className="loading loading-spinner loading-sm" />
+        ) : (
+          <Play size={20} fill="currentColor" />
+        )}
+        {results ? 'Run Again' : 'Start Full Interaction'}
+      </Button>
+    </div>
+  )
+
+  const runResults = (
+    <>
+      {/* Summary (appears after simulation) */}
+      {results && (
+        <TLSSummary
+          events={results.trace || []}
+          status={results.status === 'success' ? 'success' : 'failed'}
+          mTLSEnabled={(runInputs?.serverConfig ?? serverConfig).verifyClient ?? false}
+        />
+      )}
+
+      {/* Detailed Results */}
+      <TLSNegotiationResults />
+
+      {/* Complete Module — shown after a successful simulation */}
+      {results?.status === 'success' && (
+        <div className="flex justify-end">
+          <Button
+            variant="gradient"
+            onClick={() => {
+              markStepComplete(MODULE_ID, 'simulate')
+              updateModuleProgress(MODULE_ID, { status: 'completed' })
+            }}
+            className="px-6 py-3 min-h-[44px] font-bold rounded-lg transition-colors"
+          >
+            Complete Module
+          </Button>
         </div>
       )}
-      exercises={(api) => (
-        <>
-          <TLSExercises onNavigateToSimulate={() => api.goToWorkshop()} />
-          <div className="mt-6">
-            <TLSConfigGenerator />
+    </>
+  )
+
+  const renderWorkshopStep = (index: number, configKey: number) => {
+    const stepId = TLS_PARTS[index]?.id
+    switch (stepId) {
+      case 'simulate':
+        return (
+          <div className="space-y-6" data-workshop-step="simulate" key={`simulate-${configKey}`}>
+            {runControls}
+            {runResults}
           </div>
-        </>
-      )}
-      workshop={
-        <>
-          <div className="space-y-6">
+        )
+      case 'config':
+        return (
+          <div className="space-y-6" data-workshop-step="config" key={`config-${configKey}`}>
             <TLSSimulatorCapabilities />
-
-            {/* Simulation Controls */}
-            <div className="flex justify-end gap-3" data-workshop-step="simulate">
-              {results && (
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    setResults(null)
-                    clearSession()
-                  }}
-                  className="btn btn-secondary flex items-center gap-2 px-4 py-3"
-                >
-                  Reset
-                </Button>
-              )}
-              <Button
-                variant="ghost"
-                onClick={triggerSimulation}
-                disabled={isSimulating}
-                className="btn btn-primary flex items-center gap-2 px-6 py-3 text-lg"
-              >
-                {isSimulating ? (
-                  <span className="loading loading-spinner loading-sm" />
-                ) : (
-                  <Play size={20} fill="currentColor" />
-                )}
-                {results ? 'Run Again' : 'Start Full Interaction'}
-              </Button>
-            </div>
-
-            {/* Config Panels */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6" data-workshop-step="config">
+            {runControls}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <TLSClientPanel />
               <TLSServerPanel />
             </div>
-
-            {/* Summary (appears after simulation) */}
-            {results && (
-              <TLSSummary
-                events={results.trace || []}
-                status={results.status === 'success' ? 'success' : 'failed'}
-                mTLSEnabled={(runInputs?.serverConfig ?? serverConfig).verifyClient ?? false}
-              />
-            )}
-
-            {/* Detailed Results */}
-            <TLSNegotiationResults />
-
+            {runResults}
+          </div>
+        )
+      case 'comparison':
+        return (
+          <div data-workshop-step="comparison" key={`comparison-${configKey}`}>
+            <TLSComparisonTable />
+          </div>
+        )
+      case 'hsm-demo':
+        return (
+          <div className="space-y-6" data-workshop-step="hsm-demo" key={`hsm-demo-${configKey}`}>
             {/* HSM-Backed Server — Live PKCS#11 Demo */}
-            <div className="space-y-3" data-workshop-step="hsm-demo">
+            <div className="space-y-3">
               <h3 className="text-base font-semibold text-foreground">
                 Captured TLS CertificateVerify — construct and verify
               </h3>
@@ -459,57 +484,76 @@ export const TLSBasicsModule: React.FC = () => {
                 </div>
               )}
             </div>
-
-            {/* Comparison Table */}
-            <div className="mt-6" data-workshop-step="comparison">
-              <TLSComparisonTable />
-            </div>
-
-            {/* Quantum downgrade attack: normal, attacked and defended connections */}
-            <div className="mt-6" data-workshop-step="downgrade">
-              <TLSDowngradeScenario />
-            </div>
-
-            {/* Complete Module — shown after a successful simulation */}
-            {results?.status === 'success' && (
-              <div className="flex justify-end">
-                <Button
-                  variant="gradient"
-                  onClick={() => {
-                    markStepComplete(MODULE_ID, 'simulate')
-                    updateModuleProgress(MODULE_ID, { status: 'completed' })
-                  }}
-                  className="px-6 py-3 min-h-[44px] font-bold rounded-lg transition-colors"
-                >
-                  Complete Module
-                </Button>
+            {hsm.isReady && (
+              <div className="space-y-4">
+                <Pkcs11LogPanel
+                  log={hsm.log}
+                  onClear={hsm.clearLog}
+                  defaultOpen={true}
+                  title="PKCS#11 Call Log — Captured CertificateVerify Checks"
+                  emptyMessage="Run the captured verification example to inspect its calls."
+                  filterFns={TLS_HSM_OPERATIONS}
+                />
+                {hsm.keys.length > 0 && (
+                  <HsmKeyInspector
+                    title="Imported sample public keys"
+                    timestampLabel="Imported"
+                    keys={hsm.keys}
+                    moduleRef={hsm.moduleRef}
+                    hSessionRef={hsm.hSessionRef}
+                    onRemoveKey={(key: HsmKey) => hsm.removeKey(key.handle)}
+                  />
+                )}
               </div>
             )}
           </div>
-          {hsm.isReady && (
-            <div className="space-y-4 mt-6">
-              <Pkcs11LogPanel
-                log={hsm.log}
-                onClear={hsm.clearLog}
-                defaultOpen={true}
-                title="PKCS#11 Call Log — Captured CertificateVerify Checks"
-                emptyMessage="Run the captured verification example to inspect its calls."
-                filterFns={TLS_HSM_OPERATIONS}
-              />
-              {hsm.keys.length > 0 && (
-                <HsmKeyInspector
-                  title="Imported sample public keys"
-                  timestampLabel="Imported"
-                  keys={hsm.keys}
-                  moduleRef={hsm.moduleRef}
-                  hSessionRef={hsm.hSessionRef}
-                  onRemoveKey={(key: HsmKey) => hsm.removeKey(key.handle)}
-                />
-              )}
-            </div>
-          )}
+        )
+      case 'downgrade':
+        // Quantum downgrade attack: normal, attacked and defended connections
+        return (
+          <div data-workshop-step="downgrade" key={`downgrade-${configKey}`}>
+            <TLSDowngradeScenario />
+          </div>
+        )
+      default:
+        return null
+    }
+  }
+
+  return (
+    <ModuleShell
+      manifest={manifest}
+      title="TLS 1.3 Basics"
+      description="Learn about TLS 1.3, configure handshake parameters, and explore PQC migration trade-offs."
+      learn={(api) => <TLSIntroduction onNavigateToSimulate={() => api.goToWorkshop()} />}
+      visual={(api) => (
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            The quantum downgrade attack scenario is now the last step of the Workshop.{' '}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 px-2 text-sm text-primary"
+              onClick={() => api.goToWorkshop(DOWNGRADE_STEP_INDEX)}
+            >
+              Open the downgrade attack scenario
+            </Button>
+          </p>
+          <ModuleVisualTab moduleId={MODULE_ID} />
+        </div>
+      )}
+      exercises={(api) => (
+        <>
+          <TLSExercises onNavigateToSimulate={() => api.goToWorkshop()} />
+          <div className="mt-6">
+            <TLSConfigGenerator />
+          </div>
         </>
-      }
+      )}
+      workshopParts={TLS_PARTS}
+      renderWorkshopStep={renderWorkshopStep}
+      onReset={resetWorkshopState}
     />
   )
 }

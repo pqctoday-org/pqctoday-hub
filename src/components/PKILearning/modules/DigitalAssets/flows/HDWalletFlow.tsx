@@ -192,7 +192,7 @@ const KeyDerivationTree: React.FC<KeyDerivationTreeProps> = ({ leaves }) => {
 // ──────────────────────────────────────────────────────────────────────────────
 
 interface HDWalletFlowProps {
-  onBack: () => void
+  onBack?: () => void
   onComplete?: () => void
 }
 
@@ -819,7 +819,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
         />
       )}
 
-      <p className="text-[11px] text-muted-foreground/70 text-center pt-4">
+      <p className="text-[11px] text-muted-foreground text-center pt-4">
         Educational browser sandbox — mnemonics, seeds, and derived keys generated here are not for
         production wallets or real funds.
       </p>

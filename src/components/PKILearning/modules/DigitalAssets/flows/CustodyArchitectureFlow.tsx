@@ -35,7 +35,7 @@ import {
 import { Button } from '@/components/ui/button'
 
 interface CustodyArchitectureFlowProps {
-  onBack: () => void
+  onBack?: () => void
   onComplete?: () => void
 }
 

@@ -2,7 +2,8 @@
 import { test, expect } from './fixtures/blockAnalytics'
 
 for (const { route, width, useHsm } of [
-  { route: '/learn/mls-group-messaging?tab=workshop', width: 390, useHsm: false },
+  // The message-encryption tool is the third step of the Learn workshop.
+  { route: '/learn/mls-group-messaging?tab=workshop&step=2', width: 390, useHsm: false },
   { route: '/playground/mls-group-messaging', width: 1280, useHsm: true },
 ]) {
   test(`${route}: receive the same application content under matching and mismatched contexts`, async ({

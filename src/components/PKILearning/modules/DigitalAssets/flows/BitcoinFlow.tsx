@@ -21,7 +21,7 @@ import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 
 interface BitcoinFlowProps {
-  onBack: () => void
+  onBack?: () => void
   onComplete?: () => void
 }
 

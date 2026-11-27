@@ -28,6 +28,11 @@ for (const width of [1280, 390]) {
             : `/playground/${network}-flow`
         )
         await expect(page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible()
+        // On the Learn page the chain's own Next step sits beside the workshop's; scope to the chain.
+        const chain =
+          entry === 'Learn'
+            ? page.locator(`[data-workshop-step="${network}"]`)
+            : page.locator('body')
         const bitcoin = network === 'bitcoin'
         const result = page.getByLabel('Command output')
         for (const action of [
@@ -41,7 +46,7 @@ for (const width of [1280, 390]) {
           bitcoin ? 'Sign Transaction' : 'Sign Message',
         ]) {
           await page.getByRole('button', { name: action, exact: true }).press('Enter')
-          await page.getByRole('button', { name: 'Next step', exact: true }).press('Enter')
+          await chain.getByRole('button', { name: 'Next step', exact: true }).press('Enter')
         }
 
         const verify = page.getByRole('button', { name: 'Verify Signature', exact: true })

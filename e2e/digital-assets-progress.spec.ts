@@ -17,14 +17,16 @@ for (const width of [1280, 390]) {
       )
     })
     await page.goto('/learn/digital-assets?tab=workshop')
-    const bitcoin = page.getByRole('button', { name: /^Bitcoin secp256k1/ })
-    const custody = page.getByRole('button', { name: /^Custody Architecture Wallet tiers/ })
-    await bitcoin.click()
-    await page.getByRole('button', { name: /Back to Chain Selection/ }).click()
-    await expect(bitcoin).not.toContainText('Completed')
+    // One workshop step per chain; the strip says which chains are done.
+    const strip = page.getByRole('list', { name: 'Workshop steps' })
+    const bitcoin = strip.getByRole('listitem').filter({ hasText: 'Bitcoin Flow' })
+    const custody = strip.getByRole('listitem').filter({ hasText: 'Custody Architecture' })
+    await expect(page.locator('[data-workshop-step="bitcoin"]')).toBeVisible()
+    await expect(bitcoin).not.toContainText('(done)')
 
-    await custody.click()
-    const steps = page.getByRole('button', { name: /^Transaction step \d+$/ })
+    await custody.getByRole('button').click()
+    const chain = page.locator('[data-workshop-step="custody-architecture"]')
+    const steps = chain.getByRole('button', { name: /^Transaction step \d+$/ })
     await expect(steps.first()).toBeVisible()
     expect(
       await steps.evaluateAll((buttons) =>
@@ -34,16 +36,16 @@ for (const width of [1280, 390]) {
         })
       )
     ).toBe(true)
-    const complete = page.getByRole('button', { name: 'Complete', exact: true })
+    const complete = chain.getByRole('button', { name: 'Complete', exact: true })
     await steps.last().click()
     await expect(complete).toBeDisabled()
     for (const step of await steps.all()) await step.click()
     await expect(complete).toBeEnabled()
     await complete.click()
-    await expect(custody).toContainText('Completed')
-    await expect(bitcoin).not.toContainText('Completed')
+    await expect(custody).toContainText('(done)')
+    await expect(bitcoin).not.toContainText('(done)')
     await page.reload()
-    await expect(custody).toContainText('Completed')
+    await expect(custody).toContainText('(done)')
 
     const unrelated = JSON.stringify({
       state: { files: [{ name: 'unrelated-session.txt', content: 'Retain this sample.' }] },
@@ -51,8 +53,8 @@ for (const width of [1280, 390]) {
     })
     await page.evaluate((value) => localStorage.setItem('openssl-studio-storage', value), unrelated)
     page.once('dialog', (dialog) => dialog.accept())
-    await page.getByRole('button', { name: 'Reset module progress', exact: true }).click()
-    await expect(custody).not.toContainText('Completed')
+    await page.getByRole('button', { name: 'Start over', exact: true }).click()
+    await expect(custody).not.toContainText('(done)')
     expect(await page.evaluate(() => localStorage.getItem('openssl-studio-storage'))).toBe(
       unrelated
     )
@@ -73,8 +75,12 @@ test('Bitcoin records completion after the live signing and verification journey
     )
   })
   await page.goto('/learn/digital-assets?tab=workshop')
-  const bitcoin = page.getByRole('button', { name: /^Bitcoin secp256k1/ })
-  await bitcoin.click()
+  // The chain's own Next step and Finish sit beside the workshop's; scope to the chain.
+  const chain = page.locator('[data-workshop-step="bitcoin"]')
+  const bitcoin = page
+    .getByRole('list', { name: 'Workshop steps' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Bitcoin Flow' })
   await expect(page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible({
     timeout: 20_000,
   })
@@ -88,11 +94,13 @@ test('Bitcoin records completion after the live signing and verification journey
     'Visualize Message',
     'Sign Transaction',
   ]) {
-    await page.getByRole('button', { name: action, exact: true }).click()
-    await page.getByRole('button', { name: 'Next step', exact: true }).click()
+    await chain.getByRole('button', { name: action, exact: true }).click()
+    await chain.getByRole('button', { name: 'Next step', exact: true }).click()
   }
-  await page.getByRole('button', { name: 'Verify Signature', exact: true }).click()
+  await chain.getByRole('button', { name: 'Verify Signature', exact: true }).click()
   await expect(page.getByText('Original sample signature verified.').first()).toBeVisible()
-  await page.getByRole('button', { name: 'Finish', exact: true }).click()
-  await expect(bitcoin).toContainText('Completed')
+  await chain.getByRole('button', { name: 'Finish', exact: true }).click()
+  // Finishing a chain records it and opens the next chain's step.
+  await expect(bitcoin).toContainText('(done)')
+  await expect(page.locator('[data-workshop-step="ethereum"]')).toBeVisible()
 })

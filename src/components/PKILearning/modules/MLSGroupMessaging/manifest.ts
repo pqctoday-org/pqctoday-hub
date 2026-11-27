@@ -18,6 +18,8 @@ const manifest: ModuleManifest = {
   workshopSteps: [
     { id: 'treekem', label: 'TreeKEM Ratchet Tree Visualizer' },
     { id: 'provider-arch', label: 'OpenMLS ↔ PKCS#11 Provider Architecture' },
+    { id: 'crypto-operations', label: 'Live MLS crypto primitives' },
+    { id: 'reinitialization', label: 'Check a proposed group reinitialization' },
   ],
   startHere: {
     step: 'treekem',
