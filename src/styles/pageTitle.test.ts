@@ -35,7 +35,6 @@ describe('page-title style', () => {
     ['src/components/Revisions/RevisionsView.tsx', /titleClassName="page-title"/],
     ['src/components/Explore/ExploreView.tsx', /titleClassName="page-title"/],
     ['src/components/About/AboutView.tsx', /titleClassName="page-title"/],
-    ['src/components/Mobile/screens/MobileAboutView.tsx', /<h1 className="page-title"/],
     ['src/components/Mobile/screens/MobilePlaygroundView.tsx', /<h1 className="page-title"/],
     // The Business tools grid is also the phone list.
     ['src/components/BusinessCenter/BusinessToolsGrid.tsx', /titleClassName="page-title"/],

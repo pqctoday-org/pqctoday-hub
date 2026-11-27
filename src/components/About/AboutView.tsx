@@ -22,17 +22,17 @@ import { ExecutiveAboutSummary } from './ExecutiveAboutSummary'
 import { useIsEmbedded } from '../../embed/EmbedProvider'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { logAboutOutboundLink } from '@/utils/analytics'
-import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { useScrollToHash } from '@/hooks/useScrollToHash'
-import { MobileAboutView } from '@/components/Mobile/screens/MobileAboutView'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { cn } from '@/lib/utils'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import { PageHeader, ProseBlock, StatTiles, roleButtonClass } from '@/components/grammar'
 import { MODULE_COUNT, TOOL_COUNT, CATALOG_COUNT, PATENT_COUNT } from './aboutCounts'
 
 export function AboutView() {
   const { hash } = useLocation()
-  const isMobileShell = useIsMobileShell()
   const isEmbedded = useIsEmbedded()
+  const isMobileShell = useIsMobileShell()
   const isExecutive = usePersonaStore((s) => s.selectedPersona) === 'executive'
   const containerRef = useRef<HTMLDivElement>(null)
   // /about#about-<slug> links: scroll the section into view once it renders.
@@ -62,15 +62,6 @@ export function AboutView() {
     node.addEventListener('click', handler)
     return () => node.removeEventListener('click', handler)
   }, [])
-
-  // Placed after every hook above (React rules; the desktop-only ones just
-  // run and are discarded) but before the desktop JSX — a pure early return
-  // with zero risk to the flag-off path (Rule 1). AboutView is never
-  // simulation-embedded (no widget under shared/widgets imports it), so
-  // unlike Threats/Library this needs no simEmbed-equivalent guard.
-  if (isMobileShell) {
-    return <MobileAboutView />
-  }
 
   const sections: { slug: string; heading: string; node: React.ReactNode; show?: boolean }[] = [
     {
@@ -119,7 +110,14 @@ export function AboutView() {
   ]
 
   return (
-    <div ref={containerRef} className="mx-auto flex max-w-6xl flex-col gap-6 md:gap-8">
+    // The phone shell gives a page no side margin of its own, so the page brings its gutter.
+    <div
+      ref={containerRef}
+      className={cn(
+        'mx-auto flex max-w-6xl flex-col gap-6 md:gap-8',
+        isMobileShell && 'px-4 pb-4 pt-4'
+      )}
+    >
       <PageHeader
         title="About PQC Today"
         titleClassName="page-title"

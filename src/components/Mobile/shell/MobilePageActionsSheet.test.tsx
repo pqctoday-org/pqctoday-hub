@@ -72,7 +72,7 @@ describe('MobilePageActionsSheet', () => {
     expect(useRightPanelStore.getState().isOpen).toBe(false)
   })
 
-  it('closes and navigates to /about when About is tapped — real bug fix 2026-08-23: this was the only nav path to MobileAboutView.tsx', () => {
+  it('closes and navigates to /about when About is tapped — real bug fix 2026-08-23: this was the only nav path to the About page', () => {
     const onClose = vi.fn()
     renderSheet('/assess', onClose)
     fireEvent.click(screen.getByText('About'))

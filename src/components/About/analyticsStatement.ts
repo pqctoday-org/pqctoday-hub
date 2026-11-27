@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * What the About page says about analytics and where your data goes, in one place.
- * The desktop About (DataPrivacySection) and the phone About (MobileAboutView) both
- * build their text from these sentences, so the two cannot say different things.
+ * The About page (DataPrivacySection) builds its text from these sentences, on a phone and a
+ * laptop alike, so the page cannot say two things.
  *
  * The /terms page and TERMS.md carry their own wording of the same facts (section 10,
  * held identical to each other by termsParity.test.tsx). When a fact here changes,
