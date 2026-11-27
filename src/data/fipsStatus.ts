@@ -35,11 +35,29 @@ export function fipsFirstSentence(text: string | undefined | null): string {
  */
 export function fipsChipText(item: {
   fipsStatus?: FipsStatus
+  fipsStatusNote?: string
   fipsValidated?: string
-}): { text: string; partial: boolean } | null {
-  if (item.fipsStatus) return { text: item.fipsStatus, partial: false }
+}): { text: string; partial: boolean; note?: string } | null {
+  if (item.fipsStatus)
+    return {
+      text: item.fipsStatus,
+      partial: false,
+      ...(item.fipsStatusNote ? { note: item.fipsStatusNote } : {}),
+    }
   const first = fipsFirstSentence(item.fipsValidated)
   return first ? { text: `${first} …`, partial: true } : null
+}
+
+/** The record viewer's key facts for a product's FIPS status: the word, and the whole "via module" note when there is one. */
+export function fipsViewerFacts(item: {
+  fipsStatus?: FipsStatus
+  fipsStatusNote?: string
+}): { key: string; value: string; full?: boolean }[] {
+  const out: { key: string; value: string; full?: boolean }[] = []
+  if (item.fipsStatus) out.push({ key: 'fips_status', value: item.fipsStatus })
+  if (item.fipsStatus && item.fipsStatusNote)
+    out.push({ key: 'fips_status_note', value: item.fipsStatusNote, full: true })
+  return out
 }
 
 /** The registry chip for a status (category pills take any text, so the registry stays at ten families). */

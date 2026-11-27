@@ -5,6 +5,7 @@ import {
   fipsChipText,
   fipsFirstSentence,
   fipsStatusChip,
+  fipsViewerFacts,
   parseFipsStatus,
 } from './fipsStatus'
 import { softwareData } from './migrateData'
@@ -45,6 +46,21 @@ describe('FIPS status (UX grammar D8)', () => {
     expect(fipsChipText({ fipsValidated: '   ' })).toBeNull()
     expect(fipsChipText({})).toBeNull()
     expect(fipsFirstSentence('One. Two.')).toBe('One.')
+  })
+
+  it('carries the via-module note beside the status, and the viewer shows it in full', () => {
+    const note = 'via module: QASM Cryptographic Module (CMVP #5497)'
+    expect(fipsChipText({ fipsStatus: 'Validated', fipsStatusNote: note })).toEqual({
+      text: 'Validated',
+      partial: false,
+      note,
+    })
+    expect(fipsViewerFacts({ fipsStatus: 'Validated', fipsStatusNote: note })).toEqual([
+      { key: 'fips_status', value: 'Validated' },
+      { key: 'fips_status_note', value: note, full: true },
+    ])
+    expect(fipsViewerFacts({ fipsStatusNote: note })).toEqual([]) // a note with no status shows nothing
+    expect(fipsViewerFacts({})).toEqual([])
   })
 
   it('the loaded catalogue handles an empty column: every product has a word or none', () => {

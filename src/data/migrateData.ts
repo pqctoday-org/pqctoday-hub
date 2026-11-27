@@ -42,6 +42,8 @@ interface RawSoftwareItem {
   fips_validated: string
   /** Added 2026-11-26 (UX grammar D8): Validated, Algorithm only (CAVP), In process, None or Not stated. */
   fips_status?: string
+  /** Added 2026-11-26: "via module: <module> (CMVP #n)" when the product runs on a certified module. */
+  fips_status_note?: string
   pqc_migration_priority: string
   primary_platforms: string
   target_industries: string
@@ -189,6 +191,7 @@ function toSoftwareItem(row: RawSoftwareItem): SoftwareItem {
     releaseDate: row.release_date,
     fipsValidated: row.fips_validated,
     fipsStatus: parseFipsStatus(row.fips_status),
+    fipsStatusNote: row.fips_status_note?.trim() || undefined,
     pqcMigrationPriority: row.pqc_migration_priority,
     primaryPlatforms: row.primary_platforms,
     targetIndustries: row.target_industries,

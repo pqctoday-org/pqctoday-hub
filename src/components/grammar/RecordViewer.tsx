@@ -22,6 +22,8 @@ export interface ViewerFact {
   /** A field key: it is shown through the label dictionary (D6), so `OrgName` reads "Issued by". */
   key: string
   value: string
+  /** Show the whole value, not one sentence (a "via module" note names its module and certificate number). */
+  full?: boolean
 }
 
 export interface ViewerRecord {
@@ -250,7 +252,7 @@ export function RecordViewer({
             {R.facts.map((f) => (
               <React.Fragment key={f.key}>
                 <dt className="type-eyebrow">{labelFor(f.key)}</dt>
-                <dd>{firstSentence(f.value)}</dd>
+                <dd>{f.full ? f.value : firstSentence(f.value)}</dd>
               </React.Fragment>
             ))}
           </dl>
