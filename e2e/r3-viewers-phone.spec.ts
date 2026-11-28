@@ -48,12 +48,16 @@ async function noSpill(page: Page) {
 async function expectBottomSheet(page: Page) {
   const sheet = page.getByRole('complementary', { name: /^Record:/ })
   await expect(sheet).toBeVisible({ timeout: 30_000 })
-  const box = await sheet.boundingBox()
-  const bar = await page.locator('[data-mobile-bottom-bar]').boundingBox()
-  expect(box).not.toBeNull()
-  expect(bar).not.toBeNull()
-  expect(box!.height).toBeLessThanOrEqual(sheetCap + 1)
-  expect(box!.y + box!.height).toBeLessThanOrEqual(bar!.y + 1)
+  // The sheet can be visible a moment before its record and the bottom bar finish laying out
+  // (seen on slower CI runners), so the size check is retried until the layout settles.
+  await expect(async () => {
+    const box = await sheet.boundingBox()
+    const bar = await page.locator('[data-mobile-bottom-bar]').boundingBox()
+    expect(box).not.toBeNull()
+    expect(bar).not.toBeNull()
+    expect(box!.height).toBeLessThanOrEqual(sheetCap + 1)
+    expect(box!.y + box!.height).toBeLessThanOrEqual(bar!.y + 1)
+  }).toPass({ timeout: 15_000 })
   return sheet
 }
 

@@ -31,7 +31,8 @@ permissions:
 jobs:
   pr-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # Measured 28 Nov 2026 (4.229.0): 20 minutes green, 23 with retries, so 25 was too close.
+    timeout-minutes: 35
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
