@@ -627,6 +627,8 @@ export function FilterRow({
 /* ------------------------------------------------------------------ F Record row */
 
 export interface RecordRowProps {
+  /** The full row a guided workshop scrolls into view. */
+  workshopTarget?: string
   /** The record's tag: the single ID. */
   tag: string
   title: string
@@ -687,6 +689,7 @@ export function TagChip({ children }: { children: React.ReactNode }) {
  * The whole row opens the viewer: Enter or click. Rows keep `data-record-tag` so focus can return to them.
  */
 export function RecordRow({
+  workshopTarget,
   tag,
   title,
   titleFromSummary,
@@ -715,6 +718,7 @@ export function RecordRow({
   const line2 = [...(meta ?? []).slice(0, metaLimit), ...(summary ? [summary] : [])]
   return (
     <li
+      data-workshop-target={workshopTarget}
       className={cn(
         (leading || trailing) && 'flex items-center gap-2',
         own &&

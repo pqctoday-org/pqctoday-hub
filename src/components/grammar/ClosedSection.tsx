@@ -17,6 +17,7 @@ import { Heading, HeadingLevelBelow, useHeadingLevel } from './headingLevel'
 export interface ClosedSectionProps {
   /** The address anchor (`#<id>`) and the section's marker. */
   id: string
+  workshopTarget?: string
   title: string
   /** One line on what the section holds ("Exposure clocks for each sector"). */
   summary?: React.ReactNode
@@ -54,6 +55,7 @@ function useHashOpens(id: string): boolean {
 
 export function ClosedSection({
   id,
+  workshopTarget,
   title,
   summary,
   count,
@@ -90,6 +92,7 @@ export function ClosedSection({
         {/* eslint-disable-next-line no-restricted-syntax -- the whole row is the control */}
         <button
           type="button"
+          data-workshop-target={workshopTarget}
           aria-expanded={open}
           aria-controls={panelId}
           onClick={toggle}

@@ -108,6 +108,7 @@ export function ShapeSections({ sections }: { sections?: ShapeSection[] }) {
 
 export interface ActiveFilter {
   id: string
+  targetId?: string
   /** "Type: Standard" */
   label: string
   onClear: () => void
@@ -129,7 +130,7 @@ export function ActiveFilters({ filters, onClearAll }: ActiveFiltersProps) {
       className="flex flex-wrap items-center gap-2"
     >
       {filters.map((f) => (
-        <FacetPill key={f.id} label={f.label} pressed onToggle={f.onClear} />
+        <FacetPill key={f.id} label={f.label} targetId={f.targetId} pressed onToggle={f.onClear} />
       ))}
       <RoleButton emphasis="quiet" dense onClick={onClearAll}>
         Clear filters

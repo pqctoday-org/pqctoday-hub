@@ -987,6 +987,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
     activeChips.push({
       id: 'country',
       label: `Country: ${countryFilter}`,
+      targetId: `timeline-toc-${countryFilter}`,
       onClear: () => setCountry(null),
     })
   if (viewParams.phase !== 'All')

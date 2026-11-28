@@ -2049,6 +2049,11 @@
               "selector": "[data-workshop-target=\"compliance-tab-foryou\"]"
             },
             {
+              "tMs": 9708,
+              "kind": "expand-section",
+              "selector": "[data-workshop-target=\"compliance-role-view\"]"
+            },
+            {
               "tMs": 9958,
               "kind": "caption",
               "text": "For You — your personalised compliance view, computed from your persona context."
@@ -2216,11 +2221,11 @@
           },
           "tasks": [
             "Re-open FIN-001 BIS Project Leap",
-            "Open FIN-004 HSM backup key extraction",
+            "Open FIN-003 on financial stability and long-lived financial data",
             "Open FIN-005 FS-ISAC sector-readiness warning"
           ],
           "expectedOutput": "You can recite the three U.S.-relevant FIN threats in one minute.",
-          "narration": "In a U.S. context, the BIS Project Leap test on TARGET2 is a preview of what FedWire and CHIPS will face. FIN-004 explains why your domestic HSM fleet is on the timeline regardless of your application stack. FIN-005 is the FS-ISAC warning that, by their measurement, the sector is short of resources to hit 2030.",
+          "narration": "In a U.S. context, the BIS Project Leap test on TARGET2 is a preview of what FedWire and CHIPS will face. FIN-003 explains why financial data captured today can still be exposed years later. FIN-005 is the FS-ISAC warning that, by their measurement, the sector is short of resources to hit 2030.",
           "cues": [
             {
               "tMs": 0,
@@ -2248,12 +2253,12 @@
             {
               "tMs": 62529,
               "kind": "caption",
-              "text": "F I N 004. Your domestic HSM fleet is on the timeline regardless of your application stack."
+              "text": "F I N 003. BIS Papers number 149 explains why the confidentiality lifetime of financial records matters."
             },
             {
               "tMs": 70629,
               "kind": "spotlight",
-              "selector": "[data-workshop-target=\"threats-toc-FIN-004\"]"
+              "selector": "[data-workshop-target=\"threats-toc-FIN-003\"]"
             },
             {
               "tMs": 125629,
@@ -2420,6 +2425,11 @@
               "tMs": 9172,
               "kind": "click",
               "selector": "[data-workshop-target=\"compliance-tab-foryou\"]"
+            },
+            {
+              "tMs": 9422,
+              "kind": "expand-section",
+              "selector": "[data-workshop-target=\"compliance-role-view\"]"
             },
             {
               "tMs": 9672,
@@ -2799,6 +2809,11 @@
               "selector": "[data-workshop-target=\"compliance-tab-foryou\"]"
             },
             {
+              "tMs": 10708,
+              "kind": "expand-section",
+              "selector": "[data-workshop-target=\"compliance-role-view\"]"
+            },
+            {
               "tMs": 11458,
               "kind": "caption",
               "text": "For You — your personalised compliance view, computed from your persona context."
@@ -2954,7 +2969,7 @@
           "region": "AU",
           "title": "Threats with Australian urgency framing",
           "estMinutes": 3,
-          "whyItMatters": "Same FIN- threats, different countdown. By 2030, ISM-1917 makes most of these threats compliance failures, not just risk items.",
+          "whyItMatters": "Australian banks can use the same finance records to examine payment-system migration, long-lived financial data, and sector readiness.",
           "page": {
             "route": "/threats",
             "query": {
@@ -2963,16 +2978,16 @@
           },
           "tasks": [
             "Open FIN-001 BIS Project Leap",
-            "Open FIN-004 HSM backup key extraction",
+            "Open FIN-003 on financial stability and long-lived financial data",
             "Open FIN-005 FS-ISAC sector-readiness warning"
           ],
-          "expectedOutput": "Three threats reviewed under 2030-deadline pressure.",
-          "narration": "In Australia, these stop being threats and become compliance gates. After end-2030, an HSM fleet that still wraps backup keys with RSA is non-compliant under ISM-1917. The FS-ISAC sector readiness warning applies, with the additional dimension that you have five years less than your U.S. peers to act.",
+          "expectedOutput": "Three finance records reviewed in the context of Australian migration planning.",
+          "narration": "Start with the Project Leap payment-system trial. FIN-003 summarizes the BIS analysis of financial stability and the risk to sensitive financial records captured today. FIN-005 reports the sector readiness concerns raised by FS-ISAC.",
           "cues": [
             {
               "tMs": 3000,
               "kind": "caption",
-              "text": "In Australia, these stop being threats — they become compliance gates after end-2030."
+              "text": "For an Australian bank, start with the payment-system migration trial in Project Leap."
             },
             {
               "tMs": 10672,
@@ -2987,17 +3002,17 @@
             {
               "tMs": 64672,
               "kind": "caption",
-              "text": "F I N 004. A hardware security module fleet wrapping backup keys with RSA is non-compliant under ASD I S M 1917 by 2030."
+              "text": "F I N 003. BIS Papers number 149 examines the risk that sensitive financial records captured today could be decrypted later."
             },
             {
               "tMs": 74844,
               "kind": "click",
-              "selector": "[data-workshop-target=\"threats-toc-FIN-004\"]"
+              "selector": "[data-workshop-target=\"threats-toc-FIN-003\"]"
             },
             {
               "tMs": 129844,
               "kind": "caption",
-              "text": "FIN-005: FS-ISAC warns the sector is short of resources — and you have five fewer years than U.S. peers."
+              "text": "F I N 005. FS-ISAC describes gaps in the resources financial institutions have assigned to migration."
             },
             {
               "tMs": 138873,

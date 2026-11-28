@@ -486,7 +486,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
   )
 
   return (
-    <>
+    <div data-workshop-target="section-algorithm-transition">
       <DataTable
         title="Algorithm transition"
         aside={sortTool}
@@ -558,6 +558,6 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
         feedbackCategory="algorithm-endorsement"
         pagePath="/algorithms"
       />
-    </>
+    </div>
   )
 }

@@ -243,6 +243,7 @@ export function ForYouTab({
   const sections: ShapeSection[] = [
     {
       id: 'your-view',
+      workshopTarget: 'compliance-role-view',
       title: persona ? `${PERSONAS[persona].label} view` : 'Your view',
       summary: 'The blocks tuned to your role: deadlines, jurisdictions, reasoning, evidence',
       defaultOpen: isEmpty,

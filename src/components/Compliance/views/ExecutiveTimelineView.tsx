@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { useWorkshopStore } from '@/store/useWorkshopStore'
 import { tierGroups } from './forYouSelection'
 import { useMemo } from 'react'
 import { CardGrid } from '@/components/grammar'
@@ -53,6 +54,7 @@ export function ExecutiveTimelineView({
   const { profile, isEmpty, frameworks, library, threats, timeline, derivedFrameworks } =
     useApplicabilityWithPaths(profileOverride)
 
+  const inWorkshop = useWorkshopStore((state) => state.mode !== 'idle')
   const grouped = useMemo(() => tierGroups(frameworks), [frameworks])
   const linkedTimeline = useMemo(
     () => linkTimelineToFrameworks(timeline, frameworks),
@@ -93,8 +95,18 @@ export function ExecutiveTimelineView({
       emptyText:
         'No domestic regulator framework matched — your country may not author its own PQC mandate yet.',
     },
-    { title: 'Relevant / recognized', sectionId: 'frameworks-recognized', results: recognized },
-    { title: 'Cross-border', sectionId: 'frameworks-crossborder', results: crossBorder },
+    {
+      title: 'Relevant / recognized',
+      sectionId: 'frameworks-recognized',
+      results: recognized,
+      emptyText: inWorkshop ? 'No recognized frameworks matched this profile.' : undefined,
+    },
+    {
+      title: 'Cross-border',
+      sectionId: 'frameworks-crossborder',
+      results: crossBorder,
+      emptyText: inWorkshop ? 'No cross-border frameworks matched this profile.' : undefined,
+    },
     { title: 'Advisory', sectionId: 'frameworks-advisory', results: advisory },
   ]
 

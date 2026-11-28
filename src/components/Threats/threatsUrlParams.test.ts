@@ -49,6 +49,9 @@ describe('threatsUrlParams', () => {
       { industry: 'Hardware Security Modules' },
     ]
     expect(resolveIndustryParam('finance & banking', rows)).toEqual(['Finance & Banking'])
+    expect(resolveIndustryParam('Financial Services / Banking', rows)).toEqual([
+      'Finance & Banking',
+    ])
     // Old labels the page renamed (ruling R3) still land on the new label.
     for (const old of [
       'Critical Infrastructure',

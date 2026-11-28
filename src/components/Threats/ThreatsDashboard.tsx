@@ -1132,13 +1132,22 @@ export const ThreatsDashboard: React.FC<{
   const tierOf = (t: ThreatItem) => SHOR_TIER_DEFS[getShorTier(t)]
 
   // ── One list, two ways to show it: the rich rows, and the table with its columns ──
+  const threatRowAttrs = (threat: ThreatItem) => ({
+    'data-deeplink-id': threat.threatId,
+    'data-workshop-target': `threats-toc-${threat.threatId}`,
+  })
   const threatColumns: DataColumn<ThreatItem>[] = [
     {
       key: 'threat',
       header: 'Threat',
       render: (t) => (
         <span className="flex flex-col gap-0.5">
-          <span className="type-body font-semibold break-words">{rowTitle(t)}</span>
+          <span
+            className="type-body font-semibold break-words"
+            data-workshop-target={`threats-card-${t.threatId}`}
+          >
+            {rowTitle(t)}
+          </span>
           <code className="type-code text-muted-foreground">{t.threatId}</code>
           {lensMark(t)}
         </span>
@@ -1220,6 +1229,7 @@ export const ThreatsDashboard: React.FC<{
       tag: t.threatId,
       title: rowTitle(t),
       titleFromSummary: threatTitle(t).fromSummary,
+      workshopTarget: `threats-card-${t.threatId}`,
       before: <Chip family="category" word={isPhone ? 'Threat' : recordType} />,
       // Line 2 is the ID and the industry, then the summary; the source and the date are behind the expand.
       meta: [t.threatId, t.industry],
@@ -1267,7 +1277,7 @@ export const ThreatsDashboard: React.FC<{
         </>
       ),
       actions: bookmarkAction(t),
-      dataAttrs: { 'data-deeplink-id': t.threatId },
+      dataAttrs: threatRowAttrs(t),
     }
   }
 
@@ -1341,7 +1351,7 @@ export const ThreatsDashboard: React.FC<{
         onOpen={openByTag}
         openTag={openTag}
         pageSize={25}
-        rowAttrs={(t) => ({ 'data-deeplink-id': t.threatId })}
+        rowAttrs={threatRowAttrs}
         emptyThing="threats"
         activeFilter={activeFilterWords || undefined}
         onClearFilters={clearAction}
