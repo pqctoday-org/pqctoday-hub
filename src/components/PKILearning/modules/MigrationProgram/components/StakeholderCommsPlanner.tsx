@@ -509,6 +509,9 @@ export const StakeholderCommsPlanner: React.FC<StakeholderCommsPlannerProps> = (
       </div>
 
       <ArtifactBuilder
+        hasDocumentSeed={
+          seedSources.length > 0 || Boolean(effectiveRoadmapOutput?.milestones.length)
+        }
         sampleFill={STAKEHOLDER_COMMS_SAMPLE}
         key={builderKey}
         title="Stakeholder Communications Plan"
