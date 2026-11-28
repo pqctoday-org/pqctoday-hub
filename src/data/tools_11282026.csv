@@ -2,18 +2,18 @@ tool_id,kind,pt_id,version,name,category,order,level,module,sandbox_track,recomm
 cacp-kmip,playground,PT-033,1.0.10,KMIP Control Plane,HSM / PKCS#11,1,advanced,crypto-agility,,developer;architect;researcher,,,,,,K0698;K0874;K1359;K1360;K1363;K1364;S0970,,,,,,,true,data-file
 hsm-capacity,playground,PT-026,2.0.0,HSM Capacity Calculator,HSM / PKCS#11,2,intermediate,pki-workshop,,architect;ops;executive;grc,,,,,,K0697;K0715;K1364;S0495,,,,,,,true,data-file
 hybrid-encrypt,playground,PT-003,1.0.2,Hybrid KEM + ECDH,HSM / PKCS#11,3,intermediate,hybrid-crypto,,developer;architect;researcher,,,,,K1378,K1359;K1364;K1365,,,,,,,false,
-envelope-encrypt,playground,PT-004,1.0.2,Envelope Encryption,HSM / PKCS#11,4,intermediate,kms-pqc,,architect;researcher;ops,,,,,K0876,K0698;K0874;K1358;K1359;K1364;K1378,,,,,,,false,
+envelope-encrypt,playground,PT-004,1.0.3,Envelope Encryption,HSM / PKCS#11,4,intermediate,kms-pqc,,architect;researcher;ops,,,,,K0876,K0698;K0874;K1358;K1359;K1364;K1378,,,,,,,false,
 cloud-kms-key-exchange,playground,PT-034,1.0.1,Cloud KMS Key Exchange,HSM / PKCS#11,5,advanced,kms-pqc,,architect;ops;developer,,,,,,K0698;K0874;K1359;K1364;K1365,,,,,,,false,
 token-migration,playground,PT-005,1.0.2,Multi-Algorithm Signing,HSM / PKCS#11,6,intermediate,iam-pqc,,developer;architect;researcher;ops,,,,,S0970;S0971,K1364;S0658;S0967,,,,,,,false,
-firmware-signing,playground,PT-007,1.0.5,Firmware Signing,HSM / PKCS#11,7,intermediate,secure-boot-pqc,,developer;architect;researcher;ops;cert-engineer,,,,,,K1081;K1364;K1378;S0658;S0757;S0970,,,,,,,true,data-file
-slh-dsa,playground,PT-001,1.0.4,SLH-DSA Sign & Verify,HSM / PKCS#11,8,advanced,slh-dsa,,developer;architect;researcher;cert-engineer,,,,,,K0932;K1364;K1378;K1380;S0658;S0967,,,,,,,false,
+firmware-signing,playground,PT-007,1.0.6,Firmware Signing,HSM / PKCS#11,7,intermediate,secure-boot-pqc,,developer;architect;researcher;ops;cert-engineer,,,,,,K1081;K1364;K1378;S0658;S0757;S0970,,,,,,,true,data-file
+slh-dsa,playground,PT-001,1.0.5,SLH-DSA Sign & Verify,HSM / PKCS#11,8,advanced,slh-dsa,,developer;architect;researcher;cert-engineer,,,,,,K0932;K1364;K1378;K1380;S0658;S0967,,,,,,,false,
 lms-hss,playground,PT-002,1.0.4,Stateful Hash Signatures,HSM / PKCS#11,9,advanced,stateful-signatures,,developer;architect;researcher;cert-engineer,,,,,,K0698;K0932;K1364;K1367;S0658,,,,,,,false,
-hybrid-sigs,playground,PT-027,1.0.3,Hybrid Signature Spectrums,HSM / PKCS#11,10,advanced,hybrid-crypto,,developer;architect;researcher;cert-engineer,,,,,,K1364;K1365;S0969,,,,,,,false,
+hybrid-sigs,playground,PT-027,1.0.4,Hybrid Signature Spectrums,HSM / PKCS#11,10,advanced,hybrid-crypto,,developer;architect;researcher;cert-engineer,,,,,,K1364;K1365;S0969,,,,,,,false,
 kdf-derivation,playground,PT-008,1.0.2,SP 800-108 KDF,HSM / PKCS#11,11,advanced,qkd,,developer;architect;researcher;cert-engineer,,,,,K1363,K0698;K0859;K0932;K1357,,,,,,,false,
 tee-channel,playground,PT-006,1.0.3,TEE-HSM Secure Channel,HSM / PKCS#11,12,advanced,confidential-computing,,architect;researcher,,,,,,K0698;K1359;K1361;K1364;S0969,,,,,,,false,
-tls-simulator,playground,PT-024,1.0.4,TLS 1.3 Simulator,Protocol Simulations,13,intermediate,tls-basics,,developer;architect;researcher;ops;curious,,,,,,K1359;K1364;K1365;S0967,,,,,,,true,tls-run
-vpn-sim,playground,PT-009,1.0.7,PQC VPN Simulator,Protocol Simulations,14,advanced,vpn-ssh-pqc,,developer;architect;ops;researcher,,,,,K1357,K0781;K1359;K1364;K1365;S0658,,,,,,,true,data-file
-pqc-ssh-sim,playground,PT-SSH-PQC,1.0.6,PQC SSH Simulator,Protocol Simulations,15,advanced,vpn-ssh-pqc,,developer;architect;researcher,,,,,,K1359;K1364;K1365,,,,,,,false,
+tls-simulator,playground,PT-024,1.0.5,TLS 1.3 Simulator,Protocol Simulations,13,intermediate,tls-basics,,developer;architect;researcher;ops;curious,,,,,,K1359;K1364;K1365;S0967,,,,,,,true,tls-run
+vpn-sim,playground,PT-009,1.0.8,PQC VPN Simulator,Protocol Simulations,14,advanced,vpn-ssh-pqc,,developer;architect;ops;researcher,,,,,K1357,K0781;K1359;K1364;K1365;S0658,,,,,,,true,data-file
+pqc-ssh-sim,playground,PT-SSH-PQC,1.0.7,PQC SSH Simulator,Protocol Simulations,15,advanced,vpn-ssh-pqc,,developer;architect;researcher,,,,,,K1359;K1364;K1365,,,,,,,false,
 suci-flow,playground,PT-018,1.0.7,5G SUCI Construction,Protocol Simulations,16,advanced,5g-security,,developer;architect;researcher,,,,,,K0018;K0875;K1359;K1364;K1365;S0836,,,,,,,false,
 mls-group-messaging,playground,PT-030,1.0.1,MLS Group Messaging,Protocol Simulations,17,intermediate,mls-group-messaging,,developer;architect;researcher,,,,,K1365,K1358;K1359;K1364,,,,,,,false,
 tpm-playground,playground,PT-028,1.0.9,TPM 2.0 PQC Playground,Protocol Simulations,18,advanced,secure-boot-pqc,,developer;architect;researcher,,,,,K0698,K0932;K1359;K1364;S0658,,,,,,,true,data-file
@@ -31,7 +31,7 @@ bitcoin-flow,playground,PT-020,1.0.1,Bitcoin Transaction,Blockchain & Digital As
 hd-wallet,playground,PT-022,1.0.2,HD Wallet Derivation,Blockchain & Digital Assets,30,intermediate,digital-assets,,developer;researcher,,,,,K0751;K0818,K0698;K0942;K1380,,,,,,,false,
 solana-flow,playground,PT-021,1.0.3,Solana Transaction,Blockchain & Digital Assets,31,intermediate,digital-assets,,developer;researcher,,,,,K0751;K0818,K0698;K1147;S0658,,,,,,,false,
 openssl-studio,playground,PT-023,1.0.8,OpenSSL Studio,OpenSSL Studio,32,intermediate,crypto-dev-apis,,developer;architect;researcher;ops;cert-engineer,,,,,,K0859;K1239;K1359;K1364;S0658;S0836;S0970,,,,,,,true,data-file
-api-security-jwt,playground,PT-032,1.3.5,API Security & JWT Workshop,OpenSSL Studio,33,intermediate,api-security-jwt,,developer;architect;researcher,,,,,,K0018;K1359;K1361;K1364;K1365;S0658;S0836,,,,,,,false,
+api-security-jwt,playground,PT-032,1.3.6,API Security & JWT Workshop,OpenSSL Studio,33,intermediate,api-security-jwt,,developer;architect;researcher,,,,,,K0018;K1359;K1361;K1364;K1365;S0658;S0836,,,,,,,false,
 pki-enrollment,playground,PT-029,1.0.1,PKI Enrollment (EST + CMP),OpenSSL Studio,34,advanced,pki-enrollment-protocols,,developer;architect;ops;researcher,,,,,,K1239;K1359;K1363;K1364,,,,,,,true,certificate
 email-signing,playground,PT-031,1.0.4,S/MIME & CMS Workshop,OpenSSL Studio,35,advanced,email-signing,,developer;architect;researcher,,,,,,K0932;K1358;K1359;K1364;S0658;S0836,,,,,,,true,data-file
 sbx-tls,sandbox,PT-SBX-001,,OpenSSL TLS 1.3 + Composite Cert,Protocol Simulations,36,advanced,tls-basics,protocol-simulation,developer;architect;researcher;curious,,expert,CA-NETDEF;CA-CRYPTO,security-architect;systems-security-analyst,,K1203;K1239;K1364;K1365;S0596,,,,,,true,,
