@@ -1,35 +1,46 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Sources & Practices — the reading room. "What does this obligation require, and who says so?"
+ * Sources & practices — the reading room, as the list shape. "What does this obligation require,
+ * and who says so?"
  *
  * A reading list, not a checklist. No checkbox, no owner, no evidence column, and no percentage:
  * the corpus is model-extracted from cited documents, and a completion figure would claim
  * precision the data has not got. Counts are context only.
  *
- * On the grammar: the instruments are a record list (block 1, 25 at a time) with the filter row
- * (search); the cited documents are an accordion group (block 7); an instrument opens in the one
- * record viewer from its Open action.
+ * First screen: the one filter row (lens, Source type pills, search), the Who issues them chart,
+ * then the list of instruments (25 at a time); a row opens the one record viewer. Read practices
+ * on a row opens the closed section after the list: the instrument's reading notes and its cited
+ * documents with the practices read from each.
  */
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   AccordionGroup,
+  ChartPanel,
   Chip,
   EmptyState,
-  FacetPill,
-  FilterRow,
   ListFooter,
   RecordList,
   RoleButton,
   verbLabel,
   type AccordionItem,
+  type ActiveFilter,
+  type FacetColumnGroup,
+  type ShapeSection,
 } from '@/components/grammar'
-import { StickerCard, StoryRow } from '@/components/storybook'
+import { StoryRow } from '@/components/storybook'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
-import { complianceFrameworks, type ComplianceFramework } from '@/data/complianceData'
-import type { MaturityRequirement } from '@/types/MaturityTypes'
-import type { UserProfile } from '@/utils/applicabilityEngine'
-import { buildObligations } from '../obligations/obligationsModel'
 import {
+  complianceFrameworks,
+  type BodyType,
+  type ComplianceFramework,
+} from '@/data/complianceData'
+import type { MaturityRequirement } from '@/types/MaturityTypes'
+import { useComplianceSelectionStore } from '@/store/useComplianceSelectionStore'
+import type { ObligationRow } from '../obligations/obligationsModel'
+import { ComplianceTabFrame, type ComplianceChrome } from '../ComplianceTabFrame'
+import { BODY_TYPE_LABEL, frameworkRichRow, frameworkTag } from '../complianceRowParts'
+import {
+  OUT_OF_SCOPE_REASON,
   citationIndex,
   documentsFor,
   instrumentReadingNotes,
@@ -48,22 +59,6 @@ const PILLAR_LABEL: Record<string, string> = {
 
 const PAGE = 25
 
-interface RequirementsTabProps {
-  profile: UserProfile
-  headingLevel?: 2 | 3
-  /**
-   * `?reqfw=<framework id>` (ADDED 2026-09-29, deep-link PR 2). When passed,
-   * the picker is controlled by the URL: `onSelect` writes the pick, `null`
-   * clears it. Omitted, the tab keeps its own local selection.
-   */
-  selectedId?: string | null
-  onSelect?: (id: string | null) => void
-  /** Opens the instrument in the one record viewer. */
-  onOpenDetail?: (framework: ComplianceFramework) => void
-}
-
-const frameworkTag = (id: string) => `CMP:${id}`
-
 /** One pillar's extracted practices, 25 at a time. */
 function PracticeGroup({
   docRef,
@@ -80,9 +75,7 @@ function PracticeGroup({
     <section aria-label={`${PILLAR_LABEL[pillar] ?? pillar}, ${requirements.length}`}>
       <h5 className="type-eyebrow flex items-baseline gap-2">
         {PILLAR_LABEL[pillar] ?? pillar}
-        <span className="font-normal normal-case text-muted-foreground">
-          {requirements.length}
-        </span>
+        <span className="font-normal normal-case text-muted-foreground">{requirements.length}</span>
       </h5>
       <ul className="mt-1 flex flex-col gap-2">
         {visible.map((req, i) => (
@@ -159,19 +152,40 @@ function DocumentBody({ doc }: { doc: SourceDocument }) {
   )
 }
 
+interface RequirementsTabProps {
+  chrome: ComplianceChrome
+  /** The register: the engine's rows for the chosen scope, or every active entry when none is set. */
+  rows: ObligationRow[]
+  /**
+   * `?reqfw=<framework id>` (ADDED 2026-09-29, deep-link PR 2): the instrument whose practices are
+   * read. `onSelect` writes the pick, `null` clears it.
+   */
+  selectedId?: string | null
+  onSelect?: (id: string | null) => void
+  /** Opens the instrument in the one record viewer. */
+  onOpenDetail?: (framework: ComplianceFramework) => void
+  /** The framework whose viewer is open: its row is marked. */
+  openFrameworkId?: string | null
+}
+
+const TOP_BODIES = 8
+
 export function RequirementsTab({
-  profile,
-  headingLevel = 3,
+  chrome,
+  rows,
   selectedId: controlledId,
   onSelect,
   onOpenDetail,
+  openFrameworkId,
 }: RequirementsTabProps) {
-  const InstrumentHeading = headingLevel === 2 ? 'h2' : 'h3'
-  const readingHeading = useRef<HTMLHeadingElement>(null)
   const [query, setQuery] = useState('')
-  const [showAll, setShowAll] = useState(false)
   const [searchFocus, setSearchFocus] = useState(0)
-  const rows = useMemo(() => buildObligations(profile), [profile])
+  const [body, setBody] = useState<BodyType | null>(null)
+  const [issuer, setIssuer] = useState<string | null>(null)
+  const [showAll, setShowAll] = useState(false)
+  const myFrameworks = useComplianceSelectionStore((s) => s.myFrameworks)
+  const toggleMyFramework = useComplianceSelectionStore((s) => s.toggleMyFramework)
+  const scoped = rows.some((r) => r.scoped)
   const index = useMemo(() => citationIndex(rows.map((r) => r.framework)), [rows])
 
   const [localId, setLocalId] = useState<string | null>(null)
@@ -181,42 +195,49 @@ export function RequirementsTab({
     () => resolveRequirementsPick(rows, selectedId, complianceFrameworks),
     [rows, selectedId]
   )
+  const pickedRow = selectedId ? selected : undefined
   // The out-of-scope note is informational; dismissing it keeps the pick.
   const [dismissedNoteFor, setDismissedNoteFor] = useState<string | null>(null)
 
   const docs = useMemo(
-    () => (selected ? documentsFor(selected.framework, index) : []),
-    [selected, index]
+    () => (pickedRow ? documentsFor(pickedRow.framework, index) : []),
+    [pickedRow, index]
   )
 
-  const scopedRows = useMemo(() => new Map(rows.map((row) => [row.framework.id, row])), [rows])
-  const criteria = query.trim().toLowerCase()
-  const instruments = (
-    showAll ? complianceFrameworks : rows.map(({ framework }) => framework)
-  ).filter((framework) =>
-    `${framework.id} ${framework.label} ${framework.description}`.toLowerCase().includes(criteria)
+  const rowById = useMemo(() => new Map(rows.map((row) => [row.framework.id, row])), [rows])
+  // Instruments outside the chosen scope are listed only when the reader asks for them.
+  const universe: ComplianceFramework[] = useMemo(
+    () => (showAll || !scoped ? complianceFrameworks : rows.map((r) => r.framework)),
+    [showAll, scoped, rows]
   )
-  const notes = selected && instrumentReadingNotes.get(selected.framework.id)
+  const criteria = query.trim().toLowerCase()
+  const matches = (framework: ComplianceFramework, skip?: 'body' | 'issuer') =>
+    (skip === 'body' || !body || framework.bodyType === body) &&
+    (skip === 'issuer' || !issuer || framework.enforcementBody === issuer) &&
+    `${framework.id} ${framework.label} ${framework.description}`.toLowerCase().includes(criteria)
+  const instruments = universe.filter((f) => matches(f))
+  const notes = pickedRow && instrumentReadingNotes.get(pickedRow.framework.id)
 
   const notice =
     status === 'unknown' ? (
-      <DeepLinkNotice
-        kind="not-found"
-        message={`No tracked framework has the ID “${selectedId}” — it may have been renamed or retired. Showing the first instrument in your scope instead.`}
-        onDismiss={() => setSelectedId(null)}
-      />
-    ) : status === 'out-of-scope' && selected && dismissedNoteFor !== selectedId ? (
-      <DeepLinkNotice
-        kind="widened"
-        message={`${selected.framework.label} is not among the instruments for your current country and sector — it is open for reference.`}
-        onDismiss={() => setDismissedNoteFor(selectedId)}
-      />
+      <div data-notice>
+        <DeepLinkNotice
+          kind="not-found"
+          message={`No tracked framework has the ID “${selectedId}” — it may have been renamed or retired.`}
+          onDismiss={() => setSelectedId(null)}
+        />
+      </div>
+    ) : status === 'out-of-scope' && pickedRow && dismissedNoteFor !== selectedId ? (
+      <div data-notice>
+        <DeepLinkNotice
+          kind="widened"
+          message={`${pickedRow.framework.label} is not among the instruments for your current country and sector — it is open for reference.`}
+          onDismiss={() => setDismissedNoteFor(selectedId)}
+        />
+      </div>
     ) : null
 
-  const pick = (tag: string) => {
-    setSelectedId(tag.slice('CMP:'.length))
-    requestAnimationFrame(() => readingHeading.current?.focus())
-  }
+  const readPractices = (id: string) => setSelectedId(id)
   const practiceCount = totalFor(docs)
 
   const documentItems: AccordionItem[] = docs.map((doc) => ({
@@ -230,154 +251,226 @@ export function RequirementsTab({
     content: <DocumentBody doc={doc} />,
   }))
 
-  return (
+  // Who issues them: the bodies with the most instruments in the list (a bar is a filter).
+  const issuerCounts = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const f of universe.filter((x) => matches(x, 'issuer'))) {
+      if (f.enforcementBody) counts.set(f.enforcementBody, (counts.get(f.enforcementBody) ?? 0) + 1)
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- matches reads the filters listed
+  }, [universe, body, criteria])
+  const bars = issuerCounts.slice(0, TOP_BODIES).map(([label, value]) => ({ label, value }))
+
+  const bodyTypes = Array.from(new Set(universe.map((f) => f.bodyType)))
+  const bodyCount = (b: BodyType) =>
+    universe.filter((f) => f.bodyType === b && matches({ ...f, bodyType: f.bodyType }, 'body'))
+      .length
+
+  const clearAll = () => {
+    setBody(null)
+    setIssuer(null)
+    setQuery('')
+    setSearchFocus((n) => n + 1)
+  }
+  const activeFilters: ActiveFilter[] = [
+    ...(body
+      ? [
+          {
+            id: 'body',
+            label: `Source type: ${BODY_TYPE_LABEL[body]}`,
+            onClear: () => setBody(null),
+          },
+        ]
+      : []),
+    ...(issuer
+      ? [{ id: 'issuer', label: `Issued by: ${issuer}`, onClear: () => setIssuer(null) }]
+      : []),
+  ]
+  const facets: FacetColumnGroup[] = scoped
+    ? [
+        {
+          id: 'scope',
+          title: 'Scope',
+          active: showAll,
+          items: [
+            {
+              id: 'mine',
+              label: 'My scope',
+              count: rows.length,
+              pressed: !showAll,
+              onToggle: () => setShowAll(false),
+            },
+            {
+              id: 'all',
+              label: 'Include instruments outside my current scope',
+              count: complianceFrameworks.length,
+              pressed: showAll,
+              onToggle: (on: boolean) => setShowAll(on),
+            },
+          ],
+        },
+      ]
+    : []
+
+  const main = (
     <>
-      {notice}
-      <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start">
-        {/* Instrument picker */}
-        <nav aria-label="Instruments" className="flex flex-col gap-3">
-          <FilterRow
-            facetKey="scheme"
-            facets={[]}
-            value={null}
-            onFacetChange={() => undefined}
-            search={{
-              value: query,
-              onChange: setQuery,
-              label: 'Search instruments',
-              focusToken: searchFocus,
-            }}
-          />
-          <FacetPill
-            label="Include instruments outside my current scope"
-            pressed={showAll}
-            onToggle={setShowAll}
-          />
-          <div className="max-h-[42vh] overflow-y-auto lg:max-h-[65vh]">
-            <RecordList
-              title="Instruments"
-              hideTitle
-              rows={instruments}
-              total={instruments.length}
-              toRow={(framework) => {
-                const row = scopedRows.get(framework.id)
-                return {
-                  tag: frameworkTag(framework.id),
-                  title: framework.label,
-                  meta: [
-                    !row
-                      ? 'Outside current scope'
-                      : row.requirementCount > 0
-                        ? `${row.requirementCount} extracted practices · ${row.requirementSources.length} document${row.requirementSources.length === 1 ? '' : 's'}`
-                        : 'no extracted practices',
-                  ],
-                }
-              }}
-              onOpen={pick}
-              openTag={selected ? frameworkTag(selected.framework.id) : null}
-              emptyThing="instruments"
-              activeFilter={
-                !instruments.length ? 'No instruments match this search and scope.' : undefined
-              }
-              onClearFilters={
-                query
-                  ? () => {
-                      setQuery('')
-                      setSearchFocus((n) => n + 1)
-                    }
-                  : undefined
-              }
-            />
-          </div>
-        </nav>
-
-        {/* Reading pane */}
-        <div className="min-w-0 flex flex-col gap-4">
-          {selected ? (
-            <StickerCard className="flex flex-col gap-2">
-              <InstrumentHeading
-                ref={readingHeading}
-                tabIndex={-1}
-                className="type-block-title scroll-mt-20 focus-visible:outline-primary"
-              >
-                {selected.framework.label}
-              </InstrumentHeading>
-              <p className="type-small text-muted-foreground">{selected.reason}</p>
-              {notes && (
-                <dl className="grid gap-2 rounded-2xl border border-border bg-muted p-3 type-small">
-                  <div>
-                    <dt className="type-eyebrow">In scope under the source</dt>
-                    <dd>{notes.scope}</dd>
-                  </div>
-                  <div>
-                    <dt className="type-eyebrow">Dates to check</dt>
-                    <dd>{notes.dates}</dd>
-                  </div>
-                  <div>
-                    <dt className="type-eyebrow">Where to read</dt>
-                    <dd>{notes.locator}</dd>
-                  </div>
-                </dl>
-              )}
-              <div className="flex flex-wrap items-center gap-3">
-                {onOpenDetail && (
+      <p className="type-small text-muted-foreground">
+        Study machine-extracted passages from cited documents, where they appear, and which model
+        extracted them. Verify the primary source before relying on a passage.
+      </p>
+      {bars.length > 0 && (
+        <ChartPanel
+          title="Who issues them"
+          hideTitle={false}
+          aside="top issuing bodies"
+          layout="columns"
+          bars={bars}
+          selectedBar={issuer}
+          onSelectBar={(label) => setIssuer(issuer === label ? null : label)}
+          table={{
+            columns: ['Issuing body', 'Instruments'],
+            rows: issuerCounts.map(([label, value]) => [label, value]),
+          }}
+          source=""
+        />
+      )}
+      <RecordList
+        title="Sources and practices"
+        hideTitle={false}
+        rows={instruments}
+        total={instruments.length}
+        toRow={(framework) => {
+          const row = rowById.get(framework.id)
+          const practices = row ? row.requirementCount : 0
+          const docsCount = row ? row.requirementSources.length : 0
+          return {
+            tag: frameworkTag(framework.id),
+            title: framework.label,
+            ...frameworkRichRow(framework, {
+              saved: myFrameworks.includes(framework.id),
+              onToggleSaved: toggleMyFramework,
+              typeWord: BODY_TYPE_LABEL[framework.bodyType],
+              extraMeta: !row
+                ? OUT_OF_SCOPE_REASON
+                : practices > 0
+                  ? `${practices} extracted practices · ${docsCount} document${docsCount === 1 ? '' : 's'}`
+                  : 'no extracted practices',
+              extraActions:
+                practices > 0 ? (
                   <RoleButton
+                    emphasis="quiet"
                     dense
-                    aria-label={`${verbLabel('open')} record for ${selected.framework.label}`}
-                    onClick={() => onOpenDetail(selected.framework)}
+                    aria-label={`Read practices: ${framework.label}`}
+                    onClick={() => readPractices(framework.id)}
                   >
-                    {verbLabel('open')}
+                    Read practices
                   </RoleButton>
-                )}
-                {selected.framework.website && (
-                  <a
-                    href={selected.framework.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center type-small underline underline-offset-2 text-primary-legible"
-                  >
-                    {verbLabel('source')}
-                  </a>
-                )}
-              </div>
-              <p className="type-small text-muted-foreground">
-                These practices are machine-extracted from documents this instrument{' '}
-                <span className="font-semibold text-foreground">cites</span> — not from its own text
-                and not automatically legal requirements. Verify the passage and primary instrument
-                before relying on them.
-                {docs.length > 0 && (
-                  <>
-                    {' '}
-                    {practiceCount} extracted practice{practiceCount === 1 ? '' : 's'} across{' '}
-                    {docs.length} cited document{docs.length === 1 ? '' : 's'}.
-                  </>
-                )}
-              </p>
-            </StickerCard>
-          ) : (
-            <p className="type-body">Pick an instrument to read its published scope and dates.</p>
-          )}
-
-          {selected &&
-            (docs.length === 0 ? (
-              <div>
-                <EmptyState thing="extracted practices" reason="not-recorded" />
-                <p className="type-small text-muted-foreground">
-                  Nothing it cites has been through requirement extraction yet. That is a gap in our
-                  corpus, not a statement about the instrument — read the source directly.
-                </p>
-              </div>
-            ) : (
-              <AccordionGroup
-                key={selected.framework.id}
-                title="Cited documents"
-                items={documentItems}
-                defaultOpenId={docs[0]?.refId}
-                mountClosed={false}
-              />
-            ))}
-        </div>
-      </div>
+                ) : undefined,
+            }),
+          }
+        }}
+        onOpen={(tag) => {
+          const fw = complianceFrameworks.find((f) => frameworkTag(f.id) === tag)
+          if (fw) onOpenDetail?.(fw)
+        }}
+        openTag={openFrameworkId ? frameworkTag(openFrameworkId) : null}
+        emptyThing="instruments"
+        activeFilter={
+          !instruments.length ? 'No instruments match this search and scope.' : undefined
+        }
+        onClearFilters={activeFilters.length > 0 || query ? clearAll : undefined}
+      />
     </>
+  )
+
+  const sections: ShapeSection[] = []
+  if (pickedRow)
+    sections.push({
+      id: 'practices',
+      title: `Practices read from ${pickedRow.framework.label}`,
+      summary: pickedRow.reason || undefined,
+      count: docs.length > 0 ? `${practiceCount} practices` : undefined,
+      open: true,
+      onOpenChange: (open) => {
+        if (!open) setSelectedId(null)
+      },
+      content: (
+        <div className="flex flex-col gap-3">
+          {notes && (
+            <dl className="grid gap-2 rounded-2xl border border-border bg-muted p-3 type-small">
+              <div>
+                <dt className="type-eyebrow">In scope under the source</dt>
+                <dd>{notes.scope}</dd>
+              </div>
+              <div>
+                <dt className="type-eyebrow">Dates to check</dt>
+                <dd>{notes.dates}</dd>
+              </div>
+              <div>
+                <dt className="type-eyebrow">Where to read</dt>
+                <dd>{notes.locator}</dd>
+              </div>
+            </dl>
+          )}
+          <p className="type-small text-muted-foreground">
+            These practices are machine-extracted from documents this instrument{' '}
+            <span className="font-semibold text-foreground">cites</span> — not from its own text and
+            not automatically legal requirements. Verify the passage and primary instrument before
+            relying on them.
+            {docs.length > 0 && (
+              <>
+                {' '}
+                {practiceCount} extracted practice{practiceCount === 1 ? '' : 's'} across{' '}
+                {docs.length} cited document{docs.length === 1 ? '' : 's'}.
+              </>
+            )}
+          </p>
+          {docs.length === 0 ? (
+            <div>
+              <EmptyState thing="extracted practices" reason="not-recorded" />
+              <p className="type-small text-muted-foreground">
+                Nothing it cites has been through requirement extraction yet. That is a gap in our
+                corpus, not a statement about the instrument — read the source directly.
+              </p>
+            </div>
+          ) : (
+            <AccordionGroup
+              key={pickedRow.framework.id}
+              title="Cited documents"
+              hideTitle
+              items={documentItems}
+              defaultOpenId={docs[0]?.refId}
+              mountClosed={false}
+            />
+          )}
+        </div>
+      ),
+    })
+
+  return (
+    <ComplianceTabFrame
+      chrome={chrome}
+      notice={notice}
+      pills={{
+        facetKey: 'body',
+        label: 'Source type',
+        facets: bodyTypes.map((b) => ({ slug: b, label: BODY_TYPE_LABEL[b], count: bodyCount(b) })),
+        value: body,
+        onChange: (slug) => setBody((slug as BodyType | null) ?? null),
+        maxVisible: 4,
+      }}
+      search={{
+        value: query,
+        onChange: setQuery,
+        label: 'Search instruments',
+        focusToken: searchFocus,
+      }}
+      activeFilters={{ filters: activeFilters, onClearAll: clearAll }}
+      facets={facets}
+      facetsLabel="Filter the instruments"
+      main={main}
+      sections={sections}
+    />
   )
 }

@@ -747,6 +747,7 @@ export function RecordRow({
         padding="none"
         className={cn(
           'flex min-h-[44px] cursor-pointer items-center gap-2.5 px-3 py-2',
+          !!progress?.length && 'max-sm:flex-wrap',
           selected && !own && 'border-2',
           own && 'min-w-0 flex-1 border-0 bg-transparent',
           (leading || trailing) && 'min-w-0 flex-1',
@@ -794,7 +795,7 @@ export function RecordRow({
         </div>
         {progress && progress.length > 0 && (
           <div
-            className="flex w-24 shrink-0 flex-col gap-1.5 max-sm:w-full max-sm:flex-row max-sm:gap-3 max-sm:[&>div]:flex-1"
+            className="flex w-24 shrink-0 flex-col gap-1.5 max-sm:order-last max-sm:w-full max-sm:flex-row max-sm:gap-3 max-sm:[&>div]:flex-1"
             data-row-progress
           >
             {progress.map((bar) => (

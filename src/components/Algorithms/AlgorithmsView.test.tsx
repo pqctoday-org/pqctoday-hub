@@ -4,6 +4,7 @@ import { render, screen, fireEvent, waitFor, act, type RenderResult } from '@tes
 import type { ReactElement } from 'react'
 import { MemoryRouter } from 'react-router'
 import { AlgorithmsView } from './AlgorithmsView'
+import { loadAlgorithmsData } from '../../data/algorithmsData'
 import '@testing-library/jest-dom'
 import * as useSemanticSearchModule from '@/services/search/useSemanticSearch'
 import { usePersonaStore } from '@/store/usePersonaStore'
@@ -36,14 +37,26 @@ vi.mock('./AlgorithmDetailedComparison', () => ({
   ),
 }))
 
-vi.mock('./AlgorithmValidationView', () => ({
-  AlgorithmValidationView: () => (
-    <div>
-      <div>Implementation Attacks</div>
-      <div>Known-answer checks</div>
-    </div>
-  ),
-}))
+vi.mock('./AlgorithmValidationView', async () => {
+  const { AlgorithmsTabFrame } = await import('./AlgorithmsTabFrame')
+  return {
+    AlgorithmValidationView: ({
+      shell,
+    }: {
+      shell?: import('./AlgorithmsTabFrame').AlgorithmsShell
+    }) => (
+      <AlgorithmsTabFrame
+        shell={shell}
+        main={
+          <div>
+            <div>Implementation Attacks</div>
+            <div>Known-answer checks</div>
+          </div>
+        }
+      />
+    ),
+  }
+})
 
 // Mock async data loaders so the component resolves immediately in tests
 vi.mock('../../data/pqcAlgorithmsData', async (importOriginal) => ({
@@ -106,6 +119,22 @@ describe('AlgorithmsView', () => {
       expect(await screen.findByText('Transition Guide')).toBeInTheDocument()
       expect(await screen.findByText('Detailed Comparison')).toBeInTheDocument()
       expect(await screen.findByTestId('algorithm-comparison')).toBeInTheDocument()
+    })
+
+    it('keeps the other catalogue usable and retries a failed transition load', async () => {
+      vi.mocked(loadAlgorithmsData).mockRejectedValueOnce(new Error('Unavailable'))
+      await renderSettled(
+        <MemoryRouter>
+          <AlgorithmsView />
+        </MemoryRouter>
+      )
+      expect(await screen.findByRole('button', { name: 'Try again' })).toBeVisible()
+      fireEvent.click(screen.getByRole('tab', { name: 'Detailed Comparison' }))
+      expect(await screen.findByTestId('algorithm-detailed')).toBeVisible()
+      fireEvent.click(screen.getByRole('tab', { name: 'Transition Guide' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+      expect(await screen.findByTestId('algorithm-comparison')).toBeVisible()
+      expect(loadAlgorithmsData).toHaveBeenCalledTimes(2)
     })
 
     it('switches to detailed view when tab is clicked', async () => {
@@ -387,8 +416,10 @@ describe('AlgorithmsView', () => {
         </MemoryRouter>
       )
       expect(screen.queryByText(/View Top 4/)).not.toBeInTheDocument()
+      // The shortcut is the role's one entry in the For-you note (it replaced a second button with the
+      // same destination): the published FIPS examples, never a ranking.
       expect(
-        await screen.findByRole('button', { name: /Compare common starting points/ })
+        await screen.findByRole('button', { name: /View common NIST examples/ })
       ).toBeInTheDocument()
     })
 

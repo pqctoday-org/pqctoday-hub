@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { version as APP_VERSION } from '../../package.json'
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import { DATA_FILENAMES } from '../data/generated/dataFilenames.generated'
@@ -7,10 +8,6 @@ import {
   diffModuleVersions,
   type ModuleChanges,
 } from '../components/PKILearning/manifest/contentVersion'
-
-// Injected by Vite at build time from package.json version
-declare const __APP_VERSION__: string
-const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0'
 
 // ── Data fingerprint types ──────────────────────────────────────────────────
 

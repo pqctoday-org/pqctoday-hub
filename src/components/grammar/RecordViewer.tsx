@@ -13,7 +13,7 @@
  * adapter (`relatedAdapter.tsx`) when the record brings no `related` list of its own.
  */
 import * as React from 'react'
-import { MoreHorizontal, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, MoreHorizontal, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 import { StoryRow } from '@/components/storybook'
@@ -72,6 +72,14 @@ export interface ViewerRecord {
   href?: string
 }
 
+export interface ViewerNavigation {
+  noun: string
+  position: number
+  total: number
+  onPrevious?: () => void
+  onNext?: () => void
+}
+
 export interface RecordViewerProps {
   /** The open record, or null for closed. */
   record: ViewerRecord | null
@@ -87,6 +95,7 @@ export interface RecordViewerProps {
   /** The ⋯ menu: Endorse and Flag. */
   onEndorse?: (tag: string) => void
   onFlag?: (tag: string) => void
+  navigation?: ViewerNavigation
   className?: string
 }
 
@@ -110,6 +119,7 @@ export function RecordViewer({
   relations,
   onEndorse,
   onFlag,
+  navigation,
   className,
 }: RecordViewerProps) {
   const opener = React.useRef<HTMLElement | null>(null)
@@ -272,6 +282,33 @@ export function RecordViewer({
             {verbLabel('close')}
           </RoleButton>
         </div>
+        {navigation && (
+          <nav className="flex items-center gap-1" aria-label="Result navigation">
+            <RoleButton
+              emphasis="quiet"
+              dense
+              aria-label={`Previous ${navigation.noun}`}
+              disabled={!navigation.onPrevious}
+              onClick={navigation.onPrevious}
+              className="max-md:min-h-11 max-md:min-w-11"
+            >
+              <ChevronLeft size={16} aria-hidden="true" />
+            </RoleButton>
+            <span className="type-small tabular-nums text-muted-foreground">
+              {navigation.position} / {navigation.total}
+            </span>
+            <RoleButton
+              emphasis="quiet"
+              dense
+              aria-label={`Next ${navigation.noun}`}
+              disabled={!navigation.onNext}
+              onClick={navigation.onNext}
+              className="max-md:min-h-11 max-md:min-w-11"
+            >
+              <ChevronRight size={16} aria-hidden="true" />
+            </RoleButton>
+          </nav>
+        )}
         <Heading level={2} className="type-section-title mt-1" data-slot="V2">
           {R.title ?? R.tag}
         </Heading>

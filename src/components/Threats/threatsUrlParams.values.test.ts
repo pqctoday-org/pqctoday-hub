@@ -51,6 +51,12 @@ describe('?mode= values', () => {
     }
   })
 
+  it('uses rows as a phone default while honoring explicit table links', () => {
+    expect(threatsViewModeParam(params(''), 'cards')).toBe('cards')
+    expect(threatsViewModeParam(params('mode=table'), 'cards')).toBe('table')
+    expect(threatsViewModeParam(params('mode=stack'), 'cards')).toBe('table')
+  })
+
   it('fall back to the table when absent, unknown, or a link to the removed stack view', () => {
     expect(threatsViewModeParam(params(''))).toBe('table')
     expect(threatsViewModeParam(params('mode=stack'))).toBe('table')

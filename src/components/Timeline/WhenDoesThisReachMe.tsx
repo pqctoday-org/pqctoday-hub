@@ -27,6 +27,8 @@ import { CalendarClock, ArrowDown } from 'lucide-react'
 import type { GanttCountryData } from '@/types/timeline'
 
 interface Props {
+  /** The body only, for a closed section that already names it (no panel, no heading of its own). */
+  bare?: boolean
   /** The same filtered set the chart below is about to render. */
   data: GanttCountryData[]
   /** Resolved country name, or null when the reader has not told us. */
@@ -48,7 +50,7 @@ function trackFor(country: GanttCountryData | undefined) {
   return { phases, next, ongoing, year }
 }
 
-export function WhenDoesThisReachMe({ data, countryName }: Props) {
+export function WhenDoesThisReachMe({ data, countryName, bare = false }: Props) {
   const track = useMemo(() => {
     if (!countryName) return null
     return trackFor(data.find((d) => d.country.countryName === countryName))
@@ -57,13 +59,18 @@ export function WhenDoesThisReachMe({ data, countryName }: Props) {
   if (!track || !countryName) return null
 
   return (
-    <section className="mb-4 rounded-xl border border-primary/25 bg-primary/5 p-4">
-      <div className="mb-2 flex items-center gap-2">
-        <CalendarClock size={17} className="shrink-0 text-primary" aria-hidden="true" />
-        <h2 className="text-base font-bold font-display text-heading">
-          What is recorded for {countryName}?
-        </h2>
-      </div>
+    <section
+      className={bare ? undefined : 'mb-4 rounded-xl border border-primary/25 bg-primary/5 p-4'}
+      aria-label={bare ? `What is recorded for ${countryName}?` : undefined}
+    >
+      {!bare && (
+        <div className="mb-2 flex items-center gap-2">
+          <CalendarClock size={17} className="shrink-0 text-primary" aria-hidden="true" />
+          <h2 className="text-base font-bold font-display text-heading">
+            What is recorded for {countryName}?
+          </h2>
+        </div>
+      )}
 
       <p className="text-sm leading-relaxed text-muted-foreground">
         {track.next ? (

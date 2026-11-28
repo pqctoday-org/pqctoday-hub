@@ -9,10 +9,11 @@
  * replaces the data-driven side card.
  */
 import { beforeEach, describe, it, expect } from 'vitest'
-import { render, screen, within, fireEvent } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import type { ReactElement } from 'react'
 import { PersonaBoardView } from './PersonaBoardView'
+import { openClosedSections } from '@/test/openClosedSections'
 import {
   PERSONA_JOURNEY_BOARD,
   PERSONA_JOURNEY_BOARD_VARIANTS,
@@ -23,12 +24,18 @@ import { PERSONAS, type PersonaId } from '@/data/learningPersonas'
 import { essentialsTrackChips } from '@/data/trackChips'
 import { EXECUTIVE_DECISION_STEPS } from '@/data/executiveDecisionMode'
 
+/** A closed section's heading also carries its summary and count; the title is what it starts with. */
+const startsWith = (title: string) => new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)
+
 const ALL_PERSONAS = Object.keys(PERSONA_JOURNEY_BOARD) as PersonaId[]
 
 // ctaPrimary/ctaSecondary call useNavigate() (2026-08-01: the buttons used to
 // have no click behavior at all) — every render needs a Router ancestor now.
 function renderBoard(ui: ReactElement) {
-  return render(<MemoryRouter>{ui}</MemoryRouter>)
+  const view = render(<MemoryRouter>{ui}</MemoryRouter>)
+  // The board keeps most of its content in closed sections; the tests read them open.
+  openClosedSections()
+  return view
 }
 
 // The full board layout below is the contract for every role, and for the
@@ -185,9 +192,9 @@ describe('PersonaBoardView', () => {
     // Scoped to the track strip: since round 9 the "Related on this site" row
     // renders module titles too, and a chip label can equal a module title.
 
-    const strip = screen.getByRole('heading', {
-      name: PERSONA_JOURNEY_BOARD[personaId].trackTitle,
-    }).parentElement!
+    const strip = screen
+      .getByRole('heading', { name: startsWith(PERSONA_JOURNEY_BOARD[personaId].trackTitle) })
+      .closest('[data-closed-section]') as HTMLElement
     chips.forEach((chip, i) => {
       const link = within(strip).getByText(chip).closest('a')
       expect(link, `chip "${chip}" isn't rendered as a link`).not.toBeNull()
@@ -340,7 +347,7 @@ describe('PersonaBoardView — executive decision mode (on by default)', () => {
       const board = resolveRoleBoardVariant('executive', variantId).board
       expect(screen.getByText(board.headline)).toBeInTheDocument()
       expect(screen.getByRole('heading', { name: 'Your next step' })).toBeInTheDocument()
-      expect(screen.getByTestId('exec-next-step-link')).toHaveTextContent(step.nextLabel)
+      expect(screen.getByTestId('exec-next-step-link')).toHaveAccessibleName(step.nextLabel)
       expect(screen.getByTestId('exec-after-that-link')).toHaveAttribute('href', step.afterHref)
       expect(screen.getByTestId('exec-after-that-link')).toHaveTextContent(step.afterLabel)
     }
@@ -383,29 +390,28 @@ describe('PersonaBoardView — executive decision mode (on by default)', () => {
     expect(within(track).queryByTestId('capstone-chip')).toBeNull()
   })
 
-  it('folds the rest of the board under a collapsed "More for this question"', () => {
-    renderBoard(<PersonaBoardView personaId="executive" />)
+  it('keeps the rest of the board in closed sections, opened on request', () => {
+    render(
+      <MemoryRouter>
+        <PersonaBoardView personaId="executive" />
+      </MemoryRouter>
+    )
     const board = PERSONA_JOURNEY_BOARD.executive
-    const toggle = screen.getByRole('button', { name: /More for this question/ })
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    const region = document.getElementById(toggle.getAttribute('aria-controls')!)
-    expect(region).not.toBeNull()
-    expect(region).not.toBeVisible()
+    const section = document.querySelector('[data-closed-section="walk-out"]')!
+    expect(section).toHaveAttribute('data-open', 'false')
     expect(screen.queryByTestId('grid-card-0')).toBeNull()
     expect(screen.queryByTestId('default-side-card')).toBeNull()
     expect(screen.queryByRole('list', { name: 'Proof points' })).toBeNull()
     expect(screen.queryByText(board.ctaPrimary)).toBeNull()
     expect(screen.queryByTestId('role-tools-row')).toBeNull()
 
-    fireEvent.click(toggle)
-    expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    expect(region).toBeVisible()
+    openClosedSections()
     expect(screen.getByTestId('grid-card-0')).toBeInTheDocument()
     expect(screen.getByTestId('default-side-card')).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Proof points' })).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Related on this site' })).toBeInTheDocument()
+    expect(screen.getByTestId('role-tools-row')).toBeInTheDocument()
     expect(screen.getByText(board.ctaPrimary)).toBeInTheDocument()
-    expect(within(region!).getByTestId('role-tools-row')).toBeInTheDocument()
   })
 
   it('switching the flag off restores the full board', () => {
@@ -416,7 +422,7 @@ describe('PersonaBoardView — executive decision mode (on by default)', () => {
     expect(screen.getByTestId('grid-card-0')).toBeInTheDocument()
     expect(screen.getByTestId('default-side-card')).toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { name: PERSONA_JOURNEY_BOARD.executive.trackTitle })
+      screen.getByRole('heading', { name: startsWith(PERSONA_JOURNEY_BOARD.executive.trackTitle) })
     ).toBeInTheDocument()
   })
 
@@ -425,7 +431,6 @@ describe('PersonaBoardView — executive decision mode (on by default)', () => {
     (personaId) => {
       renderBoard(<PersonaBoardView personaId={personaId} />)
       expect(screen.queryByTestId('exec-decision-mode')).toBeNull()
-      expect(screen.queryByRole('button', { name: /More for this question/ })).toBeNull()
       expect(screen.getByTestId('grid-card-0')).toBeInTheDocument()
     }
   )

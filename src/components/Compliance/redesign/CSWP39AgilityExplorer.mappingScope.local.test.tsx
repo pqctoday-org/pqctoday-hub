@@ -28,7 +28,7 @@ const row = (overrides: Partial<MaturityRequirement> = {}): MaturityRequirement 
 const mount = () => {
   render(
     <MemoryRouter>
-      <CSWP39AgilityExplorer />
+      <CSWP39AgilityExplorer chrome={{ header: null, notice: null, isPhone: false }} />
     </MemoryRouter>
   )
   fireEvent.click(screen.getByRole('button', { name: 'Evidence map' }))
@@ -56,7 +56,7 @@ describe('governance extraction labels are not assurance measurements', () => {
     // Two CSWP cells /20 =10%; (low25+high95)/2=60. Third source is not in either KPI.
     expect(screen.getByText('10%')).toBeVisible()
     expect(screen.getByText('2/20 cells populated; not organizational readiness')).toBeVisible()
-    expect(screen.getByText('60/100')).toBeVisible()
+    expect(screen.getByText(/Mean extraction-label score 60\/100/)).toBeVisible()
     expect(
       screen.getByText(
         /Hub display rule: low 25, medium 60, high 95; not a measured probability or assurance score/
@@ -72,8 +72,8 @@ describe('governance extraction labels are not assurance measurements', () => {
   it('does not present a missing CSWP extraction score as zero confidence', () => {
     fixture.rows.push(row({ refId: 'other', sourceName: 'Other sample' }))
     mount()
-    expect(screen.getByText('Not available')).toBeVisible()
-    expect(screen.getByText('no CSWP-39 records available for this display rule')).toBeVisible()
+    expect(screen.getByText(/Mean extraction-label score Not available/)).toBeVisible()
+    expect(screen.getByText(/no CSWP-39 records available for this display rule/)).toBeVisible()
     expect(screen.queryByText('0/100')).not.toBeInTheDocument()
     expect(screen.getByText('0/20 cells populated; not organizational readiness')).toBeVisible()
   })

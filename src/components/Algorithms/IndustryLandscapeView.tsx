@@ -23,10 +23,24 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router'
 import { useEmbedSearchParams } from '@/hooks/useEmbedSearchParams'
-import { ChartPanel } from '@/components/grammar'
+import {
+  BlockFrame,
+  CardGrid,
+  ChartPanel,
+  DataSourceLine,
+  FacetColumn,
+  StatTiles,
+  ViewSwitch,
+  type FacetColumnGroup,
+  type FacetOption,
+  type ShapeSection,
+  type StatTile,
+} from '@/components/grammar'
+import { FilterDrawer } from '@/components/common/FilterDrawer'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { AlgorithmsTabFrame, LensOnlyRow, type AlgorithmsShell } from './AlgorithmsTabFrame'
 import { formatDataSourceLine } from '@/lib/format'
 import {
-  ArrowLeft,
   BookMarked,
   Landmark as LandmarkIcon,
   GraduationCap as GraduationCapIcon,
@@ -57,7 +71,13 @@ import {
   CYCLONEDX_REGISTRY,
   type MechanismGroup,
 } from '../../data/cryptoMechanisms'
-import { constructionsUsingAlgorithm, findConstruction } from '../../data/cryptoConstructions'
+import {
+  CRYPTO_CONSTRUCTIONS,
+  PQC_OUTLOOK_LABEL,
+  PQC_OUTLOOK_ORDER,
+  constructionsUsingAlgorithm,
+  findConstruction,
+} from '../../data/cryptoConstructions'
 import {
   constructionUsage,
   constructionsCitedByIndustryStandards,
@@ -68,10 +88,10 @@ import {
   AlgorithmExplanationBlock,
   ConstructionCard,
   ConstructionChip,
-  ConstructionChipRows,
   ConstructionPairing,
   ConstructionsOverview,
   TransitionMap,
+  usageTotal,
 } from './ConstructionLens'
 import { PROTOCOL_MATRIX } from '../../data/pqcProtocolMatrix'
 import { INDUSTRY_ICONS, USE_CASE_ICONS } from './landscapeIcons'
@@ -1069,7 +1089,8 @@ function CyberOpportunityBadge({ industry }: { industry: string }) {
 
 // ── Main view ────────────────────────────────────────────────────────────────
 
-export function IndustryLandscapeView() {
+export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {}) {
+  const isPhone = useIsMobileShell()
   // Inside the simulation this reads the embed's local params, never the page URL.
   const [searchParams, setSearchParams] = useEmbedSearchParams()
   const { useCases, standards, marketSizes } = loadIndustryLandscape()
@@ -1144,9 +1165,6 @@ export function IndustryLandscapeView() {
   const pendingFocus = useRef<{ kind: 'industry' } | { kind: 'grid'; from: string | null } | null>(
     null
   )
-  const industryHeadingRef = useRef<HTMLHeadingElement>(null)
-  const backButtonRef = useRef<HTMLButtonElement>(null)
-  const gridRef = useRef<HTMLDivElement>(null)
   const pickIndustry = (industry: string | null) => {
     pendingFocus.current = industry
       ? { kind: 'industry' }
@@ -1158,11 +1176,15 @@ export function IndustryLandscapeView() {
     if (!target) return
     pendingFocus.current = null
     if (target.kind === 'industry') {
-      ;(industryHeadingRef.current ?? backButtonRef.current)?.focus()
+      const heading = document.querySelector<HTMLElement>('[data-landscape-main] :is(h2, h3)')
+      if (heading) {
+        heading.tabIndex = -1
+        heading.focus()
+      }
       return
     }
-    const tiles = gridRef.current?.querySelectorAll<HTMLElement>('[data-industry]')
-    if (!tiles || tiles.length === 0) return
+    const tiles = document.querySelectorAll<HTMLElement>('[data-industry]')
+    if (tiles.length === 0) return
     const from = Array.from(tiles).find((t) => t.dataset.industry === target.from)
     ;(from ?? tiles[0]).focus()
   }, [selectedIndustry])
@@ -1261,415 +1283,588 @@ export function IndustryLandscapeView() {
     return standards.filter((s) => s.mechanismsReferenced.includes(selectedMechanism))
   }, [standards, selectedMechanism])
 
-  return (
-    <div>
+  // ── What the view tools and the data line say ──
+  const modeSwitch = (
+    <ViewSwitch
+      label="Explore by"
+      options={[
+        { value: 'industry', label: 'Industry' },
+        { value: 'mechanism', label: 'Mechanism' },
+        { value: 'construction', label: 'Construction' },
+      ]}
+      value={mode}
+      onChange={(m) => {
+        if (m === 'industry')
+          update({ mechanism: null, construction: null, usecase: null, standard: null })
+        else if (m === 'mechanism') {
+          if (mode !== 'mechanism') pickMechanism('RSA')
+        } else if (mode !== 'construction' || selectedConstruction) pickConstruction(null)
+      }}
+    />
+  )
+  const dataLine = meta.landscape ? (
+    <DataSourceLine name={meta.landscape.filename} updated={meta.landscape.lastUpdate} />
+  ) : null
+  const scopeNote =
+    'Market estimates, candidate migration paths and certification notes here are context from the cited sources, not recommendations or compliance conclusions.'
+
+  // ── The facet column: the mechanisms (Classical, PQC) or the constructions (by outlook) ──
+  const mechanismUses = (family: string) =>
+    useCases.filter(
+      (u) => u.classicalMechanisms.includes(family) || u.pqcMechanisms.includes(family)
+    ).length
+  const mechanismGroupOf = (title: string, id: string, families: { family: string }[]) => ({
+    id,
+    title,
+    active: families.some((m) => m.family === selectedMechanism),
+    items: families.map((m) => ({
+      id: m.family,
+      label: m.family,
+      count: mechanismUses(m.family),
+      pressed: m.family === selectedMechanism,
+      title: (() => {
+        const def = getMechanismFamily(m.family)
+        return def ? `${def.family} — ${def.kinds.join(', ')}` : m.family
+      })(),
+      onToggle: (on: boolean) => (on ? pickMechanism(m.family) : update({ mechanism: null })),
+    })),
+  })
+  const facetGroups: FacetColumnGroup[] =
+    mode === 'mechanism'
+      ? [
+          mechanismGroupOf('Classical', 'classical', CLASSICAL_MECHANISM_FAMILIES),
+          mechanismGroupOf('PQC', 'pqc', PQC_MECHANISM_FAMILIES),
+        ]
+      : mode === 'construction'
+        ? PQC_OUTLOOK_ORDER.flatMap((o) => {
+            const list = CRYPTO_CONSTRUCTIONS.filter((c) => c.outlook === o)
+            if (list.length === 0) return []
+            return [
+              {
+                id: `outlook-${o}`,
+                title: PQC_OUTLOOK_LABEL[o],
+                active: list.some((c) => c.id === constructionDef?.id),
+                items: list.map((c) => ({
+                  id: c.id,
+                  label: c.id,
+                  count: usageTotal(usage.get(c.id)),
+                  pressed: c.id === constructionDef?.id,
+                  title: `${c.label} — ${PQC_OUTLOOK_LABEL[c.outlook]}. The number counts the rows that use the construction (use cases, standards, and use cases that use it inside another construction).`,
+                  onToggle: (on: boolean) => pickConstruction(on ? c.id : null),
+                })),
+              },
+            ]
+          })
+        : []
+  const facetColumn =
+    facetGroups.length > 0 ? (
+      <FacetColumn
+        groups={facetGroups}
+        label={mode === 'mechanism' ? 'Filter by mechanism' : 'Filter by construction'}
+      />
+    ) : undefined
+
+  // ── The ONE filter row: the lens and the industry pills (Industry), or the lens alone ──
+  const industryFacets: FacetOption[] = industries.map((ind) => ({
+    slug: ind,
+    label: ind,
+    count: useCasesByIndustry.get(ind)?.length ?? 0,
+  }))
+  const industryRow = (
+    <LensOnlyRow
+      facetKey="industry"
+      label="Industry"
+      maxVisible={6}
+      facets={mode === 'industry' ? industryFacets : []}
+      value={mode === 'industry' ? selectedIndustry : null}
+      onFacetChange={(slug) => pickIndustry(slug)}
+    />
+  )
+  // Phone: one row, the Filters sheet (the lens, the industry pills and the facet groups).
+  const filters = isPhone ? (
+    <div data-filter-part className="flex items-center gap-1.5">
+      <FilterDrawer
+        filterContent={
+          <>
+            {industryRow}
+            {facetColumn}
+          </>
+        }
+        activeFilterCount={selectedIndustry || mechanismDef || constructionDef ? 1 : 0}
+        onClearAll={() => update({ industry: null, mechanism: null, construction: null })}
+      />
+    </div>
+  ) : (
+    industryRow
+  )
+
+  // ── The three deep-link notes ──
+  const notices = (
+    <>
       {usecaseParam && !linkedUseCase && (
-        <DeepLinkNotice
-          kind="not-found"
-          message={`No industry use case matches "${usecaseParam}" — it may have been renamed or retired.`}
-          onDismiss={() => update({ usecase: null })}
-        />
+        <div data-notice>
+          <DeepLinkNotice
+            kind="not-found"
+            message={`No industry use case matches "${usecaseParam}" — it may have been renamed or retired.`}
+            onDismiss={() => update({ usecase: null })}
+          />
+        </div>
       )}
       {standardParam && !linkedStandard && (
-        <DeepLinkNotice
-          kind="not-found"
-          message={`No industry standard matches "${standardParam}" — it may have been renamed or retired.`}
-          onDismiss={() => update({ standard: null })}
-        />
+        <div data-notice>
+          <DeepLinkNotice
+            kind="not-found"
+            message={`No industry standard matches "${standardParam}" — it may have been renamed or retired.`}
+            onDismiss={() => update({ standard: null })}
+          />
+        </div>
       )}
       {selectedConstruction && !constructionDef && (
-        <DeepLinkNotice
-          kind="not-found"
-          message={`No construction matches "${selectedConstruction}" — it may have been renamed or retired.`}
-          onDismiss={() => update({ construction: '' })}
-        />
-      )}
-      <p
-        className="mb-3 text-xs leading-relaxed text-muted-foreground"
-        data-testid="landscape-scope-note"
-      >
-        Market estimates, candidate migration paths and certification notes here are context from
-        the cited sources, not recommendations or compliance conclusions.
-      </p>
-      {/* Mode toggle */}
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <span className="text-sm text-muted-foreground">Explore by</span>
-        <div className="inline-flex overflow-hidden rounded-md border border-border">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() =>
-              update({ mechanism: null, construction: null, usecase: null, standard: null })
-            }
-            className={`h-auto rounded-none px-3 py-1.5 text-sm ${mode === 'industry' ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground' : 'bg-card text-foreground hover:bg-muted'}`}
-          >
-            Industry
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => {
-              if (mode !== 'mechanism') pickMechanism('RSA')
-            }}
-            className={`h-auto rounded-none px-3 py-1.5 text-sm ${mode === 'mechanism' ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground' : 'bg-card text-foreground hover:bg-muted'}`}
-          >
-            Mechanism
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => {
-              // From another mode, or from a picked construction: back to the
-              // lens overview (transition map + industries table).
-              if (mode !== 'construction' || selectedConstruction) pickConstruction(null)
-            }}
-            className={`h-auto rounded-none px-3 py-1.5 text-sm ${mode === 'construction' ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground' : 'bg-card text-foreground hover:bg-muted'}`}
-            data-testid="mode-construction"
-          >
-            Construction
-          </Button>
+        <div data-notice>
+          <DeepLinkNotice
+            kind="not-found"
+            message={`No construction matches "${selectedConstruction}" — it may have been renamed or retired.`}
+            onDismiss={() => update({ construction: '' })}
+          />
         </div>
-        {meta.landscape && (
-          <span className="ml-auto text-xs text-muted-foreground">
-            Data source: {formatDataSourceLine(meta.landscape.filename, meta.landscape.lastUpdate)}
-          </span>
-        )}
-      </div>
+      )}
+    </>
+  )
 
-      {mode === 'mechanism' && (
-        <>
-          <div className="mb-4 space-y-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="w-16 text-[11px] uppercase tracking-wide text-muted-foreground">
-                Classical
-              </span>
-              {CLASSICAL_MECHANISM_FAMILIES.map((m) => (
-                <MechanismChip
-                  key={m.family}
-                  family={m.family}
-                  active={m.family === selectedMechanism}
-                  onSelect={pickMechanism}
-                />
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="w-16 text-[11px] uppercase tracking-wide text-muted-foreground">
-                PQC
-              </span>
-              {PQC_MECHANISM_FAMILIES.map((m) => (
-                <MechanismChip
-                  key={m.family}
-                  family={m.family}
-                  active={m.family === selectedMechanism}
-                  onSelect={pickMechanism}
-                />
-              ))}
-            </div>
-          </div>
+  const tilesBlock = (title: string, aside: string, tiles: StatTile[]) => (
+    <StatTiles
+      title={title}
+      hideTitle={false}
+      aside={aside}
+      info={<span data-testid="landscape-scope-note">{scopeNote}</span>}
+      tiles={tiles}
+    />
+  )
+  const plainTile = (id: string, label: string, value: number): StatTile => ({
+    id,
+    label,
+    value: value.toLocaleString('en-GB'),
+  })
 
-          {mechanismDef && (
-            <div className="mb-4 rounded-2xl border border-border bg-muted/30 p-3 text-sm">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-medium text-foreground">{mechanismDef.family}</span>
-                <span className="text-xs text-muted-foreground">
-                  {mechanismDef.classical ? 'classical' : 'post-quantum'} ·{' '}
-                  {mechanismDef.kinds.join(', ')} · {mechanismDef.registryMembers.length} parameter
-                  set{mechanismDef.registryMembers.length === 1 ? '' : 's'}
-                </span>
-                {mechanismDef.cycloneDxFamilies.length > 0 ? (
-                  <span
-                    className="inline-flex items-center gap-1 rounded bg-primary/10 px-2 py-0.5 text-xs text-primary"
-                    title={`CycloneDX ${CYCLONEDX_REGISTRY.specVersion} cryptography registry algorithmFamily (registry data ${CYCLONEDX_REGISTRY.verifiedAgainst})`}
-                  >
-                    CycloneDX: {mechanismDef.cycloneDxFamilies.join(', ')}
+  let tiles: React.ReactNode
+  let main: React.ReactNode
+  const sections: ShapeSection[] = []
+
+  if (mode === 'mechanism') {
+    tiles = tilesBlock(
+      'At a glance',
+      mechanismDef ? `where ${mechanismDef.family} is used` : 'mechanisms',
+      mechanismDef
+        ? [
+            plainTile(
+              'use-cases',
+              mechanismHits.length === 1 ? 'use case' : 'use cases',
+              mechanismHits.length
+            ),
+            plainTile(
+              'industries',
+              'industries',
+              new Set(mechanismHits.map((u) => u.industry)).size
+            ),
+            plainTile(
+              'standards',
+              standardsForMechanism.length === 1
+                ? 'standard referencing it'
+                : 'standards referencing it',
+              standardsForMechanism.length
+            ),
+            plainTile(
+              'parameter-sets',
+              mechanismDef.registryMembers.length === 1 ? 'parameter set' : 'parameter sets',
+              mechanismDef.registryMembers.length
+            ),
+          ]
+        : [
+            plainTile('classical', 'classical mechanisms', CLASSICAL_MECHANISM_FAMILIES.length),
+            plainTile('pqc', 'PQC mechanisms', PQC_MECHANISM_FAMILIES.length),
+          ]
+    )
+    main = (
+      <>
+        <BlockFrame
+          title={mechanismDef?.family ?? selectedMechanism ?? 'Mechanism'}
+          aside={modeSwitch}
+          dataAttrs={{ 'data-landscape-main': '' }}
+        >
+          <>
+            {mechanismDef && (
+              <div className="mb-4 rounded-2xl border border-border bg-muted/30 p-3 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium text-foreground">{mechanismDef.family}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {mechanismDef.classical ? 'classical' : 'post-quantum'} ·{' '}
+                    {mechanismDef.kinds.join(', ')} · {mechanismDef.registryMembers.length}{' '}
+                    parameter set{mechanismDef.registryMembers.length === 1 ? '' : 's'}
                   </span>
-                ) : (
-                  <span
-                    className="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground"
-                    title="No entry in the CycloneDX 1.7 cryptography registry"
-                  >
-                    No CycloneDX registry entry
-                  </span>
-                )}
-              </div>
-              <AlgorithmExplanationBlock family={mechanismDef.family} />
-              {(() => {
-                const replacedBy = mechanismDef.classical
-                  ? pqcReplacementsFor(mechanismDef.family)
-                  : []
-                const replaces = mechanismDef.replaces ?? []
-                if (mechanismDef.quantumSafeNote) {
-                  return (
-                    <p
-                      className="mt-1.5 text-xs text-muted-foreground"
-                      data-testid="lens-quantum-safe"
+                  {mechanismDef.cycloneDxFamilies.length > 0 ? (
+                    <span
+                      className="inline-flex items-center gap-1 rounded bg-primary/10 px-2 py-0.5 text-xs text-primary"
+                      title={`CycloneDX ${CYCLONEDX_REGISTRY.specVersion} cryptography registry algorithmFamily (registry data ${CYCLONEDX_REGISTRY.verifiedAgainst})`}
                     >
-                      {mechanismDef.quantumSafeNote}
-                    </p>
-                  )
-                }
-                if (mechanismDef.classical && replacedBy.length === 0) {
-                  return (
-                    <p
-                      className="mt-1.5 text-xs text-muted-foreground"
-                      data-testid="lens-no-replacement"
-                    >
-                      No standardised PQC successor. {mechanismDef.noReplacementReason}
-                    </p>
-                  )
-                }
-                const list = mechanismDef.classical ? replacedBy.map((m) => m.family) : replaces
-                return (
-                  <div
-                    className="mt-1.5 flex flex-wrap items-center gap-1.5"
-                    data-testid="lens-replacement"
-                  >
-                    <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                      {mechanismDef.classical ? 'Candidate migration path' : 'May replace'}
+                      CycloneDX: {mechanismDef.cycloneDxFamilies.join(', ')}
                     </span>
-                    {list.map((f) => (
-                      <MechanismChip key={f} family={f} onSelect={pickMechanism} />
-                    ))}
-                  </div>
-                )
-              })()}
-              {constructionsUsingAlgorithm(mechanismDef.family).length > 0 && (
-                <div
-                  className="mt-1.5 flex flex-wrap items-center gap-1.5"
-                  data-testid="lens-used-inside"
-                >
-                  <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                    Used inside
-                  </span>
-                  {constructionsUsingAlgorithm(mechanismDef.family).map((c) => (
-                    <ConstructionChip key={c.id} id={c.id} onSelect={pickConstruction} />
-                  ))}
-                </div>
-              )}
-              <p className="mt-1 text-xs text-muted-foreground">
-                Used in {mechanismHits.length} use case{mechanismHits.length === 1 ? '' : 's'}{' '}
-                across {new Set(mechanismHits.map((u) => u.industry)).size} industries
-                {standardsForMechanism.length > 0 &&
-                  ` · referenced by ${standardsForMechanism.length} standard${standardsForMechanism.length === 1 ? '' : 's'}`}
-                .
-              </p>
-              {standardsForMechanism.length > 0 && (
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                    Referenced by
-                  </span>
-                  {standardsForMechanism.map((s) => (
-                    <AddressableStandardChip key={`${s.industry}-${s.standardId}`} std={s} />
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          <div className="space-y-6">
-            {industries
-              .filter((ind) => mechanismHits.some((u) => u.industry === ind))
-              .map((ind) => {
-                const IndIcon = INDUSTRY_ICONS[ind] ?? Globe
-                const hits = mechanismHits.filter((u) => u.industry === ind)
-                const market = marketByIndustry.get(ind)
-                return (
-                  <div key={ind}>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      onClick={() => pickIndustry(ind)}
-                      className="mb-2 flex h-auto min-w-0 flex-wrap items-center gap-2 whitespace-normal p-0 text-left hover:bg-transparent"
-                      title={`Open ${ind} in industry view`}
+                  ) : (
+                    <span
+                      className="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                      title="No entry in the CycloneDX 1.7 cryptography registry"
                     >
-                      <IndIcon size={18} className="text-primary" />
-                      <span className="font-medium text-foreground hover:text-primary">{ind}</span>
-                      {market && <MarketSizeBadge m={market} />}
-                    </Button>
-                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                      {hits.map((uc) => (
-                        <UseCaseCard
-                          key={uc.useCaseId}
-                          uc={uc}
-                          standards={standards}
-                          onPickMechanism={pickMechanism}
-                          onPickConstruction={pickConstruction}
-                          industryDefaultModuleId={defaultLearnModuleForIndustry(ind, useCases)}
-                        />
+                      No CycloneDX registry entry
+                    </span>
+                  )}
+                </div>
+                <AlgorithmExplanationBlock family={mechanismDef.family} />
+                {(() => {
+                  const replacedBy = mechanismDef.classical
+                    ? pqcReplacementsFor(mechanismDef.family)
+                    : []
+                  const replaces = mechanismDef.replaces ?? []
+                  if (mechanismDef.quantumSafeNote) {
+                    return (
+                      <p
+                        className="mt-1.5 text-xs text-muted-foreground"
+                        data-testid="lens-quantum-safe"
+                      >
+                        {mechanismDef.quantumSafeNote}
+                      </p>
+                    )
+                  }
+                  if (mechanismDef.classical && replacedBy.length === 0) {
+                    return (
+                      <p
+                        className="mt-1.5 text-xs text-muted-foreground"
+                        data-testid="lens-no-replacement"
+                      >
+                        No standardised PQC successor. {mechanismDef.noReplacementReason}
+                      </p>
+                    )
+                  }
+                  const list = mechanismDef.classical ? replacedBy.map((m) => m.family) : replaces
+                  return (
+                    <div
+                      className="mt-1.5 flex flex-wrap items-center gap-1.5"
+                      data-testid="lens-replacement"
+                    >
+                      <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                        {mechanismDef.classical ? 'Candidate migration path' : 'May replace'}
+                      </span>
+                      {list.map((f) => (
+                        <MechanismChip key={f} family={f} onSelect={pickMechanism} />
                       ))}
                     </div>
+                  )
+                })()}
+                {constructionsUsingAlgorithm(mechanismDef.family).length > 0 && (
+                  <div
+                    className="mt-1.5 flex flex-wrap items-center gap-1.5"
+                    data-testid="lens-used-inside"
+                  >
+                    <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                      Used inside
+                    </span>
+                    {constructionsUsingAlgorithm(mechanismDef.family).map((c) => (
+                      <ConstructionChip key={c.id} id={c.id} onSelect={pickConstruction} />
+                    ))}
                   </div>
-                )
-              })}
-          </div>
-        </>
-      )}
+                )}
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Used in {mechanismHits.length} use case{mechanismHits.length === 1 ? '' : 's'}{' '}
+                  across {new Set(mechanismHits.map((u) => u.industry)).size} industries
+                  {standardsForMechanism.length > 0 &&
+                    ` · referenced by ${standardsForMechanism.length} standard${standardsForMechanism.length === 1 ? '' : 's'}`}
+                  .
+                </p>
+                {standardsForMechanism.length > 0 && (
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                      Referenced by
+                    </span>
+                    {standardsForMechanism.map((s) => (
+                      <AddressableStandardChip key={`${s.industry}-${s.standardId}`} std={s} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
-      {mode === 'construction' && (
-        <>
-          <ConstructionChipRows
-            usage={usage}
-            selected={constructionDef?.id ?? null}
-            onPick={(id) => pickConstruction(id === constructionDef?.id ? null : id)}
-          />
-          {!constructionDef && (
-            <>
-              <TransitionMap usage={usage} onPick={pickConstruction} />
+            <div className="space-y-6">
+              {industries
+                .filter((ind) => mechanismHits.some((u) => u.industry === ind))
+                .map((ind) => {
+                  const IndIcon = INDUSTRY_ICONS[ind] ?? Globe
+                  const hits = mechanismHits.filter((u) => u.industry === ind)
+                  const market = marketByIndustry.get(ind)
+                  return (
+                    <div key={ind}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() => pickIndustry(ind)}
+                        className="mb-2 flex h-auto min-w-0 flex-wrap items-center gap-2 whitespace-normal p-0 text-left hover:bg-transparent"
+                        title={`Open ${ind} in industry view`}
+                      >
+                        <IndIcon size={18} className="text-primary" />
+                        <span className="font-medium text-foreground hover:text-primary">
+                          {ind}
+                        </span>
+                        {market && <MarketSizeBadge m={market} />}
+                      </Button>
+                      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                        {hits.map((uc) => (
+                          <UseCaseCard
+                            key={uc.useCaseId}
+                            uc={uc}
+                            standards={standards}
+                            onPickMechanism={pickMechanism}
+                            onPickConstruction={pickConstruction}
+                            industryDefaultModuleId={defaultLearnModuleForIndustry(ind, useCases)}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )
+                })}
+            </div>
+          </>
+        </BlockFrame>
+        {dataLine}
+      </>
+    )
+  } else if (mode === 'construction') {
+    const stanceCount = (o: (typeof PQC_OUTLOOK_ORDER)[number]) =>
+      CRYPTO_CONSTRUCTIONS.filter((c) => c.outlook === o).length
+    tiles = tilesBlock(
+      'At a glance',
+      'constructions by what happens to them in the transition',
+      PQC_OUTLOOK_ORDER.filter((o) => stanceCount(o) > 0).map((o) =>
+        plainTile(`outlook-${o}`, PQC_OUTLOOK_LABEL[o], stanceCount(o))
+      )
+    )
+    if (!constructionDef) {
+      sections.push({
+        id: 'the-transition-at-a-glance',
+        title: 'The transition at a glance',
+        summary: "Today's constructions on the left, the post-quantum picture on the right",
+        defaultOpen: true,
+        content: <TransitionMap usage={usage} onPick={pickConstruction} />,
+      })
+    }
+    main = (
+      <>
+        <BlockFrame
+          title={constructionDef ? constructionDef.id : 'Constructions'}
+          aside={modeSwitch}
+          info="Numbers count the rows that use each construction (use cases, standards, and use cases that use it inside another construction). Pick a construction to see them; pick it again to return to this overview."
+          dataAttrs={{ 'data-landscape-main': '' }}
+        >
+          <>
+            {!constructionDef && (
               <ConstructionsOverview
                 industries={industries}
                 usage={usage}
                 onPick={pickConstruction}
               />
-            </>
-          )}
-          {constructionDef && (
-            <>
-              <ConstructionCard
-                c={constructionDef}
-                usage={usage.get(constructionDef.id)}
-                onPick={pickConstruction}
-              />
-              {(usage.get(constructionDef.id)?.standards.length ?? 0) > 0 && (
-                <div
-                  className="mb-4 flex flex-wrap items-center gap-1.5"
-                  data-testid="construction-standards"
-                >
-                  <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                    Cited by standards
-                  </span>
-                  {usage.get(constructionDef.id)!.standards.map((st) => (
-                    <AddressableStandardChip key={`${st.industry}-${st.standardId}`} std={st} />
-                  ))}
-                </div>
-              )}
-              {(usage.get(constructionDef.id)?.direct.length ?? 0) === 0 &&
-                (usage.get(constructionDef.id)?.standards.length ?? 0) > 0 && (
+            )}
+            {constructionDef && (
+              <>
+                <ConstructionCard
+                  c={constructionDef}
+                  usage={usage.get(constructionDef.id)}
+                  onPick={pickConstruction}
+                />
+                {(usage.get(constructionDef.id)?.standards.length ?? 0) > 0 && (
                   <div
-                    className="mb-4 rounded-2xl border border-border bg-muted/30 p-3 text-xs"
-                    data-testid="construction-standard-links"
+                    className="mb-4 flex flex-wrap items-center gap-1.5"
+                    data-testid="construction-standards"
                   >
-                    <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                      Use cases linked from the citing standards
-                    </p>
-                    <p className="mt-1 text-muted-foreground">
-                      No use case names {constructionDef.id} itself. The use cases below are linked
-                      to the standards that cite it, so they show where those standards apply. They
-                      are not use cases that run or plan this construction.
-                    </p>
-                    {linkedUseCasesFromStandards(usage.get(constructionDef.id), useCases).length ===
-                    0 ? (
-                      <p className="mt-2 text-muted-foreground">
-                        The citing standards do not link a use case yet.
-                      </p>
-                    ) : (
-                      <ul className="mt-2 space-y-1.5">
-                        {linkedUseCasesFromStandards(usage.get(constructionDef.id), useCases).map(
-                          ({ useCase: uc, standards: via }) => (
-                            <li key={uc.useCaseId} className="flex flex-wrap items-center gap-1">
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                onClick={() => update({ usecase: uc.useCaseId })}
-                                className="h-auto p-0 text-xs text-primary hover:underline"
-                              >
-                                {uc.useCaseLabel}
-                              </Button>
-                              <span className="text-muted-foreground">({uc.industry}) via</span>
-                              {via.map((st) => (
-                                <AddressableStandardChip
-                                  key={`${st.industry}-${st.standardId}`}
-                                  std={st}
-                                />
-                              ))}
-                            </li>
-                          )
-                        )}
-                      </ul>
-                    )}
+                    <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                      Cited by standards
+                    </span>
+                    {usage.get(constructionDef.id)!.standards.map((st) => (
+                      <AddressableStandardChip key={`${st.industry}-${st.standardId}`} std={st} />
+                    ))}
                   </div>
                 )}
-              <div className="space-y-6">
-                {industries
-                  .filter((ind) =>
-                    usage.get(constructionDef.id)?.direct.some((d) => d.useCase.industry === ind)
-                  )
-                  .map((ind) => {
-                    const IndIcon = INDUSTRY_ICONS[ind] ?? Globe
-                    const hits = usage
-                      .get(constructionDef.id)!
-                      .direct.filter((d) => d.useCase.industry === ind)
-                    return (
-                      <div key={ind} data-testid={`construction-industry-${ind}`}>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={() => pickIndustry(ind)}
-                          className="mb-2 flex h-auto min-w-0 flex-wrap items-center gap-2 whitespace-normal p-0 text-left hover:bg-transparent"
-                          title={`Open ${ind} in industry view`}
-                        >
-                          <IndIcon size={18} className="text-primary" />
-                          <span className="font-medium text-foreground hover:text-primary">
-                            {ind}
-                          </span>
-                        </Button>
-                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                          {hits.map(({ useCase: uc, side }) => (
-                            <div key={uc.useCaseId}>
-                              <p className="mb-1 text-[11px] uppercase tracking-wide text-muted-foreground">
-                                {side === 'today'
-                                  ? 'Used today'
-                                  : side === 'target'
-                                    ? 'Migration target'
-                                    : 'Used today and as the target'}
-                              </p>
-                              <UseCaseCard
-                                uc={uc}
-                                standards={standards}
-                                onPickMechanism={pickMechanism}
-                                onPickConstruction={pickConstruction}
-                                industryDefaultModuleId={defaultLearnModuleForIndustry(
-                                  ind,
-                                  useCases
-                                )}
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      </div>
+                {(usage.get(constructionDef.id)?.direct.length ?? 0) === 0 &&
+                  (usage.get(constructionDef.id)?.standards.length ?? 0) > 0 && (
+                    <div
+                      className="mb-4 rounded-2xl border border-border bg-muted/30 p-3 text-xs"
+                      data-testid="construction-standard-links"
+                    >
+                      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                        Use cases linked from the citing standards
+                      </p>
+                      <p className="mt-1 text-muted-foreground">
+                        No use case names {constructionDef.id} itself. The use cases below are
+                        linked to the standards that cite it, so they show where those standards
+                        apply. They are not use cases that run or plan this construction.
+                      </p>
+                      {linkedUseCasesFromStandards(usage.get(constructionDef.id), useCases)
+                        .length === 0 ? (
+                        <p className="mt-2 text-muted-foreground">
+                          The citing standards do not link a use case yet.
+                        </p>
+                      ) : (
+                        <ul className="mt-2 space-y-1.5">
+                          {linkedUseCasesFromStandards(usage.get(constructionDef.id), useCases).map(
+                            ({ useCase: uc, standards: via }) => (
+                              <li key={uc.useCaseId} className="flex flex-wrap items-center gap-1">
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  onClick={() => update({ usecase: uc.useCaseId })}
+                                  className="h-auto p-0 text-xs text-primary hover:underline"
+                                >
+                                  {uc.useCaseLabel}
+                                </Button>
+                                <span className="text-muted-foreground">({uc.industry}) via</span>
+                                {via.map((st) => (
+                                  <AddressableStandardChip
+                                    key={`${st.industry}-${st.standardId}`}
+                                    std={st}
+                                  />
+                                ))}
+                              </li>
+                            )
+                          )}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+                <div className="space-y-6">
+                  {industries
+                    .filter((ind) =>
+                      usage.get(constructionDef.id)?.direct.some((d) => d.useCase.industry === ind)
                     )
-                  })}
-                {(usage.get(constructionDef.id)?.inside.length ?? 0) > 0 && (
-                  <div data-testid="construction-inside">
-                    <p className="mb-1 text-[11px] uppercase tracking-wide text-muted-foreground">
-                      Used inside another construction
-                    </p>
-                    <ul className="space-y-1 text-xs">
-                      {usage.get(constructionDef.id)!.inside.map(({ useCase: uc, via }) => (
-                        <li key={uc.useCaseId} className="flex flex-wrap items-center gap-1">
+                    .map((ind) => {
+                      const IndIcon = INDUSTRY_ICONS[ind] ?? Globe
+                      const hits = usage
+                        .get(constructionDef.id)!
+                        .direct.filter((d) => d.useCase.industry === ind)
+                      return (
+                        <div key={ind} data-testid={`construction-industry-${ind}`}>
                           <Button
                             type="button"
                             variant="ghost"
-                            onClick={() => update({ usecase: uc.useCaseId })}
-                            className="h-auto p-0 text-xs text-primary hover:underline"
+                            onClick={() => pickIndustry(ind)}
+                            className="mb-2 flex h-auto min-w-0 flex-wrap items-center gap-2 whitespace-normal p-0 text-left hover:bg-transparent"
+                            title={`Open ${ind} in industry view`}
                           >
-                            {uc.useCaseLabel}
+                            <IndIcon size={18} className="text-primary" />
+                            <span className="font-medium text-foreground hover:text-primary">
+                              {ind}
+                            </span>
                           </Button>
-                          <span className="text-muted-foreground">({uc.industry}) via</span>
-                          <ConstructionChip id={via} onSelect={pickConstruction} />
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-        </>
-      )}
-
-      {mode === 'industry' && !selectedIndustry && (
+                          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                            {hits.map(({ useCase: uc, side }) => (
+                              <div key={uc.useCaseId}>
+                                <p className="mb-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                                  {side === 'today'
+                                    ? 'Used today'
+                                    : side === 'target'
+                                      ? 'Migration target'
+                                      : 'Used today and as the target'}
+                                </p>
+                                <UseCaseCard
+                                  uc={uc}
+                                  standards={standards}
+                                  onPickMechanism={pickMechanism}
+                                  onPickConstruction={pickConstruction}
+                                  industryDefaultModuleId={defaultLearnModuleForIndustry(
+                                    ind,
+                                    useCases
+                                  )}
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )
+                    })}
+                  {(usage.get(constructionDef.id)?.inside.length ?? 0) > 0 && (
+                    <div data-testid="construction-inside">
+                      <p className="mb-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                        Used inside another construction
+                      </p>
+                      <ul className="space-y-1 text-xs">
+                        {usage.get(constructionDef.id)!.inside.map(({ useCase: uc, via }) => (
+                          <li key={uc.useCaseId} className="flex flex-wrap items-center gap-1">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              onClick={() => update({ usecase: uc.useCaseId })}
+                              className="h-auto p-0 text-xs text-primary hover:underline"
+                            >
+                              {uc.useCaseLabel}
+                            </Button>
+                            <span className="text-muted-foreground">({uc.industry}) via</span>
+                            <ConstructionChip id={via} onSelect={pickConstruction} />
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </>
+        </BlockFrame>
+        {dataLine}
+      </>
+    )
+  } else if (!selectedIndustry) {
+    const statusCount = (k: IndustryUseCase['migrationStatus']) =>
+      useCases.filter((u) => u.migrationStatus === k).length
+    tiles = tilesBlock(
+      'Where industries stand',
+      `${useCases.length} use cases`,
+      (['production', 'pilot', 'draft', 'none'] as const).map((k) =>
+        plainTile(k, STATUS_LABEL[k], statusCount(k))
+      )
+    )
+    main = (
+      <>
+        <CardGrid
+          title="Industries"
+          aside={modeSwitch}
+          cards={industries.map((ind) => {
+            const market = marketByIndustry.get(ind)
+            const count = useCasesByIndustry.get(ind)?.length ?? 0
+            return {
+              id: ind,
+              title: ind,
+              chips: (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {market && <MarketSizeBadge m={market} />}
+                  <CyberOpportunityBadge industry={ind} />
+                </div>
+              ),
+              body: `${count} use case${count === 1 ? '' : 's'}`,
+              action: {
+                label: 'See the list ›',
+                ariaLabel: `${ind}: ${count} use case${count === 1 ? '' : 's'}`,
+                onClick: () => pickIndustry(ind),
+                dataAttrs: { 'data-industry': ind },
+              },
+            }
+          })}
+        />
+        {dataLine}
+      </>
+    )
+    sections.push({
+      id: 'use-cases-by-industry',
+      title: 'Use cases by industry',
+      summary: 'The number of use cases in each industry, as a chart or a table',
+      count: industries.length,
+      content: (
         <ChartPanel
           title="Use cases by industry"
+          hideTitle
           bars={industries.map((ind) => ({
             label: ind,
             value: useCasesByIndustry.get(ind)?.length ?? 0,
@@ -1692,173 +1887,143 @@ export function IndustryLandscapeView() {
               : 'Data source: industry landscape'
           }
         />
-      )}
-
-      {mode === 'industry' && !selectedIndustry && (
-        <div ref={gridRef} className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {industries.map((ind) => {
-            const IndIcon = INDUSTRY_ICONS[ind] ?? Globe
-            const market = marketByIndustry.get(ind)
-            const count = useCasesByIndustry.get(ind)?.length ?? 0
-            return (
-              <Button
-                key={ind}
-                type="button"
-                variant="ghost"
-                onClick={() => pickIndustry(ind)}
-                className="flex h-auto flex-col items-start gap-2 whitespace-normal rounded-lg border border-border bg-card p-4 text-left transition-colors hover:border-primary/60 hover:bg-card"
-                data-industry={ind}
+      ),
+    })
+  } else {
+    const cases = useCasesByIndustry.get(selectedIndustry) ?? []
+    const market = marketByIndustry.get(selectedIndustry)
+    const selectedThreatsHref = threatsIndustryHref(selectedIndustry, threatsData)
+    const stdGroups = standardsForIndustry(selectedIndustry, standards)
+    const crossModules = learnModulesForIndustry(selectedIndustry, cases)
+    const crossTools = toolsForIndustry(selectedIndustry, cases)
+    const regulatory = regulatoryFor(selectedIndustry)
+    tiles = tilesBlock('In this industry', selectedIndustry, [
+      plainTile('use-cases', cases.length === 1 ? 'use case' : 'use cases', cases.length),
+      plainTile(
+        'standards',
+        'standards',
+        stdGroups.reduce((n, g) => n + g.standards.length, 0)
+      ),
+      plainTile('learn', 'Learn modules', crossModules.length),
+      plainTile('tools', 'tools to try', crossTools.length),
+    ])
+    const inIndustry = constructionsInIndustry(selectedIndustry, usage)
+    const named = new Set(inIndustry.map((r) => r.id))
+    const cited = constructionsCitedByIndustryStandards(selectedIndustry, usage).filter(
+      (r) => !named.has(r.id)
+    )
+    sections.push({
+      id: 'learn-standards-tools-regulatory',
+      title: 'Learn, standards, tools and regulatory',
+      summary: `What else the Hub holds for ${selectedIndustry}`,
+      // A ?standard link targets a standard chip in this section: it opens on arrival.
+      defaultOpen: Boolean(linkedStandard),
+      content: (
+        <IndustryCrossRefs industry={selectedIndustry} cases={cases} standards={standards} />
+      ),
+    })
+    if (inIndustry.length > 0 || cited.length > 0)
+      sections.push({
+        id: 'constructions-in-this-industry',
+        title: 'Constructions in this industry',
+        summary: 'The constructions its use cases name and its standards cite',
+        count: inIndustry.length + cited.length,
+        content: (
+          <div className="flex flex-col gap-3">
+            {inIndustry.length > 0 && (
+              <div
+                className="flex flex-wrap items-center gap-1.5"
+                data-testid="industry-constructions"
               >
-                <IndIcon size={22} className="text-primary" />
-                <span className="text-sm font-medium leading-tight text-foreground">{ind}</span>
-                <span className="text-xs text-muted-foreground">
-                  {count} use case{count === 1 ? '' : 's'}
+                <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                  Constructions in this industry
                 </span>
-                {market && <MarketSizeBadge m={market} />}
-                <CyberOpportunityBadge industry={ind} />
-              </Button>
-            )
-          })}
-        </div>
-      )}
+                {inIndustry.map(({ id, count }) => (
+                  <ConstructionChip key={id} id={id} count={count} onSelect={pickConstruction} />
+                ))}
+              </div>
+            )}
+            {cited.length > 0 && (
+              <div
+                className="flex flex-wrap items-center gap-1.5"
+                data-testid="industry-standard-constructions"
+              >
+                <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                  In this industry&apos;s standards
+                </span>
+                {cited.map(({ id, count }) => (
+                  <ConstructionChip
+                    key={id}
+                    id={id}
+                    count={count}
+                    countTitle="Standards of this industry that cite the construction"
+                    countNoun="standard"
+                    onSelect={pickConstruction}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        ),
+      })
+    void regulatory
+    main = (
+      <>
+        <BlockFrame
+          title={selectedIndustry}
+          aside={modeSwitch}
+          description={
+            <span className="flex flex-wrap items-center gap-2">
+              {market ? (
+                <MarketSizeBadge m={market} />
+              ) : (
+                <span title="No official-statistics market size on record for this category">
+                  No official market-size figure
+                </span>
+              )}
+              <CyberOpportunityBadge industry={selectedIndustry} />
+              {selectedThreatsHref && (
+                <Link
+                  to={selectedThreatsHref}
+                  className="inline-flex items-center gap-1 font-semibold text-primary-legible underline underline-offset-4"
+                >
+                  <LandmarkIcon size={12} aria-hidden="true" /> Quantum threats for this industry
+                </Link>
+              )}
+            </span>
+          }
+          dataAttrs={{ 'data-landscape-main': '' }}
+          status={cases.length === 0 ? 'empty' : 'ready'}
+          emptyThing="use cases"
+        >
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {cases.map((uc) => (
+              <UseCaseCard
+                key={uc.useCaseId}
+                uc={uc}
+                standards={standards}
+                onPickMechanism={pickMechanism}
+                onPickConstruction={pickConstruction}
+                industryDefaultModuleId={defaultLearnModuleForIndustry(selectedIndustry, useCases)}
+              />
+            ))}
+          </div>
+        </BlockFrame>
+        {dataLine}
+      </>
+    )
+  }
 
-      {mode === 'industry' && selectedIndustry && (
-        <div>
-          <Button
-            ref={backButtonRef}
-            type="button"
-            variant="ghost"
-            onClick={() => pickIndustry(null)}
-            className="mb-3 inline-flex h-auto items-center gap-1 p-0 text-sm text-muted-foreground hover:bg-transparent hover:text-primary"
-          >
-            <ArrowLeft size={14} /> All industries
-          </Button>
-          {(() => {
-            const IndIcon = INDUSTRY_ICONS[selectedIndustry] ?? Globe
-            const market = marketByIndustry.get(selectedIndustry)
-            const cases = useCasesByIndustry.get(selectedIndustry) ?? []
-            const selectedThreatsHref = threatsIndustryHref(selectedIndustry, threatsData)
-            if (cases.length === 0) {
-              return (
-                <p className="text-sm text-muted-foreground">
-                  No use cases recorded for “{selectedIndustry}”.{' '}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="h-auto p-0 underline hover:bg-transparent hover:text-primary"
-                    onClick={() => pickIndustry(null)}
-                  >
-                    Back to all industries.
-                  </Button>
-                </p>
-              )
-            }
-            return (
-              <>
-                <div className="glass-panel mb-4 flex flex-wrap items-center gap-3 p-4">
-                  <IndIcon size={26} className="text-primary" />
-                  <h3
-                    ref={industryHeadingRef}
-                    tabIndex={-1}
-                    className="text-lg font-semibold text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {selectedIndustry}
-                  </h3>
-                  {market ? (
-                    <MarketSizeBadge m={market} />
-                  ) : (
-                    <span
-                      className="text-xs text-muted-foreground"
-                      title="No official-statistics market size on record for this category"
-                    >
-                      No official market-size figure
-                    </span>
-                  )}
-                  <CyberOpportunityBadge industry={selectedIndustry} />
-                  {selectedThreatsHref && (
-                    <Link
-                      to={selectedThreatsHref}
-                      className="ml-auto inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
-                    >
-                      <LandmarkIcon size={12} /> Quantum threats for this industry
-                    </Link>
-                  )}
-                </div>
-
-                <IndustryCrossRefs
-                  industry={selectedIndustry}
-                  cases={cases}
-                  standards={standards}
-                />
-                {constructionsInIndustry(selectedIndustry, usage).length > 0 && (
-                  <div
-                    className="mb-4 flex flex-wrap items-center gap-1.5"
-                    data-testid="industry-constructions"
-                  >
-                    <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                      Constructions in this industry
-                    </span>
-                    {constructionsInIndustry(selectedIndustry, usage).map(({ id, count }) => (
-                      <ConstructionChip
-                        key={id}
-                        id={id}
-                        count={count}
-                        onSelect={pickConstruction}
-                      />
-                    ))}
-                  </div>
-                )}
-
-                {(() => {
-                  const named = new Set(
-                    constructionsInIndustry(selectedIndustry, usage).map((r) => r.id)
-                  )
-                  const cited = constructionsCitedByIndustryStandards(
-                    selectedIndustry,
-                    usage
-                  ).filter((r) => !named.has(r.id))
-                  return cited.length > 0 ? (
-                    <div
-                      className="mb-4 flex flex-wrap items-center gap-1.5"
-                      data-testid="industry-standard-constructions"
-                    >
-                      <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                        In this industry&apos;s standards
-                      </span>
-                      {cited.map(({ id, count }) => (
-                        <ConstructionChip
-                          key={id}
-                          id={id}
-                          count={count}
-                          countTitle="Standards of this industry that cite the construction"
-                          countNoun="standard"
-                          onSelect={pickConstruction}
-                        />
-                      ))}
-                    </div>
-                  ) : null
-                })()}
-
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                  {cases.map((uc) => (
-                    <UseCaseCard
-                      key={uc.useCaseId}
-                      uc={uc}
-                      standards={standards}
-                      onPickMechanism={pickMechanism}
-                      onPickConstruction={pickConstruction}
-                      industryDefaultModuleId={defaultLearnModuleForIndustry(
-                        selectedIndustry,
-                        useCases
-                      )}
-                    />
-                  ))}
-                </div>
-              </>
-            )
-          })()}
-        </div>
-      )}
-    </div>
+  return (
+    <AlgorithmsTabFrame
+      shell={shell}
+      tabNotice={notices}
+      filters={filters}
+      tiles={tiles}
+      facets={isPhone ? undefined : facetColumn}
+      facetsLabel={mode === 'mechanism' ? 'Filter by mechanism' : 'Filter by construction'}
+      main={main}
+      sections={sections}
+    />
   )
 }

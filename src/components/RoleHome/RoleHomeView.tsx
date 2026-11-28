@@ -12,7 +12,7 @@ import {
   LayoutGrid,
 } from 'lucide-react'
 import { PERSONAS, type PersonaId, type LearningPersona } from '@/data/learningPersonas'
-import { CardGrid, PageHeader, type GridCard } from '@/components/grammar'
+import { CardGrid, ListPage, PageHeader, type GridCard } from '@/components/grammar'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
 
@@ -196,18 +196,28 @@ export function RoleCardGrid({
 export const RoleHomeView = ({ onSelectPersona, onSkip }: RoleHomeViewProps) => {
   const phoneGutter = usePhoneGutter()
   return (
-    <section
-      aria-labelledby="role-home-heading"
-      className={cn('flex flex-col gap-6 md:gap-8', phoneGutter)}
-    >
-      <PageHeader
-        eyebrow="Post-quantum cryptography, explained and provable"
-        title="Who's asking?"
-        titleClassName="page-title"
-        summary="Pick the closest fit and we'll lead with what you need. You'll still see everything — nothing gets hidden, and you can change this on any page."
-        headingId="role-home-heading"
+    <section aria-labelledby="role-home-heading" className={cn(phoneGutter)}>
+      <ListPage
+        header={
+          <PageHeader
+            eyebrow="Post-quantum cryptography, explained and provable"
+            title="Who's asking?"
+            titleClassName="page-title"
+            summary="Pick the closest fit and we'll lead with what you need. You'll still see everything — nothing gets hidden, and you can change this on any page."
+            count={{ value: ROLE_ORDER.length, unit: 'roles' }}
+            headingId="role-home-heading"
+          />
+        }
+        main={
+          <RoleCardGrid
+            title="Roles"
+            hideTitle
+            detailed
+            onSelect={onSelectPersona}
+            onSkip={onSkip}
+          />
+        }
       />
-      <RoleCardGrid title="Roles" hideTitle detailed onSelect={onSelectPersona} onSkip={onSkip} />
     </section>
   )
 }

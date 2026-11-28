@@ -7,10 +7,28 @@
  */
 import { useMemo } from 'react'
 import { SearchX } from 'lucide-react'
-import { Chip, KnowledgeRecordViewer, type ViewerExtra } from '@/components/grammar'
+import {
+  Chip,
+  Expander,
+  FieldTable,
+  KnowledgeRecordViewer,
+  type FieldRow,
+  type ViewerExtra,
+} from '@/components/grammar'
 import { resolveAlgoXrefs } from '../../data/algoProductXrefData'
 import { getAlgorithmAdvisory } from '../../data/algorithmAdvisories'
-import { formatSecurityLevel, type AlgorithmDetail } from '../../data/pqcAlgorithmsData'
+import {
+  formatAesEquivalent,
+  formatAlgorithmSize,
+  formatSecurityLevel,
+  formatSnapshotDate,
+  formatStackRam,
+  getCatalogueFreshness,
+  getFunctionGroup,
+  loadedFileMetadata,
+  formatLinkQuality,
+  type AlgorithmDetail,
+} from '../../data/pqcAlgorithmsData'
 import { AlgoCtaStrip } from './AlgoCtaStrip'
 import { AlgorithmCheckButton } from './AlgorithmCheckButton'
 import { classifyCnsa20 } from './cnsa20'
@@ -20,14 +38,74 @@ import { StandardSizeBudget } from './StandardSizeBudget'
 /** The knowledge-file tag of an algorithm. */
 export const algorithmTag = (algo: Pick<AlgorithmDetail, 'id'>) => `ALG:${algo.id}`
 
+const NOT_RECORDED = 'Not recorded in the source catalogue'
+
+/** The size rows with the words the standards use: a KEM has keys, a ciphertext and a shared secret. */
+function sizeFacts(algo: AlgorithmDetail) {
+  const kem = getFunctionGroup(algo) === 'KEM'
+  const fact = (
+    key: string,
+    label: string,
+    field: 'publicKey' | 'privateKey' | 'signatureOrCiphertext' | 'sharedSecret'
+  ) => ({ key, label, value: formatAlgorithmSize(algo, field), full: true })
+  return kem
+    ? [
+        fact('publicKey', 'Encapsulation key', 'publicKey'),
+        fact('privateKey', 'Decapsulation key', 'privateKey'),
+        fact('ciphertext', 'Ciphertext', 'signatureOrCiphertext'),
+        fact('sharedSecret', 'Shared secret', 'sharedSecret'),
+      ]
+    : [
+        fact('publicKey', 'Public key', 'publicKey'),
+        fact('privateKey', 'Private key', 'privateKey'),
+        fact('signature', 'Signature or ciphertext', 'signatureOrCiphertext'),
+      ]
+}
+
+/** What the catalogue row says about its own evidence (the file, its date, who reviewed it, when). */
+function provenanceRows(algo: AlgorithmDetail): FieldRow[] {
+  const snapshot = loadedFileMetadata
+  const freshness = getCatalogueFreshness(snapshot?.date)
+  const row = (field: string, value: string, meaning: string): FieldRow => ({
+    field,
+    value,
+    meaning,
+  })
+  return [
+    row('Source record', algo.trustedSourceId || NOT_RECORDED, 'The trusted source the row cites'),
+    row('Vetting body', algo.vettingBody || NOT_RECORDED, 'Who vetted the algorithm'),
+    row('Peer review', algo.peerReviewed || NOT_RECORDED, 'Whether the algorithm is peer reviewed'),
+    row('Link quality', formatLinkQuality(algo), 'How well the status link supports the status'),
+    row(
+      'Confidence',
+      algo.confidenceScore !== undefined ? String(algo.confidenceScore) : NOT_RECORDED,
+      'The catalogue’s own confidence score for the row'
+    ),
+    row(
+      'Catalogue snapshot',
+      snapshot
+        ? `${snapshot.filename}${formatSnapshotDate(snapshot.date) ? `, ${formatSnapshotDate(snapshot.date)}` : ''}`
+        : NOT_RECORDED,
+      'The imported file the row comes from'
+    ),
+    row('Snapshot freshness', freshness.label, 'The age of the imported file, not of the row'),
+    row('Row last verified', NOT_RECORDED, 'No row-level verification date is recorded'),
+    row('Row reviewer', NOT_RECORDED, 'No row reviewer is recorded'),
+    row('Verification method', NOT_RECORDED, 'No verification method is recorded'),
+    row('Next review', NOT_RECORDED, 'No next-review date is recorded'),
+  ]
+}
+
 export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
   const advisory = getAlgorithmAdvisory(algo.name)
   const cnsa = classifyCnsa20(algo)
   const showCnsa =
     cnsa.status === 'required' || cnsa.status === 'approved-limited' || cnsa.status === 'excluded'
-  const hasImplementations = resolveAlgoXrefs(algo.name).length > 0
+  const xrefs = resolveAlgoXrefs(algo.name)
+  const hasImplementations = xrefs.length > 0
   return {
     status: tierChip(algo.statusTier),
+    sourceHref: algo.statusUrl || undefined,
     chips: [
       ...(showCnsa
         ? [{ family: 'category' as const, word: cnsa.label, title: cnsa.rationale }]
@@ -43,6 +121,12 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
           ]
         : []),
     ],
+    omitFacts: [
+      'public_key_bytes',
+      'private_key_bytes',
+      'signature_ciphertext_bytes',
+      'nist_security_level',
+    ],
     facts: [
       {
         key: 'securityLevel',
@@ -50,7 +134,16 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
         value: formatSecurityLevel(algo),
         full: true,
       },
-    ],
+      {
+        key: 'aesEquivalent',
+        label: 'AES equivalent',
+        value: formatAesEquivalent(algo),
+        full: true,
+      },
+      { key: 'region', label: 'Region', value: algo.region, full: true },
+      { key: 'status', label: 'Status', value: algo.status, full: true },
+      ...sizeFacts(algo),
+    ].filter((f) => f.value),
     detail: (
       <div className="flex flex-col gap-3">
         {advisory && (
@@ -67,7 +160,55 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
           </p>
         )}
         <StandardSizeBudget algorithm={algo} />
-        {!hasImplementations && (
+        <FieldTable
+          title="Implementation resources"
+          rows={[
+            {
+              field: 'Stack RAM',
+              value: formatStackRam(algo),
+              meaning:
+                'A coarse family-level estimate from the catalogue, not measured per parameter set',
+            },
+            {
+              field: 'Optimized for',
+              value: algo.optimizationTarget || NOT_RECORDED,
+              meaning: 'What the reference implementation was tuned for',
+            },
+            {
+              field: 'Speed estimates',
+              value: 'Withheld',
+              meaning:
+                'Legacy catalogue speed estimates are omitted because their platforms and measurement methods are not comparable.',
+            },
+          ]}
+        />
+        {hasImplementations ? (
+          <Expander title={`Implementations (${xrefs.length})`}>
+            <ul className="flex flex-col gap-1.5">
+              {xrefs.map((x) => (
+                <li
+                  key={x.implementationName}
+                  className="type-small flex flex-wrap items-center gap-2"
+                >
+                  <Chip family="category" word={x.implementationType} />
+                  <span className="font-semibold">{x.implementationName}</span>
+                  {x.notes && <span className="text-muted-foreground">{x.notes}</span>}
+                  {x.implementationUrl && (
+                    <a
+                      href={x.implementationUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline underline-offset-2 text-primary-legible"
+                      aria-label={`Open the repository of ${x.implementationName}`}
+                    >
+                      Open source
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Expander>
+        ) : (
           <p
             className="type-small inline-flex items-center gap-1 text-muted-foreground"
             title="No implementation is recorded for this algorithm in the libraries PQC Today has reviewed. That is not evidence that none exists."
@@ -77,6 +218,14 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
           </p>
         )}
         <AlgoCtaStrip algoName={algo.name} trailing={<AlgorithmCheckButton algorithm={algo} />} />
+      </div>
+    ),
+    sourceAndTrust: (
+      <div className="flex flex-col gap-2">
+        <p className="type-small text-muted-foreground">
+          This describes the catalogue record, not a validation of the algorithm.
+        </p>
+        <FieldTable title="Evidence provenance" rows={provenanceRows(algo)} />
       </div>
     ),
   }

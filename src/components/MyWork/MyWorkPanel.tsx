@@ -430,6 +430,9 @@ export function MyWorkPanel({
             Add a comment on any lesson or section, save an answer from the Assistant, or run a
             tool. It appears here, on this device.
           </p>
+          <StoryButton variant="quiet" onClick={() => open('/learn?mode=mypath')}>
+            Start a module
+          </StoryButton>
         </div>
       ) : (
         <>

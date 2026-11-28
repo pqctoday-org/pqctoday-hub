@@ -72,25 +72,47 @@ vi.mock('./AlgorithmDetailedComparison', () => ({
     </ul>
   ),
 }))
-vi.mock('./PQCProtocolMatrix', () => ({
-  PQCProtocolMatrix: () => <div data-testid="protocol-matrix" />,
-}))
-vi.mock('./IndustryLandscapeView', () => ({
-  IndustryLandscapeView: () => <div data-testid="landscape-body" />,
-}))
-vi.mock('./AlgorithmValidationView', () => ({
-  AlgorithmValidationView: ({
-    sectionParam,
-    attackParam,
-  }: {
-    sectionParam?: string | null
-    attackParam?: string | null
-  }) => (
-    <div data-testid="validation-body" data-attack={attackParam ?? ''}>
-      {sectionParam}
-    </div>
-  ),
-}))
+vi.mock('./PQCProtocolMatrix', async () => {
+  const { AlgorithmsTabFrame } = await import('./AlgorithmsTabFrame')
+  return {
+    PQCProtocolMatrix: ({ shell }: { shell?: import('./AlgorithmsTabFrame').AlgorithmsShell }) => (
+      <AlgorithmsTabFrame shell={shell} main={<div data-testid="protocol-matrix" />} />
+    ),
+  }
+})
+vi.mock('./IndustryLandscapeView', async () => {
+  const { AlgorithmsTabFrame } = await import('./AlgorithmsTabFrame')
+  return {
+    IndustryLandscapeView: ({
+      shell,
+    }: {
+      shell?: import('./AlgorithmsTabFrame').AlgorithmsShell
+    }) => <AlgorithmsTabFrame shell={shell} main={<div data-testid="landscape-body" />} />,
+  }
+})
+vi.mock('./AlgorithmValidationView', async () => {
+  const { AlgorithmsTabFrame } = await import('./AlgorithmsTabFrame')
+  return {
+    AlgorithmValidationView: ({
+      shell,
+      sectionParam,
+      attackParam,
+    }: {
+      shell?: import('./AlgorithmsTabFrame').AlgorithmsShell
+      sectionParam?: string | null
+      attackParam?: string | null
+    }) => (
+      <AlgorithmsTabFrame
+        shell={shell}
+        main={
+          <div data-testid="validation-body" data-attack={attackParam ?? ''}>
+            {sectionParam}
+          </div>
+        }
+      />
+    ),
+  }
+})
 vi.mock('../../data/pqcAlgorithmsData', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../data/pqcAlgorithmsData')>()),
   loadPQCAlgorithmsData: vi
@@ -165,7 +187,7 @@ describe('AlgorithmsView — ?algo detail drawer', () => {
   })
 
   it('widens the NIST-picks quick view when the algorithm is hidden', async () => {
-    renderAt('/algorithms?algo=hqc-128')
+    renderAt('/algorithms?algo=hqc-128&quickview=nist-picks')
     expect(await screen.findByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()
     expect(await screen.findByTestId('deeplink-notice-widened')).toHaveTextContent('HQC-128')
     await waitFor(() => expect(urlSearch()).toContain('quickview=none'))
