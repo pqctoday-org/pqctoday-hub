@@ -501,7 +501,9 @@ describe('Archive and Delete controls', () => {
         onArchive={onArchiveFail}
       />
     )
-    await user.click(screen.getByRole('button', { name: 'Archive: When is the CNSA 2.0 deadline?' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Archive: When is the CNSA 2.0 deadline?' })
+    )
     expect(onArchiveFail).toHaveBeenCalledOnce()
     expect(screen.getByRole('alert')).toHaveTextContent(/not saved/i)
     await user.click(screen.getByRole('button', { name: 'Delete: When is the CNSA 2.0 deadline?' }))

@@ -64,7 +64,20 @@ const TAB_FRAMEWORK_ID: Record<string, string> = {
 }
 const TAB_RECORD_TYPE: Record<string, string> = { eucc: 'EUCC', cspn: 'CSPN', esv: 'ESV' }
 
-const MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const MONTH_ABBR = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+]
 
 interface CertificatesViewProps {
   chrome: ComplianceChrome
@@ -296,7 +309,8 @@ export function CertificatesView(props: CertificatesViewProps) {
     {
       key: 'pqc',
       header: 'PQC',
-      headerTitle: 'PQC names on Common Criteria, EUCC and CSPN rows are named in the Security Target, not validated PQC support.',
+      headerTitle:
+        'PQC names on Common Criteria, EUCC and CSPN rows are named in the Security Target, not validated PQC support.',
       render: (r) => {
         if (!isPqcApplicable(r.type)) return <span className="text-muted-foreground">—</span>
         const names = pqcNames(r.pqcCoverage)
@@ -321,9 +335,7 @@ export function CertificatesView(props: CertificatesViewProps) {
 
   // Certifications by month verified: the last 12 months up to the newest record in view.
   const monthBars = useMemo(() => {
-    const dated = filtered
-      .map((r) => new Date(r.date))
-      .filter((d) => !Number.isNaN(d.getTime()))
+    const dated = filtered.map((r) => new Date(r.date)).filter((d) => !Number.isNaN(d.getTime()))
     if (dated.length === 0) return []
     const newest = new Date(Math.max(...dated.map((d) => d.getTime())))
     const months: { key: string; label: string; value: number }[] = []
@@ -496,7 +508,11 @@ export function CertificatesView(props: CertificatesViewProps) {
       hideTitle={false}
       aside={`from ${scopedData.length.toLocaleString('en-GB')} certification records`}
       tiles={[
-        { ...tileFor('all', 'Certification records'), pressed: certType === 'all', onSelect: () => onCertTypeChange('all') },
+        {
+          ...tileFor('all', 'Certification records'),
+          pressed: certType === 'all',
+          onSelect: () => onCertTypeChange('all'),
+        },
         tileFor('fips', 'FIPS 140-3'),
         tileFor('acvp', recordTypeLabel('ACVP')),
         tileFor('cc', 'Common Criteria'),
@@ -536,7 +552,11 @@ export function CertificatesView(props: CertificatesViewProps) {
                   : 'Reload the published snapshot. Certificate data is not fetched live from the certification bodies.'
               }
             >
-              <RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin' : undefined} />
+              <RefreshCw
+                size={14}
+                aria-hidden="true"
+                className={loading ? 'animate-spin' : undefined}
+              />
               Reload this snapshot
             </RoleButton>
           ) : undefined

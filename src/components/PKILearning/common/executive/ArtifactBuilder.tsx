@@ -150,8 +150,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
       ? false
       : Boolean(initialData || hasDocumentSeed || isAutoRunFillActive())
   )
-  const emptyDocument =
-    showDocumentState && !documentStarted && initialRevision === saveRevision
+  const emptyDocument = showDocumentState && !documentStarted && initialRevision === saveRevision
   const layout = routed ? requestedLayout : 'panels'
   const [urlMode, setUrlMode] = useToolUrlParamOrLocal('mode', MODES, routed)
   const mode = urlMode ?? 'edit'

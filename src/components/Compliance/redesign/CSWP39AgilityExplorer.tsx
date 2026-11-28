@@ -257,9 +257,7 @@ export function CSWP39AgilityExplorer({
         />
       )}
       {view === 'maturity' && <MaturityView tier={tier} onTierChange={setTier} />}
-      {view === 'evidence' && (
-        <EvidenceView evref={evref} onClearEvref={onClearEvref} kpi={kpi} />
-      )}
+      {view === 'evidence' && <EvidenceView evref={evref} onClearEvref={onClearEvref} kpi={kpi} />}
     </BlockFrame>
   )
 
@@ -277,8 +275,8 @@ export function CSWP39AgilityExplorer({
           </p>
           {persona && ownedSteps.length > 0 && (
             <p className="type-small">
-              <span className="type-eyebrow">Role lens</span>{' '}
-              As <span className="font-semibold">{personaLabel(persona)}</span>, you own{' '}
+              <span className="type-eyebrow">Role lens</span> As{' '}
+              <span className="font-semibold">{personaLabel(persona)}</span>, you own{' '}
               <span className="font-semibold">{ownedSteps.join(' · ')}</span> in this playbook.
             </p>
           )}
@@ -458,7 +456,10 @@ function CycleView({
               />
             ) : (
               <BlockFrame title="Frameworks tagged for this step">
-                <EmptyState thing={`compliance rows tagged ${sel.cpmPillar.toLowerCase()}`} reason="not-recorded" />
+                <EmptyState
+                  thing={`compliance rows tagged ${sel.cpmPillar.toLowerCase()}`}
+                  reason="not-recorded"
+                />
               </BlockFrame>
             )}
             <ChipRow
@@ -491,7 +492,10 @@ function MaturityView({ tier, onTierChange }: { tier: number; onTierChange: (t: 
       {/* Tier selector: choosing a tier explores it; no tier is marked reached or done. */}
       <StepStrip
         label="Maturity tiers"
-        steps={CSWP39_TIERS.map((t) => ({ id: String(t.level), label: `Tier ${t.level} · ${t.name}` }))}
+        steps={CSWP39_TIERS.map((t) => ({
+          id: String(t.level),
+          label: `Tier ${t.level} · ${t.name}`,
+        }))}
         currentId={String(tier)}
         onSelect={(id) => onTierChange(Number(id))}
         className="flex-wrap"
@@ -551,8 +555,8 @@ function EvidenceView({
         <p className="type-small text-muted-foreground">
           Machine-extracted text mapped into the Hub teaching grid. Check the original source,
           context and applicability before treating a row as an obligation; extraction and a source
-          link do not establish independent review. Click a highlighted cell to inspect the
-          recorded passage.
+          link do not establish independent review. Click a highlighted cell to inspect the recorded
+          passage.
         </p>
         <p className="type-small text-muted-foreground">
           Mean extraction-label score{' '}

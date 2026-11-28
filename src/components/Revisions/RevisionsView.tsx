@@ -136,9 +136,7 @@ export function RevisionsView() {
               </Link>{' '}
               for how changes are approved.
             </p>
-            <p>
-              Use each record to inspect what changed and the references supplied.
-            </p>
+            <p>Use each record to inspect what changed and the references supplied.</p>
           </div>
         }
       />

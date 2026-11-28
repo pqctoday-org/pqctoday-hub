@@ -69,7 +69,12 @@ interface ForYouTabProps {
   roleOrdered: boolean
 }
 
-export function ForYouTab({ chrome, onOpenFramework, openFrameworkId, roleOrdered }: ForYouTabProps) {
+export function ForYouTab({
+  chrome,
+  onOpenFramework,
+  openFrameworkId,
+  roleOrdered,
+}: ForYouTabProps) {
   const persona = usePersonaStore((s) => s.selectedPersona)
   const selectedIndustries = usePersonaStore((s) => s.selectedIndustries)
   const storeCountry = useAssessmentFormStore((s) => s.country)
@@ -180,10 +185,25 @@ export function ForYouTab({ chrome, onOpenFramework, openFrameworkId, roleOrdere
       hideTitle={false}
       aside="what applies to your industry and country"
       tiles={[
-        { id: 'frameworks', label: 'Frameworks', count: frameworks.length, hidden: hidden('frameworks') },
+        {
+          id: 'frameworks',
+          label: 'Frameworks',
+          count: frameworks.length,
+          hidden: hidden('frameworks'),
+        },
         { id: 'threats', label: 'Threats', count: threats.length, hidden: hidden('threats') },
-        { id: 'library', label: 'Library documents', count: library.length, hidden: hidden('library') },
-        { id: 'timeline', label: 'Timeline milestones', count: timeline.length, hidden: hidden('timeline') },
+        {
+          id: 'library',
+          label: 'Library documents',
+          count: library.length,
+          hidden: hidden('library'),
+        },
+        {
+          id: 'timeline',
+          label: 'Timeline milestones',
+          count: timeline.length,
+          hidden: hidden('timeline'),
+        },
       ].map((t) => ({
         id: t.id,
         label: t.label,
@@ -197,9 +217,7 @@ export function ForYouTab({ chrome, onOpenFramework, openFrameworkId, roleOrdere
     <RecordList
       title="Standards to read first"
       hideTitle={false}
-      aside={
-        roleOrdered && persona ? `for the ${PERSONAS[persona].label} role` : undefined
-      }
+      aside={roleOrdered && persona ? `for the ${PERSONAS[persona].label} role` : undefined}
       rows={ordered}
       total={ordered.length}
       toRow={(row) => ({

@@ -157,13 +157,31 @@ export function ObligationsTab({
         ]
       : []),
     ...(tier
-      ? [{ id: 'tier', label: `Applicability: ${TIER_META[tier].label}`, onClear: () => setTier(null) }]
+      ? [
+          {
+            id: 'tier',
+            label: `Applicability: ${TIER_META[tier].label}`,
+            onClear: () => setTier(null),
+          },
+        ]
       : []),
     ...(body
-      ? [{ id: 'body', label: `Source type: ${BODY_TYPE_LABEL[body]}`, onClear: () => setBody(null) }]
+      ? [
+          {
+            id: 'body',
+            label: `Source type: ${BODY_TYPE_LABEL[body]}`,
+            onClear: () => setBody(null),
+          },
+        ]
       : []),
     ...(stage
-      ? [{ id: 'stage', label: `CSWP.39: ${CSWP_STAGE_LABEL[stage]}`, onClear: () => setStage(null) }]
+      ? [
+          {
+            id: 'stage',
+            label: `CSWP.39: ${CSWP_STAGE_LABEL[stage]}`,
+            onClear: () => setStage(null),
+          },
+        ]
       : []),
   ]
 
@@ -363,4 +381,3 @@ export function ObligationsTab({
     />
   )
 }
-

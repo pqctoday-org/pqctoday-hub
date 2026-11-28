@@ -575,7 +575,7 @@ describe('archiving, deleting and clearing responses', () => {
     const user = userEvent.setup()
     let allowSave = false
     const saveAnswer = vi.fn(() =>
-      allowSave ? ({ ok: true as const, alreadySaved: false }) : ({ ok: false as const })
+      allowSave ? { ok: true as const, alreadySaved: false } : { ok: false as const }
     )
     setSavedAnswersPort({
       saveAnswer,
@@ -587,12 +587,18 @@ describe('archiving, deleting and clearing responses', () => {
     await user.type(box(), 'When is the CNSA 2.0 deadline?{Enter}')
     await answered('When is the CNSA 2.0 deadline?')
 
-    await user.click(screen.getByRole('button', { name: 'Archive: When is the CNSA 2.0 deadline?' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Archive: When is the CNSA 2.0 deadline?' })
+    )
     expect(screen.getByRole('alert')).toHaveTextContent(/not saved/i)
-    expect(screen.getByRole('article', { name: 'When is the CNSA 2.0 deadline?' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('article', { name: 'When is the CNSA 2.0 deadline?' })
+    ).toBeInTheDocument()
 
     allowSave = true
-    await user.click(screen.getByRole('button', { name: 'Archive: When is the CNSA 2.0 deadline?' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Archive: When is the CNSA 2.0 deadline?' })
+    )
     expect(saveAnswer).toHaveBeenCalledTimes(2)
     expect(screen.queryByRole('article', { name: 'When is the CNSA 2.0 deadline?' })).toBeNull()
     expect(screen.getByText('Ask anything. No sign-up or objective needed.')).toBeInTheDocument()

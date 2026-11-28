@@ -145,11 +145,7 @@ describe('FrameworkViewerHost — binding', () => {
   const show = (overrides: Partial<ComplianceFramework>) =>
     render(
       <MemoryRouter>
-        <FrameworkViewerHost
-          framework={framework(overrides)}
-          pillar="comply"
-          onClose={() => {}}
-        />
+        <FrameworkViewerHost framework={framework(overrides)} pillar="comply" onClose={() => {}} />
       </MemoryRouter>
     )
 

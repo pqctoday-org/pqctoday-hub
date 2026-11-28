@@ -24,7 +24,8 @@ export function useViewerFeedback(opts: {
 
   const open = (url: string) => window.open(url, '_blank', 'noopener,noreferrer')
   const onEndorse = useCallback(() => {
-    if (isEndorsed(resourceType, resourceLabel)) return open(buildDiscussionSearchUrl(resourceLabel))
+    if (isEndorsed(resourceType, resourceLabel))
+      return open(buildDiscussionSearchUrl(resourceLabel))
     logEndorsement(resourceType, resourceLabel)
     markEndorsed(resourceType, resourceLabel)
     open(endorseUrl)

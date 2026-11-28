@@ -334,7 +334,6 @@ export function TrustEngineSection() {
                 move the score. The trust signal and the funding signal are deliberately two
                 different things.
               </p>
-
             </div>
           </motion.div>
         )}

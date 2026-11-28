@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { playgroundCatalogueHeading, playgroundScopeDescription } from './PlaygroundCatalogueFallback'
+import {
+  playgroundCatalogueHeading,
+  playgroundScopeDescription,
+} from './PlaygroundCatalogueFallback'
 import { PythonWorkbenchLink } from '@/components/ui/PythonWorkbenchLink'
 //
 // Crypto Lab Workbench — the /playground page.

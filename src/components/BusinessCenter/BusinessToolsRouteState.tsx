@@ -15,7 +15,9 @@ export function BusinessToolsRouteState({ onRetry }: { onRetry?: () => void }) {
       <ListPage
         className="mx-auto max-w-7xl px-4 py-6 sm:px-6"
         header={<PageHeader {...businessToolsHeading} titleClassName="page-title" />}
-        main={<BlockFrame title="All tools" errorThing="the tools" status="error" onRetry={onRetry} />}
+        main={
+          <BlockFrame title="All tools" errorThing="the tools" status="error" onRetry={onRetry} />
+        }
       />
     )
   }

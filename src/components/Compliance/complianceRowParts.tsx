@@ -154,7 +154,12 @@ export function frameworkRichRow(
   const scoped = row?.reason
   return {
     before: <Chip family="category" word={typeWord ?? frameworkTypeWord(fw.bodyType)} />,
-    meta: [fw.enforcementBody, countriesText(fw), date.kind !== 'none' ? date.text : '', extraMeta ?? '']
+    meta: [
+      fw.enforcementBody,
+      countriesText(fw),
+      date.kind !== 'none' ? date.text : '',
+      extraMeta ?? '',
+    ]
       .filter(Boolean)
       .slice(0, 4),
     metaLimit: 3,
@@ -209,7 +214,10 @@ export function frameworkRichRow(
         </div>
       </div>
     ),
-    topics: [...fw.industries.slice(0, 2), ...(fw.cswp39Tags ?? []).slice(0, 2).map((t) => t.replace('cswp39:', ''))],
+    topics: [
+      ...fw.industries.slice(0, 2),
+      ...(fw.cswp39Tags ?? []).slice(0, 2).map((t) => t.replace('cswp39:', '')),
+    ],
     actions: (
       <>
         {extraActions}

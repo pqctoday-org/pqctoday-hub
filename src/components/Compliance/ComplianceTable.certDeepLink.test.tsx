@@ -68,7 +68,9 @@ describe('ComplianceTable ?cert= deep link', () => {
 
   it('opens a record the current scope hides (resolved against all data)', () => {
     render(<ComplianceTable data={records} selectedRecordId="C1299" onCloseRecord={vi.fn()} />)
-    expect(within(screen.getByRole('complementary', { name: /^Record:/ })).getByText('C1299')).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('complementary', { name: /^Record:/ })).getByText('C1299')
+    ).toBeInTheDocument()
   })
 
   it('reopens when the selected id changes on the same mount, and closes via onCloseRecord', () => {

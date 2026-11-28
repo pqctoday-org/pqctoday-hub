@@ -96,8 +96,7 @@ export function AssistantConversation() {
   const openId = turns.some((t) => t.id === openTurnId) ? openTurnId : (latest?.id ?? null)
   // A polite live region: the text changes when a new answer is ready or a response is archived/removed.
   const announcement =
-    statusNotice ||
-    (latestDone ? COPY.answerReady(buildResourceTabs(latestDone.answer).total) : '')
+    statusNotice || (latestDone ? COPY.answerReady(buildResourceTabs(latestDone.answer).total) : '')
 
   // Bring the open card to the top of the list, so its answer reads from the first line. It runs
   // when the open card changes and again when the newest answer arrives (the loading line is too

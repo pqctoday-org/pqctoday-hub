@@ -19,7 +19,11 @@ import {
   type ViewerFact,
   type ViewerRecord,
 } from '@/components/grammar'
-import { bindingDataPresent, conceptIdForFramework, type ComplianceFramework } from '@/data/complianceData'
+import {
+  bindingDataPresent,
+  conceptIdForFramework,
+  type ComplianceFramework,
+} from '@/data/complianceData'
 import { BINDING_GROUP_META, BINDING_SCOPED_META, bindingGroupOf } from '@/utils/bindingSplit'
 import { hasGraphEdges } from '@/utils/conceptXwalkGraph'
 import { maturityByRefId } from '@/data/maturityGovernanceData'
@@ -195,8 +199,7 @@ function SourceAndTrust({
 function FrameworkPages({ framework }: { framework: ComplianceFramework }) {
   const links = frameworkPageLinks(framework)
   const timeline = frameworkTimelineEntries(framework)
-  if (links.length === 0 && framework.libraryRefs.length === 0 && timeline.length === 0)
-    return null
+  if (links.length === 0 && framework.libraryRefs.length === 0 && timeline.length === 0) return null
   const linkClass = 'underline underline-offset-2 text-primary-legible'
   return (
     <div className="flex flex-col gap-3" data-testid="framework-pages">
@@ -369,7 +372,10 @@ function ChainPhasesAuditor({ d }: { d: DrawerDetail }) {
 }
 
 /** The crosswalk rows as related records: a row that names a record we hold opens it; one that does not is inert, with the reason. */
-function relatedFromCrosswalk(d: DrawerDetail): { items: RelatedItem[]; targets: Map<string, CrosswalkTarget> } {
+function relatedFromCrosswalk(d: DrawerDetail): {
+  items: RelatedItem[]
+  targets: Map<string, CrosswalkTarget>
+} {
   const targets = new Map<string, CrosswalkTarget>()
   const items: RelatedItem[] = d.crosswalk.map((c, i) => {
     const note = c.pinned ? <span data-testid="drawer-edition-link">{c.note}</span> : c.note
@@ -379,14 +385,9 @@ function relatedFromCrosswalk(d: DrawerDetail): { items: RelatedItem[]; targets:
         title: c.label,
         type: 'framework',
         inert: true,
-        note: (
-          <>
-            {note} · No record in this library to open for this entry.
-          </>
-        ),
+        note: <>{note} · No record in this library to open for this entry.</>,
       }
-    const tag =
-      c.target.kind === 'framework' ? frameworkTag(c.target.id) : libraryTag(c.target.ref)
+    const tag = c.target.kind === 'framework' ? frameworkTag(c.target.id) : libraryTag(c.target.ref)
     targets.set(tag, c.target)
     return {
       tag,
@@ -397,7 +398,9 @@ function relatedFromCrosswalk(d: DrawerDetail): { items: RelatedItem[]; targets:
   })
   // Edition links ("Replaces an older edition") stay at the top of their group, in full.
   const pinned = d.crosswalk.map((c) => Boolean(c.pinned))
-  const order = items.map((_, i) => i).sort((a, b) => Number(pinned[b]) - Number(pinned[a]) || a - b)
+  const order = items
+    .map((_, i) => i)
+    .sort((a, b) => Number(pinned[b]) - Number(pinned[a]) || a - b)
   return { items: order.map((i) => items[i]), targets }
 }
 

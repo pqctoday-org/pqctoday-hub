@@ -740,11 +740,7 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
 
   useEffect(() => {
     const tab =
-      normalizeTab(
-        searchParams.get('tab'),
-        searchParams.get('pillar'),
-        searchParams.get('list')
-      ) ??
+      normalizeTab(searchParams.get('tab'), searchParams.get('pillar'), searchParams.get('list')) ??
       defaultTabFor(certParam ?? openCertTag, selectedPersona, evref, impliedTabFor(searchParams))
     setActiveTab((prev) => (prev !== tab ? tab : prev))
 

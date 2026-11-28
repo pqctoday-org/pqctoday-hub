@@ -50,11 +50,12 @@ export function frameworkTimelineEntries(fw: ComplianceFramework): FrameworkTime
     const top = resolved.events.slice(0, 3)
     return {
       ref,
-      href: resolved.country ? `/timeline?country=${encodeURIComponent(resolved.country)}` : '/timeline',
+      href: resolved.country
+        ? `/timeline?country=${encodeURIComponent(resolved.country)}`
+        : '/timeline',
       label: resolved.country ? `${resolved.country} — ${resolved.org}` : ref.replace(':', ' — '),
       eventCount: resolved.events.length,
-      span:
-        resolved.events.length > 0 ? `${resolved.earliestYear}–${resolved.latestYear}` : null,
+      span: resolved.events.length > 0 ? `${resolved.earliestYear}–${resolved.latestYear}` : null,
       events: top.map((e) => ({
         title: e.title,
         years: `${e.startYear}${e.endYear !== e.startYear ? `–${e.endYear}` : ''}`,
