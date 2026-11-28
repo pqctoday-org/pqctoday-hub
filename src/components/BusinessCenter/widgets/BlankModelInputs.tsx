@@ -14,6 +14,8 @@ import {
   MAX_PRODUCT_COUNT,
 } from '@/components/PKILearning/modules/PQCBusinessCase/components/roiProductCount'
 import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
+import { SkillsTeamBlankInputs } from './SkillsTeamBlankInputs'
+import { InfrastructureBlankInputs } from './InfrastructureBlankInputs'
 import { BREACH_INDUSTRIES } from '../lib/breachIndustries'
 
 interface StarterField {
@@ -120,7 +122,12 @@ export function BlankModelInputs({
 }: {
   tool: string
   starts: ReactNode
-  onStart: (value?: string, assumptions?: ModelAssumptions, tier?: string) => void
+  onStart: (
+    value?: string,
+    assumptions?: ModelAssumptions,
+    tier?: string,
+    choices?: Record<string, string>
+  ) => void
 }) {
   const id = useId()
   const field = fields[tool]
@@ -155,6 +162,28 @@ export function BlankModelInputs({
       downloads={[{ id: 'markdown', label: 'Markdown', onSelect: unavailable }]}
     />
   )
+  if (tool === 'skills-team-plan')
+    return (
+      <div className="space-y-3">
+        <SkillsTeamBlankInputs
+          onStart={(choices) => onStart(undefined, undefined, undefined, choices)}
+        />
+        {blankNotice}
+        {starts}
+        {record}
+      </div>
+    )
+  if (tool === 'infra-modernization-planner')
+    return (
+      <div className="space-y-3">
+        <InfrastructureBlankInputs
+          onStart={(choices) => onStart(undefined, undefined, undefined, choices)}
+        />
+        {blankNotice}
+        {starts}
+        {record}
+      </div>
+    )
   if (financial)
     return (
       <div className="space-y-3">
