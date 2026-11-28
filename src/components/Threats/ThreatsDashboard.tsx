@@ -1353,6 +1353,7 @@ export const ThreatsDashboard: React.FC<{
         aside={listTools}
         rows={filteredAndSortedData}
         total={filteredAndSortedData.length}
+        groupBy={sortField === 'industry' ? (threat) => threat.industry : undefined}
         toRow={richRow}
         onOpen={openByTag}
         openTag={openTag}
