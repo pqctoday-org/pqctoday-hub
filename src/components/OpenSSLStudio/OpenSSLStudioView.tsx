@@ -206,7 +206,6 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
   const phoneGutter = usePhoneGutter(embedded)
   const smallViewport = useIsBelowLgViewport()
   const [filesOpen, setFilesOpen] = useState(false)
-  const [caveatOpen, setCaveatOpen] = useState(false)
   // On phones the Workbench command builder can be folded away to reach the output (decision 95).
   const [workbenchCollapsed, setWorkbenchCollapsed] = useState(false)
   // The Studio's PKCS#11 calls (the token lifecycle and HSM key generation that cross the
@@ -282,22 +281,18 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
           <div className="mt-3 mb-3">
             <NoticeLine
               text="Educational use only — not a FIPS-validated module."
-              onMore={() => setCaveatOpen((o) => !o)}
-              expanded={caveatOpen}
+              more={
+                <p data-testid="openssl-fips-caveat">
+                  {FIPS_CAVEAT}
+                  {smallViewport && (
+                    <span className="block">
+                      On a phone, Workbench shows output below Run. Choose Log for operation history
+                      or Files to manage files.
+                    </span>
+                  )}
+                </p>
+              }
             />
-            {caveatOpen && (
-              <p
-                data-testid="openssl-fips-caveat"
-                className="mt-2 type-small text-muted-foreground"
-              >
-                {FIPS_CAVEAT}
-                {smallViewport && (
-                  <span className="block">
-                    On a phone, scroll below the command to reach the output, files and log.
-                  </span>
-                )}
-              </p>
-            )}
           </div>
         )}
 
@@ -580,17 +575,18 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
                               </Button>
                             </div>
                             <div className="p-2 border-b border-border bg-muted/50 flex items-center justify-end">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-6 w-6"
+                              <RoleButton
+                                emphasis="quiet"
                                 onClick={() => setShowTerminal(!showTerminal)}
                                 aria-expanded={showTerminal}
-                                title={showTerminal ? 'Hide Panel' : 'Show Panel'}
-                                aria-label={showTerminal ? 'Hide Panel' : 'Show Panel'}
                               >
-                                {showTerminal ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
-                              </Button>
+                                {showTerminal ? 'Hide output' : 'Show output'}
+                                {showTerminal ? (
+                                  <ChevronUp size={14} aria-hidden="true" />
+                                ) : (
+                                  <ChevronDown size={14} aria-hidden="true" />
+                                )}
+                              </RoleButton>
                             </div>
                             {showTerminal && (
                               <div className="flex-1 overflow-hidden">

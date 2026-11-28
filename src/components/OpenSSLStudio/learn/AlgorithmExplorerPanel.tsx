@@ -351,7 +351,7 @@ export function AlgorithmExplorerPanel({
                 </p>
               </div>
               {loadError ? (
-                <RoleButton onClick={retryLoad} title={loadError}>
+                <RoleButton onClick={retryLoad}>
                   <AlertTriangle size={13} className="mr-1.5" aria-hidden="true" />
                   Retry loading
                   <RotateCcw size={12} className="ml-1.5" aria-hidden="true" />
@@ -377,9 +377,8 @@ export function AlgorithmExplorerPanel({
               <p className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive">
                 <AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <span>
-                  The OpenSSL WASM engine failed to load, so this build can&apos;t be queried.
-                  <span className="block text-destructive mt-0.5">{loadError}</span>
-                  Press &ldquo;Retry loading&rdquo; above, or reload the page.
+                  The OpenSSL WASM engine failed to load, so this build can&apos;t be queried. Press
+                  &ldquo;Retry loading&rdquo; above, or reload the page.
                 </span>
               </p>
             ) : (
