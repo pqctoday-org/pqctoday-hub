@@ -68,6 +68,26 @@ function List({ extraInNotice }: { extraInNotice?: boolean }) {
 }
 
 describe('ListPage', () => {
+  it('labels the active panel and keeps the tab control outside its content', () => {
+    render(
+      <ListPage
+        header="Catalogue"
+        tabs={
+          <button id="records-tab" role="tab" aria-controls="records-panel">
+            Records
+          </button>
+        }
+        tabPanel={{ id: 'records-panel', labelledBy: 'records-tab' }}
+        filters="Filter records"
+        main="Record list"
+      />
+    )
+    const panel = screen.getByRole('tabpanel', { name: 'Records' })
+    expect(panel.id).toBe(screen.getByRole('tab').getAttribute('aria-controls'))
+    expect(panel.contains(screen.getByText('Filter records'))).toBe(true)
+    expect(panel.contains(screen.getByText('Record list'))).toBe(true)
+    expect(panel.contains(screen.getByRole('tab'))).toBe(false)
+  })
   it('draws its slots in the fixed order', () => {
     render(<List />)
     const root = document.querySelector('[data-page-shape="list"]')!

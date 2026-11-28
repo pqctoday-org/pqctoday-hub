@@ -1180,6 +1180,7 @@ export function RecordExportBar({
   const [failedFormat, setFailedFormat] = React.useState<string>()
   const attempt = React.useRef(0)
   const failed = downloads.find((format) => format.id === failedFormat)
+  const markdown = downloads.find((format) => format.id === 'markdown')
   const download = async (format: (typeof downloads)[number]) => {
     const current = ++attempt.current
     setFailedFormat(undefined)
@@ -1281,6 +1282,11 @@ export function RecordExportBar({
           <RoleButton disabled={disabled} onClick={() => void download(failed)}>
             Try again
           </RoleButton>
+          {markdown && markdown.id !== failed.id && (
+            <RoleButton disabled={disabled} onClick={() => void download(markdown)}>
+              Download Markdown
+            </RoleButton>
+          )}
         </div>
       )}
       {onPrint && (

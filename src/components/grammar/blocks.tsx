@@ -1982,6 +1982,29 @@ export function StepStrip({
   bare = false,
 }: StepStripProps) {
   const vertical = orientation === 'vertical'
+  const scrollRef = React.useRef<HTMLDivElement>(null)
+  React.useLayoutEffect(() => {
+    const strip = scrollRef.current
+    if (!strip || vertical || !currentId) return
+    const revealCurrent = () => {
+      if (strip.scrollWidth <= strip.clientWidth) return
+      const current = strip.querySelector<HTMLElement>('[aria-current="step"]')
+      if (!current) return
+      const bounds = strip.getBoundingClientRect()
+      const item = current.getBoundingClientRect()
+      if (item.left < bounds.left || item.width > strip.clientWidth) {
+        strip.scrollLeft += item.left - bounds.left
+      } else if (item.right > bounds.right) {
+        strip.scrollLeft += item.right - bounds.right
+      }
+    }
+    revealCurrent()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(revealCurrent)
+    observer.observe(strip)
+    return () => observer.disconnect()
+  }, [currentId, vertical, wrap])
+
   const inRouter = useInRouterContext()
   // The list itself never scrolls: the app gives a scrollable element a region role, and a list
   // that is a region has list items outside a list. The wrapper scrolls instead. It is `relative` so
@@ -1991,6 +2014,7 @@ export function StepStrip({
     // `relative`: the hidden "(done)" word of a finished step is absolutely placed, and without a
     // positioned wrapper it sits outside the scroller and widens the whole page on a phone.
     <div
+      ref={scrollRef}
       className={cn(
         'relative',
         !vertical && !wrap && 'overflow-x-auto',
