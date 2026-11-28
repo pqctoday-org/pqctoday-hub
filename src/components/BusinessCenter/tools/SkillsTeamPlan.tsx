@@ -120,7 +120,8 @@ export const SkillsTeamPlan: React.FC<{
         initial.sourcing[role] = source
     }
     const context = contextFor(initial)
-    const draft = saved?.allocationDraft ?? seedTeamAllocation(context)
+    const draft =
+      saved?.allocationDraft === undefined ? seedTeamAllocation(context) : saved.allocationDraft
     const managerFte = initialChoices?.managerFte
     return {
       ...initial,
