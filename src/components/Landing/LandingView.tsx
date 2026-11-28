@@ -363,7 +363,7 @@ export const LandingView = () => {
           <PageHeader
             eyebrow="Prepare for the Quantum Era"
             title="The quantum era is here."
-            titleClassName="page-title"
+            titleClassName="type-hero"
             summary="Quantum computers will break today's encryption. This free platform walks you from understanding the threat to deploying quantum-resistant cryptography — step by step."
             forYou={forYou}
             actions={

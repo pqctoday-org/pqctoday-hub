@@ -78,7 +78,7 @@ function MobileHomeSkipped({ onOpenRoleSwitch }: { onOpenRoleSwitch: () => void 
     <div className="flex flex-col items-center gap-4 px-4 pb-4 pt-16 text-center">
       {/* The page's one h1 (2026-11-14): this screen had none, so "/" on a
           phone after "Show me everything" had no top-level heading at all. */}
-      <h1 className="text-[22px] font-extrabold leading-tight text-foreground">
+      <h1 className="type-hero text-foreground">
         Post-quantum cryptography, explained and provable
       </h1>
       <p className="max-w-[280px] text-[13px] leading-relaxed text-muted-foreground">

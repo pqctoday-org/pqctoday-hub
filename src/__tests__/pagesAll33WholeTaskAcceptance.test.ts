@@ -1341,7 +1341,26 @@ describe('All 33 Active Pages — Purpose-Specific Whole-Task Verification', () 
 
     // 31. rightpanel & 32. nav
     const manualIds = Object.keys(pageManuals) as PageId[]
-    expect(manualIds.length).toBe(16)
+    const requiredManuals: PageId[] = [
+      'timeline',
+      'algorithms',
+      'library',
+      'playground',
+      'openssl-studio',
+      'threats',
+      'leaders',
+      'patents',
+      'compliance',
+      'migrate',
+      'assess',
+      'report',
+      'business-center',
+      'learn',
+      'navigate',
+      'faq',
+      'changelog',
+    ]
+    expect([...manualIds].sort()).toEqual(requiredManuals.sort())
     for (const id of manualIds) {
       expect(pageManuals[id].title.length).toBeGreaterThan(0)
       expect(pageManuals[id].summary.length).toBeGreaterThan(0)
@@ -1358,7 +1377,7 @@ describe('All 33 Active Pages — Purpose-Specific Whole-Task Verification', () 
       routeOrSurface: 'RightPanel (User Manuals & History)',
       canonicalSources: ['src/data/userManualData.ts'],
       wholeTaskChecks: [
-        'Verified all 16 contextual page manuals in pageManuals carry non-empty titles, summaries, and sections',
+        'Verified the contextual manuals for the routed surfaces, including Changelog, carry non-empty titles, summaries, and sections',
       ],
       boundaryAndAdverseChecks: ['Verified manual lookup for every routed surface id'],
       provenanceAndCrossLinkChecks: [

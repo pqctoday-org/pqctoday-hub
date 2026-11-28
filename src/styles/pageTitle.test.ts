@@ -33,7 +33,7 @@ describe('page-title style', () => {
     ['src/components/Changelog/ChangelogView.tsx', /titleClassName="page-title"/],
     ['src/components/FAQ/FAQPage.tsx', /'page-title'/],
     ['src/components/Revisions/RevisionsView.tsx', /titleClassName="page-title"/],
-    ['src/components/Explore/ExploreView.tsx', /titleClassName="page-title"/],
+    ['src/components/Explore/ExploreRouteLoading.tsx', /titleClassName="page-title"/],
     ['src/components/About/AboutView.tsx', /titleClassName="page-title"/],
     ['src/components/Mobile/screens/MobilePlaygroundView.tsx', /titleClassName="page-title"/],
     // The Business tools grid is also the phone list.
@@ -43,7 +43,7 @@ describe('page-title style', () => {
     // Every Playground page: the tool frame's header names the tool in the shared style.
     ['src/components/Playground/toolFrame/PlaygroundToolFrame.tsx', /titleClassName="page-title"/],
     ['src/components/Simulation/SimulationView.tsx', /titleClassName="page-title"/],
-    ['src/components/PKILearning/common/ModuleShell.tsx', /<h1 className="page-title">/],
+    ['src/components/PKILearning/common/LessonHeader.tsx', /titleClassName="page-title"/],
     // The quiz setup names the class on the grammar's page header (part A), which draws the H1.
     ['src/components/PKILearning/modules/Quiz/QuizIntro.tsx', /titleClassName="page-title"/],
     ['src/components/NotFound/NotFoundView.tsx', /titleClassName="page-title"/],
@@ -68,20 +68,24 @@ describe('page-title style', () => {
     }
   })
 
-  // The hero exceptions: the Home and Sponsor heroes keep their own Hero style (owner rule, 26 Nov 2026).
-  // The phone Home board is the Home hero, so both of its titles stay in the hero style. The persona
-  // board is the Home page's role board (LandingView draws it, and the phone Home board reuses it), so its
-  // headline is the Home hero too (the 4.229 Home board change moved it onto the grammar Hero style).
-  it.each(['src/components/Mobile/screens/MobileHomeBoard.tsx'])(
-    '%s is a hero exception and does not use the page-title class',
-    (file) => {
-      expect(read(file)).not.toMatch(/<h1[^>]*page-title/)
-    }
-  )
+  it('uses the same title component for the rendered Explore page and all lessons', () => {
+    expect(read('src/components/Explore/ExploreView.tsx')).toContain('<ExploreHeader')
+    const lessons = read('src/components/PKILearning/common/ModuleShell.tsx')
+    expect(lessons).toContain('const headerParts = useLessonHeader(')
+    expect(lessons).toContain('header={headerParts.header}')
+  })
+
+  // The open Home hero is distinct from the signed-in role board above. Both screen sizes use
+  // the owner's hero typography while retaining their own published headlines.
+  it('uses the hero style on the open phone Home board', () => {
+    expect(read('src/components/Mobile/screens/MobileHomeBoard.tsx')).toMatch(
+      /<h1 className="type-hero text-foreground">/
+    )
+  })
 
   it('the Home "show me everything" hero uses the grammar Hero style, with no size of its own', () => {
     expect(read('src/components/Landing/LandingView.tsx')).toMatch(
-      /<motion\.h1[^>]*[\s\S]*?type-hero/
+      /title="The quantum era is here\."\s+titleClassName="type-hero"/
     )
   })
 })
