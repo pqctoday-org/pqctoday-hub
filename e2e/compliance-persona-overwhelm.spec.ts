@@ -41,6 +41,11 @@ import { test, expect } from '@playwright/test'
  * That is the one row this ceiling now admits; the count is pinned to exactly
  * the measured value again (PageHeader + persona note), and the test also asserts
  * the persona note is the row that was added, so a third block still fails here.
+ *
+ * 4.229 (UX grammar): the two rows are now the header and the notice band
+ * (owner decision 40: the slim notice band, with the page's banners behind its
+ * More). The persona note moved into the header as its one "For you" line
+ * (decision 39), so it no longer adds a row; the ceiling of 2 is unchanged.
  */
 const EXPECTED_ROWS_ABOVE_TABS = 2
 
@@ -90,27 +95,22 @@ test('returning Finance executive sees ≤ 5 rows above the tab bar', async ({ p
   const tabBar = page.locator('#compliance-tabs')
   await expect(tabBar).toBeVisible({ timeout: 15000 })
 
-  // Count the top-level visible bands rendered between the PageHeader and
-  // the tab bar. The mobile shell (`md:hidden`) is invisible at default
-  // chromium viewport (1280×720), so it should not be in the count.
-  //
-  // The ComplianceView root is `<div class="space-y-6 animate-fade-in">`
-  // containing all chrome and then the desktop tab block at `#compliance-tabs`.
-  // We collect the indices of every immediate child up to (but not including)
-  // the tab bar, filtering out anything that's display: none / size 0.
+  // Count the top-level visible bands rendered above the tab bar. Since 4.229
+  // the page is the grammar's list shape: its root (`[data-page-shape="list"]`)
+  // holds one slot per part, in a fixed order — header, notice band, tabs, then
+  // the tab's own content. The bands above the tab bar are the slots before the
+  // one that holds `#compliance-tabs`; anything else that comes back above the
+  // tabs would be a new slot child here and is counted.
   const aboveTabRowCount = await page.evaluate(() => {
     const tabBlock = document.getElementById('compliance-tabs')
     if (!tabBlock) return -1
-    const root = tabBlock.parentElement
+    const root = tabBlock.closest('[data-page-shape]')
     if (!root) return -1
     let count = 0
     for (const child of Array.from(root.children)) {
-      if (child === tabBlock) break
+      if (child.contains(tabBlock)) break
       const rect = child.getBoundingClientRect()
       if (rect.width === 0 || rect.height === 0) continue
-      // Skip the mobile shell (it's `md:hidden` and computes to display:none
-      // at desktop widths; the bounding-rect check above already excludes it
-      // but be explicit so future class refactors don't break the count).
       const cs = window.getComputedStyle(child)
       if (cs.display === 'none' || cs.visibility === 'hidden') continue
       count += 1
@@ -122,24 +122,29 @@ test('returning Finance executive sees ≤ 5 rows above the tab bar', async ({ p
   // PageHeader · AboutThisPageStrip · PersonaHintCta · DeadlineTimelineGate.
   // The redesign removed the middle three, so the budget is now slack rather
   // than a constraint — a ≤5 assertion would still pass if two of the blocks
-  // came back. Pinned to the measured count so a re-added block fails here,
-  // which is the regression this test exists to catch.
+  // came back. Pinned to the measured count (header + notice band) so a
+  // re-added block fails here, which is the regression this test exists to catch.
   expect(aboveTabRowCount).toBeGreaterThan(0)
   expect(aboveTabRowCount).toBeLessThanOrEqual(EXPECTED_ROWS_ABOVE_TABS)
 
-  // The row the 2026-09-21 ceiling admits is the round-9 persona page note and
-  // nothing else: it must be present, above the tab bar, and a direct child of
-  // the same root the count walked (so the +1 is attributable to it).
-  const note = page.getByTestId('persona-page-note')
+  // The round-9 persona page note is no longer a band of its own: since 4.229
+  // (owner decision 39) it is the page header's one "For you" line, closed
+  // until asked for. It must sit inside the header (so it adds no row above the
+  // tabs) and open to the executive's note.
+  const header = page.locator('[data-shape-slot="header"] [data-page-part="A"]')
+  const forYou = header.locator('[data-for-you]')
+  await expect(forYou).toBeVisible()
+  await expect(forYou).toContainText('For you, Executive / Business Leader')
+  const note = forYou.getByTestId('persona-page-note')
+  await expect(note).toBeHidden()
+  await forYou.locator('summary').click()
   await expect(note).toBeVisible()
-  const noteIsCountedRow = await page.evaluate(() => {
+  await expect(note).not.toBeEmpty()
+  const noteAboveTabs = await page.evaluate(() => {
     const tabBlock = document.getElementById('compliance-tabs')
     const note = document.querySelector('[data-testid="persona-page-note"]')
     if (!tabBlock || !note) return false
-    return (
-      note.parentElement === tabBlock.parentElement &&
-      Boolean(note.compareDocumentPosition(tabBlock) & Node.DOCUMENT_POSITION_FOLLOWING)
-    )
+    return Boolean(note.compareDocumentPosition(tabBlock) & Node.DOCUMENT_POSITION_FOLLOWING)
   })
-  expect(noteIsCountedRow).toBe(true)
+  expect(noteAboveTabs).toBe(true)
 })

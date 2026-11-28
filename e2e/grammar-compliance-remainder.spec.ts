@@ -105,27 +105,54 @@ for (const scheme of ['light', 'dark'] as const) {
         '/compliance?tab=sources-practices&country=France&ind=Finance%20%26%20Insurance'
       )
       await expect(page.getByRole('searchbox', { name: 'Search instruments' })).toBeVisible()
-      const list = page.getByRole('navigation', { name: 'Instruments' })
+      // The instruments are the tab's one record list (block 1), 25 at a time.
+      const list = page.getByRole('region', { name: 'Sources and practices' })
       const rows = list.locator('[data-page-part="F"]')
+      await expect(rows.first()).toBeVisible({ timeout: 30_000 })
       expect(await rows.count()).toBeLessThanOrEqual(25)
-      await rows.first().click()
+      // An instrument with extracted practices opens its cited documents in place (?reqfw=).
+      const read = list.getByRole('button', { name: /^Read practices: / }).first()
+      const label = ((await read.getAttribute('aria-label')) ?? '').replace(/^Read practices: /, '')
+      await read.click()
       await expect.poll(() => new URL(page.url()).searchParams.get('reqfw')).not.toBeNull()
-      await page.getByRole('button', { name: /^Open record for / }).click()
+      const practices = page.locator('[data-closed-section="practices"]')
+      await expect(practices).toHaveAttribute('data-open', 'true')
+      await expect(
+        practices.getByRole('button', { name: `Practices read from ${label}`, exact: false })
+      ).toBeVisible()
+      await expect(practices.locator('[aria-expanded]').nth(1)).toBeVisible()
+      // The row itself opens the instrument in the one record viewer.
+      await list.getByRole('button', { name: `Open ${label}`, exact: true }).click()
       await expect(viewer(page)).toBeVisible()
+      await expect.poll(() => new URL(page.url()).searchParams.get('framework')).not.toBeNull()
       expect(await serious(page)).toEqual([])
     })
 
     test('CSWP.39 explorer: the views are one facet, the steps one strip, no second tab bar', async ({
       page,
     }) => {
-      await page.goto('/compliance?tab=landscape')
-      const explorer = page.locator('#cswp39-cross-walk')
-      await explorer.scrollIntoViewIfNeeded()
-      // The page has one tab bar (six tabs) and the explorer adds none.
+      // CSWP.39 is its own tab again (owner decision 70); the old ?tab=cswp39 key opens it.
+      await page.goto('/compliance?tab=cswp39')
+      await expect(page.getByRole('tab', { name: 'CSWP.39 agility' })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      )
+      // The page has one tab bar (six tabs) and the explorer adds none: the views are the pills
+      // of the one filter row.
       await expect(page.getByRole('tablist')).toHaveCount(1)
-      await explorer.getByRole('button', { name: 'Evidence map' }).click()
+      const views = page.locator('[data-facet-key="cswpview"]').first()
+      // The cycle view's five steps are one strip, not a second tab bar.
+      const steps = page.getByRole('list', { name: 'Agility cycle steps' })
+      await expect(steps.getByRole('listitem')).toHaveCount(5)
+      await views.getByRole('button', { name: 'Evidence map' }).click()
       await expect.poll(() => new URL(page.url()).searchParams.get('cswpview')).toBe('evidence')
-      await explorer.getByRole('button', { name: /PCI DSS v4.0.1/ }).click()
+      await expect(views.getByRole('button', { name: 'Evidence map' })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      )
+      // The auditor dossiers are a closed section after the main block; a dossier opens in place.
+      await page.getByRole('button', { name: /^Auditor evidence dossiers/ }).click()
+      await page.getByRole('button', { name: /PCI DSS v4.0.1/ }).click()
       await expect.poll(() => new URL(page.url()).searchParams.get('dossier')).toBe('pci')
       expect(await serious(page)).toEqual([])
     })
@@ -134,11 +161,32 @@ for (const scheme of ['light', 'dark'] as const) {
       page,
     }) => {
       await page.goto('/compliance?tab=for-you&country=France&ind=Finance%20%26%20Insurance')
-      const doc = page.getByRole('button', { name: /RFC|FIPS|NIST|SP 800/ }).first()
+      // The role's own view (library documents, timeline milestones) is the closed section after
+      // the "Standards to read first" list; with no role chosen it is "Your view".
+      const yourView = page.getByRole('button', { name: /^Your view/ })
+      await expect(yourView).toBeVisible({ timeout: 30_000 })
+      await yourView.click()
+      const section = page.locator('[data-closed-section="your-view"]')
+
+      const doc = section
+        .getByRole('region', { name: /^Library/ })
+        .locator('[data-page-part="F"]')
+        .first()
       await expect(doc).toBeVisible({ timeout: 30_000 })
       await doc.click()
       await expect(viewer(page)).toBeVisible()
+      await expect(viewer(page)).toContainText('LIB:')
       expect(await serious(page)).toEqual([])
+      await page.keyboard.press('Escape')
+      await expect(viewer(page)).toHaveCount(0)
+
+      const event = section
+        .getByRole('region', { name: /^Timeline/ })
+        .locator('[data-page-part="F"]')
+        .first()
+      await event.click()
+      await expect(viewer(page)).toBeVisible()
+      await expect(viewer(page)).toContainText('TL:')
       await page.keyboard.press('Escape')
       await expect(viewer(page)).toHaveCount(0)
     })

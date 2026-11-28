@@ -735,6 +735,18 @@ export function ReplaceTab({
       tabPanel={frame.tabPanel}
       filters={filters}
       activeFilters={{ filters: activeChips, onClearAll: clearAllFilters }}
+      roleNarrowing={
+        persona && narrowingActive
+          ? {
+              // eslint-disable-next-line security/detect-object-injection -- persona is the typed PersonaId union
+              role: PERSONAS[persona].label,
+              onClear: () => {
+                logMigrateAction('See All Clicked', persona)
+                setDismissedFor(persona)
+              },
+            }
+          : null
+      }
       tiles={tilesBlock}
       facets={frame.isPhone ? undefined : facetColumn}
       facetsLabel="Filter the products"

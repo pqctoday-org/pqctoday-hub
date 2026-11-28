@@ -381,3 +381,4 @@ export {
   type StepPageProps,
   type ToolPageProps,
 } from './shapes'
+export { withRoleNarrowing, type RoleNarrowing } from './roleNarrowing'

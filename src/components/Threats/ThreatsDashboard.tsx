@@ -440,6 +440,8 @@ export const ThreatsDashboard: React.FC<{
         cross?: boolean
         nice?: string | null
         prof?: string | null
+        /** Also switch the role's default narrowing off (?prefs=off), in the same write. */
+        prefsOff?: boolean
       },
       { push = false }: { push?: boolean } = {}
     ) => {
@@ -485,6 +487,7 @@ export const ThreatsDashboard: React.FC<{
           else next.delete('nice')
           if (prof) next.set('prof', prof)
           else next.delete('prof')
+          if (overrides.prefsOff) next.set('prefs', 'off')
           // `?open=` is the one record key; the old `?id=` and `?threat=` are dropped on every write.
           if (id) next.set('open', id)
           else next.delete('open')
@@ -1039,7 +1042,8 @@ export const ThreatsDashboard: React.FC<{
       ? retiredThreats.get(linkedId)
       : undefined
 
-  const clearAllFilters = () => {
+  // `alsoRole`: Clear filters while the role narrowing is listed among them (phone) clears it too.
+  const clearFilters = (alsoRole: boolean) => {
     setSelectedIndustries([])
     setSelectedCriticality('All')
     setSelectedClass('All')
@@ -1059,8 +1063,10 @@ export const ThreatsDashboard: React.FC<{
       cross: false,
       nice: null,
       prof: null,
+      prefsOff: alsoRole,
     })
   }
+  const clearAllFilters = () => clearFilters(false)
 
   const activeFilterWords = [
     selectedIndustries.length > 0 ? `Industry: ${selectedIndustries.join(', ')}` : null,
@@ -2006,6 +2012,16 @@ export const ThreatsDashboard: React.FC<{
         notice={notice}
         filters={filters}
         activeFilters={{ filters: activeFilters, onClearAll: clearAllFilters }}
+        roleNarrowing={
+          selectedPersona && personaDefaultActive
+            ? {
+                // eslint-disable-next-line security/detect-object-injection -- selectedPersona is the typed PersonaId union
+                role: PERSONAS[selectedPersona].label,
+                onClear: personaDefaults.resetToFullSet,
+                onClearAll: () => clearFilters(true),
+              }
+            : null
+        }
         tiles={tiles}
         facets={isPhone ? undefined : facetColumn}
         facetsLabel="Filter the threats"

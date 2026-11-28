@@ -1430,6 +1430,26 @@ export function LibraryViewRedesign({
       ),
     })
 
+  // The role narrowing the Role pill shows; on a phone the shared list shape lists it among the
+  // filters in force (decision 47). Clear filters then clears it in the same address change.
+  const roleNarrowing =
+    selectedPersona && pipeline.personaPreferredActive
+      ? {
+          // eslint-disable-next-line security/detect-object-injection -- selectedPersona is the typed PersonaId union
+          role: PERSONAS[selectedPersona].label,
+          onClear: () => setParam('prefs', 'off'),
+          onClearAll: () => {
+            const next = new URLSearchParams(params)
+            for (const p of FILTER_PARAMS) {
+              next.delete(p)
+              next.delete(p.replace('[]', ''))
+            }
+            next.set('prefs', 'off')
+            setParams(next, { replace: true })
+          },
+        }
+      : null
+
   return (
     <ListPage
       className={cn('animate-fade-in pb-24', phoneGutter)}
@@ -1437,6 +1457,7 @@ export function LibraryViewRedesign({
       notice={notice}
       filters={filters}
       activeFilters={{ filters: activeFilterChips, onClearAll: resetFilters }}
+      roleNarrowing={roleNarrowing}
       tiles={tilesBlock}
       facets={isPhone ? undefined : facetColumn}
       facetsLabel="Filter the documents"

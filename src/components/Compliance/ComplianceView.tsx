@@ -982,6 +982,14 @@ export const ComplianceView = ({
     isPhone,
     className: cn('animate-fade-in', phoneGutter),
     viewer: frameworkViewer,
+    // On a phone the list shape shows the role the Role pill orders by among the filters in force.
+    role:
+      personaForLens && roleOrdered
+        ? {
+            role: PERSONAS[personaForLens].label,
+            onClear: () => setRoleOrdered(false),
+          }
+        : null,
   }
 
   // The page-wide load and error states: the header, notice and tabs stay, the main block says why it is empty.

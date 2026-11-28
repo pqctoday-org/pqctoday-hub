@@ -34,18 +34,25 @@ test('certification engineer gets evidence-first planning without false readines
   await setRole(page, 'cert-engineer')
   await page.goto('/migrate')
 
-  // The notice line says it in one line; More shows the longer explanation.
-  await expect(page.getByText(/not a readiness or compliance assessment/i)).toBeVisible()
-  await page.getByRole('button', { name: 'More ›' }).click()
-  await expect(page.getByText(/Educational planning exercise/i)).toBeVisible()
+  // The notice band says it in one line; More shows the longer explanation.
+  // The band shows once the catalogue has loaded; allow for a cold, busy dev server.
+  const band = page.locator('[data-fixed-line="notice"]')
+  await expect(band.getByText(/not a readiness or compliance assessment/i).first()).toBeVisible({
+    timeout: 30_000,
+  })
+  await expect(band.getByText(/Educational planning exercise/i)).toBeHidden()
+  await band.getByRole('button', { name: 'More ›' }).click()
+  await expect(band.getByText(/Educational planning exercise/i)).toBeVisible()
   await page.getByRole('button', { name: /Add TLS key exchange to plan/i }).click()
-  await expect(page.getByText('Planning coverage')).toBeVisible()
-  await expect(page.getByText('0%')).toBeVisible()
-  await expect(page.getByText(/have a catalog example selected/i)).toBeVisible()
+
+  // The plan's summary lives on Plan & sequence since 4.229 (owner decision 74): planning
+  // coverage, never readiness, and no CNSA deadline claim.
+  await page.getByRole('tab', { name: /Plan & sequence/i }).click()
+  const glance = page.getByRole('region', { name: /^At a glance/ })
+  await expect(glance.getByText(/Planning coverage, not readiness/)).toBeVisible()
+  await expect(glance.getByText(/^0% have a catalog example selected/i)).toBeVisible()
   await expect(page.getByText(/Nearest CNSA deadline/i)).toHaveCount(0)
   await expect(page.getByText(/^2025$/)).toHaveCount(0)
-
-  await page.getByRole('tab', { name: /Plan & sequence/i }).click()
   await expect(page.getByRole('button', { name: /Export planning draft/i })).toBeVisible()
 })
 
@@ -53,10 +60,23 @@ test('role narrowing can be dismissed and all educational tabs are reachable', a
   await setRole(page, 'executive')
   await page.goto('/migrate')
 
-  const roleNote = page.getByText(/matched to your role/i).first()
-  await expect(roleNote).toBeVisible()
-  await page.getByRole('button', { name: 'Show all' }).first().click()
-  await expect(roleNote).toHaveCount(0)
+  // Role narrowing stays on by default and visible (owner decision 47): the Role pill of the lens
+  // names the role and the area cards say how many of the areas they show; "Show all areas"
+  // clears it.
+  const role = page.getByRole('button', { name: /^Role\b/ })
+  await expect(role).toContainText(/Executive/, { timeout: 30_000 })
+  const shown = page.getByText(/^\d+ of \d+ areas$/)
+  const areaCounts = async () => {
+    const m = ((await shown.textContent()) ?? '').match(/^(\d+) of (\d+) areas$/)
+    return m ? [Number(m[1]), Number(m[2])] : [NaN, NaN]
+  }
+  const [narrowed, all] = await areaCounts()
+  expect(narrowed).toBeGreaterThan(0)
+  expect(narrowed).toBeLessThan(all)
+  await page.getByRole('button', { name: 'Show all areas' }).click()
+  await expect(shown).toHaveText(`${all} of ${all} areas`)
+  await expect(role).not.toContainText(/Executive/)
+  await expect(page.getByRole('button', { name: 'Show all areas' })).toHaveCount(0)
 
   for (const name of [
     'Plan & sequence',
@@ -68,6 +88,8 @@ test('role narrowing can be dismissed and all educational tabs are reachable', a
     await expect(page.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true')
   }
   await page.getByRole('tab', { name: 'Evidence gaps' }).click()
+  // The caveat is the At a glance block's note, behind its ⓘ.
+  await page.getByRole('button', { name: 'About At a glance' }).click()
   await expect(
     page.getByText(/not likelihood, vendor-risk, suitability or compliance scores/i)
   ).toBeVisible()
@@ -80,10 +102,22 @@ for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 })
     await setRole(page, 'cert-engineer')
     await page.goto('/migrate')
-    await expect(page.getByText(/Educational planning exercise/i)).toBeVisible()
+    // On a phone the notice band keeps its one line; More opens the longer explanation.
+    const band = page.locator('[data-fixed-line="notice"]')
+    await expect(band.getByRole('button', { name: 'More ›' })).toBeVisible({ timeout: 30_000 })
+    await band.getByRole('button', { name: 'More ›' }).click()
+    await expect(band.getByText(/Educational planning exercise/i)).toBeVisible()
 
-    for (const name of ['Replace', 'Plan', 'Vendors', 'Evidence']) {
-      await page.getByRole('button', { name, exact: true }).click()
+    // The four steps are the page's tabs on a phone too (one scrolling row).
+    for (const name of [
+      'Replace what you own',
+      'Plan & sequence',
+      'Vendor roadmaps',
+      'Evidence gaps',
+    ]) {
+      const tab = page.getByRole('tab', { name })
+      await tab.click()
+      await expect(tab).toHaveAttribute('aria-selected', 'true')
     }
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > innerWidth + 1

@@ -42,7 +42,11 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(page.getByRole('heading', { level: 1, name: 'Quantum Threats' })).toBeVisible()
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
 
-      const critical = page.getByRole('button', { name: /Critical/ }).first()
+      // The severity tiles are the At a glance doors (the page's practice block further down has
+      // answer chips that also say "Critical", so the tile is found inside its block).
+      const critical = page
+        .getByRole('region', { name: 'At a glance' })
+        .getByRole('button', { name: /Critical/ })
       await critical.click()
       await expect(critical).toHaveAttribute('aria-pressed', 'true')
       await expect.poll(() => new URL(page.url()).searchParams.get('severity')).toBe('critical')
@@ -74,27 +78,42 @@ for (const scheme of ['light', 'dark'] as const) {
     test('Compliance: six tabs, slug keys, old keys still open their tab', async ({ page }) => {
       await page.goto('/compliance?tab=obligations')
       const tabs = page.getByRole('tab')
+      // The compliance snapshot loads before the tabs show; allow for a cold, busy dev server.
+      await expect(tabs).toHaveCount(6, { timeout: 30_000 })
+      // The mockup's six tabs (owner decision 70): CSWP.39 is its own tab again, Certified
+      // products holds the products and the certificate register, Progress & landscape holds the
+      // progress view and the three Landscape views.
       await expect(tabs).toHaveText([
-        'Rules & Standards',
-        'Sources & Practices',
-        'Progress',
-        'Products',
-        'Landscape',
-        'For You',
+        'Rules & standards',
+        'Sources & practices',
+        'Certified products',
+        'Progress & landscape',
+        'For you',
+        'CSWP.39 agility',
       ])
-      await expect(page.getByRole('tab', { name: 'Rules & Standards' })).toHaveAttribute(
+      await expect(page.getByRole('tab', { name: 'Rules & standards' })).toHaveAttribute(
         'aria-selected',
         'true'
       )
-      await page.getByRole('tab', { name: 'Sources & Practices' }).click()
+      await page.getByRole('tab', { name: 'Sources & practices' }).click()
       await expect.poll(() => new URL(page.url()).searchParams.get('tab')).toBe('sources-practices')
       await page.goto('/compliance?tab=standards')
-      await expect(page.getByRole('tab', { name: 'Landscape' })).toHaveAttribute(
+      await expect(page.getByRole('tab', { name: 'Progress & landscape' })).toHaveAttribute(
         'aria-selected',
         'true'
       )
+      // ?tab=records opens the certificate register inside Certified products (decision 71).
       await page.goto('/compliance?tab=records')
-      await expect(page.getByRole('tab', { name: 'Products' })).toHaveAttribute(
+      await expect(page.getByRole('tab', { name: 'Certified products' })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      )
+      await expect(page.getByRole('radio', { name: 'Certificates' })).toHaveAttribute(
+        'aria-checked',
+        'true'
+      )
+      await page.goto('/compliance?tab=cswp39')
+      await expect(page.getByRole('tab', { name: 'CSWP.39 agility' })).toHaveAttribute(
         'aria-selected',
         'true'
       )
@@ -106,6 +125,7 @@ for (const scheme of ['light', 'dark'] as const) {
     }) => {
       await page.goto('/compliance?tab=products')
       const table = page.getByRole('table').first()
+      await expect(table).toBeVisible({ timeout: 30_000 })
       await expect(table.getByRole('columnheader')).toHaveText([
         'Product',
         'Vendor',
@@ -124,9 +144,16 @@ for (const scheme of ['light', 'dark'] as const) {
       page,
     }) => {
       await page.goto('/compliance?tab=progress&country=France&ind=Finance')
+      // The main block is the Deadlines chart; the two lanes and the undated list follow it as
+      // closed sections (owner decision 115), each opened from its row.
+      await expect(page.getByRole('region', { name: 'Deadlines' })).toBeVisible({ timeout: 30_000 })
+      await page.getByRole('button', { name: /^Dates already passed and ahead/ }).click()
       await expect(page.locator('[data-lane="passed"]')).toBeVisible()
       await expect(page.locator('[data-lane="ahead"]')).toBeVisible()
-      await expect(page.getByRole('heading', { name: 'No structured date recorded' })).toBeVisible()
+      const undated = page.locator('[data-closed-section="undated"]')
+      await undated.getByRole('button', { name: /^No structured date recorded/ }).click()
+      await expect(undated).toHaveAttribute('data-open', 'true')
+      await expect(undated.locator('[data-page-part="F"]').first()).toBeVisible()
       expect(await serious(page)).toEqual([])
     })
   })

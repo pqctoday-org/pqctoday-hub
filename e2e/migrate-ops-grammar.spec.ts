@@ -84,7 +84,11 @@ test.describe('Migrate: vendor roadmaps', () => {
     expect(await page.locator('[data-record-tag]').count()).toBe(25)
     expect(await page.locator('main [aria-expanded]').count()).toBeLessThan(10)
 
-    const planned = page.getByRole('button', { name: /^Planned/ })
+    // The support pills that do not fit on the one filter row sit behind More filters
+    // (grammar rule 114); a chosen pill stays on the row.
+    const pills = page.locator('[data-facet-key="support"]')
+    const planned = pills.getByRole('button', { name: /^Planned/ })
+    await pills.getByRole('button', { name: /^More filters/ }).click()
     await planned.click()
     await expect(page).toHaveURL(/[?&]support=planned/)
     await expect(planned).toHaveAttribute('aria-pressed', 'true')
@@ -136,13 +140,18 @@ test.describe('Migrate: vendor roadmaps', () => {
 })
 
 test.describe('Migrate: replace what you own and plan', () => {
-  test('areas are cards and products are a table that opens the viewer', async ({ page }) => {
+  test('areas are cards and products are rows that open the viewer', async ({ page }) => {
     await prepare(page)
     await page.goto('/migrate')
     await expect(page.getByRole('heading', { name: 'Pick an area' })).toBeVisible()
-    await page.getByRole('button', { name: 'Open IPsec / IKEv2 VPN' }).click()
+    // An area card's open action names the area (owner decision 73: the area replaces the picker).
+    await page.getByRole('button', { name: 'Open area IPsec / IKEv2 VPN' }).click()
     await expect(page).toHaveURL(/[?&]domain=vpn/)
-    const firstRow = page.locator('tbody [data-record-tag]').first()
+    // The area's products are the shared record rows (the mockup's product rows), each opening
+    // the one record viewer.
+    const products = page.getByRole('region', { name: 'Products that replace this' })
+    const firstRow = products.locator('[data-record-tag]').first()
+    await expect(firstRow).toBeVisible()
     const tag = await firstRow.getAttribute('data-record-tag')
     await firstRow.click()
     await expect(page).toHaveURL(new RegExp(`[?&]open=${tag}`))
@@ -167,9 +176,14 @@ test.describe('Migrate: evidence gaps and vulnerabilities', () => {
     await prepare(page)
     await page.goto('/migrate?tab=evidence-gaps')
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
-    const tiles = page.getByRole('heading', { name: 'Catalog concentration & evidence signals' })
+    // The four evidence signals are the At a glance tiles (grammar rule 114). Their origin, once
+    // an Origin chip on each tile, is stated once for the block, as the mockup draws it.
+    const tiles = page.getByRole('region', { name: /^At a glance/ })
     await expect(tiles).toBeVisible()
-    await expect(page.locator('[data-chip-family="origin"]')).toHaveCount(4)
+    await expect(tiles.getByRole('listitem')).toHaveCount(4)
+    await expect(tiles.getByText('counted from the catalogue')).toBeVisible()
+    await expect(tiles).toContainText('Single-source catalog coverage')
+    await expect(tiles).toContainText('FIPS evidence gap')
     expect(await page.locator('main [aria-expanded]').count()).toBeLessThan(10)
   })
 
@@ -318,7 +332,10 @@ test.describe('Report: do this first, the CSWP.39 strip and the backlog table', 
     await expect(page.getByRole('heading', { name: 'Do this first' })).toBeVisible()
     const strip = page.getByRole('list', { name: 'CSWP.39 steps' })
     await expect(strip.getByRole('button')).toHaveCount(5)
-    // One backlog table, rows focusable; Enter opens the viewer and Esc closes it.
+    // One backlog table, rows focusable; Enter opens the viewer and Esc closes it. Since 4.229
+    // the report's own sections follow the summary as the closed "The full report" section
+    // (owner decision 79); the backlog sits in its learning worksheet.
+    await page.getByRole('button', { name: /^The full report/ }).click()
     const row = page.locator('tbody [data-record-tag^="ACT-"]').first()
     await row.scrollIntoViewIfNeeded()
     await row.focus()

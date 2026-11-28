@@ -55,30 +55,31 @@ async function seedPersona(page: Page, persona: Persona): Promise<void> {
 }
 
 /**
- * Read the "{N} documents" count. This line (LibraryViewRedesign.tsx) renders
- * unconditionally regardless of persona narrowing — unlike the "Showing N of
- * TOTAL — narrowed to your role's focus areas" banner, which only appears
- * when `newHiddenByPersonaCount > 0` (a content-dependent count of documents
- * tagged `status: 'New'` that narrowing happens to hide, not a general
- * "you are narrowed" signal). This spec originally read that banner as if it
- * were the latter, so it silently passed or failed depending on the corpus's
- * current New-item composition rather than on narrowing actually working —
- * confirmed 2026-08-29 by reproducing locally and finding a real 937→427 drop
- * for `executive` even while the banner never rendered (0 New items hidden).
+ * Read how many documents the list holds. Since 4.229 the Documents block (the grammar's record
+ * list) ends with its footer, "Showing 1–25 of N", which counts the filtered and role-narrowed
+ * list whatever its size — the At a glance doors and the header count always count the whole
+ * catalogue, so they cannot show narrowing. (Before 4.229 this read a "{N} documents" line; the
+ * history of why it never reads the New-hidden banner is in git.)
  */
 async function readDocumentCount(page: Page): Promise<number> {
-  const bare = page.getByText(/^([\d,]+) documents?/).first()
-  const text = (await bare.textContent()) ?? ''
-  const m = text.match(/^([\d,]+)/)
+  const footer = page
+    .getByRole('region', { name: 'Documents' })
+    .getByText(/^Showing [\d,]+–[\d,]+ of [\d,]+/)
+  await expect(footer).toBeVisible({ timeout: 15000 })
+  const text = (await footer.textContent()) ?? ''
+  const m = text.match(/of ([\d,]+)/)
   return m ? Number(m[1].replace(/,/g, '')) : Number.NaN
 }
 
-/** The persistent "Narrowed to your role" filter chip (added 2026-08-29) —
- *  unlike the New-hidden banner above, this renders whenever
- *  `personaPreferredActive` is true, independent of what's currently tagged
- *  New. It's the one reliable "is narrowing active" signal. */
+/** The Role pill of the lens (owner decisions 46 and 47): preset to the reader's role while the
+ *  list is narrowed to it ("Role: Executive / Business Leader"), plain "Role" once cleared. It is
+ *  the one always-visible "is narrowing active" signal, as the "Narrowed to your role" chip was
+ *  before 4.229. */
+const rolePill = (page: Page) => page.getByRole('button', { name: 'Role', exact: true })
 async function isNarrowed(page: Page): Promise<boolean> {
-  return (await page.getByText('Narrowed to your role').count()) > 0
+  const pill = rolePill(page)
+  await expect(pill).toBeVisible({ timeout: 15000 })
+  return /^Role: /.test(((await pill.textContent()) ?? '').trim())
 }
 
 // Eight tests hammering the same dev server in parallel hit Vite cold-start
@@ -129,7 +130,7 @@ test.describe('library — persona-overwhelm-p0', () => {
       await expect(page.getByRole('heading', { name: 'PQC Library' })).toBeVisible({
         timeout: 15000,
       })
-      await expect(page.getByText('Narrowed to your role')).toHaveCount(0, { timeout: 5000 })
+      expect(await isNarrowed(page), 'prefs=off clears the role narrowing').toBe(false)
       const fullCount = await readDocumentCount(page)
       expect(fullCount, 'un-narrowed corpus must be substantial').toBeGreaterThan(FULL_CORPUS_FLOOR)
 
@@ -139,7 +140,7 @@ test.describe('library — persona-overwhelm-p0', () => {
       await expect(page.getByRole('heading', { name: 'PQC Library' })).toBeVisible({
         timeout: 15000,
       })
-      expect(await isNarrowed(page), 'narrowing chip should be visible').toBe(true)
+      expect(await isNarrowed(page), 'the Role pill shows the narrowing').toBe(true)
       const count = await readDocumentCount(page)
       expect(count, 'narrowed count must be > 0').toBeGreaterThan(0)
       expect(
@@ -149,7 +150,7 @@ test.describe('library — persona-overwhelm-p0', () => {
     })
   }
 
-  test('the "Narrowed to your role" chip round-trips ?prefs=off + restores the full corpus', async ({
+  test('the role narrowing (the Role pill) round-trips ?prefs=off + restores the full corpus', async ({
     page,
   }) => {
     await seedPersona(page, 'executive')
@@ -161,13 +162,10 @@ test.describe('library — persona-overwhelm-p0', () => {
     expect(await isNarrowed(page)).toBe(true)
     const narrowedCount = await readDocumentCount(page)
 
-    // Unlike the New-hidden banner's own "Show all documents" button (only
-    // rendered when something New is hidden — not guaranteed, see
-    // isNarrowed's comment), this chip's Clear button is always present
-    // whenever narrowing is active, so it's the reliable escape hatch to test.
-    const clearChip = page.getByRole('button', { name: 'Narrowed to your role' })
-    await expect(clearChip).toBeVisible()
-    await clearChip.click()
+    // The Role pill is always present while narrowing is active, so it's the reliable escape
+    // hatch to test: its "All roles" choice clears the narrowing.
+    await rolePill(page).click()
+    await page.getByRole('option', { name: 'All roles' }).click()
 
     // URL converges on ?prefs=off and the chip disappears. isNarrowed's
     // one-shot count() check raced the pipeline recompute here (the URL
@@ -182,7 +180,8 @@ test.describe('library — persona-overwhelm-p0', () => {
     // was still catching up: the nightly saw both elements for the whole window and then gave up,
     // although the page did clear. The assertion is unchanged; only the time it may wait for the
     // redraw matches what the page-ready checks above already allow.
-    await expect(page.getByText('Narrowed to your role')).toHaveCount(0, { timeout: 20000 })
+    await expect(rolePill(page)).toHaveText(/^\s*Role\s*▾?\s*$/, { timeout: 20000 })
+    expect(await isNarrowed(page)).toBe(false)
 
     const expandedCount = await readDocumentCount(page)
     expect(expandedCount).toBeGreaterThan(narrowedCount)

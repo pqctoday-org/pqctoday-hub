@@ -18,10 +18,12 @@
  */
 import * as React from 'react'
 import { cn } from '@/lib/utils'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { ClosedSection, type ClosedSectionProps } from './ClosedSection'
 import { FacetPill } from './FacetPill'
 import { RoleButton } from './RoleButton'
 import { ToolFrame, type ToolArchetype, type ToolFrameSlots } from './tool/ToolFrame'
+import { withRoleNarrowing, type RoleNarrowing } from './roleNarrowing'
 
 /* ------------------------------------------------------------------ the first-screen check */
 
@@ -157,6 +159,12 @@ export interface ListPageProps {
   filters?: React.ReactNode
   /** The filters in force, as removable pills with Clear filters (drawn under the filter row). */
   activeFilters?: ActiveFiltersProps
+  /**
+   * The reader's role narrowing while it is in force (null or left out: none). On a phone, where the
+   * lens sits in the Filters sheet, it is the first of the filters in force, "Role: <role>"
+   * (`withRoleNarrowing`); on a desktop the lens's Role pill shows it.
+   */
+  roleNarrowing?: RoleNarrowing | null
   /** `StatTiles` titled "At a glance": the doors, each filtering the list. */
   tiles?: React.ReactNode
   /** `FacetColumn`: the left column on a desktop (pass nothing on a phone; its groups go in the Filters sheet). */
@@ -179,6 +187,7 @@ export function ListPage({
   tabPanel,
   filters,
   activeFilters,
+  roleNarrowing,
   tiles,
   facets,
   facetsLabel = 'Filter the list',
@@ -189,13 +198,13 @@ export function ListPage({
 }: ListPageProps) {
   const ref = React.useRef<HTMLDivElement>(null)
   useFirstScreenCheck(ref, 'list')
+  const phone = useIsMobileShell()
+  const inForce = phone ? withRoleNarrowing(activeFilters, roleNarrowing) : activeFilters
   const content = (
     <>
       <Slot name="filters">{filters}</Slot>
       <Slot name="activeFilters">
-        {activeFilters && activeFilters.filters.length > 0 ? (
-          <ActiveFilters {...activeFilters} />
-        ) : null}
+        {inForce && inForce.filters.length > 0 ? <ActiveFilters {...inForce} /> : null}
       </Slot>
       <Slot name="tiles">{tiles}</Slot>
       <div

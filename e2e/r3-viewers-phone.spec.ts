@@ -74,9 +74,10 @@ for (const theme of ['light', 'dark'] as const) {
         'aria-selected',
         'true'
       )
+      // A protocol row (the block's heading also holds its ⓘ button, so the row is found by its name).
       const row = page
         .getByRole('region', { name: 'PQC protocol support matrix' })
-        .getByRole('button')
+        .getByRole('button', { name: /^Open / })
         .first()
       await expect(row).toBeVisible({ timeout: 30_000 })
       await noSpill(page)
@@ -135,11 +136,12 @@ for (const theme of ['light', 'dark'] as const) {
         .poll(() => new URL(page.url()).searchParams.get('cert'), { timeout: 30_000 })
         .toBe('A4270')
       expect(new URL(page.url()).searchParams.get('open')).toBeNull()
-      await expect(page.getByRole('tab', { name: /Products/ }).first()).toBeVisible()
+      // Products and the certificate register share the Certified products tab (owner decision 71).
+      await expect(page.getByRole('tab', { name: 'Certified products' })).toBeVisible()
 
       await page.goto('/compliance?open=PRD:01-quantum-ironcap')
       await expect(page.locator('h1')).toHaveCount(1, { timeout: 30_000 })
-      await expect(page.getByRole('tab', { name: /Products/ }).first()).toHaveAttribute(
+      await expect(page.getByRole('tab', { name: 'Certified products' })).toHaveAttribute(
         'aria-selected',
         'true'
       )
@@ -224,8 +226,11 @@ test.describe('wide screen', () => {
       '/compliance?tab=for-you&country=United%20States&industry=Finance%20%26%20Banking'
     )
     await expect(page.locator('h1')).toHaveCount(1, { timeout: 30_000 })
+    // The role's own view, with its library documents, is the closed section after the list.
+    await page.getByRole('button', { name: /^Security Architect view/ }).click()
     await page
-      .getByRole('button', { name: /^Module-Lattice-Based Key-Encapsulation/ })
+      .locator('[data-closed-section="your-view"]')
+      .getByRole('button', { name: /^Open Module-Lattice-Based Key-Encapsulation/ })
       .first()
       .click()
     const viewer = page.locator('aside[data-record-viewer]')
