@@ -236,8 +236,11 @@ export function passesAlgoFilterState(
 export function passesTransitionFilterState(
   t: AlgorithmTransition,
   f: ExplorerFilterState,
-  semanticAlgoNameSet: Set<string> | null
+  semanticAlgoNameSet: Set<string> | null,
+  successor?: AlgorithmDetail
 ): boolean {
+  if (f.level !== 'All' && successor?.securityLevel !== Number(f.level)) return false
+  if (f.gap && !successor?.hasResearchGap) return false
   if (f.cnsa && !passesCnsa20Filter({ name: t.pqc, family: '' })) return false
   if (f.quickView === 'nist-picks' && !isNistPick(t.status)) return false
   if (f.quickView === 'final-nist-standards' && !isFipsValidated(t.status)) return false
@@ -955,14 +958,23 @@ export function useAlgorithmExplorer(
   )
 
   // --- Filtered data (Transition Guide) ---
-  // Transition rows ignore the level and research-gap filters (no such
-  // columns), exactly as before the predicate moved to module scope.
-  const filteredTransitions = useMemo(
-    () =>
-      transitionData.filter((t) =>
-        passesTransitionFilterState(t, filterState, semanticAlgoNameSet)
+  const successorByName = useMemo(
+    () => new Map(algorithmData.map((a) => [a.name.toLowerCase(), a])),
+    [algorithmData]
+  )
+  const matchesTransition = useCallback(
+    (t: AlgorithmTransition, f: ExplorerFilterState) =>
+      passesTransitionFilterState(
+        t,
+        f,
+        semanticAlgoNameSet,
+        successorByName.get(t.pqc.split(/\s*\(/)[0].trim().toLowerCase())
       ),
-    [transitionData, filterState, semanticAlgoNameSet]
+    [semanticAlgoNameSet, successorByName]
+  )
+  const filteredTransitions = useMemo(
+    () => transitionData.filter((t) => matchesTransition(t, filterState)),
+    [transitionData, filterState, matchesTransition]
   )
 
   // --- ?highlight deep links ---
@@ -1004,7 +1016,7 @@ export function useAlgorithmExplorer(
             names,
             transitionData,
             filterState,
-            (r, f) => passesTransitionFilterState(r, f, semanticAlgoNameSet),
+            matchesTransition,
             transitionMatchesHighlight
           )
 
@@ -1169,7 +1181,7 @@ export function useAlgorithmExplorer(
       [selectedTransitionId],
       transitionData,
       filterState,
-      (r, f) => passesTransitionFilterState(r, f, semanticAlgoNameSet),
+      matchesTransition,
       (r, id) => transitionRowId(r) === id
     )
     if (plan.widenTo) {
@@ -1237,11 +1249,11 @@ export function useAlgorithmExplorer(
       `quick view=${quickView}`,
       `family=${filterValueLabel('family', filterCryptoFamily)}`,
       `function=${filterValueLabel('fn', filterFunction)}`,
-      ...(isTransition ? [] : [`level=${filterSecurityLevel}`]),
+      `level=${filterSecurityLevel}`,
       `region=${filterValueLabel('region', filterRegion)}`,
       `maturity=${filterValueLabel('status', filterStatus)}`,
       `CNSA lens=${cnsaLens ? 'on' : 'off'}`,
-      ...(isTransition ? [] : [`research gaps=${researchGapOnly ? 'only' : 'all'}`]),
+      `research gaps=${researchGapOnly ? 'only' : 'all'}`,
       `search=${searchQuery ? `"${searchQuery}"` : 'none'}`,
     ].join('; ')
     const roleLine =
@@ -1369,6 +1381,7 @@ export function useAlgorithmExplorer(
     // filtered data
     filteredAlgorithms,
     filteredTransitions,
+    matchesTransition,
     availableLevels,
     // ?highlight deep-link notice (widened filters / unknown name)
     highlightNotice,

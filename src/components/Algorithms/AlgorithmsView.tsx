@@ -732,6 +732,7 @@ export function AlgorithmsView({
       quickView: 'none',
       family: 'All',
       fn: 'All',
+      level: 'All',
       region: 'All',
       status: 'All',
       cnsa: false,

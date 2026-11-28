@@ -30,7 +30,6 @@ import {
 import { transitionGroupKey } from './transitionGroups'
 import {
   passesAlgoFilterState,
-  passesTransitionFilterState,
   type ExplorerFilterState,
   type useAlgorithmExplorer,
 } from './useAlgorithmExplorer'
@@ -111,11 +110,8 @@ export function useCatalogueSlots({
     const f = { ...filterState, ...patch }
     // The Transition Guide lists one row per classical algorithm (decision 64): count those, not paths.
     return tab === 'transition'
-      ? new Set(
-          x.transitionData
-            .filter((t) => passesTransitionFilterState(t, f, semanticAlgoNameSet))
-            .map(transitionGroupKey)
-        ).size
+      ? new Set(x.transitionData.filter((t) => x.matchesTransition(t, f)).map(transitionGroupKey))
+          .size
       : x.algorithmData.filter((a) => passesAlgoFilterState(a, f, semanticAlgoNameSet)).length
   }
 
@@ -226,7 +222,7 @@ export function useCatalogueSlots({
   )
 
   // ── The facet column ──
-  const levels = x.availableLevels ?? [1, 2, 3, 4, 5]
+  const levels = tab === 'transition' ? [1, 2, 3, 4, 5] : x.availableLevels
   const toggle = (current: string, id: string, set: (v: string) => void) => (on: boolean) =>
     set(on ? id : current === id ? 'All' : current)
   const groups: FacetColumnGroup[] = [
@@ -270,22 +266,18 @@ export function useCatalogueSlots({
         onToggle: toggle(filterFunction, i.id, x.handleFunctionChange),
       })),
     },
-    ...(tab === 'detailed'
-      ? [
-          {
-            id: 'level',
-            title: 'Security level',
-            active: filterSecurityLevel !== 'All',
-            items: levels.map((l) => ({
-              id: String(l),
-              label: `Level ${l}`,
-              count: countWith({ level: String(l) }),
-              pressed: filterSecurityLevel === String(l),
-              onToggle: toggle(filterSecurityLevel, String(l), x.handleSecurityLevelChange),
-            })),
-          },
-        ]
-      : []),
+    {
+      id: 'level',
+      title: 'Security level',
+      active: filterSecurityLevel !== 'All',
+      items: levels.map((l) => ({
+        id: String(l),
+        label: `Level ${l}`,
+        count: countWith({ level: String(l) }),
+        pressed: filterSecurityLevel === String(l),
+        onToggle: toggle(filterSecurityLevel, String(l), x.handleSecurityLevelChange),
+      })),
+    },
     {
       id: 'status',
       title: 'Status',
@@ -301,7 +293,7 @@ export function useCatalogueSlots({
     {
       id: 'show-only',
       title: 'More filters',
-      active: cnsaLens || (tab === 'detailed' && researchGapOnly),
+      active: cnsaLens || researchGapOnly,
       defaultOpen: false,
       items: [
         {
@@ -313,18 +305,14 @@ export function useCatalogueSlots({
             'Filter to the NSA CNSA 2.0 suite: ML-KEM-1024 / ML-DSA-87 required; SLH-DSA excluded',
           onToggle: () => x.handleToggleCnsaLens(),
         },
-        ...(tab === 'detailed'
-          ? [
-              {
-                id: 'gap',
-                label: 'Research needed',
-                count: countWith({ gap: true }),
-                pressed: researchGapOnly,
-                title: "Filter to algorithms with at least one 'Research needed' field",
-                onToggle: () => x.handleToggleResearchGapOnly(),
-              },
-            ]
-          : []),
+        {
+          id: 'gap',
+          label: 'Research needed',
+          count: countWith({ gap: true }),
+          pressed: researchGapOnly,
+          title: "Filter to algorithms with at least one 'Research needed' field",
+          onToggle: () => x.handleToggleResearchGapOnly(),
+        },
       ],
     },
   ]
@@ -367,7 +355,7 @@ export function useCatalogueSlots({
       () => x.handleFunctionChange('All'),
       'fn'
     )
-  if (tab === 'detailed' && filterSecurityLevel !== 'All')
+  if (filterSecurityLevel !== 'All')
     add(
       'level',
       `Security: ${filterValueLabel('level', filterSecurityLevel)}`,
@@ -382,8 +370,7 @@ export function useCatalogueSlots({
       'status'
     )
   if (cnsaLens) add('cnsa', 'CNSA 2.0 suite', () => x.handleToggleCnsaLens())
-  if (tab === 'detailed' && researchGapOnly)
-    add('gap', 'Research needed', () => x.handleToggleResearchGapOnly())
+  if (researchGapOnly) add('gap', 'Research needed', () => x.handleToggleResearchGapOnly())
   if (searchQuery) add('q', `Search: ${searchQuery}`, () => x.handleSearchChange(''))
 
   const filtersSheet = (
