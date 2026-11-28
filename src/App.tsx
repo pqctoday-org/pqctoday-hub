@@ -14,6 +14,7 @@ import { useAchievementChecker } from './hooks/useAchievementChecker'
 import { AchievementSectionTracker } from './components/AchievementSectionTracker'
 import { lazyWithRetry } from './utils/lazyWithRetry'
 import { PageMeta } from './seo/PageMeta'
+import { ExploreRouteLoading } from './components/Explore/ExploreRouteLoading'
 import { LearnRouteBoundary } from './components/PKILearning/LearnRouteBoundary'
 import { NotFoundView } from './components/NotFound/NotFoundView'
 import { PrerenderRouteState } from './seo/PrerenderRouteState'
@@ -467,7 +468,9 @@ function App() {
         path="explore"
         element={
           <ErrorBoundary>
-            <ExploreView />
+            <Suspense fallback={<ExploreRouteLoading />}>
+              <ExploreView />
+            </Suspense>
           </ErrorBoundary>
         }
       />

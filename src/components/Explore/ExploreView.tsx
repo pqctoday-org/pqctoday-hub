@@ -8,12 +8,12 @@ import { TILES, type ExploreTile } from '@/data/exploreTiles'
 import { PYTHON_SIGNATURE_EXERCISE_PATH } from '@/data/pythonWorkbench'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { ExploreHeader } from './ExploreRouteLoading'
 import { cn } from '@/lib/utils'
 import {
   CardGrid,
   ListPage,
   NoticeLine,
-  PageHeader,
   RoleButton,
   type ShapeSection,
   type GridCard,
@@ -191,12 +191,7 @@ export function ExploreView({
       <ListPage
         header={
           simEmbed ? null : (
-            <PageHeader
-              eyebrow="Explore"
-              title="Explore PQC Today"
-              titleClassName="page-title"
-              summary="Post-quantum cryptography is changing how the world secures data. Pick a topic to start exploring — no background required."
-              count={{ value: TILES.length, unit: 'topics' }}
+            <ExploreHeader
               forYou={
                 forYou && {
                   ...forYou,
