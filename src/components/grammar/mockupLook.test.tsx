@@ -119,6 +119,21 @@ describe('shared parts, mockup look', () => {
     expect(within(row).getAllByText('NIST · 13 Aug 2024')[0]).toHaveClass('line-clamp-1')
   })
 
+  it('keeps destinations visible in the optional two-column phone layout', () => {
+    const onSelect = vi.fn()
+    const tiles = [
+      { id: 'sources', label: 'Sources', value: '12', action: 'See the list', onSelect },
+    ]
+    const { rerender } = render(<StatTiles title="Sources" tiles={tiles} />)
+    expect(screen.getByRole('list')).toHaveClass('grid-cols-4', 'md:grid-cols-4')
+    expect(screen.getByText('See the list')).toHaveClass('max-md:hidden')
+    rerender(<StatTiles title="Sources" tiles={tiles} phoneLayout="two-column-actions" />)
+    expect(screen.getByRole('list')).toHaveClass('grid-cols-2', 'md:grid-cols-4')
+    expect(screen.getByText('See the list')).not.toHaveClass('max-md:hidden')
+    fireEvent.click(screen.getByRole('button', { name: /Sources/ }))
+    expect(onSelect).toHaveBeenCalledOnce()
+  })
+
   it('StatTiles: the number first, the label, then the action line of a tile that filters', () => {
     const onSelect = vi.fn()
     render(

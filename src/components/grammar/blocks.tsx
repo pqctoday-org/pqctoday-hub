@@ -571,6 +571,8 @@ export interface StatTilesProps extends BlockBase {
   tiles: StatTile[]
   /** Tiles across from 768 px (default 4): a row of 5 or 6 steps stays one row. */
   columns?: 3 | 4 | 5 | 6
+  /** A reading page can keep each destination visible beside its count on a two-column phone grid. */
+  phoneLayout?: 'compact' | 'two-column-actions'
 }
 
 /** 4 across (or `columns`); on a phone one row of 4 (3 across when more), number and label only. */
@@ -581,7 +583,13 @@ const TILE_COLUMNS = {
   6: 'md:grid-cols-6',
 } as const
 
-export function StatTiles({ tiles, columns = 4, ...frame }: StatTilesProps) {
+export function StatTiles({
+  tiles,
+  columns = 4,
+  phoneLayout = 'compact',
+  ...frame
+}: StatTilesProps) {
+  const showPhoneActions = phoneLayout === 'two-column-actions'
   return (
     <BlockFrame
       {...frame}
@@ -595,7 +603,7 @@ export function StatTiles({ tiles, columns = 4, ...frame }: StatTilesProps) {
           'grid gap-3 max-md:gap-2',
           // eslint-disable-next-line security/detect-object-injection -- columns is 3 to 6
           TILE_COLUMNS[columns],
-          tiles.length <= 4 ? 'grid-cols-4' : 'grid-cols-3'
+          showPhoneActions ? 'grid-cols-2' : tiles.length <= 4 ? 'grid-cols-4' : 'grid-cols-3'
         )}
       >
         {tiles.map((t) => {
@@ -622,7 +630,10 @@ export function StatTiles({ tiles, columns = 4, ...frame }: StatTilesProps) {
               )}
               {t.onSelect && t.action && (
                 <span
-                  className="text-[11px] font-extrabold text-primary max-md:hidden"
+                  className={cn(
+                    'text-[11px] font-extrabold text-primary',
+                    !showPhoneActions && 'max-md:hidden'
+                  )}
                   data-tile-action
                 >
                   {t.action}
