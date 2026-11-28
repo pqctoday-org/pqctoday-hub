@@ -715,7 +715,6 @@ export const PlaygroundWorkshop = () => {
                 ? indexCategoryName(indexCategoryOf(tool.category) as WorkshopCategory)
                 : null,
               DIFFICULTY_LABEL[tool.difficulty],
-              tool.pt_id,
               tool.sandbox ? 'Sandbox' : 'In-browser',
             ]
               .filter(Boolean)
@@ -723,7 +722,7 @@ export const PlaygroundWorkshop = () => {
           </p>
           <p className="line-clamp-2">{tool.description}</p>
           {evidence && (
-            <p className="type-small line-clamp-2 text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               {evidenceLabels.length > 0 && <strong>{evidenceLabels.join(' · ')}. </strong>}
               {evidence.summary}
             </p>
