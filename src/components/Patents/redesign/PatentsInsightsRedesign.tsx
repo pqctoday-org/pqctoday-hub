@@ -59,12 +59,14 @@ const isPqc = (p: PatentItem) =>
 
 function Breakdown({
   title,
+  description,
   rows,
   total,
   onSelect,
   labelTransform = (l: string) => l,
 }: {
   title: string
+  description?: string
   rows: Row[]
   total: number
   onSelect?: (label: string) => void
@@ -74,6 +76,7 @@ function Breakdown({
   return (
     <ChartPanel
       title={title}
+      description={description}
       bars={shown.slice(0, 12).map(({ label, value }) => ({ label, value }))}
       table={{ columns: [title, 'Patents'], rows: shown.map((r) => [r.label, r.value]) }}
       source={sourceLine(total)}
@@ -304,6 +307,7 @@ export function PatentsMoreBreakdowns({ patents, onFilter }: Props) {
       />
       <Breakdown
         title="Records by filing office"
+        description="Chart and filters count the same displayed records by their sourced publication/application office. They do not count every family filing, assignee headquarters or grant status."
         rows={regionRows}
         total={total}
         onSelect={(l) => onFilter({ region: l })}
