@@ -64,7 +64,9 @@ describe('back to the catalogue', () => {
     const raci = BUSINESS_TOOLS.find((t) => t.id === 'raci-builder')!
     fireEvent.click(screen.getAllByRole('link', { name: new RegExp(raci.name) })[0]!)
     expect(screen.getByTestId('url').textContent).toBe('/business/tools/raci-builder')
-    fireEvent.click(screen.getByRole('link', { name: 'Business tools' }))
+    const back = screen.getByRole('link', { name: 'Business tools' })
+    expect(back).toHaveAttribute('href', '/business/tools?audience=business&group=phase')
+    fireEvent.click(back)
     expect(screen.getByTestId('url').textContent).toBe(
       '/business/tools?audience=business&group=phase'
     )

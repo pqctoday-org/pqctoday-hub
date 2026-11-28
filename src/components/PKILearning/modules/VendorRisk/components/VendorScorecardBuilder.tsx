@@ -638,6 +638,7 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
       {/* Overall score: one headline, with the lens and the coverage it rests on. */}
       <StatTiles
         title="Vendor readiness"
+        description={weightedTotal === null && !hasProducts ? 'Manual assessment' : undefined}
         tiles={[
           {
             id: 'headline',
