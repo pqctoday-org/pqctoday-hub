@@ -217,7 +217,10 @@ export const ComplianceView = ({
   const [exportError, setExportError] = useState<{ message: string; tab: string } | null>(null)
   // What the visible tab lists, reported by the table and the landscape; see tabExport.ts.
   const [landscapeVisible, setLandscapeVisible] = useState<ComplianceFramework[]>([])
-  const [recordsVisible, setRecordsVisible] = useState<ComplianceRecord[]>([])
+  const recordsVisible = useRef<ComplianceRecord[]>([])
+  const setRecordsVisible = useCallback((rows: ComplianceRecord[]) => {
+    recordsVisible.current = rows
+  }, [])
 
   // ── URL-synced filter state ──────────────────────────────────────────
 
@@ -675,7 +678,7 @@ export const ComplianceView = ({
         landscape: landscapeVisible,
         obligations: obligationRowsInTabOrder,
         progress: progressEntries,
-        records: recordsVisible,
+        records: recordsVisible.current,
         meta,
         scope: recScope,
         newestRecordDate: lastUpdated,
@@ -693,7 +696,6 @@ export const ComplianceView = ({
     landscapeVisible,
     obligationRowsInTabOrder,
     progressEntries,
-    recordsVisible,
     meta,
     recScope,
     lastUpdated,

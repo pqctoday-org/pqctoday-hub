@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
+  revisionReviewStatus,
   revisionAuthorshipLabel,
   revisionReviewLabel,
-  revisionReviewStatus,
   hasCommitReference,
   nonCommitReferenceLabel,
 } from './revisionProvenance'
@@ -267,6 +267,15 @@ export function useRevisionLog({
       key: 'area',
       header: 'Area',
       phone: 'meta',
+      phoneText: (r) =>
+        [
+          r.domain,
+          changeWords(r),
+          r.record_ids?.[0],
+          r.pr_number > 0 ? `PR #${r.pr_number}` : 'No PR recorded',
+        ]
+          .filter(Boolean)
+          .join(' · '),
       render: (r) => `${r.domain} · ${changeWords(r)}`,
     },
     {
@@ -298,7 +307,14 @@ export function useRevisionLog({
       key: 'reference',
       header: 'Reference',
       className: 'min-w-[7rem]',
-      render: (r) => <ReferenceCell r={r} />,
+      render: (r) => (
+        <span className="flex flex-col">
+          <ReferenceCell r={r} />
+          {r.pr_number <= 0 && (
+            <span className="type-small text-muted-foreground">No PR recorded</span>
+          )}
+        </span>
+      ),
     },
   ]
 
@@ -509,11 +525,7 @@ export function GlobalRevisionsFeed({
             onOpen={setOpenTag}
             openTag={openTag}
           />
-          <ListFooter
-            shown={visible.length}
-            total={filtered.length}
-            onShowMore={showMore}
-          />
+          <ListFooter shown={visible.length} total={filtered.length} onShowMore={showMore} />
         </>
       )}
 

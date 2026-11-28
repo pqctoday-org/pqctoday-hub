@@ -75,9 +75,7 @@ function PracticeGroup({
     <section aria-label={`${PILLAR_LABEL[pillar] ?? pillar}, ${requirements.length}`}>
       <h5 className="type-eyebrow flex items-baseline gap-2">
         {PILLAR_LABEL[pillar] ?? pillar}
-        <span className="font-normal normal-case text-muted-foreground">
-          {requirements.length}
-        </span>
+        <span className="font-normal normal-case text-muted-foreground">{requirements.length}</span>
       </h5>
       <ul className="mt-1 flex flex-col gap-2">
         {visible.map((req, i) => (
@@ -266,7 +264,8 @@ export function RequirementsTab({
 
   const bodyTypes = Array.from(new Set(universe.map((f) => f.bodyType)))
   const bodyCount = (b: BodyType) =>
-    universe.filter((f) => f.bodyType === b && matches({ ...f, bodyType: f.bodyType }, 'body')).length
+    universe.filter((f) => f.bodyType === b && matches({ ...f, bodyType: f.bodyType }, 'body'))
+      .length
 
   const clearAll = () => {
     setBody(null)
@@ -276,9 +275,17 @@ export function RequirementsTab({
   }
   const activeFilters: ActiveFilter[] = [
     ...(body
-      ? [{ id: 'body', label: `Source type: ${BODY_TYPE_LABEL[body]}`, onClear: () => setBody(null) }]
+      ? [
+          {
+            id: 'body',
+            label: `Source type: ${BODY_TYPE_LABEL[body]}`,
+            onClear: () => setBody(null),
+          },
+        ]
       : []),
-    ...(issuer ? [{ id: 'issuer', label: `Issued by: ${issuer}`, onClear: () => setIssuer(null) }] : []),
+    ...(issuer
+      ? [{ id: 'issuer', label: `Issued by: ${issuer}`, onClear: () => setIssuer(null) }]
+      : []),
   ]
   const facets: FacetColumnGroup[] = scoped
     ? [
@@ -308,6 +315,10 @@ export function RequirementsTab({
 
   const main = (
     <>
+      <p className="type-small text-muted-foreground">
+        Study machine-extracted passages from cited documents, where they appear, and which model
+        extracted them. Verify the primary source before relying on a passage.
+      </p>
       {bars.length > 0 && (
         <ChartPanel
           title="Who issues them"
@@ -365,7 +376,9 @@ export function RequirementsTab({
         }}
         openTag={openFrameworkId ? frameworkTag(openFrameworkId) : null}
         emptyThing="instruments"
-        activeFilter={!instruments.length ? 'No instruments match this search and scope.' : undefined}
+        activeFilter={
+          !instruments.length ? 'No instruments match this search and scope.' : undefined
+        }
         onClearFilters={activeFilters.length > 0 || query ? clearAll : undefined}
       />
     </>
@@ -402,9 +415,9 @@ export function RequirementsTab({
           )}
           <p className="type-small text-muted-foreground">
             These practices are machine-extracted from documents this instrument{' '}
-            <span className="font-semibold text-foreground">cites</span> — not from its own text
-            and not automatically legal requirements. Verify the passage and primary instrument
-            before relying on them.
+            <span className="font-semibold text-foreground">cites</span> — not from its own text and
+            not automatically legal requirements. Verify the passage and primary instrument before
+            relying on them.
             {docs.length > 0 && (
               <>
                 {' '}

@@ -78,8 +78,7 @@ describe('For You opens the one record viewer', () => {
     })
   })
 
-  const sidePanel = () =>
-    screen.queryByRole('complementary', { name: (n) => n.includes(FW.label) })
+  const sidePanel = () => screen.queryByRole('complementary', { name: (n) => n.includes(FW.label) })
 
   it('opening pushes ?framework= and shows the one record viewer, the same on every tab', () => {
     renderAt('/compliance?tab=foryou')
@@ -109,18 +108,21 @@ describe('Sources & Practices / Products params through the page', () => {
 
   it('?reqfw= alone opens the Sources & Practices tab; leaving the tab drops it', () => {
     renderAt(`/compliance?reqfw=${encodeURIComponent(FW.id)}`)
-    expect(screen.getByRole('tab', { name: /Sources & Practices/ })).toHaveAttribute(
+    expect(screen.getByRole('tab', { name: /Sources & practices/i })).toHaveAttribute(
       'aria-selected',
       'true'
     )
     fireEvent.click(screen.getByRole('tab', { name: /Progress/ }))
     expect(urlParams().get('reqfw')).toBeNull()
-    expect(urlParams().get('tab')).toBe('progress')
+    expect(urlParams().get('tab')).toBe('progress-landscape')
   }, 15000)
 
   it('?prod= alone opens the Products tab', () => {
     renderAt('/compliance?prod=no-such-product')
-    expect(screen.getByRole('tab', { name: /Products/ })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: /Certified products/i })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
     expect(screen.getByTestId('deeplink-notice-not-found')).toHaveTextContent('no-such-product')
   }, 15000)
 })

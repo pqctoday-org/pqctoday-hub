@@ -92,7 +92,8 @@ export function ProgressTab({
   // A binding source binds the reader only when the applicability engine puts it
   // in their mandatory tier; elsewhere the chip says it binds others.
   const inScopeIds = useMemo(
-    () => new Set(rows.filter((o) => o.scoped && o.tier === 'mandatory').map((o) => o.framework.id)),
+    () =>
+      new Set(rows.filter((o) => o.scoped && o.tier === 'mandatory').map((o) => o.framework.id)),
     [rows]
   )
   const showBinding = bindingDataPresent()
@@ -114,8 +115,9 @@ export function ProgressTab({
     (!needle || `${e.framework.id} ${e.framework.label}`.toLowerCase().includes(needle))
   const shown = entries.filter((e) => inView(e))
   const classCount = (c: DateClass) =>
-    new Set(entries.filter((e) => inView(e, 'class') && classOf(e) === c).map((e) => e.framework.id))
-      .size
+    new Set(
+      entries.filter((e) => inView(e, 'class') && classOf(e) === c).map((e) => e.framework.id)
+    ).size
 
   const bindingChip = (entry: ProgressEntry) => {
     if (!showBinding) return null
@@ -179,15 +181,13 @@ export function ProgressTab({
       note: lane.id === 'passed' ? first?.note : group('ahead')?.note,
       items: lists
         .filter((e) => e.year !== undefined)
-        .map(
-          (e, i): LaneItem => ({
-            id: `${e.framework.id}-${e.year}-${i}`,
-            label: `${e.framework.label}${e.label ? ` — ${e.label}` : ''}`,
-            date: String(e.year),
-            tag: e.framework.id,
-            chips: bindingChip(e),
-          })
-        ),
+        .map((e, i): LaneItem => ({
+          id: `${e.framework.id}-${e.year}-${i}`,
+          label: `${e.framework.label}${e.label ? ` — ${e.label}` : ''}`,
+          date: String(e.year),
+          tag: e.framework.id,
+          chips: bindingChip(e),
+        })),
     }
   })
   const laneList = lanes.filter((l) => l.items.length > 0)
@@ -201,10 +201,22 @@ export function ProgressTab({
   }
   const activeFilters: ActiveFilter[] = [
     ...(dateClass
-      ? [{ id: 'class', label: `Dates: ${CLASS_LABEL[dateClass]}`, onClear: () => setDateClass(null) }]
+      ? [
+          {
+            id: 'class',
+            label: `Dates: ${CLASS_LABEL[dateClass]}`,
+            onClear: () => setDateClass(null),
+          },
+        ]
       : []),
     ...(jurisdiction
-      ? [{ id: 'jur', label: `Jurisdiction: ${jurisdiction}`, onClear: () => setJurisdiction(null) }]
+      ? [
+          {
+            id: 'jur',
+            label: `Jurisdiction: ${jurisdiction}`,
+            onClear: () => setJurisdiction(null),
+          },
+        ]
       : []),
   ]
 
@@ -250,7 +262,7 @@ export function ProgressTab({
       <LanesChart
         title="Deadlines"
         hideTitle={false}
-        aside="only records with a dated deadline"
+        aside="Compare dates stated by sources associated with the selected profile. A past or upcoming date does not determine your organisation's implementation status."
         rows={laneRows}
         yearFrom={yearFrom}
         yearTo={yearTo}
@@ -271,7 +283,9 @@ export function ProgressTab({
                 (c) => [c, e.framework.label, e.year as number, e.label ?? '']
               )
             )
-            .sort((a, b) => String(a[0]).localeCompare(String(b[0])) || Number(a[2]) - Number(b[2])),
+            .sort(
+              (a, b) => String(a[0]).localeCompare(String(b[0])) || Number(a[2]) - Number(b[2])
+            ),
         }}
       />
     )
@@ -340,7 +354,8 @@ export function ProgressTab({
   sections.push({
     id: 'landscape',
     title: 'Landscape: where the rules come from',
-    summary: 'Standardization bodies, certification schemes and compliance frameworks, by jurisdiction',
+    summary:
+      'Standardization bodies, certification schemes and compliance frameworks, by jurisdiction',
     open: landscapeOpen,
     onOpenChange: onLandscapeOpenChange,
     content: landscape,

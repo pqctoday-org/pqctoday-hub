@@ -97,6 +97,18 @@ const schemeText = (row: ProductCertification) =>
     .map((s) => `${recordTypeLabel(s.scheme)}${s.count > 1 ? ` ×${s.count}` : ''}`)
     .join(', ')
 
+const evidenceText = (row: ProductCertification) =>
+  row.coverage === 'mixed'
+    ? `${row.pqcCount} PQC · ${row.classicalCount} classical`
+    : COVERAGE_LABEL[row.coverage]
+
+const evidenceColor = {
+  pqc: 'text-success-legible',
+  mixed: 'text-warning',
+  classical: 'text-status-error',
+  none: 'text-muted-foreground',
+} as const
+
 const vendorText = (row: ProductCertification) => {
   const v = productVendors(row)
   return v.length > 2 ? `${v.slice(0, 2).join(', ')} +${v.length - 2}` : v.join(', ')
@@ -155,8 +167,7 @@ export function ProductsTab({
     (skip === 'register' ||
       certType === 'all' ||
       r.schemes.some((sc) => matchesCertType({ type: sc.scheme }, certType))) &&
-    (!needle ||
-      `${r.softwareName} ${productVendors(r).join(' ')}`.toLowerCase().includes(needle))
+    (!needle || `${r.softwareName} ${productVendors(r).join(' ')}`.toLowerCase().includes(needle))
   const visible = useMemo(
     () => rows.filter((r) => matches(r)),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- matches reads exactly these
@@ -257,15 +268,11 @@ export function ProductsTab({
               word={`${recordTypeLabel(s.scheme)}${s.count > 1 ? ` ×${s.count}` : ''}`}
             />
           ))}
-          <span className="type-small text-muted-foreground">
-            {r.coverage === 'mixed'
-              ? `${r.pqcCount} PQC · ${r.classicalCount} classical`
-              : COVERAGE_LABEL[r.coverage]}
-          </span>
+          <span className={`type-small ${evidenceColor[r.coverage]}`}>{evidenceText(r)}</span>
         </span>
       ),
       phone: 'meta',
-      phoneText: schemeText,
+      phoneText: (r) => [schemeText(r), evidenceText(r)].filter(Boolean).join(' · '),
     },
     {
       key: 'status',
@@ -291,7 +298,11 @@ export function ProductsTab({
   const viewerRecord: ViewerRecord | null = openRow ? productViewerRecord(openRow) : null
 
   const registerCount = (id: string) =>
-    rows.filter((r) => matches(r, 'register') && (id === 'all' || r.schemes.some((sc) => matchesCertType({ type: sc.scheme }, id)))).length
+    rows.filter(
+      (r) =>
+        matches(r, 'register') &&
+        (id === 'all' || r.schemes.some((sc) => matchesCertType({ type: sc.scheme }, id)))
+    ).length
   const classCount = (c: CoverageClass) =>
     rows.filter((r) => matches(r, 'coverage') && inClass(r, c)).length
 
@@ -400,7 +411,9 @@ export function ProductsTab({
       activeFilter={
         activeFilters.length > 0 || certType !== 'all' || query ? 'These filters' : undefined
       }
-      onClearFilters={activeFilters.length > 0 || certType !== 'all' || query ? clearAll : undefined}
+      onClearFilters={
+        activeFilters.length > 0 || certType !== 'all' || query ? clearAll : undefined
+      }
     />
   )
 
@@ -590,4 +603,3 @@ export function CertifiedProductsTab({
     <ProductsTab {...products} switcher={switcher} />
   )
 }
-

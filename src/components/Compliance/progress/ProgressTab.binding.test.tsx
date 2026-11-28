@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** The progress tab labels each entry with the binding chip words the Report uses. */
+import { openClosedSections } from '@/test/openClosedSections'
 import { describe, expect, it } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -26,11 +27,20 @@ const CHIP_WORDS = new Set([
 ])
 
 function renderTab(profile: UserProfile) {
-  return render(
+  render(
     <MemoryRouter>
-      <ProgressTab profile={profile} onOpenDetail={() => {}} currentYear={2026} />
+      <ProgressTab
+        chrome={{ header: null, notice: null, isPhone: false }}
+        landscape={null}
+        landscapeOpen={false}
+        onLandscapeOpenChange={() => {}}
+        rows={buildObligations(profile)}
+        onOpenDetail={() => {}}
+        currentYear={2026}
+      />
     </MemoryRouter>
   )
+  openClosedSections()
 }
 
 describe('ProgressTab binding chips', () => {
@@ -67,8 +77,14 @@ describe('ProgressTab binding chips', () => {
     const chipsFor = (label: string) =>
       screen
         .getAllByRole('button', { name: new RegExp(`^(Open )?${escape(label)}( —.*)?$`) })
-        .map((button) => button.closest('li') as HTMLElement)
-        .map((li) => within(li).getByTestId('progress-binding-chip').textContent)
+        .map((button) => button.closest('[data-record-tag],li') as HTMLElement)
+        .flatMap((row) =>
+          row
+            ? within(row)
+                .queryAllByTestId('progress-binding-chip')
+                .map((chip) => chip.textContent)
+            : []
+        )
 
     for (const o of bindingOutside) {
       expect(chipsFor(o.framework.label), o.framework.id).toContain(BINDING_ELSEWHERE_META.chip)

@@ -10,7 +10,7 @@ describe('CSWP.39 playbook source limits', () => {
   it('names the Hub synthesis and the extraction date, and never claims a review date', () => {
     render(
       <MemoryRouter>
-        <CSWP39AgilityExplorer />
+        <CSWP39AgilityExplorer chrome={{ header: null, notice: null, isPhone: false }} />
       </MemoryRouter>
     )
     expect(

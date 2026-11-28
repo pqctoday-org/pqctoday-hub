@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 // Deep-link PR 2 (2026-09-29): `?cswpview=`, `?step=`, `?mtier=`, `?dossier=`.
+import { openClosedSections } from '@/test/openClosedSections'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -42,7 +43,12 @@ describe('resolveCswp39View', () => {
 function mountExplorer(params: Cswp39Params, onParamsChange = vi.fn(), evref?: string) {
   render(
     <MemoryRouter>
-      <CSWP39AgilityExplorer params={params} onParamsChange={onParamsChange} evref={evref} />
+      <CSWP39AgilityExplorer
+        chrome={{ header: null, notice: null, isPhone: false }}
+        params={params}
+        onParamsChange={onParamsChange}
+        evref={evref}
+      />
     </MemoryRouter>
   )
   return onParamsChange
@@ -94,7 +100,7 @@ describe('CSWP39AgilityExplorer URL state', () => {
   it('keeps working without URL wiring', () => {
     render(
       <MemoryRouter>
-        <CSWP39AgilityExplorer />
+        <CSWP39AgilityExplorer chrome={{ header: null, notice: null, isPhone: false }} />
       </MemoryRouter>
     )
     fireEvent.click(screen.getByRole('button', { name: 'Explore maturity tiers' }))
@@ -106,6 +112,7 @@ describe('CSWP39AgilityExplorer URL state', () => {
 
   it('opens the official NIST PDF and never a locally published copy', () => {
     mountExplorer({})
+    openClosedSections()
     const link = screen.getByRole('link', { name: /Official PDF/ })
     expect(link).toHaveAttribute(
       'href',
@@ -125,6 +132,7 @@ describe('CSWP39AgilityExplorer — "Frameworks tagged for this step"', () => {
     render(
       <MemoryRouter>
         <CSWP39AgilityExplorer
+          chrome={{ header: null, notice: null, isPhone: false }}
           params={{}}
           onParamsChange={vi.fn()}
           onOpenFramework={onOpenFramework}

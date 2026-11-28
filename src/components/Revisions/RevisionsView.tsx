@@ -25,7 +25,7 @@ import {
 } from '@/components/grammar'
 import { ListPageFrame } from '@/components/shared/ListPageFrame'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
-import { useRevisions, type RevisionEntry } from '@/hooks/useRevisions'
+import type { RevisionEntry } from '@/hooks/useRevisions'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
@@ -137,9 +137,9 @@ export function RevisionsView() {
               for how changes are approved.
             </p>
             <p>
-              Use each record to inspect what changed and the references supplied. A named
-              reviewer, recorded approval method or source link alone does not establish an
-              independent human review or confirm that the changed claim is accurate.
+              Use each record to inspect what changed and the references supplied. A named reviewer,
+              recorded approval method or source link alone does not establish an independent human
+              review or confirm that the changed claim is accurate.
             </p>
           </div>
         }
@@ -178,7 +178,10 @@ export function RevisionsView() {
                 pill="Role"
                 items={[
                   { id: 'All', label: 'Show all in date order' },
-                  { id: selectedPersona, label: `Prioritised for ${PERSONAS[selectedPersona].label}` },
+                  {
+                    id: selectedPersona,
+                    label: `Prioritised for ${PERSONAS[selectedPersona].label}`,
+                  },
                 ]}
                 selectedId={prioritised ? selectedPersona : 'All'}
                 onSelect={(id) => setPersonaSortActive(id !== 'All')}
@@ -229,7 +232,13 @@ export function RevisionsView() {
   }
   const activeFilters: ActiveFilter[] = [
     ...(activeDomain && !scoped
-      ? [{ id: 'area', label: `Area: ${domainWords(activeDomain)}`, onClear: () => setDomain(null) }]
+      ? [
+          {
+            id: 'area',
+            label: `Area: ${domainWords(activeDomain)}`,
+            onClear: () => setDomain(null),
+          },
+        ]
       : []),
     ...(needle ? [{ id: 'q', label: `Search: ${query.trim()}`, onClear: () => setQuery('') }] : []),
   ]
@@ -285,7 +294,11 @@ export function RevisionsView() {
       status={revisions.length === 0 ? 'empty' : undefined}
       emptyThing="revision records"
       activeFilter={
-        activeDomain && !scoped ? `Area: ${domainWords(activeDomain)}` : needle ? 'Search' : undefined
+        activeDomain && !scoped
+          ? `Area: ${domainWords(activeDomain)}`
+          : needle
+            ? 'Search'
+            : undefined
       }
       onClearFilters={activeFilters.length > 0 ? clearAll : undefined}
     />

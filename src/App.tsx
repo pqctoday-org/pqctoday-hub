@@ -14,6 +14,7 @@ import { useAchievementChecker } from './hooks/useAchievementChecker'
 import { AchievementSectionTracker } from './components/AchievementSectionTracker'
 import { lazyWithRetry } from './utils/lazyWithRetry'
 import { PageMeta } from './seo/PageMeta'
+import { ListPageLoading } from './components/grammar/ListPageLoading'
 import { ExploreRouteLoading } from './components/Explore/ExploreRouteLoading'
 import { LearnRouteBoundary } from './components/PKILearning/LearnRouteBoundary'
 import { NotFoundView } from './components/NotFound/NotFoundView'
@@ -369,7 +370,20 @@ function App() {
         path="compliance"
         element={
           <ErrorBoundary>
-            <ComplianceView />
+            <Suspense
+              fallback={
+                <ListPageLoading
+                  eyebrow="Compliance"
+                  title="Standardization, Certification & Compliance"
+                  summary="Learn who defines algorithms, how products are validated or evaluated, and how to investigate which regulatory sources may matter in a real engagement."
+                  filters={['Industry', 'Geography']}
+                  sections={[{ title: 'Compliance records' }]}
+                  showTiles={true}
+                />
+              }
+            >
+              <ComplianceView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -377,7 +391,20 @@ function App() {
         path="changelog"
         element={
           <ErrorBoundary>
-            <ChangelogView />
+            <Suspense
+              fallback={
+                <ListPageLoading
+                  eyebrow="Changelog"
+                  title="Changelog"
+                  summary="Release notes and changes by date."
+                  filters={['Role', 'Search changelog entries']}
+                  sections={[{ title: 'Releases' }]}
+                  showTiles={false}
+                />
+              }
+            >
+              <ChangelogView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -504,7 +531,20 @@ function App() {
         path="revisions"
         element={
           <ErrorBoundary>
-            <RevisionsView />
+            <Suspense
+              fallback={
+                <ListPageLoading
+                  eyebrow="Revisions"
+                  title="Content Revisions"
+                  summary="This feed shows recorded changes to Hub content and data."
+                  filters={['Role', 'Search revisions']}
+                  sections={[{ title: 'Revision log' }]}
+                  showTiles={true}
+                />
+              }
+            >
+              <RevisionsView />
+            </Suspense>
           </ErrorBoundary>
         }
       />

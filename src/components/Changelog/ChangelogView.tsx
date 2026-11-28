@@ -64,12 +64,12 @@ type FilterType = 'added' | 'changed' | 'fixed' | 'data' | 'security'
 // ── Section display config ────────────────────────────────────────────────────
 
 const SECTION_CONFIG = {
-  added: { label: 'New Features', Icon: Plus },
-  changed: { label: 'Improvements', Icon: Sparkles },
-  fixed: { label: 'Bug Fixes', Icon: Bug },
-  data: { label: 'Data Updates', Icon: Database },
-  security: { label: 'Security', Icon: Shield },
-  other: { label: 'Other', Icon: FileText },
+  added: { label: 'New Features', Icon: Plus, textClass: 'text-success-legible' },
+  changed: { label: 'Improvements', Icon: Sparkles, textClass: 'text-primary' },
+  fixed: { label: 'Bug Fixes', Icon: Bug, textClass: 'text-warning' },
+  data: { label: 'Data Updates', Icon: Database, textClass: 'text-status-info' },
+  security: { label: 'Security', Icon: Shield, textClass: 'text-status-error' },
+  other: { label: 'Other', Icon: FileText, textClass: 'text-muted-foreground' },
 } as const
 
 // ── Persona / view config for impact badges ──────────────────────────────────
@@ -464,11 +464,7 @@ export const ChangelogView = () => {
     <>
       {newestData && (
         <NoticeLine
-          text={
-            <>
-              Data last updated {formatDate(newestData, 'day', { relative: false })}
-            </>
-          }
+          text={<>Data last updated {formatDate(newestData, 'day', { relative: false })}</>}
           more={
             <div className="flex flex-col gap-3">
               <section aria-label="Data last updated" className="flex flex-wrap items-center gap-2">
@@ -598,7 +594,13 @@ export const ChangelogView = () => {
         ]
       : []),
     ...(release
-      ? [{ id: 'release', label: `Release: v${release}`, onClear: () => setFilterParam('release', '') }]
+      ? [
+          {
+            id: 'release',
+            label: `Release: v${release}`,
+            onClear: () => setFilterParam('release', ''),
+          },
+        ]
       : []),
     ...(personaOnly && selectedPersona
       ? [
@@ -724,10 +726,13 @@ export const ChangelogView = () => {
 
               {/* Merged sections */}
               {mergedSections.map((section) => {
-                const { Icon, label } = SECTION_CONFIG[section.type]
+                const { Icon, label, textClass } = SECTION_CONFIG[section.type]
                 return (
                   <div key={section.type} className="flex flex-col gap-2">
-                    <Heading level={4} className="type-eyebrow flex items-center gap-2">
+                    <Heading
+                      level={4}
+                      className={cn('type-eyebrow flex items-center gap-2', textClass)}
+                    >
                       <Icon size={14} aria-hidden="true" />
                       {label}
                       <span className="type-small ml-auto tabular-nums text-muted-foreground">
@@ -769,7 +774,9 @@ export const ChangelogView = () => {
                           )}
                           {showDetails && entry.body && (
                             <div className="prose prose-sm prose-invert mt-1 max-w-none prose-p:my-0.5 prose-p:text-muted-foreground prose-li:text-muted-foreground prose-code:rounded prose-code:bg-muted/50 prose-code:px-1 prose-code:py-0.5 prose-code:text-primary prose-a:text-primary">
-                              <ReactMarkdown remarkPlugins={[remarkGfm]}>{entry.body}</ReactMarkdown>
+                              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                {entry.body}
+                              </ReactMarkdown>
                             </div>
                           )}
                         </li>
