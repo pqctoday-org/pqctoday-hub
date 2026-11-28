@@ -96,7 +96,7 @@ export function AchievementToast() {
           animate={{ y: 0, scale: 1 }}
           exit={{ y: 160, scale: 0.95 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className={`${isEmbedded ? 'absolute' : 'fixed'} bottom-6 left-4 right-4 md:left-auto md:right-6 z-toast max-w-xs print:hidden`}
+          className={`${isEmbedded ? 'absolute bottom-6' : 'fixed bottom-6 max-md:bottom-[calc(var(--mobile-nav-height)+8px)] max-md:[body:has([data-pinned-save])_&]:bottom-[calc(var(--mobile-nav-height)+72px)]'} left-4 right-4 md:left-auto md:right-6 z-toast max-w-xs print:hidden`}
           role="status"
           aria-live="polite"
           aria-label={`Achievement unlocked: ${achievement.title}`}
