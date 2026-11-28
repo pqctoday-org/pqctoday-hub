@@ -239,18 +239,22 @@ for (const viewport of [DESKTOP, MOBILE]) {
         // The start sequence is the At a glance tiles under the "New here?" line: one tile per
         // step, in order, each "<n> <step> <tool> Open tool ›". The persona's first and last
         // steps must be the first and last tiles; the same tool also appears as a full-name
-        // card below ("Program Charter"), so the lookup stays inside At a glance.
+        // card below ("Program Charter"), so the lookup stays inside At a glance. Each tile is
+        // a link to its tool, so it also works with "open in new tab" and shows its address.
         const strip = page.getByRole('region', { name: /^At a glance/ })
         await expect(strip).toBeVisible({ timeout: 15000 })
         await expect(strip).toContainText('New here?')
         const steps = strip.getByRole('listitem')
-        const first = steps.first().getByRole('button')
+        const first = steps.first().getByRole('link')
         await expect(first).toHaveAccessibleName(
           new RegExp(`^1 ${firstLabel} ${firstToolName}.* Open tool`)
         )
-        await expect(steps.last().getByRole('button')).toHaveAccessibleName(
+        await expect(first).toHaveAttribute('href', `/business/tools/${firstId}`)
+        const last = steps.last().getByRole('link')
+        await expect(last).toHaveAccessibleName(
           new RegExp(`^\\d+ ${lastLabel} ${lastToolName}.* Open tool`)
         )
+        await expect(last).toHaveAttribute('href', `/business/tools/${lastId}`)
         // The first step opens its own tool.
         await first.click()
         await expect(page).toHaveURL(new RegExp(`/business/tools/${firstId}(?:[?#]|$)`))

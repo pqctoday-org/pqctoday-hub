@@ -22,6 +22,16 @@ test.beforeEach(async ({ page }) => {
 })
 
 const serious = async (page: import('@playwright/test').Page) => {
+  // Scan the settled page: a new route fades in over 0.3 s, and a scan during that fade reads
+  // every text colour through the partial opacity and reports contrast that a reader never sees.
+  await page.waitForFunction(
+    () =>
+      document
+        .getAnimations()
+        .every((a) => a.effect?.getTiming().iterations === Infinity || a.playState !== 'running'),
+    undefined,
+    { timeout: 10_000 }
+  )
   await injectAxe(page)
   const violations = await getViolations(page, 'html', {
     runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] },
