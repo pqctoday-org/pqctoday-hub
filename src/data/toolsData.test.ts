@@ -343,6 +343,30 @@ describe('tools data file: lesson links', () => {
   })
 })
 
+// The eight Playground tools that took a patch revision in release 4.229.0.
+const PATCHED_4229 = [
+  'envelope-encrypt',
+  'firmware-signing',
+  'slh-dsa',
+  'hybrid-sigs',
+  'tls-simulator',
+  'vpn-sim',
+  'pqc-ssh-sim',
+  'api-security-jwt',
+]
+
+// The search-description rule of scripts/ci/gen-tool-route-meta.ts (cleanDescription), restated
+// here because that script writes its file when imported.
+function seoDescription(value: string): string {
+  const text = value.replace(/\s+/g, ' ').trim()
+  if (text.length <= 160) return text
+  const candidate = text.slice(0, 157)
+  const sentence = candidate.lastIndexOf('. ')
+  if (sentence >= 80) return candidate.slice(0, sentence + 1)
+  const word = candidate.lastIndexOf(' ')
+  return `${candidate.slice(0, word > 80 ? word : 157).replace(/[,:;\s]+$/, '')}…`
+}
+
 describe('the move changed nothing a page shows', () => {
   const now = captureToolFacts()
   const before = golden as unknown as Record<string, unknown>
@@ -392,6 +416,12 @@ describe('the move changed nothing a page shows', () => {
         if (tool.id === 'openssl-studio') {
           tool.moduleLink = '/learn/crypto-dev-apis'
           tool.version = '1.0.8'
+        }
+        // 28 Nov 2026 (release 4.229.0): eight Playground tools changed and each took a patch
+        // revision, recorded in the revision log.
+        if (PATCHED_4229.includes(tool.id)) {
+          const [major, minor, patch] = tool.version.split('.').map(Number)
+          tool.version = `${major}.${minor}.${patch + 1}`
         }
       }
     }
@@ -463,6 +493,19 @@ describe('the move changed nothing a page shows', () => {
         const id = route.path.replace('/business/tools/', '')
         if (route.path.startsWith('/business/tools/') && kpiBriefs[id]) {
           route.description = kpiBriefs[id].seo // eslint-disable-line security/detect-object-injection
+        }
+        // 27 Nov 2026 (see the Playground index note above): a sandbox route's search description is
+        // drawn from the whole scenario text, not from the old 120-character cut.
+        const scenario = SANDBOX_SCENARIOS.find(
+          (s) => route.path === `/playground/${SANDBOX_TOOL_PREFIX}${s.id}`
+        )
+        if (scenario) {
+          const full = scenario.useCase
+          const cut = full.length > 120 ? `${full.slice(0, 117)}...` : full
+          expect(route.description, `${route.path}: snapshot is the old cut`).toBe(
+            seoDescription(cut)
+          )
+          route.description = seoDescription(full)
         }
       }
     }

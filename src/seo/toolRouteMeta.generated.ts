@@ -861,7 +861,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-api-security-jwt',
     title: 'Post-Quantum JWT Identity Constraints — PQC Crypto Lab | PQC Today',
     description:
-      'Sign JSON Web Tokens with ML-DSA-65 using OpenSSL raw signatures and measure the impact on HTTP request-header limits: the ~4.5 KB token clears nginx (8 KB)…',
+      'Sign JSON Web Tokens with ML-DSA-65 using OpenSSL raw signatures and measure the impact on HTTP request-header limits: the 4,595 B (4.5 KiB) token fits the…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [

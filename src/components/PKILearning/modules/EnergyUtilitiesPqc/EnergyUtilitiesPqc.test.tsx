@@ -31,7 +31,7 @@ describe('EnergyUtilitiesPqc module (LM-082)', () => {
     expect(manifest.trackOrder).toBe(10)
     expect(content.moduleId).toBe('energy-utilities-pqc')
     expect(content.lastReviewed).toBeUndefined()
-    expect(content.lastEdited).toBe('2026-11-18')
+    expect(content.lastEdited).toBe('2026-11-28')
     expect(content.standards.length).toBeGreaterThanOrEqual(20)
     expect(content.algorithms.length).toBe(6)
   })

@@ -31,7 +31,7 @@ describe('CloudPqc module (LM-080)', () => {
     expect(manifest.trackOrder).toBe(9)
     expect(content.moduleId).toBe('cloud-pqc')
     expect(content.lastReviewed).toBeUndefined()
-    expect(content.lastEdited).toBe('2026-11-18')
+    expect(content.lastEdited).toBe('2026-11-28')
     expect(content.standards.length).toBeGreaterThanOrEqual(8)
     expect(content.algorithms.length).toBe(6)
   })
