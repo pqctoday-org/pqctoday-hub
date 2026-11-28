@@ -147,6 +147,8 @@ export interface ListPageProps {
   notice?: React.ReactNode
   /** `PageTabBar`, for a list page with tabs (at most six). */
   tabs?: React.ReactNode
+  /** Connect the active tab to its filters, records and disclosure sections. */
+  tabPanel?: { id: string; labelledBy: string }
   /**
    * The ONE filter row: `LensBar` and `FilterRow` (type pills and search) on a desktop; on a phone the
    * Filters sheet button and the search. A page's own control here carries `data-filter-part`.
@@ -173,6 +175,7 @@ export function ListPage({
   header,
   notice,
   tabs,
+  tabPanel,
   filters,
   activeFilters,
   tiles,
@@ -185,15 +188,8 @@ export function ListPage({
 }: ListPageProps) {
   const ref = React.useRef<HTMLDivElement>(null)
   useFirstScreenCheck(ref, 'list')
-  return (
-    <div
-      ref={ref}
-      data-page-shape="list"
-      className={cn('flex flex-col gap-3 max-md:gap-2', className)}
-    >
-      <Slot name="header">{header}</Slot>
-      <Slot name="notice">{notice}</Slot>
-      <Slot name="tabs">{tabs}</Slot>
+  const content = (
+    <>
       <Slot name="filters">{filters}</Slot>
       <Slot name="activeFilters">
         {activeFilters && activeFilters.filters.length > 0 ? (
@@ -213,6 +209,29 @@ export function ListPage({
         <div className="flex min-w-0 flex-col gap-2">{main}</div>
       </div>
       <ShapeSections sections={sections} />
+    </>
+  )
+  return (
+    <div
+      ref={ref}
+      data-page-shape="list"
+      className={cn('flex flex-col gap-3 max-md:gap-2', className)}
+    >
+      <Slot name="header">{header}</Slot>
+      <Slot name="notice">{notice}</Slot>
+      <Slot name="tabs">{tabs}</Slot>
+      {tabPanel ? (
+        <div
+          id={tabPanel.id}
+          role="tabpanel"
+          aria-labelledby={tabPanel.labelledBy}
+          className="flex min-w-0 flex-col gap-3 max-md:gap-2"
+        >
+          {content}
+        </div>
+      ) : (
+        content
+      )}
       {viewer}
     </div>
   )
