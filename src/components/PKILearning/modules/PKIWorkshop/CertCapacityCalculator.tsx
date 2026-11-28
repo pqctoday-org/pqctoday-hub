@@ -2,6 +2,7 @@
 import { useState, useMemo } from 'react'
 import { DeltaTable, RoleButton, SetupSheet, verbLabel } from '@/components/grammar'
 import { formatBytes, formatRatio } from '@/lib/format'
+import { CalculatorNumberInput } from '@/components/Playground/common/CalculatorNumberInput'
 import { PlaygroundToolOutput } from '@/components/Playground/toolFrame/PlaygroundToolOutput'
 import { useRegisterToolDownloads } from '@/components/Playground/toolFrame/toolSession'
 import { SaveToOperationsPack } from '@/components/BusinessCenter/operationsPack/SaveToOperationsPack'
@@ -35,6 +36,7 @@ const DEFAULT_INPUTS: CertCapacityInputs = {
 
 export function CertCapacityCalculator() {
   const [inputs, setInputs] = useState<CertCapacityInputs>(DEFAULT_INPUTS)
+  const [resetVersion, setResetVersion] = useState(0)
   const rows = useMemo(() => computeCertificateCapacity(inputs), [inputs])
   const plan = {
     ...inputs,
@@ -94,27 +96,24 @@ export function CertCapacityCalculator() {
       >
         <div className="grid gap-4 md:grid-cols-2">
           {fields.map((f) => (
-            <label key={f.key} className="text-sm space-y-1">
-              <span className="block">{f.label}</span>
-              <input
-                type="number"
-                min={f.min}
-                max={f.max}
-                step={1}
-                value={inputs[f.key]}
-                onChange={(e) => {
-                  if (e.target.value === '') return
-                  const v = Number(e.target.value)
-                  if (Number.isInteger(v) && v >= f.min && v <= f.max) {
-                    setInputs((prev) => ({ ...prev, [f.key]: v }))
-                  }
-                }}
-                className="w-full rounded border border-border bg-background p-2"
-              />
-            </label>
+            <CalculatorNumberInput
+              key={`${f.key}-${resetVersion}`}
+              label={f.label}
+              min={f.min}
+              max={f.max}
+              integer
+              value={inputs[f.key]}
+              onChange={(value) => setInputs((previous) => ({ ...previous, [f.key]: value }))}
+            />
           ))}
         </div>
-        <RoleButton onClick={() => setInputs(DEFAULT_INPUTS)} className="self-start">
+        <RoleButton
+          onClick={() => {
+            setInputs(DEFAULT_INPUTS)
+            setResetVersion((version) => version + 1)
+          }}
+          className="self-start"
+        >
           {verbLabel('resetInputs')}
         </RoleButton>
       </SetupSheet>

@@ -11,6 +11,7 @@ import {
 import { formatRatio } from '@/lib/format'
 import { PlaygroundToolOutput } from '@/components/Playground/toolFrame/PlaygroundToolOutput'
 import { useRegisterToolDownloads } from '@/components/Playground/toolFrame/toolSession'
+import { CalculatorNumberInput as NumberControl } from '../common/CalculatorNumberInput'
 import { CapacityChoice } from './CapacityChoice'
 import { SaveToOperationsPack } from '@/components/BusinessCenter/operationsPack/SaveToOperationsPack'
 import { hsmCapacityPlanMarkdown, type HsmCapacityPlanInputs } from '@/services/opsArtifacts'
@@ -41,42 +42,6 @@ export { computeScenarios } from '@/data/hsmCapacityModel'
 
 const format = (n: number) =>
   Number.isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: 2 }) : 'Unavailable'
-
-function NumberControl({
-  label,
-  value,
-  onChange,
-  min = 0,
-  max = 1_000_000,
-  integer = false,
-}: {
-  label: string
-  value: number
-  onChange: (n: number) => void
-  min?: number
-  max?: number
-  integer?: boolean
-}) {
-  return (
-    <label className="block text-sm space-y-1">
-      <span className="block">{label}</span>
-      <input
-        type="number"
-        value={value}
-        min={min}
-        max={max}
-        step={integer ? 1 : 'any'}
-        onChange={(e) => {
-          if (e.target.value === '') return
-          const n = Number(e.target.value)
-          if (Number.isFinite(n) && n >= min && n <= max && (!integer || Number.isInteger(n)))
-            onChange(n)
-        }}
-        className="w-full rounded border border-border bg-background p-2"
-      />
-    </label>
-  )
-}
 
 export function PqcReadinessVerdict({
   scenarios,
@@ -294,7 +259,9 @@ export function HsmCapacityCalculator() {
     [state, payment, redundancy, sites, target, paymentInventory]
   )
   const allScenarios = [...scenarios, ...paymentScenarios]
+  const [resetVersion, setResetVersion] = useState(0)
   const resetInputs = () => {
+    setResetVersion((version) => version + 1)
     setState(defaultState())
     setSize('medium')
     setSites(1)
@@ -441,6 +408,7 @@ export function HsmCapacityCalculator() {
       >
         <div className="grid gap-4 md:grid-cols-3">
           <NumberControl
+            key={`sites-${resetVersion}`}
             label="Number of sites"
             value={sites}
             onChange={setSites}
@@ -449,6 +417,7 @@ export function HsmCapacityCalculator() {
             integer
           />
           <NumberControl
+            key={`utilisation-${resetVersion}`}
             label="Target utilisation (%)"
             value={target}
             onChange={setTarget}
@@ -466,6 +435,7 @@ export function HsmCapacityCalculator() {
             hideDefaultOption
           />
           <NumberControl
+            key={`inventory-${resetVersion}`}
             label="General-purpose profile A inventory (total)"
             value={inventory}
             onChange={setInventory}
@@ -473,6 +443,7 @@ export function HsmCapacityCalculator() {
             integer
           />
           <NumberControl
+            key={`per-site-${resetVersion}`}
             label="General-purpose profile B allocation (per site)"
             value={profileBPerSite}
             onChange={setProfileBPerSite}
@@ -534,6 +505,7 @@ export function HsmCapacityCalculator() {
               </label>
               <p className="text-xs text-muted-foreground">{u.description}</p>
               <NumberControl
+                key={`workload-rate-${resetVersion}`}
                 label={`${u.name}: transactions/s per site`}
                 value={state[u.id].tps}
                 onChange={(tps) => update(u.id, { tps })}
@@ -581,12 +553,14 @@ export function HsmCapacityCalculator() {
         </summary>
         <div className="grid gap-6 md:grid-cols-2 mt-4">
           <ProfileControls
+            key={`classical-profile-${resetVersion}`}
             profile={a}
             onChange={(algo, rate) =>
               setA((p) => ({ ...p, opsPerSec: { ...p.opsPerSec, [algo]: rate } }))
             }
           />
           <ProfileControls
+            key={`pqc-profile-${resetVersion}`}
             profile={b}
             onChange={(algo, rate) =>
               setB((p) => ({ ...p, opsPerSec: { ...p.opsPerSec, [algo]: rate } }))
@@ -610,11 +584,13 @@ export function HsmCapacityCalculator() {
         </label>
         <div className="grid gap-4 md:grid-cols-2">
           <NumberControl
+            key={`payment-inventory-${resetVersion}`}
             label="Payment transactions/s per site"
             value={state.payment.tps}
             onChange={(tps) => update('payment', { tps })}
           />
           <NumberControl
+            key={`payment-rate-${resetVersion}`}
             label="Payment HSM inventory (total)"
             value={paymentInventory}
             onChange={setPaymentInventory}
@@ -636,6 +612,7 @@ export function HsmCapacityCalculator() {
           </summary>
           <div className="mt-3">
             <ProfileControls
+              key={`payment-profile-${resetVersion}`}
               profile={payment}
               algos={['rsa-2048', 'ml-kem-768', 'aes-128', 'aes-256']}
               onChange={(algo, rate) =>
