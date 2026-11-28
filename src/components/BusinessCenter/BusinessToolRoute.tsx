@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { PersonaBlock } from '@/components/shared/PersonaBlock'
 import { personaBlocksFor } from '@/data/personaBlocks'
 import { nextStepFor } from '@/data/nextSteps'
@@ -68,7 +68,6 @@ export const BusinessToolRoute = () => {
   const location = useLocation()
   const seedStore = useToolSeedStore()
   const assessmentReady = useAssessmentStore((s) => s.assessmentStatus === 'complete')
-  const [retry, setRetry] = useState(0)
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const { revisions } = useRevisions()
 
@@ -383,14 +382,10 @@ export const BusinessToolRoute = () => {
             // The tool itself: its inputs, actions, outputs and its one export bar (T12).
             output={
               <ErrorBoundary
-                key={retry}
-                fallback={
-                  <BlockFrame
-                    title={tool.name}
-                    status="error"
-                    onRetry={() => setRetry((n) => n + 1)}
-                  />
-                }
+                key={tool.id}
+                fallback={(retry) => (
+                  <BlockFrame title={tool.name} status="error" onRetry={retry} />
+                )}
               >
                 <Suspense
                   fallback={
