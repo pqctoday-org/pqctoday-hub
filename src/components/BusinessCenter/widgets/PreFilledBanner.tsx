@@ -31,21 +31,22 @@ export function PreFilledBanner({ summary, sources, onClear }: PreFilledBannerPr
   })
   const hasClear = onClear !== undefined
   const names = sources && sources.length > 0 ? sources : [summary]
+  const details = sources?.length ? summary : undefined
   const key = names.join('\u0001')
   React.useEffect(() => {
     if (!frame) return
     return frame.report({
       id,
       sources: key.split('\u0001'),
-      details: sources && sources.length > 0 ? summary : undefined,
+      details,
       onClear: hasClear ? () => clearRef.current?.() : undefined,
     })
-  }, [frame, id, key, summary, hasClear, sources])
+  }, [frame, id, key, details, hasClear])
   if (frame) return null
   return (
     <SeededFromLine
       sources={names}
-      details={sources && sources.length > 0 ? [summary] : undefined}
+      details={details ? [details] : undefined}
       onStartBlank={hasClear ? () => clearRef.current?.() : undefined}
     />
   )
