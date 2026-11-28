@@ -67,12 +67,12 @@ export const WorkbenchPreview: React.FC<WorkbenchPreviewProps> = ({
               title="View OpenSSL Documentation"
             >
               <BookOpen size={14} />
-              <span className="hidden sm:inline">Docs</span>
+              <span>Docs</span>
             </a>
 
             <WorkbenchHeader />
             {loadError ? (
-              <RoleButton onClick={retryLoad} title={loadError}>
+              <RoleButton onClick={retryLoad}>
                 <AlertTriangle size={13} aria-hidden="true" />
                 Retry loading
                 <RotateCcw size={12} aria-hidden="true" />
@@ -118,7 +118,6 @@ export const WorkbenchPreview: React.FC<WorkbenchPreviewProps> = ({
             <AlertTriangle size={13} className="shrink-0 mt-0.5" aria-hidden="true" />
             <span>
               The OpenSSL WASM engine failed to load, so commands can&apos;t run in this session.
-              {loadError && <span className="block text-destructive mt-0.5">{loadError}</span>}
               Press &ldquo;Retry loading&rdquo; above, or reload the page.
             </span>
           </div>

@@ -388,7 +388,6 @@ export function OpenSslLearnView({
                 <AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <span>
                   The OpenSSL WASM engine failed to load, so steps can&apos;t run in this session.
-                  <span className="block text-destructive mt-0.5">{loadError}</span>
                   <Button
                     variant="ghost"
                     type="button"
@@ -455,7 +454,13 @@ export function OpenSslLearnView({
             </ol>
 
             <OutputPane
-              emptyLine="Run the command to see its output here. Nothing runs until you press Run."
+              emptyLine={
+                loadError
+                  ? 'Retry loading the engine to run a command.'
+                  : !isReady
+                    ? 'Waiting for the OpenSSL engine.'
+                    : 'Run the command to see its output here. Nothing runs until you press Run.'
+              }
               minHeight={160}
             >
               {shownState?.log && shownState.log.length > 0
