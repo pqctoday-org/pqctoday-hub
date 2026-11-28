@@ -590,6 +590,12 @@ export function PatentsViewRedesign({
 
   const openPatent = useMemo(() => findPatentByNumber(selectedPatent), [selectedPatent])
   const openTag = openPatent ? patentTag(openPatent) : null
+  const viewerResults = activeTab === 'search' ? searchResults : exploreResults
+  const viewerIndex = openPatent
+    ? viewerResults.findIndex((patent) => patent.patentNumber === openPatent.patentNumber)
+    : -1
+  const previousPatent = viewerIndex > 0 ? viewerResults.at(viewerIndex - 1) : undefined
+  const nextPatent = viewerIndex >= 0 ? viewerResults.at(viewerIndex + 1) : undefined
 
   const dataSource = patentsMetadata
     ? `${displayPatents.length} patents · enriched ${formatDateStamp(patentsMetadata.lastUpdate)}`
@@ -1122,6 +1128,21 @@ export function PatentsViewRedesign({
             else window.location.assign(`/go/${encodeURIComponent(tag)}`)
           }}
           extra={viewerExtra}
+          navigation={
+            viewerIndex >= 0 && viewerResults.length > 1
+              ? {
+                  noun: 'patent',
+                  position: viewerIndex + 1,
+                  total: viewerResults.length,
+                  onPrevious: previousPatent
+                    ? () => setOpen(patentTag(previousPatent), { replace: true })
+                    : undefined,
+                  onNext: nextPatent
+                    ? () => setOpen(patentTag(nextPatent), { replace: true })
+                    : undefined,
+                }
+              : undefined
+          }
           feedbackCategory="patent-endorsement"
           pagePath="/patents"
         />
