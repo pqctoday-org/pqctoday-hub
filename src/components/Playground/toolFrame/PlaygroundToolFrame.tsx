@@ -54,7 +54,7 @@ import type { RunManifest } from '@/services/runManifest'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { useSandboxStore, isSandboxAvailable } from '@/store/useSandboxStore'
 import { useOptionalHsmContext } from '../hsm/HsmContext'
-import { EVIDENCE_CLASS_LABEL, evidenceForTool } from '../toolEvidence'
+import { additionalEvidenceLabels, evidenceForTool } from '../toolEvidence'
 import { WORKSHOP_TOOLS } from '../workshopRegistry'
 import { FEATURE_PLAYGROUNDS } from '../cryptoLabMeta'
 import { PlaygroundCapabilityBanner } from '../common/PlaygroundCapabilityBanner'
@@ -129,6 +129,7 @@ function ToolBrief({
 }) {
   const { first, rest } = splitFirstSentence(brief.whatYouWillDo)
   const evidence = evidenceForTool(toolId)
+  const labels = additionalEvidenceLabels(evidence, playgroundToolMeta(routeKey)?.howItRuns)
   const more = rest || evidence
   return (
     <ToolBriefCard
@@ -139,10 +140,11 @@ function ToolBrief({
             {rest && <p>{rest}</p>}
             {evidence && (
               <p>
-                <strong>
-                  {EVIDENCE_CLASS_LABEL[evidence.primary]}
-                  {evidence.secondary && ` · ${EVIDENCE_CLASS_LABEL[evidence.secondary]}`}
-                </strong>{' '}
+                {labels.length > 0 && (
+                  <>
+                    <strong>{labels.join(' · ')}</strong>{' '}
+                  </>
+                )}
                 {evidence.summary}
               </p>
             )}
@@ -452,7 +454,7 @@ export function PlaygroundToolFrame({
   )
   if (has('B') && !isSandboxAvailable(sandboxStatus))
     slots.B = (
-      <NoticeLine text="Runs in an access-gated Docker container. Connect the sandbox runtime to launch it." />
+      <NoticeLine text="Runs in an access-gated Docker container. Connect the sandbox runtime to launch it. No scenario inputs are sent until you connect." />
     )
   slots.T2 = (
     <div className="flex flex-col gap-3">

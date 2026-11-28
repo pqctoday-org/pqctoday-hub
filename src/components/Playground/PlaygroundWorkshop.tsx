@@ -73,6 +73,7 @@ import {
   CardGrid,
   Chip,
   EmptyState,
+  Expander,
   FacetColumn,
   type FacetColumnGroup,
   FacetPill,
@@ -91,6 +92,7 @@ import {
   type ShapeSection,
 } from '@/components/grammar'
 import { playgroundToolMeta } from './toolFrame/toolMeta'
+import { additionalEvidenceLabels, evidenceForTool } from './toolEvidence'
 import { playgroundIndexCounts } from './indexCounts'
 
 // ---------------------------------------------------------------------------
@@ -681,9 +683,13 @@ export const PlaygroundWorkshop = () => {
     const unmet = tool.requires.length > 0 ? unmetRequirements(tool.requires, caps) : []
     const howItRuns = playgroundToolMeta(tool.id)?.howItRuns
     const bookmarked = myPlaygroundTools.includes(tool.id)
+    const evidence = evidenceForTool(tool.id)
+    const evidenceLabels = additionalEvidenceLabels(evidence, howItRuns)
     return {
       id: tool.id,
+      tag: tool.pt_id,
       title: tool.name,
+      icon: <tool.icon size={17} aria-hidden="true" />,
       dataAttrs: {
         'data-tool-card': tool.id,
         'data-playground-result': tool.id,
@@ -710,11 +716,19 @@ export const PlaygroundWorkshop = () => {
                 ? indexCategoryName(indexCategoryOf(tool.category) as WorkshopCategory)
                 : null,
               DIFFICULTY_LABEL[tool.difficulty],
+              tool.pt_id,
+              tool.sandbox ? 'Sandbox' : 'In-browser',
             ]
               .filter(Boolean)
               .join(' · ')}
           </p>
           <p className="line-clamp-2">{tool.description}</p>
+          {evidence && (
+            <Expander compact title="What this tool demonstrates">
+              {evidenceLabels.length > 0 && <strong>{evidenceLabels.join(' · ')}. </strong>}
+              {evidence.summary}
+            </Expander>
+          )}
           {tool.algorithms.length > 0 && (
             <p className="type-small text-muted-foreground">{tool.algorithms.join(' · ')}</p>
           )}
@@ -766,6 +780,7 @@ export const PlaygroundWorkshop = () => {
     return {
       id: item.to,
       title: item.title,
+      icon: <item.icon size={17} aria-hidden="true" />,
       chips: word ? <HowItRunsChip word={word} /> : undefined,
       body: (
         <>
@@ -1353,6 +1368,17 @@ export const PlaygroundWorkshop = () => {
       content: (
         <div className="flex flex-col gap-3">
           <CardGrid title="Full playgrounds and picks" hideTitle cards={featureCards} />
+          {roleJourney && (
+            <p className="type-small flex flex-wrap items-center gap-2 text-muted-foreground">
+              {roleJourney.rationale}
+              <Link
+                to={roleJourney.learnTo}
+                className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-primary-legible underline underline-offset-2"
+              >
+                Continue in Learn <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </p>
+          )}
           <PythonWorkbenchLink />
         </div>
       ),
@@ -1396,17 +1422,6 @@ export const PlaygroundWorkshop = () => {
                 {showAllForRole &&
                   renderGrid(roleTaggedRest, false, 'Other tools tagged for your role')}
               </div>
-            )}
-            {roleJourney && (
-              <p className="type-small flex flex-wrap items-center gap-2 text-muted-foreground">
-                {roleJourney.rationale}
-                <Link
-                  to={roleJourney.learnTo}
-                  className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-primary-legible underline underline-offset-2"
-                >
-                  Continue in Learn <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </p>
             )}
           </div>
         ),

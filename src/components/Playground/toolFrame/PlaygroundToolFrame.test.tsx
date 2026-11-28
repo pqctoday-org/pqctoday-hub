@@ -40,7 +40,7 @@ describe('PlaygroundToolFrame', () => {
     renderFrame('firmware-signing')
     expect(screen.getByText('Do the first thing.')).toBeVisible()
     fireEvent.click(screen.getByText('More', { exact: false, selector: 'summary' }))
-    expect(screen.getByText('Real cryptography · Deterministic demonstration')).toBeVisible()
+    expect(screen.getByText('Deterministic demonstration')).toBeVisible()
   })
 
   it('offers "Download run record (JSON)" on a tool that runs', () => {

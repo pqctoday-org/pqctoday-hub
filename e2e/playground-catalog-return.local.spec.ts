@@ -41,7 +41,7 @@ for (const width of [1280, 390]) {
     }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/playground?runs=0')
-      const search = page.getByRole('searchbox', { name: 'Search tools' })
+      const search = page.getByRole('searchbox', { name: 'Search playground' })
       await search.fill(query)
       const card = page.locator(`[data-playground-result="${id}"]`)
       // One card, one Open link to the tool's own page, on a phone as well as on a desktop.
