@@ -15,7 +15,6 @@ import {
   History,
   Lightbulb,
   BookOpen,
-  Network,
   ArrowRight,
   Wrench,
 } from 'lucide-react'
@@ -282,8 +281,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
         {!embedded && (
           <div className="mt-3 mb-3">
             <NoticeLine
-              about="educational use only"
-              notA="a FIPS-validated module"
+              text="Educational use only — not a FIPS-validated module."
               onMore={() => setCaveatOpen((o) => !o)}
               expanded={caveatOpen}
             />
@@ -681,19 +679,13 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
                           )
                         }
                       />
-                      {/* Cross-link to TLS Simulator — always visible */}
-                      <div className="mt-3 rounded-lg border border-border bg-muted/20 px-3 py-2 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <Network size={12} className="shrink-0" />
-                          <span>Generated a cert? Test it in the TLS Simulator.</span>
-                        </div>
-                        <Link
-                          to="/playground/tls-simulator"
-                          className="text-xs text-primary underline hover:text-primary/80 shrink-0 flex items-center gap-0.5"
-                        >
-                          TLS Simulator <ArrowRight size={10} />
-                        </Link>
-                      </div>
+                      <Link
+                        to="/playground/tls-simulator"
+                        className="inline-flex items-center gap-1 type-small text-primary-legible underline"
+                      >
+                        Test a certificate in the TLS Simulator{' '}
+                        <ArrowRight size={12} aria-hidden="true" />
+                      </Link>
                     </FramePanel>
                   }
                 />
