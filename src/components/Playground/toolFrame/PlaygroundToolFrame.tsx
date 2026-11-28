@@ -54,7 +54,7 @@ import type { RunManifest } from '@/services/runManifest'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { useSandboxStore, isSandboxAvailable } from '@/store/useSandboxStore'
 import { useOptionalHsmContext } from '../hsm/HsmContext'
-import { evidenceForTool } from '../toolEvidence'
+import { EVIDENCE_CLASS_LABEL, evidenceForTool } from '../toolEvidence'
 import { WORKSHOP_TOOLS } from '../workshopRegistry'
 import { FEATURE_PLAYGROUNDS } from '../cryptoLabMeta'
 import { PlaygroundCapabilityBanner } from '../common/PlaygroundCapabilityBanner'
@@ -118,19 +118,18 @@ function ToolForYou({ route }: { route: string }) {
 
 function ToolBrief({
   brief,
-  evidenceSummary,
   routeKey,
   toolId,
   module,
 }: {
   brief: ToolBriefText
-  evidenceSummary?: string
   routeKey: string
   toolId: string
   module?: { to: string; title: string }
 }) {
   const { first, rest } = splitFirstSentence(brief.whatYouWillDo)
-  const more = rest || evidenceSummary
+  const evidence = evidenceForTool(toolId)
+  const more = rest || evidence
   return (
     <ToolBriefCard
       whatYouWillDo={first}
@@ -138,7 +137,15 @@ function ToolBrief({
         more ? (
           <>
             {rest && <p>{rest}</p>}
-            {evidenceSummary && <p>{evidenceSummary}</p>}
+            {evidence && (
+              <p>
+                <strong>
+                  {EVIDENCE_CLASS_LABEL[evidence.primary]}
+                  {evidence.secondary && ` · ${EVIDENCE_CLASS_LABEL[evidence.secondary]}`}
+                </strong>{' '}
+                {evidence.summary}
+              </p>
+            )}
           </>
         ) : undefined
       }
@@ -449,13 +456,7 @@ export function PlaygroundToolFrame({
     )
   slots.T2 = (
     <div className="flex flex-col gap-3">
-      <ToolBrief
-        brief={brief}
-        evidenceSummary={evidenceForTool(toolId)?.summary}
-        routeKey={routeKey}
-        toolId={toolId}
-        module={module}
-      />
+      <ToolBrief brief={brief} routeKey={routeKey} toolId={toolId} module={module} />
       <ToolRunContext toolId={toolId} />
       {meta.archetype === 'sandboxScenario' && children}
     </div>
@@ -616,7 +617,7 @@ export function PlaygroundToolFrame({
       ),
     })
   }
-  if (has('T11') && meta.archetype !== 'sandboxScenario') {
+  if (has('T11')) {
     sections.push({
       id: 'production-capabilities',
       title: 'Production tool capabilities and verification',

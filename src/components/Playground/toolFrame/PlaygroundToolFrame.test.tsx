@@ -37,8 +37,10 @@ describe('PlaygroundToolFrame', () => {
       rest: 'Two things. Three.',
     })
     expect(splitFirstSentence('No stop here')).toEqual({ first: 'No stop here', rest: '' })
-    renderFrame('slh-dsa')
+    renderFrame('firmware-signing')
     expect(screen.getByText('Do the first thing.')).toBeVisible()
+    fireEvent.click(screen.getByText('More', { exact: false, selector: 'summary' }))
+    expect(screen.getByText('Real cryptography · Deterministic demonstration')).toBeVisible()
   })
 
   it('offers "Download run record (JSON)" on a tool that runs', () => {
@@ -53,6 +55,12 @@ describe('PlaygroundToolFrame', () => {
     expect(container.querySelector('[data-tool-slot="T3"]')).toBeNull()
     expect(container.querySelector('[data-tool-frame="sandboxScenario"]')).not.toBeNull()
     expect(screen.getByText('tool body')).toBeInTheDocument()
+    const capabilities = screen.getByRole('button', {
+      name: /Production tool capabilities and verification/,
+    })
+    expect(capabilities).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(capabilities)
+    expect(screen.getByTestId('playground-capability-banner')).toBeVisible()
   })
 
   it('groups PKCS#11 calls by function with their count', () => {
