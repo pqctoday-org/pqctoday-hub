@@ -15,6 +15,7 @@ import { AchievementSectionTracker } from './components/AchievementSectionTracke
 import { lazyWithRetry } from './utils/lazyWithRetry'
 import { PageMeta } from './seo/PageMeta'
 import { ListPageLoading } from './components/grammar/ListPageLoading'
+import { BusinessToolsRouteState } from './components/BusinessCenter/BusinessToolsRouteState'
 import { ExploreRouteLoading } from './components/Explore/ExploreRouteLoading'
 import { LearnRouteBoundary } from './components/PKILearning/LearnRouteBoundary'
 import { NotFoundView } from './components/NotFound/NotFoundView'
@@ -456,7 +457,16 @@ function App() {
         }
       >
         <Route index element={<BusinessCenterView />} />
-        <Route path="tools" element={<BusinessToolsGrid />} />
+        <Route
+          path="tools"
+          element={
+            <ErrorBoundary fallback={(retry) => <BusinessToolsRouteState onRetry={retry} />}>
+              <Suspense fallback={<BusinessToolsRouteState />}>
+                <BusinessToolsGrid />
+              </Suspense>
+            </ErrorBoundary>
+          }
+        />
         <Route path="tools/:toolId" element={<BusinessToolRoute />} />
       </Route>
       <Route

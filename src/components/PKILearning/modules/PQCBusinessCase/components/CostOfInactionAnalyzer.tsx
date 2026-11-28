@@ -502,6 +502,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
           <PairedSlider
             id="inaction-delay"
             label="Migration delay"
+            hint="compare with start now"
             min={1}
             max={8}
             value={delayYears}

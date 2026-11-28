@@ -696,6 +696,7 @@ export const CryptoArchitectureDiagram: React.FC = () => {
         editedSinceSave={editedSinceSave}
         onCopy={handleCopy}
         copied={copied}
+        onPrint={() => window.print()}
         downloads={downloadMenuFormats(['csv'], { csv: exportCsv }).map((d) => ({
           ...d,
           onSelect: () => (d.id === 'pdf' ? handleDownloadPdf() : handleDownload(d.id)),

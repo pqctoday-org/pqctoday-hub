@@ -349,6 +349,7 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
           editedSinceSave={editedSince}
           onCopy={handleCopy}
           copied={copied}
+          onPrint={() => window.print()}
           downloads={downloadMenuFormats(['csv'], { csv: exportCsv }).map((d) => ({
             ...d,
             onSelect: () => handleDownload(d.id),

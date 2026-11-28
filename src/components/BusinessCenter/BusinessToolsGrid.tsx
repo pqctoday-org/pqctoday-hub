@@ -7,6 +7,7 @@
  *   · the facet column (Zone, Framework phase, Audience, Saved) beside the one flat grid of tools
  * Group by is a view tool beside the grid's heading. Everything else a reader can do is kept.
  */
+import { businessToolsHeading } from './BusinessToolsRouteState'
 import { useMemo, useEffect, useCallback, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { businessToolRank } from '@/data/businessToolRank'
@@ -570,10 +571,8 @@ export const BusinessToolsGrid = () => {
       className="mx-auto max-w-7xl px-4 py-6 sm:px-6"
       header={
         <PageHeader
-          eyebrow="Business tools"
-          title="Business Tools"
+          {...businessToolsHeading}
           titleClassName="page-title"
-          summary="Interactive planning and governance tools for PQC migration — ROI calculators, RACI builders, vendor scorecards, and more."
           count={{ value: BUSINESS_TOOLS.length, unit: 'tools' }}
           forYou={
             selectedPersona

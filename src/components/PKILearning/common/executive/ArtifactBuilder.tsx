@@ -36,6 +36,8 @@ import { DraftPreviewStamp } from './DraftPreviewStamp'
 import { findUnresolvedPlaceholders } from '@/utils/unresolvedPlaceholders'
 import { CitedText } from '@/components/common/CitedText'
 import { formatDateStamp } from '@/lib/format'
+import { copyToClipboard } from '@/utils/clipboard'
+import { withEducationNoticeMarkdown } from '@/data/educationNotice'
 
 export interface ArtifactField {
   id: string
@@ -346,6 +348,26 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
     [formData, renderCsv]
   )
 
+  const [editCopy, setEditCopy] = useState<{ key: string; ok: boolean } | null>(null)
+  const printPreview = useRef(false)
+  useEffect(() => {
+    if (mode === 'preview' && printPreview.current) {
+      printPreview.current = false
+      window.print()
+    }
+  }, [mode])
+
+  useEffect(() => {
+    if (!editCopy?.ok) return
+    const timer = setTimeout(() => setEditCopy(null), 2000)
+    return () => clearTimeout(timer)
+  }, [editCopy])
+
+  async function handleEditCopy() {
+    const ok = await copyToClipboard(withEducationNoticeMarkdown(exportMarkdown))
+    setEditCopy({ key: currentKey, ok })
+  }
+
   // Download from Edit mode: the same files as the preview panel, then the same guarded save.
   const handleEditDownload = useCallback(
     async (format: ExportFormat) => {
@@ -562,6 +584,12 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
                 : undefined
             }
             editedSinceSave={editedSince}
+            onCopy={handleEditCopy}
+            copied={editCopy?.key === currentKey && editCopy.ok}
+            onPrint={() => {
+              printPreview.current = true
+              handleSetMode('preview')
+            }}
             downloads={downloadMenuFormats(exportFormats, { csv: exportCsv }).map((d) => ({
               ...d,
               onSelect: () => handleEditDownload(d.id),
@@ -570,6 +598,11 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
         )}
       </div>
 
+      {mode === 'edit' && editCopy?.key === currentKey && !editCopy.ok && (
+        <p role="status" className="text-sm text-status-error">
+          Clipboard access failed. You can download the report using a format button.
+        </p>
+      )}
       {mode === 'edit' ? (
         layout === 'groups' ? (
           <div className="space-y-4">
