@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { playgroundCatalogueHeading } from './PlaygroundCatalogueFallback'
 import { PythonWorkbenchLink } from '@/components/ui/PythonWorkbenchLink'
 //
 // Crypto Lab Workbench — the /playground page.
@@ -1327,10 +1328,8 @@ export const PlaygroundWorkshop = () => {
     )
     header = (
       <PageHeader
-        eyebrow="Playground"
-        title="Explore cryptographic operations and models"
+        {...playgroundCatalogueHeading}
         titleClassName="page-title"
-        summary="Pick a category, jump into a full playground, or start with what fits your role."
         count={{ value: GRID_TOOL_COUNT, unit: 'tools' }}
         forYou={forYou}
       />

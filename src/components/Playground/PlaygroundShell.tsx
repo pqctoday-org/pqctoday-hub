@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { Outlet } from 'react-router'
+import { Suspense } from 'react'
+import { Outlet, useMatch } from 'react-router'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { PlaygroundCatalogueFallback } from './PlaygroundCatalogueFallback'
 import { PlaygroundProvider } from './PlaygroundProvider'
 
 /**
@@ -9,9 +12,18 @@ import { PlaygroundProvider } from './PlaygroundProvider'
  * of a visit that came from a filtered catalogue is part of each page's tool frame.
  */
 export function PlaygroundShell() {
+  const catalogue = useMatch({ path: '/playground', end: true })
   return (
     <PlaygroundProvider>
-      <Outlet />
+      {catalogue ? (
+        <ErrorBoundary fallback={<PlaygroundCatalogueFallback state="error" />}>
+          <Suspense fallback={<PlaygroundCatalogueFallback state="loading" />}>
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
+      ) : (
+        <Outlet />
+      )}
     </PlaygroundProvider>
   )
 }
