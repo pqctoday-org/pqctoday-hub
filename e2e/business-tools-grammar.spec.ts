@@ -218,16 +218,10 @@ test.describe('archetype address keys', () => {
     test(`${tool}: ?mode=preview shows the preview lens and Edit returns`, async ({ page }) => {
       await page.goto(`/business/tools/${tool}?mode=preview`)
       await expect(page.locator('h1')).toHaveCount(1, { timeout: 30_000 })
-      await expect(page.getByRole('button', { name: 'Preview', exact: true })).toHaveAttribute(
-        'aria-pressed',
-        'true'
-      )
-      await page.getByRole('button', { name: 'Edit', exact: true }).click()
+      await expect(page.getByRole('radio', { name: 'Preview', exact: true })).toBeChecked()
+      await page.getByRole('radio', { name: 'Edit', exact: true }).click()
       await expect(page).not.toHaveURL(/mode=/)
-      await expect(page.getByRole('button', { name: 'Edit', exact: true })).toHaveAttribute(
-        'aria-pressed',
-        'true'
-      )
+      await expect(page.getByRole('radio', { name: 'Edit', exact: true })).toBeChecked()
     })
   }
 
