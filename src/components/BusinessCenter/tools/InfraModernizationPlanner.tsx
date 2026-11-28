@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { HSM_VENDORS } from '@/components/PKILearning/modules/HsmPqc/data/hsmVendorData'
+import { InfrastructureLifetimeFields } from '../widgets/InfrastructureBlankInputs'
 import { ToolStartBar } from '../widgets/ToolStartBar'
 import { PreFilledBanner } from '../widgets/PreFilledBanner'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
@@ -272,15 +273,25 @@ function initialInfrastructureState(): InfraModernizationState {
   }
 }
 
-export const InfraModernizationPlanner: React.FC<{ initialModelInput?: string }> = ({
-  initialModelInput,
-}) => {
+export const InfraModernizationPlanner: React.FC<{
+  initialModelInput?: string
+  initialChoices?: Record<string, string>
+}> = ({ initialModelInput, initialChoices }) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const storedInputs = useSavedArtifactInputs<InfraModernizationState>('infra-modernization-plan')
-  const savedInputs = initialModelInput === undefined ? storedInputs : undefined
+  const savedInputs = initialModelInput === undefined && !initialChoices ? storedInputs : undefined
   // Restore the user's last-saved plan so it round-trips across visits.
   const [state, setState] = useState<InfraModernizationState>(() => {
     const base = initialInfrastructureState()
+    if (initialChoices) {
+      return {
+        ...base,
+        rootCaYears: initialChoices.rootCaYears ?? '',
+        intermediateCaYears: initialChoices.intermediateCaYears ?? '',
+        endEntityDays: initialChoices.endEntityDays ?? '',
+        protocols: { ...base.protocols, 'TLS 1.3': false },
+      }
+    }
     if (initialModelInput) return { ...base, hsmInventory: initialModelInput }
     if (savedInputs) {
       return { ...base, ...savedInputs, protocols: { ...base.protocols, ...savedInputs.protocols } }
@@ -396,53 +407,7 @@ export const InfraModernizationPlanner: React.FC<{ initialModelInput?: string }>
                   before dual-stack/PQC certificates arrive (NIST CSWP 39 §3.2.1 — Preserving
                   Protocol Interoperability).
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="block">
-                    <label
-                      htmlFor="infra-root-ca-years"
-                      className="text-xs font-medium text-muted-foreground"
-                    >
-                      Root CA lifetime (years)
-                    </label>
-                    <Input
-                      id="infra-root-ca-years"
-                      className="mt-1"
-                      value={state.rootCaYears}
-                      onChange={(e) => set('rootCaYears', e.target.value)}
-                      placeholder="e.g. 10"
-                    />
-                  </div>
-                  <div className="block">
-                    <label
-                      htmlFor="infra-intermediate-ca-years"
-                      className="text-xs font-medium text-muted-foreground"
-                    >
-                      Intermediate CA lifetime (years)
-                    </label>
-                    <Input
-                      id="infra-intermediate-ca-years"
-                      className="mt-1"
-                      value={state.intermediateCaYears}
-                      onChange={(e) => set('intermediateCaYears', e.target.value)}
-                      placeholder="e.g. 5"
-                    />
-                  </div>
-                  <div className="block">
-                    <label
-                      htmlFor="infra-end-entity-days"
-                      className="text-xs font-medium text-muted-foreground"
-                    >
-                      End-entity lifetime (days)
-                    </label>
-                    <Input
-                      id="infra-end-entity-days"
-                      className="mt-1"
-                      value={state.endEntityDays}
-                      onChange={(e) => set('endEntityDays', e.target.value)}
-                      placeholder="e.g. 90"
-                    />
-                  </div>
-                </div>
+                <InfrastructureLifetimeFields values={state} onChange={set} />
                 <div
                   className="flex flex-wrap gap-2"
                   role="group"
