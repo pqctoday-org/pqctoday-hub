@@ -185,7 +185,7 @@ function ToolHeader({
   back,
   endorse,
 }: ToolHeaderProps) {
-  const { revisions } = useRevisions()
+  const { revisions, isLoading, error, retry } = useRevisions()
   const latest = ptId ? byRecord(revisions, 'tool', ptId)[0] : undefined
   const details = `**Tool:** ${name}\n**Category:** ${category}`
   return (
@@ -207,12 +207,19 @@ function ToolHeader({
       }
       meta={
         <div className="flex flex-wrap items-center gap-2" data-tool-header>
-          <ProvenanceLine
-            reviewed={Boolean(latest)}
-            draftedByAi={latest?.authored_by_llm}
-            verified={latest?.merge_timestamp}
-            sourceHref={latest ? '/revisions' : undefined}
-          />
+          {ptId && error && (
+            <RoleButton emphasis="quiet" dense onClick={retry}>
+              Retry loading review history
+            </RoleButton>
+          )}
+          {(!ptId || (!isLoading && !error)) && (
+            <ProvenanceLine
+              reviewed={Boolean(latest)}
+              draftedByAi={latest?.authored_by_llm}
+              verified={latest?.merge_timestamp}
+              sourceHref={latest ? '/revisions' : undefined}
+            />
+          )}
           {back && (
             <RoleButton emphasis="quiet" dense onClick={back.onBack}>
               {back.label}
