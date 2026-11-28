@@ -40,16 +40,24 @@ test.describe('Library educational navigation contracts', () => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/library')
 
-    // The phone shows the same page as a wide screen: a pill names the role scope and one
-    // button widens it to the full catalog.
-    const rolePill = page.getByRole('button', { name: 'Narrowed to your role' })
+    // The phone shows the same page as a wide screen. Its lens (with the Role pill) sits in the
+    // Filters sheet, so the role scope is also one of the filters in force on the first screen
+    // (owner decision 47: role narrowing is always visible and can be cleared); clearing it widens
+    // the list to the full catalog.
+    const inForce = page.getByRole('group', { name: 'Active filters' })
+    const rolePill = inForce.getByRole('button', { name: 'Role: Curious Explorer' })
     await expect(rolePill).toBeVisible({ timeout: 30_000 })
-    const showAll = page.getByRole('button', { name: 'Show all documents' })
-    await expect(showAll).toBeVisible()
-    await showAll.click()
+    await expect(rolePill).toHaveAttribute('aria-pressed', 'true')
+    const footer = page
+      .getByRole('region', { name: 'Documents' })
+      .getByText(/^Showing [\d,]+–[\d,]+ of [\d,]+/)
+    const listed = async () =>
+      Number(((await footer.textContent()) ?? '').match(/of ([\d,]+)/)?.[1].replace(/,/g, ''))
+    const narrowed = await listed()
+    await rolePill.click()
 
     await expect(page).toHaveURL(/prefs=off/)
     await expect(rolePill).toHaveCount(0)
-    await expect(showAll).toHaveCount(0)
+    await expect.poll(listed, { timeout: 20_000 }).toBeGreaterThan(narrowed)
   })
 })

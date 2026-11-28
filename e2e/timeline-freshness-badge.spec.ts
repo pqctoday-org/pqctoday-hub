@@ -23,13 +23,21 @@ test.beforeEach(async ({ page }) => {
 // pin the country up-front; "United States" is reliably present in the dataset.
 
 test('timeline events show their year on a phase lane, not a freshness state', async ({ page }) => {
-  await page.goto('/timeline?country=United%20States')
+  // Since 4.229 the phase lanes are the Phases view of the dated chart (owner decisions 7 and 16:
+  // eight lanes), kept in the address as ?view=phases.
+  await page.goto('/timeline?country=United%20States&view=phases')
   await page.waitForLoadState('networkidle')
 
-  // Each event sits on its phase lane after its year, as a date, never as a freshness state.
-  const dated = page.locator('[data-lane] ol li')
-  await expect(dated.first()).toBeVisible({ timeout: 10_000 })
-  await expect(dated.first()).toHaveText(/^\d{4}\s/)
+  const chart = page.getByRole('region', { name: 'Phases' })
+  await expect(chart.getByRole('radio', { name: 'Phases' })).toHaveAttribute('aria-checked', 'true')
+  const lanes = chart.locator('[data-dated-chart] [data-dated-row]')
+  await expect(lanes.first()).toBeVisible({ timeout: 10_000 })
+  expect(await lanes.count()).toBeLessThanOrEqual(8)
+  // Each event sits on its phase lane at its year, named with that year as a date, never as a
+  // freshness state.
+  const dated = chart.locator('[data-dated-chart] [data-mark]')
+  await expect(dated.first()).toBeVisible()
+  await expect(dated.first()).toHaveAccessibleName(/, \d{4}$/)
   // The retired publication-age pill must not come back.
   await expect(page.locator('[data-testid="timeline-freshness-badge"]')).toHaveCount(0)
 })

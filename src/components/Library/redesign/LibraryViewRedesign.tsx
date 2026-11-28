@@ -1430,13 +1430,43 @@ export function LibraryViewRedesign({
       ),
     })
 
+  // On a phone the lens (and its Role pill) sits in the Filters sheet, so the role narrowing is also
+  // listed among the filters in force: it stays visible and clearable on the first screen (owner
+  // decision 47). Clear filters then clears it too, as the row shows it.
+  const phoneRoleFilter =
+    isPhone && selectedPersona && pipeline.personaPreferredActive
+      ? [
+          {
+            id: 'role',
+            // eslint-disable-next-line security/detect-object-injection -- selectedPersona is the typed PersonaId union
+            label: `Role: ${PERSONAS[selectedPersona].label}`,
+            onClear: () => setParam('prefs', 'off'),
+          },
+        ]
+      : []
+  const clearShownFilters =
+    phoneRoleFilter.length > 0
+      ? () => {
+          const next = new URLSearchParams(params)
+          for (const p of FILTER_PARAMS) {
+            next.delete(p)
+            next.delete(p.replace('[]', ''))
+          }
+          next.set('prefs', 'off')
+          setParams(next, { replace: true })
+        }
+      : resetFilters
+
   return (
     <ListPage
       className={cn('animate-fade-in pb-24', phoneGutter)}
       header={header}
       notice={notice}
       filters={filters}
-      activeFilters={{ filters: activeFilterChips, onClearAll: resetFilters }}
+      activeFilters={{
+        filters: [...phoneRoleFilter, ...activeFilterChips],
+        onClearAll: clearShownFilters,
+      }}
       tiles={tilesBlock}
       facets={isPhone ? undefined : facetColumn}
       facetsLabel="Filter the documents"

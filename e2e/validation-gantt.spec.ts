@@ -6,7 +6,9 @@ import { test, expect } from '@playwright/test'
  *
  * Renders on /compliance For-You tab when persona === 'executive' (mounted
  * by ExecutiveTimelineView between the Regulatory Clock and the framework
- * tier grid). One horizontal bar per applicable framework with a concrete
+ * tier grid). Since 4.229 the executive view is the closed "Executive /
+ * Business Leader view" section after the "Standards to read first" list,
+ * so each test opens that section from its row first. One horizontal bar per applicable framework with a concrete
  * deadline year, color-coded by deadline phase.
  */
 test.beforeEach(async ({ page }) => {
@@ -44,10 +46,18 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
+async function openExecutiveView(page: import('@playwright/test').Page) {
+  const row = page.getByRole('button', { name: /^Executive \/ Business Leader view/ })
+  await expect(row).toBeVisible({ timeout: 15000 })
+  await row.click()
+  await expect(row).toHaveAttribute('aria-expanded', 'true')
+}
+
 test('renders the Deadline timeline on /compliance executive For-You', async ({ page }) => {
   await page.goto(
     '/compliance?tab=foryou&country=Australia&ind=' + encodeURIComponent('Government & Defense')
   )
+  await openExecutiveView(page)
 
   // ValidationGantt is a section with aria-label="Compliance deadline timeline".
   // Compliance is lazy-loaded; allow 15s for the chunk to compile cold.
@@ -62,6 +72,7 @@ test('renders a framework count summary in the header', async ({ page }) => {
   await page.goto(
     '/compliance?tab=foryou&country=Australia&ind=' + encodeURIComponent('Government & Defense')
   )
+  await openExecutiveView(page)
 
   const gantt = page.getByRole('region', { name: 'Compliance deadline timeline' })
   await expect(gantt).toBeVisible({ timeout: 15000 })
