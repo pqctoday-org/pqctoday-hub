@@ -23,16 +23,24 @@ export function InfrastructureLifetimeFields({
       {lifetimeFields.map(([key, id, label]) => (
         <label key={key} htmlFor={id} className="block text-xs font-medium text-muted-foreground">
           {label}
-          <Input
-            id={id}
-            name={key}
-            className="mt-1"
-            type="number"
-            min={1}
-            step={1}
-            value={values[key] ?? ''}
-            onChange={(event) => onChange(key, event.target.value)}
-          />
+          <span className="relative mt-1 block">
+            <Input
+              id={id}
+              name={key}
+              className="pr-16"
+              type="number"
+              min={1}
+              step={1}
+              value={values[key] ?? ''}
+              onChange={(event) => onChange(key, event.target.value)}
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted-foreground"
+            >
+              {key === 'endEntityDays' ? 'days' : 'years'}
+            </span>
+          </span>
         </label>
       ))}
     </div>
@@ -58,8 +66,8 @@ export function InfrastructureBlankInputs({
           values={values}
           onChange={(key, value) => setValues((previous) => ({ ...previous, [key]: value }))}
         />
-        <RoleButton type="submit" disabled={!Object.values(values).some(Boolean)}>
-          Use these inputs
+        <RoleButton type="submit">
+          {Object.values(values).some(Boolean) ? 'Use these inputs' : 'Open blank worksheet'}
         </RoleButton>
       </form>
     </FramePanel>
