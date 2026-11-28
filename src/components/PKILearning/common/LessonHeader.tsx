@@ -6,7 +6,7 @@
  * Start here and About this content. The tabs follow it, so they sit near the top of the first screen.
  */
 import type { ReactNode } from 'react'
-import { AccordionGroup, Chip, PageHeader, RoleButton, type Crumb } from '@/components/grammar'
+import { Chip, PageHeader, RoleButton, type Crumb, type ShapeSection } from '@/components/grammar'
 import { ModuleFitStrip } from '@/components/Journey/ModuleFitStrip'
 import { ModuleJourneyHeader } from '@/components/Journey/ModuleJourneyHeader'
 import { PersonaBlock } from '@/components/shared/PersonaBlock'
@@ -32,7 +32,17 @@ export interface LessonHeaderProps {
   hideJourney?: boolean
 }
 
-export function LessonHeader({
+export interface LessonHeaderParts {
+  /** The page header: breadcrumb, eyebrow, title, one line, section count, For you. */
+  header: ReactNode
+  /** The journey's notes (resume line, step bar, other-role lens): the notice slot. Null when there are none to draw. */
+  journey: ReactNode
+  /** The closed About this lesson section (decision 86). */
+  about: ShapeSection
+}
+
+/** The lesson's top as the reading shape's parts: the header, the notice slot and the About section. */
+export function useLessonHeader({
   moduleId,
   title,
   description,
@@ -41,7 +51,7 @@ export function LessonHeader({
   whyThisMatters,
   startHere,
   hideJourney,
-}: LessonHeaderProps) {
+}: LessonHeaderProps): LessonHeaderParts {
   const persona = usePersonaStore((s) => s.selectedPersona)
   const lesson = LEARN_MODULE_BY_ID[moduleId] // eslint-disable-line security/detect-object-injection
   const sections = LEARN_SECTIONS[moduleId]?.length // eslint-disable-line security/detect-object-injection
@@ -93,8 +103,8 @@ export function LessonHeader({
     </div>
   )
 
-  return (
-    <div className="flex flex-col gap-3">
+  return {
+    header: (
       <PageHeader
         breadcrumb={crumbs}
         eyebrow={stage ? `Learn · ${stage}` : track ? `Learn · ${track}` : undefined}
@@ -106,12 +116,8 @@ export function LessonHeader({
         }
         forYou={forYou}
       />
-      {hideJourney ? null : <ModuleJourneyHeader moduleId={moduleId} />}
-      <AccordionGroup
-        title="About this lesson"
-        hideTitle
-        items={[{ id: 'about', title: 'About this lesson', content: about }]}
-      />
-    </div>
-  )
+    ),
+    journey: hideJourney ? null : <ModuleJourneyHeader moduleId={moduleId} />,
+    about: { id: 'about-this-lesson', title: 'About this lesson', content: about },
+  }
 }

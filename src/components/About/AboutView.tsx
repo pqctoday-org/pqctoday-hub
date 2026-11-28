@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useEffect, useRef } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { ReleaseNotesSection } from './sections/ReleaseNotesSection'
 import { VisionSection } from './sections/VisionSection'
 import { PersonalizationSection } from './sections/PersonalizationSection'
 import { TransparencySection } from './sections/TransparencySection'
-import { TrustEngineSection } from './sections/TrustEngineSection'
+import { RevisionAuditSection, TrustEngineSection } from './sections/TrustEngineSection'
 import { CloudSyncPrivacySection } from './sections/CloudSyncPrivacySection'
 import { CommunitySection } from './sections/CommunitySection'
 import { DataFoundationSection } from './sections/DataFoundationSection'
@@ -26,7 +26,14 @@ import { useScrollToHash } from '@/hooks/useScrollToHash'
 import { cn } from '@/lib/utils'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
-import { PageHeader, ProseBlock, StatTiles, roleButtonClass } from '@/components/grammar'
+import {
+  CardGrid,
+  PageHeader,
+  ProseBlock,
+  ReadingPage,
+  StatTiles,
+  type ShapeSection,
+} from '@/components/grammar'
 import { SOURCE_COUNT, LIBRARY_COUNT, ALGORITHM_COUNT, VENDOR_COUNT } from './aboutCounts'
 
 export function AboutView() {
@@ -103,8 +110,14 @@ export function AboutView() {
     {
       slug: 'trust-engine',
       group: 'Trust & verification',
-      heading: 'Content Audit Trail',
+      heading: 'Trust Engine',
       node: <TrustEngineSection />,
+    },
+    {
+      slug: 'revision-audit',
+      group: 'Trust & verification',
+      heading: 'Content Audit Trail',
+      node: <RevisionAuditSection />,
     },
     // Cloud sync, community, embedding docs, and appearance are standalone-only
     {
@@ -180,84 +193,129 @@ export function AboutView() {
     },
   ]
 
-  const visible = sections.filter((section) => section.show !== false)
+  // The contents rail lists the five groups, each once, in the order below (decision 103).
+  const GROUP_ORDER = [
+    'Vision & how it adapts',
+    'Trust & verification',
+    'Data & privacy',
+    'Open source & enterprise',
+    'Assistant, community & preferences',
+  ]
+  const visible = sections
+    .filter((section) => section.show !== false)
+    .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group))
   const goTo = (to: string) => () => navigate(to)
+
+  const extraSections: ShapeSection[] =
+    isExecutive && !isEmbedded
+      ? [
+          {
+            id: 'for-leaders',
+            title: 'For risk & governance leaders',
+            summary: 'What the hub does for your program, and how to engage',
+            content: <ExecutiveAboutSummary />,
+          },
+        ]
+      : []
 
   return (
     // The phone shell gives a page no side margin of its own, so the page brings its gutter.
-    <div ref={containerRef} className={cn('flex flex-col gap-6 md:gap-8', phoneGutter)}>
-      <PageHeader
-        eyebrow="About"
-        title="About PQC Today"
-        titleClassName="page-title"
-        summary="What the hub is, how it adapts to you, its data and trust engine."
-        count={{ value: visible.length, unit: 'sections' }}
-        forYou={forYou}
+    <div ref={containerRef} className={phoneGutter}>
+      <ReadingPage
+        className={cn('gap-6 md:gap-8')}
+        header={
+          <PageHeader
+            eyebrow="About"
+            title="About PQC Today"
+            titleClassName="page-title"
+            summary="What the hub is, how it adapts to you, its data and trust engine."
+            count={{ value: visible.length, unit: 'sections' }}
+            forYou={forYou}
+          />
+        }
+        body={
+          <div className="flex flex-col gap-6 md:gap-8">
+            <StatTiles
+              title="What the hub holds"
+              hideTitle={false}
+              tiles={[
+                {
+                  id: 'sources',
+                  label: 'sources',
+                  value: SOURCE_COUNT.toLocaleString('en-GB'),
+                  action: 'See the list ›',
+                  onSelect: goTo('#about-data-foundation'),
+                },
+                {
+                  id: 'library',
+                  label: 'library records',
+                  value: LIBRARY_COUNT.toLocaleString('en-GB'),
+                  action: 'See the list ›',
+                  onSelect: goTo('/library'),
+                },
+                {
+                  id: 'algorithms',
+                  label: 'algorithms',
+                  value: ALGORITHM_COUNT.toLocaleString('en-GB'),
+                  action: 'See the list ›',
+                  onSelect: goTo('/algorithms'),
+                },
+                {
+                  id: 'vendors',
+                  label: 'vendors',
+                  value: VENDOR_COUNT.toLocaleString('en-GB'),
+                  action: 'See the list ›',
+                  onSelect: goTo('/migrate?tab=vendor-roadmaps'),
+                },
+              ]}
+            />
+            <ProseBlock
+              title="About"
+              aside={`${visible.length} sections`}
+              wide
+              sections={visible.map((section) => ({
+                id: `about-${section.slug}`,
+                heading: section.heading,
+                group: section.group,
+                hideHeading: true,
+                dataAttrs: { 'data-workshop-target': `section-${section.slug}` },
+                body: section.node,
+              }))}
+            />
+          </div>
+        }
+        sections={extraSections}
+        related={
+          <div className="flex flex-col gap-6 md:gap-8">
+            <CardGrid
+              title="Project sources and policies"
+              cards={[
+                {
+                  id: 'sbom',
+                  title: 'Find a software component',
+                  action: { label: 'Open', href: '#about-sbom' },
+                },
+                {
+                  id: 'editorial',
+                  title: 'Editorial independence',
+                  action: { label: 'Open', href: '/editorial-independence' },
+                },
+                {
+                  id: 'terms',
+                  title: 'Terms of service',
+                  action: { label: 'Open', href: '/terms' },
+                },
+                {
+                  id: 'sponsor',
+                  title: 'Sponsorship',
+                  action: { label: 'Open', href: '/sponsor' },
+                },
+              ]}
+            />
+            <AboutNextStepCTA />
+          </div>
+        }
       />
-      <nav aria-label="Project sources and policies" className="flex flex-wrap gap-x-3 gap-y-0">
-        <Link to="#about-sbom" className={roleButtonClass('quiet')}>
-          Find a software component
-        </Link>
-        <Link to="/editorial-independence" className={roleButtonClass('quiet')}>
-          Editorial independence
-        </Link>
-        <Link to="/terms" className={roleButtonClass('quiet')}>
-          Terms of service
-        </Link>
-        <Link to="/sponsor" className={roleButtonClass('quiet')}>
-          Sponsorship
-        </Link>
-      </nav>
-      <StatTiles
-        title="What the hub holds"
-        hideTitle={false}
-        tiles={[
-          {
-            id: 'sources',
-            label: 'sources',
-            value: SOURCE_COUNT.toLocaleString('en-GB'),
-            action: 'See the list ›',
-            onSelect: goTo('#about-data-foundation'),
-          },
-          {
-            id: 'library',
-            label: 'library records',
-            value: LIBRARY_COUNT.toLocaleString('en-GB'),
-            action: 'See the list ›',
-            onSelect: goTo('/library'),
-          },
-          {
-            id: 'algorithms',
-            label: 'algorithms',
-            value: ALGORITHM_COUNT.toLocaleString('en-GB'),
-            action: 'See the list ›',
-            onSelect: goTo('/algorithms'),
-          },
-          {
-            id: 'vendors',
-            label: 'vendors',
-            value: VENDOR_COUNT.toLocaleString('en-GB'),
-            action: 'See the list ›',
-            onSelect: goTo('/migrate?tab=vendor-roadmaps'),
-          },
-        ]}
-      />
-      {isExecutive && !isEmbedded && <ExecutiveAboutSummary />}
-      <ProseBlock
-        title="About"
-        aside={`${visible.length} sections`}
-        wide
-        sections={visible.map((section) => ({
-          id: `about-${section.slug}`,
-          heading: section.heading,
-          group: section.group,
-          hideHeading: true,
-          dataAttrs: { 'data-workshop-target': `section-${section.slug}` },
-          body: section.node,
-        }))}
-      />
-
-      <AboutNextStepCTA />
     </div>
   )
 }

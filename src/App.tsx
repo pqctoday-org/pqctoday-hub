@@ -20,6 +20,7 @@ import {
   SimulationRouteBoundary,
   SimulationRouteLoading,
 } from './components/Simulation/SimulationRouteLoading'
+import { ReadingRouteLoading } from './components/ReadingRouteLoading'
 import { ExploreRouteLoading } from './components/Explore/ExploreRouteLoading'
 import { LearnRouteBoundary } from './components/PKILearning/LearnRouteBoundary'
 import { NotFoundView } from './components/NotFound/NotFoundView'
@@ -432,7 +433,9 @@ function App() {
         path="about"
         element={
           <ErrorBoundary>
-            <AboutView />
+            <Suspense fallback={<ReadingRouteLoading page="about" />}>
+              <AboutView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -514,7 +517,9 @@ function App() {
         path="faq"
         element={
           <ErrorBoundary>
-            <FAQPage />
+            <Suspense fallback={<ReadingRouteLoading page="faq" />}>
+              <FAQPage />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -522,7 +527,9 @@ function App() {
         path="terms"
         element={
           <ErrorBoundary>
-            <TermsView />
+            <Suspense fallback={<ReadingRouteLoading page="terms" />}>
+              <TermsView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -530,7 +537,9 @@ function App() {
         path="editorial-independence"
         element={
           <ErrorBoundary>
-            <EditorialIndependenceView />
+            <Suspense fallback={<ReadingRouteLoading page="editorial" />}>
+              <EditorialIndependenceView />
+            </Suspense>
           </ErrorBoundary>
         }
       />

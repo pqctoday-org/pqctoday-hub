@@ -49,6 +49,9 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
         <p className="text-[11px] tracking-widest uppercase text-muted-foreground mb-3">
           PQCToday &mdash; Public Vision
         </p>
+        <h3 className="type-block-title text-heading">
+          Preparing the world for the quantum cryptographic transition
+        </h3>
         <p className="text-sm text-muted-foreground leading-relaxed border-l-2 border-primary/40 pl-4 mb-4">
           The public-key cryptography that protects your data today &mdash; RSA and elliptic-curve
           algorithms, behind the key exchange and the RSA and ECDSA signatures in TLS and SSH

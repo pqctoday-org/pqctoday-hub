@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { ChartBlockBoundary } from '@/components/grammar/ChartBlockBoundary'
 import { useState, useMemo, useEffect, type ReactNode } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { ExternalLink } from 'lucide-react'
@@ -17,9 +18,10 @@ import {
   AccordionGroup,
   Chip,
   FilterRow,
+  NoticeLine,
   PageHeader,
+  ReadingPage,
   RoleButton,
-  roleButtonClass,
   slugify,
   useGrammarUrl,
   verbLabel,
@@ -238,113 +240,128 @@ export function FAQPage({ inDrawer = false }: { inDrawer?: boolean } = {}) {
     .join(' · ')
 
   return (
-    <div className={cn('flex flex-col gap-5', inDrawer ? 'px-4 py-8' : phoneGutter)}>
-      {/* JSON-LD structured data — always use full FAQ_DATA, not filtered */}
-      <script type="application/ld+json">{JSON.stringify(schema)}</script>
+    <ReadingPage
+      className={cn('gap-5', inDrawer ? 'px-4 py-8' : phoneGutter)}
+      header={
+        <PageHeader
+          eyebrow={inDrawer ? undefined : 'FAQ'}
+          title="PQC Frequently Asked Questions"
+          titleClassName={inDrawer ? 'type-section-title text-heading' : 'page-title'}
+          headingLevel={inDrawer ? 2 : 1}
+          summary={`Answers about post-quantum cryptography — algorithms, NIST standards, migration timelines, compliance, ${Object.keys(PERSONAS).length} role learning paths, interactive labs, and governance tools.`}
+          count={{ value: totalQuestions, unit: 'questions' }}
+          forYou={inDrawer ? undefined : forYou}
+        />
+      }
+      notice={
+        <>
+          <NoticeLine
+            text="Have a question not listed here? Ask the PQC Assistant for real-time answers."
+            action={{ label: 'Learn about the PQC Assistant', href: '/about' }}
+          />
+          {answerKey && (
+            <div data-notice>
+              <p role="status" className="type-body">
+                This answer link could not be found. Browse or search the questions below.
+              </p>
+            </div>
+          )}
+        </>
+      }
+      body={
+        <div className="flex flex-col gap-5">
+          {/* JSON-LD structured data — always use full FAQ_DATA, not filtered */}
+          <script type="application/ld+json">{JSON.stringify(schema)}</script>
 
-      <PageHeader
-        eyebrow={inDrawer ? undefined : 'FAQ'}
-        title="PQC Frequently Asked Questions"
-        titleClassName={inDrawer ? 'type-section-title text-heading' : 'page-title'}
-        headingLevel={inDrawer ? 2 : 1}
-        summary="Questions grouped by topic, with a starting set for your role."
-        count={{ value: totalQuestions, unit: 'questions' }}
-        forYou={inDrawer ? undefined : forYou}
-      />
-
-      {answerKey && (
-        <p role="status">
-          This answer link could not be found. Browse or search the questions below.
-        </p>
-      )}
-
-      {/* B+ remediation 4.1 (2026-08-10): lead with this role's own three
+          {/* B+ remediation 4.1 (2026-08-10): lead with this role's own three
           questions. Below this block the page is unchanged — the same twelve
           categories, in the same order, still floating persona-matched items
           within each. This is a reordering of what exists, not a second FAQ:
           every question here is resolved out of FAQ_DATA by exact match, and a
           test fails the build if one stops resolving. */}
-      {leadItems.length > 0 && selectedPersona && (
-        <section data-faq-lead>
-          <AccordionGroup
-            title={`Start here as ${PERSONAS[selectedPersona].label}`}
-            mountClosed={false}
-            items={leadItems.map((item) => ({
-              id: faqSlug(item),
-              title: questionTitle(item, true),
-              content: <FAQAnswer item={item} onCopyLink={() => copyQuestionLink(faqSlug(item))} />,
-            }))}
-          />
-        </section>
-      )}
-
-      {/* One row of topic chips with their counts, then the search (decision 108). */}
-      <FilterRow
-        facetKey="category"
-        scroll
-        facets={FAQ_DATA.map((cat) => ({
-          slug: cat.id,
-          label: cat.title,
-          count: cat.items.length,
-        }))}
-        value={category}
-        onFacetChange={setCategory}
-        search={{ value: search, onChange: setSearch, label: 'Search questions' }}
-      />
-
-      {filteredData.length > 0 ? (
-        filteredData.map((cat) => {
-          // "Float, don't filter" (same pattern as /explore's tile sort): a persona-matching
-          // Q&A rises to the top of its category and gets a chip, but nothing is hidden.
-          const ordered = selectedPersona
-            ? [...cat.items].sort(
-                (a, b) =>
-                  Number(b.persona === selectedPersona) - Number(a.persona === selectedPersona)
-              )
-            : cat.items
-          const inThisCategory = openItem ? cat.items.includes(openItem) : false
-          return (
-            <section key={cat.id} id={cat.id} data-faq-category>
-              <AccordionGroup
-                title={cat.title}
-                aside={`${ordered.length} questions shown`}
-                mountClosed={false}
-                openId={inThisCategory ? openSlug : null}
-                onOpenChange={(id) => {
-                  setQuestion(id)
-                  onOpenChange(id ? ordered.find((item) => faqSlug(item) === id) : undefined)
-                }}
-                items={ordered.map((item) => ({
-                  id: faqSlug(item),
-                  title: questionTitle(item, item.persona === selectedPersona),
-                  content: (
-                    <FAQAnswer item={item} onCopyLink={() => copyQuestionLink(faqSlug(item))} />
-                  ),
-                }))}
-              />
+          {leadItems.length > 0 && selectedPersona && (
+            <section data-faq-lead>
+              <ChartBlockBoundary
+                title={`Start here as ${PERSONAS[selectedPersona].label}`}
+                errorThing={`questions for ${PERSONAS[selectedPersona].label}`}
+                reportUrl="https://github.com/pqctoday-org/pqctoday-hub/issues/new?template=bug_report.yml"
+              >
+                <AccordionGroup
+                  title={`Start here as ${PERSONAS[selectedPersona].label}`}
+                  description="The three questions this role asks first. Everything below is the full list."
+                  aside={`${leadItems.length} questions shown`}
+                  mountClosed={false}
+                  items={leadItems.map((item) => ({
+                    id: faqSlug(item),
+                    title: questionTitle(item, true),
+                    content: (
+                      <FAQAnswer item={item} onCopyLink={() => copyQuestionLink(faqSlug(item))} />
+                    ),
+                  }))}
+                />
+              </ChartBlockBoundary>
             </section>
-          )
-        })
-      ) : (
-        <AccordionGroup
-          title="Questions"
-          items={[]}
-          status="empty"
-          emptyThing="questions"
-          activeFilter={activeFilter}
-          onClearFilters={clearFilters}
-        />
-      )}
+          )}
 
-      {/* CTA */}
-      <div className="text-center">
-        <p className="mb-3 type-body text-muted-foreground">
-          Have a question not listed here? Ask the PQC Assistant for real-time answers.
-        </p>
-        <Link to="/about" className={roleButtonClass('primary')}>
-          Learn about the PQC Assistant
-        </Link>
-      </div>
-    </div>
+          {/* One row of topic chips with their counts, then the search (decision 108). */}
+          <FilterRow
+            facetKey="category"
+            scroll
+            facets={FAQ_DATA.map((cat) => ({
+              slug: cat.id,
+              label: cat.title,
+              count: cat.items.length,
+            }))}
+            value={category}
+            onFacetChange={setCategory}
+            search={{ value: search, onChange: setSearch, label: 'Search questions' }}
+          />
+
+          {filteredData.length > 0 ? (
+            filteredData.map((cat) => {
+              // "Float, don't filter" (same pattern as /explore's tile sort): a persona-matching
+              // Q&A rises to the top of its category and gets a chip, but nothing is hidden.
+              const ordered = selectedPersona
+                ? [...cat.items].sort(
+                    (a, b) =>
+                      Number(b.persona === selectedPersona) - Number(a.persona === selectedPersona)
+                  )
+                : cat.items
+              const inThisCategory = openItem ? cat.items.includes(openItem) : false
+              return (
+                <section key={cat.id} id={cat.id} data-faq-category>
+                  <AccordionGroup
+                    title={cat.title}
+                    aside={`${ordered.length} questions shown`}
+                    mountClosed={false}
+                    openId={inThisCategory ? openSlug : null}
+                    onOpenChange={(id) => {
+                      setQuestion(id)
+                      onOpenChange(id ? ordered.find((item) => faqSlug(item) === id) : undefined)
+                    }}
+                    items={ordered.map((item) => ({
+                      id: faqSlug(item),
+                      title: questionTitle(item, item.persona === selectedPersona),
+                      content: (
+                        <FAQAnswer item={item} onCopyLink={() => copyQuestionLink(faqSlug(item))} />
+                      ),
+                    }))}
+                  />
+                </section>
+              )
+            })
+          ) : (
+            <AccordionGroup
+              title="Questions"
+              items={[]}
+              status="empty"
+              emptyThing="questions"
+              activeFilter={activeFilter}
+              onClearFilters={clearFilters}
+            />
+          )}
+        </div>
+      }
+    />
   )
 }

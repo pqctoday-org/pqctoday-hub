@@ -134,8 +134,9 @@ describe('AssessReview', () => {
     )
 
     expect(screen.getByText('Review your answers')).toBeInTheDocument()
-    expect(screen.getByText('What industry are you in?')).toBeInTheDocument()
-    expect(screen.getByText('Finance & Banking')).toBeInTheDocument()
+    // The table and its phone cards both hold the row (the stylesheet shows one of them).
+    expect(screen.getAllByText('What industry are you in?').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Finance & Banking').length).toBeGreaterThan(0)
     // migration answered via "I'm not sure" → Recommended pill
     expect(screen.getAllByText('Recommended').length).toBeGreaterThanOrEqual(1)
 
@@ -194,8 +195,8 @@ describe('AssessReview', () => {
 
   it('gives every Edit button a question-specific accessible name', () => {
     render(<AssessReview mode="quick" onEdit={vi.fn()} onBack={vi.fn()} onGenerate={vi.fn()} />)
-    expect(screen.getByRole('button', { name: 'Edit Industry' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Edit Jurisdiction' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Edit Industry' }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: 'Edit Jurisdiction' }).length).toBeGreaterThan(0)
   })
 })
 

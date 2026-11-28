@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { formatDate } from '@/lib/format'
 import React, { useEffect, useRef, useState } from 'react'
-import { Building2 } from 'lucide-react'
+import toast from 'react-hot-toast'
 import {
   CardGrid,
   Chip,
@@ -8,13 +9,14 @@ import {
   NoticeLine,
   PageHeader,
   RoleButton,
+  StepPage,
   WizardStep,
   verbLabel,
   type GridCard,
+  type ShapeSection,
 } from '@/components/grammar'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
-import { cn } from '@/lib/utils'
 import { QUIZ_ICON_MAP } from '../../common/quizTopicIcons'
 import { OTHER_ROLES_SCORE_NOTE } from './roleScope'
 import type { QuizCategory, QuizMode, QuizCategoryMeta } from './types'
@@ -60,6 +62,7 @@ interface QuizIntroProps {
   quizMetadata?: { filename: string; lastUpdate: Date } | null
   totalPoolSize?: number
   quickPoolSize?: number
+  initialTimeMinutes?: number
   categories: QuizCategoryMeta[]
   /** Pre-selected categories based on the active learning persona */
   initialCategories?: QuizCategory[]
@@ -77,6 +80,8 @@ interface QuizIntroProps {
   onClearIndustryFilter: () => void
   selectedDifficulties: string[]
   onToggleDifficulty: (difficulty: string) => void
+  /** A note about the link or the filters (no question matches them): it sits in the notice slot, wrapped by the caller. */
+  noticeNote?: React.ReactNode
 }
 
 /**
@@ -90,6 +95,7 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
   quizMetadata,
   totalPoolSize,
   quickPoolSize,
+  initialTimeMinutes = 15,
   categories,
   initialCategories,
   personaLabel,
@@ -101,12 +107,13 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
   onClearIndustryFilter,
   selectedDifficulties,
   onToggleDifficulty,
+  noticeNote,
 }) => {
   const [selectedCategories, setSelectedCategories] = useState<QuizCategory[]>(
     initialCategories ?? []
   )
-  // A link or a checkpoint that names topics asks for those topics whole: start at the longest run.
-  const [timeMinutes, setTimeMinutes] = useState<number>(initialCategories?.length ? 45 : 15)
+  const [timeMinutes, setTimeMinutes] = useState(initialTimeMinutes)
+  const [fullQuiz, setFullQuiz] = useState(false)
   // Set when the reader goes back to "My role": the topics only other roles have leave the list, so
   // the ticks on them must leave too, or Start would count topics the reader cannot see.
   const dropHiddenTopicsAfterScopeChange = useRef(false)
@@ -129,12 +136,22 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
     const next = Math.min(Math.max(0, i), steps.length - 1)
     setStepIndex(next)
     setReached((r) => Math.max(r, next))
+    if (steps[next] === 'topics') setTopicsOpen(true)
   }
   const forYou = usePersonaForYou('/learn/quiz')
   const phoneGutter = usePhoneGutter()
-  const topicsRef = useRef<HTMLDivElement>(null)
+  // The topics are a named section after the step, open on arrival (decision 88: the card grid sits
+  // under the panel); the Topics step and its Choose topics button open it again if it was closed.
+  const [topicsOpen, setTopicsOpen] = useState(true)
 
   const questionCount = questionsFor(timeMinutes)
+  const runCategories = categories.filter(
+    (category) => !selectedCategories.length || selectedCategories.includes(category.id)
+  )
+  const availableCount = runCategories.reduce(
+    (total, category) => total + category.questionCount,
+    0
+  )
   const isQuickPool = timeMinutes <= QUICK_POOL_THRESHOLD_MIN
   const activePoolSize = isQuickPool ? quickPoolSize || 0 : totalPoolSize || 0
 
@@ -173,7 +190,12 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
 
   const handleStart = () => {
     // Topics chosen: those topics, as many questions as the length allows. None chosen: every topic.
-    if (selectedCategories.length > 0) {
+    if (fullQuiz) {
+      onStart(
+        'category',
+        runCategories.map((category) => category.id)
+      )
+    } else if (selectedCategories.length > 0) {
       onStart('category', selectedCategories, timeMinutes, questionCount)
     } else {
       onStart('timed', [], timeMinutes)
@@ -204,6 +226,17 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
       },
     }
   })
+
+  // Save link: the chosen topics as an address (?category=, which starts the quiz on them), or the bare page.
+  const saveLink = () => {
+    const url = new URL('/learn/quiz', window.location.origin)
+    if (selectedCategories.length > 0)
+      url.searchParams.set('category', selectedCategories.join(','))
+    void navigator.clipboard
+      ?.writeText(url.toString())
+      .then(() => toast.success('Link copied'))
+      .catch(() => undefined)
+  }
 
   const last = stepIndex >= steps.length - 1
   const stepBody: Record<SetupStep, Partial<React.ComponentProps<typeof WizardStep>>> = {
@@ -250,7 +283,10 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
         label: `${m} min · ${questionsFor(m)} questions`,
       })),
       value: String(timeMinutes),
-      onChange: (v) => setTimeMinutes(Number(v)),
+      onChange: (v) => {
+        setTimeMinutes(Number(v))
+        setFullQuiz(false)
+      },
       body: (
         <p className="type-small text-muted-foreground" data-workshop-target="quiz-duration">
           {questionCount} questions from {activePoolSize > 0 ? activePoolSize : '...'} pool
@@ -287,12 +323,24 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
               ? `${selectedCategories.length} topic${selectedCategories.length > 1 ? 's' : ''} selected`
               : 'No topic chosen: every topic.'}
           </p>
+          {availableCount > 0 && (
+            <FacetPill
+              label={`Full quiz (${availableCount} questions)`}
+              pressed={fullQuiz}
+              onToggle={() => setFullQuiz((picked) => !picked)}
+            />
+          )}
           <RoleButton
             emphasis="secondary"
             dense
-            onClick={() =>
-              topicsRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
-            }
+            onClick={() => {
+              setTopicsOpen(true)
+              requestAnimationFrame(() =>
+                document
+                  .getElementById('quiz-topics')
+                  ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+              )
+            }}
           >
             Choose topics ›
           </RoleButton>
@@ -301,64 +349,115 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
     },
   }
 
+  const sections: ShapeSection[] = [
+    {
+      id: 'quiz-topics',
+      title: 'Topics',
+      summary: personaLabel
+        ? `${allRoles ? 'Preselected for' : 'Filtered for'} ${personaLabel}; none chosen means every topic`
+        : 'Choose the topics to quiz; none chosen means every topic',
+      count: `${categories.length} topics`,
+      open: topicsOpen,
+      onOpenChange: setTopicsOpen,
+      content: (
+        <>
+          <CardGrid title="Topics" hideTitle cards={cards} />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="type-small text-muted-foreground">
+              {selectedCategories.length
+                ? `${selectedCategories.length} topics selected`
+                : 'All topics'}
+            </span>
+            <RoleButton
+              emphasis="quiet"
+              onClick={() => {
+                goTo(steps.length - 1)
+                requestAnimationFrame(() => {
+                  document
+                    .querySelector<HTMLButtonElement>('[data-workshop-target="quiz-start"]')
+                    ?.focus()
+                })
+              }}
+            >
+              Review and start
+            </RoleButton>
+          </div>
+        </>
+      ),
+    },
+  ]
+
   return (
-    <div className={cn('flex flex-col gap-4', phoneGutter)}>
-      <PageHeader
-        breadcrumb={[{ label: 'Learn', href: '/learn' }]}
-        eyebrow="Learn"
-        title="PQC Knowledge Quiz"
-        titleClassName="page-title"
-        summary={`Test your understanding of post-quantum cryptography across ${categories.length} topic areas.`}
-        count={totalPoolSize ? { value: totalPoolSize, unit: 'questions in the pool' } : undefined}
-        forYou={forYou}
-      />
-      {quizMetadata && (
-        <NoticeLine
-          text={`About this content: questions from ${quizMetadata.filename.replace(/_?\d{8}.*$/, '')} · updated ${quizMetadata.lastUpdate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}.`}
+    <StepPage
+      className={phoneGutter}
+      header={
+        <PageHeader
+          breadcrumb={[{ label: 'Learn', href: '/learn' }]}
+          eyebrow="Learn"
+          title="PQC Knowledge Quiz"
+          titleClassName="page-title"
+          summary={`Test your understanding of post-quantum cryptography across ${categories.length} topic areas.`}
+          count={
+            totalPoolSize ? { value: totalPoolSize, unit: 'questions in the pool' } : undefined
+          }
+          forYou={forYou}
         />
-      )}
-
-      {/* Industry filter banner */}
-      {industryFilter && (
-        <div className="glass-panel flex items-center justify-between gap-3 border-primary/30 bg-primary/5 p-3">
-          <span className="flex items-center gap-2 type-body">
-            <Building2 size={16} className="text-primary" aria-hidden="true" />
-            Quiz filtered for: <span className="font-semibold">{industryFilter}</span>
-          </span>
-          <RoleButton emphasis="quiet" dense onClick={onClearIndustryFilter}>
-            Clear
-          </RoleButton>
-        </div>
-      )}
-
-      <WizardStep
-        title="Set up your quiz"
-        panel
-        progress={{
-          answered: Math.min(reached, steps.length),
-          total: steps.length,
-        }}
-        stepChips={steps.map((id, i) => ({ id: String(i), label: STEP_CHIP[id] }))}
-        currentChipId={String(stepIndex)}
-        onChipSelect={(id) => goTo(Number(id))}
-        step={stepIndex + 1}
-        total={steps.length}
-        question={STEP_QUESTION[step]}
-        columns={step === 'time' ? 3 : undefined}
-        last={last}
-        finishLabel={verbLabel('start')}
-        onBack={() => goTo(stepIndex - 1)}
-        onContinue={() => (last ? handleStart() : goTo(stepIndex + 1))}
-        {...stepBody[step]}
-      />
-
-      <div ref={topicsRef} className="scroll-mt-4">
-        <CardGrid
-          title="Topics"
-          aside={personaLabel ? `filtered for ${personaLabel}` : undefined}
-          cards={cards}
+      }
+      notice={
+        quizMetadata || industryFilter || noticeNote ? (
+          <>
+            {quizMetadata && (
+              <NoticeLine
+                more={`Source file: ${quizMetadata.filename}`}
+                text={`About this content: questions from ${quizMetadata.filename.replace(/_?\d{8}.*$/, '')} · updated ${formatDate(quizMetadata.lastUpdate, 'day')}.`}
+              />
+            )}
+            {industryFilter && (
+              <NoticeLine
+                text={
+                  <>
+                    Quiz filtered for: <strong>{industryFilter}</strong>
+                  </>
+                }
+                actions={
+                  <RoleButton emphasis="quiet" dense onClick={onClearIndustryFilter}>
+                    Clear
+                  </RoleButton>
+                }
+              />
+            )}
+            {noticeNote && <div data-notice>{noticeNote}</div>}
+          </>
+        ) : undefined
+      }
+      step={
+        <WizardStep
+          title="Set up your quiz"
+          panel
+          progress={{
+            answered: Math.min(reached, steps.length),
+            total: steps.length,
+          }}
+          stepChips={steps.map((id, i) => ({ id: String(i), label: STEP_CHIP[id] }))}
+          currentChipId={String(stepIndex)}
+          onChipSelect={(id) => goTo(Number(id))}
+          step={stepIndex + 1}
+          total={steps.length}
+          question={STEP_QUESTION[step]}
+          columns={step === 'time' ? 3 : undefined}
+          last={last}
+          finishLabel={verbLabel('start')}
+          onBack={() => goTo(stepIndex - 1)}
+          endActions={
+            <RoleButton emphasis="quiet" onClick={saveLink}>
+              {verbLabel('saveLink')}
+            </RoleButton>
+          }
+          onContinue={() => (last ? handleStart() : goTo(stepIndex + 1))}
+          {...stepBody[step]}
         />
-      </div>
-    </div>
+      }
+      sections={sections}
+    />
   )
 }

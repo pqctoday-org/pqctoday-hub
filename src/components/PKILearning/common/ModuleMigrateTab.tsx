@@ -130,14 +130,14 @@ export function ModuleMigrateTab({ moduleId, itemFilter }: ModuleMigrateTabProps
           <ul className="space-y-2">
             {products.map((product) => (
               <StoryRow as="li" key={`${layerId}-${product.softwareName}`} className="space-y-1.5">
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between">
                   <div className="flex items-center gap-1.5 min-w-0">
                     {product.repositoryUrl ? (
                       <a
                         href={product.repositoryUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm font-semibold text-foreground hover:text-primary transition-colors flex items-center gap-1 group truncate"
+                        className="text-sm font-semibold text-foreground hover:text-primary transition-colors flex items-center gap-1 group break-words"
                       >
                         {product.softwareName}
                         <ExternalLink
@@ -146,12 +146,12 @@ export function ModuleMigrateTab({ moduleId, itemFilter }: ModuleMigrateTabProps
                         />
                       </a>
                     ) : (
-                      <span className="text-sm font-semibold text-foreground truncate">
+                      <span className="text-sm font-semibold text-foreground break-words">
                         {product.softwareName}
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-1 shrink-0 flex-wrap justify-end">
+                  <div className="flex min-w-0 flex-wrap items-center gap-1 sm:justify-end">
                     <SupportChip pqcSupport={product.pqcSupport} />
                     <FipsStatusBadge
                       fipsValidated={product.fipsValidated}

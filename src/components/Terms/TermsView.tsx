@@ -4,7 +4,13 @@ import { cn } from '@/lib/utils'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { useScrollToHash } from '@/hooks/useScrollToHash'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
-import { NumberedProse, NumberedSection, PageHeader } from '@/components/grammar'
+import {
+  NoticeLine,
+  NumberedProse,
+  NumberedSection,
+  PageHeader,
+  ReadingPage,
+} from '@/components/grammar'
 
 // Bump this date whenever a substantive edit is made to this file.
 const EFFECTIVE_DATE = 'October 4, 2026'
@@ -18,383 +24,399 @@ export function TermsView() {
   const phoneGutter = usePhoneGutter()
   const forYou = usePersonaForYou('/terms')
   return (
-    <div className={cn('flex flex-col gap-6 md:gap-8', phoneGutter)}>
-      <PageHeader
-        eyebrow="Terms"
-        title="Terms of Service"
-        titleClassName="page-title"
-        count={{ value: TERMS_SECTION_COUNT, unit: 'sections' }}
-        forYou={forYou}
-        summary={
-          <>
-            Legal terms governing the use of PQC Today and its embedded cryptographic software
-            <span className="type-small mt-2 block">
-              Effective Date: {EFFECTIVE_DATE} &middot; Last Updated: {LAST_UPDATED}
-            </span>
-          </>
-        }
-      />
-      <p className="type-small text-muted-foreground">
-        This document is updated when the platform&apos;s terms materially change; see the date
-        above.
-      </p>
-
-      <NumberedProse title="Terms of Service" oldAnchorPrefix="terms-">
-        <NumberedSection number={1} slug="acceptance" title="Acceptance of Terms">
-          <p>
-            These Terms of Service (&ldquo;Terms&rdquo;) apply to your use of the PQC Today website
-            at{' '}
-            <a
-              href="https://www.pqctoday.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-accent hover:underline"
-            >
-              www.pqctoday.com
-            </a>{' '}
-            (the &ldquo;Platform&rdquo;). If you do not agree to these Terms, do not use the
-            website.
-          </p>
-          <p>
-            The source code in the Platform&apos;s GitHub repositories is not governed by these
-            Terms. Your rights to use, copy, modify and distribute it come from its licence (section
-            2), and these Terms add no conditions to it.
-          </p>
-        </NumberedSection>
-
-        <NumberedSection number={2} slug="license" title="License">
-          <p>
-            The Platform&apos;s source code is licensed under the{' '}
-            <strong>GNU Affero General Public License v3.0 (AGPL-3.0-only)</strong>, with a
-            commercial licence on request. The full license text is available in the{' '}
-            <a
-              href="https://github.com/pqctoday-org/pqctoday-hub/blob/main/LICENSE"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-accent hover:underline inline-flex items-center gap-1"
-            >
-              LICENSE file
-              <ExternalLink size={12} aria-hidden="true" />
-            </a>
-            . Nothing in these Terms restricts rights granted under the AGPL-3.0.
-          </p>
-        </NumberedSection>
-
-        <NumberedSection
-          number={3}
-          slug="educational-disclaimer"
-          title="Educational Purpose and Cryptographic Disclaimer"
-        >
-          <p>
-            The Platform is an <strong>educational and research tool</strong> for post-quantum
-            cryptography (PQC). All cryptographic operations &mdash; including key generation,
-            signing, verification, encryption, decryption, and key encapsulation &mdash; are
-            performed <strong>client-side in your browser</strong> using WebAssembly (WASM) modules,
-            the Web Crypto API and JavaScript libraries, and are intended{' '}
-            <strong>for educational and demonstration purposes only</strong>.
-          </p>
-          <p className="text-xs bg-accent/10 border border-accent/30 rounded px-3 py-2">
-            In short: this is a demo, not a certified crypto library &mdash; never use keys it
-            generates to protect anything real.
-          </p>
-          <p className="font-medium text-foreground">Disclaimer:</p>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>
-              The Platform is not certified. Keys it generates are not suitable for protecting
-              production systems, real data, or financial transactions.
-            </li>
-            <li>
-              The Platform is not a substitute for professionally audited cryptographic
-              implementations.
-            </li>
-            <li>
-              Assessment results, migration recommendations and compliance guidance are educational
-              information, not professional legal, security, or regulatory advice.
-            </li>
-          </ul>
-        </NumberedSection>
-
-        <NumberedSection
-          number={4}
-          slug="export-compliance"
-          title="Export Compliance and Sanctions"
-        >
-          <div className="space-y-4">
-            <p className="text-xs bg-accent/10 border border-accent/30 rounded px-3 py-2">
-              Encryption export controls depend on the item, its distribution and the parties and
-              destinations involved. An open-source licence and export authorization are separate
-              questions.
-            </p>
-            <div>
-              <h3 className="font-medium text-foreground mb-1">
-                4.1 Classification and public availability
-              </h3>
+    <ReadingPage
+      className={cn('gap-6 md:gap-8', phoneGutter)}
+      header={
+        <PageHeader
+          eyebrow="Terms"
+          title="Terms of Service"
+          titleClassName="page-title"
+          count={{
+            value: TERMS_SECTION_COUNT,
+            unit: 'sections',
+            title: `Effective ${EFFECTIVE_DATE} · Last updated ${LAST_UPDATED}`,
+          }}
+          forYou={forYou}
+          summary={
+            <>
+              Legal terms governing the use of PQC Today and its embedded cryptographic software
+              {' · '}
+              <span>
+                Effective Date: {EFFECTIVE_DATE} &middot; Last Updated: {LAST_UPDATED}
+              </span>
+            </>
+          }
+        />
+      }
+      notice={
+        <NoticeLine
+          text="This document is updated when the platform's terms materially change; see the date above."
+          moreHref="#terms-license-note"
+          moreLabel="License note"
+        />
+      }
+      body={
+        <>
+          <NumberedProse title="Terms of Service" oldAnchorPrefix="terms-">
+            <NumberedSection number={1} slug="acceptance" title="Acceptance of Terms">
               <p>
-                The Platform includes real cryptographic software. Encryption software may fall
-                under ECCN 5D002, but an algorithm name alone does not determine the classification
-                or whether an item is subject to the U.S. Export Administration Regulations (EAR).
-                Source code, corresponding object code and modified distributions can require
-                different treatment. Consult the{' '}
+                These Terms of Service (&ldquo;Terms&rdquo;) apply to your use of the PQC Today
+                website at{' '}
                 <a
-                  className="text-primary underline"
-                  href="https://www.bis.gov/learn-support/encryption-controls/encryption-items-not-subject-to-ear"
+                  href="https://www.pqctoday.com/"
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="text-accent hover:underline"
                 >
-                  BIS guidance on encryption items not subject to the EAR
+                  www.pqctoday.com
+                </a>{' '}
+                (the &ldquo;Platform&rdquo;). If you do not agree to these Terms, do not use the
+                website.
+              </p>
+              <p>
+                The source code in the Platform&apos;s GitHub repositories is not governed by these
+                Terms. Your rights to use, copy, modify and distribute it come from its licence
+                (section 2), and these Terms add no conditions to it.
+              </p>
+            </NumberedSection>
+
+            <NumberedSection number={2} slug="license" title="License">
+              <p>
+                The Platform&apos;s source code is licensed under the{' '}
+                <strong>GNU Affero General Public License v3.0 (AGPL-3.0-only)</strong>, with a
+                commercial licence on request. The full license text is available in the{' '}
+                <a
+                  href="https://github.com/pqctoday-org/pqctoday-hub/blob/main/LICENSE"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-accent hover:underline inline-flex items-center gap-1"
+                >
+                  LICENSE file
+                  <ExternalLink size={12} aria-hidden="true" />
+                </a>
+                . Nothing in these Terms restricts rights granted under the AGPL-3.0.
+              </p>
+            </NumberedSection>
+
+            <NumberedSection
+              number={3}
+              slug="educational-disclaimer"
+              title="Educational Purpose and Cryptographic Disclaimer"
+            >
+              <p>
+                The Platform is an <strong>educational and research tool</strong> for post-quantum
+                cryptography (PQC). All cryptographic operations &mdash; including key generation,
+                signing, verification, encryption, decryption, and key encapsulation &mdash; are
+                performed <strong>client-side in your browser</strong> using WebAssembly (WASM)
+                modules, the Web Crypto API and JavaScript libraries, and are intended{' '}
+                <strong>for educational and demonstration purposes only</strong>.
+              </p>
+              <NoticeLine text="In short: this is a demo, not a certified crypto library — never use keys it generates to protect anything real." />
+              <p className="font-medium text-foreground">Disclaimer:</p>
+              <ul className="list-disc pl-5 space-y-1">
+                <li>
+                  The Platform is not certified. Keys it generates are not suitable for protecting
+                  production systems, real data, or financial transactions.
+                </li>
+                <li>
+                  The Platform is not a substitute for professionally audited cryptographic
+                  implementations.
+                </li>
+                <li>
+                  Assessment results, migration recommendations and compliance guidance are
+                  educational information, not professional legal, security, or regulatory advice.
+                </li>
+              </ul>
+            </NumberedSection>
+
+            <NumberedSection
+              number={4}
+              slug="export-compliance"
+              title="Export Compliance and Sanctions"
+            >
+              <div className="space-y-4">
+                <NoticeLine text="Encryption export controls depend on the item, its distribution and the parties and destinations involved. An open-source licence and export authorization are separate questions." />
+                <div>
+                  <h3 className="font-medium text-foreground mb-1">
+                    4.1 Classification and public availability
+                  </h3>
+                  <p>
+                    The Platform includes real cryptographic software. Encryption software may fall
+                    under ECCN 5D002, but an algorithm name alone does not determine the
+                    classification or whether an item is subject to the U.S. Export Administration
+                    Regulations (EAR). Source code, corresponding object code and modified
+                    distributions can require different treatment. Consult the{' '}
+                    <a
+                      className="text-primary underline"
+                      href="https://www.bis.gov/learn-support/encryption-controls/encryption-items-not-subject-to-ear"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      BIS guidance on encryption items not subject to the EAR
+                    </a>
+                    .
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-medium text-foreground mb-1">
+                    4.2 Conditions and exceptions
+                  </h3>
+                  <p>
+                    <a
+                      className="text-primary underline"
+                      href="https://www.bis.gov/regulations/ear/742"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      EAR section 742.15(b)
+                    </a>{' '}
+                    describes the treatment of publicly available encryption source code, including
+                    applicable notification conditions. License Exception ENC has its own conditions
+                    for eligible encryption items. This notice does not assert that every Platform
+                    component or redistribution automatically qualifies for an exception or
+                    exemption.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-medium text-foreground mb-1">
+                    4.3 Your responsibility for export and sanctions law
+                  </h3>
+                  <p>
+                    Users are responsible for the laws applicable to their activities. Check current
+                    item, destination, end-use and restricted-party rules with{' '}
+                    <a
+                      className="text-primary underline"
+                      href="https://www.bis.gov/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      BIS
+                    </a>{' '}
+                    and the{' '}
+                    <a
+                      className="text-primary underline"
+                      href="https://ofac.treasury.gov/sanctions-programs-and-country-information"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      OFAC sanctions programs
+                    </a>
+                    . Comprehensive US sanctions on Syria ended effective July 1, 2025; targeted
+                    restrictions can still apply. See{' '}
+                    <a
+                      className="text-primary underline"
+                      href="https://ofac.treasury.gov/sanctions-programs-and-country-information/paarss"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      OFAC’s current Syria-related program information
+                    </a>
+                    . This section is a notice about the law, not a condition of the software
+                    licence.
+                  </p>
+                </div>
+              </div>
+            </NumberedSection>
+
+            <NumberedSection number={5} slug="acceptable-use" title="Acceptable Use">
+              <p>When using the website, you agree not to:</p>
+              <ul className="list-disc pl-5 space-y-1">
+                <li>
+                  Use it for any unlawful purpose or in violation of any applicable laws or
+                  regulations.
+                </li>
+                <li>Present the website as your own creation.</li>
+                <li>
+                  Attempt to compromise, disrupt, or interfere with its infrastructure or other
+                  users&apos; access.
+                </li>
+                <li>
+                  Scrape, crawl, or harvest data from it in a manner that degrades service for other
+                  users.
+                </li>
+              </ul>
+              <p>
+                PQC Today, LLC does not endorse use of the Platform to develop weapons, conduct
+                surveillance, or violate human rights.
+              </p>
+            </NumberedSection>
+
+            <NumberedSection number={6} slug="no-warranty" title="No Warranty">
+              <p className="uppercase font-medium text-foreground">
+                The Platform is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo; without
+                warranties of any kind, express or implied, including but not limited to warranties
+                of merchantability, fitness for a particular purpose, accuracy, or non-infringement.
+              </p>
+              <p>This is consistent with Sections 15 and 16 of the AGPL-3.0 license.</p>
+              <p>
+                The Platform aggregates data from public sources including NIST, ETSI, IETF, BSI,
+                ANSSI, ISO/IEC, and others. Content may be inaccurate, incomplete, or outdated. You
+                should independently verify all information before making decisions based on it.
+              </p>
+            </NumberedSection>
+
+            <NumberedSection
+              number={7}
+              slug="limitation-of-liability"
+              title="Limitation of Liability"
+            >
+              <p className="uppercase font-medium text-foreground">
+                To the maximum extent permitted by law, the maintainers, contributors, and
+                affiliates of PQC Today shall not be liable for any indirect, incidental, special,
+                consequential, or punitive damages, or any loss of profits, data, or goodwill,
+                arising from your use of or inability to use the Platform.
+              </p>
+            </NumberedSection>
+
+            <NumberedSection
+              number={8}
+              slug="third-party-content"
+              title="Third-Party Content and Attribution"
+            >
+              <p>
+                The Platform references and aggregates content from third-party organizations
+                including but not limited to:
+              </p>
+              <ul className="list-disc pl-5 space-y-1">
+                <li>
+                  <strong>NIST</strong> &mdash; National Institute of Standards and Technology
+                </li>
+                <li>
+                  <strong>ETSI</strong> &mdash; European Telecommunications Standards Institute
+                </li>
+                <li>
+                  <strong>IETF</strong> &mdash; Internet Engineering Task Force
+                </li>
+                <li>
+                  <strong>BSI</strong> &mdash; Bundesamt f&uuml;r Sicherheit in der
+                  Informationstechnik
+                </li>
+                <li>
+                  <strong>ANSSI</strong> &mdash; Agence nationale de la s&eacute;curit&eacute; des
+                  syst&egrave;mes d&apos;information
+                </li>
+                <li>
+                  <strong>ISO/IEC</strong> &mdash; International Organization for Standardization
+                </li>
+                <li>
+                  <strong>Common Criteria</strong> (CCRA)
+                </li>
+              </ul>
+              <p>
+                The Platform is not affiliated with, endorsed by, or sponsored by any of these
+                organizations. All trademarks, service marks, and trade names are the property of
+                their respective owners.
+              </p>
+            </NumberedSection>
+
+            <NumberedSection number={9} slug="intellectual-property" title="Intellectual Property">
+              <ul className="list-disc pl-5 space-y-1">
+                <li>The Platform&apos;s source code is licensed under AGPL-3.0-only.</li>
+                <li>
+                  Original educational content, data compilations, and visualizations are copyright
+                  of the PQC Today maintainers.
+                </li>
+                <li>
+                  Third-party standards, specifications, and documents referenced by the Platform
+                  are subject to their respective licenses and copyright terms.
+                </li>
+              </ul>
+            </NumberedSection>
+
+            <NumberedSection number={10} slug="privacy-analytics" title="Privacy and Analytics">
+              <p>
+                The Platform has no user accounts and no login credentials, and no server of its own
+                that processes your data. All cryptographic operations and assessments run entirely
+                in your browser, using client-side WebAssembly modules, the Web Crypto API and
+                JavaScript libraries.
+              </p>
+              <p>
+                We use <strong>Google Analytics 4 (GA4)</strong> on every visit. It starts when a
+                page loads, and the Platform has no consent prompt or on/off switch yet. GA4
+                collects anonymous usage data: page views, aggregated interaction events (e.g.,
+                which learning modules are started or completed, and searches, with the text you
+                type scrubbed of email addresses, web addresses, IP addresses and long key-like
+                strings), and basic browser details such as language and screen size. GA4 sets
+                cookies that give your browser a random identifier so repeat visits can be counted.
+                The page address we send has nothing after a &ldquo;?&rdquo; or &ldquo;#&rdquo;. Two
+                automatic GA4 features (site search and navigation tracking) read the browser&apos;s
+                own address instead, and can record text after a &ldquo;?&rdquo;, such as a search
+                term or the data in a shared-report link. Google also receives your IP address when
+                your browser sends these events. We do not send names, email addresses or account
+                details. Analytics are disabled entirely when the Platform is accessed on localhost.
+              </p>
+              <p>
+                To stop analytics, block them in your browser: use a content blocker that blocks
+                Google Analytics requests (google-analytics.com), block cookies for this site, or
+                install Google&apos;s opt-out browser add-on.
+              </p>
+              <p>
+                For details on how Google processes analytics data, see{' '}
+                <a
+                  href="https://policies.google.com/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-accent hover:underline inline-flex items-center gap-1"
+                >
+                  Google&apos;s Privacy Policy
+                  <ExternalLink size={12} aria-hidden="true" />
                 </a>
                 .
               </p>
-            </div>
-            <div>
-              <h3 className="font-medium text-foreground mb-1">4.2 Conditions and exceptions</h3>
               <p>
-                <a
-                  className="text-primary underline"
-                  href="https://www.bis.gov/regulations/ear/742"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  EAR section 742.15(b)
-                </a>{' '}
-                describes the treatment of publicly available encryption source code, including
-                applicable notification conditions. License Exception ENC has its own conditions for
-                eligible encryption items. This notice does not assert that every Platform component
-                or redistribution automatically qualifies for an exception or exemption.
+                The Platform&apos;s <strong>PQC Assistant</strong> answers from the Platform&apos;s
+                own records, on your device. It uses no language model and asks for no API key, and
+                the answer is built on your device. Each question you ask is recorded in Google
+                Analytics as a usage event, with the kind of answer shown: the text is scrubbed of
+                email addresses, web addresses, IP addresses and long key-like strings, and cut to
+                80 characters. We use it to see what visitors ask and to improve the answers. Do not
+                type personal or confidential information into the Assistant.
               </p>
-            </div>
-            <div>
-              <h3 className="font-medium text-foreground mb-1">
-                4.3 Your responsibility for export and sanctions law
-              </h3>
               <p>
-                Users are responsible for the laws applicable to their activities. Check current
-                item, destination, end-use and restricted-party rules with{' '}
-                <a
-                  className="text-primary underline"
-                  href="https://www.bis.gov/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  BIS
-                </a>{' '}
-                and the{' '}
-                <a
-                  className="text-primary underline"
-                  href="https://ofac.treasury.gov/sanctions-programs-and-country-information"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  OFAC sanctions programs
-                </a>
-                . Comprehensive US sanctions on Syria ended effective July 1, 2025; targeted
-                restrictions can still apply. See{' '}
-                <a
-                  className="text-primary underline"
-                  href="https://ofac.treasury.gov/sanctions-programs-and-country-information/paarss"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  OFAC’s current Syria-related program information
-                </a>
-                . This section is a notice about the law, not a condition of the software licence.
+                Local browser storage (localStorage) keeps your learning progress, preferences and
+                saved assessments on your device. We do not receive it. It leaves your browser only
+                if you share a report link.
               </p>
-            </div>
-          </div>
-        </NumberedSection>
+            </NumberedSection>
 
-        <NumberedSection number={5} slug="acceptable-use" title="Acceptable Use">
-          <p>When using the website, you agree not to:</p>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>
-              Use it for any unlawful purpose or in violation of any applicable laws or regulations.
-            </li>
-            <li>Present the website as your own creation.</li>
-            <li>
-              Attempt to compromise, disrupt, or interfere with its infrastructure or other
-              users&apos; access.
-            </li>
-            <li>
-              Scrape, crawl, or harvest data from it in a manner that degrades service for other
-              users.
-            </li>
-          </ul>
-          <p>
-            PQC Today, LLC does not endorse use of the Platform to develop weapons, conduct
-            surveillance, or violate human rights.
-          </p>
-        </NumberedSection>
+            <NumberedSection number={11} slug="modifications" title="Modifications">
+              <p>
+                We reserve the right to modify these Terms at any time. Changes will be indicated by
+                updating the &ldquo;Last Updated&rdquo; date. Continued use of the Platform after
+                changes constitutes acceptance of the modified Terms.
+              </p>
+            </NumberedSection>
 
-        <NumberedSection number={6} slug="no-warranty" title="No Warranty">
-          <p className="uppercase font-medium text-foreground">
-            The Platform is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo; without
-            warranties of any kind, express or implied, including but not limited to warranties of
-            merchantability, fitness for a particular purpose, accuracy, or non-infringement.
-          </p>
-          <p>This is consistent with Sections 15 and 16 of the AGPL-3.0 license.</p>
-          <p>
-            The Platform aggregates data from public sources including NIST, ETSI, IETF, BSI, ANSSI,
-            ISO/IEC, and others. Content may be inaccurate, incomplete, or outdated. You should
-            independently verify all information before making decisions based on it.
-          </p>
-        </NumberedSection>
+            <NumberedSection number={12} slug="governing-law" title="Governing Law">
+              <p>
+                These Terms are governed by and construed in accordance with the laws of the State
+                of Texas, United States, without regard to its conflict of law provisions.
+              </p>
+            </NumberedSection>
 
-        <NumberedSection number={7} slug="limitation-of-liability" title="Limitation of Liability">
-          <p className="uppercase font-medium text-foreground">
-            To the maximum extent permitted by law, the maintainers, contributors, and affiliates of
-            PQC Today shall not be liable for any indirect, incidental, special, consequential, or
-            punitive damages, or any loss of profits, data, or goodwill, arising from your use of or
-            inability to use the Platform.
+            <NumberedSection number={13} slug="contact" title="Contact">
+              <p>
+                For questions about these Terms, please open a discussion on{' '}
+                <a
+                  href="https://github.com/pqctoday-org/pqctoday-hub/discussions"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-accent hover:underline inline-flex items-center gap-1"
+                >
+                  GitHub Discussions
+                  <ExternalLink size={12} aria-hidden="true" />
+                </a>{' '}
+                or contact the maintainers through the repository.
+              </p>
+            </NumberedSection>
+          </NumberedProse>
+          <p id="terms-license-note" className="type-small text-center text-foreground">
+            PQC Today is an open-source, community-driven educational platform. These Terms
+            supplement &mdash; and do not replace &mdash; the rights and obligations under the
+            AGPL-3.0 license.
           </p>
-        </NumberedSection>
-
-        <NumberedSection
-          number={8}
-          slug="third-party-content"
-          title="Third-Party Content and Attribution"
-        >
-          <p>
-            The Platform references and aggregates content from third-party organizations including
-            but not limited to:
-          </p>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>
-              <strong>NIST</strong> &mdash; National Institute of Standards and Technology
-            </li>
-            <li>
-              <strong>ETSI</strong> &mdash; European Telecommunications Standards Institute
-            </li>
-            <li>
-              <strong>IETF</strong> &mdash; Internet Engineering Task Force
-            </li>
-            <li>
-              <strong>BSI</strong> &mdash; Bundesamt f&uuml;r Sicherheit in der Informationstechnik
-            </li>
-            <li>
-              <strong>ANSSI</strong> &mdash; Agence nationale de la s&eacute;curit&eacute; des
-              syst&egrave;mes d&apos;information
-            </li>
-            <li>
-              <strong>ISO/IEC</strong> &mdash; International Organization for Standardization
-            </li>
-            <li>
-              <strong>Common Criteria</strong> (CCRA)
-            </li>
-          </ul>
-          <p>
-            The Platform is not affiliated with, endorsed by, or sponsored by any of these
-            organizations. All trademarks, service marks, and trade names are the property of their
-            respective owners.
-          </p>
-        </NumberedSection>
-
-        <NumberedSection number={9} slug="intellectual-property" title="Intellectual Property">
-          <ul className="list-disc pl-5 space-y-1">
-            <li>The Platform&apos;s source code is licensed under AGPL-3.0-only.</li>
-            <li>
-              Original educational content, data compilations, and visualizations are copyright of
-              the PQC Today maintainers.
-            </li>
-            <li>
-              Third-party standards, specifications, and documents referenced by the Platform are
-              subject to their respective licenses and copyright terms.
-            </li>
-          </ul>
-        </NumberedSection>
-
-        <NumberedSection number={10} slug="privacy-analytics" title="Privacy and Analytics">
-          <p>
-            The Platform has no user accounts and no login credentials, and no server of its own
-            that processes your data. All cryptographic operations and assessments run entirely in
-            your browser, using client-side WebAssembly modules, the Web Crypto API and JavaScript
-            libraries.
-          </p>
-          <p>
-            We use <strong>Google Analytics 4 (GA4)</strong> on every visit. It starts when a page
-            loads, and the Platform has no consent prompt or on/off switch yet. GA4 collects
-            anonymous usage data: page views, aggregated interaction events (e.g., which learning
-            modules are started or completed, and searches, with the text you type scrubbed of email
-            addresses, web addresses, IP addresses and long key-like strings), and basic browser
-            details such as language and screen size. GA4 sets cookies that give your browser a
-            random identifier so repeat visits can be counted. The page address we send has nothing
-            after a &ldquo;?&rdquo; or &ldquo;#&rdquo;. Two automatic GA4 features (site search and
-            navigation tracking) read the browser&apos;s own address instead, and can record text
-            after a &ldquo;?&rdquo;, such as a search term or the data in a shared-report link.
-            Google also receives your IP address when your browser sends these events. We do not
-            send names, email addresses or account details. Analytics are disabled entirely when the
-            Platform is accessed on localhost.
-          </p>
-          <p>
-            To stop analytics, block them in your browser: use a content blocker that blocks Google
-            Analytics requests (google-analytics.com), block cookies for this site, or install
-            Google&apos;s opt-out browser add-on.
-          </p>
-          <p>
-            For details on how Google processes analytics data, see{' '}
-            <a
-              href="https://policies.google.com/privacy"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-accent hover:underline inline-flex items-center gap-1"
-            >
-              Google&apos;s Privacy Policy
-              <ExternalLink size={12} aria-hidden="true" />
-            </a>
-            .
-          </p>
-          <p>
-            The Platform&apos;s <strong>PQC Assistant</strong> answers from the Platform&apos;s own
-            records, on your device. It uses no language model and asks for no API key, and the
-            answer is built on your device. Each question you ask is recorded in Google Analytics as
-            a usage event, with the kind of answer shown: the text is scrubbed of email addresses,
-            web addresses, IP addresses and long key-like strings, and cut to 80 characters. We use
-            it to see what visitors ask and to improve the answers. Do not type personal or
-            confidential information into the Assistant.
-          </p>
-          <p>
-            Local browser storage (localStorage) keeps your learning progress, preferences and saved
-            assessments on your device. We do not receive it. It leaves your browser only if you
-            share a report link.
-          </p>
-        </NumberedSection>
-
-        <NumberedSection number={11} slug="modifications" title="Modifications">
-          <p>
-            We reserve the right to modify these Terms at any time. Changes will be indicated by
-            updating the &ldquo;Last Updated&rdquo; date. Continued use of the Platform after
-            changes constitutes acceptance of the modified Terms.
-          </p>
-        </NumberedSection>
-
-        <NumberedSection number={12} slug="governing-law" title="Governing Law">
-          <p>
-            These Terms are governed by and construed in accordance with the laws of the State of
-            Texas, United States, without regard to its conflict of law provisions.
-          </p>
-        </NumberedSection>
-
-        <NumberedSection number={13} slug="contact" title="Contact">
-          <p>
-            For questions about these Terms, please open a discussion on{' '}
-            <a
-              href="https://github.com/pqctoday-org/pqctoday-hub/discussions"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-accent hover:underline inline-flex items-center gap-1"
-            >
-              GitHub Discussions
-              <ExternalLink size={12} aria-hidden="true" />
-            </a>{' '}
-            or contact the maintainers through the repository.
-          </p>
-        </NumberedSection>
-      </NumberedProse>
-
-      {/* Footer note */}
-      <p className="type-small pb-8 text-center text-muted-foreground">
-        PQC Today is an open-source, community-driven educational platform. These Terms supplement
-        &mdash; and do not replace &mdash; the rights and obligations under the AGPL-3.0 license.
-      </p>
-    </div>
+        </>
+      }
+    />
   )
 }

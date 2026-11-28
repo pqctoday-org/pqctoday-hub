@@ -11,47 +11,40 @@
  * their target protocol or mechanism (landscapeProtocolModules), listed after
  * the sector rows and marked "By protocol".
  */
-import { Link } from 'react-router'
-import { Layers, ArrowRight } from 'lucide-react'
+import { CardGrid, type GridCard } from '@/components/grammar'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { landscapeIndustriesForModule } from '@/components/Algorithms/landscapeLearnLinks'
 
-export function IndustryLandscapePanel({ moduleId }: { moduleId: string }) {
+/** The industries whose use cases point at the module, as cards. */
+export function industryLandscapeCards(moduleId: string): GridCard[] {
   const { useCases } = loadIndustryLandscape()
-  const entries = landscapeIndustriesForModule(moduleId, useCases)
-  if (entries.length === 0) return null
+  return landscapeIndustriesForModule(moduleId, useCases).map((e) => ({
+    id: e.industry,
+    title: e.industry,
+    body: (
+      <span className="type-small text-muted-foreground">
+        {e.edge === 'protocol' ? 'By protocol · ' : ''}
+        {e.useCaseLabels.slice(0, 3).join(' · ')}
+        {e.useCaseLabels.length > 3 ? ` · +${e.useCaseLabels.length - 3} more` : ''}
+      </span>
+    ),
+    action: { label: 'Open', href: e.href, ariaLabel: `Open ${e.industry}` },
+  }))
+}
+
+export function IndustryLandscapePanel({
+  moduleId,
+  hideTitle,
+}: {
+  moduleId: string
+  /** The panel sits in a closed section that names it. */
+  hideTitle?: boolean
+}) {
+  const cards = industryLandscapeCards(moduleId)
+  if (cards.length === 0) return null
   return (
-    <section
-      aria-labelledby={`industry-landscape-${moduleId}`}
-      data-testid="industry-landscape-panel"
-      className="rounded-xl border border-border bg-card p-4 sm:p-5"
-    >
-      <div className="mb-3 flex items-center gap-2">
-        <Layers size={18} className="shrink-0 text-primary" aria-hidden="true" />
-        <h2 id={`industry-landscape-${moduleId}`} className="text-sm font-semibold text-foreground">
-          In the Industry Landscape
-        </h2>
-      </div>
-      <ul className="grid gap-2 sm:grid-cols-2">
-        {entries.map((e) => (
-          <li key={e.industry}>
-            <Link
-              to={e.href}
-              className="flex items-start gap-2.5 rounded-lg border border-border bg-background px-3 py-2.5 text-sm transition-colors hover:border-primary/40 hover:bg-muted"
-            >
-              <ArrowRight size={15} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-              <span className="min-w-0">
-                <span className="block font-medium text-foreground">{e.industry}</span>
-                <span className="block text-[11px] text-muted-foreground">
-                  {e.edge === 'protocol' ? 'By protocol · ' : ''}
-                  {e.useCaseLabels.slice(0, 3).join(' · ')}
-                  {e.useCaseLabels.length > 3 ? ` · +${e.useCaseLabels.length - 3} more` : ''}
-                </span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div data-testid="industry-landscape-panel">
+      <CardGrid title="In the Industry Landscape" hideTitle={hideTitle} cards={cards} />
+    </div>
   )
 }

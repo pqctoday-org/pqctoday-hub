@@ -14,12 +14,17 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import type { ResolvedModuleManifest } from '../manifest/types'
 
-const renderShell = (ui: React.ReactNode) =>
-  render(
+const renderShell = (ui: React.ReactNode) => {
+  const view = render(
     <EmbedProvider>
       <MemoryRouter>{ui}</MemoryRouter>
     </EmbedProvider>
   )
+  // The lesson's chips, Why this matters and Start here sit in the closed About this lesson section.
+  const about = screen.queryByRole('button', { name: /^About this lesson/ })
+  if (about) fireEvent.click(about)
+  return view
+}
 
 const base: ResolvedModuleManifest = {
   id: 'hsm-pqc',

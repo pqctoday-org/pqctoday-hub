@@ -558,7 +558,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
               </span>,
               <span key="rule" className="text-muted-foreground">
                 {row.ruleSummary}
-                <span className="block mt-1 text-muted-foreground/80">{row.notes}</span>
+                <span className="block mt-1 text-muted-foreground">{row.notes}</span>
               </span>,
               <span key="source" className="text-muted-foreground">
                 {[...new Set(row.sources.map((src) => src.section))].map((section) => (

@@ -14,6 +14,9 @@ import { useAssessmentStore } from '../../../store/useAssessmentStore'
 import { logAssessReset } from '../../../utils/analytics'
 import { StepPersonaInfoModal } from '../steps/StepPersonaInfoModal'
 import { STEP_META } from './assessFlowModel'
+import { DOMAIN_META } from './tones'
+import { CSWP39StepBadge } from '@/components/shared/CSWP39StepBadge'
+import { ASSESS_STEP_TO_CSWP39 } from '@/data/assessStepToCswp39'
 import { STEP_COMPONENTS } from './stepRegistry'
 import { AssessAssistStrip } from './AssessAssistStrip'
 import type { AssessFlow } from './useAssessFlow'
@@ -43,6 +46,7 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
   const [infoOpen, setInfoOpen] = useState(false)
 
   const meta = STEP_META[activeKey]
+  const cswp = ASSESS_STEP_TO_CSWP39[activeKey]
   // Industry and jurisdiction are plain single choices: the block draws their options itself.
   const single = useSingleChoiceStep(activeKey)
   const isLast = stepIdx === total - 1
@@ -89,41 +93,40 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
           }}
           intro={
             <div className="flex flex-col gap-2">
+              {/* B+ remediation 4.4 (2026-08-10): what THIS answer changes downstream. The review's
+                  cheapest educational move: the wizard's real failure mode is people answering
+                  "I don't know" to the questions that matter most, because nothing tells them the
+                  answer is load-bearing. Kept above the options and not behind the "why we ask"
+                  disclosure for exactly that reason. */}
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 type-small text-foreground/80">
+                <Chip family="category" word={DOMAIN_META[meta.domain].label} />
+                {cswp && <CSWP39StepBadge stepId={cswp} />}
+                {meta.freelyOptional && <Chip family="category" word="Optional" />}
+                <span className="inline-flex items-start gap-1.5">
+                  <ArrowRight
+                    size={12}
+                    aria-hidden="true"
+                    className="mt-[3px] shrink-0 text-primary"
+                  />
+                  <span>
+                    <span className="font-semibold">In your report:</span> {meta.changesInReport}
+                  </span>
+                </span>
+              </p>
               <div className="flex items-start gap-2">
-                <p className="type-small flex-1 text-muted-foreground">
-                  {meta.freelyOptional && (
-                    <span className="mr-2 inline-flex align-middle">
-                      <Chip family="category" word="Optional" />
-                    </span>
-                  )}
-                  {meta.subtitle}
-                </p>
+                <div className="min-w-0 flex-1">
+                  <AssessAssistStrip key={activeKey} why={meta.why} lead={meta.subtitle} />
+                </div>
                 <Button
                   variant="ghost"
                   onClick={() => setInfoOpen(true)}
-                  className="-mt-1.5 h-auto shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                  className="h-auto min-h-[44px] min-w-[44px] shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary"
                   aria-label="How this step is personalized"
                   title="How this step is personalized"
                 >
                   <Info size={14} />
                 </Button>
               </div>
-              {/* B+ remediation 4.4 (2026-08-10): what THIS answer changes downstream. The review's
-                  cheapest educational move: the wizard's real failure mode is people answering
-                  "I don't know" to the questions that matter most, because nothing tells them the
-                  answer is load-bearing. Kept above the options and not behind the "why we ask"
-                  disclosure for exactly that reason. */}
-              <p className="flex items-start gap-1.5 type-small text-foreground/80">
-                <ArrowRight
-                  size={12}
-                  aria-hidden="true"
-                  className="mt-[3px] shrink-0 text-primary"
-                />
-                <span>
-                  <span className="font-semibold">In your report:</span> {meta.changesInReport}
-                </span>
-              </p>
-              <AssessAssistStrip key={activeKey} why={meta.why} />
             </div>
           }
           body={
@@ -135,7 +138,9 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
               )}
               {!canProceed && (
                 <p className="mt-2 type-small text-muted-foreground">
-                  Select an option to continue, or tap “I’m not sure — help me choose”.
+                  {single
+                    ? 'Select an option to continue.'
+                    : 'Select an option to continue, or tap “I’m not sure — help me choose”.'}
                 </p>
               )}
             </>
@@ -154,7 +159,7 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
               onClick={saveLink}
               title="Copy a link to resume from this step"
             >
-              {verbLabel('copyLink')}
+              {verbLabel('saveLink')}
             </RoleButton>
           }
           footerActions={

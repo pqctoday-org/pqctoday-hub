@@ -6,7 +6,7 @@ import { ShieldCheck, Stamp, Flag, ChevronDown, GitMerge } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { GlobalRevisionsFeed } from '@/components/ui/GlobalRevisionsFeed'
 
-function RevisionAuditCollapsible() {
+export function RevisionAuditSection() {
   const [isOpen, setIsOpen] = useState(false)
 
   return (
@@ -335,10 +335,6 @@ export function TrustEngineSection() {
                 different things.
               </p>
 
-              {/* Content revision audit */}
-              <div className="mt-6">
-                <RevisionAuditCollapsible />
-              </div>
             </div>
           </motion.div>
         )}

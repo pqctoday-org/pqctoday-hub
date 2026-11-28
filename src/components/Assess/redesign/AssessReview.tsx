@@ -4,9 +4,16 @@
 // defaults flagged, before the report is generated.
 import React from 'react'
 import { ChevronLeft, ChevronRight, FileBarChart } from 'lucide-react'
-import { Button } from '../../ui/button'
+import {
+  Chip,
+  DataTable,
+  PageSection,
+  RoleButton,
+  StepPage,
+  type DataColumn,
+} from '@/components/grammar'
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
-import { DOMAIN_META, TONES } from './tones'
+import { DOMAIN_META } from './tones'
 import {
   missingRequiredSteps,
   renderOrderFor,
@@ -18,13 +25,30 @@ import {
 import { summarizeAnswer, type AssessReviewState } from './reviewModel'
 
 interface AssessReviewProps {
+  /** The page header and the notice band (the step shape's first two slots). */
+  header?: React.ReactNode
+  notice?: React.ReactNode
   mode: AssessTrack
   onEdit: (key: AssessStepKey) => void
   onBack: () => void
   onGenerate: () => void
 }
 
-export const AssessReview: React.FC<AssessReviewProps> = ({ mode, onEdit, onBack, onGenerate }) => {
+interface ReviewRow {
+  key: AssessStepKey
+  question: string
+  answer: string
+  isDefault: boolean
+}
+
+export const AssessReview: React.FC<AssessReviewProps> = ({
+  header,
+  notice,
+  mode,
+  onEdit,
+  onBack,
+  onGenerate,
+}) => {
   const store = useAssessmentStore()
   const reviewState = store as unknown as AssessReviewState
   const renderOrder = renderOrderFor(mode)
@@ -44,99 +68,99 @@ export const AssessReview: React.FC<AssessReviewProps> = ({ mode, onEdit, onBack
     else groups.push({ domain, keys: [key] })
   })
 
+  const columns: DataColumn<ReviewRow>[] = [
+    { key: 'question', header: 'Question', phone: 'title', render: (r) => r.question },
+    {
+      key: 'answer',
+      header: 'Your answer',
+      phone: 'meta',
+      render: (r) => (
+        <span className="flex flex-wrap items-center gap-2">
+          {r.answer}
+          {r.isDefault && <Chip family="category" word="Recommended" />}
+        </span>
+      ),
+      phoneText: (r) => r.answer,
+    },
+    {
+      key: 'edit',
+      header: 'Edit',
+      phone: 'status',
+      render: (r) => (
+        <RoleButton
+          emphasis="secondary"
+          dense
+          onClick={() => onEdit(r.key)}
+          aria-label={`Edit ${STEP_META[r.key].label}`}
+        >
+          Edit
+        </RoleButton>
+      ),
+      phoneText: () => '',
+    },
+  ]
+
   return (
-    <div className="mx-auto max-w-[760px]">
-      <div className="glass-panel p-5 sm:p-6">
-        <h2 className="mb-1 text-xl font-bold font-display text-heading">Review your answers</h2>
-        <p className="mb-5 text-[12.5px] text-muted-foreground">
-          Edit anything before we generate your {mode === 'quick' ? 'fast-track' : 'full'} report.{' '}
-          {answered} of {requiredTotal} answered.
-        </p>
-        {firstMissing && (
-          <p
-            role="status"
-            className="mb-5 rounded-lg border border-status-warning/30 bg-status-warning/10 px-3 py-2 text-[12.5px] text-foreground"
-          >
-            {missing.length === 1
-              ? '1 question still needs an answer'
-              : `${missing.length} questions still need an answer`}{' '}
-            before the report can be generated. Starting with{' '}
-            <strong>{STEP_META[firstMissing].label}</strong>.
-          </p>
-        )}
-
-        {groups.map((group) => {
-          const meta = DOMAIN_META[group.domain]
-          return (
-            <div key={group.domain} className="mb-5">
-              <div
-                className={`mb-2 text-[10px] font-bold uppercase tracking-wide ${TONES[meta.tone].text}`}
-              >
-                {meta.label}
-              </div>
-              <div className="flex flex-col gap-2">
-                {group.keys.map((key) => {
-                  const summary = summarizeAnswer(key, reviewState)
-                  return (
-                    <div
-                      key={key}
-                      className="flex items-start gap-3 rounded-xl border border-border bg-muted/20 px-3.5 py-3"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="text-[12.5px] font-semibold text-foreground/90">
-                          {STEP_META[key].question}
-                        </div>
-                        <div className="mt-0.5 text-xs text-muted-foreground">{summary.text}</div>
-                      </div>
-                      {summary.isDefault && (
-                        <span className="mt-0.5 shrink-0 rounded-full bg-secondary/15 px-1.5 py-0.5 text-[9px] font-bold text-secondary">
-                          Recommended
-                        </span>
-                      )}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onEdit(key)}
-                        aria-label={`Edit ${STEP_META[key].label}`}
-                        className="h-auto shrink-0 px-2.5 py-1 text-[11px] text-primary"
-                      >
-                        Edit
-                      </Button>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          )
-        })}
-
-        <div className="mt-1 flex items-center gap-3 border-t border-border pt-4">
-          <Button variant="outline" onClick={onBack} className="gap-1.5">
-            <ChevronLeft size={15} />
-            Back
-          </Button>
+    <StepPage
+      header={header}
+      notice={notice}
+      step={
+        <PageSection
+          title="Review your answers"
+          description={`Edit anything before we generate your ${mode === 'quick' ? 'fast-track' : 'full'} report. ${answered} of ${requiredTotal} answered.`}
+        >
           {firstMissing && (
-            <Button
-              variant="outline"
-              onClick={() => onEdit(firstMissing)}
-              className="ml-auto gap-1.5 font-semibold text-primary"
-            >
-              Answer {STEP_META[firstMissing].label}
-              <ChevronRight size={15} />
-            </Button>
+            <p role="status" className="type-body font-semibold">
+              {missing.length === 1
+                ? '1 question still needs an answer'
+                : `${missing.length} questions still need an answer`}{' '}
+              before the report can be generated. Starting with{' '}
+              <strong>{STEP_META[firstMissing].label}</strong>.
+            </p>
           )}
-          <Button
-            variant="gradient"
-            onClick={onGenerate}
-            disabled={!!firstMissing}
-            data-workshop-target="assess-generate"
-            className={`${firstMissing ? '' : 'ml-auto '}gap-2 font-bold`}
-          >
-            <FileBarChart size={16} />
-            Generate my report
-          </Button>
-        </div>
-      </div>
-    </div>
+          {groups.map((group) => (
+            <DataTable<ReviewRow>
+              key={group.domain}
+              title={DOMAIN_META[group.domain].label}
+              columns={columns}
+              flowing
+              cellControls
+              getTag={(r) => r.key}
+              rows={group.keys.map((key) => {
+                const summary = summarizeAnswer(key, reviewState)
+                return {
+                  key,
+                  question: STEP_META[key].question,
+                  answer: summary.text,
+                  isDefault: !!summary.isDefault,
+                }
+              })}
+            />
+          ))}
+          <div className="flex flex-wrap items-center gap-3">
+            <RoleButton emphasis="quiet" onClick={onBack}>
+              <ChevronLeft size={15} aria-hidden="true" />
+              Back
+            </RoleButton>
+            {firstMissing && (
+              <RoleButton emphasis="secondary" onClick={() => onEdit(firstMissing)}>
+                Answer {STEP_META[firstMissing].label}
+                <ChevronRight size={15} aria-hidden="true" />
+              </RoleButton>
+            )}
+            <RoleButton
+              emphasis="primary"
+              onClick={onGenerate}
+              disabled={!!firstMissing}
+              data-workshop-target="assess-generate"
+              className="ml-auto"
+            >
+              <FileBarChart size={16} aria-hidden="true" />
+              Generate my report
+            </RoleButton>
+          </div>
+        </PageSection>
+      }
+    />
   )
 }

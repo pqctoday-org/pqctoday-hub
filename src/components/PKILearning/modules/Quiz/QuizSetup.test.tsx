@@ -4,7 +4,8 @@ import { render, screen, fireEvent, within } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { QuizModule } from './index'
-import { QUIZ_QUESTIONS, QUIZ_CATEGORIES } from '@/data/quizData'
+import { QUIZ_QUESTIONS, QUIZ_CATEGORIES, quizMetadata } from '@/data/quizData'
+import { formatDate } from '@/lib/format'
 import { useModuleStore } from '@/store/useModuleStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 
@@ -42,10 +43,13 @@ describe('Quiz setup: one panel, one question at a time (block 9)', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     const line = document.querySelector('[data-fixed-line="notice"]')
     expect(line).not.toBeNull()
-    expect(line?.textContent).toMatch(
-      /^ⓘAbout this content: questions from \w+ · updated \d{1,2} [A-Z][a-z]{2} \d{4}\.\s*$/
+    const visibleLine = line?.querySelector('p')
+    expect(visibleLine).toHaveTextContent(
+      `About this content: questions from pqcquiz · updated ${formatDate(quizMetadata!.lastUpdate, 'day')}.`
     )
-    expect(line?.textContent).not.toMatch(/\d{1,2}\/\d{1,2}\/\d{4}|\.csv/)
+    expect(visibleLine?.textContent).not.toMatch(/\d{1,2}\/\d{1,2}\/\d{4}|\.csv/)
+    fireEvent.click(screen.getByRole('button', { name: /^More/ }))
+    expect(screen.getByText(/Source file: .*\.csv/)).toBeVisible()
   })
 
   it('draws the panel with a progress bar, the four step pills and the topic cards under it', () => {
@@ -84,6 +88,19 @@ describe('Quiz setup: one panel, one question at a time (block 9)', () => {
     }
     goOn()
     expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument()
+  })
+
+  it('lets a reader run every eligible question from the final setup step', () => {
+    renderQuiz()
+    goOn()
+    goOn()
+    const full = screen.getByRole('button', { name: /^Full quiz \(\d+ questions\)$/ })
+    const count = Number(full.textContent?.match(/\d+/)?.[0])
+    expect(count).toBeGreaterThan(20)
+    fireEvent.click(full)
+    expect(full).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+    expect(screen.getByText(`Question 1 of ${count}`)).toBeInTheDocument()
   })
 
   it('has one primary action, "Start", and no "Start Quiz" on any step', () => {

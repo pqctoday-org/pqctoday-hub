@@ -59,11 +59,11 @@ describe('Assess question pane in the wizard block', () => {
   it('the track is a pair of tabs under the header, the current one selected', () => {
     renderStep('industry')
     const tabs = screen.getByRole('tablist', { name: 'Assessment track' })
-    expect(within(tabs).getByRole('tab', { name: 'Full track' })).toHaveAttribute(
+    expect(within(tabs).getByRole('tab', { name: /^Full track/ })).toHaveAttribute(
       'aria-selected',
       'true'
     )
-    expect(within(tabs).getByRole('tab', { name: 'Fast track' })).toHaveAttribute(
+    expect(within(tabs).getByRole('tab', { name: /^Fast track/ })).toHaveAttribute(
       'aria-selected',
       'false'
     )

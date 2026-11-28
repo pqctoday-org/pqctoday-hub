@@ -47,11 +47,15 @@ const base: ResolvedModuleManifest = {
 }
 
 function renderShell(ui: React.ReactNode) {
-  return render(
+  const view = render(
     <EmbedProvider>
       <MemoryRouter>{ui}</MemoryRouter>
     </EmbedProvider>
   )
+  // The lesson's chips, minutes, Why this matters and Start here sit in the closed About this lesson section.
+  const about = screen.queryByRole('button', { name: /^About this lesson/ })
+  if (about) fireEvent.click(about)
+  return view
 }
 
 describe('ModuleShell — mobile UX layer wiring', () => {
@@ -86,6 +90,7 @@ describe('ModuleShell — mobile UX layer wiring', () => {
   it('flag on: shows Related modules (WS22, previously desktop-only)', () => {
     mockUseIsMobileShell.mockReturnValue(true)
     renderShell(<ModuleShell manifest={base} learn={<div>LEARN BODY</div>} />)
+    fireEvent.click(screen.getByRole('button', { name: /^Related modules/ }))
     expect(screen.getByRole('heading', { name: 'Related modules' })).toBeInTheDocument()
   })
 

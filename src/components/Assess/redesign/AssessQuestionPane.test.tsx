@@ -52,7 +52,7 @@ describe('AssessQuestionPane resume link', () => {
     const { unmount } = renderFullTrack()
     expect(screen.getByRole('heading', { name: question })).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Copy link' }))
+    await user.click(screen.getByRole('button', { name: 'Save link' }))
     expect(writeText).toHaveBeenCalledTimes(1)
     const copied = new URL(writeText.mock.calls[0][0] as string)
     const stepParam = copied.searchParams.get('step')

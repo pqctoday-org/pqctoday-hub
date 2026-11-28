@@ -85,7 +85,10 @@ describe('AssessViewRedesign opens on step 1 under the Fast / Full tabs (decisio
     act(() => usePersonaStore.setState({ selectedPersona: 'grc' }))
     renderAt('/assess')
     await screen.findByRole('heading', { name: /what industry are you in/i })
-    expect(screen.getByRole('tab', { name: 'Fast track' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: /^Fast track/ })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
     expect(screen.queryByRole('button', { name: /^‹ Back/i })).not.toBeInTheDocument()
     expect(screen.getAllByText('Step 1 of 6').length).toBeGreaterThan(0)
   })
@@ -94,14 +97,17 @@ describe('AssessViewRedesign opens on step 1 under the Fast / Full tabs (decisio
     act(() => usePersonaStore.setState({ selectedPersona: 'grc' }))
     renderAt('/assess?mode=comprehensive')
     await screen.findByRole('heading', { name: /what industry are you in/i })
-    expect(screen.getByRole('tab', { name: 'Full track' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: /^Full track/ })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
   })
 
   it('picking the other tab starts that track', async () => {
     const user = userEvent.setup()
     renderAt('/assess')
     await screen.findByRole('heading', { name: /what industry are you in/i })
-    await user.click(screen.getByRole('tab', { name: 'Full track' }))
+    await user.click(screen.getByRole('tab', { name: /^Full track/ }))
     expect(screen.getAllByText('Step 1 of 13').length).toBeGreaterThan(0)
     expect(useAssessmentStore.getState().assessmentMode).toBe('comprehensive')
   })
@@ -114,7 +120,10 @@ describe('AssessViewRedesign opens on step 1 under the Fast / Full tabs (decisio
 
     await user.click(await screen.findByRole('button', { name: /retake/i }))
     expect(await screen.findByRole('heading', { name: /what industry are you in/i })).toBeVisible()
-    expect(screen.getByRole('tab', { name: 'Fast track' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: /^Fast track/ })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
   })
 })
 
@@ -140,7 +149,7 @@ describe('AssessViewRedesign fits one screen (decision 25)', () => {
   const title = () => screen.getByRole('heading', { level: 1, name: /PQC Risk Assessment/i })
   const SUMMARY = /Explore how self-reported inputs can shape PQC priorities/i
 
-  it('keeps the full header and a closed one-line sample-estate toggle on the first question', async () => {
+  it('keeps the full header and a closed one-line sample-estate section on the first question', async () => {
     const user = userEvent.setup()
     renderAt('/assess?mode=comprehensive')
     await screen.findByRole('heading', { name: /what industry are you in/i })
@@ -149,11 +158,9 @@ describe('AssessViewRedesign fits one screen (decision 25)', () => {
 
     const offer = screen.getByRole('button', { name: /no estate of your own to describe/i })
     expect(offer).toHaveAttribute('aria-expanded', 'false')
-    const demo = screen.getByRole('button', { name: 'Mid-size retail bank', hidden: true })
-    expect(demo).not.toBeVisible()
     await user.click(offer)
     expect(offer).toHaveAttribute('aria-expanded', 'true')
-    expect(demo).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Mid-size retail bank' })).toBeVisible()
   })
 
   it('shrinks the header to its title line from the second question on', async () => {

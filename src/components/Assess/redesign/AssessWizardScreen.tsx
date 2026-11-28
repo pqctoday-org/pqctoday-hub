@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// The wizard screen — the Fast / Full track tabs with one "Your report includes" line under them,
-// then one card holding the progress, the step pills and the question (the step map and the
-// question pane), driven by useAssessFlow. Rendered only when a track is active, so the hook is
-// always called unconditionally.
+// The wizard screen on the step shape (decision 116): the page header and notice band from the page,
+// the Fast / Full track tabs, then one card holding the progress, the step pills and the question
+// (the step map and the question pane), driven by useAssessFlow. What the track's report holds and
+// the reference-estate offer are named closed sections after the step. Rendered only when a track is
+// active, so the hook is always called unconditionally.
 import React from 'react'
 import { Check, Lock } from 'lucide-react'
-import { Chip, Expander, PageSection, PageTabBar } from '@/components/grammar'
+import { PageSection, PageTabBar, StepPage, type ShapeSection } from '@/components/grammar'
 import { StickerCard } from '@/components/storybook'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { AssessStepRail } from './AssessStepRail'
 import { AssessQuestionPane } from './AssessQuestionPane'
 import { useAssessFlow } from './useAssessFlow'
@@ -26,7 +28,10 @@ interface AssessWizardScreenProps {
   onSwitchTrack: (mode: AssessTrack) => void
   onSaveEdit?: () => void
   onCancelEdit?: () => void
-  /** A line after the report line (the reference-estate offer of an untouched wizard). */
+  /** The page header and the notice band (the step shape's first two slots). */
+  header?: React.ReactNode
+  notice?: React.ReactNode
+  /** The reference-estate offer of an untouched wizard: the buttons of the closed section that holds it. */
   offer?: React.ReactNode
   /** The track the reader's role recommends, named in the report line. */
   recommendedMode?: AssessTrack | null
@@ -45,20 +50,22 @@ function fastTrackUnlockCopy(): string {
   return `Answer the ${extra} extra full-track ${extra === 1 ? 'question' : 'questions'} to unlock ${sections}.`
 }
 
-const TRACK_TABS = (['quick', 'comprehensive'] as const).map((t) => ({
-  slug: t,
-  label: TRACK_INFO[t].label,
-  workshopTarget: t === 'quick' ? 'assess-mode-quick' : 'assess-mode-comprehensive',
-}))
+const trackTabs = (recommendedMode?: AssessTrack | null) =>
+  (['quick', 'comprehensive'] as const).map((t) => ({
+    slug: t,
+    label: TRACK_INFO[t].label,
+    // "6 Q · ~3 min", and the role's own track says so (role narrowing stays visible, decision 47).
+    note: `${TRACK_INFO[t].count} Q · ~${TRACK_INFO[t].minutes} min${recommendedMode === t ? ' · Recommended for you' : ''}`,
+    workshopTarget: t === 'quick' ? 'assess-mode-quick' : 'assess-mode-comprehensive',
+  }))
 
 /** What the active track's report holds (from the report contract, so it cannot drift). */
-function ReportIncludes({ mode, recommended }: { mode: AssessTrack; recommended: boolean }) {
+function ReportIncludes({ mode }: { mode: AssessTrack }) {
   const info = TRACK_INFO[mode]
   return (
     <div className="flex flex-col gap-2">
-      <p className="type-small flex flex-wrap items-center gap-2 text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         {info.count} questions · ~{info.minutes} min
-        {recommended && <Chip family="category" word="Recommended for you" />}
       </p>
       <ul className="flex flex-col gap-1">
         {(mode === 'quick'
@@ -85,6 +92,8 @@ function ReportIncludes({ mode, recommended }: { mode: AssessTrack; recommended:
 }
 
 export const AssessWizardScreen: React.FC<AssessWizardScreenProps> = ({
+  header,
+  notice,
   mode,
   onComplete,
   onSwitchTrack,
@@ -95,30 +104,62 @@ export const AssessWizardScreen: React.FC<AssessWizardScreenProps> = ({
   searchParams,
   setSearchParams,
 }) => {
+  const phone = useIsMobileShell()
+  const tabs = trackTabs(recommendedMode)
   const flow = useAssessFlow({ mode, onLastStep: onComplete, searchParams, setSearchParams })
+  const sections: ShapeSection[] = [
+    {
+      id: 'track-report',
+      title: 'What this track gives you',
+      summary: `The report sections the ${TRACK_INFO[mode].label.toLowerCase()} fills`,
+      count: `${TRACK_INFO[mode].count} questions`,
+      content: <ReportIncludes mode={mode} />,
+    },
+    ...(offer
+      ? [
+          {
+            id: 'reference-estates',
+            title: 'No estate of your own to describe?',
+            summary: 'Assess a documented example organisation instead',
+            content: offer,
+          },
+        ]
+      : []),
+  ]
 
   return (
-    <div className="flex flex-col gap-3">
-      <PageTabBar
-        label="Assessment track"
-        tabs={TRACK_TABS}
-        value={mode}
-        onChange={(slug) => onSwitchTrack(slug as AssessTrack)}
-      />
-      <Expander title="Your report includes">
-        <ReportIncludes mode={mode} recommended={recommendedMode === mode} />
-      </Expander>
-      {offer}
-      <PageSection title={`Step ${flow.stepIdx + 1} of ${flow.total}`}>
-        <StickerCard className="flex min-w-0 flex-col gap-3 p-4 sm:p-5">
-          <AssessQuestionPane
-            flow={flow}
-            header={<AssessStepRail flow={flow} />}
-            onSaveEdit={onSaveEdit}
-            onCancelEdit={onCancelEdit}
+    <StepPage
+      header={header}
+      notice={notice}
+      tabs={
+        <>
+          <PageTabBar
+            label="Assessment track"
+            tabs={phone ? tabs.map((tab) => ({ ...tab, note: undefined })) : tabs}
+            value={mode}
+            onChange={(slug) => onSwitchTrack(slug as AssessTrack)}
           />
-        </StickerCard>
-      </PageSection>
-    </div>
+          {phone && (
+            <p className="type-small text-muted-foreground">
+              {TRACK_INFO[mode].count} questions · ~{TRACK_INFO[mode].minutes} min
+              {recommendedMode && ` · Recommended for you: ${TRACK_INFO[recommendedMode].label}`}
+            </p>
+          )}
+        </>
+      }
+      step={
+        <PageSection title={`Step ${flow.stepIdx + 1} of ${flow.total}`}>
+          <StickerCard className="flex min-w-0 flex-col gap-3 p-4 sm:p-5">
+            <AssessQuestionPane
+              flow={flow}
+              header={<AssessStepRail flow={flow} />}
+              onSaveEdit={onSaveEdit}
+              onCancelEdit={onCancelEdit}
+            />
+          </StickerCard>
+        </PageSection>
+      }
+      sections={sections}
+    />
   )
 }

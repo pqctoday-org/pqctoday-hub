@@ -516,12 +516,30 @@ export const QuizModule: React.FC = () => {
     handleStart,
   ])
 
+  const noMatchNotice = showNoMatch ? (
+    <NoMatchingQuestions
+      topics={noMatchTopics}
+      difficulties={selectedDifficulties}
+      industry={industryFilter}
+      roleLabel={persona?.label}
+      allRoles={allRoles}
+      onBroadenDifficulty={
+        selectedDifficulties.length < ALL_DIFFICULTIES.length ? handleBroadenDifficulty : undefined
+      }
+      onClearIndustry={industryFilter ? handleClearIndustry : undefined}
+      onShowAllRoles={widenToAllRolesHelps ? handleShowAllRoles : undefined}
+      onBack={isMobileShell ? () => navigate(-1) : undefined}
+    />
+  ) : null
+
   const introElement = (
     <QuizIntro
+      noticeNote={noMatchNotice}
       previousScores={previousScores}
       onStart={handleStart}
       quizMetadata={quizMetadata}
       totalPoolSize={filteredQuestions.length}
+      initialTimeMinutes={requestedTopics?.length ? 45 : 15}
       quickPoolSize={
         filteredQuestions.filter((q) => q.quizMode === 'quick' || q.quizMode === 'both').length
       }
@@ -550,22 +568,6 @@ export const QuizModule: React.FC = () => {
       }}
     />
   )
-
-  const noMatchNotice = showNoMatch ? (
-    <NoMatchingQuestions
-      topics={noMatchTopics}
-      difficulties={selectedDifficulties}
-      industry={industryFilter}
-      roleLabel={persona?.label}
-      allRoles={allRoles}
-      onBroadenDifficulty={
-        selectedDifficulties.length < ALL_DIFFICULTIES.length ? handleBroadenDifficulty : undefined
-      }
-      onClearIndustry={industryFilter ? handleClearIndustry : undefined}
-      onShowAllRoles={widenToAllRolesHelps ? handleShowAllRoles : undefined}
-      onBack={isMobileShell ? () => navigate(-1) : undefined}
-    />
-  ) : null
 
   if (isMobileShell) {
     const baseTitle = checkpointState?.checkpointLabel ?? persona?.label ?? 'Quiz'
@@ -660,7 +662,6 @@ export const QuizModule: React.FC = () => {
 
   return (
     <div className="w-full">
-      {view === 'intro' && noMatchNotice && <div className="mb-6">{noMatchNotice}</div>}
       {view === 'intro' && introElement}
       {view === 'quiz' && (
         <QuizWizard questions={quizQuestions} onComplete={handleComplete} onExit={handleExitQuiz} />

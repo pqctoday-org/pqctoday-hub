@@ -10,10 +10,15 @@ import { Expander } from '@/components/grammar'
 
 interface AssessAssistStripProps {
   why: string
+  /** The line that says what the question is for; it sits in the disclosure with the reason. */
+  lead?: string
 }
 
-export const AssessAssistStrip: React.FC<AssessAssistStripProps> = ({ why }) => (
-  <Expander title="Why we ask">
-    <p className="type-small text-muted-foreground">{why}</p>
+export const AssessAssistStrip: React.FC<AssessAssistStripProps> = ({ why, lead }) => (
+  <Expander title="Why we ask" compact>
+    <div className="flex flex-col gap-1.5">
+      {lead && <p className="type-small text-muted-foreground">{lead}</p>}
+      <p className="type-small text-muted-foreground">{why}</p>
+    </div>
   </Expander>
 )

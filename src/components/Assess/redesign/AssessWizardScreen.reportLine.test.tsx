@@ -18,14 +18,18 @@ vi.mock('./reportContract', () => ({
 
 beforeEach(() => useAssessmentStore.getState().reset())
 
-const renderScreen = (mode: 'quick' | 'comprehensive') =>
-  render(
+const renderScreen = (mode: 'quick' | 'comprehensive', open = true) => {
+  const view = render(
     <MemoryRouter>
       <AssessWizardScreen mode={mode} onComplete={vi.fn()} onSwitchTrack={vi.fn()} />
     </MemoryRouter>
   )
+  // The track's report is a closed section after the step; its content mounts when it opens.
+  if (open) fireEvent.click(screen.getByRole('button', { name: /What this track gives you/ }))
+  return view
+}
 
-describe('AssessWizardScreen "Your report includes" line', () => {
+describe('AssessWizardScreen "What this track gives you" section', () => {
   it('names the locked sections and the extra-question count from the shared contracts', () => {
     renderScreen('quick')
     const extra = RENDER_ORDER_FULL.length - RENDER_ORDER_QUICK.length
@@ -41,11 +45,10 @@ describe('AssessWizardScreen "Your report includes" line', () => {
     )
   })
 
-  it('keeps the line closed until it is opened', () => {
-    renderScreen('quick')
-    const toggle = screen.getByRole('button', { name: 'Your report includes' })
+  it('keeps the section closed until it is opened', () => {
+    renderScreen('quick', false)
+    const toggle = screen.getByRole('button', { name: /What this track gives you/ })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByText(/to unlock/i)).not.toBeVisible()
     fireEvent.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText(/to unlock/i)).toBeVisible()
