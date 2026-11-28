@@ -1,3 +1,4 @@
+import { markSampleReport } from '@/components/PKILearning/common/executive/toolSamples'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
@@ -851,7 +852,7 @@ export const MTINegotiator: React.FC = () => {
   const handleExport = useCallback(
     (data: Record<string, Record<string, string | string[]>>) => {
       const protocol = (data.protocolAudience?.protocol as string) || 'TLS 1.3'
-      const markdown = renderMTIMarkdown(data)
+      const markdown = markSampleReport(data, renderMTIMarkdown(data))
       addExecutiveDocument({
         id: `mti-negotiator-${Date.now()}`,
         moduleId: 'crypto-mgmt-modernization',

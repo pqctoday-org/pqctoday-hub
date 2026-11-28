@@ -109,3 +109,8 @@ export function policySample(sector: string, organization: string): ArtifactForm
 }
 
 export const GENERAL_POLICY_SAMPLE = policySample('general', 'mid-size technology company (US)')
+
+/** Carry an explicitly loaded example through downloads and saved worksheet inputs. */
+export function markSampleReport(data: ArtifactFormData, markdown: string): string {
+  return data.__worksheet?.source === 'sample' ? 'Sample data\n\n' + markdown : markdown
+}

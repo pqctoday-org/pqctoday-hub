@@ -37,6 +37,7 @@ import { findUnresolvedPlaceholders } from '@/utils/unresolvedPlaceholders'
 import { CitedText } from '@/components/common/CitedText'
 import { formatDateStamp } from '@/lib/format'
 import { copyToClipboard } from '@/utils/clipboard'
+import { markSampleReport } from './toolSamples'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { withEducationNoticeMarkdown } from '@/data/educationNotice'
 
@@ -164,10 +165,10 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
           saved ?? demo ?? field.defaultValue ?? (field.type === 'checklist' ? [] : '')
       }
     }
+    if (initialData?.__worksheet?.source === 'sample') initial.__worksheet = { source: 'sample' }
     return initial
   })
 
-  const [sampleLoaded, setSampleLoaded] = useState(false)
   // A sample or an empty form owns its values. Never mix it with stored reader inputs.
   function replaceWithExample(example?: ArtifactFormData) {
     const next: ArtifactFormData = {}
@@ -178,8 +179,8 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
           example?.[section.id]?.[field.id] ?? (field.type === 'checklist' ? [] : '')
       }
     }
+    if (example) next.__worksheet = { source: 'sample' }
     setInternalFormData(next)
-    setSampleLoaded(Boolean(example))
   }
 
   // "Seed from my assessment": every field back at the default the sections now carry, which the
@@ -193,7 +194,6 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
         next[section.id][field.id] = field.defaultValue ?? (field.type === 'checklist' ? [] : '')
     }
     setInternalFormData(next)
-    setSampleLoaded(false)
   }, [sections])
   useToolStart({
     loadSample: sampleFill && !controlledForm ? () => replaceWithExample(sampleFill) : undefined,
@@ -339,7 +339,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   }, [cancelPendingAutoSave, handleExport])
 
   const exportMarkdown = useMemo(() => {
-    if (renderPreview) return renderPreview(formData)
+    if (renderPreview) return markSampleReport(formData, renderPreview(formData))
 
     let md = `# ${title}\n\n`
     if (description) md += `${description}\n\n`
@@ -363,7 +363,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
         }
       }
     }
-    return md
+    return markSampleReport(formData, md)
   }, [formData, title, description, sections, renderPreview])
 
   const exportCsv = useMemo(
@@ -567,7 +567,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
 
   return (
     <div className="space-y-6">
-      {sampleLoaded && (
+      {formData.__worksheet?.source === 'sample' && (
         <PreFilledBanner summary="Sample data" onClear={() => replaceWithExample()} />
       )}
       {unresolved.length > 0 && (

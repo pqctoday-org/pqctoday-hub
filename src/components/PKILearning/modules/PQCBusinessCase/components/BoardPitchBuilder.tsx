@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { BOARD_PITCH_SAMPLE } from '@/components/PKILearning/common/executive/toolSamples'
+import {
+  markSampleReport,
+  BOARD_PITCH_SAMPLE,
+} from '@/components/PKILearning/common/executive/toolSamples'
 import React, { useCallback, useMemo, useState } from 'react'
 import { FileText, ExternalLink } from 'lucide-react'
 import { Link } from 'react-router'
@@ -230,7 +233,7 @@ export const BoardPitchBuilder: React.FC<BoardPitchBuilderProps> = ({
 
   const handleExport = useCallback(
     (formData: FormData) => {
-      const markdown = renderPreviewBound(formData)
+      const markdown = markSampleReport(formData, renderPreviewBound(formData))
       addExecutiveDocument({
         id: `board-pitch-${selectedPersona ?? 'default'}-${Date.now()}`,
         moduleId: MODULE_ID,

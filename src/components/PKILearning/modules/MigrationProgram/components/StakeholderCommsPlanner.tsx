@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { STAKEHOLDER_COMMS_SAMPLE } from '@/components/PKILearning/common/executive/toolSamples'
+import {
+  markSampleReport,
+  STAKEHOLDER_COMMS_SAMPLE,
+} from '@/components/PKILearning/common/executive/toolSamples'
 import React, { useCallback, useMemo, useState } from 'react'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
@@ -411,7 +414,7 @@ export const StakeholderCommsPlanner: React.FC<StakeholderCommsPlannerProps> = (
 
   const handleExport = useCallback(
     (data: CommsFormData) => {
-      const markdown = renderCommsPreview(data)
+      const markdown = markSampleReport(data, renderCommsPreview(data))
       addExecutiveDocument({
         id: `stakeholder-comms-${Date.now()}`,
         moduleId: MODULE_ID,

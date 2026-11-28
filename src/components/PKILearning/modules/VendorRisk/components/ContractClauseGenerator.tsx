@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
+import { markSampleReport } from '@/components/PKILearning/common/executive/toolSamples'
 import React, { useCallback } from 'react'
 import { ArtifactBuilder } from '../../../common/executive'
 import type { ArtifactSection } from '../../../common/executive'
@@ -445,7 +446,7 @@ export const ContractClauseGenerator: React.FC<ContractClauseGeneratorProps> = (
 
   const handleExport = useCallback(
     (data: Record<string, Record<string, string | string[]>>) => {
-      const md = renderContractPreview(data)
+      const md = markSampleReport(data, renderContractPreview(data))
       addExecutiveDocument({
         id: `contract-clause-${Date.now()}`,
         moduleId: MODULE_ID,

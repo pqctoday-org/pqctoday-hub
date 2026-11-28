@@ -8,7 +8,10 @@
  * from inventory + constraint inputs, and emits an editable migration plan
  * markdown document grounded in NIST CSWP 39 §3.2.4 and Fig.1.
  */
-import { HYBRID_TRANSITION_SAMPLE } from '@/components/PKILearning/common/executive/toolSamples'
+import {
+  markSampleReport,
+  HYBRID_TRANSITION_SAMPLE,
+} from '@/components/PKILearning/common/executive/toolSamples'
 import React, { useCallback, useMemo } from 'react'
 import { GitBranch, ShieldCheck, ArrowRight } from 'lucide-react'
 import { ArtifactBuilder } from '@/components/PKILearning/common/executive'
@@ -771,7 +774,7 @@ export const HybridTransitionPlanner: React.FC = () => {
   const handleExport = useCallback(
     (data: Record<string, Record<string, string | string[]>>) => {
       const protocol = (data.inventory?.protocol as string) || 'TLS 1.3'
-      const markdown = renderHybridTransitionMarkdown(data)
+      const markdown = markSampleReport(data, renderHybridTransitionMarkdown(data))
       addExecutiveDocument({
         id: `hybrid-transition-${Date.now()}`,
         moduleId: 'crypto-mgmt-modernization',
