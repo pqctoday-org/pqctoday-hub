@@ -112,8 +112,10 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByRole('heading', { level: 1, name: 'PQC Knowledge Quiz' })).toBeVisible(
         { timeout: 30_000 }
       )
+      // The quiz names its question source and when it was updated in the notice line (page
+      // mockup, 4.229) in place of the old "Data source: …" line.
       await expect(
-        page.getByText(/^Data source: .+ · updated \d{1,2} [A-Z][a-z]{2} \d{4}$/)
+        page.getByText(/^About this content: questions from \S.* · updated \S.*\.$/)
       ).toBeVisible()
       await expect(page.getByRole('button', { name: /Start Quiz/i })).toHaveCount(0)
       while ((await page.getByRole('button', { name: 'Start', exact: true }).count()) === 0) {
@@ -121,24 +123,22 @@ for (const theme of ['light', 'dark'] as const) {
         await page.getByRole('button', { name: 'Continue' }).click()
       }
       await expect(page.getByRole('button', { name: 'Start', exact: true })).toHaveCount(1)
-      // The Topics step fits one screen: the topic cards scroll in their own region, so the
-      // question, the cards and the buttons together are no taller than the window.
+      // The Topics step fits one screen: the setup panel (question, choices and buttons) is no
+      // taller than the window. The topic cards sit in their own Topics grid under the panel
+      // (decision 88), and the panel's "Choose topics" brings that grid into view.
       const fit = await page.evaluate(() => {
-        const block = [...document.querySelectorAll('section')].find((s) =>
-          s.querySelector('[data-wizard-scroll]')
-        )
-        const region = block?.querySelector('[data-wizard-scroll]')
+        const panel = document.querySelector('[data-wizard-panel]')
         return {
-          block: Math.round(block?.getBoundingClientRect().height ?? 0),
+          panel: Math.round(panel?.getBoundingClientRect().height ?? 0),
           view: window.innerHeight,
-          cards: region ? region.querySelectorAll('button[aria-pressed]').length : 0,
-          scrolls: region ? region.scrollHeight > region.clientHeight : false,
         }
       })
-      expect(fit.block).toBeGreaterThan(0)
-      expect(fit.block).toBeLessThanOrEqual(fit.view)
-      expect(fit.cards).toBeGreaterThan(20)
-      expect(fit.scrolls).toBe(true)
+      expect(fit.panel).toBeGreaterThan(0)
+      expect(fit.panel).toBeLessThanOrEqual(fit.view)
+      const topics = page.getByRole('region', { name: 'Topics', exact: true })
+      expect(await topics.getByRole('button', { name: /^Add topic: / }).count()).toBeGreaterThan(20)
+      await page.getByRole('button', { name: 'Choose topics ›' }).click()
+      await expect(topics).toBeInViewport()
       await page.getByRole('button', { name: 'Start', exact: true }).click()
       await expect(page.getByLabel('Check yourself')).toHaveCount(1)
       await noSeriousViolations(page)

@@ -258,7 +258,11 @@ export const ProviderPatternWorkshop: React.FC = () => {
         {examples.map((ex) => {
           const api = CRYPTO_APIS.find((a) => a.id === ex.apiId)
           return (
-            <div key={`${ex.apiId}-${ex.operation}`} className="glass-panel overflow-hidden">
+            // Bouncy Castle has a Java and a C# key generation example: the language keeps the key unique.
+            <div
+              key={`${ex.apiId}-${ex.operation}-${ex.language}`}
+              className="glass-panel overflow-hidden"
+            >
               <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-muted/30">
                 <span className="font-semibold text-foreground">{api?.name ?? ex.apiId}</span>
                 <span className="text-xs px-2 py-0.5 rounded border border-border text-muted-foreground">
