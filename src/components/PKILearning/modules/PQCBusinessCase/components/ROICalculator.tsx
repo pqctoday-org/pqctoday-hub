@@ -62,6 +62,7 @@ import {
   PickerField,
   SetupSheet,
   StatTiles,
+  Expander,
 } from '@/components/grammar'
 import { ORG_SIZE_TIER_OPTIONS, orgSizeTierLabel } from '@/data/orgSizeTiers'
 
@@ -528,6 +529,41 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
   const primaryTornadoColor = 'hsl(var(--primary))'
   const destructiveTornadoColor = 'hsl(var(--destructive))'
 
+  const summaryTiles = [
+    {
+      id: 'total-cost',
+      label: `Total Cost (${formatDuration(assumptions.horizonYears, 'yr')})`,
+      value: formatCurrency(financials.totalCost),
+      hint: `Capex ${formatCurrency(financials.totalMigrationCost)} + Opex ${formatCurrency(
+        financials.annualOpex * assumptions.horizonYears
+      )}`,
+      origin: { word: 'Model' },
+    },
+    {
+      id: 'cost-of-inaction',
+      label: `Cost of Inaction (${formatDuration(assumptions.horizonYears, 'yr')})`,
+      value: formatCurrency(costOfInaction),
+      hint: 'Expected breach + compliance exposure',
+      origin: { word: 'Model' },
+    },
+    {
+      id: 'npv',
+      label: `NPV @ ${assumptions.discountRatePct}%`,
+      value: formatCurrency(financials.npv ?? 0),
+      hint: `${formatDuration(assumptions.horizonYears, 'yr')} ROI: ${formatPercent(financials.roiPercent)}`,
+      origin: { word: 'Model' },
+    },
+    {
+      id: 'payback',
+      label: 'Payback Period',
+      value: isFinite(financials.paybackMonths)
+        ? formatDuration(Math.round(financials.paybackMonths), 'mo')
+        : 'N/A',
+      hint: 'Capex recoup from net benefit',
+      origin: { word: 'Model' },
+    },
+  ] satisfies React.ComponentProps<typeof StatTiles>['tiles']
+
   return (
     <div className="space-y-6">
       {/* Intended audience banner */}
@@ -584,43 +620,17 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
         })()}
 
       {/* Financial summary: every number says where it came from. */}
-      <StatTiles
-        title="Financial summary"
-        tiles={[
-          {
-            id: 'total-cost',
-            label: `Total Cost (${formatDuration(assumptions.horizonYears, 'yr')})`,
-            value: formatCurrency(financials.totalCost),
-            hint: `Capex ${formatCurrency(financials.totalMigrationCost)} + Opex ${formatCurrency(
-              financials.annualOpex * assumptions.horizonYears
-            )}`,
-            origin: { word: 'Model' },
-          },
-          {
-            id: 'cost-of-inaction',
-            label: `Cost of Inaction (${formatDuration(assumptions.horizonYears, 'yr')})`,
-            value: formatCurrency(costOfInaction),
-            hint: 'Expected breach + compliance exposure',
-            origin: { word: 'Model' },
-          },
-          {
-            id: 'npv',
-            label: `NPV @ ${assumptions.discountRatePct}%`,
-            value: formatCurrency(financials.npv ?? 0),
-            hint: `${formatDuration(assumptions.horizonYears, 'yr')} ROI: ${formatPercent(financials.roiPercent)}`,
-            origin: { word: 'Model' },
-          },
-          {
-            id: 'payback',
-            label: 'Payback Period',
-            value: isFinite(financials.paybackMonths)
-              ? formatDuration(Math.round(financials.paybackMonths), 'mo')
-              : 'N/A',
-            hint: 'Capex recoup from net benefit',
-            origin: { word: 'Model' },
-          },
-        ]}
-      />
+      <StatTiles title="Financial summary" tiles={summaryTiles} />
+      <Expander title="What the figures include" className="md:hidden">
+        <dl className="space-y-2">
+          {summaryTiles.map((tile) => (
+            <div key={tile.id}>
+              <dt className="type-small font-semibold">{tile.label}</dt>
+              <dd className="type-small">{tile.hint}</dd>
+            </div>
+          ))}
+        </dl>
+      </Expander>
 
       <p className="text-xs text-muted-foreground">
         {productCountScopeNote(assumptions.productsSource)} {COMPARISON_SCOPE_NOTE}

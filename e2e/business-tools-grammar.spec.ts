@@ -140,19 +140,38 @@ for (const model of modelStarts) {
         ? page.getByRole('spinbutton', { name: 'CRQC planning year (scenario)', exact: true })
         : model.slug === 'skills-team-plan'
           ? page.getByRole('spinbutton', { name: 'Estate-size estimate', exact: true })
-          : model.slug === 'infra-modernization-planner'
-            ? page.getByRole('spinbutton', { name: 'Root CA lifetime (years)' })
-            : model.slug === 'cost-model-explorer'
-              ? page.getByRole('spinbutton', { name: 'Systems in scope', exact: true })
-              : page.locator('form [name="initialValue"]')
-    await expect(input).toHaveValue('')
-    if (model.slug === 'breach-simulator') await input.selectOption(model.value)
-    else await input.fill(model.value)
+          : model.slug === 'breach-simulator'
+            ? page.getByRole('button', { name: 'Industry', exact: true })
+            : model.slug === 'cost-of-inaction'
+              ? page.getByRole('spinbutton', { name: 'Migration delay', exact: true })
+              : model.slug === 'cost-model-explorer'
+                ? page.getByRole('spinbutton', { name: 'Systems in scope', exact: true })
+                : model.slug === 'infra-modernization-planner'
+                  ? page.getByRole('spinbutton', { name: 'Root CA lifetime (years)' })
+                  : page.locator('form [name="initialValue"]')
+    if (model.slug === 'breach-simulator') {
+      await input.click()
+      await page.getByRole('option', { name: model.value, exact: true }).click()
+    } else {
+      await expect(input).toHaveValue('')
+      await input.fill(model.value)
+    }
     if (model.slug === 'roi-calculator') {
       await page
         .getByRole('spinbutton', { name: 'Annual opex (% of capex)', exact: true })
         .fill('0')
       await page.getByRole('spinbutton', { name: 'Capex per product', exact: true }).fill('80000')
+      await page
+        .getByRole('spinbutton', { name: 'Applicable frameworks (scenario count)', exact: true })
+        .fill('1')
+      await page
+        .getByRole('spinbutton', {
+          name: 'Penalty per incident (illustrative amount)',
+          exact: true,
+        })
+        .fill('500000')
+      await page.getByRole('spinbutton', { name: 'Planning horizon', exact: true }).fill('7')
+      await page.getByRole('spinbutton', { name: 'Discount rate (WACC)', exact: true }).fill('12')
     }
     if (model.slug === 'cost-model-explorer') {
       await page
@@ -160,7 +179,9 @@ for (const model of modelStarts) {
         .fill('1.8')
       await page.getByRole('spinbutton', { name: 'Planning horizon', exact: true }).fill('8')
     }
-    await page.getByRole('button', { name: /Use (?:this input|these inputs)/ }).click()
+    await page
+      .getByRole('button', { name: /Use (?:this input|these inputs|these lifetimes)/ })
+      .click()
     await exports.first().getByRole('button', { name: 'Save', exact: true }).click()
     const savedValue = () =>
       page.evaluate(({ type, field }) => {

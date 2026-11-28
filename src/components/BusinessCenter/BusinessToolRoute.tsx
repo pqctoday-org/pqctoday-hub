@@ -46,7 +46,11 @@ import { businessToolsBackHref } from './lib/businessToolsBackLink'
 import { withFinalStop } from '@/utils/finalStop'
 import { businessCheckQuestions } from './lib/businessCheckQuestions'
 import { ToolSeedContext, useToolSeedStore } from './lib/toolSeedContext'
-import { BlankModelInputs, type ModelAssumptions } from './widgets/BlankModelInputs'
+import {
+  BlankModelInputs,
+  supportsBlankModel,
+  type ModelAssumptions,
+} from './widgets/BlankModelInputs'
 import { WorkedExampleText } from './lib/workedExampleText'
 import { businessToolRelations } from '@/data/toolRelations'
 import { getBusinessCapabilityChecklist } from '@/data/businessCapabilityChecklists'
@@ -151,8 +155,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
   const loadSample = seedStore.starts.find((s) => s.loadSample)?.loadSample
   const seedFromAssessment = seedStore.starts.find((s) => s.seedFromAssessment)?.seedFromAssessment
   const seedNote = seedStore.starts.find((s) => s.seedFromAssessment)?.seedNote
-  const modelCanBeEmpty =
-    tool.archetype === 'scenarioModel' || tool.id === 'infra-modernization-planner'
+  const modelCanBeEmpty = supportsBlankModel(tool.id)
   const clearModel = () =>
     setBlankModel({ assessment: Boolean(seedFromAssessment), note: seedNote })
   const startModel = (method: 'loadSample' | 'seedFromAssessment') => {
