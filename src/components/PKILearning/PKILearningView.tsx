@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { Suspense, useEffect, useRef, useState, type ComponentType } from 'react'
+import { LearningActivityBoundary } from './LearningActivityBoundary'
+import React, { useEffect, useRef, useState, type ComponentType } from 'react'
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router'
 import { LearnRedesignView } from './redesign/LearnRedesignView'
 import { ArrowLeft } from 'lucide-react'
@@ -223,15 +224,10 @@ export const PKILearningView: React.FC = () => {
           {isCuriousMode && showSidebar ? (
             <CuriousModuleView moduleId={moduleId} />
           ) : (
-            <Suspense
-              fallback={
-                <div className="flex h-64 w-full items-center justify-center">
-                  <div className="flex flex-col items-center gap-4">
-                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-                    <p className="text-muted-foreground">Loading Module...</p>
-                  </div>
-                </div>
-              }
+            <LearningActivityBoundary
+              key={moduleId}
+              activity={moduleId === 'quiz' ? 'quiz' : moduleMeta ? 'lesson' : undefined}
+              title={moduleId === 'quiz' ? 'PQC Knowledge Quiz' : (moduleMeta?.title ?? 'Learn')}
             >
               <WorkshopEvidenceNavigation.Provider
                 value={showSidebar && !isEmbed && moduleMeta ? openWorksheet : null}
@@ -275,7 +271,7 @@ export const PKILearningView: React.FC = () => {
                   <Route path="common-ground" element={<CommonGroundPath />} />
                 </Routes>
               </WorkshopEvidenceNavigation.Provider>
-            </Suspense>
+            </LearningActivityBoundary>
           )}
           {showSidebar && !isEmbed && (
             <ProductionCapabilityChecklist

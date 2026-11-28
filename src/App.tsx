@@ -20,6 +20,7 @@ import {
   SimulationRouteBoundary,
   SimulationRouteLoading,
 } from './components/Simulation/SimulationRouteLoading'
+import { LearningActivityBoundary } from './components/PKILearning/LearningActivityBoundary'
 import { ReadingRouteLoading } from './components/ReadingRouteLoading'
 import { ExploreRouteLoading } from './components/Explore/ExploreRouteLoading'
 import { LearnRouteBoundary } from './components/PKILearning/LearnRouteBoundary'
@@ -442,9 +443,9 @@ function App() {
       <Route
         path="assess"
         element={
-          <ErrorBoundary>
+          <LearningActivityBoundary activity="assessment" title="PQC Risk Assessment">
             <AssessViewRedesign />
-          </ErrorBoundary>
+          </LearningActivityBoundary>
         }
       />
       <Route
