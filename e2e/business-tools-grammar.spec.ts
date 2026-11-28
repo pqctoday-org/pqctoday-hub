@@ -122,9 +122,9 @@ const modelStarts = [
   { slug: 'skills-team-plan', value: '778', type: 'skills-team-plan', field: 'estateInstances' },
   {
     slug: 'infra-modernization-planner',
-    value: 'Reader-owned HSM',
+    value: '13',
     type: 'infra-modernization-plan',
-    field: 'hsmInventory',
+    field: 'rootCaYears',
   },
 ]
 for (const model of modelStarts) {
@@ -136,9 +136,13 @@ for (const model of modelStarts) {
     const exports = page.locator('[data-slot-part="export-bar"]')
     await expect(exports.first().getByRole('button', { name: 'Save', exact: true })).toBeDisabled()
     const input =
-      model.slug === 'cost-model-explorer'
-        ? page.getByRole('spinbutton', { name: 'Systems in scope', exact: true })
-        : page.locator('form [name="initialValue"]')
+      model.slug === 'skills-team-plan'
+        ? page.getByRole('spinbutton', { name: 'Estate-size estimate', exact: true })
+        : model.slug === 'infra-modernization-planner'
+          ? page.getByRole('spinbutton', { name: 'Root CA lifetime (years)' })
+          : model.slug === 'cost-model-explorer'
+            ? page.getByRole('spinbutton', { name: 'Systems in scope', exact: true })
+            : page.locator('form [name="initialValue"]')
     await expect(input).toHaveValue('')
     if (model.slug === 'breach-simulator') await input.selectOption(model.value)
     else await input.fill(model.value)

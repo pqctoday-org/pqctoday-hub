@@ -77,6 +77,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
   const [blankModel, setBlankModel] = useState<{ assessment: boolean; note?: string } | null>(null)
   const [initialModelInput, setInitialModelInput] = useState<string>()
   const [initialAssumptions, setInitialAssumptions] = useState<ModelAssumptions>()
+  const [initialChoices, setInitialChoices] = useState<Record<string, string>>()
   const [initialTier, setInitialTier] = useState<string>()
   const pendingStart = useRef<'loadSample' | 'seedFromAssessment' | null>(null)
   useEffect(() => {
@@ -156,6 +157,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
     setBlankModel({ assessment: Boolean(seedFromAssessment), note: seedNote })
   const startModel = (method: 'loadSample' | 'seedFromAssessment') => {
     setInitialAssumptions(undefined)
+    setInitialChoices(undefined)
     setInitialTier(undefined)
     setInitialModelInput(undefined)
     pendingStart.current = method
@@ -433,7 +435,8 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
                       assessmentReady={assessmentReady}
                     />
                   }
-                  onStart={(value, assumptions, tier) => {
+                  onStart={(value, assumptions, tier, choices) => {
+                    setInitialChoices(choices)
                     setInitialAssumptions(assumptions)
                     setInitialTier(tier)
                     setInitialModelInput(value)
@@ -467,6 +470,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
                           initialModelInput={initialModelInput}
                           initialAssumptions={initialAssumptions}
                           initialTier={initialTier}
+                          initialChoices={initialChoices}
                         />
                       </ScenarioComparisonProvider>
                     )}
