@@ -106,12 +106,18 @@ test('START OVER clears the assessment and re-locks the sim', async ({ page }) =
   // not exist (see SimulationView.test.tsx, "renders the require-assessment
   // gate"). The proof the sim re-locked is the entry <h1> plus its
   // "Start the assessment" link to /assess, and no End Quarter control.
+  // 4.229 rebuilt that entry screen as the grammar start picker: the one page title
+  // is now "Mission Control", the "Practise on a sample organization…" line is its
+  // summary, and the start choices sit in a "Choose how to start" block.
+  await expect(page.getByRole('heading', { level: 1, name: 'Mission Control' })).toBeVisible({
+    timeout: 15_000,
+  })
   await expect(
-    page.getByRole('heading', {
-      name: /Practise on a sample organization, or run it on your own/i,
-    })
-  ).toBeVisible({ timeout: 15_000 })
-  await expect(page.getByRole('link', { name: /Start the assessment/i })).toHaveAttribute(
+    page.getByText(/^Practise on a sample organization, or run it on your own$/i)
+  ).toBeVisible()
+  const start = page.getByRole('region', { name: 'Choose how to start' })
+  await expect(start).toBeVisible()
+  await expect(start.getByRole('link', { name: /Start the assessment/i })).toHaveAttribute(
     'href',
     '/assess'
   )
