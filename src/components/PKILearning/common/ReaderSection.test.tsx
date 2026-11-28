@@ -107,7 +107,11 @@ describe('steps cut at the headings of a flat body', () => {
     const strip = screen.getByRole('list', { name: 'Subsections' })
     expect(within(strip).getAllByRole('listitem')).toHaveLength(4)
     expect(screen.getByText('Step 1 of 4')).toBeInTheDocument()
-    expect(within(strip).getByRole('button', { name: /Section title/ })).toBeInTheDocument()
+    // The lead text's step is "Introduction", not the section's own title again.
+    expect(
+      within(strip).getByRole('button', { name: 'Introduction to Section title' })
+    ).toBeInTheDocument()
+    expect(within(strip).queryByRole('button', { name: 'Section title' })).not.toBeInTheDocument()
     // everything stays in the page; only the steps not shown are hidden until found
     expect(screen.getByText('text of two')).toBeInTheDocument()
     expect(hiddenText()).toEqual([
@@ -241,5 +245,137 @@ describe("steps 'auto': decided when the section first draws", () => {
       '/learn/emv-payment-pqc'
     )
     expect(screen.queryByTestId('subsection-steps')).not.toBeInTheDocument()
+  })
+})
+
+describe('a tall section has no two controls with one name', () => {
+  const realRect = HTMLElement.prototype.getBoundingClientRect
+  afterEach(() => {
+    HTMLElement.prototype.getBoundingClientRect = realRect
+  })
+  beforeEach(() => {
+    Element.prototype.scrollIntoView = vi.fn()
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      const tall = this.hasAttribute('data-steps-host')
+      return {
+        top: 0,
+        bottom: 0,
+        left: 0,
+        right: 0,
+        width: 0,
+        x: 0,
+        y: 0,
+        height: tall ? 3000 : 100,
+      } as DOMRect
+    }
+  })
+
+  /** The name a button is announced by: its aria-label, else its text without the hidden marks. */
+  const nameOf = (el: HTMLElement) => {
+    const label = el.getAttribute('aria-label')
+    if (label) return label.replace(/\s+/g, ' ').trim()
+    const copy = el.cloneNode(true) as HTMLElement
+    copy.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove())
+    return (copy.textContent ?? '').replace(/\s+/g, ' ').trim()
+  }
+
+  const expectUniqueNames = (section: HTMLElement) => {
+    const names = within(section)
+      .getAllByRole('button')
+      .map(nameOf)
+      .filter((n) => n !== '')
+    expect(names.length).toBeGreaterThan(3)
+    for (const name of names) {
+      // The accessible-name query is the judge; nameOf only says which name to ask for.
+      expect(within(section).getAllByRole('button', { name }), name).toHaveLength(1)
+    }
+  }
+
+  it('the lead text before the first heading is "Introduction", not the section title again', () => {
+    renderIn(
+      <LearnSection sectionId="pkcs11" title="PKCS#11 v3.2 PQC Mechanisms" icon={null}>
+        <div>
+          <p>lead text</p>
+          <h3>New PQC Key Types</h3>
+          <p>key types</p>
+          <h3>PQC Mechanisms (v3.2)</h3>
+          <p>mechanisms</p>
+        </div>
+      </LearnSection>,
+      '/learn/hsm-pqc'
+    )
+    const section = document.querySelector<HTMLElement>('[data-section-id="pkcs11"]')!
+    const strip = within(section).getByRole('list', { name: 'Subsections' })
+    // Seen as "Introduction"; announced with its section, so two tall sections' Introductions differ.
+    expect(within(strip).getAllByRole('button').map(nameOf)).toEqual([
+      'Introduction to PKCS#11 v3.2 PQC Mechanisms',
+      'New PQC Key Types',
+      'PQC Mechanisms (v3.2)',
+    ])
+    expect(within(strip).getByText('Introduction', { exact: true })).toBeInTheDocument()
+    expect(
+      within(section).getAllByRole('button', { name: 'PKCS#11 v3.2 PQC Mechanisms' })
+    ).toHaveLength(1)
+    expectUniqueNames(section)
+  })
+
+  it('steps whose headings repeat are numbered', () => {
+    renderIn(
+      <LearnSection sectionId="interbank-rails" title="Interbank Rails" icon={null}>
+        <div>
+          <h3>Examples</h3>
+          <p>first</p>
+          <h3>Examples</h3>
+          <p>second</p>
+          <h3>Interbank Rails</h3>
+          <p>third</p>
+        </div>
+      </LearnSection>,
+      '/learn/emv-payment-pqc'
+    )
+    const section = document.querySelector<HTMLElement>('[data-section-id="interbank-rails"]')!
+    const strip = within(section).getByRole('list', { name: 'Subsections' })
+    // A later heading named like the section is numbered; only the lead text is the Introduction.
+    expect(within(strip).getAllByRole('button').map(nameOf)).toEqual([
+      'Examples',
+      'Examples (2)',
+      'Interbank Rails (2)',
+    ])
+    expectUniqueNames(section)
+  })
+
+  it('two tall sections on one page do not share a step name', () => {
+    const lead = (
+      <div>
+        <p>lead text</p>
+        <h3>Examples</h3>
+        <p>first</p>
+        <h3>Limits</h3>
+        <p>second</p>
+      </div>
+    )
+    renderIn(
+      <>
+        <LearnSection sectionId="one" title="Key sizes" icon={null}>
+          {lead}
+        </LearnSection>
+        <LearnSection sectionId="two" title="Signatures" icon={null}>
+          <div>
+            <p>lead text</p>
+            <h3>Rules</h3>
+            <p>first</p>
+            <h3>Notes</h3>
+            <p>second</p>
+          </div>
+        </LearnSection>
+      </>,
+      '/learn/emv-payment-pqc'
+    )
+    const names = screen
+      .getAllByRole('list', { name: 'Subsections' })
+      .flatMap((strip) => within(strip).getAllByRole('button').map(nameOf))
+    expect(names).toContain('Introduction to Key sizes')
+    expect(names).toContain('Introduction to Signatures')
+    expect(new Set(names).size).toBe(names.length)
   })
 })
