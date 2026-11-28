@@ -565,8 +565,8 @@ export const RefreshCycleAlignment: React.FC = () => {
         }}
       >
         <p className="text-sm text-muted-foreground">
-          Save this alignment to your Command Center, or export as markdown / PDF / Word. This is a
-          Phase-4 Activity 4.3 timing worksheet, not evidence of cost avoidance.
+          Save this alignment to your Command Center, or export as Markdown, PDF, Word or CSV. This
+          is a Phase-4 Activity 4.3 timing worksheet, not evidence of cost avoidance.
         </p>
       </ExportableArtifact>
     </div>

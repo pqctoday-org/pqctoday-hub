@@ -531,8 +531,8 @@ export const DataAtRestStrategy: React.FC = () => {
         }}
       >
         <p className="text-sm text-muted-foreground">
-          Save this strategy to your Command Center, or export as markdown / PDF / Word. Record the
-          chosen strategy per store in the CBOM (Applied Quantum Phase 5 Activity 5.6).
+          Save this strategy to your Command Center, or export as Markdown, PDF, Word or CSV. Record
+          the chosen strategy per store in the CBOM (Applied Quantum Phase 5 Activity 5.6).
         </p>
       </ExportableArtifact>
     </div>

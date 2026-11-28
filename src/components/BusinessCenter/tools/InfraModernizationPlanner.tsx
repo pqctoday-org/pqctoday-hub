@@ -643,9 +643,9 @@ export const InfraModernizationPlanner: React.FC = () => {
         }}
       >
         <p className="text-sm text-muted-foreground">
-          Save this plan to your Command Center, or export as markdown / PDF / Word. This is the
-          single Phase-6 deliverable consolidating PKI modernization, the HSM/KMS upgrade schedule,
-          network compatibility, and the capacity plan.
+          Save this plan to your Command Center, or export as Markdown, PDF, Word or CSV. This is
+          the single Phase-6 deliverable consolidating PKI modernization, the HSM/KMS upgrade
+          schedule, network compatibility, and the capacity plan.
         </p>
       </ExportableArtifact>
     </div>
