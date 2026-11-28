@@ -16,6 +16,7 @@ import { useIsBelowLgViewport } from '@/hooks/useIsBelowLgViewport'
 import {
   ARCHETYPE_SLOTS,
   CheckYourself,
+  EmptyState,
   ForYouLine,
   NextCards,
   NoticeLine,
@@ -531,6 +532,9 @@ export function PlaygroundToolFrame({
           origin={originFilter}
           onOriginChange={setOriginFilter}
         />
+        {panelTab === 'keys' && keys.length === 0 && (
+          <EmptyState thing="session keys" reason="not-recorded" />
+        )}
       </div>
     )
     slots.T9 = smallViewport ? (
