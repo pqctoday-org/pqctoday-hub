@@ -37,8 +37,12 @@ test.describe('OpenSSL Studio — PKCS#11 call log', () => {
     // The Studio opens on the Learn tab — the workbench is a sibling tab.
     await page.getByRole('tab', { name: 'Workbench', exact: true }).first().click()
 
-    // openssl.wasm + pkcs11-provider registration is slow on a cold worker.
-    await page.getByRole('button', { name: 'PKCS#11 (HSM)' }).click({ timeout: 60_000 })
+    // openssl.wasm + pkcs11-provider registration is slow on a cold worker. The operations are one
+    // choice group ("Operation"); PKCS#11 (HSM) is one of its choices.
+    await page
+      .getByRole('radiogroup', { name: 'Operation' })
+      .getByRole('radio', { name: 'PKCS#11 (HSM)' })
+      .click({ timeout: 60_000 })
 
     await page
       .getByRole('button', { name: /Generate Key in HSM Token/i })
@@ -70,7 +74,10 @@ test.describe('OpenSSL Studio — PKCS#11 call log', () => {
   test('Token Inventory reads real objects back out of the token', async ({ page }) => {
     await openStudio(page)
     await page.getByRole('tab', { name: 'Workbench', exact: true }).first().click()
-    await page.getByRole('button', { name: 'PKCS#11 (HSM)' }).click({ timeout: 60_000 })
+    await page
+      .getByRole('radiogroup', { name: 'Operation' })
+      .getByRole('radio', { name: 'PKCS#11 (HSM)' })
+      .click({ timeout: 60_000 })
 
     await page
       .getByRole('button', { name: /Generate Key in HSM Token/i })

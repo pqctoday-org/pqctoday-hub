@@ -16,7 +16,8 @@ const A11Y = {
 }
 
 const PAGES = [
-  { name: 'Timeline', path: '/timeline', row: '[data-lane] ol li button', tag: /^TL:/ },
+  // Timeline lists its events as rows under the Countries chart (the rows carry the record tag).
+  { name: 'Timeline', path: '/timeline', row: '[data-record-tag^="TL:"]', tag: /^TL:/ },
   { name: 'Library', path: '/library', row: '[data-record-tag]', tag: /^LIB:/ },
   { name: 'Algorithms', path: '/algorithms?tab=detailed-comparison', row: null, tag: null },
   { name: 'Patents', path: '/patents?tab=explore', row: 'tbody [data-record-tag]', tag: /^PAT:/ },

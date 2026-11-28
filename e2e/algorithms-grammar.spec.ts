@@ -137,8 +137,20 @@ test('Protocol Support: a protocol row opens the viewer and the address holds ?p
 test('Industry Landscape: the chart has "Show as table" with a real table', async ({ page }) => {
   await setup(page, 1440, 900)
   await page.goto('/algorithms?tab=industry-landscape')
+  // Cards first, the chart on demand (owner decision 67): the chart sits in its closed section.
+  await page.getByRole('button', { name: /^Use cases by industry/ }).click()
   await page.getByRole('button', { name: 'Show as table' }).click()
   await expect(page.getByRole('columnheader', { name: 'Use cases' })).toBeVisible()
+  await expect(page.getByRole('columnheader', { name: 'Industry' })).toBeVisible()
+  // One row per industry card above it, plus the header row.
+  const industries = await page.locator('button[data-industry]').count()
+  expect(industries).toBeGreaterThan(0)
+  await expect(
+    page
+      .getByRole('table')
+      .filter({ has: page.getByRole('columnheader', { name: 'Use cases' }) })
+      .getByRole('row')
+  ).toHaveCount(industries + 1)
 })
 
 test('Validation opens one section at a time and ?section names it', async ({ page }) => {

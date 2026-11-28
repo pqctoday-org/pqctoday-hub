@@ -146,8 +146,16 @@ for (const width of [320, 390]) {
       'true',
       { timeout: 20_000 }
     )
-    await page.locator('button[data-industry]').first().click()
-    await expect(page.getByRole('button', { name: /All industries/ })).toBeVisible()
+    const industryCard = page.locator('button[data-industry]').first()
+    const industry = (await industryCard.getAttribute('data-industry')) ?? ''
+    expect(industry).not.toBe('')
+    await industryCard.click()
+    // The industry opens in place: its own "In this industry" tiles and its use cases, with the
+    // industry held in the address (the way back to every industry is the Filters sheet's All).
+    await expect(page.getByRole('region', { name: /^In this industry/ })).toBeVisible()
+    await expect(page.getByRole('region', { name: industry, exact: true })).toBeVisible()
+    expect(new URL(page.url()).searchParams.get('industry')).toBe(industry)
+    await expect(page.getByRole('button', { name: 'Filters (1)' })).toBeVisible()
     const coverageLayout = await page.evaluate(() => {
       const viewportWidth = document.documentElement.clientWidth
       return {

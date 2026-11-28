@@ -210,6 +210,7 @@ export function AlgorithmValidationView({
           tiles={tiles}
         />
       }
+      mainTarget="section-algorithm-validation"
       main={
         <AccordionGroup
           title="Validation checks"

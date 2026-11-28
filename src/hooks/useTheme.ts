@@ -40,14 +40,30 @@ export function useEffectiveTheme(): Theme {
   return hasSetPreference ? theme : system
 }
 
+/** Put the theme in effect on the page root (`light` or `dark`, never both). */
+function applyThemeClass(theme: Theme): void {
+  const root = window.document.documentElement
+  root.classList.remove('light', 'dark')
+  root.classList.add(theme)
+}
+
+/**
+ * Apply the stored (or the device's) theme before the app's first paint. `useTheme` applies it in an
+ * effect, after the app has mounted; without this the page first paints in the light theme for a
+ * dark-theme reader and switches a moment later, while it is already on screen (a flash, and for
+ * that moment light text colours on dark backgrounds).
+ */
+export function applyStartupTheme(): void {
+  const { theme, hasSetPreference } = useThemeStore.getState()
+  applyThemeClass(hasSetPreference ? theme : getSystemTheme())
+}
+
 export function useTheme() {
   const setTheme = useThemeStore((s) => s.setTheme)
   const effectiveTheme = useEffectiveTheme()
 
   useEffect(() => {
-    const root = window.document.documentElement
-    root.classList.remove('light', 'dark')
-    root.classList.add(effectiveTheme)
+    applyThemeClass(effectiveTheme)
   }, [effectiveTheme])
 
   return { theme: effectiveTheme, setTheme }

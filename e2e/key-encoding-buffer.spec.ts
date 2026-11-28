@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect } from './fixtures/blockAnalytics'
 
-for (const [moduleId, section] of [
-  ['hsm-pqc', 'PKCS#11 v3.2 PQC Mechanisms'],
-  ['kms-pqc', ''],
-  ['secure-boot-pqc', 'ML-DSA-65 for Firmware Signature Migration'],
+// `section` opens a closed section; `step` picks the part of a tall, open section (its Subsections
+// strip) that holds the exercise.
+for (const [moduleId, section, step] of [
+  ['hsm-pqc', '', 'PQC Mechanisms (v3.2)'],
+  ['kms-pqc', '', ''],
+  ['secure-boot-pqc', 'ML-DSA-65 for Firmware Signature Migration', ''],
 ]) {
   test(`${moduleId}: measure the RSA encoding and recover from an undersized buffer`, async ({
     page,
@@ -23,6 +25,11 @@ for (const [moduleId, section] of [
     })
     await page.goto(`/learn/${moduleId}?tab=learn`)
     if (section) await page.getByRole('button', { name: section, exact: true }).click()
+    if (step)
+      await page
+        .getByRole('list', { name: 'Subsections' })
+        .getByRole('button', { name: step, exact: true })
+        .click()
     await page.getByText('Measure a public key buffer', { exact: true }).click()
     await page.getByRole('button', { name: 'Generate and measure RSA-2048' }).click()
     await expect(page.getByText('Measured modulus: 256 B.')).toBeVisible()

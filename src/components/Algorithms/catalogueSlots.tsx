@@ -6,7 +6,7 @@
  * the CNSA 2.0 lens and Research needed). On a phone the row is the Filters sheet button and the
  * search, and the sheet holds the same groups.
  */
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import {
   FacetColumn,
   FilterRow,
@@ -49,6 +49,11 @@ export interface CatalogueSlots {
   /** The ONE filter row (desktop) or the Filters sheet button and the search (phone). */
   filters: ReactNode
   activeFilters: { filters: ActiveFilter[]; onClearAll: () => void }
+  /**
+   * Clear filters: every filter off, then focus moves to the search box, so a keyboard reader whose
+   * Clear filters button disappears with the filters is not dropped at the top of the page.
+   */
+  clearFilters: () => void
   /** The left facet column; undefined on a phone (its groups are in the Filters sheet). */
   facets: ReactNode
   /** How many rows each filter value would show (for the At a glance tiles). */
@@ -68,6 +73,11 @@ export function useCatalogueSlots({
   personaDefaults: AlgorithmDefaults
 }): CatalogueSlots {
   const isPhone = useIsMobileShell()
+  const [searchFocusToken, setSearchFocusToken] = useState(0)
+  const clearFilters = () => {
+    x.handleClearAllFilters()
+    setSearchFocusToken((n) => n + 1)
+  }
   const {
     quickView,
     filterCryptoFamily,
@@ -207,6 +217,7 @@ export function useCatalogueSlots({
     onChange: x.handleSearchChange,
     label: 'Search algorithms',
     placeholder: 'Search algorithms',
+    focusToken: searchFocusToken,
   }
   const regionRow = (withSearch: boolean) => (
     <FilterRow
@@ -383,7 +394,7 @@ export function useCatalogueSlots({
         </>
       }
       activeFilterCount={active.length}
-      onClearAll={x.handleClearAllFilters}
+      onClearAll={clearFilters}
     />
   )
 
@@ -407,7 +418,8 @@ export function useCatalogueSlots({
 
   return {
     filters,
-    activeFilters: { filters: active, onClearAll: x.handleClearAllFilters },
+    activeFilters: { filters: active, onClearAll: clearFilters },
+    clearFilters,
     facets: isPhone ? undefined : facetColumn,
     countWith,
     filterState,

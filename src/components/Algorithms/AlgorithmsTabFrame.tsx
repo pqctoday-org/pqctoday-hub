@@ -26,9 +26,20 @@ export type AlgorithmsTabFrameProps = {
   shell?: AlgorithmsShell
   /** A tab's own deep-link note (a link to a protocol that is gone), after the page's notice band. */
   tabNotice?: ReactNode
+  /**
+   * The tab's section anchor (`section-algorithm-<tab>`), put on the main block. Transition Guide
+   * and Detailed Comparison carry theirs on their own tables; the other tabs name theirs here.
+   */
+  mainTarget?: string
 } & Omit<ListPageProps, 'header' | 'notice' | 'tabs' | 'className'>
 
-export function AlgorithmsTabFrame({ shell, tabNotice, ...slots }: AlgorithmsTabFrameProps) {
+export function AlgorithmsTabFrame({
+  shell,
+  tabNotice,
+  mainTarget,
+  main,
+  ...slots
+}: AlgorithmsTabFrameProps) {
   return (
     <ListPage
       header={shell?.header ?? null}
@@ -42,6 +53,16 @@ export function AlgorithmsTabFrame({ shell, tabNotice, ...slots }: AlgorithmsTab
       }
       tabs={shell?.tabs}
       className={shell?.className}
+      main={
+        mainTarget ? (
+          // The same column the shape gives the main block, so the anchor changes no spacing.
+          <div data-workshop-target={mainTarget} className="flex min-w-0 flex-col gap-2">
+            {main}
+          </div>
+        ) : (
+          main
+        )
+      }
       {...slots}
     />
   )
