@@ -57,14 +57,14 @@ export const LogsTab = () => {
               <tbody className="divide-y divide-border">
                 {structuredLogs.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="p-8 text-center text-foreground/20 italic">
+                    <td colSpan={5} className="p-8 text-center text-muted-foreground italic">
                       No operations recorded yet.
                     </td>
                   </tr>
                 ) : (
                   structuredLogs.map((log) => (
                     <tr key={log.id} className="hover:bg-muted/50 transition-colors group">
-                      <td className="p-3 text-foreground/30 text-[10px] whitespace-nowrap align-top hidden sm:table-cell">
+                      <td className="p-3 text-muted-foreground text-[10px] whitespace-nowrap align-top hidden sm:table-cell">
                         {log.timestamp}
                       </td>
                       <td className="p-3 text-xs font-medium text-foreground align-top">
