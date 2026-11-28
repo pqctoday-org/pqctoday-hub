@@ -64,8 +64,9 @@ async function assertCorrectResult(patents: PatentItem[]) {
   expect(link).toHaveAttribute('href', 'https://patents.google.com/patent/US12676741')
   expect(link).toHaveAttribute('target', '_blank')
   expect(link).toHaveAttribute('rel', 'noopener noreferrer')
-  expect(screen.getByText('US12676741')).toBeInTheDocument()
-  expect(screen.queryByText('US US12676741')).not.toBeInTheDocument()
+  const result = link.closest('li')?.querySelector('[data-row-line2]')
+  expect(result).toHaveTextContent(/\bUS12676741\b/)
+  expect(result).not.toHaveTextContent('US US12676741')
   expect(link.getAttribute('href')).not.toContain('/USUS')
 }
 
