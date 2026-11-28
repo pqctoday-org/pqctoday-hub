@@ -587,7 +587,7 @@ export const BusinessToolsGrid = () => {
       }
       filters={filters}
       activeFilters={{ filters: activeFilterChips, onClearAll: resetFilters }}
-      tiles={tiles}
+      tiles={activeFilterChips.length === 0 ? tiles : undefined}
       facets={isMobileShell ? undefined : facetColumn}
       facetsLabel="Filter the tools"
       main={main}

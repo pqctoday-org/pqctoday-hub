@@ -6,6 +6,7 @@ import {
   AccordionGroup,
   EvidenceChip,
   RecordExportBar,
+  type RecordExportBarProps,
   StatTiles,
   slugify,
   useToolUrlParamOrLocal,
@@ -46,6 +47,8 @@ interface OpsChecklistProps {
    *  `useSavedArtifactInputs('<type>')` read-back. Omit to start unchecked
    *  (the pre-existing behavior for callers with no persistence at all). */
   initialCheckedItems?: string[]
+  extraDownloads?: RecordExportBarProps['downloads']
+  onPrint?: () => void
 }
 
 /** Extracted (07192026, Batch 3) so the simulation's real-tool doc generator
@@ -75,6 +78,8 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
   sections,
   onSave,
   initialCheckedItems,
+  extraDownloads = [],
+  onPrint,
 }) => {
   const { selectedPersona } = usePersonaStore()
   const isOps = selectedPersona === 'ops'
@@ -175,10 +180,14 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
             editedSinceSave={editedSince}
             onCopy={handleCopyMarkdown}
             copied={copied}
-            downloads={downloadMenuFormats(undefined, {}).map((d) => ({
-              ...d,
-              onSelect: () => handleDownload(d.id),
-            }))}
+            downloads={[
+              ...downloadMenuFormats(undefined, {}).map((d) => ({
+                ...d,
+                onSelect: () => handleDownload(d.id),
+              })),
+              ...extraDownloads,
+            ]}
+            onPrint={onPrint}
           />
         </div>
       </div>

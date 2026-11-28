@@ -64,7 +64,7 @@ describe('back to the catalogue', () => {
     const raci = BUSINESS_TOOLS.find((t) => t.id === 'raci-builder')!
     fireEvent.click(screen.getAllByRole('link', { name: new RegExp(raci.name) })[0]!)
     expect(screen.getByTestId('url').textContent).toBe('/business/tools/raci-builder')
-    fireEvent.click(screen.getByRole('button', { name: /All Tools/ }))
+    fireEvent.click(screen.getByRole('link', { name: 'Business tools' }))
     expect(screen.getByTestId('url').textContent).toBe(
       '/business/tools?audience=business&group=phase'
     )
@@ -72,7 +72,7 @@ describe('back to the catalogue', () => {
 
   it('goes to the plain catalogue for a deep link', () => {
     renderShell('/business/tools/raci-builder')
-    fireEvent.click(screen.getByRole('button', { name: /All Tools/ }))
+    fireEvent.click(screen.getByRole('link', { name: 'Business tools' }))
     expect(screen.getByTestId('url').textContent).toBe('/business/tools')
   })
 

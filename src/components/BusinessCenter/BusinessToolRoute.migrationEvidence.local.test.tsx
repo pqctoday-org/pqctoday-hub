@@ -85,6 +85,7 @@ describe('migration reference route and actual educational export', () => {
     const intro = screen
       .getByText(/filling this educational checklist does not verify a migration/)
       .closest('p')!
+    fireEvent.click(screen.getByRole('button', { name: /^About this tool/ }))
     const good = screen.getByText('What a good answer looks like:').closest('p')!
     const worked = screen.getByText('Worked example:').closest('p')!
     expect(intro).toHaveTextContent(

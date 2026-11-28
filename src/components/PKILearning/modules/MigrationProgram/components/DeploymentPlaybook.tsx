@@ -15,6 +15,8 @@ import {
   interpretRetirementPacket,
   retirementPacketMarkdown,
 } from './retirementEvidenceSample'
+import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
+import { downloadArtifact } from '@/components/PKILearning/common/executive/artifactDownload'
 import { formatDateStamp } from '@/lib/format'
 
 // Exported (07192026, Batch 3) for the simulation's real-tool doc generator —
@@ -390,6 +392,23 @@ export const DeploymentPlaybook: React.FC<DeploymentPlaybookProps> = ({ roadmapO
         description={DEPLOYMENT_PLAYBOOK_DESCRIPTION}
         sections={DEPLOYMENT_PLAYBOOK_SECTIONS}
         onSave={handleSave}
+        onPrint={() => window.print()}
+        extraDownloads={(['markdown', 'csv'] as const).map((format) => ({
+          id: `fictional-retirement-packet-${format}`,
+          label:
+            format === 'csv'
+              ? 'Fictional retirement packet (CSV)'
+              : 'Fictional retirement packet (Markdown)',
+          onSelect: () => {
+            const markdown = retirementPacketMarkdown(packet)
+            return downloadArtifact(format, {
+              markdown,
+              csv: decisionModelToCsv({ samplePacket: packet, decisionBrief: markdown }),
+              title: 'Fictional retirement packet',
+              filename: 'fictional-retirement-packet',
+            })
+          },
+        }))}
         initialCheckedItems={savedInputs?.checkedItems}
       />
     </div>
