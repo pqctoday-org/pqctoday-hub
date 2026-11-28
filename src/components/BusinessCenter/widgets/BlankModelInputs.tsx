@@ -117,10 +117,12 @@ export type ModelAssumptions = Record<string, number>
 
 export function BlankModelInputs({
   tool,
+  title,
   onStart,
   starts,
 }: {
   tool: string
+  title: string
   starts: ReactNode
   onStart: (
     value?: string,
@@ -151,16 +153,20 @@ export function BlankModelInputs({
         tool === 'infra-modernization-planner' ? 'Nothing checked yet.' : 'No assumptions yet.'
       }
       emptyNote="Load the sample or start typing."
+      emptyActions={starts}
     />
   )
   const record = (
-    <RecordExportBar
-      disabled
-      onSave={unavailable}
-      onCopy={unavailable}
-      onPrint={unavailable}
-      downloads={[{ id: 'markdown', label: 'Markdown', onSelect: unavailable }]}
-    />
+    <FramePanel label={title + ' — export'} as="section">
+      <p className="type-small text-muted-foreground">Not saved</p>
+      <RecordExportBar
+        disabled
+        onSave={unavailable}
+        onCopy={unavailable}
+        onPrint={unavailable}
+        downloads={[{ id: 'markdown', label: 'Markdown', onSelect: unavailable }]}
+      />
+    </FramePanel>
   )
   if (tool === 'skills-team-plan')
     return (
@@ -169,7 +175,6 @@ export function BlankModelInputs({
           onStart={(choices) => onStart(undefined, undefined, undefined, choices)}
         />
         {blankNotice}
-        {starts}
         {record}
       </div>
     )
@@ -180,7 +185,6 @@ export function BlankModelInputs({
           onStart={(choices) => onStart(undefined, undefined, undefined, choices)}
         />
         {blankNotice}
-        {starts}
         {record}
       </div>
     )
@@ -239,7 +243,6 @@ export function BlankModelInputs({
           </form>
         </FramePanel>
         {blankNotice}
-        {starts}
         {record}
       </div>
     )
@@ -287,7 +290,6 @@ export function BlankModelInputs({
         <RoleButton type="submit">Use this input</RoleButton>
       </form>
       {blankNotice}
-      {starts}
       {record}
     </div>
   )

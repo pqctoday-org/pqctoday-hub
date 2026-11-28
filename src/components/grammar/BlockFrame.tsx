@@ -47,6 +47,8 @@ export interface BlockStateProps {
    */
   emptyTitle?: string
   /** Empty: one action after the sentence. A `href` is a link (a Hub address is a router link); otherwise a button. */
+  /** Additional real start controls inside the empty message. */
+  emptyActions?: React.ReactNode
   emptyAction?: { label: string; onClick?: () => void; href?: string }
 }
 
@@ -119,6 +121,7 @@ export function BlockFrame({
   emptyReason,
   emptyTitle,
   emptyAction,
+  emptyActions,
   errorThing,
   emptyNote,
   className,
@@ -218,6 +221,7 @@ export function BlockFrame({
               {verbLabel('suggestRecord')}
             </RoleButton>
           ) : null}
+          {emptyActions && <div className="w-full">{emptyActions}</div>}
         </div>
       )}
       {status === 'error' && (
