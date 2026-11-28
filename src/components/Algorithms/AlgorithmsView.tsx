@@ -17,6 +17,7 @@ import { AlgorithmCompareBar } from './AlgorithmCompareBar'
 import { AlgorithmComparisonPanel } from './AlgorithmComparisonPanel'
 import { AlgorithmsTabFrame, type AlgorithmsShell } from './AlgorithmsTabFrame'
 import { useCatalogueSlots } from './catalogueSlots'
+import { TransitionCharts } from './TransitionCharts'
 import { TransitionWizardPanel } from './TransitionWizardPanel'
 import { HardwareBenchmarkEvidence } from './HardwareBenchmarkEvidence'
 import { BlockFrame } from '@/components/grammar/BlockFrame'
@@ -798,6 +799,17 @@ export function AlgorithmsView({
           </div>
         ),
       })
+    sections.push({
+      id: 'transition-size-security',
+      title: 'Key sizes, signature sizes and security levels',
+      content: (
+        <TransitionCharts
+          onOpen={(name) =>
+            updateSearchParams({ tab: ALGORITHM_TAB_SLUGS.detailed, algo: name }, { push: true })
+          }
+        />
+      ),
+    })
     sections.push({
       id: 'what-are-you-replacing',
       title: 'What are you replacing?',
