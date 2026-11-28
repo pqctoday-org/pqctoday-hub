@@ -33,7 +33,9 @@ describe('CloudResponsibilityMatrix - component', () => {
     render(<CloudResponsibilityMatrix />)
     const note = screen.getByText(/tool from NIST CSWP 39 Section 6\.4/i)
     expect(note.previousElementSibling).toHaveRole('heading')
-    expect(note.previousElementSibling).toHaveTextContent('Cloud Shared-Responsibility Crypto Matrix')
+    expect(note.previousElementSibling).toHaveTextContent(
+      'Cloud Shared-Responsibility Crypto Matrix'
+    )
     expect(screen.getAllByText(/Section 6\.4/i).length).toBeGreaterThan(0)
   })
 })

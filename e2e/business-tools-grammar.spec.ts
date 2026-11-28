@@ -91,9 +91,9 @@ for (const scheme of ['light', 'dark'] as const) {
     test(`${route.path} follows the tool frame (${scheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
       await page.goto(route.path)
+      await expect(page.locator('[data-tool-frame]')).toBeVisible({ timeout: 30_000 })
       const h1 = page.locator('h1')
-      await expect(h1).toHaveCount(1, { timeout: 30_000 })
-      await expect(page.locator('[data-tool-frame]')).toBeVisible()
+      await expect(h1).toHaveCount(1)
       // B1
       await expect(h1).toHaveText(route.title.split(' — ')[0])
       // B2
@@ -190,7 +190,8 @@ test.describe('phone', () => {
   for (const route of BUSINESS_TOOL_ROUTES) {
     test(`${route.path} fits a phone`, async ({ page }) => {
       await page.goto(route.path)
-      await expect(page.locator('h1')).toHaveCount(1, { timeout: 30_000 })
+      await expect(page.locator('[data-tool-frame]')).toBeVisible({ timeout: 30_000 })
+      await expect(page.locator('h1')).toHaveCount(1)
       // Let the opening toast and lazy parts settle before measuring the page width.
       await page.waitForTimeout(2_000)
       const overflow = await page.evaluate(
