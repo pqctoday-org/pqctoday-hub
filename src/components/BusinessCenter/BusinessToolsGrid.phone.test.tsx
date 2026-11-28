@@ -43,9 +43,12 @@ describe('Business tools on a phone (the one grid)', () => {
     act(() => usePersonaStore.setState({ selectedPersona: 'cert-engineer' }))
     renderGrid()
     expect(screen.getByText(CERT_ENGINEER_SEQUENCE.heading)).toBeInTheDocument()
-    // The role's essentials are the At a glance tiles; each opens its tool.
+    // The role's essentials are the At a glance tiles; each is a link that opens its tool.
     for (const step of CERT_ENGINEER_SEQUENCE.steps) {
-      expect(screen.getByRole('button', { name: new RegExp(step.label) })).toBeInTheDocument()
+      const tile = screen
+        .getAllByRole('link', { name: new RegExp(step.label) })
+        .find((a) => a.closest('[data-stat-tile]'))
+      expect(tile).toHaveAttribute('href', `/business/tools/${step.id}`)
     }
   })
 

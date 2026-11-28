@@ -82,9 +82,9 @@ test.describe('Command Center KPI Dashboard Builder', () => {
     await seedPersona(page, 'executive')
     await page.goto(DASHBOARD_URL, { waitUntil: 'networkidle', timeout: 30_000 })
     // The record bar's Download menu offers Markdown, CSV and PDF.
-    const exportCard = page.getByText('Export', { exact: false }).first()
-    await expect(exportCard).toBeVisible()
-    await page.getByRole('button', { name: 'Download ▾' }).first().click()
+    const download = page.getByRole('button', { name: 'Download ▾' }).first()
+    await expect(download).toBeVisible({ timeout: 15_000 })
+    await download.click()
     await expect(page.getByRole('menuitem', { name: 'Markdown' })).toBeVisible()
     await expect(page.getByRole('menuitem', { name: 'CSV' })).toBeVisible()
     await expect(page.getByRole('menuitem', { name: 'PDF' })).toBeVisible()

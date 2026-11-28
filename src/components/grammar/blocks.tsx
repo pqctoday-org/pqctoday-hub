@@ -554,6 +554,10 @@ export interface StatTile {
   cue?: string
   /** A tile that filters is a button linking to the list it counts. */
   onSelect?: () => void
+  /** A tile that goes to another page is a link, not a button: a Hub address (`/...`) is a router link inside a router. `onSelect` still runs on a click. */
+  href?: string
+  /** Router state sent with a Hub `href`. */
+  hrefState?: unknown
   pressed?: boolean
   /** More lines under the hint, for a tile whose value needs its caveats or a short list beside it. */
   extra?: React.ReactNode
@@ -563,7 +567,7 @@ export interface StatTile {
   valueTestId?: string
   /** A hover note on the tile: what it counts, in full. */
   title?: string
-  /** The line that says what a click does ("See the list ›"), under the label. Only on a tile that has `onSelect`. */
+  /** The line that says what a click does ("See the list ›"), under the label. Only on a tile that has `onSelect` or `href`. */
   action?: string
 }
 
@@ -574,6 +578,10 @@ export interface StatTilesProps extends BlockBase {
   /** A reading page can keep each destination visible beside its count on a two-column phone grid. */
   phoneLayout?: 'compact' | 'two-column-actions'
 }
+
+/** The whole tile as a control (a filtering button or a link to another page). */
+const tileControlClass =
+  'flex min-h-[44px] w-full flex-col items-start gap-0 rounded-2xl border-2 border-ink bg-card px-3.5 py-2.5 text-left max-md:px-2 max-md:py-1.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight'
 
 /** 4 across (or `columns`); on a phone one row of 4 (3 across when more), number and label only. */
 const TILE_COLUMNS = {
@@ -590,6 +598,7 @@ export function StatTiles({
   ...frame
 }: StatTilesProps) {
   const showPhoneActions = phoneLayout === 'two-column-actions'
+  const inRouter = useInRouterContext()
   return (
     <BlockFrame
       {...frame}
@@ -628,7 +637,7 @@ export function StatTiles({
                   {t.cue}
                 </span>
               )}
-              {t.onSelect && t.action && (
+              {(t.onSelect || t.href) && t.action && (
                 <span
                   className={cn(
                     'text-[11px] font-extrabold text-primary',
@@ -645,14 +654,35 @@ export function StatTiles({
           )
           return (
             <li key={t.id} data-stat-tile>
-              {t.onSelect ? (
+              {t.href ? (
+                inRouter && /^\//.test(t.href) ? (
+                  <Link
+                    to={t.href}
+                    state={t.hrefState}
+                    title={t.title}
+                    onClick={t.onSelect}
+                    className={tileControlClass}
+                  >
+                    {inner}
+                  </Link>
+                ) : (
+                  <a
+                    href={t.href}
+                    title={t.title}
+                    onClick={t.onSelect}
+                    className={tileControlClass}
+                  >
+                    {inner}
+                  </a>
+                )
+              ) : t.onSelect ? (
                 // eslint-disable-next-line no-restricted-syntax -- the whole tile is the control
                 <button
                   type="button"
                   aria-pressed={t.pressed}
                   title={t.title}
                   onClick={t.onSelect}
-                  className="flex min-h-[44px] w-full flex-col items-start gap-0 rounded-2xl border-2 border-ink bg-card px-3.5 py-2.5 text-left max-md:px-2 max-md:py-1.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight"
+                  className={tileControlClass}
                 >
                   {inner}
                 </button>

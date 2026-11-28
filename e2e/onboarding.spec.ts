@@ -92,6 +92,12 @@ test.describe('ASR Core Profile Onboarding (Assess -> Report -> BC)', () => {
       expect(resultObj.state.lastResult.categoryScores).toBeDefined()
     }).toPass({ timeout: 5000 })
 
+    // 4.229.0: the full report (contents, sections, journey links) is the closed "The full report"
+    // section under the summary tiles; open it.
+    const fullReport = page.locator('[data-closed-section="full-report"]')
+    await fullReport.getByRole('button', { name: /^The full report/ }).click()
+    await expect(fullReport).toHaveAttribute('data-open', 'true')
+
     // Ensure the report finishes rendering (Result Boundary)
     await expect(page.locator('[data-testid="report-content-ready"]')).toBeAttached({
       timeout: 5000,
