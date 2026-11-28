@@ -35,8 +35,11 @@ test('certification engineer gets evidence-first planning without false readines
   await page.goto('/migrate')
 
   // The notice band says it in one line; More shows the longer explanation.
+  // The band shows once the catalogue has loaded; allow for a cold, busy dev server.
   const band = page.locator('[data-fixed-line="notice"]')
-  await expect(band.getByText(/not a readiness or compliance assessment/i).first()).toBeVisible()
+  await expect(band.getByText(/not a readiness or compliance assessment/i).first()).toBeVisible({
+    timeout: 30_000,
+  })
   await expect(band.getByText(/Educational planning exercise/i)).toBeHidden()
   await band.getByRole('button', { name: 'More ›' }).click()
   await expect(band.getByText(/Educational planning exercise/i)).toBeVisible()
@@ -61,7 +64,7 @@ test('role narrowing can be dismissed and all educational tabs are reachable', a
   // names the role and the area cards say how many of the areas they show; "Show all areas"
   // clears it.
   const role = page.getByRole('button', { name: /^Role\b/ })
-  await expect(role).toContainText(/Executive/)
+  await expect(role).toContainText(/Executive/, { timeout: 30_000 })
   const shown = page.getByText(/^\d+ of \d+ areas$/)
   const areaCounts = async () => {
     const m = ((await shown.textContent()) ?? '').match(/^(\d+) of (\d+) areas$/)
@@ -101,6 +104,7 @@ for (const width of [320, 390]) {
     await page.goto('/migrate')
     // On a phone the notice band keeps its one line; More opens the longer explanation.
     const band = page.locator('[data-fixed-line="notice"]')
+    await expect(band.getByRole('button', { name: 'More ›' })).toBeVisible({ timeout: 30_000 })
     await band.getByRole('button', { name: 'More ›' }).click()
     await expect(band.getByText(/Educational planning exercise/i)).toBeVisible()
 

@@ -16,6 +16,7 @@ import {
   type FacetColumnGroup,
   type FacetOption,
   type FilterRowProps,
+  type RoleNarrowing,
   type ShapeSection,
 } from '@/components/grammar'
 
@@ -31,6 +32,8 @@ export interface ListChrome {
   className?: string
   /** The one record viewer of the page (the framework viewer), shared by the tabs that open frameworks. */
   viewer?: ReactNode
+  /** The reader's role narrowing in force (the Role pill's preset), for the tabs where it is live. */
+  role?: RoleNarrowing | null
 }
 
 export interface ListPills {
@@ -145,6 +148,7 @@ export function ListPageFrame({
       tabs={chrome.tabs}
       filters={filters}
       activeFilters={activeFilters}
+      roleNarrowing={roleNarrows ? chrome.role : null}
       tiles={tiles}
       facets={chrome.isPhone ? undefined : column}
       facetsLabel={facetsLabel ?? 'Filter the list'}

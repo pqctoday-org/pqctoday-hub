@@ -1380,6 +1380,18 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
       ),
     })
 
+  // The role the Role pill is preset to; on a phone the list shape shows it among the filters in
+  // force (decision 47). Clear filters already writes ?prefs=off, so it clears the role too.
+  const roleNarrowing =
+    selectedPersona && searchParams.get('prefs') !== 'off'
+      ? {
+          // eslint-disable-next-line security/detect-object-injection -- selectedPersona is the typed PersonaId union
+          role: PERSONAS[selectedPersona].label,
+          onClear: () => setRoleNarrowing(false),
+          onClearAll: clearAllFilters,
+        }
+      : null
+
   return (
     <ListPage
       className={cn('animate-fade-in pb-24', phoneGutter)}
@@ -1387,6 +1399,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
       notice={notices}
       filters={filters}
       activeFilters={{ filters: activeChips, onClearAll: clearAllFilters }}
+      roleNarrowing={roleNarrowing}
       tiles={tiles}
       facets={isPhone ? undefined : facetColumn}
       facetsLabel="Filter the timeline"

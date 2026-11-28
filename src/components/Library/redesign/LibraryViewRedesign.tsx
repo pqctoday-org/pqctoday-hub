@@ -1430,32 +1430,25 @@ export function LibraryViewRedesign({
       ),
     })
 
-  // On a phone the lens (and its Role pill) sits in the Filters sheet, so the role narrowing is also
-  // listed among the filters in force: it stays visible and clearable on the first screen (owner
-  // decision 47). Clear filters then clears it too, as the row shows it.
-  const phoneRoleFilter =
-    isPhone && selectedPersona && pipeline.personaPreferredActive
-      ? [
-          {
-            id: 'role',
-            // eslint-disable-next-line security/detect-object-injection -- selectedPersona is the typed PersonaId union
-            label: `Role: ${PERSONAS[selectedPersona].label}`,
-            onClear: () => setParam('prefs', 'off'),
+  // The role narrowing the Role pill shows; on a phone the shared list shape lists it among the
+  // filters in force (decision 47). Clear filters then clears it in the same address change.
+  const roleNarrowing =
+    selectedPersona && pipeline.personaPreferredActive
+      ? {
+          // eslint-disable-next-line security/detect-object-injection -- selectedPersona is the typed PersonaId union
+          role: PERSONAS[selectedPersona].label,
+          onClear: () => setParam('prefs', 'off'),
+          onClearAll: () => {
+            const next = new URLSearchParams(params)
+            for (const p of FILTER_PARAMS) {
+              next.delete(p)
+              next.delete(p.replace('[]', ''))
+            }
+            next.set('prefs', 'off')
+            setParams(next, { replace: true })
           },
-        ]
-      : []
-  const clearShownFilters =
-    phoneRoleFilter.length > 0
-      ? () => {
-          const next = new URLSearchParams(params)
-          for (const p of FILTER_PARAMS) {
-            next.delete(p)
-            next.delete(p.replace('[]', ''))
-          }
-          next.set('prefs', 'off')
-          setParams(next, { replace: true })
         }
-      : resetFilters
+      : null
 
   return (
     <ListPage
@@ -1463,10 +1456,8 @@ export function LibraryViewRedesign({
       header={header}
       notice={notice}
       filters={filters}
-      activeFilters={{
-        filters: [...phoneRoleFilter, ...activeFilterChips],
-        onClearAll: clearShownFilters,
-      }}
+      activeFilters={{ filters: activeFilterChips, onClearAll: resetFilters }}
+      roleNarrowing={roleNarrowing}
       tiles={tilesBlock}
       facets={isPhone ? undefined : facetColumn}
       facetsLabel="Filter the documents"
