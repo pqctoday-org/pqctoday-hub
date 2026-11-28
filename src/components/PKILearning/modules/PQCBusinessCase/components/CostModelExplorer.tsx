@@ -339,16 +339,20 @@ export const CostModelExplorer: React.FC<{
         }}
         source="Hub cost estimates, driven by the sliders above"
       >
+        <p className="mb-3 flex items-center gap-2 type-small text-status-error">
+          <span
+            aria-hidden="true"
+            className="w-5 border-t-2 border-dashed border-status-error/70"
+          />
+          <span>Cost of inaction {formatCurrency(comparison.aleReference)}</span>
+        </p>
         <div className="relative space-y-3">
-          {/* ALE reference line across the whole chart */}
+          {/* The matching reference line overlays the bars; its label has its own row. */}
           <div
             className="absolute top-0 bottom-6 border-l-2 border-dashed border-status-error/70 z-10 pointer-events-none"
             style={{ left: pct(comparison.aleReference) }}
-          >
-            <span className="absolute -top-1 left-1 text-[10px] text-status-error whitespace-nowrap">
-              Cost of inaction {formatCurrency(comparison.aleReference)}
-            </span>
-          </div>
+            aria-hidden="true"
+          />
 
           {rows.map((row) => (
             <div key={row.key} className="relative">
