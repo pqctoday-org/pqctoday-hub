@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { PersonaBlock } from '@/components/shared/PersonaBlock'
 import { personaBlocksFor } from '@/data/personaBlocks'
 import { nextStepFor } from '@/data/nextSteps'
@@ -46,6 +46,7 @@ import { businessToolsBackHref } from './lib/businessToolsBackLink'
 import { withFinalStop } from '@/utils/finalStop'
 import { businessCheckQuestions } from './lib/businessCheckQuestions'
 import { ToolSeedContext, useToolSeedStore } from './lib/toolSeedContext'
+import { BlankModelInputs, type ModelAssumptions } from './widgets/BlankModelInputs'
 import { WorkedExampleText } from './lib/workedExampleText'
 import { businessToolRelations } from '@/data/toolRelations'
 import { getBusinessCapabilityChecklist } from '@/data/businessCapabilityChecklists'
@@ -64,9 +65,29 @@ const AUDIENCE_WORD = {
 
 export const BusinessToolRoute = () => {
   const { toolId } = useParams<{ toolId: string }>()
+  return <BusinessToolWorkspace key={toolId} toolId={toolId} />
+}
+
+function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
   const navigate = useNavigate()
   const location = useLocation()
   const seedStore = useToolSeedStore()
+  // The tool owns its sample and assessment mappings. Remember which starts it
+  // registered before unmounting its inputs, calculations and export controls.
+  const [blankModel, setBlankModel] = useState<{ assessment: boolean; note?: string } | null>(null)
+  const [initialModelInput, setInitialModelInput] = useState<string>()
+  const [initialAssumptions, setInitialAssumptions] = useState<ModelAssumptions>()
+  const [initialTier, setInitialTier] = useState<string>()
+  const pendingStart = useRef<'loadSample' | 'seedFromAssessment' | null>(null)
+  useEffect(() => {
+    const action = pendingStart.current
+    if (!action || blankModel) return
+    const start = seedStore.starts.find((entry) => entry[action])?.[action]
+    if (start) {
+      pendingStart.current = null
+      start()
+    }
+  }, [blankModel, seedStore.starts])
   const assessmentReady = useAssessmentStore((s) => s.assessmentStatus === 'complete')
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const { revisions } = useRevisions()
@@ -129,6 +150,17 @@ export const BusinessToolRoute = () => {
   const loadSample = seedStore.starts.find((s) => s.loadSample)?.loadSample
   const seedFromAssessment = seedStore.starts.find((s) => s.seedFromAssessment)?.seedFromAssessment
   const seedNote = seedStore.starts.find((s) => s.seedFromAssessment)?.seedNote
+  const modelCanBeEmpty =
+    tool.archetype === 'scenarioModel' || tool.id === 'infra-modernization-planner'
+  const clearModel = () =>
+    setBlankModel({ assessment: Boolean(seedFromAssessment), note: seedNote })
+  const startModel = (method: 'loadSample' | 'seedFromAssessment') => {
+    setInitialAssumptions(undefined)
+    setInitialTier(undefined)
+    setInitialModelInput(undefined)
+    pendingStart.current = method
+    setBlankModel(null)
+  }
   const latest = byRecord(revisions, 'tool', tool.id)[0]
 
   // T1: breadcrumb (it goes back to the catalogue view the tool was opened from), the one H1 with
@@ -366,11 +398,17 @@ export const BusinessToolRoute = () => {
             header={header}
             notice={notice || undefined}
             seeded={
-              seedSources.length > 0 || loadSample || seedFromAssessment ? (
+              !blankModel && (seedSources.length > 0 || loadSample || seedFromAssessment) ? (
                 <SeededFromLine
                   sources={seedSources}
                   details={seedDetails}
-                  onStartBlank={canStartBlank ? seedStore.startBlank : undefined}
+                  onStartBlank={
+                    modelCanBeEmpty && loadSample
+                      ? clearModel
+                      : canStartBlank
+                        ? seedStore.startBlank
+                        : undefined
+                  }
                   onLoadSample={loadSample}
                   onSeedFromAssessment={seedFromAssessment}
                   seedNote={seedNote}
@@ -381,33 +419,60 @@ export const BusinessToolRoute = () => {
             brief={brief}
             // The tool itself: its inputs, actions, outputs and its one export bar (T12).
             output={
-              <ErrorBoundary
-                key={tool.id}
-                fallback={(retry) => (
-                  <BlockFrame title={tool.name} status="error" onRetry={retry} />
-                )}
-              >
-                <Suspense
-                  fallback={
-                    <div
-                      role="status"
-                      className="space-y-4 p-4"
-                      aria-busy="true"
-                      aria-label={`Loading ${tool.name}`}
-                    >
-                      <Skeleton className="h-8 w-64" />
-                      <Skeleton className="h-48 w-full" />
-                      <Skeleton className="h-32 w-full" />
-                    </div>
+              blankModel ? (
+                <BlankModelInputs
+                  tool={tool.id}
+                  starts={
+                    <SeededFromLine
+                      sources={[]}
+                      onLoadSample={() => startModel('loadSample')}
+                      onSeedFromAssessment={
+                        blankModel.assessment ? () => startModel('seedFromAssessment') : undefined
+                      }
+                      seedNote={blankModel.note}
+                      assessmentReady={assessmentReady}
+                    />
                   }
-                >
-                  {Comp && (
-                    <ScenarioComparisonProvider key={tool.id} toolId={tool.id}>
-                      <Comp />
-                    </ScenarioComparisonProvider>
+                  onStart={(value, assumptions, tier) => {
+                    setInitialAssumptions(assumptions)
+                    setInitialTier(tier)
+                    setInitialModelInput(value)
+                    setBlankModel(null)
+                  }}
+                />
+              ) : (
+                <ErrorBoundary
+                  key={tool.id}
+                  fallback={(retry) => (
+                    <BlockFrame title={tool.name} status="error" onRetry={retry} />
                   )}
-                </Suspense>
-              </ErrorBoundary>
+                >
+                  <Suspense
+                    fallback={
+                      <div
+                        role="status"
+                        className="space-y-4 p-4"
+                        aria-busy="true"
+                        aria-label={`Loading ${tool.name}`}
+                      >
+                        <Skeleton className="h-8 w-64" />
+                        <Skeleton className="h-48 w-full" />
+                        <Skeleton className="h-32 w-full" />
+                      </div>
+                    }
+                  >
+                    {Comp && (
+                      <ScenarioComparisonProvider key={tool.id} toolId={tool.id}>
+                        <Comp
+                          initialModelInput={initialModelInput}
+                          initialAssumptions={initialAssumptions}
+                          initialTier={initialTier}
+                        />
+                      </ScenarioComparisonProvider>
+                    )}
+                  </Suspense>
+                </ErrorBoundary>
+              )
             }
             checkYourself={
               checks.length > 0 ? (

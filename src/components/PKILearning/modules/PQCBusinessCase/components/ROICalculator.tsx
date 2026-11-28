@@ -106,10 +106,18 @@ interface TornadoRow {
 }
 
 interface ROICalculatorProps {
+  initialModelInput?: string
+  initialAssumptions?: Record<string, number>
+  initialTier?: string
   onOutput?: (output: ROIOutput) => void
 }
 
-export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
+export const ROICalculator: React.FC<ROICalculatorProps> = ({
+  initialModelInput,
+  initialAssumptions,
+  initialTier,
+  onOutput,
+}) => {
   const data = useExecutiveModuleData()
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const industryBreachBaseline = resolveIndustryBreachBaseline(data.industry)
@@ -136,7 +144,8 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
 
   // Restore the user's last-saved ROI model (whole assumptions blob) so the
   // calculator round-trips instead of resetting to cold-start defaults.
-  const savedAssumptions = useSavedArtifactInputs<ROIAssumptions>('roi-model')
+  const storedInputs = useSavedArtifactInputs<ROIAssumptions>('roi-model')
+  const savedAssumptions = initialModelInput === undefined ? storedInputs : undefined
 
   const computeDefaultAssumptions = useCallback(
     (): ROIAssumptions => ({
@@ -165,6 +174,21 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ onOutput }) => {
     // model saved before a field was added (e.g. orgSizeTier) still round-trips
     // without a crash or an undefined value reaching the UI.
     const defaults = computeDefaultAssumptions()
+    if (initialModelInput || initialAssumptions || initialTier) {
+      const orgSizeTier =
+        ORG_SIZE_TIER_OPTIONS.find((option) => option.value === initialTier)?.value ??
+        defaults.orgSizeTier
+      return {
+        ...defaults,
+        ...initialAssumptions,
+        orgSizeTier,
+        breachProbability:
+          initialAssumptions?.breachProbability ?? ANNUAL_BREACH_PROBABILITY_PCT[orgSizeTier],
+        ...(initialModelInput
+          ? { productsToMigrate: Number(initialModelInput), productsSource: 'entered' as const }
+          : {}),
+      }
+    }
     if (!savedAssumptions) return defaults
     const merged = { ...defaults, ...savedAssumptions }
     const savedCount = savedAssumptions.productsToMigrate
