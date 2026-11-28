@@ -60,6 +60,13 @@ const GOAL = 'Review our TLS migration design'
  * "By stage and NICE area" and "Your profile"; a module: "About this lesson"). Opens the one whose
  * row starts with `title`, when it is closed.
  */
+/** The section whose row starts with `title` is open on arrival (Your objectives, with an active objective). */
+async function expectSectionOpen(page: Page, title: string) {
+  const row = page.getByRole('button', { name: new RegExp(`^${title}`) }).first()
+  await expect(row).toBeVisible({ timeout: 30_000 })
+  await expect(row).toHaveAttribute('aria-expanded', 'true')
+}
+
 async function openSection(page: Page, title: string) {
   const row = page.getByRole('button', { name: new RegExp(`^${title}`) }).first()
   await expect(row).toBeVisible({ timeout: 30_000 })
@@ -141,6 +148,11 @@ for (const [name, viewport] of [
         'true',
         { timeout: 30_000 }
       )
+      // With no objective yet the section starts closed.
+      await expect(page.getByRole('button', { name: /^Your objectives/ })).toHaveAttribute(
+        'aria-expanded',
+        'false'
+      )
       await openSection(page, 'Your objectives')
       await expect(page.getByTestId('your-journey')).toBeVisible()
       await expect(page.getByTestId('no-objective')).toContainText('Security Architect')
@@ -172,9 +184,12 @@ for (const [name, viewport] of [
       const stored = await page.evaluate(() => localStorage.getItem('pqc-journey'))
       expect(stored).not.toBeNull()
       await page.reload()
-      await openSection(page, 'Your objectives')
       await expect(page.getByTestId('objective-workspace')).toBeVisible({ timeout: 30_000 })
       await expect(page.getByTestId('now-box')).toContainText('Now · step 1 of')
+      // Without a link to it, Your path opens the section by itself while the objective is active.
+      await page.goto('/learn?mode=journey')
+      await expectSectionOpen(page, 'Your objectives')
+      await expect(page.getByTestId('objective-workspace')).toBeVisible()
     })
 
     test('the module page shows the step bar; Next stays off until the step is marked complete', async ({
@@ -306,7 +321,7 @@ for (const [name, viewport] of [
         )
         await check('Your journey › Updates')
         await page.goto('/learn?mode=journey')
-        await openSection(page, 'Your objectives')
+        await expectSectionOpen(page, 'Your objectives')
         await page
           .getByTestId('now-box')
           .getByRole('button', { name: /^Open / })

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The four page shapes keep one fixed order (decision 116), the first screen holds only its named
 // parts (decision 114) and everything else is a named closed section (decision 115).
+import * as React from 'react'
 import { Button } from '@/components/ui/button'
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
@@ -140,5 +141,41 @@ describe('ClosedSection', () => {
       'true'
     )
     window.location.hash = ''
+  })
+
+  it('opens a section the page controls from its anchor, through onOpenChange', () => {
+    window.location.hash = '#objectives'
+    function Page() {
+      const [open, setOpen] = React.useState(false)
+      return (
+        <ClosedSection id="objectives" title="Your objectives" open={open} onOpenChange={setOpen}>
+          <p>Objectives</p>
+        </ClosedSection>
+      )
+    }
+    render(<Page />)
+    const row = screen.getByRole('button', { name: /Your objectives/ })
+    expect(row).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('Objectives')).toBeInTheDocument()
+    // The reader can still close it; the anchor does not open it again.
+    fireEvent.click(row)
+    expect(row).toHaveAttribute('aria-expanded', 'false')
+    window.location.hash = ''
+  })
+
+  it('leaves a controlled section alone without its anchor', () => {
+    window.location.hash = ''
+    const onOpenChange = vi.fn()
+    render(
+      <ClosedSection
+        id="objectives"
+        title="Your objectives"
+        open={false}
+        onOpenChange={onOpenChange}
+      >
+        <p>Objectives</p>
+      </ClosedSection>
+    )
+    expect(onOpenChange).not.toHaveBeenCalled()
   })
 })

@@ -16,6 +16,7 @@ import {
   type ShapeSection,
 } from '@/components/grammar'
 import { YourJourneyView } from '@/components/Journey/YourJourneyView'
+import { useRoleObjectives } from '@/hooks/useJourney'
 import { WHERE_TO_START_TITLE, WhereToStartContent } from '../WhereToStartTree'
 import { NO_LEARN_FRAME, type LearnFrame } from './learnFrame'
 import {
@@ -118,11 +119,21 @@ export const MyPathView = ({
   const groups = useMemo(() => groupByStage(listedIds), [listedIds])
 
   // The two sections a link can ask for: a link that arrives while the page is open opens its section.
-  const [objectivesOpen, setObjectivesOpen] = useState(objectiveOpen)
+  // "Your objectives" also opens by itself while the learner has an active objective (owner decision,
+  // 28 Nov 2026), so its step and its change notices are on the first screen; the reader can close it.
+  const hasActiveObjective = useRoleObjectives().some((o) => o.state === 'active')
+  const [objectivesOpen, setObjectivesOpen] = useState(objectiveOpen || hasActiveObjective)
   const [seenObjective, setSeenObjective] = useState(objectiveOpen)
   if (seenObjective !== objectiveOpen) {
     setSeenObjective(objectiveOpen)
     if (objectiveOpen) setObjectivesOpen(true)
+  }
+  // An active objective that arrives after the first render (a role switch, a restored backup)
+  // opens the section once; finishing or pausing the objective does not close it under the reader.
+  const [seenActive, setSeenActive] = useState(hasActiveObjective)
+  if (seenActive !== hasActiveObjective) {
+    setSeenActive(hasActiveObjective)
+    if (hasActiveObjective) setObjectivesOpen(true)
   }
   const [startOpen, setStartOpen] = useState(guidedOpen)
   const [seenGuided, setSeenGuided] = useState(guidedOpen)

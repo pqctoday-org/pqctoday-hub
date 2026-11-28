@@ -73,9 +73,15 @@ export function ClosedSection({
   if (open && !mounted) setMounted(true)
   const panelId = `${id}-panel`
   const rowRef = React.useRef<HTMLDivElement>(null)
+  // `#<id>` opens the section also when the page holds its open state itself (a controlled
+  // section): the page hears it through `onOpenChange(true)`, once, on arrival.
+  const askedByHash = React.useRef(false)
   React.useEffect(() => {
-    if (byHash) rowRef.current?.scrollIntoView?.({ block: 'start' })
-  }, [byHash])
+    if (!byHash || askedByHash.current) return
+    askedByHash.current = true
+    if (controlled === false) onOpenChange?.(true)
+    rowRef.current?.scrollIntoView?.({ block: 'start' })
+  }, [byHash, controlled, onOpenChange])
   const toggle = () => {
     setOwn(!open)
     onOpenChange?.(!open)
