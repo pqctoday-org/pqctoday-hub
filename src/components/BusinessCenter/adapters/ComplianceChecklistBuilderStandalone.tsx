@@ -327,6 +327,16 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
   // every keystroke and still open blank on the next visit. (WS6.)
   const savedFormData = useSavedArtifactInputs<ArtifactFormData>('compliance-checklist')
 
+  const [sample, setSample] = React.useState(() => {
+    const saved = savedFormData?.sampleScope
+    if (!saved || !Array.isArray(saved.frameworks)) return null
+    return {
+      frameworks: saved.frameworks,
+      industry: String(saved.industry ?? ''),
+      country: String(saved.country ?? ''),
+    }
+  })
+
   const trackedFrameworks = useMemo(() => {
     if (myFrameworks.length === 0) return []
     const set = new Set(myFrameworks)
@@ -418,6 +428,9 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
   }
   const removePageFramework = (id: string) => {
     setPageFrameworkIds((prev) => prev.filter((x) => x !== id))
+    setSample((prev) =>
+      prev ? { ...prev, frameworks: prev.frameworks.filter((framework) => framework !== id) } : prev
+    )
     setDraft((prev) => {
       const next = { ...prev }
       delete next[frameworkSectionId(id)]
@@ -430,7 +443,13 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
     setPickIndustry(SAMPLE_CHECKLIST_CONTEXT.industry)
     setPickCountry(SAMPLE_CHECKLIST_CONTEXT.country)
     fillContextIfBlank(SAMPLE_CHECKLIST_CONTEXT.industry, SAMPLE_CHECKLIST_CONTEXT.country)
-    addPageFrameworks(SAMPLE_CHECKLIST_CONTEXT.frameworkIds.filter((id) => known.has(id)))
+    const frameworks = SAMPLE_CHECKLIST_CONTEXT.frameworkIds.filter((id) => known.has(id))
+    addPageFrameworks(frameworks)
+    setSample({
+      frameworks,
+      industry: draft.context?.industry ? '' : SAMPLE_CHECKLIST_CONTEXT.industry,
+      country: draft.context?.country ? '' : SAMPLE_CHECKLIST_CONTEXT.country,
+    })
   }
 
   // Clearing the seed removes what came from elsewhere: the starred frameworks'
@@ -438,20 +457,34 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
   // The learner's own notes and any value they overwrote are kept.
   const clearSeed = () => {
     setSeedCleared(true)
-    const pageIds = new Set(pageFrameworkIds)
+    const pageIds = new Set(pageFrameworkIds.filter((id) => !sample?.frameworks.includes(id)))
+    if (sample) {
+      setPageFrameworkIds([...pageIds])
+      if (pickIndustry === SAMPLE_CHECKLIST_CONTEXT.industry) setPickIndustry('')
+      if (pickCountry === SAMPLE_CHECKLIST_CONTEXT.country) setPickCountry('')
+      setSample(null)
+    }
     setDraft((prev) => {
       const kept = Object.entries(prev).filter(
         ([key]) => key.startsWith('fw-') && pageIds.has(key.slice(3))
       )
       const ctx = prev.context ?? {}
       const context = { ...ctx }
-      if (industry && ctx.industry === industry) context.industry = ''
-      if (country && ctx.country === country) context.country = ''
+      if (
+        (industry && ctx.industry === industry) ||
+        (sample?.industry && ctx.industry === sample.industry)
+      )
+        context.industry = ''
+      if (
+        (country && ctx.country === country) ||
+        (sample?.country && ctx.country === sample.country)
+      )
+        context.country = ''
       return { ...Object.fromEntries(kept), context }
     })
   }
 
-  const sources: string[] = []
+  const sources: string[] = sample ? ['Sample data'] : []
   if (!seedCleared) {
     if (industry) sources.push(`industry (${industry})`)
     if (country) sources.push(`country (${country})`)
@@ -466,26 +499,28 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
   }
 
   const handleExport = (data: ArtifactFormData) => {
-    const markdown = renderPreview(data, activeFrameworks)
+    const markdown = previewRenderer(data)
     addExecutiveDocument({
       id: `compliance-checklist-${Date.now()}`,
       type: 'compliance-checklist',
       title: 'PQC Compliance Checklist',
       data: markdown,
-      inputs: data,
+      inputs: sample ? { ...data, sampleScope: sample } : data,
       createdAt: Date.now(),
       moduleId: 'compliance-strategy',
     })
   }
 
   const previewRenderer = React.useCallback(
-    (data: ArtifactFormData) => renderPreview(data, activeFrameworks),
-    [activeFrameworks]
+    (data: ArtifactFormData) =>
+      (sample ? 'Sample data\n\n' : '') + renderPreview(data, activeFrameworks),
+    [activeFrameworks, sample]
   )
 
   const csvRenderer = React.useCallback(
-    (data: ArtifactFormData) => renderCsv(data, activeFrameworks),
-    [activeFrameworks]
+    (data: ArtifactFormData) =>
+      (sample ? 'Source,Sample data\n' : '') + renderCsv(data, activeFrameworks),
+    [activeFrameworks, sample]
   )
 
   const controlledForm = useMemo(
