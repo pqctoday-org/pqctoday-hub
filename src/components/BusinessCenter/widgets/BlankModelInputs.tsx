@@ -11,7 +11,6 @@ import { DELAY_COST_PROFILES } from '@/components/PKILearning/modules/PQCBusines
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
 import { EmptyToolExport } from './EmptyToolExport'
-import { CrqcBlankInputs } from './CrqcBlankInputs'
 import { SkillsTeamBlankInputs } from './SkillsTeamBlankInputs'
 import { InfrastructureBlankInputs } from './InfrastructureBlankInputs'
 import { BREACH_INDUSTRIES } from '../lib/breachIndustries'
@@ -124,7 +123,6 @@ const modelFields: Record<string, NumberAssumption[]> = {
 export function supportsBlankModel(tool: string) {
   return (
     Object.hasOwn(modelFields, tool) ||
-    tool === 'crqc-scenario' ||
     tool === 'skills-team-plan' ||
     tool === 'infra-modernization-planner'
   )
@@ -212,14 +210,6 @@ export function BlankModelInputs({
     />
   )
   const record = <EmptyToolExport title={title} />
-  if (tool === 'crqc-scenario')
-    return (
-      <div className="space-y-3">
-        <CrqcBlankInputs onStart={(choices) => onStart(undefined, undefined, undefined, choices)} />
-        {blankNotice}
-        {record}
-      </div>
-    )
   if (tool === 'skills-team-plan')
     return (
       <div className="space-y-3">

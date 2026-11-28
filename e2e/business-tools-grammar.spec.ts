@@ -118,7 +118,6 @@ const modelStarts = [
   },
   { slug: 'cost-of-inaction', value: '7', type: 'cost-of-inaction', field: 'delayYears' },
   { slug: 'cost-model-explorer', value: '790', type: 'cost-model-comparison', field: 'systems' },
-  { slug: 'crqc-scenario', value: '2044', type: 'crqc-scenario', field: 'crqcYear' },
   { slug: 'skills-team-plan', value: '778', type: 'skills-team-plan', field: 'estateInstances' },
   {
     slug: 'infra-modernization-planner',
@@ -136,19 +135,17 @@ for (const model of modelStarts) {
     const exports = page.locator('[data-slot-part="export-bar"]')
     await expect(exports.first().getByRole('button', { name: 'Save', exact: true })).toBeDisabled()
     const input =
-      model.slug === 'crqc-scenario'
-        ? page.getByRole('spinbutton', { name: 'CRQC planning year (scenario)', exact: true })
-        : model.slug === 'skills-team-plan'
-          ? page.getByRole('spinbutton', { name: 'Estate-size estimate', exact: true })
-          : model.slug === 'breach-simulator'
-            ? page.getByRole('button', { name: 'Industry', exact: true })
-            : model.slug === 'cost-of-inaction'
-              ? page.getByRole('spinbutton', { name: 'Migration delay', exact: true })
-              : model.slug === 'cost-model-explorer'
-                ? page.getByRole('spinbutton', { name: 'Systems in scope', exact: true })
-                : model.slug === 'infra-modernization-planner'
-                  ? page.getByRole('spinbutton', { name: 'Root CA lifetime (years)' })
-                  : page.locator('form [name="initialValue"]')
+      model.slug === 'skills-team-plan'
+        ? page.getByRole('spinbutton', { name: 'Estate-size estimate', exact: true })
+        : model.slug === 'breach-simulator'
+          ? page.getByRole('button', { name: 'Industry', exact: true })
+          : model.slug === 'cost-of-inaction'
+            ? page.getByRole('spinbutton', { name: 'Migration delay', exact: true })
+            : model.slug === 'cost-model-explorer'
+              ? page.getByRole('spinbutton', { name: 'Systems in scope', exact: true })
+              : model.slug === 'infra-modernization-planner'
+                ? page.getByRole('spinbutton', { name: 'Root CA lifetime (years)' })
+                : page.locator('form [name="initialValue"]')
     if (model.slug === 'breach-simulator') {
       await input.click()
       await page.getByRole('option', { name: model.value, exact: true }).click()

@@ -46,65 +46,6 @@ describe('CRQC scenario reference-date checkboxes', () => {
     expect(tileCount()).toBe(before - 1)
   })
 
-  it('uses a submitted year and the exact selection, then restores it from a saved document', () => {
-    const excluded = 'CNSA 2.0 — New National Security System acquisitions'
-    const inputs = {
-      crqcYear: '2037',
-      excludedDeadlines: JSON.stringify([excluded, excluded, 'removed record']),
-    }
-    const first = render(
-      <MemoryRouter>
-        <CRQCScenarioPlanner initialChoices={inputs} />
-      </MemoryRouter>
-    )
-    expect(screen.getByRole('spinbutton', { name: 'CRQC planning year (scenario)' })).toHaveValue(
-      2037
-    )
-    const label = `Applies to my systems: ${excluded}`
-    expect(screen.getByRole('checkbox', { name: label })).not.toBeChecked()
-    expect(
-      screen.getAllByRole('checkbox', { checked: false, name: /^Applies to my systems:/ })
-    ).toHaveLength(1)
-    first.unmount()
-    useModuleStore.getState().addExecutiveDocument({
-      id: 'saved-crqc',
-      moduleId: 'pqc-risk-management',
-      type: 'crqc-scenario',
-      title: 'Saved scenario',
-      data: '',
-      createdAt: 1,
-      inputs: { crqcYear: 2037, excludedDeadlines: [excluded] },
-    })
-    render(
-      <MemoryRouter>
-        <CRQCScenarioPlanner />
-      </MemoryRouter>
-    )
-    expect(screen.getByRole('spinbutton', { name: 'CRQC planning year (scenario)' })).toHaveValue(
-      2037
-    )
-    expect(screen.getByRole('checkbox', { name: label })).not.toBeChecked()
-  })
-
-  it('rejects a fractional or out-of-range choice and ignores malformed deadline IDs', () => {
-    render(
-      <MemoryRouter>
-        <CRQCScenarioPlanner
-          initialModelInput="2034"
-          initialChoices={{ crqcYear: '2047.5', excludedDeadlines: 'malformed' }}
-        />
-      </MemoryRouter>
-    )
-    expect(screen.getByRole('spinbutton', { name: 'CRQC planning year (scenario)' })).toHaveValue(
-      2034
-    )
-    expect(
-      screen
-        .getAllByRole('checkbox', { name: /^Applies to my systems:/ })
-        .every((box) => (box as HTMLInputElement).checked)
-    ).toBe(true)
-  })
-
   it('exports only ticked deadlines and lists the unticked ones separately', () => {
     const framework = 'CNSA 2.0 — New National Security System acquisitions'
     const md = buildCrqcScenarioMarkdown({
