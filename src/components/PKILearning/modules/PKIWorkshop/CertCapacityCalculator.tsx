@@ -124,12 +124,15 @@ export function CertCapacityCalculator() {
         state; initial issuance, CA renewals, backups and retained historical archives are
         additional.
       </p>
+      <p className="type-small text-muted-foreground">
+        Estimated size and storage — rounded for display only.
+      </p>
       <PlaygroundToolOutput
         state="done"
         label="Certificate estimates"
         tables={
           <DeltaTable
-            caption="Estimated size and storage — rounded for display only"
+            caption="Certificate size and storage by chain algorithm"
             rowHeader="Chain algorithm"
             columns={[
               'Certificate',
