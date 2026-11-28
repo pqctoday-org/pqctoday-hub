@@ -144,14 +144,14 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   // Groups and steps are the Business tool layouts; a Learn module that embeds the tool keeps every section in its own panel.
   const showDocumentState = routed && hasDocumentSeed !== undefined
   const assessmentReady = useAssessmentStore((state) => state.assessmentStatus === 'complete')
-  const initialRevision = useRef(saveRevision)
+  const [initialRevision, setInitialRevision] = useState(saveRevision)
   const [documentStarted, setDocumentStarted] = useState(() =>
     initialData?.__worksheet?.source === 'blank'
       ? false
       : Boolean(initialData || hasDocumentSeed || isAutoRunFillActive())
   )
   const emptyDocument =
-    showDocumentState && !documentStarted && initialRevision.current === saveRevision
+    showDocumentState && !documentStarted && initialRevision === saveRevision
   const layout = routed ? requestedLayout : 'panels'
   const [urlMode, setUrlMode] = useToolUrlParamOrLocal('mode', MODES, routed)
   const mode = urlMode ?? 'edit'
@@ -196,7 +196,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
       }
     }
     setDocumentStarted(Boolean(example))
-    initialRevision.current = saveRevision
+    setInitialRevision(saveRevision)
     if (example) next.__worksheet = { source: 'sample' }
     else if (showDocumentState) next.__worksheet = { source: 'blank' }
     setInternalFormData(next)
