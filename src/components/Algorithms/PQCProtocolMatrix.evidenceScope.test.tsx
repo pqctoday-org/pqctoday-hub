@@ -83,17 +83,15 @@ describe('vendor API availability and production deployment are distinct evidenc
     expect(screen.queryByText('Deployed')).not.toBeInTheDocument()
     expect(screen.queryByText('Production', { exact: true })).not.toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: /Has vendor availability evidence/ })
+      screen.getByRole('button', { name: /^Has vendor availability evidence/, pressed: true })
     ).toBeInTheDocument()
   })
 
-  it('switching the visible category control separates availability from live deployment', () => {
+  it('switching the availability pill separates availability from live deployment', () => {
     renderMatrix('matrixQ=PKCS%2311')
-    fireEvent.click(screen.getByRole('button', { name: /^All rows/ }))
-    fireEvent.click(screen.getByRole('option', { name: 'Has vendor availability evidence' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Has vendor availability evidence/ }))
     expect(screen.getAllByText('2 vendor availability reports').length).toBeGreaterThan(0)
-    fireEvent.click(screen.getByRole('button', { name: /Has vendor availability evidence/ }))
-    fireEvent.click(screen.getByRole('option', { name: 'Has live deployment' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Has live deployment/ }))
     expect(screen.queryByText('2 vendor availability reports')).not.toBeInTheDocument()
   })
 

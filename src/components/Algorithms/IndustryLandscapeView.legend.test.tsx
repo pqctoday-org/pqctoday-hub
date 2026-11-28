@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** The PQC-mark legend under the Standards row of an industry rollup. Real landscape data. */
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { IndustryLandscapeView } from './IndustryLandscapeView'
@@ -13,14 +13,18 @@ const withoutStandards = [...new Set(useCases.map((u) => u.industry))].find(
   (i) => !standards.some((s) => s.industry === i)
 )
 
-const renderIndustry = (industry: string) =>
-  render(
+const renderIndustry = (industry: string) => {
+  const view = render(
     <MemoryRouter
       initialEntries={[`/algorithms?tab=landscape&industry=${encodeURIComponent(industry)}`]}
     >
       <IndustryLandscapeView />
     </MemoryRouter>
   )
+  // Learn, standards, tools and regulatory are one closed section of the industry view.
+  fireEvent.click(screen.getByRole('button', { name: /Learn, standards, tools and regulatory/ }))
+  return view
+}
 
 describe('IndustryLandscapeView — PQC mark legend', () => {
   it('shows the legend once under the Standards row of an industry that lists standards', () => {

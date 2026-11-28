@@ -55,7 +55,7 @@ describe('IndustryLandscapeView — ?usecase', () => {
   it('picking another industry clears ?usecase', async () => {
     renderAt(`&usecase=${uc.useCaseId}`)
     await waitFor(() => expect(card(uc.useCaseId)).not.toBeNull())
-    fireEvent.click(screen.getByRole('button', { name: /All industries/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^All$/ }))
     await waitFor(() => expect(urlSearch()).not.toContain('usecase='))
     expect(urlSearch()).not.toContain('industry=')
   })

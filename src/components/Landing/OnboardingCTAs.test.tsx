@@ -32,7 +32,7 @@ describe('OnboardingCTAs — third CTA follows the persona Home funnel', () => {
   it('a researcher is offered the evidence, not the learning journey', async () => {
     renderCtas('researcher')
     expect(screen.queryByText('Start Your Journey')).toBeNull()
-    fireEvent.click(await screen.findByText('Browse the evidence'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Browse the evidence' }))
     expect(mockNavigate).toHaveBeenCalledWith('/library?qv=new&sort=newest')
   })
 
@@ -40,7 +40,7 @@ describe('OnboardingCTAs — third CTA follows the persona Home funnel', () => {
     '%s keeps "Start Your Journey" into Learn',
     async (persona) => {
       renderCtas(persona)
-      fireEvent.click(await screen.findByText('Start Your Journey'))
+      fireEvent.click(await screen.findByRole('button', { name: 'Open Start Your Journey' }))
       expect(mockNavigate).toHaveBeenCalledWith('/learn')
     }
   )

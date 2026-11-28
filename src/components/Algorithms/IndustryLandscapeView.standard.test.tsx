@@ -60,7 +60,7 @@ describe('IndustryLandscapeView — ?standard', () => {
   it('picking another industry clears ?standard', async () => {
     renderAt(`&standard=${std.standardId}`)
     await waitFor(() => expect(target(std.standardId)).toHaveLength(1))
-    fireEvent.click(screen.getByRole('button', { name: /All industries/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^All$/ }))
     await waitFor(() => expect(urlSearch()).not.toContain('standard='))
     expect(urlSearch()).not.toContain('industry=')
   })
@@ -76,6 +76,8 @@ describe('IndustryLandscapeView — ?standard', () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     renderAt(`&industry=${encodeURIComponent(std.industry)}`)
+    // The standards sit in the closed section "Learn, standards, tools and regulatory".
+    fireEvent.click(screen.getByRole('button', { name: /Learn, standards, tools and regulatory/ }))
     fireEvent.click(screen.getByRole('button', { name: `Share ${std.standardLabel} — PQC Today` }))
     fireEvent.click(await screen.findByRole('button', { name: /copy link/i }))
     await waitFor(() =>

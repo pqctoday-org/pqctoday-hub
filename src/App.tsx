@@ -14,11 +14,20 @@ import { useAchievementChecker } from './hooks/useAchievementChecker'
 import { AchievementSectionTracker } from './components/AchievementSectionTracker'
 import { lazyWithRetry } from './utils/lazyWithRetry'
 import { PageMeta } from './seo/PageMeta'
+import { ExploreRouteLoading } from './components/Explore/ExploreRouteLoading'
+import { LearnRouteBoundary } from './components/PKILearning/LearnRouteBoundary'
 import { NotFoundView } from './components/NotFound/NotFoundView'
 import { PrerenderRouteState } from './seo/PrerenderRouteState'
 import { EmbedLayout } from './components/Layout/EmbedLayout'
 import { EmbedRouteGuard } from './embed/EmbedRouteGuard'
 import { EmbedNavigationGuard } from './embed/EmbedNavigationGuard'
+import {
+  AlgorithmsRouteLoading,
+  TimelineRouteLoading,
+  CommunityRouteLoading,
+  PatentsRouteLoading,
+  ThreatsRouteLoading,
+} from './components/CatalogueRouteLoading'
 import { LibraryViewSkeleton } from './components/Library/redesign/LibraryViewSkeleton'
 import { MigrationWorkbenchSkeleton } from './components/Migrate/Workbench/MigrationWorkbenchSkeleton'
 
@@ -273,7 +282,9 @@ function App() {
         path="timeline"
         element={
           <ErrorBoundary>
-            <TimelineView />
+            <Suspense fallback={<TimelineRouteLoading />}>
+              <TimelineView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -281,7 +292,9 @@ function App() {
         path="algorithms"
         element={
           <ErrorBoundary>
-            <AlgorithmsView />
+            <Suspense fallback={<AlgorithmsRouteLoading />}>
+              <AlgorithmsView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -300,9 +313,9 @@ function App() {
       <Route
         path="learn/*"
         element={
-          <ErrorBoundary>
+          <LearnRouteBoundary>
             <PKILearningView />
-          </ErrorBoundary>
+          </LearnRouteBoundary>
         }
       />
       <Route
@@ -336,7 +349,9 @@ function App() {
         path="threats"
         element={
           <ErrorBoundary>
-            <ThreatsDashboard />
+            <Suspense fallback={<ThreatsRouteLoading />}>
+              <ThreatsDashboard />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -344,7 +359,9 @@ function App() {
         path="leaders"
         element={
           <ErrorBoundary>
-            <LeadersGrid />
+            <Suspense fallback={<CommunityRouteLoading />}>
+              <LeadersGrid />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -451,7 +468,9 @@ function App() {
         path="explore"
         element={
           <ErrorBoundary>
-            <ExploreView />
+            <Suspense fallback={<ExploreRouteLoading />}>
+              <ExploreView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -459,7 +478,9 @@ function App() {
         path="patents"
         element={
           <ErrorBoundary>
-            <PatentsViewRedesign />
+            <Suspense fallback={<PatentsRouteLoading />}>
+              <PatentsViewRedesign />
+            </Suspense>
           </ErrorBoundary>
         }
       />

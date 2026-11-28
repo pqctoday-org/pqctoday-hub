@@ -18,8 +18,8 @@ import { AskAssistantButton } from '../ui/AskAssistantButton'
 import { EndorseButton } from '../ui/EndorseButton'
 import { FlagButton } from '../ui/FlagButton'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
-import { LEARN_SECTIONS, WORKSHOP_STEPS, MODULE_TO_TRACK, TRACK_COLORS } from './moduleData'
-import { requiredLearnSectionIdsFor, requiredWorkshopStepIdsFor } from './manifest/learnPathScope'
+import { MODULE_TO_TRACK, TRACK_COLORS } from './moduleData'
+import { moduleProgress } from './moduleProgress'
 import { Button } from '@/components/ui/button'
 import { ReviewedBadge } from '@/components/ui/ReviewedBadge'
 import { getNiceMapping } from '@/data/niceModuleMapping'
@@ -68,28 +68,14 @@ export const ModuleCard = ({
   const timeSpentRaw = moduleState?.timeSpent || 0
   const timeSpentFloored = Math.floor(timeSpentRaw)
 
-  // Learn-section completion percentage — over the sections that count toward
-  // completion (the active learn path's, minus optional references; every
-  // section for a module with neither).
-  const requiredSections = new Set(
-    requiredLearnSectionIdsFor(module.id, moduleState?.activeLearnPath)
+  // Learn and Workshop completion, over the sections and steps that count toward completion (shared
+  // with the rows, so a bar means the same on every page).
+  const { learnPct, workshopPct, hasWorkshop, workshopTotal } = moduleProgress(
+    module.id,
+    moduleState
   )
-  const learnSections = (LEARN_SECTIONS[module.id] ?? []).filter((s) => requiredSections.has(s.id))
-  const checks = moduleState?.learnSectionChecks ?? {}
-  const checkedCount = learnSections.filter((s) => checks[s.id]).length
-  const learnPct =
-    learnSections.length > 0 ? Math.round((checkedCount / learnSections.length) * 100) : 0
 
-  // Workshop completion percentage — same scoping as the learn sections.
-  const requiredSteps = new Set(requiredWorkshopStepIdsFor(module.id, moduleState?.activeLearnPath))
-  const workshopSteps = (WORKSHOP_STEPS[module.id] ?? []).filter((s) => requiredSteps.has(s.id))
-  const completedSteps = moduleState?.completedSteps ?? []
-  const workshopDone = workshopSteps.filter((s) => completedSteps.includes(s.id)).length
-  const workshopPct =
-    workshopSteps.length > 0 ? Math.round((workshopDone / workshopSteps.length) * 100) : 0
-  const hasWorkshop = workshopSteps.length > 0
-
-  const stepCount = workshopSteps.length
+  const stepCount = workshopTotal
   const durationDisplay =
     status === 'not-started' || timeSpentFloored < 1
       ? stepCount > 0

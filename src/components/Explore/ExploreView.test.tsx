@@ -33,7 +33,7 @@ describe('Explore as topic cards', () => {
     open()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     for (const tile of TILES) {
-      expect(screen.getByRole('button', { name: `Open ${tile.title}` })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: `Open ${tile.title}` })).toBeInTheDocument()
     }
   })
 
@@ -42,12 +42,12 @@ describe('Explore as topic cards', () => {
     // The owner kept every topic (27 Nov 2026): 10 of them, none merged away.
     expect(TILES).toHaveLength(10)
     expect(screen.getByText(`${TILES.length} topics`)).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: /^Open / })).toHaveLength(TILES.length)
+    expect(screen.getAllByRole('link', { name: /^Open / })).toHaveLength(TILES.length)
   })
 
   it('opens the topic page', () => {
     open()
-    fireEvent.click(screen.getByRole('button', { name: `Open ${TILES[1].title}` }))
+    fireEvent.click(screen.getByRole('link', { name: `Open ${TILES[1].title}` }))
     expect(screen.getByTestId('where')).toHaveTextContent(TILES[1].path)
   })
 })
@@ -61,7 +61,7 @@ describe('Explore: the Algorithms topic follows the role', () => {
     usePersonaStore.setState({ selectedPersona: persona })
     open()
     const tile = TILES.find((t) => t.path === '/algorithms')!
-    fireEvent.click(screen.getByRole('button', { name: `Open ${tile.title}` }))
+    fireEvent.click(screen.getByRole('link', { name: `Open ${tile.title}` }))
     expect(screen.getByTestId('where')).toHaveTextContent(to)
     usePersonaStore.setState({ selectedPersona: null })
   })

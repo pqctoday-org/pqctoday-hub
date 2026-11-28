@@ -19,10 +19,12 @@ import {
  * module-validation qualifier (#5). Jurisdictional mandate (#4) is surfaced
  * per-row in the transition table; this panel carries the cross-cutting prose.
  */
-export function Cnsa20Panel() {
+export function Cnsa20Panel({ bare = false }: { bare?: boolean } = {}) {
   return (
     <section
-      className="mt-4 rounded-lg border border-primary/30 bg-primary/5 p-4 md:p-5"
+      className={
+        bare ? undefined : 'mt-4 rounded-lg border border-primary/30 bg-primary/5 p-4 md:p-5'
+      }
       aria-label="CNSA 2.0 lens"
       data-workshop-target="section-algorithm-cnsa20"
     >

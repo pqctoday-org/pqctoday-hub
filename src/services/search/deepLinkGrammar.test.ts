@@ -157,6 +157,8 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'cross',
     'open',
     'severity',
+    'nice',
+    'prof',
   ],
   '/leaders': [
     'leader',

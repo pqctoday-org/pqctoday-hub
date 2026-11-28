@@ -142,8 +142,10 @@ describe('MyPathView — Essentials tier (A1)', () => {
 
   it('switches to the Full track journey via the toggle', () => {
     renderMyPath('developer')
-    expect(screen.queryByRole('heading', { name: 'Checkpoint quizzes' })).toBeNull()
+    // Checkpoint quizzes are a closed section of the Full track only.
+    expect(screen.queryByRole('button', { name: /Checkpoint quizzes/ })).toBeNull()
     fireEvent.click(screen.getByRole('radio', { name: /Full track/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Checkpoint quizzes/ }))
     expect(screen.getByRole('heading', { name: 'Checkpoint quizzes' })).toBeInTheDocument()
   })
 })

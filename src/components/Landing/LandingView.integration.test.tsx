@@ -203,19 +203,20 @@ describe('LandingView wired end-to-end under the real MainLayout', () => {
     expect(within(rail).queryByRole('link', { name: /community view/i })).not.toBeInTheDocument()
   })
 
-  it('a selected persona: the "What this means for you" strip sits with its board, and an empty resume group takes no space above it', () => {
+  it('a selected persona: the "What this means for you" line is the board\'s own header line, and an empty resume group takes no space', () => {
     usePersonaStore.setState({ selectedPersona: 'cert-engineer' })
     renderApp()
     const note = screen.getByTestId('persona-page-note')
-    // The strip is the board's own header line, and the board sits in one tight group.
-    const board = note.closest('header')?.parentElement as HTMLElement
-    const group = board.parentElement as HTMLElement
-    expect(group.className).toMatch(/\bspace-y-6\b/)
-    // The resume / "updated since" group renders nothing for a first-time reader, so it must be
-    // hidden when empty: its 96 px section gap was a blank band above the board.
-    const resumeGroup = (group.parentElement as HTMLElement).firstElementChild as HTMLElement
-    expect(resumeGroup).not.toBe(group)
-    expect(resumeGroup.className).toMatch(/\bempty:hidden\b/)
+    // The line sits in the page header (part A) of the board, which is one list page.
+    const header = note.closest('header') as HTMLElement
+    expect(header).toHaveAttribute('data-page-part', 'A')
+    const board = header.closest('[data-page-shape="list"]') as HTMLElement
+    expect(board).not.toBeNull()
+    // The resume group (a returning reader's link) renders nothing for a first-time reader, so it
+    // must be hidden when empty: it must not leave a blank band in the notice slot.
+    const resumeGroup = board.querySelector('[data-notice].empty\\:hidden') as HTMLElement
+    expect(resumeGroup).not.toBeNull()
+    expect(resumeGroup).toBeEmptyDOMElement()
   })
 
   it('curious on a desktop-width viewport gets PersonaBoardView, not CuriousMobileBoard', () => {

@@ -2,7 +2,14 @@
 import { useLayoutEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { NOT_FOUND_LINKS, NOT_FOUND_SEARCH } from '@/seo/notFoundContent'
-import { PageHeader, PageSection, RoleButton, roleButtonClass } from '@/components/grammar'
+import {
+  BlockFrame,
+  ListPage,
+  PageHeader,
+  RoleButton,
+  verbLabel,
+  roleButtonClass,
+} from '@/components/grammar'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
 import { markNotFound } from '@/seo/notFoundState'
@@ -11,6 +18,9 @@ import { markNotFound } from '@/seo/notFoundState'
  * Shown for an address the app does not have a page for. It used to redirect to the home page, which
  * hid the mistake from the visitor and made every wrong address look like a copy of the home page.
  * PageMeta marks this page noindex without a canonical while it is showing.
+ *
+ * One list page: the header, the notice band, the one filter row (the search box) and the places to
+ * go as the main block.
  */
 export function NotFoundView() {
   const { pathname } = useLocation()
@@ -31,26 +41,33 @@ export function NotFoundView() {
   }, [pathname])
 
   return (
-    <div className={cn('flex flex-col gap-5', phoneGutter)} data-testid="not-found">
-      <PageHeader
-        eyebrow="Not found"
-        title="Page not found"
-        titleClassName="page-title"
-        count={{ value: NOT_FOUND_LINKS.length, unit: 'places to go' }}
-        summary={
-          <>
-            We could not find{' '}
-            <code className="break-all rounded-lg bg-chip px-1.5 py-0.5 text-chip-foreground">
-              {pathname}
-            </code>
-            . It may have moved, or the address may be mistyped.
-          </>
+    <div className={cn(phoneGutter)} data-testid="not-found">
+      <ListPage
+        header={
+          <PageHeader
+            eyebrow="Not found"
+            title="Page not found"
+            titleClassName="page-title"
+            count={{ value: NOT_FOUND_LINKS.length, unit: 'places to go' }}
+            summary={
+              <>
+                We could not find{' '}
+                <code className="break-all rounded-lg bg-chip px-1.5 py-0.5 text-chip-foreground">
+                  {pathname}
+                </code>
+                . It may have moved, or the address may be mistyped.
+              </>
+            }
+          />
         }
-      />
-      <PageSection title="Where to go next">
-        <form role="search" onSubmit={search} className="flex flex-wrap items-end gap-2">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <label htmlFor="not-found-search" className="type-small font-semibold text-heading">
+        filters={
+          <form
+            role="search"
+            onSubmit={search}
+            data-filter-part
+            className="flex flex-wrap items-center gap-2"
+          >
+            <label htmlFor="not-found-search" className="sr-only">
               {NOT_FOUND_SEARCH.label}
             </label>
             <input
@@ -60,23 +77,31 @@ export function NotFoundView() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               autoComplete="off"
-              className="min-h-[44px] w-full rounded-full border-2 border-ink bg-card px-4 text-base text-foreground"
+              placeholder={NOT_FOUND_SEARCH.label}
+              className="min-h-[44px] min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-4 text-base text-foreground"
             />
-          </div>
-          <RoleButton type="submit" emphasis="primary">
-            {NOT_FOUND_SEARCH.button}
-          </RoleButton>
-        </form>
-        <ul className="flex flex-wrap gap-2">
-          {NOT_FOUND_LINKS.map((link) => (
-            <li key={link.path}>
-              <Link to={link.path} className={roleButtonClass('secondary')}>
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </PageSection>
+            <RoleButton type="submit" emphasis="primary">
+              {NOT_FOUND_SEARCH.button}
+            </RoleButton>
+          </form>
+        }
+        main={
+          <BlockFrame title="Where to go next">
+            <nav aria-label="Where to go next" className="flex flex-wrap gap-2">
+              {NOT_FOUND_LINKS.map((link) => (
+                <Link
+                  key={link.path}
+                  to={link.path}
+                  aria-label={`${verbLabel('open')} ${link.label}`}
+                  className={roleButtonClass('secondary')}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </BlockFrame>
+        }
+      />
     </div>
   )
 }

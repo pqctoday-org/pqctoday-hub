@@ -8,13 +8,14 @@ import { TILES, type ExploreTile } from '@/data/exploreTiles'
 import { PYTHON_SIGNATURE_EXERCISE_PATH } from '@/data/pythonWorkbench'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { ExploreHeader } from './ExploreRouteLoading'
 import { cn } from '@/lib/utils'
-import { StickerCard } from '@/components/storybook'
 import {
   CardGrid,
-  PageHeader,
-  PageSection,
+  ListPage,
+  NoticeLine,
   RoleButton,
+  type ShapeSection,
   type GridCard,
   roleButtonClass,
   verbLabel,
@@ -105,10 +106,10 @@ export function ExploreView({
       action: {
         label: verbLabel('open'),
         ariaLabel: `${verbLabel('open')} ${tile.title}`,
-        onClick: () => {
+        href: destination,
+        onNavigate: () => {
           logExploreTileClick(destination)
           onLeave?.()
-          navigate(destination)
         },
       },
     }
@@ -116,81 +117,115 @@ export function ExploreView({
   const forYouTiles = orderedTiles.filter(isTileRecommended)
   const otherTiles = orderedTiles.filter((t) => !isTileRecommended(t))
 
-  return (
-    <div className={cn('flex flex-col gap-6 md:gap-8', phoneGutter)}>
-      {!simEmbed && (
-        <PageHeader
-          eyebrow="Explore"
-          title="Explore PQC Today"
-          titleClassName="page-title"
-          summary="Post-quantum cryptography is changing how the world secures data. Pick a topic to start exploring — no background required."
-          count={{ value: TILES.length, unit: 'topics' }}
-          forYou={forYou}
-        />
-      )}
-      {simEmbed && (
-        <p className="type-body text-muted-foreground" data-testid="explore-sim-note">
+  // The notice band: inside the simulation it says each topic leaves it; a curious reader who has not
+  // unlocked the advanced controls is offered them here (the same text and button as before).
+  const notice = simEmbed ? (
+    <NoticeLine
+      text={
+        <span data-testid="explore-sim-note">
           Each area below is its own hub page. Opening one leaves the simulation; your run is saved
           and the simulation offers to resume when you come back.
+        </span>
+      }
+    />
+  ) : showUnlockPrompt ? (
+    <NoticeLine
+      text={<strong>Ready to go deeper?</strong>}
+      more={
+        <p>
+          Every page is already open. This shows the controls simplified for you: the full algorithm
+          tables, the Playground&apos;s workbench tabs (engine choice, ACVP and conformance suites,
+          KMIP developer tools), and no more simplified-view notices.
         </p>
-      )}
-
-      {/* The topic cards: one action each. The role's own topics first, under their own heading. */}
-      {forYouTiles.length > 0 && <CardGrid title="For you" cards={forYouTiles.map(cardOf)} />}
-      <CardGrid
-        title={forYouTiles.length > 0 ? 'Everything else' : 'Topics'}
-        hideTitle={forYouTiles.length === 0}
-        cards={otherTiles.map(cardOf)}
-      />
-
-      {!simEmbed && (
-        <PageSection title="Try a specific task">
-          <nav aria-label="Try a specific task" className="flex flex-wrap gap-3">
-            {tasks.map((t) => (
-              <Link
-                key={t.to}
-                to={t.to}
-                onClick={() => logExploreTileClick(t.to)}
-                className={roleButtonClass('secondary')}
-              >
-                {t.label}
-              </Link>
-            ))}
-          </nav>
-        </PageSection>
-      )}
-
-      {/* Advanced unlock prompt for curious persona */}
-      {showUnlockPrompt && (
-        <StickerCard className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-          <div className="min-w-0 flex-1">
-            <p className="type-body font-semibold">Ready to go deeper?</p>
-            <p className="type-small text-muted-foreground">
-              Every page is already open. This shows the controls simplified for you: the full
-              algorithm tables, the Playground&apos;s workbench tabs (engine choice, ACVP and
-              conformance suites, KMIP developer tools), and no more simplified-view notices.
-            </p>
-          </div>
-          <RoleButton
-            emphasis="primary"
-            onClick={() => {
-              logExploreUnlock()
-              setViewAccess('unlocked')
-            }}
-            className="shrink-0"
-          >
-            Show advanced controls everywhere
-          </RoleButton>
-        </StickerCard>
-      )}
-
-      {/* Soft CTA */}
-      <p className="type-small text-center text-muted-foreground">
-        Want a personalized experience?{' '}
-        <RoleButton emphasis="quiet" onClick={() => navigate('/')}>
-          Choose your role on the home page →
+      }
+      actions={
+        <RoleButton
+          emphasis="primary"
+          dense
+          onClick={() => {
+            logExploreUnlock()
+            setViewAccess('unlocked')
+          }}
+          className="shrink-0"
+        >
+          Show advanced controls everywhere
         </RoleButton>
-      </p>
+      }
+    />
+  ) : undefined
+
+  const shortcuts = (
+    <nav aria-label="Try a specific task" className="flex flex-wrap gap-3">
+      {tasks.map((t) => (
+        <Link
+          key={t.to}
+          to={t.to}
+          onClick={() => logExploreTileClick(t.to)}
+          className={roleButtonClass('secondary')}
+        >
+          {t.label}
+        </Link>
+      ))}
+    </nav>
+  )
+  const sections: ShapeSection[] = []
+  if (!simEmbed) {
+    if (!selectedPersona)
+      sections.push({
+        id: 'choose-role',
+        title: 'Choose your role',
+        summary: 'Want a personalized experience?',
+        content: (
+          <p className="type-small text-muted-foreground">
+            Want a personalized experience?{' '}
+            <RoleButton emphasis="quiet" onClick={() => navigate('/')}>
+              Choose your role on the home page →
+            </RoleButton>
+          </p>
+        ),
+      })
+  }
+
+  return (
+    <div className={cn(phoneGutter)}>
+      <ListPage
+        header={
+          simEmbed ? null : (
+            <ExploreHeader
+              forYou={
+                forYou && {
+                  ...forYou,
+                  content: (
+                    <div className="grid gap-3">
+                      {forYou.content}
+                      <p className="type-block-title">Try a specific task</p>
+                      {shortcuts}
+                    </div>
+                  ),
+                }
+              }
+            />
+          )
+        }
+        notice={notice}
+        main={
+          <>
+            {/* The topic cards: one action each. The role's own topics first, under their own heading. */}
+            {forYouTiles.length > 0 && (
+              <CardGrid
+                title="For you"
+                aside="topics that match your role"
+                cards={forYouTiles.map(cardOf)}
+              />
+            )}
+            <CardGrid
+              title={forYouTiles.length > 0 ? 'Everything else' : 'All topics'}
+              cards={otherTiles.map(cardOf)}
+            />
+          </>
+        }
+        sections={sections}
+      />
     </div>
   )
 }

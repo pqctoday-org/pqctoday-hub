@@ -12,7 +12,7 @@ import {
   Clock,
   Search,
   UserCog,
-  Bot,
+  MessageCircle,
   Bookmark,
   BookOpen,
   BookOpenText,
@@ -1081,7 +1081,7 @@ export const MainLayout = () => {
                       topBarDensity === 3 ? 'flex-wrap ml-auto' : 'shrink-0 flex-nowrap'
                     )}
                   >
-                    <DrawerToggleButton tab="chat" icon={Bot} />
+                    <DrawerToggleButton tab="chat" icon={MessageCircle} />
                     <ShareButton
                       title={
                         pageActions?.shareTitle ??
@@ -1416,7 +1416,7 @@ export const MainLayout = () => {
                   }}
                   className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-primary/5 transition-colors"
                 >
-                  <Bot size={18} aria-hidden="true" />
+                  <MessageCircle size={18} aria-hidden="true" />
                   Assistant
                 </Button>
 

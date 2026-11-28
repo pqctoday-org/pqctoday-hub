@@ -1,16 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { FilterDropdown } from '@/components/common/FilterDropdown'
+import { FilterDrawer } from '@/components/common/FilterDrawer'
 import {
   CardGrid,
   Chip,
-  FacetPill,
+  FacetColumn,
   FilterRow,
+  ListPage,
   RecordList,
+  SortControl,
   StatTiles,
+  ViewSwitch,
+  type ActiveFilter,
+  type FacetColumnGroup,
   type GridCard,
 } from '@/components/grammar'
+import { FirstVisitPrompt } from '@/components/Journey/FirstVisitPrompt'
+import { NICE_COMPETENCY_AREAS } from '@/data/niceFramework'
+import { STAGES } from '@/services/journey/lessons'
+import { LEARN_MODULES } from '@/data/generated/learnModules.generated'
+import { NO_LEARN_FRAME, type LearnFrame } from './learnFrame'
 import type { PersonaId } from '@/data/learningPersonas'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
@@ -18,7 +28,6 @@ import { useIsEmbedded } from '@/embed/EmbedProvider'
 import { useUrlBackedText } from '@/hooks/useUrlBackedText'
 import { WorkshopSearchMatches } from '@/components/ui/WorkshopSearchMatches'
 import { useModuleTopicKeywords } from '@/hooks/useModuleTopicKeywords'
-import { FacetChips } from '@/components/ui/FacetChips'
 import { lessonHasFacets, parseFacets } from '@/data/learnFacets'
 import { NiceView } from '../NiceView'
 import { ResearcherTaxonomyFilter, type TaxonomySelection } from '../ResearcherTaxonomyFilter'
@@ -33,7 +42,7 @@ import {
   resolveBrowseTrack,
   type BrowseSortMode,
 } from './learnRedesign.helpers'
-import { moduleMeta } from './learnPath'
+import { moduleRichRow, moduleStatusChip } from '../moduleRowParts'
 
 /**
  * "All modules": the whole catalogue as module rows, narrowed by the page's lens (proficiency, NICE
@@ -48,11 +57,14 @@ const ALL_MODULES_ORIGIN = { journeyOrigin: 'all-modules' } as const
 type Status = 'All' | 'not-started' | 'in-progress' | 'completed'
 
 export const BrowseAllView = ({
+  frame = NO_LEARN_FRAME,
   personaId,
   initialNiceMode = false,
   initialTrack,
   isVisible,
 }: {
+  /** The header, tab bar and lens the Learn page draws on every tab. */
+  frame?: LearnFrame
   personaId: PersonaId | null
   /** Land directly on the workforce (NICE) lens — used by the ?view=nice redirect. */
   initialNiceMode?: boolean
@@ -100,8 +112,7 @@ export const BrowseAllView = ({
   const [sort, setSort] = useState<BrowseSortMode>('default')
   const [track, setTrack] = useState(() => resolveBrowseTrack(initialTrack))
   const [savedOnly, setSavedOnly] = useState(false)
-  const [view, setView] = useState<'cards' | 'table'>('table')
-  const [advancedOpen, setAdvancedOpen] = useState(initialNiceMode)
+  const [view, setView] = useState<'rows' | 'cards'>('rows')
   const [niceMode, setNiceMode] = useState(initialNiceMode)
   const [taxonomy, setTaxonomy] = useState<TaxonomySelection>({ algorithm: null, standard: null })
 
@@ -189,115 +200,260 @@ export const BrowseAllView = ({
 
   const openModule = (id: string) => navigate(`/learn/${id}`, { state: ALL_MODULES_ORIGIN })
 
+  const stageCounts = useMemo(() => {
+    const out = new Map<number, number>()
+    for (const m of LEARN_MODULES)
+      if (m.stage !== undefined) out.set(m.stage, (out.get(m.stage) ?? 0) + 1)
+    return out
+  }, [])
+
   const trackFacets = MODULE_TRACKS.map((t) => ({
     slug: t.track,
     label: t.track,
     count: t.modules.length,
   }))
 
-  const statusChip = (id: string) => {
-    const st = statusOf(id)
-    return st === 'completed' ? (
-      <Chip family="category" word="Completed" />
-    ) : st === 'in-progress' ? (
-      <Chip family="category" word="In progress" />
-    ) : undefined
-  }
+  const toggleSaved = useBookmarkStore((s) => s.toggleMyLearnModule)
+  const rowParts = (id: string) =>
+    moduleRichRow(id, {
+      state: modules[id],
+      saved: savedSet.has(id),
+      onToggleSaved: toggleSaved,
+      onOpenReviews: (id) => navigate(`/revisions?domain=module&entity=${encodeURIComponent(id)}`),
+    })
 
-  // Beside the list heading: how many show, and the order.
+  const cards: GridCard[] =
+    view !== 'cards'
+      ? []
+      : listed.map((m) => {
+          const parts = rowParts(m.id)
+          return {
+            id: m.id,
+            tag: m.id,
+            title: m.title,
+            chips: (
+              <>
+                <Chip family="category" word={MODULE_TO_TRACK[m.id] ?? 'Module'} />
+                {moduleStatusChip(statusOf(m.id))}
+              </>
+            ),
+            body: (
+              <div className="grid gap-2">
+                <p>{m.description}</p>
+                <p className="type-small">
+                  {parts.progress?.map((bar) => `${bar.label} ${bar.pct}%`).join(' · ')}
+                </p>
+                <div className="flex flex-wrap items-center gap-2">{parts.actions}</div>
+              </div>
+            ),
+            action: {
+              label: 'Open module',
+              ariaLabel: `Open module: ${m.title}`,
+              onClick: () => openModule(m.id),
+            },
+          }
+        })
+
+  const stageFacets = STAGES.map((st) => ({
+    slug: String(st.stage),
+    label: st.name,
+    count: stageCounts.get(st.stage) ?? 0,
+  }))
+  const setFacet = (key: 'stage' | 'area', value: string | null) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (value) next.set(key, value)
+        else next.delete(key)
+        return next
+      },
+      { replace: true }
+    )
+
+  const searchProps = { value: search, onChange: setSearch, label: 'Search modules' }
+
+  // ── The left column: saved, track, status, then the power-user axes (opt-in, closed) ──
+  const facetGroups: FacetColumnGroup[] = [
+    {
+      id: 'quick',
+      title: 'Quick views',
+      items: [
+        {
+          id: 'saved',
+          label: 'Saved',
+          count: myLearnModules.length,
+          pressed: savedOnly,
+          onToggle: setSavedOnly,
+        },
+      ],
+    },
+    {
+      id: 'track',
+      title: 'Track',
+      items: [
+        {
+          id: BROWSE_ALL,
+          label: 'All tracks',
+          count: TOTAL_MODULE_COUNT,
+          pressed: track === BROWSE_ALL,
+          onToggle: () => setTrack(BROWSE_ALL),
+        },
+        ...trackFacets.map((t) => ({
+          id: t.slug,
+          label: t.label,
+          count: t.count,
+          pressed: track === t.slug,
+          onToggle: (on: boolean) => setTrack(on ? t.slug : BROWSE_ALL),
+        })),
+      ],
+    },
+    {
+      id: 'status',
+      title: 'Status',
+      items: (
+        [
+          ['All', 'All statuses'],
+          ['not-started', 'Not started'],
+          ['in-progress', 'In progress'],
+          ['completed', 'Completed'],
+        ] as [Status, string][]
+      ).map(([id, label]) => ({
+        id,
+        label,
+        count: count(id),
+        pressed: status === id,
+        onToggle: (on: boolean) => setStatus(on ? id : 'All'),
+      })),
+    },
+    {
+      id: 'workforce',
+      title: 'Workforce lens',
+      defaultOpen: false,
+      active: niceMode,
+      items: [
+        {
+          id: 'workforce-view',
+          label: 'Workforce view',
+          pressed: niceMode,
+          onToggle: setNiceMode,
+          title: niceAffinity ? 'Shown first for your role' : undefined,
+        },
+      ],
+    },
+    ...(showTaxonomyFilter
+      ? [
+          {
+            id: 'taxonomy',
+            title: 'Algorithm and standard',
+            defaultOpen: false,
+            active: !!(taxonomy.algorithm || taxonomy.standard),
+            children: <ResearcherTaxonomyFilter selection={taxonomy} onChange={setTaxonomy} />,
+          },
+        ]
+      : []),
+  ]
+  const facetColumn = <FacetColumn groups={facetGroups} label="Filter the modules" />
+
+  const activeFilters: ActiveFilter[] = [
+    ...(track !== BROWSE_ALL
+      ? [{ id: 'track', label: `Track: ${track}`, onClear: () => setTrack(BROWSE_ALL) }]
+      : []),
+    ...(status !== 'All'
+      ? [{ id: 'status', label: `Status: ${status}`, onClear: () => setStatus('All') }]
+      : []),
+    ...(savedOnly ? [{ id: 'saved', label: 'Saved', onClear: () => setSavedOnly(false) }] : []),
+    ...(facets.area !== null
+      ? [
+          {
+            id: 'area',
+            label: `NICE area: ${NICE_COMPETENCY_AREAS[facets.area].title}`,
+            onClear: () => clearFacet('area'),
+          },
+        ]
+      : []),
+    ...(taxonomy.algorithm || taxonomy.standard
+      ? [
+          {
+            id: 'taxonomy',
+            label: `${taxonomy.algorithm ? 'Algorithm' : 'Standard'}: ${taxonomy.algorithm ?? taxonomy.standard}`,
+            onClear: () => setTaxonomy({ algorithm: null, standard: null }),
+          },
+        ]
+      : []),
+  ]
+
+  // The one filter row: lens, stage pills, search. On a phone the Filters sheet and the search.
+  const filters = frame.isPhone ? (
+    <div data-filter-part className="flex items-center gap-1.5">
+      <FilterDrawer
+        filterContent={
+          <>
+            {frame.lensBar}
+            <FilterRow
+              facetKey="stage"
+              label="Stage"
+              allLabel="All"
+              facets={stageFacets}
+              value={facets.stage === null ? null : String(facets.stage)}
+              onFacetChange={(slug) => setFacet('stage', slug)}
+            />
+            {facetColumn}
+          </>
+        }
+        activeFilterCount={
+          activeFilters.length + (facets.stage !== null ? 1 : 0) + frame.activeLens
+        }
+        onClearAll={() => {
+          clearFilters()
+          frame.clearLens()
+        }}
+      />
+      <div className="min-w-0 flex-1">
+        <FilterRow
+          facetKey="q"
+          facets={[]}
+          value={null}
+          onFacetChange={() => {}}
+          search={searchProps}
+        />
+      </div>
+    </div>
+  ) : (
+    <FilterRow
+      facetKey="stage"
+      label="Stage"
+      allLabel="All"
+      lens={frame.lensBar}
+      facets={stageFacets}
+      value={facets.stage === null ? null : String(facets.stage)}
+      onFacetChange={(slug) => setFacet('stage', slug)}
+      search={searchProps}
+    />
+  )
+
+  // Beside the list heading: how many show, the order, and how the list shows.
   const listAside = (
     <span className="inline-flex flex-wrap items-center justify-end gap-2">
       <span role="status">
         Showing {listed.length} of {TOTAL_MODULE_COUNT}
       </span>
-      <FilterDropdown
-        pill="Sort"
-        items={BROWSE_SORT_ITEMS}
-        selectedId={sort}
-        onSelect={(id) => setSort(id as BrowseSortMode)}
-        defaultLabel="Recommended"
+      <SortControl value={sort} onChange={setSort} options={BROWSE_SORT_ITEMS} />
+      <ViewSwitch
+        options={[
+          { value: 'rows', label: 'Rows' },
+          { value: 'cards', label: 'Cards' },
+        ]}
+        value={view}
+        onChange={setView}
       />
     </span>
   )
 
-  const cards: GridCard[] = listed.map((m) => ({
-    id: m.id,
-    tag: m.id,
-    title: m.title,
-    chips: (
-      <>
-        <Chip family="category" word={MODULE_TO_TRACK[m.id] ?? 'Module'} />
-        {statusChip(m.id)}
-      </>
-    ),
-    body: m.description,
-    action: {
-      label: 'Open module',
-      ariaLabel: `Open module: ${m.title}`,
-      onClick: () => openModule(m.id),
-    },
-  }))
-
-  return (
-    <div className="flex flex-col gap-4">
-      <FacetChips facets={facets} onClear={clearFacet} />
-
-      <StatTiles
-        title="At a glance"
-        aside="your progress in the catalogue"
-        tiles={[
-          tile('All', 'modules'),
-          tile('not-started', 'not started'),
-          tile('in-progress', 'in progress'),
-          tile('completed', 'completed'),
-        ]}
-      />
-
-      <FilterRow
-        facetKey="track"
-        label="Track"
-        allLabel="All tracks"
-        facets={trackFacets}
-        value={track === BROWSE_ALL ? null : track}
-        onFacetChange={(slug) => setTrack(slug ?? BROWSE_ALL)}
-        search={{ value: search, onChange: setSearch, label: 'Search modules' }}
-        view={{ value: view, onChange: setView }}
-        extra={
-          <>
-            <FacetPill
-              label={`Saved (${myLearnModules.length})`}
-              pressed={savedOnly}
-              onToggle={setSavedOnly}
-            />
-            <FacetPill label="Advanced" pressed={advancedOpen} onToggle={setAdvancedOpen} />
-          </>
-        }
-      />
-
-      {advancedOpen && (
-        <div className="flex flex-col gap-3 rounded-2xl border-2 border-border bg-card p-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="type-eyebrow">Workforce lens</span>
-            <FacetPill
-              label="Workforce view"
-              pressed={niceMode}
-              onToggle={setNiceMode}
-              title={niceAffinity ? 'Shown first for your role' : undefined}
-            />
-          </div>
-          {showTaxonomyFilter && (
-            <ResearcherTaxonomyFilter selection={taxonomy} onChange={setTaxonomy} />
-          )}
-          <p className="type-small text-muted-foreground">
-            These power-user filters are opt-in, so newcomers never meet the jargon on first paint.
-          </p>
-        </div>
-      )}
-
+  const main = (
+    <>
       {!isEmbedded && !niceMode && (
         <WorkshopSearchMatches groups={matches} search={search} track={track} />
       )}
-
       {niceMode ? (
         <NiceView navigate={(id: string) => navigate(id)} activePersonaId={personaId} />
       ) : view === 'cards' ? (
@@ -313,22 +469,48 @@ export const BrowseAllView = ({
           title="Modules"
           aside={listAside}
           rows={listed}
-          pageSize={TOTAL_MODULE_COUNT}
+          groupBy={sort === 'default' ? (m) => MODULE_TO_TRACK[m.id] ?? 'Other modules' : undefined}
           emptyThing="modules"
           onClearFilters={clearFilters}
           toRow={(m) => ({
             tag: m.id,
             title: m.title,
-            meta: [
-              MODULE_TO_TRACK[m.id] ?? '',
-              [...moduleMeta(m.id).slice(1), m.duration].join(' · '),
-            ].filter(Boolean),
-            before: <Chip family="category" word="Module" />,
-            chips: statusChip(m.id),
+            ...rowParts(m.id),
           })}
           onOpen={openModule}
         />
       )}
-    </div>
+    </>
+  )
+
+  return (
+    <ListPage
+      header={frame.header}
+      notice={<FirstVisitPrompt />}
+      tabs={frame.tabs}
+      filters={filters}
+      activeFilters={{
+        filters: activeFilters,
+        onClearAll: () => {
+          clearFilters()
+        },
+      }}
+      tiles={
+        <StatTiles
+          title="At a glance"
+          hideTitle={false}
+          aside="your progress in the catalogue"
+          tiles={[
+            tile('All', 'modules'),
+            tile('not-started', 'not started'),
+            tile('in-progress', 'in progress'),
+            tile('completed', 'completed'),
+          ]}
+        />
+      }
+      facets={frame.isPhone ? undefined : facetColumn}
+      facetsLabel="Filter the modules"
+      main={main}
+    />
   )
 }

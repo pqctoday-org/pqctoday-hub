@@ -179,9 +179,14 @@ export function planLeaderDeepLink(
   const next = new URLSearchParams(params)
   const widened: string[] = []
 
-  if (leader.sourceKind === 'auto-imported' && params.get('all') !== '1') {
-    next.set('all', '1')
-    widened.push('the curated-only view')
+  // Everyone is listed by default; ?curated=1 hides a document contributor, ?curated=0 a curated profile.
+  const curatedView = params.get('curated')
+  if (
+    (leader.sourceKind === 'auto-imported' && curatedView === '1') ||
+    (leader.sourceKind === 'curated' && curatedView === '0')
+  ) {
+    next.delete('curated')
+    widened.push(curatedView === '1' ? 'the curated-only view' : 'the contributors-only view')
   }
   const cat = params.get('cat')
   if (cat && cat !== 'All' && !leaderMatchesCategory(leader, cat)) {
@@ -250,8 +255,11 @@ export function filterLeadersByParams(
   const region = activeFilter(params, 'region')
   const sector = activeFilter(params, 'sector')
   const q = params.get('q')?.trim() || null
+  const curatedView = params.get('curated')
   return leaders.filter(
     (l) =>
+      (curatedView !== '1' || l.sourceKind === 'curated') &&
+      (curatedView !== '0' || l.sourceKind !== 'curated') &&
       (!cat || leaderMatchesCategory(l, cat)) &&
       (country ? l.country === country : !region || regionIncludes(region, l.country)) &&
       (!sector || l.type === sector) &&
