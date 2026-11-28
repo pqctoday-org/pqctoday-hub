@@ -518,7 +518,14 @@ export function PlaygroundToolFrame({
       </div>
     )
   }
-  if (has('T10') && questions.length > 0) slots.T10 = <CheckYourself questions={questions} />
+  if (has('T10') && questions.length > 0) {
+    slots.T10 = (
+      <CheckYourself
+        questions={questions}
+        caption="1. Predict before you run it. 2. Run or change the tool above. 3. Explain what the result shows."
+      />
+    )
+  }
   if (has('T11')) {
     slots.T11 = (
       <div className="flex flex-col gap-4">
