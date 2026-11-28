@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Button } from '@/components/ui/button'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { KmipProtocolExplorer } from '@/components/PKILearning/modules/KmsPqc/workshop/KmipProtocolExplorer'
@@ -150,6 +150,8 @@ describe('educational selections do not establish performed checks', () => {
         <SponsorView />
       </MemoryRouter>
     )
+    const enterprise = screen.getByRole('heading', { name: 'Enterprises' }).closest('li')!
+    fireEvent.click(within(enterprise).getByRole('button', { name: /Read more/ }))
     expect(
       screen.getByText('Illustrative assessment report with sample planning inputs')
     ).toBeInTheDocument()

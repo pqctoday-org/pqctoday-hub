@@ -151,12 +151,14 @@ it('executes the published reset URL from previous answers through the real repo
   })
   const result = useAssessmentStore.getState().lastResult
   expect(Number.isFinite(result?.riskScore)).toBe(true)
+  fireEvent.click(screen.getByRole('button', { name: /The full report/i }))
   expect(
     screen.getByRole('img', { name: new RegExp(`^Risk score: ${result?.riskScore} out of 100,`) })
   ).toBeVisible()
   expect(result?.assessmentProfile?.mode).toBe('quick')
   expect(screen.getByText('HNDL Window Not Modelled')).toBeVisible()
   expect(screen.getByText('Signature Window Not Modelled')).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: /^Next steps/ }))
   fireEvent.click(screen.getByRole('link', { name: /Open the executive tools/ }))
   const before = useModuleStore.getState().artifacts.executiveDocuments?.length ?? 0
   const governanceSteps = steps.filter((step) => step.id.startsWith('a1'))
