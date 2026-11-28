@@ -4,7 +4,7 @@ import { Loader2, RefreshCw, CheckCircle2, Info, BookOpen, ExternalLink } from '
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { Button } from '@/components/ui/button'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
-import { ErrorAlert } from '@/components/ui/error-alert'
+import { ToolOutput } from '@/components/grammar'
 import {
   WorkshopOperationLog,
   type LogEntry,
@@ -256,7 +256,9 @@ export const CmpKemKeyUpdate: React.FC = () => {
           {phase}
         </p>
       )}
-      {error && <ErrorAlert message={error} onRetry={handleRun} />}
+      {error && (
+        <ToolOutput label="CMP key update" state="error" error={error} onRetry={handleRun} />
+      )}
       <WorkshopOperationLog entries={logEntries} />
       {result && (
         <div className="space-y-3">

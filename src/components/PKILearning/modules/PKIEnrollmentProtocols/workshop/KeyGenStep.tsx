@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import { Loader2, KeyRound, CheckCircle2 } from 'lucide-react'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { Button } from '@/components/ui/button'
-import { ErrorAlert } from '@/components/ui/error-alert'
+import { ToolOutput } from '@/components/grammar'
 import { CopyableOutput } from '@/components/ui/CopyableOutput'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
@@ -100,7 +100,9 @@ export const KeyGenStep: React.FC<KeyGenStepProps> = ({ onKeyReady }) => {
 
       {logEntries.length > 0 && <WorkshopOperationLog entries={logEntries} />}
 
-      {error && <ErrorAlert message={error} onRetry={handleGenerate} />}
+      {error && (
+        <ToolOutput label="Key generation" state="error" error={error} onRetry={handleGenerate} />
+      )}
 
       {keyPem && (
         <div className="space-y-2">
