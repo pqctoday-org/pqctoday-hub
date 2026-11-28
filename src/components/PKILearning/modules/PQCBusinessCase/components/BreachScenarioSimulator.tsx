@@ -47,15 +47,22 @@ function fmtCurrency(n: number): string {
   return `$${n.toFixed(0)}`
 }
 
+import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
 import { BREACH_INDUSTRIES as AVAILABLE_INDUSTRIES } from '@/components/BusinessCenter/lib/breachIndustries'
 
 interface BreachScenarioSimulatorProps {
   initialModelInput?: string
+  initialAssumptions?: Record<string, number>
+  initialChoices?: Record<string, string>
+  initialTier?: string
   onOutput?: (output: BreachOutput) => void
 }
 
 export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = ({
   initialModelInput,
+  initialAssumptions,
+  initialChoices,
+  initialTier,
   onOutput,
 }) => {
   const data = useExecutiveModuleData()
@@ -68,7 +75,23 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
   // remount even though `industry` correctly persisted, live-verified.
   type SavedBreachScenarioInputs = { selectedIndustry: string } & Partial<BreachScenarioInputs>
   const storedInputs = useSavedArtifactInputs<SavedBreachScenarioInputs>('breach-scenario')
-  const savedInputs = initialModelInput === undefined ? storedInputs : undefined
+  const savedInputs = initialAssumptions
+    ? {
+        ...initialAssumptions,
+        selectedIndustry: initialChoices?.selectedIndustry ?? '',
+        orgSizeTier: ORG_SIZE_TIER_OPTIONS.find((option) => option.value === initialTier)?.value,
+        region: initialChoices?.region === 'us' ? ('us' as const) : ('global' as const),
+        dataSensitivityClass: (Object.keys(DATA_SENSITIVITY_LABELS) as DataSensitivityClass[]).find(
+          (value) => value === initialChoices?.dataSensitivityClass
+        ),
+        annualBreachProbabilityOrigin:
+          initialAssumptions.annualBreachProbPct !== undefined
+            ? ('learner-assumption' as const)
+            : undefined,
+      }
+    : initialModelInput === undefined
+      ? storedInputs
+      : undefined
   const [selectedIndustry, setSelectedIndustry] = useState(() => {
     const initial = initialModelInput || savedInputs?.selectedIndustry || data.industry
     return (

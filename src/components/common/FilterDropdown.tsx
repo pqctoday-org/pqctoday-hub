@@ -348,6 +348,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
           {/* All / Clear Option — omitted for closed value sets */}
           {!hideDefaultOption && (
             <Button
+              type="button"
               variant="ghost"
               role="option"
               aria-selected={isMulti ? multiCount === 0 : isDefaultSelected}
@@ -391,6 +392,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
                 : selectedId === item.id
               return (
                 <Button
+                  type="button"
                   variant="ghost"
                   key={item.id}
                   role="option"
@@ -439,6 +441,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
       : selectedItem?.label
   const renderPillButton = () => (
     <Button
+      type="button"
       variant="ghost"
       ref={buttonRef}
       id={triggerId}
@@ -475,6 +478,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
 
   const renderButton = () => (
     <Button
+      type="button"
       variant="ghost"
       ref={buttonRef}
       id={triggerId}

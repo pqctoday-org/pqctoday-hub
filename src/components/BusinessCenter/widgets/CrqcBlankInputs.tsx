@@ -11,6 +11,24 @@ export function CrqcBlankInputs({
   const [year, setYear] = useState<number | null>(null)
   const [selected, setSelected] = useState<string[]>([])
 
+  const primaryDates = ['CNSA', 'NIST', 'EU'].flatMap((prefix) =>
+    COMPLIANCE_DEADLINES.filter((date) => date.framework.startsWith(prefix)).slice(0, 1)
+  )
+  const additionalDates = COMPLIANCE_DEADLINES.filter((date) => !primaryDates.includes(date))
+  const renderDeadline = (date: (typeof COMPLIANCE_DEADLINES)[number]) => (
+    <SwitchField
+      key={date.framework}
+      id={`blank-crqc-date-${COMPLIANCE_DEADLINES.indexOf(date)}`}
+      label={`${date.framework} (${date.year})`}
+      checked={selected.includes(date.framework)}
+      onChange={(checked) =>
+        setSelected((previous) =>
+          checked ? [...previous, date.framework] : previous.filter((id) => id !== date.framework)
+        )
+      }
+    />
+  )
+
   return (
     <FramePanel as="section" label="Assumptions">
       <form
@@ -24,35 +42,25 @@ export function CrqcBlankInputs({
           onStart({ crqcYear: String(year), excludedDeadlines: JSON.stringify(excluded) })
         }}
       >
-        <PairedSlider
-          id="blank-crqc-year"
-          {...CRQC_YEAR_FIELD}
-          value={year}
-          onChange={setYear}
-          onClear={() => setYear(null)}
-        />
-        <details>
-          <summary className="cursor-pointer text-sm font-medium">
-            Applies to my systems ({selected.length} of {COMPLIANCE_DEADLINES.length})
-          </summary>
-          <div className="mt-3 grid gap-3 md:grid-cols-2">
-            {COMPLIANCE_DEADLINES.map((date, index) => (
-              <SwitchField
-                key={date.framework}
-                id={`blank-crqc-date-${index}`}
-                label={`${date.framework} (${date.year})`}
-                checked={selected.includes(date.framework)}
-                onChange={(checked) =>
-                  setSelected((previous) =>
-                    checked
-                      ? [...previous, date.framework]
-                      : previous.filter((id) => id !== date.framework)
-                  )
-                }
-              />
-            ))}
-          </div>
-        </details>
+        <div className="grid gap-5 md:grid-cols-2">
+          <PairedSlider
+            id="blank-crqc-year"
+            {...CRQC_YEAR_FIELD}
+            value={year}
+            onChange={setYear}
+            onClear={() => setYear(null)}
+          />
+          <fieldset className="min-w-0 space-y-3">
+            <legend className="text-sm font-medium">Applies to my systems</legend>
+            {primaryDates.map(renderDeadline)}
+            <details>
+              <summary className="cursor-pointer text-sm font-medium">
+                More reference dates ({additionalDates.length})
+              </summary>
+              <div className="mt-3 grid gap-3">{additionalDates.map(renderDeadline)}</div>
+            </details>
+          </fieldset>
+        </div>
         <RoleButton type="submit" disabled={year === null || validCrqcYear(year) === undefined}>
           Use these inputs
         </RoleButton>

@@ -1,51 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useId, useState, type ReactNode } from 'react'
-import {
-  BlockFrame,
-  FramePanel,
-  PairedSlider,
-  PickerField,
-  RecordExportBar,
-  RoleButton,
-} from '@/components/grammar'
+import { BlockFrame, FramePanel, PairedSlider, PickerField, RoleButton } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import {
   MIN_PRODUCT_COUNT,
   MAX_PRODUCT_COUNT,
 } from '@/components/PKILearning/modules/PQCBusinessCase/components/roiProductCount'
+import { DATA_SENSITIVITY_LABELS } from '@/utils/breachCostModel'
+import { DELAY_COST_PROFILES } from '@/components/PKILearning/modules/PQCBusinessCase/data/businessCaseScenarios'
+import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
+import { EmptyToolExport } from './EmptyToolExport'
 import { CrqcBlankInputs } from './CrqcBlankInputs'
 import { SkillsTeamBlankInputs } from './SkillsTeamBlankInputs'
 import { InfrastructureBlankInputs } from './InfrastructureBlankInputs'
 import { BREACH_INDUSTRIES } from '../lib/breachIndustries'
-
-interface StarterField {
-  label: string
-  type: 'text' | 'number' | 'select'
-  min?: number
-  max?: number
-  step?: number
-}
-const fields: Record<string, StarterField> = {
-  'roi-calculator': {
-    label: 'Systems or products in your scenario',
-    type: 'number',
-    min: MIN_PRODUCT_COUNT,
-    max: MAX_PRODUCT_COUNT,
-  },
-  'breach-simulator': { label: 'Industry', type: 'select' },
-  'cost-of-inaction': { label: 'Delay before migration (years)', type: 'number', min: 1, max: 8 },
-  'cost-model-explorer': {
-    label: 'Systems in scope',
-    type: 'number',
-    min: 10,
-    max: 5000,
-    step: 10,
-  },
-  'crqc-scenario': { label: 'CRQC arrival year', type: 'number', min: 2028, max: 2045 },
-  'skills-team-plan': { label: 'Cryptographic instances in your estate', type: 'number', min: 1 },
-  'infra-modernization-planner': { label: 'HSM inventory', type: 'text' },
-}
 
 interface NumberAssumption {
   key: string
@@ -56,7 +25,7 @@ interface NumberAssumption {
   suffix?: string
   prefix?: string
 }
-const financialFields: Record<string, NumberAssumption[]> = {
+const modelFields: Record<string, NumberAssumption[]> = {
   'roi-calculator': [
     {
       key: 'costPerProduct',
@@ -100,6 +69,44 @@ const financialFields: Record<string, NumberAssumption[]> = {
       suffix: '%',
     },
   ],
+  'breach-simulator': [
+    {
+      key: 'breachScale',
+      label: 'Breach severity (× industry average)',
+      min: 0.25,
+      max: 4,
+      step: 0.25,
+    },
+    { key: 'yearsOfData', label: 'Years of stored data (HNDL)', min: 1, max: 25, step: 1 },
+    {
+      key: 'annualBreachProbPct',
+      label: 'Annual breach probability',
+      min: 0,
+      max: 50,
+      step: 0.1,
+      suffix: '%',
+    },
+  ],
+  'cost-of-inaction': [
+    { key: 'discountRatePct', label: 'Discount rate', min: 0, max: 20, step: 0.5, suffix: '%' },
+    { key: 'delayYears', label: 'Migration delay', min: 1, max: 8, step: 1, suffix: 'years' },
+    {
+      key: 'annualBreachProbPct',
+      label: 'Annual breach probability',
+      min: 0,
+      max: 25,
+      step: 0.1,
+      suffix: '%',
+    },
+    {
+      key: 'migrationDurationYears',
+      label: 'Migration takes',
+      min: 1,
+      max: 6,
+      step: 1,
+      suffix: 'years',
+    },
+  ],
   'cost-model-explorer': [
     { key: 'systems', label: 'Systems in scope', min: 10, max: 5000, step: 10 },
     {
@@ -114,6 +121,15 @@ const financialFields: Record<string, NumberAssumption[]> = {
     { key: 'horizonYears', label: 'Planning horizon', min: 1, max: 10, step: 1, suffix: 'years' },
   ],
 }
+export function supportsBlankModel(tool: string) {
+  return (
+    Object.hasOwn(modelFields, tool) ||
+    tool === 'crqc-scenario' ||
+    tool === 'skills-team-plan' ||
+    tool === 'infra-modernization-planner'
+  )
+}
+
 export type ModelAssumptions = Record<string, number>
 
 export function BlankModelInputs({
@@ -133,18 +149,56 @@ export function BlankModelInputs({
   ) => void
 }) {
   const id = useId()
-  const field = fields[tool]
   const [values, setValues] = useState<ModelAssumptions>({})
   const [primary, setPrimary] = useState('')
   const [tier, setTier] = useState('')
-  const financial = financialFields[tool]
+  const [choices, setChoices] = useState<Record<string, string>>({})
+  const choose = (key: string, value: string) =>
+    setChoices((previous) => ({ ...previous, [key]: value }))
+  const { frameworksByIndustry } = useExecutiveModuleData()
+  const assumptions =
+    tool === 'roi-calculator'
+      ? [
+          ...modelFields[tool],
+          {
+            key: 'applicableFrameworks',
+            label: 'Applicable frameworks (scenario count)',
+            min: 0,
+            max: Math.max(frameworksByIndustry.length, 1),
+            step: 1,
+          },
+          {
+            key: 'penaltyPerIncident',
+            label: 'Penalty per incident (illustrative amount)',
+            min: 0,
+            max: 10000000,
+            step: 100000,
+            prefix: '$',
+          },
+          {
+            key: 'horizonYears',
+            label: 'Planning horizon',
+            min: 1,
+            max: 10,
+            step: 1,
+            suffix: 'years',
+          },
+          {
+            key: 'discountRatePct',
+            label: 'Discount rate (WACC)',
+            min: 0,
+            max: 20,
+            step: 1,
+            suffix: '%',
+          },
+        ]
+      : modelFields[tool]
   const clear = (key: string) =>
     setValues((previous) => {
       const next = { ...previous }
       delete next[key]
       return next
     })
-  const unavailable = () => {}
   const blankNotice = (
     <BlockFrame
       title="Model inputs"
@@ -157,18 +211,7 @@ export function BlankModelInputs({
       emptyActions={starts}
     />
   )
-  const record = (
-    <FramePanel label={title + ' — export'} as="section">
-      <p className="type-small text-muted-foreground">Not saved</p>
-      <RecordExportBar
-        disabled
-        onSave={unavailable}
-        onCopy={unavailable}
-        onPrint={unavailable}
-        downloads={[{ id: 'markdown', label: 'Markdown', onSelect: unavailable }]}
-      />
-    </FramePanel>
-  )
+  const record = <EmptyToolExport title={title} />
   if (tool === 'crqc-scenario')
     return (
       <div className="space-y-3">
@@ -197,107 +240,171 @@ export function BlankModelInputs({
         {record}
       </div>
     )
-  if (financial)
-    return (
-      <div className="space-y-3">
-        <FramePanel label="Assumptions" as="section">
-          <form
-            onSubmit={(event) => {
-              event.preventDefault()
-              const initial =
-                tool === 'cost-model-explorer' && values.systems !== undefined
-                  ? String(values.systems)
-                  : primary || undefined
-              onStart(initial, values, tier || undefined)
-            }}
-          >
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {tool === 'roi-calculator' && (
-                <label htmlFor={id} className="type-small">
-                  {field.label}
-                  <Input
-                    id={id}
-                    name="initialValue"
-                    type="number"
-                    min={field.min}
-                    max={field.max}
-                    value={primary}
-                    onChange={(event) => setPrimary(event.target.value)}
-                  />
-                </label>
-              )}
-              {financial.map(({ key, ...definition }) => (
-                <PairedSlider
-                  key={key}
-                  id={id + key}
-                  {...definition}
-                  value={values[key] ?? null}
-                  onChange={(value) => setValues((previous) => ({ ...previous, [key]: value }))}
-                  onClear={() => clear(key)}
-                />
-              ))}
-              {tool === 'roi-calculator' && (
-                <PickerField
-                  id={id + 'tier'}
-                  label="Organization size"
-                  value={tier}
-                  options={ORG_SIZE_TIER_OPTIONS.map((item) => ({ ...item }))}
-                  onChange={setTier}
-                />
-              )}
-            </div>
-            <RoleButton type="submit" disabled={!primary && !tier && !Object.keys(values).length}>
-              Use these inputs
-            </RoleButton>
-          </form>
-        </FramePanel>
-        {blankNotice}
-        {record}
-      </div>
-    )
   return (
     <div className="space-y-3">
-      <form
-        className="flex flex-wrap items-end gap-3"
-        onSubmit={(event) => {
-          event.preventDefault()
-          const value = String(new FormData(event.currentTarget).get('initialValue') ?? '').trim()
-          if (value) onStart(value)
-        }}
-      >
-        <div className="space-y-1">
-          <label className="type-small" htmlFor={id}>
-            {field.label}
-          </label>
-          {field.type === 'select' ? (
-            <select
-              id={id}
-              name="initialValue"
-              className="w-full rounded-md border border-border bg-background px-3 py-2"
-              required
-              defaultValue=""
-            >
-              <option value="" disabled>
-                Choose an industry
-              </option>
-              {BREACH_INDUSTRIES.map((industry) => (
-                <option key={industry}>{industry}</option>
-              ))}
-            </select>
-          ) : (
-            <Input
-              id={id}
-              name="initialValue"
-              type={field.type}
-              min={field.min}
-              max={field.max}
-              step={field.step}
-              required
-            />
+      <FramePanel label="Assumptions" as="section">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            const initial =
+              tool === 'cost-model-explorer' && values.systems !== undefined
+                ? String(values.systems)
+                : primary || undefined
+            onStart(initial, values, tier || undefined, choices)
+          }}
+        >
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {(tool === 'breach-simulator' || tool === 'cost-of-inaction') && (
+              <PickerField
+                id={id + 'industry'}
+                label="Industry"
+                value={choices.selectedIndustry ?? ''}
+                options={(tool === 'breach-simulator'
+                  ? BREACH_INDUSTRIES
+                  : DELAY_COST_PROFILES.map((profile) => profile.industry)
+                ).map((value) => ({ value, label: value }))}
+                onChange={(value) => choose('selectedIndustry', value)}
+              />
+            )}
+            {tool === 'breach-simulator' && (
+              <>
+                <PickerField
+                  id={id + 'region'}
+                  label="Region"
+                  value={choices.region ?? ''}
+                  options={[
+                    { value: 'global', label: 'Global' },
+                    { value: 'us', label: 'United States' },
+                  ]}
+                  onChange={(value) => choose('region', value)}
+                />
+                <PickerField
+                  id={id + 'data-type'}
+                  label="Data type"
+                  value={choices.dataSensitivityClass ?? ''}
+                  options={Object.entries(DATA_SENSITIVITY_LABELS).map(([value, label]) => ({
+                    value,
+                    label,
+                  }))}
+                  onChange={(value) => choose('dataSensitivityClass', value)}
+                />
+              </>
+            )}
+            {tool === 'roi-calculator' && (
+              <label htmlFor={id} className="type-small">
+                Systems or products in your scenario
+                <Input
+                  id={id}
+                  name="initialValue"
+                  type="number"
+                  min={MIN_PRODUCT_COUNT}
+                  max={MAX_PRODUCT_COUNT}
+                  value={primary}
+                  onChange={(event) => setPrimary(event.target.value)}
+                />
+              </label>
+            )}
+            {assumptions.map(({ key, ...definition }) => (
+              <PairedSlider
+                key={key}
+                id={id + key}
+                {...definition}
+                value={values[key] ?? null}
+                onChange={(value) => setValues((previous) => ({ ...previous, [key]: value }))}
+                onClear={() => clear(key)}
+              />
+            ))}
+            {tool !== 'cost-model-explorer' && (
+              <PickerField
+                id={id + 'tier'}
+                label="Organization size"
+                value={tier}
+                options={ORG_SIZE_TIER_OPTIONS.map((item) => ({ ...item }))}
+                onChange={setTier}
+              />
+            )}
+          </div>
+          {tool === 'cost-of-inaction' && (
+            <div className="my-3 space-y-3">
+              <label className="block type-small">
+                Migration cost (USD)
+                <Input
+                  type="number"
+                  min={0}
+                  step={10000}
+                  value={values.migrationCostOverrideUSD ?? ''}
+                  onChange={(event) => {
+                    if (!event.target.value) clear('migrationCostOverrideUSD')
+                    else
+                      setValues((previous) => ({
+                        ...previous,
+                        migrationCostOverrideUSD: Number(event.target.value),
+                      }))
+                  }}
+                />
+              </label>
+              <details className="rounded-xl border border-border p-3">
+                <summary className="cursor-pointer font-semibold">
+                  Optional organization-verified consequence
+                </summary>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {[
+                    {
+                      key: 'verifiedEffectiveYear',
+                      label: 'Verified consequence effective year',
+                      min: 1,
+                      max: 9999,
+                    },
+                    {
+                      key: 'verifiedAnnualConsequenceUSD',
+                      label: 'Verified annual consequence',
+                      min: 0,
+                    },
+                    {
+                      key: 'verifiedOneTimeConsequenceUSD',
+                      label: 'Verified one-time consequence',
+                      min: 0,
+                    },
+                  ].map((item) => (
+                    <label key={item.key} className="type-small">
+                      {item.label}
+                      <Input
+                        type="number"
+                        min={item.min}
+                        max={item.max}
+                        value={values[item.key] ?? ''}
+                        onChange={(event) => {
+                          if (!event.target.value) clear(item.key)
+                          else
+                            setValues((previous) => ({
+                              ...previous,
+                              [item.key]: Number(event.target.value),
+                            }))
+                        }}
+                      />
+                    </label>
+                  ))}
+                  <label className="type-small">
+                    Verified consequence source or owner
+                    <Input
+                      value={choices.verifiedConsequenceSource ?? ''}
+                      onChange={(event) => choose('verifiedConsequenceSource', event.target.value)}
+                    />
+                  </label>
+                </div>
+              </details>
+            </div>
           )}
-        </div>
-        <RoleButton type="submit">Use this input</RoleButton>
-      </form>
+          <RoleButton
+            type="submit"
+            disabled={
+              !primary && !tier && !Object.keys(values).length && !Object.keys(choices).length
+            }
+          >
+            Use these inputs
+          </RoleButton>
+        </form>
+      </FramePanel>
       {blankNotice}
       {record}
     </div>

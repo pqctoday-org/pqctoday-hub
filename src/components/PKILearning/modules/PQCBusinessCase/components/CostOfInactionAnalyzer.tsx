@@ -49,12 +49,18 @@ import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
 
 interface CostOfInactionAnalyzerProps {
   initialModelInput?: string
+  initialAssumptions?: Record<string, number>
+  initialChoices?: Record<string, string>
+  initialTier?: string
   breachOutput?: BreachOutput | null
   onOutput?: (output: InactionOutput) => void
 }
 
 export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
   initialModelInput,
+  initialAssumptions,
+  initialChoices,
+  initialTier,
   breachOutput,
   onOutput,
 }) => {
@@ -78,7 +84,24 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
     verifiedConsequenceSource?: string
     confirmedConsequenceScope?: string | null
   }>('cost-of-inaction')
-  const savedInputs = initialModelInput === undefined ? storedInputs : undefined
+  const tier = ORG_SIZE_TIER_OPTIONS.find((option) => option.value === initialTier)?.value
+  const savedInputs = initialAssumptions
+    ? ({
+        ...initialAssumptions,
+        selectedIndustry: initialChoices?.selectedIndustry,
+        verifiedConsequenceSource: initialChoices?.verifiedConsequenceSource,
+        probabilityAnchorTier: tier,
+        annualBreachProbPct:
+          initialAssumptions.annualBreachProbPct ??
+          (tier ? ANNUAL_BREACH_PROBABILITY_PCT[tier] : undefined),
+        annualBreachProbabilityOrigin:
+          initialAssumptions.annualBreachProbPct !== undefined
+            ? ('learner-assumption' as const)
+            : undefined,
+      } as typeof storedInputs)
+    : initialModelInput === undefined
+      ? storedInputs
+      : undefined
   // `||`, not `??`. When no industry is set, useExecutiveModuleData returns an
   // EMPTY STRING, which is not nullish — so the 'Finance & Banking' fallback was
   // unreachable for exactly the users who needed it. The export then titled
