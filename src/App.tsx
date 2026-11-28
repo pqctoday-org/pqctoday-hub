@@ -447,7 +447,23 @@ function App() {
         path="report"
         element={
           <ErrorBoundary>
-            <ReportView />
+            <Suspense
+              fallback={
+                <ListPageLoading
+                  eyebrow="Report"
+                  title="PQC Assessment Report"
+                  summary="An educational PQC prioritization report derived from your self-reported answers and model assumptions."
+                  filters={['Filters']}
+                  sections={[
+                    { title: 'Do this first' },
+                    { title: 'CSWP.39 view of this report' },
+                    { title: 'Prioritised backlog' },
+                  ]}
+                />
+              }
+            >
+              <ReportView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -459,7 +475,28 @@ function App() {
           </ErrorBoundary>
         }
       >
-        <Route index element={<BusinessCenterView />} />
+        <Route
+          index
+          element={
+            <Suspense
+              fallback={
+                <ListPageLoading
+                  eyebrow="Planning"
+                  title="Command Center"
+                  summary="Your PQC readiness command center."
+                  filters={['Filters']}
+                  showTiles={false}
+                  sections={[
+                    { title: 'CSWP.39 crypto-agility plan' },
+                    { title: 'Architecture pack' },
+                  ]}
+                />
+              }
+            >
+              <BusinessCenterView />
+            </Suspense>
+          }
+        />
         <Route path="tools" element={<BusinessToolsGrid />} />
         <Route path="tools/:toolId" element={<BusinessToolRoute />} />
       </Route>

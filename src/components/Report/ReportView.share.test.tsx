@@ -66,6 +66,16 @@ function renderReport(shareToken: string) {
   )
 }
 
+/** The report is in the closed section "The full report": open it, then find the report. */
+async function reportContent() {
+  // Headless inside the simulation: the report is in the page, no section around it.
+  const row = await screen
+    .findByRole('button', { name: /The full report/ }, { timeout: 600 })
+    .catch(() => null)
+  if (row && row.getAttribute('aria-expanded') !== 'true') fireEvent.click(row)
+  return screen.findByTestId('report-content')
+}
+
 describe('ReportView share-link hydration (ACCURACY-0708-2)', () => {
   beforeEach(() => {
     useAssessmentStore.getState().reset()
@@ -77,7 +87,7 @@ describe('ReportView share-link hydration (ACCURACY-0708-2)', () => {
     const token = encodeShareToken({ result: SAMPLE_RESULT, persona: 'executive' })
     renderReport(token)
 
-    await screen.findByTestId('report-content')
+    await reportContent()
     const props = reportContentSpy.mock.calls.at(-1)?.[0] as { result: typeof SAMPLE_RESULT }
     expect(props.result).toEqual(SAMPLE_RESULT)
     expect(props.result.riskScore).toBe(SAMPLE_RESULT.riskScore)
@@ -87,7 +97,7 @@ describe('ReportView share-link hydration (ACCURACY-0708-2)', () => {
     const token = encodeShareToken({ result: SAMPLE_RESULT, persona: 'executive' })
     renderReport(token)
 
-    await screen.findByTestId('report-content')
+    await reportContent()
     // The recipient's own store stays exactly as it started — untouched.
     expect(useAssessmentStore.getState().assessmentStatus).toBe('not-started')
     expect(useAssessmentStore.getState().industry).toBe('')
@@ -103,7 +113,7 @@ describe('ReportView share-link hydration (ACCURACY-0708-2)', () => {
     const token = encodeShareToken({ result: SAMPLE_RESULT, persona: 'executive' })
     renderReport(token)
 
-    await screen.findByTestId('report-content')
+    await reportContent()
     const after = useAssessmentStore.getState()
     expect(after.industry).toBe('Healthcare')
     expect(after.country).toBe('Germany')
@@ -119,7 +129,7 @@ describe('ReportView share-link hydration (ACCURACY-0708-2)', () => {
     const token = encodeShareToken({ result: SAMPLE_RESULT, persona: 'executive' })
     renderReport(token)
 
-    await screen.findByTestId('report-content')
+    await reportContent()
     expect(useAssessmentStore.getState().industry).toBe('Government')
   })
 
@@ -127,7 +137,7 @@ describe('ReportView share-link hydration (ACCURACY-0708-2)', () => {
     const token = encodeShareToken({ result: SAMPLE_RESULT, persona: 'executive' })
     renderReport(token)
 
-    await screen.findByTestId('report-content')
+    await reportContent()
     expect(usePersonaStore.getState().selectedPersona).toBeNull()
     // The ephemeral view still gates sections as the sender's persona would.
     const props = reportContentSpy.mock.calls.at(-1)?.[0] as {
@@ -209,7 +219,7 @@ describe('ReportView registers the top-bar Share URL (Grade-A remediation Phase 
   it('registers a `?share=` token URL (not a bare path) once the report has rendered', async () => {
     renderOwnReport()
 
-    await screen.findByTestId('report-content')
+    await reportContent()
     const registeredUrl = usePageActionsStore.getState().current?.url
     expect(registeredUrl).toBeDefined()
     expect(registeredUrl).toContain('?share=')
@@ -218,7 +228,7 @@ describe('ReportView registers the top-bar Share URL (Grade-A remediation Phase 
   it('registers a URL that decodes back to the exact rendered result — a fresh visitor would NOT hit "No Report Yet"', async () => {
     renderOwnReport()
 
-    await screen.findByTestId('report-content')
+    await reportContent()
     const registeredUrl = usePageActionsStore.getState().current?.url
     const tokenParam = new URL(registeredUrl!).searchParams.get('share')
     expect(tokenParam).toBeTruthy()
@@ -238,7 +248,7 @@ describe('ReportView registers the top-bar Share URL (Grade-A remediation Phase 
   it("embeds the sender's exact result, matching encodeShareToken's own output shape", async () => {
     renderOwnReport()
 
-    await screen.findByTestId('report-content')
+    await reportContent()
     const registeredUrl = usePageActionsStore.getState().current?.url
     const registeredToken = new URL(registeredUrl!).searchParams.get('share')!
 
@@ -249,7 +259,7 @@ describe('ReportView registers the top-bar Share URL (Grade-A remediation Phase 
   it('clears the registered Share URL on unmount so a later route keeps the generic fallback', async () => {
     const { unmount } = renderOwnReport()
 
-    await screen.findByTestId('report-content')
+    await reportContent()
     expect(usePageActionsStore.getState().current?.url).toBeDefined()
 
     unmount()
@@ -281,7 +291,7 @@ describe('phone shell', () => {
         <ReportView />
       </MemoryRouter>
     )
-    expect(await screen.findByTestId('report-content')).toBeInTheDocument()
+    expect(await reportContent()).toBeInTheDocument()
   })
 
   it('still renders the headless embed when simEmbed is true, even if the phone shell is on', async () => {
@@ -291,7 +301,7 @@ describe('phone shell', () => {
         <ReportView simEmbed />
       </MemoryRouter>
     )
-    expect(await screen.findByTestId('report-content')).toBeInTheDocument()
+    expect(await reportContent()).toBeInTheDocument()
   })
 })
 
@@ -323,7 +333,7 @@ describe('mobile shared/example report parity (2026-09-07)', () => {
     expect(screen.queryByText('No Report Yet')).not.toBeInTheDocument()
     // The example's own result is what the report is drawn from — proof the resolved shared view,
     // not the (empty) live store, drove this screen.
-    await screen.findByTestId('report-content')
+    await reportContent()
     const props = reportContentSpy.mock.calls.at(-1)?.[0] as { result: { riskScore: number } }
     expect(props.result.riskScore).toBe(EXAMPLE_REPORT_RESULT.riskScore)
   })
@@ -336,7 +346,7 @@ describe('mobile shared/example report parity (2026-09-07)', () => {
       </MemoryRouter>
     )
     expect(screen.queryByText('No Report Yet')).not.toBeInTheDocument()
-    await screen.findByTestId('report-content')
+    await reportContent()
     const props = reportContentSpy.mock.calls.at(-1)?.[0] as { result: { riskScore: number } }
     expect(props.result.riskScore).toBe(SAMPLE_RESULT.riskScore)
   })
@@ -348,7 +358,7 @@ describe('mobile shared/example report parity (2026-09-07)', () => {
         <ReportView />
       </MemoryRouter>
     )
-    await screen.findByTestId('report-content')
+    await reportContent()
     expect(useAssessmentStore.getState().assessmentStatus).toBe('not-started')
     expect(usePersonaStore.getState().selectedPersona).toBeNull()
   })
@@ -397,7 +407,7 @@ describe('ReportView re-resolves a shared link on a same-route query change', ()
         <Harness />
       </MemoryRouter>
     )
-    await screen.findByTestId('report-content')
+    await reportContent()
     const firstProps = reportContentSpy.mock.calls.at(-1)?.[0] as {
       result: { riskScore: number }
     }
@@ -439,7 +449,7 @@ describe('bare /report with no assessment shows the sample report', () => {
 
   it('renders the worked example with the sample banner, not "No Report Yet"', async () => {
     renderBare()
-    await screen.findByTestId('report-content')
+    await reportContent()
     const props = reportContentSpy.mock.calls.at(-1)?.[0] as {
       result: typeof SAMPLE_RESULT
       sharedView?: { sample?: boolean }
@@ -452,7 +462,7 @@ describe('bare /report with no assessment shows the sample report', () => {
 
   it('never writes the sample into the visitor’s own store', async () => {
     renderBare()
-    await screen.findByTestId('report-content')
+    await reportContent()
     expect(useAssessmentFormStore.getState().assessmentStatus).toBe('not-started')
     expect(useAssessmentResultStore.getState().lastResult).toBeNull()
   })

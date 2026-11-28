@@ -69,7 +69,7 @@ const renderSummary = (r = result(), shared = false) =>
 describe("ReportSummary (the mockup's four blocks)", () => {
   it('Executive summary: tier, answers given, report type and the algorithms found, each a button', () => {
     renderSummary()
-    const tiles = within(screen.getByRole('region', { name: 'Executive summary' }))
+    const tiles = within(screen.getByRole('region', { name: 'At a glance' }))
     expect(tiles.getByText('Tier 2')).toBeInTheDocument()
     expect(tiles.getByText('Plan & pilot')).toBeInTheDocument()
     expect(tiles.getByText('5 / 13')).toBeInTheDocument()

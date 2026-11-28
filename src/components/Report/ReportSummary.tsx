@@ -36,16 +36,25 @@ export function answersGiven(profile: NonNullable<AssessmentResult['assessmentPr
   return steps.filter(Boolean).length
 }
 
-const scrollToSection = (id: string) =>
-  document.getElementById(`report-section-${id}`)?.scrollIntoView({ behavior: 'smooth' })
-
 interface ReportSummaryProps {
   result: AssessmentResult
   /** The report is a shared snapshot or the sample: the answers shown are the sender's. */
   shared: boolean
+  /** Opens "The full report" and scrolls to one of its sections (by section id, e.g. `riskScore`). */
+  reveal?: (sectionId: string) => void
 }
 
-export function ReportSummary({ result, shared }: ReportSummaryProps) {
+/** Without a closed section around the report: the section is in the page, so scroll to it. */
+const revealInPage = (id: string) =>
+  document.getElementById(`report-section-${id}`)?.scrollIntoView({ behavior: 'smooth' })
+
+/** The two parts of the summary: `tiles` (At a glance) and `main` (Do this first, the CSWP.39 view, the backlog). */
+export function ReportSummary({
+  result,
+  shared,
+  reveal = revealInPage,
+  part = 'all',
+}: ReportSummaryProps & { part?: 'tiles' | 'main' | 'all' }) {
   const navigate = useNavigate()
   const profile = result.assessmentProfile
   const comprehensive = profile?.mode === 'comprehensive'
@@ -60,7 +69,7 @@ export function ReportSummary({ result, shared }: ReportSummaryProps) {
       value: tierNumber,
       label: tierName ?? tier.label,
       action: 'See the list ›',
-      onSelect: () => scrollToSection('riskScore'),
+      onSelect: () => reveal('riskScore'),
     },
     ...(profile
       ? [
@@ -69,14 +78,14 @@ export function ReportSummary({ result, shared }: ReportSummaryProps) {
             value: `${answersGiven(profile)} / ${total}`,
             label: 'answers given',
             action: 'See the list ›',
-            onSelect: () => scrollToSection('assessmentProfile'),
+            onSelect: () => reveal('assessmentProfile'),
           },
           {
             id: 'type',
             value: comprehensive ? 'Full' : 'Fast',
             label: 'report type',
             action: 'See the list ›',
-            onSelect: () => scrollToSection('assessmentProfile'),
+            onSelect: () => reveal('assessmentProfile'),
           },
         ]
       : []),
@@ -85,7 +94,7 @@ export function ReportSummary({ result, shared }: ReportSummaryProps) {
       value: String(result.algorithmMigrations.length),
       label: 'quantum-vulnerable algorithms found',
       action: 'See the list ›',
-      onSelect: () => scrollToSection('algorithmMigration'),
+      onSelect: () => reveal('algorithmMigration'),
     },
   ]
 
@@ -108,21 +117,28 @@ export function ReportSummary({ result, shared }: ReportSummaryProps) {
           personaLabel(`report:${i + 1}:action-${a.priority}`)
         )
         const to = a.relatedModule || '#report-section-recommendedActions'
-        if (to.startsWith('#'))
+        if (to.startsWith('#report-section-')) reveal(to.slice('#report-section-'.length))
+        else if (to.startsWith('#'))
           document.getElementById(to.slice(1))?.scrollIntoView({ behavior: 'smooth' })
         else navigate(to)
       },
     },
   }))
 
+  const tilesBlock = (
+    <StatTiles
+      title="At a glance"
+      hideTitle={false}
+      aside="from your answers"
+      info="The executive summary: the urgency tier, how many answers the report rests on, the report type and the quantum-vulnerable algorithms it found."
+      tiles={tiles}
+    />
+  )
+  if (part === 'tiles') return tilesBlock
+
   return (
     <div className="flex flex-col gap-5 print:hidden" data-testid="report-summary">
-      <StatTiles
-        title="Executive summary"
-        hideTitle={false}
-        aside="from your answers"
-        tiles={tiles}
-      />
+      {part === 'all' && tilesBlock}
       {actionCards.length > 0 && (
         <CardGrid
           title="Do this first"

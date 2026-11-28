@@ -1,39 +1,36 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// "Pick an area": the nine areas of what a reader runs as compact cards (UX grammar block 6), and
-// the eight foundations as one row of choice chips under them. The search and the role lens sit in
-// the rows above (the Replace tab owns them); this part only draws what they leave.
+// "Pick an area": the areas of what a reader runs as compact cards (UX grammar block 6). The
+// foundations are a group of the Replace tab's facet column; the search and the role lens sit in
+// the filter row above (the Replace tab owns them); this part only draws the cards.
 
 import { useMemo } from 'react'
-import { REPLACE_ASSETS, DOMAINS, DECISIONS, type DomainId } from '@/data/migrationAssets'
-import { useMigrateSelectionStore } from '@/store/useMigrateSelectionStore'
-import { CardGrid, ChoiceChips, Chip, type GridCard } from '@/components/grammar'
+import { REPLACE_ASSETS, DECISIONS, type DomainId } from '@/data/migrationAssets'
 import { domainProductCount } from './workbenchCatalog'
+import { useMigrateSelectionStore } from '@/store/useMigrateSelectionStore'
+import { CardGrid, Chip, RoleButton, type GridCard } from '@/components/grammar'
 
 interface AreaPickerProps {
   selectedDomain: DomainId | null
   /** The areas to show (role narrowing and the search have already been applied). */
   areaIds: DomainId[]
-  /** The foundations to show (the search has already been applied). */
-  foundationIds: DomainId[]
   onSelect: (domain: DomainId) => void
   /** The search words, for the empty state's active-filter line. */
   searchText?: string
   onClearSearch?: () => void
+  onShowAll?: () => void
 }
-
-/** The one plain line every area card carries (the page mockup's wording). */
-const AREA_LINE = 'Products, actions and evidence for this area.'
 
 export function AreaPicker({
   selectedDomain,
   areaIds,
-  foundationIds,
   onSelect,
   searchText,
   onClearSearch,
+  onShowAll,
 }: AreaPickerProps) {
   const plan = useMigrateSelectionStore((s) => s.plan)
+  const togglePlanAsset = useMigrateSelectionStore((s) => s.togglePlanAsset)
   const assets = useMemo(() => REPLACE_ASSETS.filter((a) => areaIds.includes(a.id)), [areaIds])
 
   const assetCards: GridCard[] = assets.map((asset) => ({
@@ -48,7 +45,26 @@ export function AreaPicker({
         {plan.includes(asset.id) && <Chip family="category" word="In your plan" />}
       </div>
     ),
-    body: AREA_LINE,
+    body: (
+      <span className="flex flex-col items-start gap-2">
+        <span>
+          {asset.classical} → {asset.target}
+        </span>
+        <span>{domainProductCount(asset.id).toLocaleString('en-GB')} catalogue products</span>
+        <RoleButton
+          dense
+          aria-label={
+            plan.includes(asset.id)
+              ? `Remove ${asset.label} from plan`
+              : `Add ${asset.label} to plan`
+          }
+          aria-pressed={plan.includes(asset.id)}
+          onClick={() => togglePlanAsset(asset.id)}
+        >
+          {plan.includes(asset.id) ? 'Remove from plan' : 'Add to plan'}
+        </RoleButton>
+      </span>
+    ),
     action: {
       label: 'Open area ›',
       ariaLabel: `Open area ${asset.label}`,
@@ -56,50 +72,32 @@ export function AreaPicker({
     },
   }))
 
-  const nothing = areaIds.length === 0 && foundationIds.length === 0
-
-  return (
-    <div className="flex flex-col gap-4">
-      {nothing ? (
-        <CardGrid
-          title="Pick an area"
-          cards={[]}
-          status="empty"
-          emptyThing="areas"
-          activeFilter={searchText ? `Search: ${searchText}` : undefined}
-          onClearFilters={onClearSearch}
-        />
-      ) : (
+  return assetCards.length === 0 ? (
+    <CardGrid
+      title="Pick an area"
+      cards={[]}
+      status="empty"
+      emptyThing="areas"
+      activeFilter={searchText ? `Search: ${searchText}` : undefined}
+      onClearFilters={onClearSearch}
+    />
+  ) : (
+    <CardGrid
+      title="Pick an area"
+      hideTitle={false}
+      aside={
         <>
-          {assetCards.length > 0 && (
-            <CardGrid
-              title="Pick an area"
-              hideTitle={false}
-              aside={`${assetCards.length} areas`}
-              cards={assetCards}
-            />
-          )}
-          {foundationIds.length > 0 && (
-            <section aria-labelledby="migrate-foundations-label" className="flex flex-col gap-2">
-              <p id="migrate-foundations-label" className="type-eyebrow text-muted-foreground">
-                Foundations &amp; infrastructure
-              </p>
-              <ChoiceChips
-                labelledBy="migrate-foundations-label"
-                value={
-                  selectedDomain && foundationIds.includes(selectedDomain) ? selectedDomain : ''
-                }
-                onChange={(v) => onSelect(v as DomainId)}
-                options={foundationIds.map((id) => ({
-                  value: id,
-                  label: `${DOMAINS[id].label} ${domainProductCount(id)}`,
-                  testId: `migrate-domain-${id}`,
-                }))}
-              />
-            </section>
+          <span>
+            {assetCards.length} of {REPLACE_ASSETS.length} areas
+          </span>
+          {onShowAll && (
+            <RoleButton dense onClick={onShowAll}>
+              Show all areas
+            </RoleButton>
           )}
         </>
-      )}
-    </div>
+      }
+      cards={assetCards}
+    />
   )
 }

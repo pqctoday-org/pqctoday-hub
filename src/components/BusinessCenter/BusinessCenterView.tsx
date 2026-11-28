@@ -1,23 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { ChartBlockBoundary as BlockBoundary } from '@/components/grammar/ChartBlockBoundary'
+import { buildFlagUrl } from '@/utils/endorsement'
 import { useState, useCallback, useEffect, useMemo } from 'react'
-import {
-  LayoutDashboard,
-  ShieldCheck,
-  BookOpen,
-  Download,
-  Filter,
-  Layers,
-  X,
-  PlayCircle,
-} from 'lucide-react'
+import { Download, Layers, PlayCircle, ShieldCheck, BookOpen, X } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { artifactArchive } from './lib/artifactArchive'
-import { NoticeLine, PageHeader, PageSection, StatTiles, StepStrip } from '@/components/grammar'
+import {
+  ListPage,
+  NoticeLine,
+  PageHeader,
+  PageSection,
+  RoleButton,
+  SegmentedControl,
+  StatTiles,
+  StepStrip,
+  roleButtonClass,
+  type ShapeSection,
+} from '@/components/grammar'
+import { HubLensRow } from '@/components/shared/HubLensRow'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { PreviewBanner } from '@/components/common/PreviewBanner'
 import { Button } from '@/components/ui/button'
-import { buttonVariants } from '@/components/ui/button-variants'
-import { cn } from '@/lib/utils'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { logEvent, personaLabel } from '@/utils/analytics'
 import { useModuleStore } from '@/store/useModuleStore'
@@ -49,13 +53,7 @@ import { ActionItemsSection } from './sections/ActionItemsSection'
 import { CompactLearningBar } from './CompactLearningBar'
 import { LearningFrameBanner } from './LearningFrameBanner'
 import { ARCHITECTURE_PACK_TITLE } from '@/services/architecturePack'
-import {
-  deriveDensity,
-  showSectionsNav,
-  showTopToolbar,
-  actionItemCap,
-  collapseLowerSections,
-} from './lib/density'
+import { deriveDensity, showSectionsNav, showTopToolbar, actionItemCap } from './lib/density'
 import { defaultOpenZoneFor } from './lib/lensZone'
 import { ArtifactDrawer, type DrawerMode } from './ArtifactDrawer'
 import { CryptoAgilityDefinitions } from './widgets/CryptoAgilityDefinitions'
@@ -68,6 +66,15 @@ import { useCommandCenterOnboardingStore } from '@/store/useCommandCenterOnboard
 import type { ExecutiveDocument, ExecutiveDocumentType } from '@/services/storage/types'
 import { commandCenterIntroFor } from '@/data/commandCenterIntro'
 import { formatDateStamp } from '@/lib/format'
+
+const planningIssueUrl = buildFlagUrl({
+  category: 'pqc-tool-endorsement',
+  title: 'Command Center failed to load',
+  resourceType: 'Hub page',
+  resourceId: 'Command Center',
+  resourceDetails: 'The planning workspace could not load.',
+  pageUrl: '/business',
+})
 
 // What a persona's Command Center learn button opens, and how many of its
 // recommended sequence the welcome state foregrounds. The intro (lede and the
@@ -106,10 +113,25 @@ const ZONE_MAP_ANCHOR = 'command-center-zone-map'
 
 /** The tool cards of this page: the tool's Output kind, what it is for, and one Open action. */
 function ToolCards({ tools, title }: { tools: typeof BUSINESS_TOOLS; title: string }) {
+  return <ToolCardsBlock tools={tools} title={title} hideTitle />
+}
+
+function ToolCardsBlock({
+  tools,
+  title,
+  actions,
+  hideTitle = false,
+}: {
+  tools: typeof BUSINESS_TOOLS
+  title: string
+  actions?: React.ReactNode
+  hideTitle?: boolean
+}) {
   return (
     <CardGrid
       title={title}
-      hideTitle
+      hideTitle={hideTitle}
+      description={actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       cards={tools.map((tool) => {
         const kind = tool.outputKind
         return {
@@ -128,8 +150,8 @@ function ToolCards({ tools, title }: { tools: typeof BUSINESS_TOOLS; title: stri
   )
 }
 
-function WelcomeState({ onExploreZones }: { onExploreZones: () => void }) {
-  const navigate = useNavigate()
+/** The welcome state (nothing saved yet): the four board questions, then the role's start-here tools. */
+function WelcomeBlocks({ onExploreZones }: { onExploreZones: () => void }) {
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const intro = commandCenterIntroFor(selectedPersona)
   const learnCta = learnCtaFor(selectedPersona)
@@ -143,69 +165,52 @@ function WelcomeState({ onExploreZones }: { onExploreZones: () => void }) {
     .filter((t): t is (typeof BUSINESS_TOOLS)[number] => Boolean(t))
 
   return (
-    <div className="space-y-6">
-      <div className="glass-panel p-6 md:p-8 text-center">
-        <LayoutDashboard size={44} className="mx-auto mb-4 text-muted-foreground" />
-        <h2 className="text-xl font-semibold mb-2 font-display text-heading">
-          Welcome to your PQC Command Center
-        </h2>
-        <p className="text-sm text-muted-foreground mb-6 max-w-lg mx-auto">{intro.lede}</p>
-        {intro.showGuidedOverview && (
-          <div className="mb-6">
-            <Link
-              to="/simulation?run=exec"
-              className={cn(buttonVariants({ variant: 'gradient', size: 'sm' }), 'gap-1.5')}
-            >
+    <>
+      <CardGrid
+        title="Welcome to your PQC Command Center"
+        hideTitle={false}
+        description={intro.lede}
+        aside={
+          intro.showGuidedOverview ? (
+            <Link to="/simulation?run=exec" className={roleButtonClass('secondary', true)}>
               <PlayCircle size={14} aria-hidden="true" />
               New here? Watch the guided overview
             </Link>
-          </div>
-        )}
-        <div className="grid gap-3 sm:grid-cols-2 text-left max-w-2xl mx-auto">
-          {intro.questions.map((item) => (
-            <Link
-              key={item.q}
-              to={item.to}
-              className="glass-panel glass-panel-row p-4 hover:border-primary/40 transition-colors group"
-            >
-              <p className="font-semibold text-foreground group-hover:text-primary transition-colors">
-                {item.q}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1 mb-2 leading-relaxed">{item.desc}</p>
-              <span className="text-xs font-medium text-primary">{item.cta} →</span>
-            </Link>
-          ))}
-        </div>
-      </div>
-
+          ) : undefined
+        }
+        cards={intro.questions.map((item) => ({
+          id: item.q,
+          title: item.q,
+          body: item.desc,
+          action: { label: item.cta, href: item.to, ariaLabel: `${item.cta}: ${item.q}` },
+        }))}
+      />
       {topTools.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="type-eyebrow">Start with these tools</h2>
-          <ToolCards tools={topTools} title="Business tools" />
-        </section>
+        <ToolCardsBlock
+          tools={topTools}
+          title="Start with these tools"
+          actions={
+            <>
+              <RoleButton dense onClick={onExploreZones}>
+                <Layers size={14} aria-hidden="true" />
+                Explore the six zones
+              </RoleButton>
+              <Link to="/compliance?tab=compliance" className={roleButtonClass('secondary', true)}>
+                <ShieldCheck size={14} aria-hidden="true" />
+                Explore Compliance
+              </Link>
+              <Link to={learnCta.to} className={roleButtonClass('secondary', true)}>
+                <BookOpen size={14} aria-hidden="true" />
+                {learnCta.label}
+              </Link>
+              <Link to="/business/tools" className={roleButtonClass('quiet', true)}>
+                Browse all {BUSINESS_TOOLS.length} planning tools →
+              </Link>
+            </>
+          }
+        />
       )}
-
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <Button variant="outline" onClick={onExploreZones}>
-          <Layers size={16} className="mr-2" />
-          Explore the six zones
-        </Button>
-        <Button variant="outline" onClick={() => navigate('/compliance?tab=compliance')}>
-          <ShieldCheck size={16} className="mr-2" />
-          Explore Compliance
-        </Button>
-        <Button variant="outline" onClick={() => navigate(learnCta.to)}>
-          <BookOpen size={16} className="mr-2" />
-          {learnCta.label}
-        </Button>
-      </div>
-
-      <div className="text-center">
-        <Link to="/business/tools" className="text-sm font-medium text-primary hover:underline">
-          Browse all {BUSINESS_TOOLS.length} planning tools →
-        </Link>
-      </div>
-    </div>
+    </>
   )
 }
 
@@ -427,8 +432,10 @@ export function BusinessCenterView() {
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [scrollRequest])
 
+  const [allZones, setAllZones] = useState(false)
   const handleZoneSelect = useCallback(
     (zone: ZoneId) => {
+      setAllZones(false)
       logEvent('Business Center', 'Zone Select', personaLabel(zone))
       setSearchParams(
         (prev) => {
@@ -442,7 +449,7 @@ export function BusinessCenterView() {
     [setSearchParams]
   )
 
-  const [showFrame, setShowFrame] = useState(false)
+  const isPhone = useIsMobileShell()
 
   // Filter state
   const [typeFilter, setTypeFilter] = useState('all')
@@ -464,23 +471,32 @@ export function BusinessCenterView() {
     [allArtifacts, typeFilter]
   )
 
-  const handleViewArtifact = useCallback((doc: ExecutiveDocument) => {
-    setDrawerDoc(doc)
-    setDrawerCreateType(null)
-    setDrawerMode('view')
-  }, [])
+  const handleViewArtifact = useCallback(
+    (doc: ExecutiveDocument) => {
+      setDrawerDoc(doc)
+      setDrawerCreateType(null)
+      setDrawerMode('view')
+    },
+    [setDrawerMode]
+  )
 
-  const handleEditArtifact = useCallback((doc: ExecutiveDocument) => {
-    setDrawerDoc(doc)
-    setDrawerCreateType(null)
-    setDrawerMode('edit')
-  }, [])
+  const handleEditArtifact = useCallback(
+    (doc: ExecutiveDocument) => {
+      setDrawerDoc(doc)
+      setDrawerCreateType(null)
+      setDrawerMode('edit')
+    },
+    [setDrawerMode]
+  )
 
-  const handleCreateArtifact = useCallback((type: ExecutiveDocumentType) => {
-    setDrawerDoc(null)
-    setDrawerCreateType(type)
-    setDrawerMode('create')
-  }, [])
+  const handleCreateArtifact = useCallback(
+    (type: ExecutiveDocumentType) => {
+      setDrawerDoc(null)
+      setDrawerCreateType(type)
+      setDrawerMode('create')
+    },
+    [setDrawerMode]
+  )
 
   const handleDeleteArtifact = useCallback(
     (doc: ExecutiveDocument) => {
@@ -496,11 +512,14 @@ export function BusinessCenterView() {
 
   // Drawer signals that a new artifact was persisted while in create mode —
   // transition to view the freshly-saved document.
-  const handleArtifactCreated = useCallback((doc: ExecutiveDocument) => {
-    setDrawerDoc(doc)
-    setDrawerCreateType(null)
-    setDrawerMode('view')
-  }, [])
+  const handleArtifactCreated = useCallback(
+    (doc: ExecutiveDocument) => {
+      setDrawerDoc(doc)
+      setDrawerCreateType(null)
+      setDrawerMode('view')
+    },
+    [setDrawerMode]
+  )
 
   const handleRenameArtifact = useCallback(
     (id: string, newTitle: string) => {
@@ -554,7 +573,8 @@ export function BusinessCenterView() {
     0
   )
   // The architect's pack is the Assets zone's own content; in another zone it follows the zone.
-  const packInZone = selectedPersona === 'architect' && effectiveOpenZone === 'assets'
+  const visibleZones = allZones ? CSWP39_ZONE_ORDER : [effectiveOpenZone]
+  const packInZone = selectedPersona === 'architect' && visibleZones.includes('assets')
   const overviewTiles = [
     { id: 'artifacts', label: 'Artifacts created', value: `${createdTypes} / ${totalTypes}` },
     {
@@ -570,216 +590,287 @@ export function BusinessCenterView() {
     },
   ]
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6" data-testid="bc-dashboard-ready">
-      <PageHeader
-        eyebrow={zoneEmphasis.headline}
-        title="Command Center"
-        count={{ value: totalTypes, unit: 'plan items' }}
-        summary={
-          zoneEmphasis.tagline ??
-          'Your PQC readiness command center, organised around the NIST CSWP.39 Fig 3 Crypto Agility Strategic Plan (Considerations for Achieving Crypto Agility, Dec 2025, updated June 2026).'
-        }
-        titleClassName="page-title"
-        forYou={forYou}
-        className="mb-4"
-      />
+  const showToolbar = !metrics.isFullyEmpty && allArtifacts.length > 0 && showTopToolbar(density)
+  const welcome = metrics.isFullyEmpty && !workshopActive && !showZoneMap
 
-      {/* LearningFrame — names what kind of artifact this page is. The
-           Command Center is a worked example of a PQC program (NIST CSWP.39
-           Fig 3), not a real GRC console. Density label adapts to persona. */}
-      <NoticeLine
-        about="a worked example of a PQC program"
-        notA="a real GRC console"
-        onMore={() => setShowFrame((v) => !v)}
-        className="mb-4"
-      />
-      {showFrame && (
-        <LearningFrameBanner
-          kind="Worked example"
-          description="A reference Command Center organised around the NIST CSWP.39 Fig 3 strategic plan. Use it to learn the shape of a real PQC program — then build your own off-platform."
-          densityLabel={density}
-        />
-      )}
+  const header = (
+    <PageHeader
+      eyebrow={zoneEmphasis.headline}
+      title="Command Center"
+      count={{ value: totalTypes, unit: 'plan items' }}
+      summary={
+        zoneEmphasis.tagline ??
+        'Your PQC readiness command center, organised around the NIST CSWP.39 Fig 3 Crypto Agility Strategic Plan (Considerations for Achieving Crypto Agility, Dec 2025, updated June 2026).'
+      }
+      titleClassName="page-title"
+      forYou={forYou}
+    />
+  )
 
+  // The band's More holds what names this page: a worked example, its density, the profile it is
+  // read for, the pillar disclaimer and the lens note.
+  const noticeMore = (
+    <div className="flex flex-col gap-2">
+      <LearningFrameBanner
+        kind="Worked example"
+        description="A reference Command Center organised around the NIST CSWP.39 Fig 3 strategic plan. Use it to learn the shape of a real PQC program — then build your own off-platform."
+        densityLabel={density}
+      />
       <ContextBanner
         industry={metrics.industry}
         country={metrics.country}
         completedAt={metrics.completedAt}
       />
-
-      {/* Role packs — the architect's review document, the operations pack and
-           the researcher's evidence bundle.
-           Shown even with nothing saved, because the missing-section list is the path. */}
-      {selectedPersona === 'ops' && <OperationsPackPanel />}
-      {selectedPersona === 'researcher' && <EvidenceBundlePanel placement="command-center" />}
-      {selectedPersona === 'researcher' && <ResearchWorkspacePanel />}
-
+      <PillarDisclaimer />
+      {selectedPersona && Object.keys(zoneEmphasis.featuredArtifacts).length > 0 && (
+        <p className="type-small text-muted-foreground">
+          <span className="font-medium text-foreground">Your {selectedPersona} lens</span> opens the{' '}
+          <span className="text-primary-legible">{CSWP39_ZONE_DETAILS[lensZone].title}</span> zone
+          and features a curated artifact set ({Object.keys(zoneEmphasis.featuredArtifacts).length}{' '}
+          of {CSWP39_ZONE_ORDER.length} zones featured). Change the Role pill to see other lenses —
+          every zone and artifact stays reachable.
+        </p>
+      )}
+    </div>
+  )
+  const notice = (
+    <>
+      <NoticeLine
+        about="a worked example of a PQC program"
+        notA="a real GRC console"
+        more={noticeMore}
+      />
       {/* Curious users land here only via URL deep-link (PERSONA_NAV_PATHS.curious
-          omits /business). Show a soft preview banner instead of a hard 403 so
-          the page still teaches the shape of a PQC program. (P14-P0-01) */}
+          omits /business): a soft preview note instead of a hard 403. (P14-P0-01) */}
       {selectedPersona === 'curious' && (
-        <PreviewBanner
-          pageContext={`GRC, Architect, Developer, Ops, Researcher (the ${curiousPreviewZoneNames} zones)`}
-        />
+        <div data-notice>
+          <PreviewBanner
+            pageContext={`GRC, Architect, Developer, Ops, Researcher (the ${curiousPreviewZoneNames} zones)`}
+          />
+        </div>
       )}
+    </>
+  )
 
-      {/* "Board pack in 3 steps" — shown once on an executive's first visit
-          (design_handoff_2026_pages/IMPLEMENTATION-PLAN-COMMAND-CENTER-2026-
-          08-01.md §3.1); the zone map below is unaffected either way. */}
-      {selectedPersona === 'executive' && !hasSeenExecWalkthrough && (
-        <ExecutiveWalkthrough onJumpToZoneMap={requestZoneMap} />
-      )}
+  const filters = <HubLensRow facetKey="command" persona={selectedPersona} isPhone={isPhone} />
 
-      {/* ?phase=<id> overlay — when a phase is active, replace the zone body
-           with a compact phase header + the tools narrowed to that phase. When
-           null, the original Command Center body renders unchanged. */}
-      {activePhase ? (
-        <PhaseToolsView onClearPhase={handleClearPhase} />
-      ) : (
-        <>
-          {/* Filter + Export bar — gated to advanced density. Basic/intermediate
-           learners don't need a portfolio toolbar at the top; cross-zone
-           filtering belongs on the artifact library page. */}
-          {!metrics.isFullyEmpty && allArtifacts.length > 0 && showTopToolbar(density) && (
-            <div className="flex flex-wrap items-center gap-3 mb-6 max-md:flex-col max-md:items-stretch">
-              <Filter size={14} className="text-muted-foreground shrink-0" />
-              <FilterDropdown
-                items={TYPE_FILTER_ITEMS}
-                selectedId={typeFilter}
-                onSelect={setTypeFilter}
-                label="Filter by type"
-                noContainer
+  const tiles = (
+    <StatTiles
+      title="At a glance"
+      hideTitle={false}
+      aside="measured live from what you have saved"
+      tiles={overviewTiles}
+    />
+  )
+
+  // Filter and Export: tools beside the plan heading (advanced density; once artifacts exist).
+  const planTools = showToolbar ? (
+    <>
+      <FilterDropdown
+        items={TYPE_FILTER_ITEMS}
+        selectedId={typeFilter}
+        onSelect={setTypeFilter}
+        label="Filter by type"
+        noContainer
+      />
+      <span className="type-small text-muted-foreground">
+        {filteredArtifacts.length} artifact{filteredArtifacts.length !== 1 ? 's' : ''}
+      </span>
+      <RoleButton dense onClick={handleExportZip} disabled={filteredArtifacts.length === 0}>
+        <Download size={14} aria-hidden="true" />
+        Export ZIP
+      </RoleButton>
+    </>
+  ) : undefined
+
+  const planBlocks = (
+    <div className="flex flex-col gap-6">
+      {/* The plan: the six zones as one strip (block 12) with how many of each zone's items are
+          done; the zone on show is ?zone=. */}
+      <div id={ZONE_MAP_ANCHOR}>
+        <PageSection
+          title="CSWP.39 crypto-agility plan"
+          aside={
+            <>
+              <SegmentedControl
+                ariaLabel="Zone view"
+                look="tool"
+                options={[
+                  { value: 'one', label: 'One zone' },
+                  { value: 'all', label: 'All zones' },
+                ]}
+                value={allZones ? 'all' : 'one'}
+                onChange={(value) => setAllZones(value === 'all')}
               />
-              <span className="text-xs text-muted-foreground">
-                {filteredArtifacts.length} artifact{filteredArtifacts.length !== 1 ? 's' : ''}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                className="ml-auto gap-1.5 max-md:w-full max-md:justify-center max-md:ml-0"
-                onClick={handleExportZip}
-                disabled={filteredArtifacts.length === 0}
-              >
-                <Download size={14} />
-                Export ZIP
-              </Button>
-            </div>
-          )}
+              {planTools}
+            </>
+          }
+        >
+          <div className="flex flex-col gap-2">
+            <StepStrip
+              label="CSWP 39 zones"
+              arrows
+              marks={false}
+              steps={zoneSteps}
+              currentId={effectiveOpenZone}
+              onSelect={(id) => handleZoneSelect(id as ZoneId)}
+            />
+            <p className="type-small text-muted-foreground">
+              Counts are items done out of items that apply to you.
+            </p>
+          </div>
+        </PageSection>
+      </div>
 
-          {/* Page-level empty state — bypassed when a workshop is active so the
-           cue tour can target zone panels + artifact placeholders even when
-           the user hasn't yet completed an assessment. */}
-          {metrics.isFullyEmpty && !workshopActive && !showZoneMap ? (
-            <WelcomeState onExploreZones={requestZoneMap} />
-          ) : (
-            <div className="space-y-6">
-              {/* The plan: the six zones as one strip (block 12) with how many of each zone's items are
-               done; the zone on show is ?zone=. */}
-              <div id={ZONE_MAP_ANCHOR}>
-                <PageSection
-                  title="CSWP.39 crypto-agility plan"
-                  aside="zones and items done, measured live"
-                >
-                  <div className="flex flex-col gap-2">
-                    <StepStrip
-                      label="CSWP 39 zones"
-                      arrows
-                      marks={false}
-                      steps={zoneSteps}
-                      currentId={effectiveOpenZone}
-                      onSelect={(id) => handleZoneSelect(id as ZoneId)}
-                    />
-                    <p className="type-small text-muted-foreground">
-                      The current zone opens below; counts are items done out of items that apply to
-                      you.
-                    </p>
-                  </div>
-                </PageSection>
-              </div>
+      {visibleZones.map((zone) => (
+        <PageSection
+          key={zone}
+          title={CSWP39_ZONE_DETAILS[zone].title}
+          aside={packInZone && zone === 'assets' ? 'architecture pack' : undefined}
+        >
+          <div className="flex flex-col gap-4">
+            {packInZone && zone === 'assets' && <ArchitecturePackPanel hideHeading />}
+            <CSWP39ZonePanel
+              zone={zone}
+              metrics={metrics}
+              open
+              featuredArtifacts={zoneEmphasis.featuredArtifacts[zone]}
+              density={density}
+              titleHidden
+              {...zoneCallbacks}
+            />
+          </div>
+        </PageSection>
+      ))}
 
-              {/* The open zone: its name is the section heading (the page title stays Command Center). */}
-              <PageSection
-                title={CSWP39_ZONE_DETAILS[effectiveOpenZone].title}
-                aside={packInZone ? 'architecture pack' : undefined}
-              >
-                <div className="flex flex-col gap-4">
-                  {packInZone && <ArchitecturePackPanel hideHeading />}
-                  <CSWP39ZonePanel
-                    key={effectiveOpenZone}
-                    zone={effectiveOpenZone}
-                    metrics={metrics}
-                    open
-                    featuredArtifacts={zoneEmphasis.featuredArtifacts[effectiveOpenZone]}
-                    density={density}
-                    titleHidden
-                    {...zoneCallbacks}
-                  />
-                </div>
-              </PageSection>
+      <div>
+        <Link to="/business/tools" className={roleButtonClass('quiet', true)}>
+          Browse all {BUSINESS_TOOLS.length} planning tools →
+        </Link>
+      </div>
+      {/* Personalised next steps, as cards. Cap by density (basic=3, intermediate=4, advanced=5). */}
+      <ActionItemsSection metrics={metrics} cap={actionItemCap(density)} />
+    </div>
+  )
 
-              {selectedPersona === 'architect' && !packInZone && (
-                <PageSection title={ARCHITECTURE_PACK_TITLE}>
-                  <ArchitecturePackPanel hideHeading />
-                </PageSection>
-              )}
+  const main = activePhase ? (
+    <PhaseToolsView onClearPhase={handleClearPhase} />
+  ) : welcome ? (
+    <WelcomeBlocks onExploreZones={requestZoneMap} />
+  ) : (
+    planBlocks
+  )
 
-              <PillarDisclaimer className="px-1" />
-
-              {/* Personalised next steps, as cards. Cap by density (basic=3, intermediate=4, advanced=5). */}
-              <ActionItemsSection metrics={metrics} cap={actionItemCap(density)} />
-
-              {/* The four counts of the page (block 4). */}
-              <StatTiles title="Command Center at a glance" tiles={overviewTiles} />
-
-              {/* What applies to your profile — drives prioritization across the strategic plan */}
-              <ApplicabilityPanel variant="summary-card" />
-
-              {/* §3-§6 document-section nav — advanced density only. Auditors and
-               researchers want it; basic learners get the Fig 3 zone view alone. */}
-              {showSectionsNav(density) && <CSWP39SectionsNav onZoneSelect={handleZoneSelect} />}
-
-              {/* Bottom cross-cut: learning bar. Collapsed by default at advanced
-               density (developer/researcher persona, or no persona picked yet —
-               the default a first-time visitor lands on) so they reach the
-               actionable zone panels above faster; header stays visible, one
-               click away, not removed. */}
+  // Role packs and the rest of the page, as named closed sections after the plan (decision 115).
+  const learningModules =
+    selectedPersona === 'grc' ? metrics.grcModuleProgress : metrics.execModuleProgress
+  const sections: ShapeSection[] = [
+    ...(selectedPersona === 'architect' && !packInZone
+      ? [
+          {
+            id: 'architecture-pack',
+            title: ARCHITECTURE_PACK_TITLE,
+            summary: 'The architect’s review document, collected from your saved sections',
+            content: <ArchitecturePackPanel hideHeading />,
+          },
+        ]
+      : []),
+    ...(selectedPersona === 'ops'
+      ? [
+          {
+            id: 'operations-pack',
+            title: 'Operations pack',
+            summary: 'The operations review document, collected from your saved sections',
+            content: <OperationsPackPanel />,
+          },
+        ]
+      : []),
+    ...(selectedPersona === 'researcher'
+      ? [
+          {
+            id: 'evidence-bundle',
+            title: 'Evidence bundle and research workspace',
+            summary: 'Bundle the sources you saved and keep your research notes',
+            content: (
+              <>
+                <EvidenceBundlePanel placement="command-center" />
+                <ResearchWorkspacePanel />
+              </>
+            ),
+          },
+        ]
+      : []),
+    ...(selectedPersona === 'executive' && !hasSeenExecWalkthrough
+      ? [
+          {
+            id: 'board-pack-steps',
+            title: 'Board pack in 3 steps',
+            summary: 'A first-look shortcut for executives; shown until you dismiss it',
+            content: <ExecutiveWalkthrough onJumpToZoneMap={requestZoneMap} />,
+          },
+        ]
+      : []),
+    ...(activePhase
+      ? []
+      : [
+          {
+            id: 'applies-to-you',
+            title: 'What applies to your profile',
+            summary: 'Industry, country and the frameworks that set the priorities in the plan',
+            content: <ApplicabilityPanel variant="summary-card" />,
+          },
+          ...(showSectionsNav(density)
+            ? [
+                {
+                  id: 'document-sections',
+                  title: 'NIST CSWP.39 by document section',
+                  summary: 'Jump to §3, §4, §5 and §6 of the document',
+                  content: <CSWP39SectionsNav onZoneSelect={handleZoneSelect} />,
+                },
+              ]
+            : []),
+          {
+            id: 'learning-path',
+            title: selectedPersona === 'grc' ? 'GRC Learning Path' : 'Executive Learning Path',
+            summary: 'How far you are through the learning that goes with this plan',
+            count: `${learningModules.filter((module) => module.status === 'completed').length}/${learningModules.length} modules`,
+            content: (
               <CompactLearningBar
-                modules={
-                  selectedPersona === 'grc' ? metrics.grcModuleProgress : metrics.execModuleProgress
-                }
+                modules={learningModules}
                 pathTitle={selectedPersona === 'grc' ? 'GRC Learning Path' : undefined}
                 fallbackTo={selectedPersona === 'grc' ? '/learn/pqc-grc' : undefined}
-                defaultCollapsed={collapseLowerSections(density)}
+                defaultCollapsed={false}
               />
+            ),
+          },
+          {
+            id: 'crypto-agility-definitions',
+            title: 'How does NIST CSWP 39 define crypto agility?',
+            summary: 'The primary definition and the alternatives from Appendix B',
+            content: <CryptoAgilityDefinitions />,
+          },
+        ]),
+  ]
 
-              {/* Hidden-by-lens transparency footer (P14-P1-04) — names the zone
-               this persona's lens opens and the zones it features, so the user
-               knows other lenses exist. Renders only when a persona with a lens
-               is selected. Acts as a soft invite to switch role via the chip in
-               the page header. */}
-              {selectedPersona && Object.keys(zoneEmphasis.featuredArtifacts).length > 0 && (
-                <div className="px-1 text-xs text-muted-foreground leading-relaxed border-t border-border/40 pt-3">
-                  <span className="font-medium text-foreground">Your {selectedPersona} lens</span>{' '}
-                  opens the{' '}
-                  <span className="text-primary">{CSWP39_ZONE_DETAILS[lensZone].title}</span> zone
-                  and features a curated artifact set (
-                  {Object.keys(zoneEmphasis.featuredArtifacts).length} of {CSWP39_ZONE_ORDER.length}{' '}
-                  zones featured). Switch persona via the chip in the page header to see other
-                  lenses — every zone and artifact stays reachable.
-                </div>
-              )}
-
-              {/* Glossary surface — primary NIST CSWP 39 definition + alternative
-               framework definitions from Appendix B (FS-ISAC, ATIS, ETSI,
-               CARAF, 2016 NIST workshop). Low-prominence accordion at the
-               bottom of the dashboard so it doesn't compete with the
-               strategic plan but is discoverable. (Audit T2.) */}
-              <CryptoAgilityDefinitions />
-            </div>
-          )}
-        </>
-      )}
+  return (
+    <div data-testid="bc-dashboard-ready">
+      <ListPage
+        className="max-w-7xl mx-auto px-4 sm:px-6 py-6"
+        header={header}
+        notice={notice}
+        filters={filters}
+        tiles={welcome || activePhase ? undefined : tiles}
+        main={
+          <BlockBoundary
+            title="Command Center"
+            errorThing="the planning workspace"
+            reportUrl={planningIssueUrl}
+          >
+            {main}
+          </BlockBoundary>
+        }
+        sections={sections}
+      />
 
       {/* Artifact Drawer — handles view, edit, and create modes for every artifact
           type. Builder components are sourced from the shared businessToolsRegistry
