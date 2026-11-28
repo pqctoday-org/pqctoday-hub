@@ -89,16 +89,17 @@ export function buildMarkdown(state: PlanState): string {
     `Reference: ${FRAMEWORK_NAME} §5, ${FRAMEWORK_URL}. Ratios and role bands are references; fractional defaults and allocation weights are Hub teaching assumptions. Work-role titles aligned to NIST SP 800-181 Rev. 1 / NICE Framework Components v${NICE_COMPONENTS_VERSION}. Governance reading: https://doi.org/10.6028/NIST.CSWP.39-upd1`,
   ].join('\n')
 }
-export const SkillsTeamPlan: React.FC = () => {
+export const SkillsTeamPlan: React.FC<{ initialModelInput?: string }> = ({ initialModelInput }) => {
   const addExecutiveDocument = useModuleStore((state) => state.addExecutiveDocument)
-  const saved = useSavedArtifactInputs<PlanState>('skills-team-plan')
+  const storedInputs = useSavedArtifactInputs<PlanState>('skills-team-plan')
+  const saved = initialModelInput === undefined ? storedInputs : undefined
   const { myProducts } = useExecutiveModuleData()
   const seedInstances = myProducts.length
     ? String(myProducts.length * INSTANCES_PER_PRODUCT_ESTIMATE)
     : ''
   const [state, setState] = useState<PlanState>(() => {
     const initial = {
-      estateInstances: saved?.estateInstances ?? seedInstances,
+      estateInstances: initialModelInput ?? saved?.estateInstances ?? seedInstances,
       sizingPhase: saved?.sizingPhase ?? 'early',
       otInScope: saved?.otInScope ?? false,
       sourcing: { ...DEFAULT_SOURCING, ...saved?.sourcing },

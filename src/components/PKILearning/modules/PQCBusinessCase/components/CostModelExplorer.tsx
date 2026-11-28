@@ -41,16 +41,19 @@ interface MethodRow {
   color: string
 }
 
-export const CostModelExplorer: React.FC = () => {
+export const CostModelExplorer: React.FC<{ initialModelInput?: string }> = ({
+  initialModelInput,
+}) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   // Restore the last-saved scenario so the tool round-trips instead of
   // resetting to defaults on every visit.
-  const savedInputs = useSavedArtifactInputs<CostModelInputs>('cost-model-comparison')
+  const storedInputs = useSavedArtifactInputs<CostModelInputs>('cost-model-comparison')
+  const savedInputs = initialModelInput === undefined ? storedInputs : undefined
   const [inputs, setInputs] = useState<CostModelInputs>(() =>
-    isAutoRunFillActive()
+    isAutoRunFillActive() && !initialModelInput
       ? costingInputsForSector(useSimulationStore.getState().sector)
       : (savedInputs ?? {
-          systems: 250,
+          systems: initialModelInput ? Number(initialModelInput) : 250,
           itBudgetAnnual: 50_000_000,
           complexity: 1.0,
           horizonYears: 5,

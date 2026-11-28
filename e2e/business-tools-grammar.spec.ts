@@ -108,6 +108,56 @@ for (const slug of ['board-pitch', 'policy-generator', 'contract-clause', 'stake
   })
 }
 
+const modelStarts = [
+  { slug: 'roi-calculator', value: '317', type: 'roi-model', field: 'productsToMigrate' },
+  {
+    slug: 'breach-simulator',
+    value: 'Healthcare',
+    type: 'breach-scenario',
+    field: 'selectedIndustry',
+  },
+  { slug: 'cost-of-inaction', value: '7', type: 'cost-of-inaction', field: 'delayYears' },
+  { slug: 'cost-model-explorer', value: '790', type: 'cost-model-comparison', field: 'systems' },
+  { slug: 'crqc-scenario', value: '2044', type: 'crqc-scenario', field: 'crqcYear' },
+  { slug: 'skills-team-plan', value: '778', type: 'skills-team-plan', field: 'estateInstances' },
+  {
+    slug: 'infra-modernization-planner',
+    value: 'Reader-owned HSM',
+    type: 'infra-modernization-plan',
+    field: 'hsmInventory',
+  },
+]
+for (const model of modelStarts) {
+  test(`${model.slug}: a blank model computes and saves the value entered by the reader`, async ({
+    page,
+  }) => {
+    await page.goto(`/business/tools/${model.slug}`)
+    await page.getByRole('button', { name: 'Start blank', exact: true }).first().click()
+    const exports = page.locator('[data-slot-part="export-bar"]')
+    await expect(exports).toHaveCount(0)
+    const input = page.locator('form [name="initialValue"]')
+    await expect(input).toHaveValue('')
+    if (model.slug === 'breach-simulator') await input.selectOption(model.value)
+    else await input.fill(model.value)
+    await page.getByRole('button', { name: 'Use this input' }).click()
+    await exports.first().getByRole('button', { name: 'Save', exact: true }).click()
+    const savedValue = () =>
+      page.evaluate(({ type, field }) => {
+        const state = JSON.parse(localStorage.getItem('pki-module-storage') ?? '{}').state
+        const document = state?.artifacts?.executiveDocuments?.find(
+          (row: { type: string }) => row.type === type
+        )
+        return String(document?.inputs?.[field])
+      }, model)
+    await expect.poll(savedValue).toBe(model.value)
+    await page.getByRole('button', { name: 'Start blank', exact: true }).first().click()
+    await expect(exports).toHaveCount(0)
+    await page.reload()
+    await expect(exports.first()).toBeVisible()
+    await expect.poll(savedValue).toBe(model.value)
+  })
+}
+
 for (const scheme of ['light', 'dark'] as const) {
   for (const route of BUSINESS_TOOL_ROUTES) {
     test(`${route.path} follows the tool frame (${scheme})`, async ({ page }) => {
