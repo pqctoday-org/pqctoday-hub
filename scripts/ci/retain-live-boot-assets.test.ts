@@ -158,6 +158,30 @@ describe('retain-live-boot-assets: one release back', () => {
     expect(manifest).toEqual({ schema: 1, built: [D, E], carried: [B] })
   })
 
+  it('a redeploy of the same version keeps the files the live release was carrying', async () => {
+    // Live: release 2.0.0 built B, D and carries A (from 1.0.0). A second build of 2.0.0 hashes
+    // some files differently (E instead of D). Visitors may still hold 1.0.0, so A must stay.
+    const live = await liveSite({
+      [`/${MANIFEST_NAME}`]: {
+        type: 'application/json',
+        body: JSON.stringify({ schema: 1, version: '2.0.0', built: [B, D], carried: [A] }),
+      },
+      [`/${A}`]: { body: js(A) },
+      [`/${B}`]: { body: js(B) },
+      [`/${D}`]: { body: js(D) },
+    })
+    const dist = makeDist([B, E])
+    const r = await retainLiveAssets({ site: live.url, dist, log: quiet, version: '2.0.0' })
+    expect(r.carried).toEqual([A, D])
+    const manifest = JSON.parse(readFileSync(path.join(dist, MANIFEST_NAME), 'utf8'))
+    expect(manifest).toEqual({ schema: 1, version: '2.0.0', built: [B, E], carried: [A, D] })
+
+    // A new version still drops what the live release was only carrying.
+    const dist2 = makeDist([B, E])
+    const r2 = await retainLiveAssets({ site: live.url, dist: dist2, log: quiet, version: '2.1.0' })
+    expect(r2.carried).toEqual([D])
+  })
+
   it('is idempotent: a second run on the same dist keeps built and carried apart', async () => {
     const live = await liveSite({
       [`/${MANIFEST_NAME}`]: {
