@@ -11,6 +11,8 @@
 import * as React from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { GraduationCap } from 'lucide-react'
+import { MobileSheet } from '@/components/Mobile/primitives/Sheet'
+import { useIsBelowLgViewport } from '@/hooks/useIsBelowLgViewport'
 import {
   ARCHETYPE_SLOTS,
   CheckYourself,
@@ -351,6 +353,7 @@ export function PlaygroundToolFrame({
   const meta = playgroundToolMeta(routeKey)
   const session = useCreateToolSession()
   const [params, setParams] = useSearchParams()
+  const smallViewport = useIsBelowLgViewport()
   const location = useLocation()
   const navigate = useNavigate()
   const startedAt = React.useRef(new Date())
@@ -384,6 +387,7 @@ export function PlaygroundToolFrame({
   const allLog = snapshots.flatMap((s) => s.log)
   // The counts the frame reports are everything the engine recorded; the panel lists what the origin filter keeps.
   const allCalls = groupPkcs11Calls(allLog)
+  const callCount = allCalls.reduce((total, call) => total + call.count, 0)
   const calls = groupPkcs11Calls(
     originFilter === 'all' ? allLog : allLog.filter((e) => pkcs11CallOrigin(e) === originFilter)
   )
@@ -487,16 +491,22 @@ export function PlaygroundToolFrame({
         {hasEngine && has('T9') && (
           <div
             data-testid="pkcs11-frame"
-            data-pkcs11-calls={allCalls.reduce((n, c) => n + c.count, 0)}
+            data-pkcs11-calls={callCount}
             data-pkcs11-crypto-calls={allCalls
               .filter((c) => c.cryptographic)
               .reduce((n, c) => n + c.count, 0)}
             data-pkcs11-keys={keys.length}
           >
-            {panelTab === null && (
-              <RoleButton onClick={() => setPanel('calls')}>
-                {verbLabel('showPkcs11Calls')}
-              </RoleButton>
+            {(panelTab === null || smallViewport) && (
+              <div className="flex flex-wrap items-center gap-2">
+                <RoleButton onClick={() => setPanel('calls')}>
+                  {verbLabel('showPkcs11Calls')}
+                </RoleButton>
+                <span className="type-small text-muted-foreground">
+                  {callCount} {callCount === 1 ? 'call' : 'calls'} · {keys.length}{' '}
+                  {keys.length === 1 ? 'key' : 'keys'}
+                </span>
+              </div>
             )}
           </div>
         )}
@@ -504,16 +514,15 @@ export function PlaygroundToolFrame({
     )
   }
   if (has('T9') && panelTab !== null) {
-    slots.T9 = (
-      <div
-        data-pkcs11-panel
-        className="flex flex-col gap-2 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:max-h-[70dvh] max-lg:overflow-y-auto max-lg:rounded-t-2xl max-lg:border max-lg:border-border max-lg:bg-background max-lg:p-3"
-      >
-        <div className="flex justify-end">
-          <RoleButton emphasis="quiet" dense onClick={() => setPanel(null)}>
-            {verbLabel('close')}
-          </RoleButton>
-        </div>
+    const panel = (
+      <div data-pkcs11-panel className="flex flex-col gap-2">
+        {!smallViewport && (
+          <div className="flex justify-end">
+            <RoleButton emphasis="quiet" dense onClick={() => setPanel(null)}>
+              {verbLabel('close')}
+            </RoleButton>
+          </div>
+        )}
         <Pkcs11Panel
           calls={calls}
           keys={keys}
@@ -523,6 +532,13 @@ export function PlaygroundToolFrame({
           onOriginChange={setOriginFilter}
         />
       </div>
+    )
+    slots.T9 = smallViewport ? (
+      <MobileSheet open onClose={() => setPanel(null)} title="PKCS#11 calls and keys">
+        {panel}
+      </MobileSheet>
+    ) : (
+      panel
     )
   }
   if (has('T10') && questions.length > 0) {
