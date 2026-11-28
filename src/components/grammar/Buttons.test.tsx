@@ -33,7 +33,7 @@ describe('RoleButton', () => {
     rerender(<RoleButton dense>Dense</RoleButton>)
     cls = screen.getByRole('button').className
     expect(cls).toContain('min-h-[36px]')
-    expect(cls).not.toMatch(/(^| )min-h-\[44px\]/)
+    expect(cls).not.toMatch(/(^| )min-h-touch( |$)/)
   })
 
   it('passes clicks and disabled through', () => {
