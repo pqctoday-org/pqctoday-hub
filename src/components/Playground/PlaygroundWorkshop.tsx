@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { playgroundCatalogueHeading } from './PlaygroundCatalogueFallback'
+import { playgroundCatalogueHeading, playgroundScopeDescription } from './PlaygroundCatalogueFallback'
 import { PythonWorkbenchLink } from '@/components/ui/PythonWorkbenchLink'
 //
 // Crypto Lab Workbench — the /playground page.
@@ -1118,12 +1118,7 @@ export const PlaygroundWorkshop = () => {
         notA="production crypto"
         more={
           <div className="flex flex-col gap-2">
-            <p>
-              Execution badges distinguish real cryptography (sample operations on real algorithms),
-              protocol models, calculators, simulations, deterministic demonstrations and
-              sandbox-only scenarios. Docker sandbox scenarios use a separate access-gated runtime.
-              A model or calculator is not evidence of network interoperability.
-            </p>
+            <p>{playgroundScopeDescription}</p>
             {(role === 'executive' || role === 'grc') && (
               <ExecutiveRedirectBanner
                 title="Crypto Lab is a hands-on engineering workbench."
@@ -1168,6 +1163,7 @@ export const PlaygroundWorkshop = () => {
       <PageHeader
         eyebrow="Playground"
         title={`Results for “${trimmedSearch}”`}
+        forYou={forYou}
         titleClassName="page-title"
         count={{
           value: searchResults.length,
