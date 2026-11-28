@@ -110,8 +110,7 @@ test('Playground landing is accessible and does not probe a local sandbox on arr
 
 // Desktop: the role's picks are featured with the full playgrounds in their closed section, so the
 // next section names the other tagged tools ("More tools tagged for …"), or is absent when the
-// role has none, and the count line says the picks are featured above it. The phone renders its own Playground screen, which
-// keeps the "Recommended for …" heading over the role's picks.
+// role has none, and the count line says the picks are featured above it. The phone shows the same page.
 for (const [persona, label, heading, countLine, expectedTools] of [
   [
     'executive',
@@ -143,12 +142,9 @@ for (const [persona, label, heading, countLine, expectedTools] of [
     await page.goto('/playground')
     // Where the role's picks and the Learn exit are drawn: the whole page on the phone, the
     // opened picks section on a desktop (below).
+    // 4.229: the phone draws the same Playground page as a desktop, so both look in the same place.
     let picksArea = page.locator('main')
-    if (test.info().project.name === 'playground-pr-mobile') {
-      await expect(page.getByText(`Recommended for ${label}`, { exact: true })).toBeVisible({
-        timeout: 15_000,
-      })
-    } else {
+    {
       await expect(page.getByText(countLine, { exact: true })).toBeVisible({ timeout: 15_000 })
       if (heading) {
         await expect(page.getByText(heading, { exact: true })).toBeVisible()
