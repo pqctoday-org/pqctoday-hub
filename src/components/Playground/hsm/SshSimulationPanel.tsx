@@ -99,6 +99,7 @@ export function SshSimulationPanel() {
   useEffect(() => {
     toolSession?.publishHsm('ssh-sim', {
       log: pkcs11Log,
+      clearLog: () => setPkcs11Log([]),
       keys: [],
       phase: pkcs11Log.length ? 'session_open' : 'idle',
       engine: 'rust',

@@ -10,6 +10,8 @@
  */
 import * as React from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { CopyButton } from '@/components/ui/CopyButton'
+import { formatDuration } from '@/lib/format'
 import { GraduationCap } from 'lucide-react'
 import { MobileSheet } from '@/components/Mobile/primitives/Sheet'
 import { useIsBelowLgViewport } from '@/hooks/useIsBelowLgViewport'
@@ -293,6 +295,7 @@ function HsmContextBridge() {
   const keys = ctx?.hsmKeys
   const phase = ctx?.phase
   const mode = ctx?.engineMode
+  const clearLog = ctx?.clearHsmLog
   React.useEffect(() => {
     if (!session || !log || !keys || !phase) return
     if (log.length === 0 && keys.length === 0 && phase === 'idle') {
@@ -301,12 +304,13 @@ function HsmContextBridge() {
     }
     session.publishHsm('hsm-context', {
       log,
+      clearLog,
       keys,
       phase: phase === 'session_open' ? 'session_open' : 'idle',
       engine: mode === 'cpp' ? 'cpp' : 'rust',
       error: null,
     })
-  }, [session, log, keys, phase, mode])
+  }, [session, log, keys, phase, mode, clearLog])
   React.useEffect(() => () => session?.removeHsm('hsm-context'), [session])
   return null
 }
@@ -390,9 +394,12 @@ export function PlaygroundToolFrame({
   // The counts the frame reports are everything the engine recorded; the panel lists what the origin filter keeps.
   const allCalls = groupPkcs11Calls(allLog)
   const callCount = allCalls.reduce((total, call) => total + call.count, 0)
-  const calls = groupPkcs11Calls(
-    originFilter === 'all' ? allLog : allLog.filter((e) => pkcs11CallOrigin(e) === originFilter)
-  )
+  const displayedLog =
+    originFilter === 'all'
+      ? allLog
+      : allLog.filter((entry) => pkcs11CallOrigin(entry) === originFilter)
+  const calls = groupPkcs11Calls(displayedLog)
+  const sourcesWithCalls = snapshots.filter((snapshot) => snapshot.log.length > 0)
   const keys: Pkcs11Key[] = snapshots.flatMap((s) =>
     s.keys.map((k) => ({
       handle: String(k.handle),
@@ -533,6 +540,29 @@ export function PlaygroundToolFrame({
           origin={originFilter}
           onOriginChange={setOriginFilter}
         />
+        {panelTab === 'calls' && calls.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <CopyButton
+              label="Copy displayed calls"
+              text={displayedLog
+                .filter((entry) => !entry.isStepHeader)
+                .map(
+                  (entry) =>
+                    `[${entry.timestamp}] ${entry.fn}(${entry.args}) → ${entry.rvName} ${entry.rvHex} ${formatDuration(entry.ms, 'ms')}`
+                )
+                .join('\n')}
+            />
+            {sourcesWithCalls.every((snapshot) => snapshot.clearLog) && (
+              <RoleButton
+                emphasis="quiet"
+                dense
+                onClick={() => sourcesWithCalls.forEach((snapshot) => snapshot.clearLog?.())}
+              >
+                Clear call log
+              </RoleButton>
+            )}
+          </div>
+        )}
         {panelTab === 'keys' && keys.length === 0 && (
           <EmptyState thing="session keys" reason="not-recorded" />
         )}
