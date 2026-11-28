@@ -321,6 +321,15 @@ export function AssistantConversation() {
               onAction={(r) => onAction(r, t.question)}
               onRemove={() => onDeleteTurn(t.id)}
               onArchive={() => onArchiveTurn(t)}
+              onAskStandalone={
+                t.carriedSubject
+                  ? () => {
+                      setStatusNotice('')
+                      setOpened(null)
+                      void ask(t.question, getContext(), { standalone: true })
+                    }
+                  : undefined
+              }
             />
             {t.id === openId && !failedQuestion && t.status === 'done' && (
               <Suggestions suggestions={suggestions} onAsk={send} onEdit={edit} compact />

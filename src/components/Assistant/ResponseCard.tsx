@@ -41,6 +41,8 @@ export interface ResponseCardProps {
   onRemove?: () => void
   /** Save this response to My work and remove it from the conversation; returns false when storage fails. */
   onArchive?: () => boolean
+  /** Re-ask this turn's question as a standalone query without prior-turn carryover. */
+  onAskStandalone?: () => void
 }
 
 /** The short link of the record the answer was drawn from, when the answer has one. */
@@ -68,6 +70,7 @@ export function ResponseCard({
   onAction,
   onRemove,
   onArchive,
+  onAskStandalone,
 }: ResponseCardProps) {
   const id = useId()
   const cardId = `${id}-card`
@@ -181,6 +184,23 @@ export function ResponseCard({
         </div>
       )}
       <QuestionBlock question={turn.question} />
+      {turn.carriedSubject && (
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span className="inline-flex items-center rounded-full border border-border bg-muted/60 px-2.5 py-0.5 font-medium text-foreground">
+            {COPY.followingUpOn(turn.carriedSubject)}
+          </span>
+          {onAskStandalone && (
+            <StoryButton
+              variant="quiet"
+              onClick={onAskStandalone}
+              aria-label={COPY.askStandaloneAria(turn.question)}
+              className="min-h-[32px] px-2 text-xs"
+            >
+              {COPY.askStandalone}
+            </StoryButton>
+          )}
+        </div>
+      )}
     </div>
   )
 

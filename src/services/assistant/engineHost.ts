@@ -72,8 +72,8 @@ export function directValueFits(
   if (!text || text.endsWith('…')) return false
   const yesNo = YES_NO_QUESTION.test(question)
   if (YES_NO_VALUE.test(text) && !yesNo) return false
-  // a record's "requires post-quantum cryptography" mark (yes, no, expected, guidance) says whether, never what
-  if (field === 'requires_pqc' && !yesNo) return false
+  // a record's "requires post-quantum cryptography" mark never emits raw enum strings ("expected", "guidance") as a direct fact
+  if (field === 'requires_pqc' && (!yesNo || !YES_NO_VALUE.test(text))) return false
   return true
 }
 

@@ -2,7 +2,11 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { NotFoundView } from '@/components/NotFound/NotFoundView'
-import { loadKnowledgeReader, type Lookup } from '@/services/knowledge/knowledgeReader'
+import {
+  ensureAllKnowledgeShards,
+  loadKnowledgeReader,
+  type Lookup,
+} from '@/services/knowledge/knowledgeReader'
 
 type Result = { raw: string; failed: true } | { raw: string; failed: false; lookup: Lookup }
 
@@ -18,7 +22,14 @@ export function GoRedirect() {
   useEffect(() => {
     let cancelled = false
     loadKnowledgeReader()
-      .then((reader) => !cancelled && setResult({ raw, failed: false, lookup: reader.lookup(raw) }))
+      .then(async (reader) => {
+        let lookup = reader.lookup(raw)
+        if (!lookup.found && lookup.reason === 'unknown' && reader.core.shards) {
+          await ensureAllKnowledgeShards()
+          lookup = reader.lookup(raw)
+        }
+        if (!cancelled) setResult({ raw, failed: false, lookup })
+      })
       .catch(() => !cancelled && setResult({ raw, failed: true }))
     return () => {
       cancelled = true

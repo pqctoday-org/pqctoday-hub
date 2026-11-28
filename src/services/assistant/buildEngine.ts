@@ -367,7 +367,18 @@ export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): 
   for (const r of keptRecords) {
     const industry = asList(r.d?.ind).sort()
     const place = asList(r.d?.geo).sort()
-    if (industry.length || place.length) dims[r.id] = { industry, place }
+    const nice = asList(r.d?.nice).sort()
+    const role = asList(r.d?.role).sort()
+    const prof = asList(r.d?.prof).sort()
+    if (industry.length || place.length || nice.length || role.length || prof.length) {
+      dims[r.id] = {
+        industry,
+        place,
+        ...(nice.length ? { nice } : {}),
+        ...(role.length ? { role } : {}),
+        ...(prof.length ? { prof } : {}),
+      }
+    }
   }
   // the learning journey: only the lessons the core's curriculum names, each with its stage (the stage record it belongs
   // to), its track, how general it is and the topics it explains

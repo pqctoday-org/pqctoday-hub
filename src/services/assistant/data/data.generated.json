@@ -1462,6 +1462,14 @@
      "T"
     ]
    },
+   "control-assessor": {
+    "order": [
+     "R",
+     "D",
+     "L",
+     "T"
+    ]
+   },
    "curious": {
     "order": [
      "L",
@@ -1486,12 +1494,44 @@
      "T"
     ]
    },
+   "executive-leader": {
+    "order": [
+     "L",
+     "R",
+     "D",
+     "T"
+    ]
+   },
    "grc": {
     "order": [
      "R",
      "D",
      "L",
      "T"
+    ]
+   },
+   "iam-specialist": {
+    "order": [
+     "T",
+     "D",
+     "L",
+     "R"
+    ]
+   },
+   "is-security-manager": {
+    "order": [
+     "R",
+     "D",
+     "L",
+     "T"
+    ]
+   },
+   "network-security-specialist": {
+    "order": [
+     "T",
+     "D",
+     "L",
+     "R"
     ]
    },
    "ops": {
@@ -1502,11 +1542,99 @@
      "R"
     ]
    },
+   "ot-security-engineer": {
+    "order": [
+     "T",
+     "D",
+     "L",
+     "R"
+    ]
+   },
+   "policy-planner": {
+    "order": [
+     "R",
+     "D",
+     "L",
+     "T"
+    ]
+   },
+   "rd-specialist": {
+    "order": [
+     "R",
+     "L",
+     "D",
+     "T"
+    ]
+   },
    "researcher": {
     "order": [
      "R",
      "L",
      "D",
+     "T"
+    ]
+   },
+   "risk-manager": {
+    "order": [
+     "R",
+     "D",
+     "L",
+     "T"
+    ]
+   },
+   "security-architect": {
+    "order": [
+     "L",
+     "T",
+     "R",
+     "D"
+    ]
+   },
+   "security-developer": {
+    "order": [
+     "T",
+     "L",
+     "R",
+     "D"
+    ]
+   },
+   "software-security-assessor": {
+    "order": [
+     "T",
+     "L",
+     "R",
+     "D"
+    ]
+   },
+   "supply-chain-risk-manager": {
+    "order": [
+     "R",
+     "D",
+     "L",
+     "T"
+    ]
+   },
+   "system-administrator": {
+    "order": [
+     "T",
+     "D",
+     "L",
+     "R"
+    ]
+   },
+   "systems-security-analyst": {
+    "order": [
+     "T",
+     "D",
+     "L",
+     "R"
+    ]
+   },
+   "validation-engineer": {
+    "order": [
+     "R",
+     "D",
+     "L",
      "T"
     ]
    }
