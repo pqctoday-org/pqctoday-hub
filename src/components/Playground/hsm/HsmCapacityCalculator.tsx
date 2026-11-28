@@ -171,41 +171,44 @@ const RESULT_WORD = {
 function ScenarioTable({ scenarios }: { scenarios: ScenarioResult[] }) {
   const base = scenarios[0]
   return (
-    <DeltaTable
-      caption="Per-site requirements and actual allocations"
-      rowHeader="Scenario"
-      columns={[
-        'Site',
-        'Required incl. headroom',
-        'Required incl. redundancy',
-        'Allocated',
-        'Model result',
-        'Assumed utilisation',
-      ]}
-      deltaHeader="Required vs first scenario"
-      rows={scenarios.flatMap((s, si) =>
-        s.siteResults.map((site, i) => {
-          const [word, text] =
-            RESULT_WORD[!s.supported ? 'unsupported' : site.sufficient ? 'meets' : 'shortfall']
-          return {
-            id: `${s.key}-${i}`,
-            label: s.label,
-            cells: [
-              String(i + 1),
-              format(s.perLocationRaw),
-              format(s.perLocationRequired),
-              String(site.deployed),
-              <Verdict key="result" word={word} detail={text} />,
-              `${format(site.utilizationPct)}${Number.isFinite(site.utilizationPct) ? '%' : ''}`,
-            ],
-            delta:
-              si === 0 || !s.supported || !base?.supported
-                ? undefined
-                : formatRatio(s.perLocationRequired, base.perLocationRequired),
-          }
-        })
-      )}
-    />
+    <div className="space-y-2">
+      <h3 className="font-semibold">Per-site requirements and actual allocations</h3>
+      <DeltaTable
+        caption="Site allocations compared with requirements"
+        rowHeader="Scenario"
+        columns={[
+          'Site',
+          'Required incl. headroom',
+          'Required incl. redundancy',
+          'Allocated',
+          'Model result',
+          'Assumed utilisation',
+        ]}
+        deltaHeader="Required vs first scenario"
+        rows={scenarios.flatMap((s, si) =>
+          s.siteResults.map((site, i) => {
+            const [word, text] =
+              RESULT_WORD[!s.supported ? 'unsupported' : site.sufficient ? 'meets' : 'shortfall']
+            return {
+              id: `${s.key}-${i}`,
+              label: s.label,
+              cells: [
+                String(i + 1),
+                format(s.perLocationRaw),
+                format(s.perLocationRequired),
+                String(site.deployed),
+                <Verdict key="result" word={word} detail={text} />,
+                `${format(site.utilizationPct)}${Number.isFinite(site.utilizationPct) ? '%' : ''}`,
+              ],
+              delta:
+                si === 0 || !s.supported || !base?.supported
+                  ? undefined
+                  : formatRatio(s.perLocationRequired, base.perLocationRequired),
+            }
+          })
+        )}
+      />
+    </div>
   )
 }
 
