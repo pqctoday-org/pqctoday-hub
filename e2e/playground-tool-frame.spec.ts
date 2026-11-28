@@ -159,7 +159,13 @@ test('a sandbox scenario page names its in-browser counterpart and never cuts th
 }) => {
   await page.goto('/playground/sbx-tls')
   await expect(page.locator('[data-tool-frame="sandboxScenario"]')).toBeVisible({ timeout: 45_000 })
-  await expect(page.getByRole('link', { name: /^Try it in the browser:/ })).toBeVisible()
+  // Since 4.229 the counterpart is the first of the next cards (T11): eyebrow "Try it in the
+  // browser", then the in-browser tool's name, linking to that tool.
+  const counterpart = page
+    .locator('[data-slot-part="next-cards"]')
+    .getByRole('link', { name: /^Try it in the browser\s*TLS 1\.3/ })
+  await expect(counterpart).toBeVisible()
+  await expect(counterpart).toHaveAttribute('href', '/playground/tls-simulator')
   await expect(page.locator('body')).not.toContainText('...')
 })
 

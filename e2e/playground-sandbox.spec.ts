@@ -36,10 +36,14 @@ const PROTOCOL_SIMS_URL = '/playground?cat=Protocol%20Simulations'
 // last touched), which hides every Docker/sandbox scenario — including
 // SANDBOX_TILE — behind a "Show them" affordance. Without switching the
 // filter first, every locator below waits forever for a card that is
-// deliberately not rendered. Click the "Sandbox" chip (stable, exact label —
-// unlike the count-dependent "Show it"/"Show them" copy) to reveal it.
+// deliberately not rendered. Press the Runs facet's "Sandbox" row (found by its
+// stable facet id — unlike the count-dependent "Show it"/"Show them" copy) to reveal
+// it. Since 4.229 the filter column also has a "Sandbox" group heading (the group
+// holding the runtime toggle), so the button's name alone no longer picks the row.
 async function showSandboxScenarios(page: import('@playwright/test').Page) {
-  await page.getByRole('button', { name: 'Sandbox', exact: true }).click()
+  const row = page.locator('[data-facet-item="run-sandbox"]').getByRole('button')
+  await row.click()
+  await expect(row).toHaveAttribute('aria-pressed', 'true')
 }
 
 // Opening the Playground no longer probes the local sandbox (0ccbde22f, 2026-10-18,

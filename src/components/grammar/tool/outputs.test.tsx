@@ -154,7 +154,7 @@ describe('OperationBar', () => {
     render(<OperationBar operations={ops([])} />)
     const next = screen.getByRole('button', { name: 'Generate key pair' })
     expect(next.className).toContain('max-md:[[data-tool-frame]_&]:fixed')
-    expect(next.className).toContain('max-md:[[data-tool-frame]_&]:min-h-12')
+    expect(next.className).toContain('max-md:[[data-tool-frame]_&]:min-h-[48px]')
     expect(next.className).toContain('max-md:[[data-tool-frame]_&]:w-full')
   })
 

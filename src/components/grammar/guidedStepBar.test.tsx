@@ -66,7 +66,7 @@ describe('wizard footer: the shared step bar', () => {
     expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument()
   })
   it('pins the next operation full width on a phone, in a tool page only', () => {
-    expect(PINNED_NEXT_ON_PHONE).toContain('max-md:[[data-tool-frame]_&]:min-h-12')
+    expect(PINNED_NEXT_ON_PHONE).toContain('max-md:[[data-tool-frame]_&]:min-h-[48px]')
     expect(PINNED_NEXT_ON_PHONE).toContain('max-md:[[data-tool-frame]_&]:w-full')
     expect(PINNED_NEXT_ON_PHONE).toContain('--mobile-nav-height')
     const { rerender } = render(<WizardFooter step={1} total={3} onNext={vi.fn()} />)

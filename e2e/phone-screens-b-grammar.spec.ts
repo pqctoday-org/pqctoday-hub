@@ -17,7 +17,8 @@ const A11Y = {
 
 const PAGES = [
   { name: 'Business tools', path: '/business/tools', title: 'Business Tools' },
-  { name: 'Playground', path: '/playground', title: 'Playground' },
+  // The Playground's page title names what it holds; "Playground" is the eyebrow above it.
+  { name: 'Playground', path: '/playground', title: 'Explore cryptographic operations and models' },
   { name: 'About', path: '/about', title: 'About PQC Today' },
   { name: 'Learn: All modules', path: '/learn?mode=browse', title: 'Learn' },
   { name: 'Learn: Recommended order', path: '/learn?mode=mypath', title: 'Learn' },
@@ -54,7 +55,8 @@ for (const theme of ['light', 'dark'] as const) {
       const title = page.getByRole('heading', { level: 1, name: p.title })
       await expect(title).toBeVisible({ timeout: 30_000 })
       await expect(page.locator('h1:visible')).toHaveCount(1)
-      expect(await title.evaluate((el) => getComputedStyle(el).fontSize)).toBe('20px')
+      // Retrying: a page may re-render its title once while it settles.
+      await expect(title).toHaveCSS('font-size', '20px')
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
       ).toBe(true)
@@ -71,9 +73,10 @@ test('Business tools on a phone: the tool that needs a desktop has no way to ope
 }) => {
   await seed(page, 'light')
   await page.goto('/business/tools')
-  const card = page
-    .getByRole('heading', { name: 'Crypto Architecture Diagram' })
-    .locator('xpath=..')
+  // The grammar card puts the title in its own row (title and Save toggle), so the card is found
+  // by its own marker rather than as the heading's parent.
+  const card = page.locator('[data-business-result="crypto-architecture-diagram"]')
+  await expect(card.getByRole('heading', { name: 'Crypto Architecture Diagram' })).toBeVisible()
   await expect(card).toContainText('Needs a desktop')
   await expect(card.getByRole('link')).toHaveCount(0)
 })
@@ -97,16 +100,27 @@ test('Playground on a phone: a card opens the tool page, and Save is a small tog
   await expect(page.locator('[data-tool-run-context]')).toBeVisible()
 })
 
-test('Learn on a phone: the four views are one tab bar and keep the view in the address', async ({
+// Decision 85 folded Recommended order and Guided into Your path: the phone shows the same five
+// Learn tabs as the desktop, in one tab bar, and the chosen view stays in the address.
+test('Learn on a phone: the five views are one tab bar and keep the view in the address', async ({
   page,
 }) => {
   await seed(page, 'light')
   await page.goto('/learn?mode=browse')
-  const tabs = page.getByRole('tablist', { name: 'Learn view' }).getByRole('tab')
-  await expect(tabs).toHaveCount(4)
-  await page.getByRole('tab', { name: 'Guided' }).click()
-  expect(new URL(page.url()).searchParams.get('mode')).toBe('guided')
-  await expect(page.getByRole('tab', { name: 'Guided' })).toHaveAttribute('aria-selected', 'true')
+  const tabs = page.getByRole('tablist', { name: 'Learn views', exact: true }).getByRole('tab')
+  // A tab may carry a count after its label (Updates).
+  await expect(tabs).toHaveText([/^Your path/, /^Role map/, /^All modules/, /^My work/, /^Updates/])
+  await expect(page.getByRole('tab', { name: 'All modules' })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
+  await page.getByRole('tab', { name: 'Role map' }).click()
+  await expect(page.getByRole('tab', { name: 'Role map' })).toHaveAttribute('aria-selected', 'true')
+  const address = new URL(page.url()).searchParams
+  expect(address.get('mode')).toBe('journey')
+  expect(address.get('jview')).toBe('role-map')
+  await page.reload()
+  await expect(page.getByRole('tab', { name: 'Role map' })).toHaveAttribute('aria-selected', 'true')
 })
 
 test('Home board on a phone keeps its hero title outside the page-title rule', async ({ page }) => {
