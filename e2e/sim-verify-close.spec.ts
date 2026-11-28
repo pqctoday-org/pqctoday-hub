@@ -92,6 +92,14 @@ test.describe('Simulation — Verification & Closure is played (PR-3)', () => {
     await expect(page.getByRole('button', { name: /End Quarter/i })).toBeVisible({
       timeout: 45_000,
     })
+    // A fresh run opens Phase 0 with its first-entry concept tips (HNDL, Mosca …): one
+    // floating card at the bottom left that a player closes. On the 4.229 full-screen
+    // board it sits over the lower phases of the Phase journey (6, 7 and Verification &
+    // Closure), so close it the way a player does before choosing a phase.
+    const tip = page.getByTestId(/^concept-peek-/)
+    await expect(tip).toBeVisible({ timeout: 15_000 })
+    await tip.getByRole('button', { name: 'Hide tips' }).click()
+    await expect(tip).toHaveCount(0)
   })
 
   test('the board counts 9 played phases and ends at the closure band', async ({ page }) => {

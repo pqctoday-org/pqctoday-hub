@@ -40,13 +40,33 @@ for (const theme of ['light', 'dark'] as const) {
       await page.setViewportSize(PHONE)
       await seedHub(page, { theme })
       await page.goto(p.path)
+      await expect(page.locator('h1').first()).toBeAttached({ timeout: 30_000 })
+      // While the app's code loads, a "PQC Today / Initializing application modules…"
+      // screen shows its own H1; it is replaced by the page's H1 a moment later. Wait for
+      // it to go so the checks below read the page's own title, not a node that React is
+      // about to remove (a removed node reports an empty computed style).
+      await expect(page.getByRole('status', { name: 'Loading application' })).toHaveCount(0, {
+        timeout: 30_000,
+      })
+      // Then each route paints a page-shaped loading skeleton (with its own page-title H1
+      // and aria-busy blocks) until its code and data arrive, and swaps in the real page.
+      // Check the real page, not the skeleton.
+      await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0, { timeout: 30_000 })
       await expect(page.locator('h1')).toHaveCount(1, { timeout: 30_000 })
       await page.waitForLoadState('networkidle').catch(() => {})
 
-      const title = await page.locator('h1').evaluate((el) => {
-        const cs = getComputedStyle(el)
-        return { size: cs.fontSize, family: cs.fontFamily, weight: cs.fontWeight }
+      // Read in one step in the page, so the H1 measured is the one on screen right now.
+      const title = await page.evaluate(() => {
+        const h1s = document.querySelectorAll('h1')
+        const cs = getComputedStyle(h1s[0])
+        return {
+          count: h1s.length,
+          size: cs.fontSize,
+          family: cs.fontFamily,
+          weight: cs.fontWeight,
+        }
       })
+      expect(title.count).toBe(1)
       expect(title.size).toBe('20px')
       expect(title.family).toMatch(/Fredoka/)
       expect(Number(title.weight)).toBeGreaterThanOrEqual(700)
@@ -86,7 +106,11 @@ for (const theme of ['light', 'dark'] as const) {
 
 const SHEET_PAGES = [
   { name: 'Library', path: '/library', row: '[data-record-tag]', tag: /^LIB:/ },
-  { name: 'Patents', path: '/patents', row: '[data-record-tag]', tag: /^PAT:/ },
+  // Patents opens on Insights (charts, no record rows); its records are listed on the
+  // Explore tab, whose address is ?tab=explore. Explore keeps the wide-screen table in the
+  // page but hidden below 768 px, and shows the phone list instead, so the row is the
+  // first VISIBLE record.
+  { name: 'Patents', path: '/patents?tab=explore', row: '[data-record-tag]:visible', tag: /^PAT:/ },
   { name: 'Community', path: '/leaders', row: '[data-record-tag]', tag: /^LDR:/ },
 ]
 
@@ -100,6 +124,7 @@ for (const p of SHEET_PAGES) {
     await page.goto(p.path)
     await expect(page.locator('h1')).toHaveCount(1, { timeout: 30_000 })
     const row = page.locator(p.row).first()
+    await expect(row).toHaveAttribute('data-record-tag', p.tag, { timeout: 30_000 })
     await row.scrollIntoViewIfNeeded()
     await row.click()
     await expect(page).toHaveURL(/[?&]open=/)
