@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { Button } from '@/components/ui/button'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
@@ -84,7 +85,7 @@ describe('shared parts, mockup look', () => {
         value={null}
         onFacetChange={() => {}}
         // eslint-disable-next-line no-restricted-syntax -- a stand-in control for the slot
-        extra={<button type="button">New & updated</button>}
+        extra={<Button type="button">New & updated</Button>}
       />
     )
     const pills = within(screen.getByRole('group', { name: 'Filter' })).getAllByRole('button')
@@ -181,8 +182,8 @@ describe('shared parts, mockup look', () => {
         emptyNote="Load the sample or start typing."
         emptyActions={
           <>
-            <button onClick={start}>Load sample</button>
-            <button disabled>Seed from my assessment</button>
+            <Button onClick={start}>Load sample</Button>
+            <Button disabled>Seed from my assessment</Button>
           </>
         }
       />

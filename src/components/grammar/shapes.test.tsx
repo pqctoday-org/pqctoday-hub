@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The four page shapes keep one fixed order (decision 116), the first screen holds only its named
 // parts (decision 114) and everything else is a named closed section (decision 115).
+import { Button } from '@/components/ui/button'
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -73,9 +74,9 @@ describe('ListPage', () => {
       <ListPage
         header="Catalogue"
         tabs={
-          <button id="records-tab" role="tab" aria-controls="records-panel">
+          <Button id="records-tab" role="tab" aria-controls="records-panel">
             Records
-          </button>
+          </Button>
         }
         tabPanel={{ id: 'records-panel', labelledBy: 'records-tab' }}
         filters="Filter records"

@@ -32,7 +32,10 @@ describe('RelatedPanel inert items', () => {
   })
   it('keeps every item a button without the prop', () => {
     render(
-      <RelatedPanel items={items.map(({ inert: _inert, ...rest }) => rest)} onOpen={vi.fn()} />
+      <RelatedPanel
+        items={items.map(({ tag, title, type, note }) => ({ tag, title, type, note }))}
+        onOpen={vi.fn()}
+      />
     )
     expect(screen.getByRole('button', { name: 'Not held' })).toBeInTheDocument()
   })
@@ -76,6 +79,7 @@ describe('StatTiles title', () => {
     )
     expect(screen.getByRole('button', { name: /A/ })).toHaveAttribute('title', 'What A counts')
     expect(screen.getByTitle('What B counts')).toBeInTheDocument()
-    expect(screen.getByText('C').closest('[title]')).toBeNull()
+    const thirdTileLabel = screen.getByText('C')
+    expect(thirdTileLabel.closest('[title]')).toBeNull()
   })
 })

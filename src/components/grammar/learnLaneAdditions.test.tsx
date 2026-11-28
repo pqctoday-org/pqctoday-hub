@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** The optional props the Learn lane added to the shared parts (README change log, "Learn mockup round"). */
+import { Button } from '@/components/ui/button'
 import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -18,7 +19,7 @@ describe('PageHeader.actions', () => {
   it('draws the actions at the end of the summary line', () => {
     render(
       <MemoryRouter>
-        <PageHeader title="Learn" summary="One path." actions={<button>Practice quiz</button>} />
+        <PageHeader title="Learn" summary="One path." actions={<Button>Practice quiz</Button>} />
       </MemoryRouter>
     )
     expect(screen.getByRole('button', { name: 'Practice quiz' })).toBeInTheDocument()
@@ -59,7 +60,7 @@ describe('LensBar order and groupNotMapped', () => {
 
 describe('StepStrip arrows, bare and wrap', () => {
   it('shows counts with a unit, an arrow after each stage and no number circle', () => {
-    const { container } = render(
+    render(
       <StepStrip
         label="Stages"
         arrows="after"
@@ -74,7 +75,10 @@ describe('StepStrip arrows, bare and wrap', () => {
       />
     )
     expect(screen.getByText('5 modules')).toBeInTheDocument()
-    expect(container.querySelectorAll('li svg')).toHaveLength(2)
+    for (const item of screen.getAllByRole('listitem')) {
+      expect(item.querySelectorAll('svg')).toHaveLength(1)
+    }
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
     expect(within(screen.getAllByRole('listitem')[0]).queryByText('1')).toBeNull()
     expect(screen.getAllByRole('listitem')[1]).toHaveAttribute('aria-current', 'step')
   })
@@ -112,7 +116,7 @@ describe('NoticeLine text, moreLabel and actions', () => {
         text="Outside your path."
         moreLabel="Open ›"
         onMore={onMore}
-        actions={<button>View as Developer</button>}
+        actions={<Button>View as Developer</Button>}
       />
     )
     expect(screen.getByText(/Outside your path\./)).toBeInTheDocument()
@@ -126,7 +130,7 @@ describe('NoticeLine text, moreLabel and actions', () => {
 describe('WizardStep panel, progress and step pills', () => {
   it('draws the bar, the pills that go to a step, and the panel', () => {
     const onChipSelect = vi.fn()
-    const { container } = render(
+    render(
       <WizardStep
         title="Set up"
         panel
@@ -152,7 +156,9 @@ describe('WizardStep panel, progress and step pills', () => {
       '1'
     )
     expect(screen.queryByText(/Step 1 of 4/)).toBeNull()
-    expect(container.querySelector('[data-wizard-panel]')).not.toBeNull()
+    expect(
+      screen.getByRole('progressbar', { name: 'Answered' }).closest('[data-wizard-panel]')
+    ).toBeInTheDocument()
     fireEvent.click(
       within(screen.getByRole('group', { name: 'Steps' })).getByRole('button', { name: 'Topics' })
     )
