@@ -20,6 +20,7 @@ import {
   SimulationRouteBoundary,
   SimulationRouteLoading,
 } from './components/Simulation/SimulationRouteLoading'
+import { TRACK_INFO } from './components/Assess/redesign/assessFlowModel'
 import { LearningActivityBoundary } from './components/PKILearning/LearningActivityBoundary'
 import { ReadingRouteLoading } from './components/ReadingRouteLoading'
 import { ExploreRouteLoading } from './components/Explore/ExploreRouteLoading'
@@ -443,7 +444,12 @@ function App() {
       <Route
         path="assess"
         element={
-          <LearningActivityBoundary activity="assessment" title="PQC Risk Assessment">
+          <LearningActivityBoundary
+            activity="assessment"
+            title="PQC Risk Assessment"
+            summary="Explore how self-reported inputs can shape PQC priorities, migration questions, and next learning steps."
+            count={{ value: TRACK_INFO.comprehensive.count, unit: 'questions' }}
+          >
             <AssessViewRedesign />
           </LearningActivityBoundary>
         }

@@ -11,7 +11,7 @@ import { ModuleCompletionWatcher } from './ModuleCompletionWatcher'
 import { CuriousModuleView } from './common/CuriousModuleView'
 import { ProductionCapabilityChecklist } from './common/ProductionCapabilityChecklist'
 import { WorkshopEvidenceNavigation } from './common/workshopEvidenceNavigation'
-import { MODULE_CATALOG, LM_ID_MAP } from './moduleData'
+import { LEARN_SECTIONS, MODULE_CATALOG, LM_ID_MAP } from './moduleData'
 import { MANIFESTS } from './manifest/registry'
 import {
   SPLIT_MODULE_REDIRECTS,
@@ -82,6 +82,7 @@ export const PKILearningView: React.FC = () => {
   const moduleId = location.pathname.replace(/^\/learn\/?/, '')
   // Show progress sidebar for module pages (not dashboard, not quiz)
   const showSidebar = !isDashboard && moduleId !== 'quiz' && moduleId !== ''
+  const sectionCount = LEARN_SECTIONS[moduleId]?.length // eslint-disable-line security/detect-object-injection -- a module route indexes the catalogue
   const moduleMeta = MODULE_CATALOG[moduleId] // eslint-disable-line security/detect-object-injection
 
   const searchParams = new URLSearchParams(location.search)
@@ -226,6 +227,12 @@ export const PKILearningView: React.FC = () => {
           ) : (
             <LearningActivityBoundary
               key={moduleId}
+              summary={moduleMeta?.description}
+              count={
+                moduleId !== 'quiz' && sectionCount
+                  ? { value: sectionCount, unit: 'sections' }
+                  : undefined
+              }
               activity={moduleId === 'quiz' ? 'quiz' : moduleMeta ? 'lesson' : undefined}
               title={moduleId === 'quiz' ? 'PQC Knowledge Quiz' : (moduleMeta?.title ?? 'Learn')}
             >
