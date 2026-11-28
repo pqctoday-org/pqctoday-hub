@@ -44,6 +44,7 @@ import { PERSONAS } from '@/data/learningPersonas'
 import { personaBlocksFor } from '@/data/personaBlocks'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { RelatedContentPanel } from '@/components/shared/RelatedContentPanel'
+import { RunProvenanceLine } from '@/components/shared/RunRecordActions'
 import { EndorseButton } from '@/components/ui/EndorseButton'
 import { FlagButton } from '@/components/ui/FlagButton'
 import { ToolEvidenceNotice } from '@/components/ui/ToolEvidenceNotice'
@@ -614,6 +615,7 @@ export function PlaygroundToolFrame({
             Inputs, outputs, versions and calls of this run
           </p>
         </div>
+        {live.manifest && <RunProvenanceLine />}
         <RecordExportBar
           onSave={() => void onSave()}
           saved={
