@@ -21,7 +21,8 @@ import { formatBytes as formatBytesShared, formatDateTime } from '@/lib/format'
 
 export const WorkbenchFileManager: React.FC<{
   executeCommand: (command?: string) => Promise<void>
-}> = ({ executeCommand }) => {
+  onOpenFile?: () => void
+}> = ({ executeCommand, onOpenFile }) => {
   const {
     addLog,
     addFile,
@@ -418,6 +419,7 @@ export const WorkbenchFileManager: React.FC<{
                             // console.log('View button clicked:', file.name, 'Setting viewingFile state')
                             setViewingFile({ ...file, content })
                             setEditingFile(null) // Close editor if open
+                            onOpenFile?.()
                           }}
                           className="p-1.5 hover:bg-primary/20 rounded text-muted-foreground hover:text-primary transition-colors"
                           title="View"
@@ -429,6 +431,7 @@ export const WorkbenchFileManager: React.FC<{
                           onClick={() => {
                             setEditingFile(file)
                             setViewingFile(null) // Close viewer if open
+                            onOpenFile?.()
                           }}
                           className="p-1.5 hover:bg-muted rounded text-muted-foreground hover:text-foreground transition-colors"
                           title="Edit"

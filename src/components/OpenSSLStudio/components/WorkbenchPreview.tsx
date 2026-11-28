@@ -7,6 +7,8 @@ import { getOpenSSLDocUrl, tokenizeCommand } from '../../../utils/opensslDocsDat
 import { RoleButton } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 
+import { WorkbenchHeader } from './WorkbenchHeader'
+
 interface WorkbenchPreviewProps {
   category: string
   commandOverride?: string
@@ -68,6 +70,7 @@ export const WorkbenchPreview: React.FC<WorkbenchPreviewProps> = ({
               <span className="hidden sm:inline">Docs</span>
             </a>
 
+            <WorkbenchHeader />
             {loadError ? (
               <RoleButton onClick={retryLoad} title={loadError}>
                 <AlertTriangle size={13} aria-hidden="true" />

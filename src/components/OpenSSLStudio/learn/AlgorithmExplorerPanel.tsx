@@ -24,7 +24,14 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import { Button } from '../../ui/button'
-import { BlockFrame, Expander, FramePanel, FramePanels, RoleButton } from '@/components/grammar'
+import {
+  BlockFrame,
+  Expander,
+  FramePanel,
+  FramePanels,
+  OutputPane,
+  RoleButton,
+} from '@/components/grammar'
 import { Input } from '../../ui/input'
 import { FilterDropdown } from '../../common/FilterDropdown'
 import { Term } from '../../Playground/learnkit/Term'
@@ -333,16 +340,12 @@ export function AlgorithmExplorerPanel({
   })).filter((g) => g.entries.length > 0)
 
   return (
-    <BlockFrame title="Algorithm explorer">
+    <BlockFrame title="Algorithm explorer" aside="controls · run · output stay together">
       <FramePanels
         main={
           <FramePanel label="Query" className="gap-4">
             <div className="flex items-start justify-between gap-3 flex-wrap">
               <div>
-                <div className="flex items-center gap-2">
-                  <Database size={16} className="text-accent" aria-hidden="true" />
-                  <p className="type-small font-semibold text-foreground">Algorithm Explorer</p>
-                </div>
                 <p className="type-small text-muted-foreground mt-0.5 font-mono">
                   openssl list -providers / -public-key-algorithms / -kem-algorithms / …
                 </p>
@@ -394,11 +397,7 @@ export function AlgorithmExplorerPanel({
             )}
 
             {!queried && !error && !loadError && (
-              <p className="rounded-lg bg-muted/40 px-3 py-6 type-small text-muted-foreground">
-                Nothing is listed until you press Query this build. It asks this exact binary which
-                providers and algorithms it reports, and shows which providers are self-reported and
-                which are verified.
-              </p>
+              <OutputPane emptyLine="Nothing is listed until you press Query this build. It asks this exact binary which providers and algorithms it reports, and shows which providers are self-reported and which are verified." />
             )}
 
             {queried && providers.length > 0 && (

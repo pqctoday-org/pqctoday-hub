@@ -99,7 +99,7 @@ function StepRow({
 }) {
   return (
     <li className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           {/* eslint-disable-next-line no-restricted-syntax -- the whole step line is the control that picks which command Run uses */}
           <button
@@ -119,8 +119,13 @@ function StepRow({
             <OpTokens op={step.op} />
           </MonoBox>
         </div>
-        <div className="flex shrink-0 flex-col items-center gap-1.5">
-          <RoleButton onClick={onRun} disabled={runDisabled} aria-label={`Run step ${index + 1}`}>
+        <div className="flex shrink-0 items-center gap-1.5 sm:flex-col">
+          <RoleButton
+            emphasis={selected ? 'primary' : 'secondary'}
+            onClick={onRun}
+            disabled={runDisabled}
+            aria-label={`${state.status === 'failed' ? 'Retry' : 'Run'} step ${index + 1}`}
+          >
             {state.status === 'failed' ? 'Retry' : 'Run'}
           </RoleButton>
           {state.status === 'running' && (
@@ -364,7 +369,7 @@ export function OpenSslLearnView({
   const shownState = shownIdx === null ? undefined : stepStates.at(shownIdx)
 
   return (
-    <BlockFrame title="Lessons">
+    <BlockFrame title="Lessons" aside="controls · run · output stay together">
       <FramePanels
         start={
           <FramePanel label="Lessons">

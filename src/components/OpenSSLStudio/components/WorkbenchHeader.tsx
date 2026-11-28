@@ -2,32 +2,20 @@
 import React from 'react'
 import { Settings } from 'lucide-react'
 import { useOpenSSLStore } from '../store'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 export const WorkbenchHeader: React.FC = () => {
-  const { files, setEditingFile } = useOpenSSLStore()
-
-  const handleEditConfig = () => {
-    const configFile = files.find((f) => f.name === 'openssl.cnf')
-    if (configFile) {
-      setEditingFile(configFile)
-    } else {
-      console.warn('openssl.cnf not found in memory yet')
-    }
-  }
+  const config = useOpenSSLStore((s) => s.files.find((file) => file.name === 'openssl.cnf'))
+  const setEditingFile = useOpenSSLStore((s) => s.setEditingFile)
 
   return (
-    <div className="space-y-4">
-      <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider block">
-        0. Configuration
-      </span>
-      <Button
-        variant="ghost"
-        onClick={handleEditConfig}
-        className="w-full p-3 rounded-lg border border-border bg-muted hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2 text-sm"
-      >
-        <Settings size={16} /> Edit OpenSSL Config (openssl.cnf)
-      </Button>
-    </div>
+    <RoleButton
+      emphasis="quiet"
+      disabled={!config}
+      onClick={() => config && setEditingFile(config)}
+      title="Edit OpenSSL Config (openssl.cnf)"
+    >
+      <Settings size={14} aria-hidden="true" /> Edit config
+    </RoleButton>
   )
 }
