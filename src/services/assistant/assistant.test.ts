@@ -492,7 +492,8 @@ describe('the last check before a direct answer is shown', () => {
     expect(directValueFits('Is PQC required by CNSA 2.0?', 'yes')).toBe(true)
     expect(directValueFits('Who enforces it?', '')).toBe(false)
     expect(directValueFits('What does DORA require?', 'expected', 'requires_pqc')).toBe(false)
-    expect(directValueFits('Is PQC mandatory under DORA?', 'expected', 'requires_pqc')).toBe(true)
+    expect(directValueFits('Is PQC mandatory under DORA?', 'expected', 'requires_pqc')).toBe(false)
+    expect(directValueFits('Is PQC mandatory under CNSA 2.0?', 'yes', 'requires_pqc')).toBe(true)
   })
 })
 
