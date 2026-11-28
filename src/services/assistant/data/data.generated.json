@@ -188,6 +188,98 @@
      "Hardware Security Modules",
      "Semiconductors / Secure Elements"
     ]
+   },
+   {
+    "cues": [
+     "software",
+     "tech",
+     "technology",
+     "it",
+     "saas",
+     "developer",
+     "developers"
+    ],
+    "match": [
+     "IT Industry / Software"
+    ]
+   },
+   {
+    "cues": [
+     "education",
+     "university",
+     "universities",
+     "academic",
+     "academia",
+     "research",
+     "school"
+    ],
+    "match": [
+     "Education / Research"
+    ]
+   },
+   {
+    "cues": [
+     "supply chain",
+     "logistics",
+     "shipping",
+     "freight",
+     "rail",
+     "transit",
+     "transport",
+     "transportation"
+    ],
+    "match": [
+     "Supply Chain / Logistics",
+     "Rail / Transit"
+    ]
+   },
+   {
+    "cues": [
+     "legal",
+     "notary",
+     "esignature",
+     "e-signature",
+     "law firm",
+     "eidas"
+    ],
+    "match": [
+     "Legal / Notary / eSignature"
+    ]
+   },
+   {
+    "cues": [
+     "media",
+     "entertainment",
+     "drm",
+     "streaming",
+     "broadcast"
+    ],
+    "match": [
+     "Media / Entertainment / DRM"
+    ]
+   },
+   {
+    "cues": [
+     "water",
+     "wastewater"
+    ],
+    "match": [
+     "Water / Wastewater"
+    ]
+   },
+   {
+    "cues": [
+     "passport",
+     "passports",
+     "travel document",
+     "travel documents",
+     "eid",
+     "national id",
+     "identity document"
+    ],
+    "match": [
+     "Government Identity & Travel Documents"
+    ]
    }
   ],
   "places": [
@@ -202,6 +294,7 @@
      "EU",
      "PQC-REGION-EU",
      "PQC-REGION-EUROPE",
+     "PQC-REGION-EMEA",
      "European Union",
      "Europe",
      "DE",
@@ -232,6 +325,7 @@
     "match": [
      "US",
      "PQC-REGION-US",
+     "PQC-REGION-AMERICAS",
      "United States"
     ]
    },
@@ -368,6 +462,38 @@
     "match": [
      "NZ",
      "New Zealand"
+    ]
+   },
+   {
+    "cues": [
+     "apac",
+     "asia",
+     "asia-pacific"
+    ],
+    "match": [
+     "PQC-REGION-APAC",
+     "JP",
+     "KR",
+     "AU",
+     "SG",
+     "NZ",
+     "CN",
+     "IN",
+     "TW",
+     "HK"
+    ]
+   },
+   {
+    "cues": [
+     "africa",
+     "african"
+    ],
+    "match": [
+     "PQC-REGION-AFRICA",
+     "ZA",
+     "NG",
+     "KE",
+     "EG"
     ]
    },
    {
