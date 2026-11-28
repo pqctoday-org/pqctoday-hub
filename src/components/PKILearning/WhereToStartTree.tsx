@@ -12,10 +12,10 @@
  * Fully keyboard-accessible: the disclosure is a native `<details>`/`<summary>`
  * and every branch/target is a shared-UI-kit `<Button>`.
  */
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ChevronRight } from 'lucide-react'
-import { AccordionGroup, RoleButton } from '@/components/grammar'
+import { AccordionGroup, Heading, RoleButton } from '@/components/grammar'
 import {
   START_BRANCHES,
   crosswalkRows,
@@ -39,11 +39,23 @@ const ITEM_ID = 'where-to-start'
 export const WHERE_TO_START_TITLE =
   'Where do I start? Find the right first module for where you are'
 
-/** The router itself (the six statements, then the first module and the crosswalk): no frame of its own. */
+/**
+ * The router itself (the six statements, then the first module and the crosswalk): no frame of its own.
+ * Focus follows the reader: choosing a statement moves focus to the answer's heading, and "Back to
+ * all paths" returns it to the statement just chosen.
+ */
 export const WhereToStartContent: React.FC = () => {
   const navigate = useNavigate()
   const [selected, setSelected] = useState<StartBranch | null>(null)
   const rows = selected ? crosswalkRows(selected.phase) : []
+  const answerHeading = useRef<HTMLHeadingElement>(null)
+  const choiceButtons = useRef(new Map<string, HTMLButtonElement>())
+  const lastChosen = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (selected) answerHeading.current?.focus()
+    else if (lastChosen.current) choiceButtons.current.get(lastChosen.current)?.focus()
+  }, [selected])
 
   return (
     <div className="flex flex-col gap-3" data-testid="where-to-start">
@@ -56,8 +68,15 @@ export const WhereToStartContent: React.FC = () => {
             {START_BRANCHES.map((b) => (
               <RoleButton
                 key={b.id}
+                ref={(el: HTMLButtonElement | null) => {
+                  if (el) choiceButtons.current.set(b.id, el)
+                  else choiceButtons.current.delete(b.id)
+                }}
                 emphasis="secondary"
-                onClick={() => setSelected(b)}
+                onClick={() => {
+                  lastChosen.current = b.id
+                  setSelected(b)
+                }}
                 className="h-auto w-full justify-between gap-2 whitespace-normal py-2 text-left"
               >
                 <span>{b.question}</span>
@@ -77,7 +96,13 @@ export const WhereToStartContent: React.FC = () => {
             ‹ Back to all paths
           </RoleButton>
           <div className="flex flex-col gap-2 rounded-2xl border-2 border-ink bg-card p-3">
-            <p className="type-body font-semibold">{selected.question}</p>
+            <Heading
+              ref={answerHeading}
+              tabIndex={-1}
+              className="type-body font-semibold focus:outline-none"
+            >
+              {selected.question}
+            </Heading>
             <p className="type-small text-muted-foreground">{selected.rationale}</p>
             <div className="flex flex-wrap items-center gap-2">
               <span className="type-eyebrow">{phaseHeading(selected.phase)}</span>

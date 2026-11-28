@@ -226,6 +226,23 @@ export interface PageTabBarProps {
   panelId?: (slug: string) => string
 }
 
+/**
+ * A keyboard move to another tab, until the bar showing that tab has taken focus. A page that draws
+ * its tab bar inside each tab's own shape (Learn) puts a new bar on the screen when the tab changes;
+ * the new bar finds the move here and focuses its selected tab, so the arrows keep working.
+ */
+let pendingTabFocus: { label: string; slug: string } | null = null
+function rememberTabMove(move: { label: string; slug: string } | null) {
+  pendingTabFocus = move
+}
+/** True (once) when the last keyboard move went to `slug` of the bar named `label`. */
+function takeTabMove(label: string, slug: string): boolean {
+  if (!pendingTabFocus || pendingTabFocus.label !== label || pendingTabFocus.slug !== slug)
+    return false
+  pendingTabFocus = null
+  return true
+}
+
 /** At most 6 tabs. `role="tablist"`: arrows, Home and End move; scrolls sideways on phones. */
 export function PageTabBar({
   tabs,
@@ -242,9 +259,15 @@ export function PageTabBar({
   const refs = React.useRef<Record<string, HTMLButtonElement | null>>({})
   const move = (to: number) => {
     const t = visible[(to + visible.length) % visible.length]
+    rememberTabMove({ label, slug: t.slug })
     onChange(t.slug)
     refs.current[t.slug]?.focus()
   }
+  // Focus follows a keyboard move, also when the move put a new bar on the screen (see above).
+  React.useLayoutEffect(() => {
+    const el = refs.current[value]
+    if (el && takeTabMove(label, value) && document.activeElement !== el) el.focus()
+  })
   const onKeyDown = (e: React.KeyboardEvent, index: number) => {
     // Alt+Left, Cmd+Left and the like are the browser's Back and Forward, not tab keys.
     if (e.altKey || e.ctrlKey || e.metaKey) return
@@ -284,7 +307,10 @@ export function PageTabBar({
             title={t.dot ? 'In progress' : undefined}
             data-workshop-target={t.workshopTarget ?? `tab-${t.slug}`}
             tabIndex={selected ? 0 : -1}
-            onClick={() => onChange(t.slug)}
+            onClick={() => {
+              rememberTabMove(null)
+              onChange(t.slug)
+            }}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
               // The board's tab: 13 px, 800, 39 px high (44 px on a phone); the chosen tab is ink text

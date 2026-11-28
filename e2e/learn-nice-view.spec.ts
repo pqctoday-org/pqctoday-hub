@@ -213,20 +213,28 @@ test.describe('Learn — NICE / Workforce view', () => {
     await expect(page.getByRole('radio', { name: /Security Architect/ })).toHaveCount(0, {
       timeout: 8000,
     })
-    await expect(page.getByRole('textbox', { name: /Search modules/i })).toBeVisible({
+    await expect(page.getByRole('searchbox', { name: /Search modules/i })).toBeVisible({
       timeout: 8000,
     })
   })
 
   test('switching to My Path leaves the Workforce lens', async ({ page }) => {
-    // Replaces the old "NICE → Cards" test. The mode switch to My Path is the
-    // redesign's way of leaving Browse (and its Workforce lens).
+    // Replaces the old "NICE → Cards" test. The Your path tab (4.229's name for
+    // My Path) is the redesign's way of leaving All modules (and its Workforce lens).
     await seedPersona(page, 'developer')
     await openNiceView(page)
 
-    await page.getByRole('button', { name: /^Recommended order/ }).click()
+    await page.getByRole('tab', { name: 'Your path', exact: true }).click()
 
-    // My Path is now active; the CA competency-area content is gone.
+    // Your path is now active; the CA competency-area content and its work-role
+    // choices are gone.
+    await expect(page.getByRole('tab', { name: 'Your path', exact: true })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    await expect(page.getByRole('radio', { name: /Security Architect/ })).toHaveCount(0, {
+      timeout: 8000,
+    })
     await expect(page.getByText('CA-CRYPTO')).toHaveCount(0, { timeout: 8000 })
   })
 

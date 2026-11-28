@@ -39,7 +39,7 @@ test('a missed HNDL question leads to a fresh example without changing the score
     if (await stem.isVisible()) break
     await options.getByRole('radio').first().check()
     await page.getByRole('button', { name: /^Check answer$/i }).click()
-    await page.getByRole('button', { name: /^Next$/i }).click()
+    await page.getByRole('button', { name: /^Next question$/i }).click()
   }
 
   await expect(stem).toBeVisible()
@@ -61,7 +61,7 @@ test('a missed HNDL question leads to a fresh example without changing the score
   await followUp.getByRole('button', { name: /store the ciphertext now/ }).click()
   await expect(page.getByText(/^Correct\. A captured copy/)).toBeVisible()
   await expect(page.getByRole('status').filter({ hasText: /^Not quite\./ })).toBeVisible()
-  await page.getByRole('button', { name: /^Next$/i }).click()
+  await page.getByRole('button', { name: /^Next question$/i }).click()
   await expect(stem).toHaveCount(0)
   await expect(followUp).toHaveCount(0)
 })

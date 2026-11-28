@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Filter, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock'
+import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 
 interface FilterDrawerProps {
   filterContent: React.ReactNode
@@ -20,14 +21,27 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
   label = 'Filters',
 }) => {
   const [isOpen, setIsOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const wasOpen = useRef(false)
 
   // Ref-counted: never unlocks the page under another open overlay.
   useBodyScrollLock(isOpen)
+  // Esc closes the sheet (the app's one Escape stack: only the topmost overlay closes).
+  useOverlayEscape(isOpen, () => setIsOpen(false), { rootRef: panelRef })
+  // A modal sheet takes focus when it opens and gives it back to its button when it closes.
+  useEffect(() => {
+    if (isOpen) closeRef.current?.focus()
+    else if (wasOpen.current) triggerRef.current?.focus()
+    wasOpen.current = isOpen
+  }, [isOpen])
 
   return (
     <>
       {/* Trigger Button */}
       <Button
+        ref={triggerRef}
         variant="outline"
         onClick={() => setIsOpen(true)}
         className={`flex h-auto min-h-[32px] max-md:min-h-[44px] items-center gap-1.5 shrink-0 rounded-full border-2 border-ink px-3.5 py-1 text-[12.5px] font-bold ${
@@ -60,7 +74,10 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
             />
 
             {/* Side panel */}
-            <div className="relative ml-auto w-full max-w-sm bg-card border-l-2 border-ink animate-in slide-in-from-right duration-300 flex flex-col h-full">
+            <div
+              ref={panelRef}
+              className="relative ml-auto w-full max-w-sm bg-card border-l-2 border-ink animate-in slide-in-from-right duration-300 flex flex-col h-full"
+            >
               {/* Header */}
               <div className="px-6 py-4 border-b border-border flex items-center justify-between shrink-0">
                 <h2 className="text-lg font-bold flex items-center gap-2 font-display text-heading">
@@ -68,6 +85,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
                   Refine Results
                 </h2>
                 <Button
+                  ref={closeRef}
                   variant="ghost"
                   onClick={() => setIsOpen(false)}
                   className="p-2 rounded-full hover:bg-muted"

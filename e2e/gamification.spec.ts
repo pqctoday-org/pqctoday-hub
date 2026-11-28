@@ -21,11 +21,17 @@ test.describe('ASR Gamification & Telemetry Persistence', () => {
     // Navigate straight to the quiz module
     await page.goto('/learn/quiz')
 
-    // Make sure we are on the intro screen with the "start-quiz" buttons
-    await page.waitForSelector('[data-action="start-quiz-timed"]')
+    // The setup asks one question at a time; with no topic chosen, its last step (Start) begins
+    // the timed quiz across every topic.
+    const start = page.getByRole('button', { name: 'Start', exact: true })
+    await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible({ timeout: 30_000 })
+    while ((await start.count()) === 0) {
+      await page.getByRole('button', { name: 'Continue' }).click()
+    }
+    await expect(page.getByText('No topic chosen: every topic.')).toBeVisible()
 
     // Phase 1: Action (Click through and inject)
-    await page.click('[data-action="start-quiz-timed"]')
+    await start.click()
 
     // Wait until the E2E proxy on the window object is populated by QuizWizard mounting
     await page.waitForFunction(

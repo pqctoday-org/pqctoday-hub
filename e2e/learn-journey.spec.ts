@@ -55,6 +55,18 @@ const seed = async (
 
 const GOAL = 'Review our TLS migration design'
 
+/**
+ * Learn keeps the journey's parts in named closed sections (Your path: "Your objectives"; Role map:
+ * "By stage and NICE area" and "Your profile"; a module: "About this lesson"). Opens the one whose
+ * row starts with `title`, when it is closed.
+ */
+async function openSection(page: Page, title: string) {
+  const row = page.getByRole('button', { name: new RegExp(`^${title}`) }).first()
+  await expect(row).toBeVisible({ timeout: 30_000 })
+  if ((await row.getAttribute('aria-expanded')) !== 'true') await row.click()
+  await expect(row).toHaveAttribute('aria-expanded', 'true')
+}
+
 async function createObjective(page: Page) {
   await page.goto('/learn?mode=journey&new=1')
   await page.getByLabel('What do you want to be able to do?').fill(GOAL)
@@ -124,7 +136,13 @@ for (const [name, viewport] of [
     test('a learner with a role opens on Your journey and sees "Start here"', async ({ page }) => {
       await seed(page, 'architect')
       await page.goto('/learn')
-      await expect(page.getByTestId('your-journey')).toBeVisible({ timeout: 30_000 })
+      await expect(page.getByRole('tab', { name: 'Your path' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+        { timeout: 30_000 }
+      )
+      await openSection(page, 'Your objectives')
+      await expect(page.getByTestId('your-journey')).toBeVisible()
       await expect(page.getByTestId('no-objective')).toContainText('Security Architect')
       await expect(page.getByRole('link', { name: /^Start here:/ })).toBeVisible()
     })
@@ -154,6 +172,7 @@ for (const [name, viewport] of [
       const stored = await page.evaluate(() => localStorage.getItem('pqc-journey'))
       expect(stored).not.toBeNull()
       await page.reload()
+      await openSection(page, 'Your objectives')
       await expect(page.getByTestId('objective-workspace')).toBeVisible({ timeout: 30_000 })
       await expect(page.getByTestId('now-box')).toContainText('Now · step 1 of')
     })
@@ -169,6 +188,8 @@ for (const [name, viewport] of [
         .click()
       const bar = page.getByTestId('journey-step-bar')
       await expect(bar).toBeVisible({ timeout: 30_000 })
+      // Where the module fits (learning order, NICE coverage) is one strip in About this lesson.
+      await openSection(page, 'About this lesson')
       await expect(page.getByTestId('module-fit-strip')).toHaveCount(1)
       await expect(bar.getByRole('button', { name: /^Next/ })).toBeDisabled()
       await expect(page.getByTestId('journey-next-hint')).toContainText(
@@ -198,8 +219,21 @@ for (const [name, viewport] of [
     }) => {
       await seed(page, 'architect')
       await page.goto('/learn?mode=journey&jview=role-map')
-      await expect(page.getByTestId('role-map')).toBeVisible({ timeout: 30_000 })
-      expect(await page.getByTestId('role-map-row').count()).toBe(10)
+      const map = page.getByTestId('role-map')
+      await expect(map).toBeVisible({ timeout: 30_000 })
+      // The ten most role-specific modules head the path; the rest of the role's modules follow
+      // them, 25 at a time, and At a glance counts them all.
+      await expect(map.getByRole('heading', { name: /^Your path · 0 of 10 done$/ })).toBeVisible()
+      const onPath = Number(
+        await map
+          .locator('[data-stat-tile]')
+          .filter({ hasText: 'modules on this path' })
+          .getByText(/^\d+$/)
+          .innerText()
+      )
+      expect(onPath).toBeGreaterThanOrEqual(10)
+      await expect(map.locator('[data-record-tag]')).toHaveCount(Math.min(onPath, 25))
+      await openSection(page, 'By stage and NICE area')
       await expect(page.locator('a[href^="/learn?stage="]').first()).toBeVisible()
       await expect(page.locator('a[href^="/learn?area="]').first()).toBeVisible()
     })
@@ -209,6 +243,7 @@ for (const [name, viewport] of [
     }) => {
       await seed(page, 'architect')
       await page.goto('/learn?mode=journey&jview=role-map')
+      await openSection(page, 'Your profile')
       await page.getByTestId('role-map').getByRole('button', { name: 'Change role' }).click()
       await page.getByRole('radio', { name: /Executive/ }).check()
       await expect(page.getByTestId('role-switch-preview')).toContainText(
@@ -258,7 +293,20 @@ for (const [name, viewport] of [
         await page.getByRole('tab', { name: 'Role map' }).click()
         await expect(page.getByTestId('role-map')).toBeVisible()
         await check('Your journey › Role map')
+        await page.getByRole('tab', { name: 'My work' }).click()
+        await expect(page.getByRole('tab', { name: 'My work' })).toHaveAttribute(
+          'aria-selected',
+          'true'
+        )
+        await check('Your journey › My work')
+        await page.getByRole('tab', { name: /^Updates/ }).click()
+        await expect(page.getByRole('tab', { name: /^Updates/ })).toHaveAttribute(
+          'aria-selected',
+          'true'
+        )
+        await check('Your journey › Updates')
         await page.goto('/learn?mode=journey')
+        await openSection(page, 'Your objectives')
         await page
           .getByTestId('now-box')
           .getByRole('button', { name: /^Open / })
