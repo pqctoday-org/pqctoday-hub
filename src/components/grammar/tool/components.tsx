@@ -973,11 +973,13 @@ const sameSet = (a: string[], b: string[]) =>
 /** One card that pages "Question 1 of 2"; options in a fixed order; feedback after choosing. */
 export function CheckYourself({
   questions,
+  caption,
   className,
   controller,
   finish,
 }: {
   questions: CheckQuestion[]
+  caption?: string
   className?: string
   /** Controlled: choose, then Check answer; the options lock once checked. Without it the feedback follows the choice. */
   controller?: CheckYourselfController
@@ -1020,6 +1022,7 @@ export function CheckYourself({
       <p className="type-eyebrow">
         Question {index + 1} of {questions.length}
       </p>
+      {index === 0 && caption && <p className="type-small text-muted-foreground">{caption}</p>}
       {q.eyebrow && <p className="type-small text-muted-foreground">{q.eyebrow}</p>}
       <p className="type-body font-semibold mt-1">{q.prompt}</p>
       {several && <p className="type-small text-muted-foreground">Select all that apply</p>}

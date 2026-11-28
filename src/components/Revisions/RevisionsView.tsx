@@ -137,9 +137,7 @@ export function RevisionsView() {
               for how changes are approved.
             </p>
             <p>
-              Use each record to inspect what changed and the references supplied. A named reviewer,
-              recorded approval method or source link alone does not establish an independent human
-              review or confirm that the changed claim is accurate.
+              Use each record to inspect what changed and the references supplied.
             </p>
           </div>
         }
