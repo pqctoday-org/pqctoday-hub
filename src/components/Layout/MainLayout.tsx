@@ -1464,7 +1464,7 @@ export const MainLayout = () => {
             // so this only excludes the Curious-mobile takeover.
             //
             // 2026-08-24 audit R5: --mobile-nav-height already resolves to
-            // `55px + max(22px, env(safe-area-inset-bottom))` (index.css) —
+            // `55px + max(4px, env(safe-area-inset-bottom))` (index.css) —
             // it already includes the safe-area inset. Adding a second
             // `+env(safe-area-inset-bottom)` here double-counted it,
             // over-padding the scroll area by up to the full inset again.

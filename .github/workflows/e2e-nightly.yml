@@ -31,7 +31,9 @@ permissions:
 jobs:
   e2e-full:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Measured 28 Nov 2026 (4.229.0): about 1,000 tests per shard on 2 workers reach test 845
+    # after 36 minutes, so a full shard needs about 46 minutes with setup. 75 leaves room.
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
