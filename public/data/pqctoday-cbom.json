@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:c54cb0fa-0ec7-4951-b124-e1904e173da0",
+  "serialNumber": "urn:uuid:17e899e9-b179-4a49-9f1c-b39b634c0636",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-26T00:00:00.000Z",
+    "timestamp": "2026-11-27T00:00:00.000Z",
     "tools": [
       {
         "name": "pqctoday-hub",

@@ -847,7 +847,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-ab-handshake-bench',
     title: 'A/B TLS Handshake Benchmark — PQC Crypto Lab | PQC Today',
     description:
-      'Measure concurrent TLS 1.3 handshake throughput with Apache Bench against ephemeral nginx (session resumption OFF, so...',
+      'Measure concurrent TLS 1.3 handshake throughput with Apache Bench against ephemeral nginx (session resumption OFF, so requests/sec ≈ full handshakes/sec)…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -861,7 +861,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-api-security-jwt',
     title: 'Post-Quantum JWT Identity Constraints — PQC Crypto Lab | PQC Today',
     description:
-      'Sign JSON Web Tokens with ML-DSA-65 using OpenSSL raw signatures and measure the impact on HTTP request-header limits...',
+      'Sign JSON Web Tokens with ML-DSA-65 using OpenSSL raw signatures and measure the impact on HTTP request-header limits: the ~4.5 KB token clears nginx (8 KB)…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -875,7 +875,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-browser-tls',
     title: 'Browser ML-KEM Handshake — PQC Crypto Lab | PQC Today',
     description:
-      'Drive headless Chromium to connect to the nginx TLS endpoint and compare a classical X25519 handshake vs a hybrid X25...',
+      'Drive headless Chromium to connect to the nginx TLS endpoint and compare a classical X25519 handshake vs a hybrid X25519MLKEM768 handshake.',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -889,7 +889,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-cbom-compliance',
     title: 'CBOM Compliance Audit — PQC Readiness Scoring — PQC Crypto Lab | PQC Today',
     description:
-      'Generate real classical, hybrid and post-quantum key material, identify each asset algorithm with OpenSSL, and emit i...',
+      'Generate real classical, hybrid and post-quantum key material, identify each asset algorithm with OpenSSL, and emit it as a CycloneDX 1.6 CBOM of…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -903,7 +903,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-cert-validation',
     title: 'Certificate Chain Validation — PQC Crypto Lab | PQC Today',
     description:
-      'Verify ML-DSA-65 certificate chains end-to-end — from Root CA through Intermediate to Leaf — validating that PQC sign...',
+      'Verify ML-DSA-65 certificate chains end-to-end — from Root CA through Intermediate to Leaf — validating that PQC signatures are correctly chained and…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -917,7 +917,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-cloud-kms',
     title: 'Cloud KMS Key Wrapping — PQC Crypto Lab | PQC Today',
     description:
-      'Demonstrate ML-KEM-768 key encapsulation with OpenSSL 3.6 as a fictional KEM+DEM key-wrapping pattern for protecting ...',
+      'Demonstrate ML-KEM-768 key encapsulation with OpenSSL 3.6 as a fictional KEM+DEM key-wrapping pattern for protecting data encryption keys, compared against…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -931,7 +931,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-database-postgres',
     title: 'PostgreSQL TLS Hardening — PQC Crypto Lab | PQC Today',
     description:
-      'Migrate PostgreSQL client-server TLS from a classical RSA-2048 cert + prime256v1 ECDHE to an ML-DSA-65 server cert ov...',
+      'Migrate PostgreSQL client-server TLS from a classical RSA-2048 cert + prime256v1 ECDHE to an ML-DSA-65 server cert over the X25519MLKEM768 hybrid group…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -945,7 +945,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-firmware-hss',
     title: 'Firmware Verification (HSS) — PQC Crypto Lab | PQC Today',
     description:
-      'Secure IoT endpoint firmware updates with NIST SP 800-208 Stateful Hash-Based Signatures (HSS/LMS), generated and ver...',
+      'Secure IoT endpoint firmware updates with NIST SP 800-208 Stateful Hash-Based Signatures (HSS/LMS), generated and verified inside SoftHSMv3 via PKCS#11…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -959,7 +959,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-hsm-perf-bench',
     title: 'HSM Performance Benchmark — PQC Crypto Lab | PQC Today',
     description:
-      'Measure real PKCS#11 v3.2 throughput and latency across 26 algorithms by default (16 signature, 10 key-establishment;...',
+      'Measure real PKCS#11 v3.2 throughput and latency across 26 algorithms by default (16 signature, 10 key-establishment; 32 with --include-slow, which adds the…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -973,7 +973,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-hybrid-certs',
     title: 'Hybrid Certificate Formats — PQC Crypto Lab | PQC Today',
     description:
-      'Generate and compare all 7 PQC X.509 certificate formats — Pure ML-DSA, Pure SLH-DSA, Composite, Alt-Sig/Catalyst, Re...',
+      'Generate and compare all 7 PQC X.509 certificate formats — Pure ML-DSA, Pure SLH-DSA, Composite, Alt-Sig/Catalyst, Related Certificates, Chameleon, and the…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -987,7 +987,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-iot-mqtt',
     title: 'Lightweight MQTT Telemetry — PQC Crypto Lab | PQC Today',
     description:
-      'Run a real Mosquitto 2.1.2 TLS broker (built against OpenSSL 3.6) and compare a classical ECDSA-P256 / secp256r1 arm ...',
+      'Run a real Mosquitto 2.1.2 TLS broker (built against OpenSSL 3.6) and compare a classical ECDSA-P256 / secp256r1 arm against a PQC ML-DSA-65 cert /…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -1001,7 +1001,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-migration-impact',
     title: 'Migration Impact Analysis — PQC Crypto Lab | PQC Today',
     description:
-      'Measure the real-world performance impact of migrating from classical to PQC TLS — handshake latency, certificate siz...',
+      'Measure the real-world performance impact of migrating from classical to PQC TLS — handshake latency, certificate sizes, and bandwidth expansion — with an…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -1015,7 +1015,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-osslsigncode',
     title: 'Code Signing (osslsigncode) — PQC Crypto Lab | PQC Today',
     description:
-      'Sign Windows PE binaries using osslsigncode with classical RSA vs post-quantum ML-DSA-65. WHY IT MATTERS: a code sign...',
+      'Sign Windows PE binaries using osslsigncode with classical RSA vs post-quantum ML-DSA-65.',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -1029,7 +1029,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-pki',
     title: 'Enterprise PKI Chains — PQC Crypto Lab | PQC Today',
     description:
-      'Build a hierarchical PQC Certificate Authority with OpenSSL 3.6 — a mixed-algorithm chain: Root CA (SLH-DSA-SHA2-128s...',
+      'Build a hierarchical PQC Certificate Authority with OpenSSL 3.6 — a mixed-algorithm chain: Root CA (SLH-DSA-SHA2-128s) → Intermediate CA (ML-DSA-65) → Leaf…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -1043,7 +1043,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-pqctoday-kmip',
     title: 'PQCToday KMIP 3.0 KMS — PQC Crypto Lab | PQC Today',
     description:
-      'Drive a real crypto-agile KMIP key lifecycle with pqctoday-kmip (Rust, MIT) backed by softhsmrustv3 — CreateKeyPair →...',
+      'Drive a real crypto-agile KMIP key lifecycle with pqctoday-kmip (Rust, MIT) backed by softhsmrustv3 — CreateKeyPair → Activate → Sign for ML-DSA-65, and…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -1057,7 +1057,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-sequoia',
     title: 'PGP Code Signing (Sequoia) — PQC Crypto Lab | PQC Today',
     description:
-      'Produce a real RFC 9580 v6 OpenPGP signature with an ML-DSA-65 + Ed25519 composite key (public-key-algorithm 30, RFC ...',
+      'Produce a real RFC 9580 v6 OpenPGP signature with an ML-DSA-65 + Ed25519 composite key (public-key-algorithm 30, RFC 9980) generated and held inside…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -1071,7 +1071,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-smime',
     title: 'Secure Email (S/MIME) — PQC Crypto Lab | PQC Today',
     description:
-      'Compare legacy RSA-2048 S/MIME encryption sequences against open-source ML-DSA & ML-KEM cryptographic integration pro...',
+      'Compare legacy RSA-2048 S/MIME encryption sequences against open-source ML-DSA & ML-KEM cryptographic integration protecting long-lived email archives.',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -1085,7 +1085,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-sops',
     title: 'GitOps Secrets (SOPS) — PQC Crypto Lab | PQC Today',
     description:
-      'Encrypt GitOps secrets with SOPS + age using the X-Wing hybrid KEM (X25519 + ML-KEM-768) via the age-plugin-pqctoday ...',
+      'Encrypt GitOps secrets with SOPS + age using the X-Wing hybrid KEM (X25519 + ML-KEM-768) via the age-plugin-pqctoday recipient, HSM-backed by softhsmv3 —…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -1099,7 +1099,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-ssh',
     title: 'SSH PQC Authentication + KEX — PQC Crypto Lab | PQC Today',
     description:
-      'Full post-quantum SSH session: host and client auth keys (ML-DSA-65) held in softhsmv3 via PKCS#11 v3.2, combined wit...',
+      'Full post-quantum SSH session: host and client auth keys (ML-DSA-65) held in softhsmv3 via PKCS#11 v3.2, combined with draft-ietf-sshm-mlkem-hybrid-kex…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -1113,7 +1113,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-supply-chain-signing',
     title: 'Supply Chain Signing — Quantum-Safe Container Provenance — PQC Crypto Lab | PQC Today',
     description:
-      'Demonstrate post-quantum software signing with the forked Sigstore cosign (v3.0.6 + ML-DSA-65) — sign a manifest with...',
+      'Demonstrate post-quantum software signing with the forked Sigstore cosign (v3.0.6 + ML-DSA-65) — sign a manifest with an ML-DSA-65 key that prefers the HSM…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -1127,7 +1127,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-tls',
     title: 'OpenSSL TLS 1.3 + Composite Cert — PQC Crypto Lab | PQC Today',
     description:
-      'Execute OpenSSL TLS 1.3 handshakes with configurable certificate formats. In pure-ML-DSA mode the server cert is an M...',
+      'Execute OpenSSL TLS 1.3 handshakes with configurable certificate formats. In pure-ML-DSA mode the server cert is an ML-DSA-65 cert (key from openssl…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -1141,7 +1141,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-tpm-pqc-migration',
     title: 'TPM 2.0 → PQC Migration — PQC Crypto Lab | PQC Today',
     description:
-      'Walk the TCG TPM 2.0 V1.85 key hierarchy and see the concrete cost of migrating each key role (EK / SRK / AIK / IDevI...',
+      'Walk the TCG TPM 2.0 V1.85 key hierarchy and see the concrete cost of migrating each key role (EK / SRK / AIK / IDevID) to post-quantum algorithms.',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -1155,7 +1155,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-vpn',
     title: 'Quantum-Resistant VPN — PQC Crypto Lab | PQC Today',
     description:
-      'Secure site-to-site IPsec routing hidden behind SoftHSMv3 IKEv2 Key Exchanges, contrasting classical Diffie-Hellman v...',
+      'Secure site-to-site IPsec routing hidden behind SoftHSMv3 IKEv2 Key Exchanges, contrasting classical Diffie-Hellman vulnerability against post-quantum…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
