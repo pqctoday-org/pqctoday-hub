@@ -36,6 +36,22 @@ const PRIORITY_REMEDIATION_TOOLS = [
   '/playground/pki-workshop',
 ] as const
 
+/**
+ * Opens the closed "Production tool capabilities and verification" section and returns the
+ * checklist inside it, after checking that it starts closed.
+ */
+async function openCapabilitySection(page: Page) {
+  const section = page.locator('[data-closed-section="production-capabilities"]')
+  const row = section.getByRole('button', { name: /Production tool capabilities and verification/ })
+  await expect(row).toHaveAttribute('aria-expanded', 'false')
+  await expect(section.getByTestId('playground-capability-banner')).toBeHidden()
+  await row.click()
+  await expect(row).toHaveAttribute('aria-expanded', 'true')
+  const banner = section.getByTestId('playground-capability-banner')
+  await expect(banner).toBeVisible()
+  return banner
+}
+
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.addInitScript(() => {
@@ -80,12 +96,11 @@ for (const route of BROWSER_TOOL_ROUTES) {
     test.skip(isMobile, 'Desktop full-catalog capability banner sweep')
     await page.goto(route.path)
     await expect(page.locator('h1').first()).toBeVisible({ timeout: 20_000 })
-    await expect(howItRunsChip(page)).toBeVisible()
+    await expect(howItRunsChip(page)).toBeVisible({ timeout: 20_000 })
 
-    const banner = page.getByTestId('playground-capability-banner')
-    await expect(banner).not.toHaveAttribute('open', '')
-    await banner.locator('summary').click()
-    await expect(banner).toHaveAttribute('open', '')
+    // Since 4.229 the checklist is the closed section "Production tool capabilities and
+    // verification" after the tool (decision 115): closed on arrival, it opens in place.
+    const banner = await openCapabilitySection(page)
     const items = banner.locator('ul > li')
     await expect(items).toHaveCount(spec.productionToolRequirements.length)
     await expect(items).toHaveText(spec.productionToolRequirements)
@@ -103,9 +118,7 @@ for (const path of PRIORITY_REMEDIATION_TOOLS) {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(path)
     await expect(page.locator('h1').first()).toBeVisible({ timeout: 20_000 })
-    const banner = page.getByTestId('playground-capability-banner')
-    await banner.locator('summary').click()
-    await expect(banner).toHaveAttribute('open', '')
+    await openCapabilitySection(page)
 
     await page.setViewportSize({ width: 390, height: 844 })
     const overflow = await page.evaluate(

@@ -8,11 +8,13 @@ export const HOW_IT_RUNS_WORDS = Object.keys(CHIP_FAMILIES.howItRuns)
 /**
  * The one How it runs chip in a Playground tool page's header: the page's own statement of whether
  * the tool runs real cryptography, a protocol model, a calculator, a simulation or only in the
- * sandbox. Matching the chip family and a registry word, not a label, so a chip that shows a word
- * outside the registry does not count.
+ * sandbox. Since 4.229 the chip sits beside the title (the page header's `titleAside`), not in the
+ * provenance line under it, so it is looked for anywhere in the page header (part A). Matching the
+ * chip family and a registry word, not a label, so a chip that shows a word outside the registry
+ * does not count.
  */
 export function howItRunsChip(page: Page): Locator {
   return page
-    .locator('[data-tool-header] [data-chip-family="howItRuns"]')
+    .locator('header[data-page-part="A"] [data-chip-family="howItRuns"]')
     .filter({ hasText: new RegExp(`^\\W*(${HOW_IT_RUNS_WORDS.join('|')})$`) })
 }
