@@ -361,7 +361,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-073/s:real-dates':
     'Quoting any date requires naming its owner and scope, because standards, government or customer deadlines, and quantum computer estimates apply to different groups.',
   'LM-073/s:words':
-    'Vague labels like PQC-ready or NIST-certified obscure what a product actually supports, whereas accurate claims name specific algorithms, versions, and certification stages.',
+    'A label like PQC-ready leaves the product’s capabilities unclear. Name the supported algorithms, product versions, and the stage of any certification.',
   'LM-079/s:how-to-act':
     'Testers, validation engineers, and scheme reviewers use this workshop to assess certification impacts, skill gaps, readiness plans, and missing evidence.',
   'LM-079/s:what-to-learn':

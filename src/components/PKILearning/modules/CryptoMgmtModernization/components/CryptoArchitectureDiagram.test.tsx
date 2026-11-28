@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { EDUCATION_NOTICE } from '@/data/educationNotice'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 
@@ -109,6 +110,7 @@ describe('CryptoArchitectureDiagram assessment seeding', () => {
   it('exports no dependencies for seeded rows and marks the algorithm rows as unidentified', async () => {
     render(<CryptoArchitectureDiagram />)
     const markdown = await copiedMarkdown()
+    expect(markdown).toContain(EDUCATION_NOTICE)
     const tableRows = markdown.split('\n').filter((line) => /^\| (Library|Protocol|HSM)/.test(line))
     expect(tableRows).toHaveLength(5)
     for (const row of tableRows) expect(row.trimEnd()).toMatch(/\| — \|$/)

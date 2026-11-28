@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { ScenarioComparison } from '@/components/PKILearning/common/executive/ScenarioComparison'
+import { withEducationNoticeMarkdown } from '@/data/educationNotice'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 /**
  * Crypto Architecture Diagram builder — CSWP.39 §5.4.
@@ -344,7 +345,7 @@ export const CryptoArchitectureDiagram: React.FC = () => {
       id: `crypto-architecture-${Date.now()}`,
       type: 'crypto-architecture',
       title: 'Crypto Architecture (CSWP.39 §5.4)',
-      data: markdown,
+      data: withEducationNoticeMarkdown(markdown),
       // Persist so the diagram is restorable (see savedComponents above).
       inputs: components,
       createdAt: Date.now(),
@@ -406,7 +407,7 @@ export const CryptoArchitectureDiagram: React.FC = () => {
 
   const handleCopy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(markdown)
+      await navigator.clipboard.writeText(withEducationNoticeMarkdown(markdown))
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
@@ -433,7 +434,7 @@ export const CryptoArchitectureDiagram: React.FC = () => {
 
   const handleDownloadPdf = useCallback(async () => {
     const title = 'Crypto Architecture (CSWP.39 §5.4)'
-    const doc = buildArtifactPdf(markdown, title, {
+    const doc = buildArtifactPdf(withEducationNoticeMarkdown(markdown), title, {
       // The Components table carries free-text Detail/Depends-on columns;
       // render landscape so they don't cramp in portrait — also a better fit
       // for the wide LR diagram appended below.

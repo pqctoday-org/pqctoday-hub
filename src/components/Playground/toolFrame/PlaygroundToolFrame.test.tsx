@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable testing-library/no-container -- the chip, slot and verdict marks are data attributes, not roles */
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { EDUCATION_NOTICE } from '@/data/educationNotice'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import * as React from 'react'
 import { useToolSession } from './toolSession'
@@ -41,6 +42,23 @@ describe('PlaygroundToolFrame', () => {
     expect(screen.getByText('Do the first thing.')).toBeVisible()
     fireEvent.click(screen.getByText('More', { exact: false, selector: 'summary' }))
     expect(screen.getByText('Deterministic demonstration')).toBeVisible()
+  })
+
+  it('copies the education notice and the actual run summary together', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+    try {
+      renderFrame('slh-dsa')
+      fireEvent.click(screen.getByRole('button', { name: /Copy summary/i }))
+      await waitFor(() =>
+        expect(writeText).toHaveBeenCalledWith(expect.stringContaining(EDUCATION_NOTICE))
+      )
+      expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Sample tool'))
+    } finally {
+      if (original) Object.defineProperty(navigator, 'clipboard', original)
+      else Reflect.deleteProperty(navigator, 'clipboard')
+    }
   })
 
   it('offers "Download run record (JSON)" on a tool that runs', () => {

@@ -55,6 +55,7 @@ import { playgroundToolRelations } from '@/data/toolRelations'
 import { EVIDENCE_BUNDLE_LINK } from '@/data/runTools'
 import { runManifestSaveRequest } from '@/services/runEvidence'
 import { runManifestSummaryMarkdown } from '@/services/runEvidence'
+import { withEducationNoticeMarkdown } from '@/data/educationNotice'
 import { downloadRunManifestJson } from '@/services/runRecordExport'
 import type { RunManifest } from '@/services/runManifest'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
@@ -445,14 +446,17 @@ export function PlaygroundToolFrame({
   const onSave = async () => {
     const m = await getManifest()
     if (!m) return
-    saveArtifact(await runManifestSaveRequest(m))
+    const request = await runManifestSaveRequest(m)
+    saveArtifact({ ...request, data: withEducationNoticeMarkdown(request.data) })
     setSavedAt(Date.now())
   }
   const onCopySummary = async () => {
     const m = await getManifest()
     if (!m) return
     try {
-      await navigator.clipboard.writeText(runManifestSummaryMarkdown(m))
+      await navigator.clipboard.writeText(
+        withEducationNoticeMarkdown(runManifestSummaryMarkdown(m))
+      )
     } catch {
       // The clipboard can be unavailable; the download still works.
     }
