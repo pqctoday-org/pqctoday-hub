@@ -174,6 +174,8 @@ const TAB_PATTERN_MODULES = ['pqc-101', 'qkd', 'secrets-management-pqc']
 const PHONE_WORKSHOP_MODULES = ['pqc-101', 'qkd', 'secrets-management-pqc']
 // Additional phone workshops enabled in v4.212.
 const ADDED_PHONE_WORKSHOP_MODULES = ['tls-basics', 'talking-about-pqc']
+// The lesson tabs in their fixed order (handoff 6.2), the same on a phone (decision 87).
+const TAB_ORDER = ['Learn', 'Visual', 'Workshop', 'Exercises', 'References', 'Tools & Products']
 
 /** The phone lesson has rendered: its heading and its Learn content are on screen, and there is no
  *  progress box. A count-of-zero assertion made before this passes on a page with no lesson in it. */
@@ -197,25 +199,75 @@ async function firstSectionTick(page: Page) {
   return tick
 }
 
+/** The lesson's tabs on a desktop, read before the phone check so the phone can be compared with it. */
+async function desktopTabNames(page: Page, id: string) {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto(`/learn/${id}`)
+  const tablist = page.getByRole('tablist', { name: 'Module sections' })
+  await expect(tablist).toBeVisible({ timeout: 20_000 })
+  const names = (await tablist.getByRole('tab').allTextContents()).map((t) => t.trim())
+  // The fixed order (handoff 6.2); a lesson with nothing for a tab leaves that tab out.
+  expect(names).toEqual(TAB_ORDER.filter((n) => names.includes(n)))
+  expect(names).toContain('Learn')
+  expect(names).toContain('Workshop')
+  expect(names.length).toBeGreaterThanOrEqual(5)
+  return names
+}
+
+/** Decision 87 (4.229): on a phone a lesson shows the same tabs as on a desktop, in one row that
+ *  scrolls sideways inside itself; the page does not scroll sideways, there is no "More tabs" overflow
+ *  and no progress box. */
+async function phoneTabRow(page: Page, desktopTabs: string[]) {
+  const strip = page.getByRole('tablist', { name: 'Module sections' })
+  await expect(strip).toHaveCount(1)
+  await expect(strip).toBeVisible()
+  await expect(strip.getByRole('tab')).toHaveText(desktopTabs)
+  await expect(strip.getByRole('tab', { name: 'Learn', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
+  await expect(strip.locator('[role="tab"][aria-selected="true"]')).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'More tabs' })).toHaveCount(0)
+  // Every tab is reachable in the row: the last one scrolls into view inside it.
+  const lastTab = strip.getByRole('tab').last()
+  await lastTab.scrollIntoViewIfNeeded()
+  await expect(lastTab).toBeInViewport()
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    ),
+    'no sideways page scroll'
+  ).toBeLessThanOrEqual(1)
+}
+
+/** The Workshop tab opens the lesson's workshop on the phone: its panel holds real workshop content. */
+async function openPhoneWorkshop(page: Page) {
+  const strip = page.getByRole('tablist', { name: 'Module sections' })
+  const workshopTab = strip.getByRole('tab', { name: 'Workshop', exact: true })
+  await workshopTab.click()
+  await expect(workshopTab).toHaveAttribute('aria-selected', 'true')
+  const panelId = await workshopTab.getAttribute('aria-controls')
+  expect(panelId).toBeTruthy()
+  const workshop = page.locator(`[id="${panelId}"]`)
+  await expect(workshop).toBeVisible()
+  await expect(workshop).toHaveAttribute('role', 'tabpanel')
+  await expect(workshop.getByLabel('Workshop steps')).toBeVisible()
+  expect((await workshop.innerText()).trim().length).toBeGreaterThan(100)
+  await strip.getByRole('tab', { name: 'Learn', exact: true }).click()
+  await settledMobileLesson(page)
+}
+
 for (const id of ADDED_PHONE_WORKSHOP_MODULES) {
-  test(`module: /learn/${id} — mobile (390x844) has working Learn / Workshop navigation and no progress box`, async ({
+  test(`module: /learn/${id} — mobile (390x844) has the desktop's lesson tabs, a working Workshop and no progress box`, async ({
     page,
   }) => {
+    const desktopTabs = await desktopTabNames(page, id)
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`/learn/${id}`)
     await settledMobileLesson(page)
 
-    const strip = page.getByRole('tablist', { name: 'Module view' })
-    await expect(strip).toBeVisible()
-    await expect(strip.getByRole('tab')).toHaveCount(2)
-    await expect(page.getByRole('tablist', { name: 'Module sections' })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'More tabs' })).toHaveCount(0)
-    await strip.getByRole('tab', { name: 'Workshop', exact: true }).click()
-    const workshop = page.locator('#mobile-workshop')
-    await expect(workshop).toBeVisible()
-    expect((await workshop.innerText()).trim().length).toBeGreaterThan(100)
-    await strip.getByRole('tab', { name: 'Learn', exact: true }).click()
-    await settledMobileLesson(page)
+    await phoneTabRow(page, desktopTabs)
+    await openPhoneWorkshop(page)
   })
 }
 
@@ -278,30 +330,22 @@ for (const id of TAB_PATTERN_MODULES) {
     await expect(tabs.nth(count - 1)).toBeFocused()
   })
 
-  test(`module: /learn/${id} — mobile (390x844) has no desktop tab bar, only Learn / Workshop and no progress box`, async ({
+  test(`module: /learn/${id} — mobile (390x844) has the desktop's lesson tabs in one scrolling row and no progress box`, async ({
     page,
   }) => {
-    // The desktop tab pattern above (the "Module sections" tablist + the
-    // "More tabs" overflow popover) does not exist on mobile — it's a
-    // different component. MobileModuleShell (default-on 2026-08-23) shows the
-    // same real prose with no progress box; each section has its own tick. These three lessons
-    // also have a phone workshop (PHONE_WORKSHOP_MODULES below), so the shell
-    // adds a two-tab "Module view" strip, Learn / Workshop.
+    // Until 4.229 the phone had its own shell with a two-tab "Module view" strip (Learn / Workshop).
+    // Decision 87 gives the phone the same tabs as the desktop, in one scrolling row; the
+    // phone workshop (PHONE_WORKSHOP_MODULES) is the Workshop tab's panel. Each section still has
+    // its own tick and there is still no progress box.
     expect(PHONE_WORKSHOP_MODULES).toContain(id)
+    const desktopTabs = await desktopTabNames(page, id)
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`/learn/${id}`)
     await settledMobileLesson(page)
 
-    const strip = page.getByRole('tablist')
-    await expect(strip).toHaveCount(1)
-    await expect(strip).toHaveAccessibleName('Module view')
-    const tabs = strip.getByRole('tab')
-    await expect(tabs).toHaveCount(2)
-    await expect(tabs.nth(0)).toHaveText('Learn')
-    await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true')
-    await expect(tabs.nth(1)).toHaveText('Workshop')
-    await expect(page.getByRole('tablist', { name: 'Module sections' })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'More tabs' })).toHaveCount(0)
+    await expect(page.getByRole('tablist')).toHaveCount(1)
+    await phoneTabRow(page, desktopTabs)
+    await openPhoneWorkshop(page)
   })
 
   // PQC 101 shows one section at a time and marks each read with its own Next button, so it has no

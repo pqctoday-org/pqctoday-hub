@@ -20,6 +20,13 @@ for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 844 })
     await page.goto('/learn/pqc-algorithms')
 
+    // The learning order sits in the lesson's closed "About this lesson" section (decision 86),
+    // which opens in place.
+    const about = page.getByRole('button', { name: /^About this lesson/ })
+    await expect(about).toHaveAttribute('aria-expanded', 'false', { timeout: 20_000 })
+    await about.click()
+    await expect(about).toHaveAttribute('aria-expanded', 'true')
+
     const strip = page.getByRole('navigation', { name: 'Where this fits' })
     await expect(strip).toBeVisible()
     await expect(strip.getByText('Stage 2', { exact: false })).toBeVisible()

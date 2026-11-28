@@ -102,19 +102,20 @@ for (const moduleId of ALL_MODULE_IDS) {
       if (panelId) await expect(page.locator(`[id="${panelId}"]`)).toBeVisible()
 
       if (/Workshop/i.test(String(name))) {
-        // In the shared workshop stepper, each step button opens its step: it
-        // becomes the current step (aria-current="step").
-        const stepButtons = page
-          .getByLabel('Workshop steps')
-          .getByRole('button', { name: /^Step \d+/ })
+        // In the shared workshop stepper (the grammar's StepStrip), each step button
+        // opens its step: its list item becomes the current step (aria-current="step"
+        // sits on the <li>, the grammar's one place for it), and it is the only one.
+        const strip = page.getByLabel('Workshop steps')
+        const stepButtons = strip.getByRole('button', { name: /^Step \d+/ })
         const stepCount = Math.min(await stepButtons.count(), 5)
         for (let i = 0; i < stepCount; i++) {
           const step = stepButtons.nth(i)
           await step.click()
-          await expect(step, `${moduleId} workshop step ${i + 1} is current`).toHaveAttribute(
-            'aria-current',
-            'step'
-          )
+          await expect(
+            step.locator('xpath=ancestor::li[1]'),
+            `${moduleId} workshop step ${i + 1} is current`
+          ).toHaveAttribute('aria-current', 'step')
+          await expect(strip.locator('[aria-current="step"]')).toHaveCount(1)
         }
       }
     }
