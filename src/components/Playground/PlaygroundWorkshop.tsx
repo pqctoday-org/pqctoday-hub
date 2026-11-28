@@ -676,6 +676,13 @@ export const PlaygroundWorkshop = () => {
   const mostAreRecommended =
     !!role && visibleTools.filter(isRecommended).length > visibleTools.length / 2
 
+  const sandboxStartAction = (name: string): GridCard['startAction'] => ({
+    label: 'Start sandbox runtime',
+    onClick: startRuntime,
+    disabled: sandboxStatus === 'checking',
+    ariaLabel: `Start sandbox runtime for ${name}`,
+  })
+
   /** One tool as one card: the card opens the tool, Save keeps it, a locked sandbox scenario also starts the runtime. */
   const toToolCard = (tool: WorkshopTool, showCategory?: boolean): GridCard => {
     const locked = isLocked(tool)
@@ -741,14 +748,7 @@ export const PlaygroundWorkshop = () => {
         onNavigate: () => logEvent('Playground', 'Tool Open', personaLabel(tool.id)),
         dataAttrs: { 'data-playground-open': '' },
       },
-      startAction: locked
-        ? {
-            label: 'Start sandbox runtime',
-            onClick: startRuntime,
-            disabled: sandboxStatus === 'checking',
-            ariaLabel: `Start sandbox runtime for ${tool.name}`,
-          }
-        : undefined,
+      startAction: locked ? sandboxStartAction(tool.name) : undefined,
       bookmark: {
         label: bookmarked ? 'Remove from My tools' : 'Add to My tools',
         pressed: bookmarked,
@@ -792,6 +792,8 @@ export const PlaygroundWorkshop = () => {
         ariaLabel: `${verbLabel('open')} ${item.title}`,
         href: item.to,
       },
+      startAction:
+        item.requiresLocalSandbox && !runtimeOn ? sandboxStartAction(item.title) : undefined,
       dataAttrs: { 'data-feature-playground': item.to },
     }
   }
