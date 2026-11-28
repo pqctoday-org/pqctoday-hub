@@ -34,10 +34,33 @@ export interface KnowledgeRecord {
 
 export type KnowledgeLink = [from: string, rel: string, to: string, basis: string, source: string]
 
+export interface KnowledgeShardMeta {
+  file: string
+  types: string[]
+  records: number
+  aliases: number
+  links: number
+}
+
+export interface KnowledgeCoreShard {
+  schema: string
+  shard: string
+  types: string[]
+  records: KnowledgeRecord[]
+  aliases: Record<string, [id: string, kind: string][]>
+  links: KnowledgeLink[]
+}
+
 export interface KnowledgeCore {
   schema: string
   meta: {
-    counts: { records: number; links: number; aliases: number; by_kind: Record<string, number> }
+    counts: {
+      records: number
+      base_records?: number
+      links: number
+      aliases: number
+      by_kind: Record<string, number>
+    }
     inputs: [path: string, sha256: string][]
     input_patterns: { pattern: string; select: string }[]
     [k: string]: unknown
@@ -46,6 +69,8 @@ export interface KnowledgeCore {
   /** Normalised name (see `normName`) to the records and kinds it names. */
   aliases: Record<string, [id: string, kind: string][]>
   links: KnowledgeLink[]
+  /** Optional on-demand family shards (e.g. patents, questions, releases) served beside `knowledge-core.json`. */
+  shards?: Record<string, KnowledgeShardMeta>
   /** Per lesson tag: how general or applied it is, and the topics it explains (what the Learn ranking reads). */
   curriculum?: Record<string, { breadth?: string; explains?: string[] }>
   /** "<from>|replaced_by|<to>": the checked passage that says the second document replaces the first. */

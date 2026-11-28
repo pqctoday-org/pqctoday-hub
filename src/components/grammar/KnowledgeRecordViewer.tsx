@@ -13,7 +13,12 @@ import { useNavigate } from 'react-router'
 import { formatBytes, formatDate } from '@/lib/format'
 import { countryName, recordTypeInfo } from '@/data/recordTypes'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
-import { loadKnowledgeReader, type KnowledgeReader } from '@/services/knowledge/knowledgeReader'
+import {
+  ensureKnowledgeShard,
+  loadKnowledgeReader,
+  shardForTag,
+  type KnowledgeReader,
+} from '@/services/knowledge/knowledgeReader'
 import type { KnowledgeRecord } from '@/services/knowledge/knowledgeTypes'
 import { buildEndorsementUrl, buildFlagUrl, type EndorsementCategory } from '@/utils/endorsement'
 import { relatedFromLinks, relationTableOf } from './relatedAdapter'
@@ -187,7 +192,13 @@ export function KnowledgeRecordViewer({
     if (!tag) return
     let cancelled = false
     loadKnowledgeReader()
-      .then((reader) => !cancelled && setLoaded({ tag, reader }))
+      .then(async (reader) => {
+        if (!reader.get(tag) && reader.core.shards) {
+          const shard = shardForTag(tag)
+          if (shard) await ensureKnowledgeShard(shard)
+        }
+        if (!cancelled) setLoaded({ tag, reader })
+      })
       .catch(() => !cancelled && setFailed(tag))
     return () => {
       cancelled = true
