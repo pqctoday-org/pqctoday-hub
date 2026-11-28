@@ -237,6 +237,8 @@ export function AboutView() {
           <div className="flex flex-col gap-6 md:gap-8">
             <StatTiles
               title="What the hub holds"
+              aside="from the Hub catalogues"
+              phoneLayout="two-column-actions"
               hideTitle={false}
               tiles={[
                 {
