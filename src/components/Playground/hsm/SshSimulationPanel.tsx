@@ -9,7 +9,6 @@ import { readAlgorithmLaunch } from '@/data/algorithmLaunch'
 
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { GateReason } from '@/components/shared/GateReason'
-import { ErrorAlert } from '@/components/ui/error-alert'
 import { translateCryptoError } from '@/utils/cryptoErrorHint'
 import { Terminal, Play, RotateCcw, BookOpen, ShieldCheck, Code, ExternalLink } from 'lucide-react'
 import { Link } from 'react-router'
@@ -20,6 +19,7 @@ import {
   PickerField,
   RoleButton,
   TimelineLanes,
+  ToolOutput,
   verbLabel,
 } from '@/components/grammar'
 import { sshCompareRows, sshSequenceLanes } from './sshWireSequence'
@@ -428,7 +428,9 @@ export function SshSimulationPanel() {
       </div>
 
       {/* Error banner */}
-      {errorMsg && <ErrorAlert message={errorMsg} />}
+      {errorMsg && (
+        <ToolOutput label="SSH comparison" state="error" error={errorMsg} onRetry={runHandshakes} />
+      )}
 
       {/* Hybrid KEX rationale (shown for hybrid PQC runs only) */}
       {(phase === 'running-pqc' || phase === 'done') &&
