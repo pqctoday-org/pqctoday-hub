@@ -1422,6 +1422,7 @@ export interface WizardStepProps extends BlockBase {
   /** Whether Continue is on. Default: a value has been chosen. A `body` step says when its answer is enough. */
   canContinue?: boolean
   /** `data-workshop-target` of the Continue button, for the guided cues that point at it. */
+  questionTarget?: string
   continueTarget?: string
   /** Lines between the question and its options (what the question is for, what the answer changes). */
   intro?: React.ReactNode
@@ -1459,7 +1460,7 @@ export interface WizardStepProps extends BlockBase {
   /** Quiet controls after the button row, outside the part that sticks (Copy link, Start over). */
   footerActions?: React.ReactNode
   /** The step names as pills above the question, the current one marked; with `onChipSelect` a pill goes to its step. */
-  stepChips?: { id: string; label: string }[]
+  stepChips?: { id: string; label: string; targetId?: string }[]
   currentChipId?: string
   onChipSelect?: (id: string) => void
   /** A progress bar and "n of m answered" above the chips, in place of "Step n of m". */
@@ -1552,6 +1553,7 @@ export function WizardStep({
   finishLabel,
   body,
   canContinue,
+  questionTarget,
   continueTarget,
   intro,
   actions,
@@ -1615,13 +1617,14 @@ export function WizardStep({
               <FacetPill
                 key={c.id}
                 label={c.label}
+                targetId={c.targetId}
                 pressed={c.id === currentChipId}
                 onToggle={() => onChipSelect?.(c.id)}
               />
             ))}
           </div>
         )}
-        <fieldset className="flex min-w-0 flex-col gap-2">
+        <fieldset data-workshop-target={questionTarget} className="flex min-w-0 flex-col gap-2">
           <legend className="type-section-title mb-2">{question}</legend>
           {intro}
           {options.length > 0 && (

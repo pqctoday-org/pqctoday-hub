@@ -278,6 +278,7 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
       ),
     },
     time: {
+      questionTarget: 'quiz-time-options',
       options: TIME_CHOICES.map((m) => ({
         value: String(m),
         label: `${m} min · ${questionsFor(m)} questions`,
@@ -312,7 +313,7 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
       canContinue: true,
       continueTarget: 'quiz-start',
       body: (
-        <div data-workshop-target="quiz-topic-grid" className="flex flex-col items-start gap-2">
+        <div className="flex flex-col items-start gap-2">
           {personaLabel && initialCategories && initialCategories.length > 0 && (
             <p className="type-small text-muted-foreground">
               {allRoles ? 'Preselected for' : 'Filtered for'} {personaLabel}
@@ -331,6 +332,7 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
             />
           )}
           <RoleButton
+            data-workshop-target="quiz-choose-topics"
             emphasis="secondary"
             dense
             onClick={() => {
@@ -361,7 +363,9 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
       onOpenChange: setTopicsOpen,
       content: (
         <>
-          <CardGrid title="Topics" hideTitle cards={cards} />
+          <div data-workshop-target="quiz-topic-grid">
+            <CardGrid title="Topics" hideTitle cards={cards} />
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="type-small text-muted-foreground">
               {selectedCategories.length
@@ -370,6 +374,7 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
             </span>
             <RoleButton
               emphasis="quiet"
+              data-workshop-target="quiz-review-topics"
               onClick={() => {
                 goTo(steps.length - 1)
                 requestAnimationFrame(() => {
@@ -438,9 +443,9 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
             answered: Math.min(reached, steps.length),
             total: steps.length,
           }}
-          stepChips={steps.map((id, i) => ({ id: String(i), label: STEP_CHIP[id] }))}
-          currentChipId={String(stepIndex)}
-          onChipSelect={(id) => goTo(Number(id))}
+          stepChips={steps.map((id) => ({ id, label: STEP_CHIP[id], targetId: `quiz-step-${id}` }))}
+          currentChipId={step}
+          onChipSelect={(id) => goTo(steps.findIndex((item) => item === id))}
           step={stepIndex + 1}
           total={steps.length}
           question={STEP_QUESTION[step]}
