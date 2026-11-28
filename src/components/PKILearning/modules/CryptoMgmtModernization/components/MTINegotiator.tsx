@@ -916,11 +916,27 @@ export const MTINegotiator: React.FC = () => {
       </div>
 
       <ArtifactBuilder
+        guidedPlan
         title="Mandatory-to-Implement Algorithm Recommendation"
         layout="steps"
         description="Fill in the protocol / audience / constraint sections; the engine returns a per-role MTI plus alternates."
         sections={sections}
         demoFill={MTI_DEMO_FILL}
+        sampleFill={{
+          protocolAudience: {
+            ...MTI_DEMO_FILL.protocolAudience,
+            protocol: 'TLS 1.3',
+            interopProfile: ['hybrid-peers'],
+            clientGroups: ['SecP384r1MLKEM1024'],
+            serverGroups: ['SecP384r1MLKEM1024'],
+            peerPolicy: 'hybrid-only',
+          },
+          standardsConstraints: {
+            ...MTI_DEMO_FILL.standardsConstraints,
+            hardwareConstraints: ['none'],
+            signatureSizePreference: 'no-preference',
+          },
+        }}
         initialData={savedFormData}
         onExport={handleExport}
         exportFilename="mti-recommendation"

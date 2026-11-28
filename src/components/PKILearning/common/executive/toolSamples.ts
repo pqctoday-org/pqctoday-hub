@@ -10,10 +10,11 @@ export const CRYPTO_API_SAMPLE: ArtifactFormData = {
     provider: ['software', 'hsm'],
   },
   refactorScope: {
-    targetAlgorithms: ['ML-KEM-768', 'ML-DSA-65'],
+    targetAlgorithms: ['ML-KEM', 'ML-DSA'],
     callSiteCount: 'medium',
     cryptoAgilityNow: 'partially-hardcoded',
     runtimeFallback: 'must-support',
+    fallbackEvidence: 'unverified',
   },
   plan: {
     refactorPlan:
@@ -60,6 +61,8 @@ export const HYBRID_TRANSITION_SAMPLE: ArtifactFormData = {
   },
   constraints: {
     interoperabilityRequirement: ['classical-peers', 'fips-validated'],
+    peerCapability: 'hybrid',
+    fallbackPolicy: 'block',
     bandwidthBudget: 'moderate',
     cryptoAgility: 'medium',
     complianceDeadline: String(TIMELINE_COUNTRY_DEADLINE_YEAR.US),
@@ -69,14 +72,14 @@ export const HYBRID_TRANSITION_SAMPLE: ArtifactFormData = {
 
 export const CLOUD_MATRIX_SAMPLE: ArtifactFormData = {
   cloudPosture: {
-    cloudProviders: ['aws', 'azure'],
-    serviceModelMix: ['iaas', 'saas'],
+    cloudProviders: ['AWS', 'Azure'],
+    serviceModelMix: ['IaaS', 'SaaS'],
     regulatoryOverlay: [],
   },
   cryptoInventory: {
-    assetClasses: [],
+    assetClasses: ['TLS termination', 'KMS-backed keys'],
     customerKeyControl: 'customer-managed',
-    dataResidency: 'multi-region',
+    dataResidency: 'multi-region-within-jurisdiction',
     crqcExposureHorizon: '5-15y',
   },
   plan: {},

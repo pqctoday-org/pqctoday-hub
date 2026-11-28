@@ -34,18 +34,39 @@ const sections: ArtifactSection[] = [
   },
 ]
 
-function InFrame() {
+function InFrame({ guided = false }: { guided?: boolean }) {
   const store = useToolSeedStore()
   return (
     <MemoryRouter initialEntries={['/business/tools/x']}>
       <ToolSeedContext.Provider value={store.api}>
-        <ArtifactBuilder title="Sample plan" sections={sections} layout="steps" />
+        <ArtifactBuilder
+          title="Sample plan"
+          sections={sections}
+          layout="steps"
+          guidedPlan={guided}
+          sampleFill={{ one: { asset: 'ssh' } }}
+          onExport={() => {}}
+        />
       </ToolSeedContext.Provider>
     </MemoryRouter>
   )
 }
 
 describe('guided planner steps', () => {
+  it('keeps a blank business plan out of exports until a real choice is made', () => {
+    render(<InFrame guided />)
+    expect(screen.getByText('No plan yet.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+    expect(screen.getByRole('radio', { name: 'TLS' })).toHaveAttribute('aria-checked', 'false')
+    fireEvent.click(screen.getByRole('radio', { name: 'SSH' }))
+    expect(screen.queryByText('No plan yet.')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Start blank' }))
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Load sample' }))
+    expect(screen.getByRole('radio', { name: 'SSH' })).toHaveAttribute('aria-checked', 'true')
+  })
+
   it('shows one step as a wizard step, with its question as a radio group and Step n of N', () => {
     render(<InFrame />)
     expect(screen.getByText('Step 1 of 2')).toBeInTheDocument()

@@ -837,6 +837,7 @@ export const HybridTransitionPlanner: React.FC = () => {
       </div>
 
       <ArtifactBuilder
+        guidedPlan
         sampleFill={HYBRID_TRANSITION_SAMPLE}
         title="Hybrid Algorithm Transition Plan"
         layout="steps"
