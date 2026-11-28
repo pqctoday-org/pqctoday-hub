@@ -180,8 +180,10 @@ const COMPOSITE_OIDS: Record<string, string> = {
  * `dispose()` on unmount to terminate the underlying Worker.
  */
 export class CMSSigningService {
-  private worker: Worker
-  private readyPromise: Promise<void>
+  private worker!: Worker
+  private readyPromise!: Promise<void>
+  private workerFailed = false
+  private disposed = false
   private logHandlers = new Set<(line: { stream: 'stdout' | 'stderr'; message: string }) => void>()
   private pending = new Map<
     string,
@@ -196,10 +198,28 @@ export class CMSSigningService {
   >()
 
   constructor() {
+    this.startWorker()
+  }
+
+  private startWorker(): void {
+    this.workerFailed = false
     this.worker = new Worker(new URL('../worker/cms.worker.ts', import.meta.url), {
       type: 'classic',
     })
-    this.readyPromise = new Promise<void>((resolve) => {
+    this.readyPromise = new Promise<void>((resolve, reject) => {
+      this.worker.onerror = (event) => {
+        event.preventDefault()
+        this.workerFailed = true
+        const error = new Error(
+          event.message || 'The email signing worker stopped. Try the operation again.'
+        )
+        reject(error)
+        for (const slot of this.pending.values()) slot.reject(error)
+        this.pending.clear()
+        this.dualKeys.clear()
+        this.dualCertificates.clear()
+        this.worker.terminate()
+      }
       const handler = (e: MessageEvent<WorkerOutbound>) => {
         if (e.data.type === 'READY') {
           this.worker.removeEventListener('message', handler)
@@ -208,10 +228,14 @@ export class CMSSigningService {
       }
       this.worker.addEventListener('message', handler)
     })
+    // A worker may fail before the learner starts an operation.
+    void this.readyPromise.catch(() => {})
     this.worker.addEventListener('message', this.handleMessage)
   }
 
   dispose(): void {
+    this.disposed = true
+    this.worker.onerror = null
     this.worker.removeEventListener('message', this.handleMessage)
     this.worker.terminate()
     this.pending.clear()
@@ -226,11 +250,13 @@ export class CMSSigningService {
   }
 
   async waitReady(): Promise<void> {
+    if (this.disposed) throw new Error('The email signing session has closed.')
+    if (this.workerFailed) this.startWorker()
     return this.readyPromise
   }
 
   async initProvider(): Promise<InitResult> {
-    await this.readyPromise
+    await this.waitReady()
     return this.request('INIT_DONE', { type: 'LOAD_AND_INIT' }, (msg) => ({
       status: msg.status,
       code: msg.code,
@@ -239,7 +265,7 @@ export class CMSSigningService {
   }
 
   async genKey(alg: CmsAlg, keyId: string, useHsm = false): Promise<GenKeyResult> {
-    await this.readyPromise
+    await this.waitReady()
     const key = { algorithm: alg, useHsm, ready: false }
     this.dualKeys.set(keyId, key)
     for (const [certId, cert] of this.dualCertificates)
@@ -272,7 +298,7 @@ export class CMSSigningService {
      *  composite OIDs through the dedicated composite mkcert shim. */
     alg?: CmsAlg
   }): Promise<MkCertResult> {
-    await this.readyPromise
+    await this.waitReady()
     const key = this.dualKeys.get(opts.keyId)
     this.dualCertificates.delete(opts.certId)
     const result = await this.request(
@@ -303,7 +329,7 @@ export class CMSSigningService {
     /** Algorithm of the signing key — needed for composite OID routing. */
     alg?: CmsAlg
   }): Promise<SignResult> {
-    await this.readyPromise
+    await this.waitReady()
     if (opts.alg && isCompositeAlg(opts.alg)) {
       return this.signComposite(opts.alg, opts.keyId, opts.certId, opts.payload)
     }
@@ -321,7 +347,7 @@ export class CMSSigningService {
      *  `openssl cms -verify`. */
     alg?: CmsAlg
   }): Promise<VerifyResult> {
-    await this.readyPromise
+    await this.waitReady()
     if (opts.alg && isCompositeAlg(opts.alg)) {
       return this.verifyComposite(opts.alg, opts.certId, opts.signedP7m)
     }
@@ -447,7 +473,7 @@ export class CMSSigningService {
     /** Explicit SHA-256/MGF1-SHA-256 OAEP sample profile; empty label. */
     rsaOaep?: boolean
   }): Promise<EncryptResult> {
-    await this.readyPromise
+    await this.waitReady()
     return this.request('CMS_ENCRYPT_RESULT', { type: 'CMS_ENCRYPT', ...opts }, (msg) => ({
       enveloped: msg.enveloped,
     }))
@@ -459,7 +485,7 @@ export class CMSSigningService {
     recipientKeyId: string
     useHsm?: boolean
   }): Promise<DecryptResult> {
-    await this.readyPromise
+    await this.waitReady()
     return this.request('CMS_DECRYPT_RESULT', { type: 'CMS_DECRYPT', ...opts }, (msg) => ({
       ok: msg.ok,
       payload: msg.payload,
@@ -497,7 +523,7 @@ export class CMSSigningService {
     classicalCertId: string
     useHsm?: boolean
   }): Promise<DualSignResult> {
-    await this.readyPromise
+    await this.waitReady()
     const context = this.dualContext(opts.pqCertId, opts.classicalCertId, !!opts.useHsm)
     if (opts.pqKeyId !== context[0].keyId || opts.classicalKeyId !== context[1].keyId)
       throw new Error('Unexpected workshop signer keys')
@@ -522,7 +548,7 @@ export class CMSSigningService {
     classicalCertId: string
     useHsm?: boolean
   }): Promise<DualVerifyResult> {
-    await this.readyPromise
+    await this.waitReady()
     let signerCount = 0
     try {
       const context = this.dualContext(opts.pqCertId, opts.classicalCertId, !!opts.useHsm)
