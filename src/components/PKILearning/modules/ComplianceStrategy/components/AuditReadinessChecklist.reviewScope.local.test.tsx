@@ -28,7 +28,7 @@ describe('Audit planning topic selections do not establish audit results', () =>
     expect(boxes.some((box) => box.checked)).toBe(true)
     expect(screen.getByText(/Checked boxes record topic inclusion only/)).toBeInTheDocument()
     for (const box of boxes) if (!box.checked) fireEvent.click(box)
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Preview' }))
     expect(
       screen.getByText(`Planning topics selected: ${boxes.length}/${boxes.length} (100%)`)
     ).toBeInTheDocument()

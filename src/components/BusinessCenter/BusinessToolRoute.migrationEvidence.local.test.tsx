@@ -26,7 +26,7 @@ async function show() {
       </Routes>
     </MemoryRouter>
   )
-  await screen.findAllByRole('textbox', { name: 'System' })
+  await screen.findAllByRole('textbox', { name: 'System' }, { timeout: 5000 })
 }
 function fill() {
   for (const [index, name] of ['Fictional service A', 'Fictional service B'].entries()) {

@@ -33,7 +33,9 @@ describe('CryptoApiRefactorAudit - component', () => {
 
   it('renders the CSWP-39 Section 4.1 banner heading', () => {
     render(<CryptoApiRefactorAudit />)
-    expect(screen.getByText(/Crypto API Refactor Audit/i)).toBeTruthy()
+    const note = screen.getByText(/tool from NIST CSWP 39 Section 4\.1/i)
+    expect(note.previousElementSibling).toHaveRole('heading')
+    expect(note.previousElementSibling).toHaveTextContent('Crypto API Refactor Audit')
     expect(screen.getAllByText(/Section 4\.1/i).length).toBeGreaterThan(0)
   })
 })

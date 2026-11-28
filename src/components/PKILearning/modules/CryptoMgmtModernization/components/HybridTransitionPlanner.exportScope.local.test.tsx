@@ -142,7 +142,7 @@ describe('Actual planner controls, preview and saved markdown', () => {
           choose('In production - crypto-agile (modular APIs)', 'Legacy / firmware-frozen')
           choose('Medium (config-file driven)', 'None (firmware-baked, legacy)')
         }
-        fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
+        fireEvent.click(screen.getByRole('radio', { name: 'Preview' }))
         expect(
           screen.getByRole('heading', { name: `Selected-target recipe: ${target} / ${purpose}` })
         ).toBeVisible()
@@ -168,7 +168,7 @@ describe('Actual trust-path gateway counterexamples', () => {
       choose('X25519', 'RSA-2048')
       choose('In production - crypto-agile (modular APIs)', 'Legacy / firmware-frozen')
       choose('Medium (config-file driven)', 'None (firmware-baked, legacy)')
-      fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
+      fireEvent.click(screen.getByRole('radio', { name: 'Preview' }))
       expect(screen.getByText(/Follow the native trust-path replacement recipe/)).toBeVisible()
       expect(screen.getByText(/A TLS gateway does not reissue certificates/)).toBeVisible()
       expect(screen.queryByText(/Gateway-terminated ML-DSA-65/)).not.toBeInTheDocument()
