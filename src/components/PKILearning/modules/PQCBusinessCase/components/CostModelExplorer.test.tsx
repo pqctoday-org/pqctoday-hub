@@ -25,6 +25,8 @@ describe('CostModelExplorer', () => {
     expect(screen.getAllByLabelText(/Systems in scope/i)).toHaveLength(2) // slider and number field
     expect(screen.getAllByLabelText(/Annual IT budget/i)).toHaveLength(2) // slider and number field
     expect(screen.getAllByLabelText(/Complexity \/ legacy factor/i)).toHaveLength(2) // slider and number field
+    expect(screen.getByText('0.5× modern')).toBeVisible()
+    expect(screen.getByText('2.0× legacy')).toBeVisible()
     expect(screen.getAllByLabelText(/Planning horizon/i)).toHaveLength(2) // slider and number field
     expect(screen.getByRole('button', { name: /Run Monte Carlo/i })).toBeInTheDocument()
   })

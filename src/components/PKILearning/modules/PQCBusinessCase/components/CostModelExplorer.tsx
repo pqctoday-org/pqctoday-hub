@@ -270,7 +270,7 @@ export const CostModelExplorer: React.FC = () => {
               value={inputs.complexity}
               onChange={(n) => update('complexity', n)}
               suffix="×"
-              formatEnd={(v) => `${v.toFixed(1)}×`}
+              formatEnd={(v) => (v === 0.5 ? '0.5× modern' : '2.0× legacy')}
             />
             <PairedSlider
               id="cme-horizon"
