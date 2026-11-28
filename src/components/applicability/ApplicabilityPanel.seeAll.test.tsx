@@ -92,7 +92,7 @@ describe('See all links in the For You panel', () => {
   it('gives the link a 44px tap target on phones', () => {
     renderTab(profile, 'executive')
     const anchor = within(sectionOf('Threats')).getByRole('link', { name: 'See all threats' })
-    expect(anchor.className).toMatch(/min-h-\[44px\]/)
+    expect(anchor.className).toMatch(/\bmin-h-touch\b/)
   })
 
   it('does not say nothing matches when the role filter left every document out', () => {
