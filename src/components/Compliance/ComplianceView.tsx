@@ -2,7 +2,7 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { ErrorAlert } from '@/components/ui/error-alert'
+import { BlockFrame } from '@/components/grammar/BlockFrame'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { useNavigate } from 'react-router'
 import { downloadCsv } from '@/utils/csvExport'
@@ -991,7 +991,12 @@ export const ComplianceView = ({
         chrome={chrome}
         main={
           error ? (
-            <ErrorAlert message={error} onRetry={refresh} />
+            <BlockFrame
+              title="Compliance records"
+              status="error"
+              errorThing="the compliance snapshot"
+              onRetry={refresh}
+            />
           ) : (
             <div className="space-y-3" aria-busy="true" role="status">
               <span className="sr-only">Loading compliance data</span>

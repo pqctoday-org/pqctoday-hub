@@ -408,9 +408,6 @@ export function ProductsTab({
       openTag={openProductId}
       pageSize={openIndex >= 25 ? Math.ceil((openIndex + 1) / 25) * 25 : 25}
       emptyThing="products"
-      activeFilter={
-        activeFilters.length > 0 || certType !== 'all' || query ? 'These filters' : undefined
-      }
       onClearFilters={
         activeFilters.length > 0 || certType !== 'all' || query ? clearAll : undefined
       }

@@ -275,6 +275,14 @@ export function RevisionsView() {
       <BlockFrame title="Revision log" hideTitle={false} status="error" onRetry={retry} />
       <p className="type-small text-muted-foreground">{error}</p>
     </>
+  ) : revisions.length === 0 ? (
+    <BlockFrame
+      title="Revision log"
+      hideTitle={false}
+      status="empty"
+      emptyThing="revision records"
+      emptyReason="not-recorded"
+    />
   ) : (
     <DataTable
       key={scopeKey}
@@ -291,7 +299,6 @@ export function RevisionsView() {
       onOpen={setOpenTag}
       openTag={openTag}
       pageSize={PAGE_SIZE}
-      status={revisions.length === 0 ? 'empty' : undefined}
       emptyThing="revision records"
       activeFilter={
         activeDomain && !scoped
