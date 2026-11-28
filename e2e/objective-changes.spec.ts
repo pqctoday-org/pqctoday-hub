@@ -148,11 +148,13 @@ async function anotherPage(page: Page) {
   return page.context().newPage()
 }
 
-/** Your path keeps the objectives in its closed "Your objectives" section: open it when it is closed. */
-async function openObjectives(page: Page) {
+/**
+ * Your path keeps the objectives in its "Your objectives" section, which opens by itself while the
+ * learner has an active objective (and for `#objectives`); closed otherwise.
+ */
+async function expectObjectivesOpen(page: Page) {
   const row = page.getByRole('button', { name: /^Your objectives/ })
   await expect(row).toBeVisible({ timeout: 30_000 })
-  if ((await row.getAttribute('aria-expanded')) !== 'true') await row.click()
   await expect(row).toHaveAttribute('aria-expanded', 'true')
 }
 
@@ -175,7 +177,7 @@ for (const [name, viewport] of [
         comment('c1', `${TLS}/s:${SECTIONS[0]}`, 'check the handshake text', 0),
       ])
       await page.goto('/learn?mode=journey')
-      await openObjectives(page)
+      await expectObjectivesOpen(page)
       await expect(page.getByTestId('objective-workspace')).toBeVisible({ timeout: 30_000 })
 
       for (const label of ['New section', 'New tool', 'Lesson revised', 'Tool updated']) {
@@ -205,7 +207,7 @@ for (const [name, viewport] of [
       await expect(section).toHaveCount(0)
       await expect(changes(page).getByRole('status')).toContainText('marked seen')
       await page.reload()
-      await openObjectives(page)
+      await expectObjectivesOpen(page)
       await expect(page.getByTestId('objective-workspace')).toBeVisible({ timeout: 30_000 })
       await expect(cards(page).filter({ hasText: 'New section' })).toHaveCount(0)
       // The tools it was built with are not new; the ones it was built without are.
@@ -222,7 +224,7 @@ for (const [name, viewport] of [
       await seedHub(page)
       await seedJourney(page, OLD_REVISION)
       await page.goto('/learn?mode=journey')
-      await openObjectives(page)
+      await expectObjectivesOpen(page)
       await expect(page.getByTestId('objective-workspace')).toBeVisible({ timeout: 30_000 })
       const required = cards(page).filter({ hasText: 'Curriculum changed' })
       await expect(required).toHaveCount(2)
@@ -248,8 +250,17 @@ for (const [name, viewport] of [
         state: 'completed',
         completedAt: new Date(2026, 9, 2, 12).getTime(),
       })
+      // No active objective, so the section starts closed; its address anchor opens it.
       await page.goto('/learn?mode=journey')
-      await openObjectives(page)
+      await expect(page.getByRole('button', { name: /^Your objectives/ })).toHaveAttribute(
+        'aria-expanded',
+        'false',
+        { timeout: 30_000 }
+      )
+      // A changed anchor alone does not load the page again: load it with the anchor.
+      await page.goto('/learn?mode=journey#objectives')
+      await page.reload()
+      await expectObjectivesOpen(page)
       await expect(page.getByTestId('objective-workspace')).toBeVisible({ timeout: 30_000 })
       const required = cards(page).filter({ hasText: 'Curriculum changed' }).first()
       await expect(required).toContainText('You completed this objective on 2 Oct 2026')
@@ -270,7 +281,7 @@ for (const [name, viewport] of [
         'LM-032': { tag: 'LM-032', kind: 'completed', source: 'self', at: 5 },
       })
       await page.goto('/learn?mode=journey')
-      await openObjectives(page)
+      await expectObjectivesOpen(page)
       await expect(page.getByTestId('objective-workspace')).toBeVisible({ timeout: 30_000 })
       const card = cards(page).filter({ hasText: 'Retired step' })
       await expect(card).toHaveCount(1)
@@ -369,7 +380,7 @@ for (const theme of ['light', 'dark'] as const) {
           comment('c1', `${TLS}/s:${SECTIONS[0]}`, 'check the handshake text', 0),
         ])
         await page.goto('/learn?mode=journey')
-        await openObjectives(page)
+        await expectObjectivesOpen(page)
         await expect(cards(page).first()).toBeVisible({ timeout: 30_000 })
         await scan(page, '[data-testid="objective-changes"]', 'curriculum changes on the objective')
         await page.goto('/learn?mode=journey&jview=updates')
@@ -380,7 +391,7 @@ for (const theme of ['light', 'dark'] as const) {
         await seedHub(retired, { theme })
         await seedJourney(retired, RETIRED)
         await retired.goto('/learn?mode=journey')
-        await openObjectives(retired)
+        await expectObjectivesOpen(retired)
         await expect(retired.getByTestId('objective-change').first()).toBeVisible({
           timeout: 30_000,
         })

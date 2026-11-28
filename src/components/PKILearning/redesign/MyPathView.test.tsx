@@ -6,6 +6,9 @@ import '@testing-library/jest-dom'
 import { MyPathView } from './MyPathView'
 import { useModuleStore } from '@/store/useModuleStore'
 import { PERSONAS } from '@/data/learningPersonas'
+import { useJourneyStore } from '@/store/useJourneyStore'
+import { usePersonaStore } from '@/store/usePersonaStore'
+import { resetJourneyWorld, saveTlsObjective } from '@/components/Journey/journeyTestUtils'
 
 const renderMyPath = (
   personaId: 'developer' | 'architect' | 'researcher' | 'cert-engineer' | 'executive' = 'developer'
@@ -147,5 +150,44 @@ describe('MyPathView — Essentials tier (A1)', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Full track/i }))
     fireEvent.click(screen.getByRole('button', { name: /Checkpoint quizzes/ }))
     expect(screen.getByRole('heading', { name: 'Checkpoint quizzes' })).toBeInTheDocument()
+  })
+})
+
+describe('MyPathView — the Your objectives section', () => {
+  beforeEach(() => {
+    resetJourneyWorld()
+    usePersonaStore.setState({ selectedPersona: 'architect' })
+  })
+
+  const objectivesRow = () => screen.getByRole('button', { name: /^Your objectives/ })
+
+  it('opens by itself while the learner has an active objective, and the reader can close it', () => {
+    saveTlsObjective('architect')
+    renderMyPath('architect')
+    expect(objectivesRow()).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByTestId('objective-workspace')).toBeInTheDocument()
+    fireEvent.click(objectivesRow())
+    expect(objectivesRow()).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('stays closed with no active objective', () => {
+    renderMyPath('architect')
+    expect(objectivesRow()).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('stays closed when the only objective is paused', () => {
+    const id = saveTlsObjective('architect')
+    useJourneyStore.getState().pauseObjective(id)
+    renderMyPath('architect')
+    expect(objectivesRow()).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('opens for a link to an objective even with none active', () => {
+    render(
+      <MemoryRouter initialEntries={['/learn?new=1']}>
+        <MyPathView personaId="architect" onOpenCatalog={() => {}} objectiveOpen />
+      </MemoryRouter>
+    )
+    expect(objectivesRow()).toHaveAttribute('aria-expanded', 'true')
   })
 })
