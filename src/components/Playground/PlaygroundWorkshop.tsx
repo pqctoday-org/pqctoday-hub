@@ -73,7 +73,6 @@ import {
   CardGrid,
   Chip,
   EmptyState,
-  Expander,
   FacetColumn,
   type FacetColumnGroup,
   FacetPill,
@@ -724,10 +723,10 @@ export const PlaygroundWorkshop = () => {
           </p>
           <p className="line-clamp-2">{tool.description}</p>
           {evidence && (
-            <Expander compact title="What this tool demonstrates">
+            <p className="type-small line-clamp-2 text-muted-foreground">
               {evidenceLabels.length > 0 && <strong>{evidenceLabels.join(' · ')}. </strong>}
               {evidence.summary}
-            </Expander>
+            </p>
           )}
           {tool.algorithms.length > 0 && (
             <p className="type-small text-muted-foreground">{tool.algorithms.join(' · ')}</p>
