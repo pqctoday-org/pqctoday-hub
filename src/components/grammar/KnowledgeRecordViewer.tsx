@@ -18,7 +18,12 @@ import type { KnowledgeRecord } from '@/services/knowledge/knowledgeTypes'
 import { buildEndorsementUrl, buildFlagUrl, type EndorsementCategory } from '@/utils/endorsement'
 import { relatedFromLinks, relationTableOf } from './relatedAdapter'
 import type { ChipProps } from './Chip'
-import { RecordViewer, type ViewerFact, type ViewerRecord } from './RecordViewer'
+import {
+  RecordViewer,
+  type ViewerFact,
+  type ViewerNavigation,
+  type ViewerRecord,
+} from './RecordViewer'
 import { goPath } from './url/recordUrl'
 
 /** What a page may add to the generic viewer for one record. */
@@ -65,6 +70,7 @@ export interface KnowledgeRecordViewerProps {
   pagePath?: string
   /** Save (to My work): shows the Save action when given. */
   onSave?: (tag: string) => void
+  navigation?: ViewerNavigation
 }
 
 /** Fields that stand for the identity line, so the facts list does not repeat them. */
@@ -167,6 +173,7 @@ export function KnowledgeRecordViewer({
   feedbackCategory,
   pagePath,
   onSave,
+  navigation,
 }: KnowledgeRecordViewerProps) {
   const navigate = useNavigate()
   const ask = useAskAssistant()
@@ -243,6 +250,7 @@ export function KnowledgeRecordViewer({
       onClose={onClose}
       onAskAssistant={() => ask(extras?.assistantQuestion ?? record?.title ?? tag ?? '')}
       onSave={onSave}
+      navigation={navigation}
       onCopyLink={copyLink}
       onOpenRelated={(t) => (onOpenRelated ? onOpenRelated(t) : navigate(goPath(t)))}
       onEndorse={feedbackCategory ? feedback('endorse') : undefined}
