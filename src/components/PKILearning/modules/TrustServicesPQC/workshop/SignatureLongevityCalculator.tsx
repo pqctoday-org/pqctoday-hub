@@ -41,7 +41,7 @@ function ArchiveRenewalPractice() {
           {ARCHIVE_EXAMPLE.hashDeadline}. These are the sample archive’s policy dates.
         </p>
       </div>
-      <label className="flex min-h-11 items-center gap-2 text-sm">
+      <label className="flex min-h-touch items-center gap-2 text-sm">
         <input
           type="checkbox"
           checked={replaceHash}
@@ -59,7 +59,7 @@ function ArchiveRenewalPractice() {
               variant={renewalYear === year ? 'gradient' : 'outline'}
               aria-pressed={renewalYear === year}
               onClick={() => setRenewalYear(year)}
-              className="min-h-11"
+              className="min-h-touch"
             >
               {year}
             </Button>

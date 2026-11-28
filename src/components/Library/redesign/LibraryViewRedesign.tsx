@@ -1138,7 +1138,7 @@ export function LibraryViewRedesign({
         onChange={(e) => setFilterText(e.target.value)}
         placeholder={'Search — try "ML-KEM", "FIPS 203", or "hybrid TLS"'}
         aria-label="Advanced search"
-        className="min-h-[44px]"
+        className="min-h-touch"
       />
       <SemanticSearchHint
         mode={semantic.mode}

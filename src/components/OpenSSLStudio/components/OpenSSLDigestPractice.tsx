@@ -72,7 +72,7 @@ export function OpenSSLDigestPractice({
             disabled={isProcessing}
             spellCheck={false}
             autoComplete="off"
-            className="mt-1 block min-h-11 w-full rounded-md border border-border bg-background px-3 font-mono text-sm"
+            className="mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-3 font-mono text-sm"
           />
         </label>
         <div className="flex flex-wrap items-center gap-3">

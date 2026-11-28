@@ -200,7 +200,7 @@ export function MobileMyPathView({ persona }: MobileMyPathViewProps) {
                   type="button"
                   onClick={() => setPhaseExpanded(phaseKey, !expanded)}
                   aria-expanded={expanded}
-                  className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl px-3.5 py-3 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                  className="flex min-h-touch w-full items-center justify-between gap-2 rounded-xl px-3.5 py-3 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <ChevronDown

@@ -187,7 +187,7 @@ export function CertificateTlsExercise() {
               Required key exchange group
               {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
               <select
-                className="mt-1 block min-h-11 max-w-full rounded border border-border bg-background p-2"
+                className="mt-1 block min-h-touch max-w-full rounded border border-border bg-background p-2"
                 value={requiredGroup}
                 onChange={(event) => setRequiredGroup(event.target.value)}
               >

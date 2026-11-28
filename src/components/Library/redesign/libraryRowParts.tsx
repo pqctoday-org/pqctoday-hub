@@ -88,7 +88,7 @@ export function LibraryRowActions({
         aria-label={bookmarked ? 'Remove bookmark' : 'Add bookmark'}
         aria-pressed={bookmarked}
         onClick={() => onToggleBookmark(item.referenceId)}
-        className="h-auto px-1.5 py-1 max-md:min-h-[44px] max-md:min-w-[44px]"
+        className="h-auto px-1.5 py-1 max-md:min-h-touch max-md:min-w-touch"
       >
         <Bookmark
           size={15}
@@ -102,7 +102,7 @@ export function LibraryRowActions({
           target="_blank"
           rel="noopener noreferrer"
           title={source.description}
-          className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-bold text-primary-legible hover:underline max-md:min-h-[44px]"
+          className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-bold text-primary-legible hover:underline max-md:min-h-touch"
         >
           {source.compactLabel}
           <ExternalLink size={12} aria-hidden="true" />

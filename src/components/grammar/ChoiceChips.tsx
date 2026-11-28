@@ -86,7 +86,7 @@ export function ChoiceChips({
               title={o.title}
               data-testid={o.testId}
               className={cn(
-                'max-md:min-h-[44px] aria-checked:border-highlight-border aria-checked:bg-highlight aria-checked:text-heading',
+                'max-md:min-h-touch aria-checked:border-highlight-border aria-checked:bg-highlight aria-checked:text-heading',
                 disabled && 'opacity-60'
               )}
               onClick={() => onChange(o.value)}

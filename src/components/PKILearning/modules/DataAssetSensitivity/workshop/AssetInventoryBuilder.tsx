@@ -306,7 +306,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
               {COMPLIANCE_MANDATES.map((m) => (
                 <label
                   key={m.id}
-                  className="flex items-start gap-2 rounded px-1 py-1.5 cursor-pointer hover:bg-muted/30 max-md:min-h-[44px] max-md:items-center"
+                  className="flex items-start gap-2 rounded px-1 py-1.5 cursor-pointer hover:bg-muted/30 max-md:min-h-touch max-md:items-center"
                 >
                   <input
                     type="checkbox"

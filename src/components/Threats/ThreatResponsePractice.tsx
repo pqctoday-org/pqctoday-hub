@@ -23,7 +23,7 @@ export function ThreatResponsePractice({ threatId }: { threatId: string }) {
       </p>
       <Link
         to="/playground/hybrid-sigs"
-        className="inline-flex min-h-11 items-center font-semibold text-primary underline"
+        className="inline-flex min-h-touch items-center font-semibold text-primary underline"
       >
         Practice verifying both signature components
       </Link>

@@ -205,7 +205,7 @@ function ToolHeader({
         module ? (
           <Link
             to={module.to}
-            className="inline-flex min-h-[44px] items-center gap-1 type-small font-semibold text-primary-legible underline underline-offset-2"
+            className="inline-flex min-h-touch items-center gap-1 type-small font-semibold text-primary-legible underline underline-offset-2"
           >
             <GraduationCap className="h-4 w-4" aria-hidden="true" />
             Back to {module.title}

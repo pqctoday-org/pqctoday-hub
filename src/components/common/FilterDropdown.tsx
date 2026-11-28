@@ -463,7 +463,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
       aria-controls={isOpen ? listboxId : undefined}
       aria-label={ariaLabel ?? pill}
       className={clsx(
-        'inline-flex h-auto min-h-[32px] max-md:min-h-[44px] w-auto max-w-full items-center gap-1 rounded-full border-2 border-ink px-3.5 py-1 text-[12.5px] font-bold text-foreground',
+        'inline-flex h-auto min-h-[32px] max-md:min-h-touch w-auto max-w-full items-center gap-1 rounded-full border-2 border-ink px-3.5 py-1 text-[12.5px] font-bold text-foreground',
         'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary',
         pillChoice ? 'bg-highlight border-highlight-border' : 'bg-card hover:bg-muted/50'
       )}
@@ -503,7 +503,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
         'flex items-center gap-1 rounded-md transition-colors justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-primary text-foreground overflow-hidden',
         size === 'sm'
           ? 'h-7 px-2 py-0 text-sm font-medium min-w-0 w-auto bg-muted/40 hover:bg-muted/70'
-          : 'px-4 py-2 w-full min-w-[80px] md:min-w-[120px] min-h-[44px] gap-2 rounded-lg',
+          : 'px-4 py-2 w-full min-w-[80px] md:min-w-[120px] min-h-touch gap-2 rounded-lg',
         size !== 'sm' &&
           (variant === 'default' ? 'bg-muted/30 hover:bg-muted/50' : 'hover:bg-muted/50')
       )}

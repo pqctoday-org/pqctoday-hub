@@ -155,7 +155,7 @@ export function NextCards({ cards, className }: { cards: NextCard[]; className?:
   const inRouter = useInRouterContext()
   if (cards.length === 0) return null
   const cardClass =
-    'flex h-full min-h-[44px] flex-col gap-0.5 rounded-xl border border-border bg-card px-3 py-2 hover:border-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
+    'flex h-full min-h-touch flex-col gap-0.5 rounded-xl border border-border bg-card px-3 py-2 hover:border-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
   return (
     <ul
       data-slot-part="next-cards"
@@ -236,7 +236,7 @@ export function EngineBar({
         {status}
       </p>
       {extra}
-      <label className="flex min-h-[44px] items-center gap-2 type-small font-semibold">
+      <label className="flex min-h-touch items-center gap-2 type-small font-semibold">
         <input
           type="checkbox"
           role="switch"
@@ -1040,7 +1040,7 @@ export function CheckYourself({
             <label
               key={o.id}
               className={cn(
-                'flex min-h-[44px] cursor-pointer items-center gap-3 rounded-2xl border border-border px-3 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight',
+                'flex min-h-touch cursor-pointer items-center gap-3 rounded-2xl border border-border px-3 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight',
                 controller && checked && 'cursor-default',
                 controller && checked && right && 'border-chip-ok-border bg-chip-ok-bg',
                 controller &&
@@ -1372,7 +1372,7 @@ export function SeededFromLine({
               (inRouter ? (
                 <Link
                   to={needsDataHref}
-                  className="inline-flex items-center rounded-full max-md:min-h-[44px]"
+                  className="inline-flex items-center rounded-full max-md:min-h-touch"
                   data-seed-needs-data
                 >
                   {needsData}

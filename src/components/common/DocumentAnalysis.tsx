@@ -348,7 +348,7 @@ export const DocumentAnalysis = ({ enrichment, relatedLeaders }: DocumentAnalysi
       <Button
         variant="ghost"
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full h-auto min-h-[44px] md:min-h-0 items-center justify-between px-1 py-1.5"
+        className="flex w-full h-auto min-h-touch md:min-h-0 items-center justify-between px-1 py-1.5"
         aria-expanded={open}
       >
         <div className="flex items-center gap-2 font-semibold text-foreground text-sm">

@@ -359,7 +359,7 @@ export const TLSBasicsModule: React.FC = () => {
               markStepComplete(MODULE_ID, 'simulate')
               updateModuleProgress(MODULE_ID, { status: 'completed' })
             }}
-            className="px-6 py-3 min-h-[44px] font-bold rounded-lg transition-colors"
+            className="px-6 py-3 min-h-touch font-bold rounded-lg transition-colors"
           >
             Complete Module
           </Button>

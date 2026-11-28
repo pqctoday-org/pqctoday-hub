@@ -42,7 +42,7 @@ export function RouteRelated({ mobile }: { mobile: boolean }) {
           <li key={e.to}>
             <Link
               to={e.to}
-              className="flex min-h-[44px] items-start gap-2 rounded-2xl border border-border bg-card px-3 py-2 text-[12.5px] active:bg-muted"
+              className="flex min-h-touch items-start gap-2 rounded-2xl border border-border bg-card px-3 py-2 text-[12.5px] active:bg-muted"
             >
               <ArrowRight size={13} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
               <span className="min-w-0">

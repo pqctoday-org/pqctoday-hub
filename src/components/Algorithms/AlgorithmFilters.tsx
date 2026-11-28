@@ -166,7 +166,7 @@ function QuickViewSegmented({
           variant={active === id ? 'gradient' : 'ghost'}
           size="sm"
           onClick={() => onQuickView(id)}
-          className="min-h-[44px] md:min-h-0 md:h-7 gap-1 px-2 text-xs"
+          className="min-h-touch md:min-h-0 md:h-7 gap-1 px-2 text-xs"
           aria-pressed={active === id}
           title={title}
         >
@@ -276,7 +276,7 @@ export function AlgorithmFilters({
             size="sm"
             onClick={onToggleCnsaLens}
             aria-pressed={cnsaLens}
-            className="min-h-[44px] md:min-h-0 md:h-7 gap-1.5 px-2 text-xs"
+            className="min-h-touch md:min-h-0 md:h-7 gap-1.5 px-2 text-xs"
             title="Filter to the NSA CNSA 2.0 suite — ML-KEM-1024 / ML-DSA-87 required; SLH-DSA excluded"
           >
             <ShieldCheck size={13} aria-hidden="true" />
@@ -291,7 +291,7 @@ export function AlgorithmFilters({
             size="sm"
             onClick={onToggleResearchGapOnly}
             aria-pressed={researchGapOnly}
-            className="min-h-[44px] md:min-h-0 md:h-7 gap-1.5 px-2 text-xs"
+            className="min-h-touch md:min-h-0 md:h-7 gap-1.5 px-2 text-xs"
             title="Filter to algorithms with at least one 'Research needed' field"
           >
             <Lightbulb size={13} aria-hidden="true" />
@@ -307,7 +307,7 @@ export function AlgorithmFilters({
               onClearAll()
               searchInput.current?.focus()
             }}
-            className="min-h-[44px] md:min-h-0 md:h-7 gap-1 px-2 text-xs text-muted-foreground"
+            className="min-h-touch md:min-h-0 md:h-7 gap-1 px-2 text-xs text-muted-foreground"
           >
             <X size={12} aria-hidden="true" />
             Clear all
@@ -319,7 +319,7 @@ export function AlgorithmFilters({
           variant="ghost"
           size="sm"
           onClick={() => setAdvancedOpen((v) => !v)}
-          className="min-h-[44px] md:min-h-0 md:h-7 gap-1 px-2 text-xs text-muted-foreground"
+          className="min-h-touch md:min-h-0 md:h-7 gap-1 px-2 text-xs text-muted-foreground"
           aria-expanded={advancedOpen}
         >
           <SlidersHorizontal size={12} />

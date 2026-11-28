@@ -2280,7 +2280,7 @@ export function ForceClusterView() {
                     type="button"
                     onClick={() => focusNode(node.id)}
                     aria-current={node.id === selectedNodeId ? 'true' : undefined}
-                    className="h-auto min-h-11 justify-start whitespace-normal text-left"
+                    className="h-auto min-h-touch justify-start whitespace-normal text-left"
                   >
                     {node.label}
                   </Button>

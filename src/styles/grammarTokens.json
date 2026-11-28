@@ -180,5 +180,11 @@
       "phone": 16,
       "md": 14
     }
+  },
+  "sizes": {
+    "touch": {
+      "px": 44,
+      "note": "Touch target: h-touch, min-h-touch, w-touch, min-w-touch, size-touch. In px because the page's base text is 14 px, so h-11 (2.75rem) draws 38.5 px."
+    }
   }
 }

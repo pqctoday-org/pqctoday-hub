@@ -98,7 +98,7 @@ export function NiceCoveragePanel({
         aria-expanded={open}
         aria-controls={bodyId}
         onClick={() => setOpen((v) => !v)}
-        className="h-auto min-h-11 w-full justify-between gap-2 whitespace-normal px-3 py-2 text-left font-normal text-muted-foreground"
+        className="h-auto min-h-touch w-full justify-between gap-2 whitespace-normal px-3 py-2 text-left font-normal text-muted-foreground"
       >
         <span className="min-w-0">
           <span className="font-semibold text-foreground">NICE skills:</span> teaches{' '}

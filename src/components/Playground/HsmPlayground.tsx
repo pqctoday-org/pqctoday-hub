@@ -856,7 +856,7 @@ export const HsmPlayground = () => {
                   <label
                     key={mode}
                     title={phase === 'idle' ? undefined : ENGINE_LOCKED_HINT}
-                    className={`flex items-center gap-1 sm:gap-1.5 text-xs min-h-[44px] md:min-h-[36px] ${phase === 'idle' ? 'cursor-pointer hover:text-primary' : 'opacity-60 cursor-not-allowed'}`}
+                    className={`flex items-center gap-1 sm:gap-1.5 text-xs min-h-touch md:min-h-[36px] ${phase === 'idle' ? 'cursor-pointer hover:text-primary' : 'opacity-60 cursor-not-allowed'}`}
                   >
                     <input
                       type="radio"

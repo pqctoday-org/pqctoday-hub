@@ -75,7 +75,7 @@ export const SourcesContent = ({
                           href={source.primaryUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-foreground hover:text-primary font-medium inline-flex items-center gap-2 group max-md:min-h-[44px]"
+                          className="text-foreground hover:text-primary font-medium inline-flex items-center gap-2 group max-md:min-h-touch"
                         >
                           {source.sourceName}
                           <span className="sr-only"> (opens in new tab)</span>

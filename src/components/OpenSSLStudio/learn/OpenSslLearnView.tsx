@@ -106,7 +106,7 @@ function StepRow({
             type="button"
             onClick={onSelect}
             aria-current={selected ? 'true' : undefined}
-            className="min-h-[28px] text-left type-small font-semibold text-foreground max-md:min-h-[44px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+            className="min-h-[28px] text-left type-small font-semibold text-foreground max-md:min-h-touch focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
           >
             {index + 1}. {step.label}
           </button>

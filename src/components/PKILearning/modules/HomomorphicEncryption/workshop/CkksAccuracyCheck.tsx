@@ -90,7 +90,7 @@ export function CkksAccuracyCheck({ onComplete }: { onComplete: () => void }) {
               setResult(null)
               setError('')
             }}
-            className="w-full min-h-[44px] rounded-md border border-border bg-background px-2 text-sm"
+            className="w-full min-h-touch rounded-md border border-border bg-background px-2 text-sm"
           >
             <option value="cubic">Same cubic evaluated by CKKS</option>
             <option value="sigmoid">Exact sigmoid from the original model</option>

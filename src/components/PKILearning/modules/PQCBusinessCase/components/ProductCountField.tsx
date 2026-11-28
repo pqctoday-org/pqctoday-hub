@@ -98,7 +98,7 @@ export const ProductCountField: React.FC<ProductCountFieldProps> = ({
           variant="outline"
           type="button"
           onClick={onConfirm}
-          className="h-auto min-h-11 py-2"
+          className="h-auto min-h-touch py-2"
         >
           Use {value.toLocaleString('en-US')} as my count
         </Button>

@@ -41,7 +41,7 @@ export interface ForYouLineProps {
 export function ForYouLine({ roleName, content, className }: ForYouLineProps) {
   return (
     <details className={cn('type-small', className)} data-for-you>
-      <summary className="cursor-pointer min-h-[24px] list-none truncate text-muted-foreground max-md:min-h-[44px] max-md:leading-[44px] [&::-webkit-details-marker]:hidden">
+      <summary className="cursor-pointer min-h-[24px] list-none truncate text-muted-foreground max-md:min-h-touch max-md:leading-[44px] [&::-webkit-details-marker]:hidden">
         For you, {roleName}:{' '}
         <b className="text-primary">
           what this means <span aria-hidden="true">▸</span>
@@ -315,7 +315,7 @@ export function PageTabBar({
             className={cn(
               // The board's tab: 13 px, 800, 39 px high (44 px on a phone); the chosen tab is ink text
               // over a 3 px violet underline, the others are the secondary text colour.
-              'min-h-[39px] shrink-0 whitespace-nowrap px-3 py-2 font-sans text-[13px] font-extrabold leading-tight max-md:min-h-[44px] border-b-[3px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+              'min-h-[39px] shrink-0 whitespace-nowrap px-3 py-2 font-sans text-[13px] font-extrabold leading-tight max-md:min-h-touch border-b-[3px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
               selected
                 ? 'border-highlight-border text-foreground'
                 : 'border-transparent text-fg2 hover:text-foreground'
@@ -629,7 +629,7 @@ export function FilterRow({
             {...search.dataAttrs}
             className={cn(
               search.placeholder ? 'w-[220px]' : 'w-[160px]',
-              'min-h-[32px] max-md:min-h-[44px] max-md:w-full max-md:text-base rounded-full border-2 border-ink bg-card pl-8 pr-3 type-small font-semibold'
+              'min-h-[32px] max-md:min-h-touch max-md:w-full max-md:text-base rounded-full border-2 border-ink bg-card pl-8 pr-3 type-small font-semibold'
             )}
           />
         </div>
@@ -776,7 +776,7 @@ export function RecordRow({
         tone={selected && !own ? 'highlight' : 'default'}
         padding="none"
         className={cn(
-          'flex min-h-[44px] cursor-pointer items-center gap-2.5 px-3 py-2',
+          'flex min-h-touch cursor-pointer items-center gap-2.5 px-3 py-2',
           !!progress?.length && 'max-sm:flex-wrap',
           selected && !own && 'border-2',
           own && 'min-w-0 flex-1 border-0 bg-transparent',
@@ -885,7 +885,7 @@ export function RecordRow({
               aria-label={`${expanded ? 'Hide' : 'Show'} details of ${title}`}
               onClick={() => setExpanded((v) => !v)}
               data-row-expand
-              className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-full text-primary-legible hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-[44px] max-md:min-w-[44px]"
+              className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-full text-primary-legible hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-touch max-md:min-w-touch"
             >
               <ChevronRight
                 size={16}

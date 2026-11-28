@@ -281,7 +281,7 @@ export function MyWorkPanel({
               {/* eslint-disable-next-line no-restricted-syntax -- FilterDropdown opens a portal menu; this short inline choice is better as the native control */}
               <select
                 id={`${uid}-file-${o.id}`}
-                className="min-h-[44px] rounded-full border-2 border-ink bg-card px-3 text-sm text-card-foreground"
+                className="min-h-touch rounded-full border-2 border-ink bg-card px-3 text-sm text-card-foreground"
                 value={
                   o.objectiveId && objectives.some((x) => x.id === o.objectiveId)
                     ? o.objectiveId

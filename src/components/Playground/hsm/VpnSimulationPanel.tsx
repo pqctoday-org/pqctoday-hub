@@ -3591,7 +3591,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                   {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserves <label> association, combobox role, and selectOption() test semantics */}
                   <select
                     value={responderKemSize ?? 'match'}
-                    className="min-h-[44px] max-w-full rounded-md border border-border bg-background px-2"
+                    className="min-h-touch max-w-full rounded-md border border-border bg-background px-2"
                     onChange={(event) => {
                       const value = Number(event.target.value)
                       handleReset()

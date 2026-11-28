@@ -1242,7 +1242,7 @@ export function KmipPlaygroundView() {
                   variant="ghost"
                   aria-pressed={mode === m}
                   onClick={() => chooseMode(m)}
-                  className={`min-h-[44px] md:min-h-0 md:h-7 px-3 text-xs capitalize rounded-md ${
+                  className={`min-h-touch md:min-h-0 md:h-7 px-3 text-xs capitalize rounded-md ${
                     mode === m
                       ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground'
                       : 'text-muted-foreground'

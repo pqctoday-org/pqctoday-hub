@@ -134,7 +134,7 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
               setActiveTab(tab)
               setShowScenarios(false)
             }}
-            className={`flex-1 px-3 py-2 rounded-md text-sm font-medium transition-colors min-h-[44px] ${
+            className={`flex-1 px-3 py-2 rounded-md text-sm font-medium transition-colors min-h-touch ${
               activeTab === tab
                 ? 'bg-primary text-primary-foreground'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'

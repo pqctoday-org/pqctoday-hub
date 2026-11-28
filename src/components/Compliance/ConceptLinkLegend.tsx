@@ -75,7 +75,7 @@ export function ConceptLinkLegend({ types }: ConceptLinkLegendProps) {
       <details>
         <summary
           id={titleId}
-          className="min-h-11 cursor-pointer select-none px-4 py-3 text-sm font-semibold"
+          className="min-h-touch cursor-pointer select-none px-4 py-3 text-sm font-semibold"
         >
           What the links mean
         </summary>

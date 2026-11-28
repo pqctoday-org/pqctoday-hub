@@ -47,7 +47,7 @@ export function FacetPill({
       pressed={pressed}
       onClick={() => onToggle(!pressed)}
       className={cn(
-        'max-md:min-h-[44px]',
+        'max-md:min-h-touch',
         block && 'w-full justify-between text-left',
         disabled && 'opacity-60',
         className

@@ -44,7 +44,7 @@ export function PatentRowActions({ patent }: { patent: PatentItem }) {
       rel="noopener noreferrer"
       title="Open on Google Patents"
       aria-label="Open on Google Patents"
-      className="inline-flex items-center rounded-md px-1.5 py-1 text-primary-legible hover:underline max-md:min-h-[44px] max-md:min-w-[44px] max-md:justify-center"
+      className="inline-flex items-center rounded-md px-1.5 py-1 text-primary-legible hover:underline max-md:min-h-touch max-md:min-w-touch max-md:justify-center"
     >
       <ExternalLink size={14} aria-hidden="true" />
     </a>

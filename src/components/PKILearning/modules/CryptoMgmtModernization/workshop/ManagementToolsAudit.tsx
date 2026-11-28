@@ -528,7 +528,7 @@ export const ManagementToolsAudit: React.FC = () => {
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="mt-2 min-h-11 max-w-full whitespace-normal text-left"
+                      className="mt-2 min-h-touch max-w-full whitespace-normal text-left"
                       onClick={() => updateCounts(tool.id, { active: !counts.active })}
                     >
                       {counts.active ? 'Use estimate slider' : 'Enter inventory counts'}

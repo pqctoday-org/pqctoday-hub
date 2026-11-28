@@ -131,7 +131,7 @@ export function PairedSlider({
             <span>{end(max)}</span>
           </div>
         </div>
-        <div className="flex min-h-[44px] w-36 shrink-0 items-center gap-1 rounded-full border-2 border-ink bg-card px-3 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ring focus-within:outline-solid">
+        <div className="flex min-h-touch w-36 shrink-0 items-center gap-1 rounded-full border-2 border-ink bg-card px-3 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ring focus-within:outline-solid">
           {prefix && <span className="type-small text-muted-foreground">{prefix}</span>}
           <input
             id={`${id}-number`}
@@ -331,7 +331,7 @@ export function SwitchField({
       htmlFor={id}
       data-field="switch"
       className={cn(
-        'inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-[13px] font-semibold',
+        'inline-flex min-h-touch cursor-pointer items-center gap-2 text-[13px] font-semibold',
         disabled && 'cursor-not-allowed opacity-50',
         className
       )}

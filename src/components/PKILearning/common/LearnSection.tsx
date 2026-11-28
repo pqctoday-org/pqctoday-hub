@@ -335,7 +335,7 @@ export const LearnSection: React.FC<LearnSectionProps> = ({
       <Button
         variant="ghost"
         onClick={() => setUserToggled(!isOpen)}
-        className="flex h-auto min-h-[44px] w-full items-center justify-between gap-3 px-0 py-2 text-left"
+        className="flex h-auto min-h-touch w-full items-center justify-between gap-3 px-0 py-2 text-left"
         aria-expanded={isOpen}
       >
         {/* The section's title is the page's section heading (teal, Fredoka). The labels sit after it

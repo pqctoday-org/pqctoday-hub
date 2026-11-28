@@ -127,7 +127,7 @@ export function MobileModuleShell({
       {workshopSearchHref && (
         <Link
           to={workshopSearchHref}
-          className="inline-flex min-h-11 items-center text-sm text-primary underline"
+          className="inline-flex min-h-touch items-center text-sm text-primary underline"
         >
           Back to workshop search
         </Link>

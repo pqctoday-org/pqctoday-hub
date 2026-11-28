@@ -74,7 +74,7 @@ export function TimelineMilestoneComparison({ bare = false }: { bare?: boolean }
                     {/* eslint-disable-next-line no-restricted-syntax -- Native <select> is required for country <optgroup> grouping, focus ref, and combobox/selectOption semantics */}
                     <select
                       ref={key === 'milestoneA' ? firstSelect : undefined}
-                      className="block min-h-11 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm"
+                      className="block min-h-touch w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm"
                       value={selectedKey}
                       onChange={(change) => setMilestone(key, change.target.value)}
                     >
@@ -148,7 +148,7 @@ export function TimelineMilestoneComparison({ bare = false }: { bare?: boolean }
             <Button
               type="button"
               variant="outline"
-              className="mt-3 min-h-11"
+              className="mt-3 min-h-touch"
               onClick={() => {
                 setParams(
                   (previous) => {

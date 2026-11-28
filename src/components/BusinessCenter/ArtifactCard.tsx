@@ -116,7 +116,7 @@ export function ArtifactCard({ document, onView, onEdit, onDelete, onRename }: A
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0 max-md:h-11 max-md:w-11"
+          className="h-7 w-7 p-0 max-md:h-touch max-md:w-touch"
           onClick={() => onView(document)}
           data-workshop-target={`business-artifact-${document.type}-view`}
           aria-label="View artifact"
@@ -126,7 +126,7 @@ export function ArtifactCard({ document, onView, onEdit, onDelete, onRename }: A
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0 max-md:h-11 max-md:w-11"
+          className="h-7 w-7 p-0 max-md:h-touch max-md:w-touch"
           onClick={() => onEdit(document)}
         >
           <Pencil size={14} />
@@ -134,7 +134,7 @@ export function ArtifactCard({ document, onView, onEdit, onDelete, onRename }: A
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0 max-md:h-11 max-md:w-11 text-destructive hover:text-destructive"
+          className="h-7 w-7 p-0 max-md:h-touch max-md:w-touch text-destructive hover:text-destructive"
           onClick={() => onDelete(document)}
         >
           <Trash2 size={14} />

@@ -287,14 +287,14 @@ export function MobileWorkshopDock() {
             variant="outline"
             disabled={!prevStep}
             onClick={() => prevStep && goToStep(prevStep)}
-            className="h-11 shrink-0 rounded-[10px] border-border px-3 text-[12.5px] font-bold text-foreground"
+            className="h-touch shrink-0 rounded-[10px] border-border px-3 text-[12.5px] font-bold text-foreground"
           >
             Back
           </Button>
           <Button
             type="button"
             onClick={handleTakeMeThere}
-            className="h-11 flex-1 items-center justify-center gap-1 rounded-[10px] bg-primary text-[12.5px] font-bold text-primary-foreground"
+            className="h-touch flex-1 items-center justify-center gap-1 rounded-[10px] bg-primary text-[12.5px] font-bold text-primary-foreground"
           >
             Take me there
             <ChevronRight size={14} aria-hidden="true" />
@@ -303,7 +303,7 @@ export function MobileWorkshopDock() {
             type="button"
             disabled={!nextStep}
             onClick={() => nextStep && goToStep(nextStep)}
-            className="h-11 shrink-0 rounded-[10px] bg-primary text-[12.5px] font-bold text-primary-foreground"
+            className="h-touch shrink-0 rounded-[10px] bg-primary text-[12.5px] font-bold text-primary-foreground"
           >
             Next
           </Button>

@@ -105,7 +105,7 @@ export function FrameworkRowActions({
         aria-label={saved ? 'Remove from My Frameworks' : 'Add to My Frameworks'}
         aria-pressed={saved}
         onClick={() => onToggleSaved(framework.id)}
-        className="h-auto px-1.5 py-1 max-md:min-h-[44px] max-md:min-w-[44px]"
+        className="h-auto px-1.5 py-1 max-md:min-h-touch max-md:min-w-touch"
       >
         <Bookmark
           size={15}
@@ -119,7 +119,7 @@ export function FrameworkRowActions({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Site: ${framework.label}`}
-          className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-bold text-primary-legible hover:underline max-md:min-h-[44px]"
+          className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-bold text-primary-legible hover:underline max-md:min-h-touch"
         >
           Site
           <ExternalLink size={12} aria-hidden="true" />

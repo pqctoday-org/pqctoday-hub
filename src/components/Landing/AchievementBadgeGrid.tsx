@@ -59,7 +59,7 @@ function CategoryInfoButton({ category }: { category: AchievementCategory }) {
         variant="ghost"
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="min-h-[44px] min-w-[44px] flex items-center justify-center -m-4 p-4 text-muted-foreground/50 hover:text-primary transition-colors"
+        className="min-h-touch min-w-touch flex items-center justify-center -m-4 p-4 text-muted-foreground/50 hover:text-primary transition-colors"
         aria-label={`How to earn ${CATEGORY_LABELS[category]} badges`}
       >
         <Info size={10} />

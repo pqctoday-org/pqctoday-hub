@@ -59,7 +59,7 @@ function Group({ group }: { group: FacetColumnGroup }) {
         aria-expanded={open}
         aria-controls={bodyId}
         onClick={() => setOpen((o) => !o)}
-        className="type-eyebrow flex min-h-[32px] max-md:min-h-[44px] w-full items-center justify-between gap-2 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+        className="type-eyebrow flex min-h-[32px] max-md:min-h-touch w-full items-center justify-between gap-2 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
       >
         {group.title}
         <ChevronDown

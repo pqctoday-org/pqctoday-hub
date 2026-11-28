@@ -699,7 +699,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
           <Button
             type="button"
             variant="outline"
-            className="min-h-11"
+            className="min-h-touch"
             disabled={!consequenceReady}
             onClick={() =>
               setConfirmedConsequenceScope(consequenceIncluded ? null : consequenceScope)

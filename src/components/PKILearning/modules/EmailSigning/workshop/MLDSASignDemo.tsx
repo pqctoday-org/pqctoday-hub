@@ -515,7 +515,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
                     a.click()
                     URL.revokeObjectURL(url)
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-lg border border-border bg-muted/20 hover:bg-muted/40 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-touch rounded-lg border border-border bg-muted/20 hover:bg-muted/40 transition-colors"
                   aria-label="Download signed.p7m"
                 >
                   <Lock size={13} className="text-muted-foreground" />

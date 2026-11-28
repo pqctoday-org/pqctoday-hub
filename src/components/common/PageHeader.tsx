@@ -154,7 +154,7 @@ export const PageHeader = ({
                 onClick={() => setMobileMenuOpen((p) => !p)}
                 aria-label="More actions"
                 aria-expanded={mobileMenuOpen}
-                className="min-h-[44px] min-w-[44px] p-0"
+                className="min-h-touch min-w-touch p-0"
               >
                 <MoreHorizontal size={20} />
               </Button>

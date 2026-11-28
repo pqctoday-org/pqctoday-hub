@@ -250,7 +250,7 @@ export function LanesChart({
           {/* Phone: one row per lane with its count; a tap chooses the row. */}
           <ul className="flex flex-col gap-2 md:hidden" aria-label={`${rowWord} rows`}>
             {shown.map((row) => {
-              const rowClass = 'flex min-h-[44px] w-full items-center gap-2.5 px-3 py-2 text-left'
+              const rowClass = 'flex min-h-touch w-full items-center gap-2.5 px-3 py-2 text-left'
               const inner = (
                 <>
                   <Chip family="category" word="Lane" />

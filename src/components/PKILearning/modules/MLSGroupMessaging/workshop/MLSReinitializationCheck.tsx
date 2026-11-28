@@ -11,7 +11,7 @@ const formatSuiteOption = ({ id, label }: (typeof SUITES)[number]) => (
   </option>
 )
 const selectClass =
-  'block min-h-11 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm'
+  'block min-h-touch w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm'
 
 export function MLSReinitializationCheck() {
   const id = useId()
@@ -48,7 +48,7 @@ export function MLSReinitializationCheck() {
             {SUITES.map(formatSuiteOption)}
           </select>
         </label>
-        <label className="flex min-h-11 items-center gap-2 text-sm">
+        <label className="flex min-h-touch items-center gap-2 text-sm">
           <input
             type="checkbox"
             checked={requirePqSignatures}

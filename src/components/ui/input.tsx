@@ -7,8 +7,8 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   error?: string
 }
 
-// The page's base text is 14 px, so a rem height (`h-11`) draws 38.5 px: the phone height is
-// stated in px so the field keeps a 44 px touch target.
+// The phone height is the grammar's touch size (`h-touch`, 44 px). The page's base text is 14 px,
+// so a rem height such as `h-11` would draw 38.5 px.
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, error, ...props }, ref) => {
     const errorId = error ? `${props.id ?? props.name ?? 'input'}-error` : undefined
@@ -17,7 +17,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         <input
           type={type}
           className={cn(
-            `flex h-[44px] md:h-10 w-full rounded-2xl border-2 bg-card px-4 py-2 text-sm text-foreground file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`,
+            `flex h-touch md:h-10 w-full rounded-2xl border-2 bg-card px-4 py-2 text-sm text-foreground file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`,
             error ? 'border-destructive' : 'border-ink',
             className
           )}

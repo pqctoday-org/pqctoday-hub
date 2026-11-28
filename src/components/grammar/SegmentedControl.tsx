@@ -95,7 +95,7 @@ export function SegmentedControl({
               e.preventDefault()
             }}
             className={cn(
-              'inline-flex items-center justify-center gap-1.5 font-bold transition-colors max-md:min-h-[44px] disabled:cursor-not-allowed disabled:opacity-50',
+              'inline-flex items-center justify-center gap-1.5 font-bold transition-colors max-md:min-h-touch disabled:cursor-not-allowed disabled:opacity-50',
               tool
                 ? 'min-h-[30px] px-3 py-1 text-[12px]'
                 : 'min-h-[34px] border-r border-border px-[11px] py-1.5 text-[12.5px] last:border-r-0',

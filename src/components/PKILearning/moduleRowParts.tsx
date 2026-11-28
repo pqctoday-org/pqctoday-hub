@@ -114,7 +114,7 @@ export function moduleRichRow(
           aria-label={saved ? 'Remove from My Learn' : 'Add to My Learn'}
           aria-pressed={saved}
           onClick={() => onToggleSaved(moduleId)}
-          className="h-auto px-1.5 py-1 max-md:min-h-[44px] max-md:min-w-[44px]"
+          className="h-auto px-1.5 py-1 max-md:min-h-touch max-md:min-w-touch"
         >
           <Bookmark
             size={15}

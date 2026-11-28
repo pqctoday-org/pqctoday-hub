@@ -312,7 +312,7 @@ describe('Quiz "Show questions for all roles" (phone)', () => {
     renderQuiz(`/learn/quiz?category=${pair.category}`)
     const button = screen.getByRole('button', { name: SHOW_ALL })
     expect(button.className).toContain('whitespace-normal')
-    expect(button.className).toContain('min-h-11')
+    expect(button.className).toContain('min-h-touch')
   })
 
   it('a long topic first offers the length choice and repeats that these are all roles', () => {

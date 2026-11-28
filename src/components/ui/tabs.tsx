@@ -267,7 +267,7 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
             : undefined
         }
         className={cn(
-          `inline-flex items-center justify-center whitespace-nowrap shrink-0 rounded-full px-3 py-1.5 text-sm font-bold transition-colors disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-highlight data-[state=active]:text-heading data-[state=active]:shadow-[inset_0_0_0_2px_hsl(var(--highlight-border))] min-h-[44px] md:min-h-0 ${focusRing}`,
+          `inline-flex items-center justify-center whitespace-nowrap shrink-0 rounded-full px-3 py-1.5 text-sm font-bold transition-colors disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-highlight data-[state=active]:text-heading data-[state=active]:shadow-[inset_0_0_0_2px_hsl(var(--highlight-border))] min-h-touch md:min-h-0 ${focusRing}`,
           className
         )}
         data-state={isActive ? 'active' : 'inactive'}

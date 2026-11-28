@@ -37,7 +37,7 @@ describe('MobileGuidedRoutingView — choosing where to start', () => {
     expect(buttons.map((b) => b.textContent)).toEqual(START_BRANCHES.map((b) => b.question))
     for (const button of buttons) {
       expect(button).toHaveClass('w-full')
-      expect(button).toHaveClass('min-h-[44px]') // the role button's height
+      expect(button).toHaveClass('min-h-touch') // the role button's height
       expect(button).toHaveClass('whitespace-normal') // long statements wrap instead of overflowing
     }
   })
@@ -71,7 +71,7 @@ describe('MobileGuidedRoutingView — choosing where to start', () => {
     await user.click(choice(START_BRANCHES[0].question))
     const start = screen.getByRole('button', { name: START_BRANCHES[0].cta })
     expect(start).toHaveClass('w-full')
-    expect(start).toHaveClass('min-h-[44px]')
+    expect(start).toHaveClass('min-h-touch')
   })
 
   it('"Back to all paths" returns to the six statements and puts focus on the one just chosen', async () => {

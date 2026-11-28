@@ -44,7 +44,7 @@ export function CloudKmsRadioGroup<T extends string>({
             <label
               key={o.value}
               className={cn(
-                'flex min-h-[44px] max-w-full cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm',
+                'flex min-h-touch max-w-full cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm',
                 'focus-within:ring-2 focus-within:ring-primary',
                 checked
                   ? 'border-primary bg-primary/10 font-semibold text-foreground'

@@ -581,7 +581,7 @@ export interface StatTilesProps extends BlockBase {
 
 /** The whole tile as a control (a filtering button or a link to another page). */
 const tileControlClass =
-  'flex min-h-[44px] w-full flex-col items-start gap-0 rounded-2xl border-2 border-ink bg-card px-3.5 py-2.5 text-left max-md:px-2 max-md:py-1.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight'
+  'flex min-h-touch w-full flex-col items-start gap-0 rounded-2xl border-2 border-ink bg-card px-3.5 py-2.5 text-left max-md:px-2 max-md:py-1.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight'
 
 /** 4 across (or `columns`); on a phone one row of 4 (3 across when more), number and label only. */
 const TILE_COLUMNS = {
@@ -1086,7 +1086,7 @@ export function CardGrid({ cards, columns, ...frame }: CardGridProps) {
                   aria-pressed={c.bookmark.pressed}
                   onClick={c.bookmark.onToggle}
                   data-card-bookmark
-                  className="-mr-1 -mt-1 shrink-0 px-2 max-md:min-h-[44px] max-md:min-w-[44px]"
+                  className="-mr-1 -mt-1 shrink-0 px-2 max-md:min-h-touch max-md:min-w-touch"
                 >
                   <Bookmark
                     className={cn('h-4 w-4', c.bookmark.pressed && 'fill-current')}
@@ -1184,7 +1184,7 @@ export function AccordionGroup({
                   aria-controls={panelId}
                   onClick={() => setOpenId(open ? null : it.id)}
                   className={cn(
-                    'flex min-h-[44px] w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-[13.5px] font-bold transition-colors hover:bg-muted-strong/60 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid',
+                    'flex min-h-touch w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-[13.5px] font-bold transition-colors hover:bg-muted-strong/60 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid',
                     open && 'bg-highlight'
                   )}
                 >
@@ -1539,7 +1539,7 @@ export function WizardOptions({
       {options.map((o) => (
         <label
           key={o.value}
-          className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-[20px] border-2 border-border bg-card px-3.5 py-2 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-solid"
+          className="flex min-h-touch cursor-pointer items-start gap-3 rounded-[20px] border-2 border-border bg-card px-3.5 py-2 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-solid"
         >
           <input
             ref={o.inputRef}
@@ -1836,7 +1836,7 @@ export function ContentsNav({
   return (
     <nav aria-label={label} className="md:sticky md:top-4 md:self-start">
       <details className="md:hidden" open={startOpen}>
-        <summary className="flex min-h-[44px] cursor-pointer list-none items-center rounded-full border-2 border-ink bg-card px-4 type-button [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-touch cursor-pointer list-none items-center rounded-full border-2 border-ink bg-card px-4 type-button [&::-webkit-details-marker]:hidden">
           Contents
         </summary>
         <div className="pt-2">{card}</div>
@@ -2121,8 +2121,8 @@ export function StepStrip({
           const cls = cn(
             'flex items-center gap-1.5 border-2 px-3',
             vertical
-              ? 'min-h-[44px] w-full rounded-2xl py-1.5'
-              : 'min-h-[30px] rounded-full py-0.5 max-md:min-h-[44px]',
+              ? 'min-h-touch w-full rounded-2xl py-1.5'
+              : 'min-h-[30px] rounded-full py-0.5 max-md:min-h-touch',
             current
               ? 'border-highlight-border bg-highlight'
               : done

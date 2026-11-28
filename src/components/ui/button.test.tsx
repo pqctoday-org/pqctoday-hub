@@ -37,7 +37,7 @@ describe('Button', () => {
   it.each([
     ['sm', 'px-3'],
     ['lg', 'px-8'],
-    ['icon', 'w-11'],
+    ['icon', 'w-touch'],
   ] as const)('size=%s applies its sizing class', (size, token) => {
     render(<Button size={size}>s</Button>)
     expect(screen.getByRole('button').className).toContain(token)
@@ -97,7 +97,7 @@ describe('Button grammar roles', () => {
     )
     const [p, q] = screen.getAllByRole('button')
     expect(p.className).toContain('bg-primary')
-    expect(p.className).toContain('min-h-[44px]')
+    expect(p.className).toContain('min-h-touch')
     expect(q.className).toContain('underline')
     expect(q.className).toContain('min-h-[36px]')
   })

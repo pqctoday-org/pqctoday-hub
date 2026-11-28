@@ -2011,7 +2011,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                       min={0}
                       value={minimumSequence}
                       onChange={(event) => setMinimumSequence(event.target.value)}
-                      className="min-h-[44px] w-24 rounded border border-border bg-background px-2"
+                      className="min-h-touch w-24 rounded border border-border bg-background px-2"
                     />
                   </label>
                   <p role="status" aria-label="Sample rollback decision" className="text-xs">

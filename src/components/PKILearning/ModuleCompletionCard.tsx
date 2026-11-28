@@ -164,7 +164,7 @@ export function ModuleCompletionCard({
               type="button"
               variant="gradient"
               onClick={onNext}
-              className="flex h-auto min-h-11 w-full min-w-0 items-center justify-center gap-1.5 whitespace-normal"
+              className="flex h-auto min-h-touch w-full min-w-0 items-center justify-center gap-1.5 whitespace-normal"
             >
               <span className="min-w-0 break-words">Next: {nextLabel}</span>
               <ArrowRight size={15} className="shrink-0" />

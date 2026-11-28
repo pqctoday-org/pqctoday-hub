@@ -165,7 +165,7 @@ export function RecordViewer({
     >
       <RoleButton
         dense
-        className="max-md:min-h-[44px]"
+        className="max-md:min-h-touch"
         emphasis="primary"
         onClick={() => onCopyLink(R.tag)}
       >
@@ -175,7 +175,7 @@ export function RecordViewer({
       {onSave && (
         <RoleButton
           dense
-          className="max-md:min-h-[44px]"
+          className="max-md:min-h-touch"
           aria-pressed={saved ?? R.saved}
           onClick={() => onSave(R.tag)}
         >
@@ -185,7 +185,7 @@ export function RecordViewer({
       )}
       <RoleButton
         dense
-        className="max-md:min-h-[44px]"
+        className="max-md:min-h-touch"
         onClick={() => {
           onAskAssistant(R.tag)
           // One right panel: the Assistant takes the viewer's place and offers the way back.
@@ -203,7 +203,7 @@ export function RecordViewer({
         <div className="relative">
           <RoleButton
             dense
-            className="max-md:min-h-[44px]"
+            className="max-md:min-h-touch"
             aria-haspopup="menu"
             aria-expanded={menu}
             aria-label="More actions"
@@ -266,7 +266,7 @@ export function RecordViewer({
           <RoleButton
             emphasis="quiet"
             dense
-            className="-mt-1.5 shrink-0 px-2 max-md:min-h-[44px] md:hidden"
+            className="-mt-1.5 shrink-0 px-2 max-md:min-h-touch md:hidden"
             onClick={() => setExpanded((v) => !v)}
             aria-pressed={expanded}
           >
@@ -275,7 +275,7 @@ export function RecordViewer({
           <RoleButton
             emphasis="quiet"
             dense
-            className="-mr-2 -mt-1.5 shrink-0 px-2 max-md:min-h-[44px]"
+            className="-mr-2 -mt-1.5 shrink-0 px-2 max-md:min-h-touch"
             onClick={onClose}
           >
             <X size={16} aria-hidden="true" />
@@ -290,7 +290,7 @@ export function RecordViewer({
               aria-label={`Previous ${navigation.noun}`}
               disabled={!navigation.onPrevious}
               onClick={navigation.onPrevious}
-              className="max-md:min-h-11 max-md:min-w-11"
+              className="max-md:min-h-touch max-md:min-w-touch"
             >
               <ChevronLeft size={16} aria-hidden="true" />
             </RoleButton>
@@ -303,7 +303,7 @@ export function RecordViewer({
               aria-label={`Next ${navigation.noun}`}
               disabled={!navigation.onNext}
               onClick={navigation.onNext}
-              className="max-md:min-h-11 max-md:min-w-11"
+              className="max-md:min-h-touch max-md:min-w-touch"
             >
               <ChevronRight size={16} aria-hidden="true" />
             </RoleButton>

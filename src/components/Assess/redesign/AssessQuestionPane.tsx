@@ -120,7 +120,7 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
                 <Button
                   variant="ghost"
                   onClick={() => setInfoOpen(true)}
-                  className="h-auto min-h-[44px] min-w-[44px] shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                  className="h-auto min-h-touch min-w-touch shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary"
                   aria-label="How this step is personalized"
                   title="How this step is personalized"
                 >

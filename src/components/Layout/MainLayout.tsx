@@ -1020,7 +1020,7 @@ export const MainLayout = () => {
                 variant="ghost"
                 type="button"
                 onClick={() => setAirplaneMode(!airplaneMode)}
-                className="lg:hidden flex-shrink-0 flex items-center gap-1.5 min-h-[44px] min-w-[44px]"
+                className="lg:hidden flex-shrink-0 flex items-center gap-1.5 min-h-touch min-w-touch"
                 aria-label={
                   airplaneMode ? 'Airplane Mode on — tap to go online' : 'Toggle Airplane Mode'
                 }
@@ -1168,7 +1168,7 @@ export const MainLayout = () => {
                         className={({ isActive }) =>
                           cn(
                             buttonVariants({ variant: 'ghost', size: 'sm' }),
-                            'flex-1 flex-col items-center justify-center gap-0 px-2 min-h-[44px]',
+                            'flex-1 flex-col items-center justify-center gap-0 px-2 min-h-touch',
                             isActive
                               ? 'bg-primary/10 text-foreground border border-primary/20'
                               : 'text-muted-foreground hover:text-foreground'
@@ -1197,8 +1197,8 @@ export const MainLayout = () => {
                         title={`More pages (${mobileSheetAllPaths.length})`}
                         className={
                           isMoreActive
-                            ? 'relative bg-primary/10 text-foreground border border-primary/20 px-1 min-h-[44px] flex-col items-center gap-0'
-                            : 'relative text-muted-foreground hover:text-foreground px-1 min-h-[44px] flex-col items-center gap-0'
+                            ? 'relative bg-primary/10 text-foreground border border-primary/20 px-1 min-h-touch flex-col items-center gap-0'
+                            : 'relative text-muted-foreground hover:text-foreground px-1 min-h-touch flex-col items-center gap-0'
                         }
                       >
                         <span className="relative">
@@ -1271,7 +1271,7 @@ export const MainLayout = () => {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="min-h-[44px] min-w-[44px] p-0"
+                  className="min-h-touch min-w-touch p-0"
                   onClick={() => setMoreMenuOpen(false)}
                   aria-label="Close menu"
                 >
@@ -1297,7 +1297,7 @@ export const MainLayout = () => {
                         className={({ isActive }) =>
                           cn(
                             buttonVariants({ variant: 'ghost' }),
-                            'w-full min-h-[44px] justify-start gap-2',
+                            'w-full min-h-touch justify-start gap-2',
                             isActive
                               ? 'bg-primary/10 text-foreground border border-primary/20'
                               : 'text-muted-foreground hover:text-foreground'
@@ -1333,7 +1333,7 @@ export const MainLayout = () => {
                         className={({ isActive }) =>
                           cn(
                             buttonVariants({ variant: 'ghost' }),
-                            'w-full min-h-[44px] justify-start gap-2 text-xs',
+                            'w-full min-h-touch justify-start gap-2 text-xs',
                             isActive
                               ? 'text-foreground'
                               : 'text-muted-foreground hover:text-foreground'
