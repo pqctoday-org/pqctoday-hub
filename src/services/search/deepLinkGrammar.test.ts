@@ -81,6 +81,10 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'deadlines',
     'gsort',
     'gdir',
+    'milestoneA',
+    'milestoneB',
+    'sort',
+    'view',
   ],
   '/algorithms': [
     'tab',
@@ -169,7 +173,7 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'q',
     'sort',
     'mode',
-    'all',
+    'curated',
     'layer',
     'open',
     'view',
@@ -206,6 +210,8 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'lq',
     'open',
     'pillar',
+    'list',
+    'prefs',
   ],
   '/migrate': [
     'tab',
