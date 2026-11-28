@@ -136,13 +136,15 @@ for (const model of modelStarts) {
     const exports = page.locator('[data-slot-part="export-bar"]')
     await expect(exports.first().getByRole('button', { name: 'Save', exact: true })).toBeDisabled()
     const input =
-      model.slug === 'skills-team-plan'
-        ? page.getByRole('spinbutton', { name: 'Estate-size estimate', exact: true })
-        : model.slug === 'infra-modernization-planner'
-          ? page.getByRole('spinbutton', { name: 'Root CA lifetime (years)' })
-          : model.slug === 'cost-model-explorer'
-            ? page.getByRole('spinbutton', { name: 'Systems in scope', exact: true })
-            : page.locator('form [name="initialValue"]')
+      model.slug === 'crqc-scenario'
+        ? page.getByRole('spinbutton', { name: 'CRQC planning year (scenario)', exact: true })
+        : model.slug === 'skills-team-plan'
+          ? page.getByRole('spinbutton', { name: 'Estate-size estimate', exact: true })
+          : model.slug === 'infra-modernization-planner'
+            ? page.getByRole('spinbutton', { name: 'Root CA lifetime (years)' })
+            : model.slug === 'cost-model-explorer'
+              ? page.getByRole('spinbutton', { name: 'Systems in scope', exact: true })
+              : page.locator('form [name="initialValue"]')
     await expect(input).toHaveValue('')
     if (model.slug === 'breach-simulator') await input.selectOption(model.value)
     else await input.fill(model.value)

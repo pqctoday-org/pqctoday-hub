@@ -14,6 +14,8 @@
  * Phase-0 tools.
  */
 import React, { useMemo, useState } from 'react'
+import { EmptyToolExport } from '../widgets/EmptyToolExport'
+import { BlockFrame, RoleButton } from '@/components/grammar'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { useSimulationStore } from '@/store/useSimulationStore'
 import { DISCOVERY_CHARTER } from '@/components/Simulation/autorun/discoveryCharter'
@@ -338,6 +340,10 @@ export const ProgramCharter: React.FC = () => {
       workstreams: { ...prev.workstreams, [id]: !prev.workstreams[id] },
     }))
 
+  const blank = useMemo(blankCharter, [])
+  const empty = (Object.keys(blank) as (keyof CharterState)[]).every(
+    (key) => JSON.stringify(state[key]) === JSON.stringify(blank[key])
+  )
   const exportMarkdown = useMemo(() => buildMarkdown(state), [state])
 
   const seatCount = STEERCO_ROLE_IDS.filter((id) => state.steerCo[id]).length
@@ -744,28 +750,50 @@ export const ProgramCharter: React.FC = () => {
         {mandateReview(state)}
       </p>
 
-      <ExportableArtifact
-        title="Program Charter — Export"
-        exportData={exportMarkdown}
-        filename="program-charter"
-        formats={['markdown', 'pdf', 'docx']}
-        onExport={() => {
-          addExecutiveDocument({
-            id: `program-charter-${Date.now()}`,
-            moduleId: 'pqc-governance',
-            type: 'program-charter',
-            title: `Program Charter — ${formatDateStamp(new Date())}`,
-            data: exportMarkdown,
-            inputs: state,
-            createdAt: Date.now(),
-          })
-        }}
-      >
-        <p className="text-sm text-muted-foreground">
-          Save this charter to your Command Center under the Governance zone, or export as markdown
-          / PDF / Word. This is the Phase-0 mandate artifact (Gate {FRAMEWORK_PHASES.p0.gate?.id}).
-        </p>
-      </ExportableArtifact>
+      {empty ? (
+        <>
+          <BlockFrame
+            title="Program Charter"
+            hideTitle
+            status="empty"
+            emptyTitle="The document is empty."
+            emptyNote="Load the sample or start typing."
+            emptyActions={
+              <RoleButton onClick={() => setState(sampleCharter(blankCharter()))}>
+                Load sample
+              </RoleButton>
+            }
+          />
+          <EmptyToolExport title="Program Charter" />
+        </>
+      ) : (
+        <>
+          <RoleButton onClick={() => setState(blankCharter())}>Start blank</RoleButton>
+          <ExportableArtifact
+            title="Program Charter — Export"
+            exportData={exportMarkdown}
+            filename="program-charter"
+            formats={['markdown', 'pdf', 'docx']}
+            onExport={() => {
+              addExecutiveDocument({
+                id: `program-charter-${Date.now()}`,
+                moduleId: 'pqc-governance',
+                type: 'program-charter',
+                title: `Program Charter — ${formatDateStamp(new Date())}`,
+                data: exportMarkdown,
+                inputs: state,
+                createdAt: Date.now(),
+              })
+            }}
+          >
+            <p className="text-sm text-muted-foreground">
+              Save this charter to your Command Center under the Governance zone, or export as
+              markdown / PDF / Word. This is the Phase-0 mandate artifact (Gate{' '}
+              {FRAMEWORK_PHASES.p0.gate?.id}).
+            </p>
+          </ExportableArtifact>
+        </>
+      )}
     </div>
   )
 }

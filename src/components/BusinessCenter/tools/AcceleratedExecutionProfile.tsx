@@ -14,6 +14,8 @@
  * should be exercised annually as a tabletop so it is ready to pull off the shelf.
  */
 import React, { useMemo, useState } from 'react'
+import { EmptyToolExport } from '../widgets/EmptyToolExport'
+import { BlockFrame, RoleButton } from '@/components/grammar'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { isAutoRunFillActive } from '@/components/Simulation/autorun/autoRunFill'
 import { Zap } from 'lucide-react'
@@ -202,6 +204,10 @@ export const AcceleratedExecutionProfile: React.FC = () => {
       triggers: { ...prev.triggers, [t]: !prev.triggers[t] },
     }))
 
+  const blank = useMemo(blankProfile, [])
+  const empty = (Object.keys(blank) as (keyof ProfileState)[]).every(
+    (key) => JSON.stringify(state[key]) === JSON.stringify(blank[key])
+  )
   const exportMarkdown = useMemo(() => buildMarkdown(state), [state])
 
   const triggerCount =
@@ -404,32 +410,54 @@ export const AcceleratedExecutionProfile: React.FC = () => {
         </div>
       </section>
 
-      <ExportableArtifact
-        title="Accelerated Execution Profile — Export"
-        exportData={exportMarkdown}
-        filename="accelerated-execution-profile"
-        formats={['markdown', 'pdf', 'docx']}
-        onExport={() => {
-          addExecutiveDocument({
-            id: `accelerated-execution-profile-${Date.now()}`,
-            moduleId: 'migration-program',
-            type: 'accelerated-execution-profile',
-            title: `Accelerated Execution Profile — ${formatDateStamp(new Date())}`,
-            data: exportMarkdown,
-            inputs: {
-              ...state,
-              triggerCount,
-            },
-            createdAt: Date.now(),
-          })
-        }}
-      >
-        <p className="text-sm text-muted-foreground">
-          Save this pre-drafted contingency package to your Command Center, or export as markdown /
-          PDF / Word. This is the Phase-4 Activity 4.7 artifact — exercise it annually as a tabletop
-          so it can be activated without delay if the quantum timeline accelerates.
-        </p>
-      </ExportableArtifact>
+      {empty ? (
+        <>
+          <BlockFrame
+            title="Accelerated Execution Profile"
+            hideTitle
+            status="empty"
+            emptyTitle="The document is empty."
+            emptyNote="Load the sample or start typing."
+            emptyActions={
+              <RoleButton onClick={() => setState(sampleProfile(blankProfile()))}>
+                Load sample
+              </RoleButton>
+            }
+          />
+          <EmptyToolExport title="Accelerated Execution Profile" />
+        </>
+      ) : (
+        <>
+          <RoleButton onClick={() => setState(blankProfile())}>Start blank</RoleButton>
+          <ExportableArtifact
+            title="Accelerated Execution Profile — Export"
+            exportData={exportMarkdown}
+            filename="accelerated-execution-profile"
+            formats={['markdown', 'pdf', 'docx']}
+            onExport={() => {
+              addExecutiveDocument({
+                id: `accelerated-execution-profile-${Date.now()}`,
+                moduleId: 'migration-program',
+                type: 'accelerated-execution-profile',
+                title: `Accelerated Execution Profile — ${formatDateStamp(new Date())}`,
+                data: exportMarkdown,
+                inputs: {
+                  ...state,
+                  triggerCount,
+                },
+                createdAt: Date.now(),
+              })
+            }}
+          >
+            <p className="text-sm text-muted-foreground">
+              Save this pre-drafted contingency package to your Command Center, or export as
+              markdown / PDF / Word. This is the Phase-4 Activity 4.7 artifact — exercise it
+              annually as a tabletop so it can be activated without delay if the quantum timeline
+              accelerates.
+            </p>
+          </ExportableArtifact>
+        </>
+      )}
     </div>
   )
 }
