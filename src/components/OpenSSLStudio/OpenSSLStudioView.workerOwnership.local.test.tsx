@@ -100,6 +100,7 @@ describe('Studio owns one worker across its live file manager and Learn', () => 
         .addFile({ name: 'sample.key', type: 'key', content, size: content.length, timestamp: 1 })
     )
     fireEvent.click(screen.getByRole('tab', { name: 'Workbench' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Files' }))
     fireEvent.click(screen.getByTitle('Extract Public Key'))
     expect(StudioWorker.instances).toHaveLength(1)
     const command = worker.postMessage.mock.calls

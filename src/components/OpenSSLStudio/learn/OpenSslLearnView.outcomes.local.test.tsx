@@ -42,10 +42,9 @@ describe('OpenSSL Learn observed outcomes and attempt lifetime', () => {
   it('recognises the observed AEAD boundary for its exact command', async () => {
     show(vi.fn().mockRejectedValue(new Error(aead)))
     lesson(6)
-    // Run acts on the step the reader picked; pick the lesson's last step (the AEAD one).
-    const last = OPENSSL_LESSONS[5].steps.length
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${last}\\. `) }))
-    fireEvent.click(screen.getByRole('button', { name: 'Run' }))
+    // Each step has its own Run; the lesson's last step is the AEAD one.
+    const runs = screen.getAllByRole('button', { name: /^Run step \d+$/ })
+    fireEvent.click(runs[runs.length - 1])
     await screen.findByText('Refused, as expected')
     expect(screen.queryByText('Notes')).not.toBeInTheDocument()
   })
@@ -59,7 +58,7 @@ describe('OpenSSL Learn observed outcomes and attempt lifetime', () => {
     show(run)
     lesson(5)
     fireEvent.click(screen.getByRole('button', { name: 'Run all' }))
-    await screen.findByRole('button', { name: 'Retry' })
+    await screen.findByRole('button', { name: /^Retry step \d+$/ })
     expect(run).toHaveBeenCalledTimes(1)
     expect(screen.queryByText('Refused, as expected')).not.toBeInTheDocument()
     expect(screen.queryByText('Notes')).not.toBeInTheDocument()
@@ -73,7 +72,7 @@ describe('OpenSSL Learn observed outcomes and attempt lifetime', () => {
     show(run)
     lesson(5)
     fireEvent.click(screen.getByRole('button', { name: 'Run all' }))
-    await screen.findByRole('button', { name: 'Retry' })
+    await screen.findByRole('button', { name: /^Retry step \d+$/ })
     expect(run).toHaveBeenCalledTimes(1)
     fireEvent.click(screen.getByRole('button', { name: 'Run all' }))
     await waitFor(() => expect(screen.getAllByText('Refused, as expected')).toHaveLength(2))
@@ -84,7 +83,7 @@ describe('OpenSSL Learn observed outcomes and attempt lifetime', () => {
     const { runCommand } = show()
     lesson(5)
     fireEvent.click(screen.getByRole('button', { name: 'Run all' }))
-    await screen.findByRole('button', { name: 'Retry' })
+    await screen.findByRole('button', { name: /^Retry step \d+$/ })
     expect(runCommand).not.toHaveBeenCalled()
     expect(screen.queryByText('Refused, as expected')).not.toBeInTheDocument()
   })
@@ -96,7 +95,7 @@ describe('OpenSSL Learn observed outcomes and attempt lifetime', () => {
     show(vi.fn().mockRejectedValue(new Error(lms)))
     lesson(5)
     fireEvent.click(screen.getByRole('button', { name: 'Run all' }))
-    await screen.findByRole('button', { name: 'Retry' })
+    await screen.findByRole('button', { name: /^Retry step \d+$/ })
     expect(screen.queryByText('Refused, as expected')).not.toBeInTheDocument()
   })
   it('keeps an explicitly pending outcome incomplete without calling it a refusal', async () => {

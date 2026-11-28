@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { Expander, RoleButton } from '@/components/grammar'
 import { useOpenSSLStore } from '../store'
 import { parseOpensslArgs } from '../worker/commandParser'
 
@@ -48,10 +48,7 @@ export function OpenSSLDigestPractice({
   }
 
   return (
-    <details className="glass-panel mb-4 p-4">
-      <summary className="cursor-pointer text-sm font-semibold">
-        Edit an OpenSSL digest command
-      </summary>
+    <Expander title="Digest exercise" className="mb-4">
       <form
         aria-label="OpenSSL digest command practice"
         className="mt-3 space-y-3"
@@ -61,7 +58,8 @@ export function OpenSSLDigestPractice({
         }}
       >
         <p className="text-sm text-muted-foreground">
-          Run the included file with SHA-256, change the flag to SHA-512 and compare the output.
+          Edit an OpenSSL digest command: run the included file with SHA-256, change the flag to
+          SHA-512 and compare the output.
         </p>
         <label className="block text-sm font-medium">
           OpenSSL digest command
@@ -78,9 +76,13 @@ export function OpenSSLDigestPractice({
           />
         </label>
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={!isReady || isProcessing || !command.trim()}>
+          <RoleButton
+            emphasis="primary"
+            type="submit"
+            disabled={!isReady || isProcessing || !command.trim()}
+          >
             Run digest command
-          </Button>
+          </RoleButton>
           <a
             href="https://docs.openssl.org/3.6/man1/openssl-dgst/#options"
             target="_blank"
@@ -99,6 +101,6 @@ export function OpenSSLDigestPractice({
           </pre>
         )}
       </form>
-    </details>
+    </Expander>
   )
 }

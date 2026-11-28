@@ -4,7 +4,10 @@ import { Play, Settings, Copy, Terminal, BookOpen, AlertTriangle, RotateCcw } fr
 import { useOpenSSLStore } from '../store'
 import { logEvent } from '../../../utils/analytics'
 import { getOpenSSLDocUrl, tokenizeCommand } from '../../../utils/opensslDocsData'
+import { RoleButton } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
+
+import { WorkbenchHeader } from './WorkbenchHeader'
 
 interface WorkbenchPreviewProps {
   category: string
@@ -48,14 +51,14 @@ export const WorkbenchPreview: React.FC<WorkbenchPreviewProps> = ({
   return (
     <div className="my-auto flex flex-col gap-4">
       {/* Command Preview */}
-      <div className="glass-panel overflow-hidden max-md:overflow-x-auto shrink-0 flex flex-col">
-        <div className="p-2 pl-3 border-b border-border bg-muted/20 flex items-center max-md:flex-wrap justify-between gap-4">
+      <div className="glass-panel overflow-hidden shrink-0 flex flex-col">
+        <div className="p-2 pl-3 border-b border-border bg-muted/20 flex items-center flex-wrap justify-between gap-x-4 gap-y-2">
           <h4 className="font-bold text-foreground flex items-center gap-2 text-sm whitespace-nowrap">
             <Terminal size={14} />
             Command Preview
           </h4>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <a
               href={getOpenSSLDocUrl(command)}
               target="_blank"
@@ -67,37 +70,30 @@ export const WorkbenchPreview: React.FC<WorkbenchPreviewProps> = ({
               <span className="hidden sm:inline">Docs</span>
             </a>
 
+            <WorkbenchHeader />
             {loadError ? (
-              <Button
-                variant="ghost"
-                onClick={retryLoad}
-                title={loadError}
-                className="flex items-center gap-2 px-4 py-1.5 text-xs font-bold rounded border border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20 shrink-0"
-              >
-                <AlertTriangle size={13} />
-                WASM failed to load
-                <RotateCcw size={12} />
-              </Button>
+              <RoleButton onClick={retryLoad} title={loadError}>
+                <AlertTriangle size={13} aria-hidden="true" />
+                Retry loading
+                <RotateCcw size={12} aria-hidden="true" />
+              </RoleButton>
             ) : category === 'lms' ? (
               <span className="text-xs text-status-warning px-4 py-1.5 bg-status-warning/10 border border-status-warning/20 rounded">
-                Use WASM buttons in config panel ↑
+                Use the buttons in the config panel above
               </span>
             ) : (
-              <Button
-                variant="ghost"
+              <RoleButton
+                emphasis="primary"
                 onClick={handleRun}
                 disabled={isProcessing || !isReady || !!validationError || !command.trim()}
-                className="btn-primary flex items-center gap-2 px-4 py-1.5 text-xs font-bold shadow-lg shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
               >
-                {isProcessing ? (
-                  <Settings className="animate-spin w-3 h-3" />
-                ) : !isReady ? (
-                  <Settings className="animate-spin w-3 h-3" />
+                {isProcessing || !isReady ? (
+                  <Settings className="animate-spin w-3 h-3" aria-hidden="true" />
                 ) : (
-                  <Play fill="currentColor" className="w-3 h-3" />
+                  <Play fill="currentColor" className="w-3 h-3" aria-hidden="true" />
                 )}
                 {!isReady ? 'Initializing...' : 'Run Command'}
-              </Button>
+              </RoleButton>
             )}
           </div>
         </div>
@@ -123,7 +119,7 @@ export const WorkbenchPreview: React.FC<WorkbenchPreviewProps> = ({
             <span>
               The OpenSSL WASM engine failed to load, so commands can&apos;t run in this session.
               {loadError && <span className="block text-destructive mt-0.5">{loadError}</span>}
-              Click &ldquo;WASM failed to load&rdquo; above to retry, or reload the page.
+              Press &ldquo;Retry loading&rdquo; above, or reload the page.
             </span>
           </div>
         )}
