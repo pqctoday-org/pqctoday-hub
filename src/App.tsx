@@ -14,6 +14,7 @@ import { useAchievementChecker } from './hooks/useAchievementChecker'
 import { AchievementSectionTracker } from './components/AchievementSectionTracker'
 import { lazyWithRetry } from './utils/lazyWithRetry'
 import { PageMeta } from './seo/PageMeta'
+import { LearnRouteBoundary } from './components/PKILearning/LearnRouteBoundary'
 import { NotFoundView } from './components/NotFound/NotFoundView'
 import { PrerenderRouteState } from './seo/PrerenderRouteState'
 import { EmbedLayout } from './components/Layout/EmbedLayout'
@@ -311,9 +312,9 @@ function App() {
       <Route
         path="learn/*"
         element={
-          <ErrorBoundary>
+          <LearnRouteBoundary>
             <PKILearningView />
-          </ErrorBoundary>
+          </LearnRouteBoundary>
         }
       />
       <Route

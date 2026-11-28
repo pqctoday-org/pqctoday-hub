@@ -51,7 +51,10 @@ describe('NotFoundView', () => {
   it('links to the main sections', () => {
     renderAt('/nothing-here')
     for (const link of NOT_FOUND_LINKS) {
-      expect(screen.getByRole('link', { name: link.label })).toHaveAttribute('href', link.path)
+      expect(screen.getByRole('link', { name: `Open ${link.label}` })).toHaveAttribute(
+        'href',
+        link.path
+      )
     }
   })
 
@@ -88,7 +91,7 @@ describe('PageMeta on the not-found screen', () => {
   it('gives all of that back on a real page: indexable again, with its own canonical', async () => {
     renderAt('/missing')
     await waitFor(() => expect(head('meta[name="robots"]')).not.toBeNull())
-    await userEvent.click(screen.getByRole('link', { name: 'About' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Open About' }))
     expect(await screen.findByText('About page')).toBeInTheDocument()
     await waitFor(() => expect(head('meta[name="robots"]')).toBeNull())
     expect(head('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.pqctoday.com/about')

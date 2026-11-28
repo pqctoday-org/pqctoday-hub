@@ -30,6 +30,9 @@ beforeEach(() => {
   usePersonaStore.setState({ selectedPersona: 'architect', experienceLevel: 'basics' })
 })
 
+/** The module rows of Role map (a list shows 25 at a time). */
+const roleMapRows = () => Array.from(document.querySelectorAll('[data-record-tag]'))
+
 const objective = (id: string) => useJourneyStore.getState().objectives[id]
 
 describe('step bar (A02 to A04, J02, J03)', () => {
@@ -356,21 +359,20 @@ describe('role switch with preview and undo (A05)', () => {
 })
 
 describe('role map (P7, A36)', () => {
-  it('lists the computed path: ten rows, the length, "Start here" from the level, and the rest under "more"', async () => {
+  it('lists the computed path in learning order: "Start here" from the level, 25 rows at a time with the true total', async () => {
     const user = userEvent.setup()
     renderAt(<RoleMapView />)
     const path = rolePathForPersona('architect')!
-    expect(screen.getAllByTestId('role-map-row')).toHaveLength(path.parts.length)
+    expect(roleMapRows()).toHaveLength(Math.min(25, path.total))
+    // the first rows are the role's most specific lessons, in the learning order
+    expect(roleMapRows()[0].getAttribute('data-record-tag')).toBe(path.parts[0].id)
     // basics starts at stage 2
-    const startHere = screen.getByText('Start here', { selector: 'span' })
-    expect(startHere).toBeInTheDocument()
+    expect(screen.getAllByText('Start here').length).toBeGreaterThan(0)
     expect(screen.queryByTestId('path-length')).not.toBeInTheDocument()
-    await user.click(
-      screen.getByRole('button', {
-        name: new RegExp(`more for this role \\(${path.more.length}\\)`, 'i'),
-      })
-    )
-    expect(screen.getAllByTestId('role-map-row')).toHaveLength(path.total)
+    if (path.total > 25) {
+      await user.click(screen.getByRole('button', { name: /show 25 more/i }))
+      expect(roleMapRows()).toHaveLength(Math.min(50, path.total))
+    }
   })
 
   it('states the length for a role with fewer than ten lessons', () => {
@@ -379,7 +381,7 @@ describe('role map (P7, A36)', () => {
     const path = rolePathForPersona('researcher')!
     expect(path.total).toBeLessThan(10)
     expect(screen.getByTestId('path-length')).toHaveTextContent(`${path.total} modules`)
-    expect(screen.queryByRole('button', { name: /more for this role/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /show 25 more/i })).not.toBeInTheDocument()
   })
 
   it('gives the curious persona the common-ground lessons, with the practice quiz after them', () => {
@@ -387,17 +389,19 @@ describe('role map (P7, A36)', () => {
     renderAt(<RoleMapView />)
     expect(screen.getByText(/The common-ground lessons/)).toBeInTheDocument()
     const path = rolePathForPersona('curious')!
-    expect(screen.getAllByTestId('role-map-row')).toHaveLength(path.parts.length)
+    expect(roleMapRows()).toHaveLength(path.parts.length)
     // the practice quiz is the 17th, outside the learning order
     expect(screen.getByRole('link', { name: path.outside[0].title })).toHaveAttribute(
       'href',
       '/learn/quiz'
     )
-    expect(screen.queryByRole('button', { name: /more for this role/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /show 25 more/i })).not.toBeInTheDocument()
   })
 
-  it('links the stages and the NICE areas to the Learn filters', () => {
+  it('links the stages and the NICE areas to the Learn filters', async () => {
+    const user = userEvent.setup()
     renderAt(<RoleMapView />)
+    await user.click(screen.getByRole('button', { name: /By stage and NICE area/ }))
     const byStage = screen.getByRole('region', { name: 'Your path by stage' })
     const stageLinks = within(byStage).getAllByRole('link')
     expect(stageLinks.length).toBeGreaterThan(0)
@@ -412,7 +416,7 @@ describe('role map (P7, A36)', () => {
     usePersonaStore.setState({ selectedPersona: null })
     renderAt(<RoleMapView />)
     expect(screen.getByText(/Choose a role to see its path/)).toBeInTheDocument()
-    expect(screen.queryAllByTestId('role-map-row')).toHaveLength(0)
+    expect(roleMapRows()).toHaveLength(0)
   })
 
   it('computes nothing it stores: the journey store holds no path', () => {
@@ -436,23 +440,17 @@ describe('a link with a role: ?view=journey&role=<persona or work-role id>', () 
     expect(screen.getByTestId('role-preview')).toHaveTextContent(
       'Viewing the path for Security Architect.'
     )
-    expect(screen.getAllByTestId('role-map-row')).toHaveLength(
-      rolePathForPersona('architect')!.parts.length
-    )
+    expect(roleMapRows()).toHaveLength(Math.min(25, rolePathForPersona('architect')!.total))
     expect(usePersonaStore.getState().selectedPersona).toBe('executive')
     await user.click(screen.getByRole('button', { name: /Back to my role/ }))
     expect(screen.queryByTestId('role-preview')).not.toBeInTheDocument()
-    expect(screen.getAllByTestId('role-map-row')).toHaveLength(
-      rolePathForPersona('executive')!.parts.length
-    )
+    expect(roleMapRows()).toHaveLength(Math.min(25, rolePathForPersona('executive')!.total))
   })
 
   it('accepts a NICE work-role id', () => {
     renderAt(<YourJourneyView />, '/learn?view=journey&role=control-assessor')
     expect(screen.getByTestId('role-preview')).toHaveTextContent('Viewing the path for ')
-    expect(screen.getAllByTestId('role-map-row')).toHaveLength(
-      rolePathForWorkRole('control-assessor').parts.length
-    )
+    expect(roleMapRows()).toHaveLength(Math.min(25, rolePathForWorkRole('control-assessor').total))
     expect(usePersonaStore.getState().selectedPersona).toBe('architect')
   })
 
