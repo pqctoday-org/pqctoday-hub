@@ -42,6 +42,7 @@ export const ProviderArchitecture: React.FC = () => {
           className="mt-5 overflow-x-auto"
           role="region"
           aria-label="OpenMLS operations and PKCS#11 mechanisms"
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- this overflow region has no interactive children and must support keyboard scrolling.
           tabIndex={0}
         >
           <table className="w-full text-sm">
@@ -99,6 +100,7 @@ export const ProviderArchitecture: React.FC = () => {
           className="mt-4 bg-muted/40 rounded p-3 overflow-x-auto text-xs leading-relaxed"
           role="region"
           aria-label="HSM key handle wire format"
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- this overflow region has no interactive children and must support keyboard scrolling.
           tabIndex={0}
         >
           {`HsmKeyHandle wire format

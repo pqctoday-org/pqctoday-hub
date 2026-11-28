@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { beforeEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { MemoryRouter } from 'react-router'
 import { usePersonaStore } from '@/store/usePersonaStore'
@@ -19,7 +19,7 @@ describe('Phone discovery preserves shared evidence scope', () => {
       const tool = WORKSHOP_TOOLS.find((tool) => tool.id === id)!
       const profile = evidenceForTool(id)!
       const howItRuns = playgroundToolMeta(id)!.howItRuns
-      render(
+      const { unmount } = render(
         <MemoryRouter>
           <MobilePlaygroundView />
         </MemoryRouter>
@@ -32,7 +32,7 @@ describe('Phone discovery preserves shared evidence scope', () => {
         `/playground/${id}`
       )
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-      cleanup()
+      unmount()
       render(
         <MemoryRouter initialEntries={[`/playground/${id}`]}>
           <RegistryToolFrame tool={tool}>
