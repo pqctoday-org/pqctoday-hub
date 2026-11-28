@@ -2,8 +2,8 @@
 /**
  * The step and reading pages sit on their shapes (owner decisions 114 to 116): each page is one
  * `data-page-shape` root and its first-screen slots hold only the grammar part named for them
- * (`checkFirstScreen` returns nothing). Assess, the quiz setup and Migrate's Plan & sequence are the
- * step shape; the lessons, About, Terms, Editorial independence and the FAQ are the reading shape.
+ * (`checkFirstScreen` returns nothing). Assess and the quiz setup use the step shape. Migrate uses a list
+ * with a labelled tab panel. Lessons, About, Terms, Editorial independence and FAQ use the reading shape.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render } from '@testing-library/react'
@@ -66,11 +66,16 @@ describe('step pages are on the step shape', () => {
     const root = shapeOf(<QuizModule />, '/learn/quiz', 'step')
     expect(checkFirstScreen(root, 'step')).toEqual([])
   })
-  it('Migrate: Plan & sequence', () => {
-    const root = shapeOf(<MigrationWorkbench />, '/migrate?tab=plan-sequence', 'step')
-    expect(checkFirstScreen(root, 'step')).toEqual([])
-    expect(root.querySelector('[data-shape-slot="progress"]')).not.toBeNull()
-  })
+})
+
+it('keeps Migrate Plan & sequence in its labelled list tab panel', () => {
+  const root = shapeOf(<MigrationWorkbench />, '/migrate?tab=plan-sequence', 'list')
+  expect(checkFirstScreen(root, 'list')).toEqual([])
+  const tab = root.querySelector('[role="tab"][aria-selected="true"]')
+  const panel = root.querySelector('[role="tabpanel"]')
+  expect(tab).toHaveTextContent(/Plan/)
+  expect(panel).toHaveAttribute('aria-labelledby', tab?.id)
+  expect(tab).toHaveAttribute('aria-controls', panel?.id)
 })
 
 describe('reading pages are on the reading shape', () => {
