@@ -58,6 +58,30 @@ function headingContainer(from: Element): Element | null {
   return null
 }
 
+/** The name of the step that holds a section's text before its first heading. */
+const LEAD_STEP_LABEL = 'Introduction'
+
+/**
+ * The names the step strip shows. The section's heading is already a control (or a heading) with the
+ * section's title, so a step must not carry that name again: the first step, when it is named after
+ * its section (the text before the first heading), reads "Introduction" and is announced as
+ * "Introduction to <section>", so it is also told apart from the Introduction of the next tall section
+ * on the page. A later step named like the section, and steps that would still share a name, are
+ * numbered ("Examples (2)").
+ */
+function stepLabels(titles: string[], sectionTitle: string): { label: string; intro?: string }[] {
+  const own = squash(sectionTitle).toLowerCase()
+  const seen = new Map<string, number>(own ? [[own, 1]] : [])
+  return titles.map((title, i) => {
+    const key = squash(title).toLowerCase()
+    if (i === 0 && own && key === own)
+      return { label: LEAD_STEP_LABEL, intro: squash(sectionTitle) }
+    const n = (seen.get(key) ?? 0) + 1
+    seen.set(key, n)
+    return { label: n > 1 ? `${title} (${n})` : title }
+  })
+}
+
 const blockHeight = (nodes: HTMLElement[]) =>
   nodes.reduce((sum, n) => sum + n.getBoundingClientRect().height, 0)
 
@@ -122,12 +146,24 @@ function buildGroups(
   return out
 }
 
+/**
+ * The title of the section a steps body sits in: its first top-level heading that is not a
+ * subsection's own, else its id.
+ */
+function sectionTitleOf(root: HTMLElement): string {
+  const sectionEl = root.closest('[data-section-id]')
+  const heading = [...(sectionEl?.querySelectorAll('h1, h2') ?? [])].find(
+    (h) => !h.closest(`[${SUBSECTION_ATTR}]`)
+  )
+  return squash(heading?.textContent) || (sectionEl?.getAttribute('data-section-id') ?? 'section')
+}
+
 function groupByHeadings(root: HTMLElement): HeadingGroup[] {
   const container = headingContainer(root)
   if (!container) return []
   const sectionEl = root.closest('[data-section-id]')
   const sectionId = sectionEl?.getAttribute('data-section-id') ?? 'section'
-  const sectionTitle = squash(sectionEl?.querySelector('h1, h2')?.textContent) || sectionId
+  const sectionTitle = sectionTitleOf(root)
   return buildGroups(container, sectionTitle, sectionId, new Set())
 }
 
@@ -207,9 +243,20 @@ export function SubsectionSteps({
         })
       })
     }
+    const labels = stepLabels(
+      found.map((f) => f.title),
+      sectionTitleOf(root)
+    )
+    found.forEach((f, i) => Object.assign(f, labels[i]))
     setItems((prev) =>
       prev.length === found.length &&
-      prev.every((p, i) => p.id === found[i].id && p.title === found[i].title)
+      prev.every(
+        (p, i) =>
+          p.id === found[i].id &&
+          p.title === found[i].title &&
+          p.label === found[i].label &&
+          p.intro === found[i].intro
+      )
         ? prev
         : found
     )
@@ -272,7 +319,17 @@ export function SubsectionSteps({
           <StepStrip
             label="Subsections"
             className="pb-1 [&_li]:shrink-0 [&_li_button]:max-w-[16rem] [&_li_button>span:nth-child(2)]:truncate"
-            steps={items.map((i) => ({ id: i.id, label: i.title }))}
+            steps={items.map((i) => ({
+              id: i.id,
+              label: i.label ?? i.title,
+              // The space is a text node of its own: a flex row draws none, and every reader keeps it.
+              extra: i.intro ? (
+                <>
+                  {' '}
+                  <span className="sr-only">to {i.intro}</span>
+                </>
+              ) : undefined,
+            }))}
             currentId={activeId}
             onSelect={(id) => setActive(id)}
           />
@@ -324,6 +381,10 @@ export interface ReaderSectionProps {
 interface StepItem {
   id: string
   title: string
+  /** The name the strip shows (`stepLabels`): the title, or Introduction for the section's lead text. */
+  label?: string
+  /** For the Introduction step: the section's title, read after it ("Introduction to <section>"). */
+  intro?: string
 }
 
 export function ReaderSection({
