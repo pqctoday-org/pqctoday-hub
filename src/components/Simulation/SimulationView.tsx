@@ -2311,6 +2311,14 @@ export function SimulationView() {
   // unopenable in a clean browser.
   const hasRestoredRun = evidence.length > 0 || Object.keys(attempts).length > 0
   if (!assessSnap && !hasRestoredRun) {
+    // "View report" only when there is a report to view (owner decision, 4.229: "Hide it
+    // when there's no report"). Same rule as the Report page: a stored assessment result,
+    // or a started/finished assessment whose answers are enough to compute one. With
+    // neither, the Report page would show only the worked example.
+    const hasReport =
+      !!assessSnap ||
+      ((assessFormStatus === 'complete' || assessFormStatus === 'in-progress') &&
+        !!getAssessInput?.())
     return (
       <div className="fixed inset-0 flex flex-col bg-background text-foreground">
         <SimulationStartBar onExit={() => autoRunPlayer.stop()} />
@@ -2344,13 +2352,15 @@ export function SimulationView() {
                 >
                   Start the assessment
                 </Link>
-                <Link
-                  to="/report"
-                  onClick={() => markSimResume()}
-                  className={roleButtonClass('secondary')}
-                >
-                  View report
-                </Link>
+                {hasReport && (
+                  <Link
+                    to="/report"
+                    onClick={() => markSimResume()}
+                    className={roleButtonClass('secondary')}
+                  >
+                    View report
+                  </Link>
+                )}
               </div>
               <div className="mt-3 space-y-2">
                 <RoleButton

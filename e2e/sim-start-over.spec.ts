@@ -121,5 +121,12 @@ test('START OVER clears the assessment and re-locks the sim', async ({ page }) =
     'href',
     '/assess'
   )
+  // Start over cleared the assessment, so there is no report to view: the start picker
+  // hides "View report" (owner decision, 4.229: "Hide it when there's no report") and
+  // keeps the sample organization on offer.
+  await expect(page.getByRole('link', { name: /View report/i })).toHaveCount(0)
+  await expect(
+    start.getByRole('button', { name: /Explore with a sample organization/i })
+  ).toBeVisible()
   await expect(page.getByRole('button', { name: /End Quarter/i })).toHaveCount(0)
 })

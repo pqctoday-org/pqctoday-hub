@@ -139,6 +139,7 @@ describe('SimulationView (Mission Control)', () => {
   // completed assessment it shows a gate, not the playable console.
   it('renders the require-assessment gate when no assessment exists', () => {
     useAssessmentResultStore.setState({ lastResult: null, completedAt: null })
+    useAssessmentFormStore.getState().reset()
     renderPage()
     // the gate prompt + a link to start the assessment
     // W6.6: the entry screen no longer says "Simulation locked" / "Run your
@@ -152,10 +153,42 @@ describe('SimulationView (Mission Control)', () => {
       'href',
       '/assess'
     )
-    expect(screen.getByRole('link', { name: /View report/i })).toHaveAttribute('href', '/report')
+    // No report to view (owner decision, 4.229: "Hide it when there's no report"): no
+    // stored result and no answers to compute one, so no "View report" link.
+    expect(screen.queryByRole('link', { name: /View report/i })).not.toBeInTheDocument()
+    // the sample organization stays on offer
+    expect(
+      screen.getByRole('button', { name: /Explore with a sample organization/i })
+    ).toBeInTheDocument()
     // the console is NOT rendered
     expect(screen.queryByText('Phases cleared')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /End Quarter/ })).not.toBeInTheDocument()
+  })
+
+  it('offers "View report" on the gate when there is a report to view', () => {
+    // An assessment under way: the Report page computes a report from these answers, but
+    // nothing is stored yet and the sim only unlocks on a completed one, so the gate shows.
+    useAssessmentResultStore.setState({ lastResult: null, completedAt: null })
+    useAssessmentFormStore.getState().reset()
+    useAssessmentFormStore.setState({
+      industry: 'Technology',
+      country: 'Australia',
+      sensitivityUnknown: true,
+      migrationStatus: 'not-started',
+      assessmentStatus: 'in-progress',
+    })
+    expect(useAssessmentFormStore.getState().getInput()).not.toBeNull()
+    renderPage()
+    expect(
+      screen.getByText(/Practise on a sample organization, or run it on your own/i)
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /View report/i })).toHaveAttribute('href', '/report')
+    expect(screen.getByRole('link', { name: /Start the assessment/i })).toHaveAttribute(
+      'href',
+      '/assess'
+    )
+    expect(screen.queryByRole('button', { name: /End Quarter/ })).not.toBeInTheDocument()
+    useAssessmentFormStore.getState().reset()
   })
 
   // Regression: the self-unlock effect used to bail out whenever ANY result
