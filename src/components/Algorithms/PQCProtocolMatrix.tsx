@@ -1373,6 +1373,7 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
       tiles={tilesBlock}
       facets={isPhone ? undefined : facetColumn}
       facetsLabel="Filter the protocols"
+      mainTarget="section-algorithm-protocol-support"
       main={view === 'rows' ? rowsView : heatmap}
       sections={sections}
       viewer={

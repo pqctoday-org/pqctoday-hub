@@ -155,6 +155,22 @@ describe('block 2: data table', () => {
     expect(onOpen).toHaveBeenCalledWith('A')
     expect(within(table).getByText(/Research needed/)).toBeInTheDocument()
   })
+  it('a flowing table wider than its frame scrolls sideways inside it rather than cutting columns off', () => {
+    render(
+      <DataTable
+        title="Flowing"
+        flowing
+        rows={[{ tag: 'A', name: 'ML-KEM' }]}
+        getTag={(r) => r.tag}
+        onOpen={() => undefined}
+        columns={[{ key: 'name', header: 'Name', phone: 'title' }]}
+      />
+    )
+    const box = screen.getByRole('table').parentElement as HTMLElement
+    expect(box.className).toContain('overflow-x-auto')
+    expect(box.className).not.toContain('overflow-x-clip')
+    expect(box.className).not.toContain('max-h-[70vh]')
+  })
 })
 
 describe('blocks 4, 5, 7, 8, 9', () => {

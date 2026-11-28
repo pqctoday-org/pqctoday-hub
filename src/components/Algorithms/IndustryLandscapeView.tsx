@@ -2022,6 +2022,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
       tiles={tiles}
       facets={isPhone ? undefined : facetColumn}
       facetsLabel={mode === 'mechanism' ? 'Filter by mechanism' : 'Filter by construction'}
+      mainTarget="section-algorithm-industry-landscape"
       main={main}
       sections={sections}
     />

@@ -113,10 +113,13 @@ export function MobileTransitionWizard({
       Array<{ classical: string; fn: AlgorithmTransition['function'] }>
     > = {}
     for (const row of data) {
-      const key = `${row.classical}|${row.function}`
+      // One choice per classical algorithm and group: a choice selects the pair, so rows that differ
+      // only in their function within a group (Encryption/KEM and Hybrid KEM for ECDH (P-256)) would
+      // otherwise draw two identical buttons.
+      const group = groupOf(row.function)
+      const key = `${row.classical}|${group}`
       if (seen.has(key)) continue
       seen.add(key)
-      const group = groupOf(row.function)
       if (!groups[group]) groups[group] = []
       groups[group].push({ classical: row.classical, fn: row.function })
     }

@@ -837,7 +837,7 @@ export function AlgorithmsView({
               onToggleTransitionRow={handleToggleTransitionRow}
               onOpenRow={openTransition}
               onCloseRow={closeTransition}
-              onClearFilters={handleClearAllFilters}
+              onClearFilters={slots.clearFilters}
             />
             {dataLine(transitionMetadata)}
             <AlgorithmCompareBar
@@ -934,7 +934,7 @@ export function AlgorithmsView({
               baselineAlgo={baselineAlgo}
               selectedAlgoId={selectedAlgo?.id ?? null}
               onOpenAlgorithm={openAlgorithm}
-              onClearFilters={handleClearAllFilters}
+              onClearFilters={slots.clearFilters}
             />
             {dataLine(metadata)}
           </>

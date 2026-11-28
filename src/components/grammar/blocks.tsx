@@ -377,8 +377,10 @@ export function DataTable<T>({
           'hidden md:block rounded-2xl border border-border',
           // Default: a capped box that scrolls inside. `flowing` lets the table run with the page.
           !flowing && 'max-h-[70vh] overflow-auto',
-          // A flowing table never pushes past its frame (and keeps its sticky head).
-          flowing && 'overflow-x-clip',
+          // A flowing table never pushes past its frame: a table wider than the frame scrolls
+          // sideways inside it. (It used to clip, which cut off its last columns, Playground links
+          // among them, beside a facet column at desktop widths.)
+          flowing && 'overflow-x-auto',
           printAll && 'print:block print:max-h-none print:overflow-visible'
         )}
       >

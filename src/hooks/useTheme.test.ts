@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import { useTheme, useEffectiveTheme, getSystemTheme } from '../hooks/useTheme'
+import { useTheme, useEffectiveTheme, getSystemTheme, applyStartupTheme } from '../hooks/useTheme'
 import { useThemeStore } from '../store/useThemeStore'
 
 type Listener = () => void
@@ -111,5 +111,28 @@ describe('useTheme', () => {
     expect(device.listenerCount()).toBe(1)
     unmount()
     expect(device.listenerCount()).toBe(0)
+  })
+})
+
+describe('applyStartupTheme', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('puts the stored choice on the page root before the app mounts', () => {
+    mockDeviceScheme('light')
+    useThemeStore.setState({ theme: 'dark', hasSetPreference: true })
+    document.documentElement.className = 'light'
+    applyStartupTheme()
+    expect(rootHas('dark')).toBe(true)
+    expect(rootHas('light')).toBe(false)
+  })
+
+  it("uses the device's scheme when the reader has not chosen", () => {
+    mockDeviceScheme('dark')
+    useThemeStore.setState({ theme: 'light', hasSetPreference: false })
+    document.documentElement.className = ''
+    applyStartupTheme()
+    expect(rootHas('dark')).toBe(true)
   })
 })
