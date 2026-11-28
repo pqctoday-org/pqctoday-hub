@@ -968,12 +968,12 @@
               "text": "The assessment example uses a fictional industry and country, with four deliberately unknown answers."
             },
             {
-              "tMs": 8600,
+              "tMs": 8800,
               "kind": "caption",
               "text": "Step 1: Industry — pre-filled from your persona."
             },
             {
-              "tMs": 13629,
+              "tMs": 13829,
               "kind": "click",
               "selector": "[data-workshop-target=\"assess-next\"]"
             },
@@ -3162,7 +3162,7 @@
             "route": "/learn/quiz"
           },
           {
-            "tMs": 1500,
+            "tMs": 500,
             "kind": "caption",
             "text": "Test what you learned. Pick a duration, pick topics, go."
           },

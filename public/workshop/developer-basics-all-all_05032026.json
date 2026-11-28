@@ -1886,7 +1886,7 @@
             "route": "/learn/quiz"
           },
           {
-            "tMs": 1500,
+            "tMs": 500,
             "kind": "caption",
             "text": "Test what you learned. Pick a duration, pick topics, go."
           },
