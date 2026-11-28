@@ -414,7 +414,11 @@ export const BusinessToolRoute = () => {
                 </Suspense>
               </ErrorBoundary>
             }
-            checkYourself={checks.length > 0 ? <CheckYourself questions={checks} /> : undefined}
+            checkYourself={
+              checks.length > 0 ? (
+                <CheckYourself questions={checks} caption="Predict before you run it." />
+              ) : undefined
+            }
             next={nextCards.length > 0 ? <NextCards cards={nextCards} /> : undefined}
             sections={sections}
           />
