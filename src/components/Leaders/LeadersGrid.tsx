@@ -40,6 +40,7 @@ import { LeaderRemovalModal } from './LeaderRemovalModal'
 import { useSemanticSearch } from '@/services/search/useSemanticSearch'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { FilterDrawer } from '@/components/common/FilterDrawer'
+import { ChartBlockBoundary } from '@/components/grammar/ChartBlockBoundary'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { leaderForwardedMessage, matchesLeaderSearch, planLeaderDeepLink } from './leaderDeepLink'
 import { compareLeaderCountries, compareLeaderNames, leaderMatchesIndustries } from './leadersSort'
@@ -285,6 +286,7 @@ export const LeadersGrid = ({
 
   // ONE navigation: filters.reset() and a second functional setSearchParams in the same tick would
   // each start from this render's URL, and the second would restore the filter params the first removed.
+  const [chartOpen, setChartOpen] = useState(() => window.location.hash === '#directory-chart')
   const [searchFocus, setSearchFocus] = useState(0)
   const handleClearAll = useCallback(() => {
     filters.reset({ alsoDelete: ['q', 'curated', 'layer'] })
@@ -599,7 +601,8 @@ export const LeadersGrid = ({
     {
       id: 'country',
       title: 'Country',
-      defaultOpen: false,
+      open: chartOpen,
+      onOpenChange: setChartOpen,
       active: selectedCountry !== 'All',
       items: countryFacets.map(([c, n]) => ({
         id: c,
@@ -893,8 +896,14 @@ export const LeadersGrid = ({
         leadersData.map((l) => canonicalLeaderCountry(l.country)).filter(Boolean)
       ).size.toLocaleString('en-GB'),
       action: 'See the chart ›',
-      onSelect: () =>
-        document.querySelector('[data-people-chart]')?.scrollIntoView?.({ block: 'start' }),
+      onSelect: () => {
+        if (isPhone) {
+          setChartOpen(true)
+          document.querySelector<HTMLButtonElement>('#directory-chart button')?.focus()
+        } else {
+          document.querySelector('[data-people-chart]')?.scrollIntoView?.({ block: 'start' })
+        }
+      },
     },
   ]
 
@@ -905,6 +914,7 @@ export const LeadersGrid = ({
       if (q.length > 2) logLeadersSearch(q)
     },
     label: 'Search community by name or role',
+    placeholder: 'Search people',
     focusToken: searchFocus,
   }
   const categoryRow = (
@@ -913,7 +923,7 @@ export const LeadersGrid = ({
       label="Category"
       allLabel="All"
       lens={lensBar}
-      maxVisible={4}
+      maxVisible={1}
       facets={categoryFacets}
       value={activeCategory === 'All' ? null : activeCategory}
       onFacetChange={(slug) => handleCategorySelect(slug ?? 'All')}
@@ -933,7 +943,11 @@ export const LeadersGrid = ({
   )
 
   const consentActions = (
-    <div data-testid="leader-consent-strip" className="flex flex-wrap items-center gap-2">
+    <div
+      id="community-listing-options"
+      data-testid="leader-consent-strip"
+      className="flex flex-wrap items-center gap-2"
+    >
       <RoleButton
         onClick={() => {
           setIsConsentModalOpen(true)
@@ -964,7 +978,9 @@ export const LeadersGrid = ({
           <div className="flex flex-col gap-3">
             {guidance}
             {curiousNote}
-            {consentActions}
+            <a href="#community-listing-options" className="text-primary-legible underline">
+              Listing consent and removal options
+            </a>
           </div>
         }
       />
@@ -1018,30 +1034,43 @@ export const LeadersGrid = ({
   )
 
   const chartBlock = (
-    <ChartPanel
+    <ChartBlockBoundary
       title="Where they are"
-      hideTitle={false}
-      dataAttrs={{ 'data-people-chart': '' }}
-      aside={
-        aliasSplit
-          ? `country as recorded: "${aliasSplit[0]}" and "${aliasSplit[1]}" are separate values today`
-          : undefined
-      }
-      bars={countryCounts.slice(0, 8).map(([label, value]) => ({ label, value }))}
-      layout="columns"
-      table={{ columns: ['Country', 'People'], rows: countryCounts }}
-      source="From the Country field"
-      note={aliasSplit ? 'Two spellings of one country split the largest group.' : undefined}
-      onSelectBar={(label) => filters.set({ country: selectedCountry === label ? 'All' : label })}
-      selectedBar={selectedCountry === 'All' ? null : selectedCountry}
-      status={countryCounts.length === 0 ? 'empty' : 'ready'}
-      emptyThing="countries"
-    />
+      errorThing="country chart"
+      reportUrl={buildFlagUrl({
+        category: 'leader-endorsement',
+        title: 'Flag: Where they are',
+        resourceType: 'Community Page',
+        resourceId: 'Community',
+        resourceDetails: 'The chart could not load.',
+        pageUrl: '/leaders',
+      })}
+    >
+      <ChartPanel
+        title="Where they are"
+        hideTitle={false}
+        dataAttrs={{ 'data-people-chart': '' }}
+        aside={
+          aliasSplit
+            ? `country as recorded: "${aliasSplit[0]}" and "${aliasSplit[1]}" are separate values today`
+            : undefined
+        }
+        bars={countryCounts.slice(0, 8).map(([label, value]) => ({ label, value }))}
+        layout="columns"
+        table={{ columns: ['Country', 'People'], rows: countryCounts }}
+        source="From the Country field"
+        note={aliasSplit ? 'Two spellings of one country split the largest group.' : undefined}
+        onSelectBar={(label) => filters.set({ country: selectedCountry === label ? 'All' : label })}
+        selectedBar={selectedCountry === 'All' ? null : selectedCountry}
+        status={countryCounts.length === 0 ? 'empty' : 'ready'}
+        emptyThing="countries"
+      />
+    </ChartBlockBoundary>
   )
 
   const main = (
     <div className="flex min-w-0 flex-col gap-4">
-      {chartBlock}
+      {!isPhone && chartBlock}
       {view === 'table'
         ? tableBlock
         : view === 'cards'
@@ -1049,10 +1078,23 @@ export const LeadersGrid = ({
           : view === 'sector'
             ? sectorBlock
             : rowsBlock}
+      {!simEmbed && consentActions}
     </div>
   )
 
-  const sections: ShapeSection[] = []
+  const sections: ShapeSection[] = [
+    ...(isPhone
+      ? [
+          {
+            id: 'directory-chart',
+            title: 'Where they are',
+            content: chartBlock,
+            open: chartOpen,
+            onOpenChange: setChartOpen,
+          },
+        ]
+      : []),
+  ]
   if (!simEmbed && selectedPersona === 'executive')
     sections.push({
       id: 'executive-overview',

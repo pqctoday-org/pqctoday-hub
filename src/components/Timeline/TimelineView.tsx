@@ -53,6 +53,7 @@ import { TimelineMilestoneComparison } from './TimelineMilestoneComparison'
 import { periodLabel } from '@/utils/timelinePeriod'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { ChartBlockBoundary } from '@/components/grammar/ChartBlockBoundary'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { cn } from '@/lib/utils'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
@@ -69,6 +70,7 @@ import {
   LanesChart,
   LensBar,
   ListPage,
+  NoticeLine,
   PageHeader,
   RecordList,
   RoleButton,
@@ -237,7 +239,12 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
   const chart = searchParams.get('view') === 'phases' ? 'phases' : 'countries'
 
   // A milestone pick in the address opens the comparison section on arrival.
-  const compareOpen = searchParams.has('milestoneA') || searchParams.has('milestoneB')
+  const [compareOpen, setCompareOpen] = useState(
+    () =>
+      searchParams.has('milestoneA') ||
+      searchParams.has('milestoneB') ||
+      window.location.hash === '#compare'
+  )
   const [localStatus, setLocalStatus] = useState<TimelineBlockStatus | undefined>(blockStatus)
   const [copied, setCopied] = useState(false)
 
@@ -1020,11 +1027,34 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
   const today = useMemo(() => fractionalYear(), [])
 
   const listTools = (
-    <SortControl
-      value={sort}
-      onChange={setSort}
-      options={TIMELINE_SORTS.map((id) => ({ id, label: TIMELINE_SORT_LABELS[id] }))}
-    />
+    <>
+      <RoleButton
+        dense
+        aria-pressed={showOnlyMy}
+        disabled={!myCountries.length}
+        onClick={() => setShowOnlyStored(!showOnlyMy)}
+      >
+        My countries
+      </RoleButton>
+      <RoleButton
+        dense
+        aria-controls="compare-panel"
+        onClick={() => {
+          setCompareOpen(true)
+          document.getElementById('compare')?.querySelector('button')?.focus()
+        }}
+      >
+        Compare
+      </RoleButton>
+      <RoleButton dense onClick={handleExportCsv} disabled={!sortedEvents.length}>
+        Export CSV
+      </RoleButton>
+      <SortControl
+        value={sort}
+        onChange={setSort}
+        options={TIMELINE_SORTS.map((id) => ({ id, label: TIMELINE_SORT_LABELS[id] }))}
+      />
+    </>
   )
 
   const chartLegend = (
@@ -1100,16 +1130,24 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
     </div>
   )
 
-  const notices = notice ? (
-    <div data-notice>
-      <DeepLinkNotice
-        kind={notice.kind}
-        message={notice.message}
-        onUndo={notice.undo}
-        onDismiss={() => setNotice(null)}
+  const notices = (
+    <>
+      <NoticeLine
+        text={`${ALL_LANES.length} countries and bodies tracked. ${ALL_LANES.filter((lane) => eventsOfLane(lane).some((event) => event.phase === 'Migration' || event.phase === 'Standardization')).length} have a recorded migration or standardization phase.`}
+        more="Open each record to inspect its source, scope, and evidence status."
       />
-    </div>
-  ) : null
+      {notice && (
+        <div data-notice>
+          <DeepLinkNotice
+            kind={notice.kind}
+            message={notice.message}
+            onUndo={notice.undo}
+            onDismiss={() => setNotice(null)}
+          />
+        </div>
+      )}
+    </>
+  )
 
   // Phone: one row, the Filters sheet and the search; everything else is in the sheet.
   const filters = isPhone ? (
@@ -1141,36 +1179,54 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
   )
 
   const chartBlock = (
-    <LanesChart
+    <ChartBlockBoundary
       title={chart === 'phases' ? 'Phases' : 'Countries'}
-      hideTitle={false}
-      aside={
-        <ViewSwitch label="Chart view" options={CHART_VIEWS} value={chart} onChange={setChart} />
-      }
-      description={chart === 'countries' ? 'Top 10 by number of events' : undefined}
-      status={localStatus?.countries}
-      errorThing="countries"
-      onRetry={() => setLocalStatus(undefined)}
-      onReport={reportProblem}
-      rows={chartRows}
-      yearFrom={YEARS.from}
-      yearTo={YEARS.to}
-      today={today}
-      rowWord={chart === 'phases' ? 'Phase lane' : 'Country'}
-      countWord="dated items"
-      openTag={openTag}
-      onOpen={openRecord}
-      onSelectRow={chart === 'countries' ? (id) => setCountry(id) : undefined}
-      legend={chartLegend}
-      table={{
-        columns: [chart === 'phases' ? 'Phase lane' : 'Country', 'Records', 'Milestones', 'Phases'],
-        rows: chartRows.map((r) => [r.label, r.count, r.marks.length, r.bars.length]),
-      }}
-      emptyThing="timeline records"
-      emptyNote={regionEmpty.emptyNote}
-      activeFilter={activeFilterText}
-      onClearFilters={clearAction}
-    />
+      errorThing={(chart === 'phases' ? 'Phases' : 'Countries').toLowerCase()}
+      reportUrl={buildFlagUrl({
+        category: 'timeline-endorsement',
+        title: 'Flag: Countries and phases',
+        resourceType: 'Timeline Page',
+        resourceId: 'Timeline',
+        resourceDetails: 'The chart could not load.',
+        pageUrl: '/timeline',
+      })}
+    >
+      <LanesChart
+        title={chart === 'phases' ? 'Phases' : 'Countries'}
+        hideTitle={false}
+        aside={
+          <ViewSwitch label="Chart view" options={CHART_VIEWS} value={chart} onChange={setChart} />
+        }
+        description={chart === 'countries' ? 'Top 10 by number of events' : undefined}
+        status={localStatus?.countries}
+        errorThing="countries"
+        onRetry={() => setLocalStatus(undefined)}
+        onReport={reportProblem}
+        rows={chartRows}
+        yearFrom={YEARS.from}
+        yearTo={YEARS.to}
+        today={today}
+        rowWord={chart === 'phases' ? 'Phase lane' : 'Country'}
+        countWord="dated items"
+        openTag={openTag}
+        onOpen={openRecord}
+        onSelectRow={chart === 'countries' ? (id) => setCountry(id) : undefined}
+        legend={chartLegend}
+        table={{
+          columns: [
+            chart === 'phases' ? 'Phase lane' : 'Country',
+            'Records',
+            'Milestones',
+            'Phases',
+          ],
+          rows: chartRows.map((r) => [r.label, r.count, r.marks.length, r.bars.length]),
+        }}
+        emptyThing="timeline records"
+        emptyNote={regionEmpty.emptyNote}
+        activeFilter={activeFilterText}
+        onClearFilters={clearAction}
+      />
+    </ChartBlockBoundary>
   )
 
   const listBlock = (
@@ -1219,18 +1275,52 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
 
   const main = (
     <div className="flex min-w-0 flex-col gap-4">
-      {chartBlock}
+      {!isPhone && chartBlock}
       {listBlock}
     </div>
   )
 
   // Closed sections after the list: nothing 4.228.2 shows is dropped (decision 48).
   const sections: ShapeSection[] = [
+    ...(isPhone
+      ? [
+          {
+            id: 'directory-chart',
+            title: 'Countries and phases',
+            content: chartBlock,
+            defaultOpen: chart === 'phases',
+          },
+        ]
+      : []),
+    {
+      id: 'by-region',
+      title: 'Coverage by region',
+      content: (
+        <StatTiles
+          title="Events by region"
+          columns={3}
+          tiles={Object.entries(REGION_LABELS).map(([id, label]) => {
+            const detail = regionDetailFor(id)
+            return {
+              id,
+              label,
+              value: fmt(facetCounts.regions[id] ?? 0),
+              hint: detail.line,
+              extra: detail.title,
+              pressed: regionFilter === id,
+              onSelect: () => setRegion(regionFilter === id ? 'All' : id),
+              action: 'Filter the list',
+            }
+          })}
+        />
+      ),
+    },
     {
       id: 'compare',
       title: 'Compare published milestones',
       summary: 'Compare dates, issuers and binding status.',
-      defaultOpen: compareOpen,
+      open: compareOpen,
+      onOpenChange: setCompareOpen,
       content: <TimelineMilestoneComparison bare />,
     },
   ]

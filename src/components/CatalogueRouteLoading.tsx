@@ -65,3 +65,41 @@ export function PatentsRouteLoading() {
     />
   )
 }
+
+export function TimelineRouteLoading() {
+  const forYou = usePersonaForYou('/timeline')
+  const isPhone = useIsBelowMdViewport()
+  return (
+    <ListPageLoading
+      eyebrow="Timeline"
+      title="Global Migration Timeline"
+      summary="Published post-quantum migration milestones across jurisdictions and international bodies."
+      forYou={forYou}
+      filters={['Geography', 'Search']}
+      sections={
+        isPhone
+          ? [{ title: 'All events' }]
+          : [{ title: 'Countries', rows: 2, height: 48 }, { title: 'All events' }]
+      }
+    />
+  )
+}
+
+export function CommunityRouteLoading() {
+  const forYou = usePersonaForYou('/leaders')
+  const isPhone = useIsBelowMdViewport()
+  return (
+    <ListPageLoading
+      eyebrow="Community"
+      title="Community"
+      summary="People appearing in post-quantum research, standards, policy and implementation sources."
+      forYou={forYou}
+      filters={['Geography', 'Search']}
+      sections={
+        isPhone
+          ? [{ title: 'People' }]
+          : [{ title: 'Where they are', rows: 2, height: 48 }, { title: 'People' }]
+      }
+    />
+  )
+}

@@ -155,7 +155,8 @@ describe('TimelineView', () => {
     const slots = Array.from(root.querySelectorAll(':scope > [data-shape-slot]')).map((e) =>
       e.getAttribute('data-shape-slot')
     )
-    expect(slots).toEqual(['header', 'filters', 'tiles', 'main', 'sections'])
+    expect(slots).toEqual(['header', 'notice', 'filters', 'tiles', 'main', 'sections'])
+    expect(screen.getByText(/have a recorded migration or standardization phase/)).toBeVisible()
   })
 
   it('keeps everything else in closed sections: Compare is closed, and opens from ?milestoneA=', () => {
