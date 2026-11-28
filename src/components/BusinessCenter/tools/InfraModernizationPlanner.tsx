@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { HSM_VENDORS } from '@/components/PKILearning/modules/HsmPqc/data/hsmVendorData'
+import { ToolStartBar } from '../widgets/ToolStartBar'
+import { PreFilledBanner } from '../widgets/PreFilledBanner'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 /**
  * Infrastructure Modernization Planner — Phase 6 (Infrastructure Modernization &
@@ -31,6 +34,7 @@ import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { formatDateStamp } from '@/lib/format'
 
 export interface InfraModernizationState {
+  sample?: boolean
   // PKI modernization
   rootCaYears: string
   intermediateCaYears: string
@@ -136,6 +140,7 @@ export function buildMarkdown(s: InfraModernizationState): string {
   )
   lines.push('')
 
+  if (s.sample) lines.push('Sample data', '')
   lines.push('## PKI Modernization')
   lines.push('')
   lines.push('| Certificate tier | Lifetime target |')
@@ -208,33 +213,71 @@ export function buildMarkdown(s: InfraModernizationState): string {
   return lines.join('\n')
 }
 
+/**
+ * Thales Luna is the fleet vendor for this demo org. Derived from `HSM_VENDORS`
+ * (itself catalog-derived, see that module's header) rather than re-typed here,
+ * so a firmware/support update in the single source of truth doesn't leave this
+ * sample input stating a stale fact.
+ */
+const THALES_LUNA_VENDOR = HSM_VENDORS.find((v) => v.id === 'thales-luna')
+const thalesLunaInventoryLine = (): string => {
+  const v = THALES_LUNA_VENDOR
+  if (!v) return 'Thales Luna Network HSM 7; 4 units across 2 data centers'
+  return `${v.product} — the capability record lists ${v.supportedPQCAlgorithms.join(', ')} as available in firmware 7.9.0 or newer; 4 units across 2 data centers`
+}
+
+export function infraModernizationPlanState(sector: string): InfraModernizationState {
+  return {
+    rootCaYears: '10',
+    intermediateCaYears: '5',
+    endEntityDays: '90',
+    dualStackCa: true,
+    trackingMtc: sector === 'telecom' || sector === 'financial',
+    hsmInventory: thalesLunaInventoryLine(),
+    firmwareUpgradeScheduled: true,
+    hardwareReplacementPlanned: false,
+    cloudKmsConfigured: sector !== 'government',
+    protocols: Object.fromEntries(PROTOCOL_OPTIONS.map((p) => [p, p !== 'QUIC'])) as Record<
+      (typeof PROTOCOL_OPTIONS)[number],
+      boolean
+    >,
+    cpuImpactPct: '15',
+    bandwidthImpact: 'Negligible (<2%) for TLS; +5-10% for IPsec under load',
+    certStorageMultiplier: '2.5',
+  }
+}
+
+function initialInfrastructureState(): InfraModernizationState {
+  return {
+    rootCaYears: '10',
+    intermediateCaYears: '5',
+    endEntityDays: '90',
+    dualStackCa: false,
+    trackingMtc: false,
+    hsmInventory: '',
+    firmwareUpgradeScheduled: false,
+    hardwareReplacementPlanned: false,
+    cloudKmsConfigured: false,
+    hsmReadyDate: '',
+    pkiCutoverDate: '',
+    protocols: {
+      'TLS 1.3': true,
+      'IKEv2/IPsec': false,
+      QUIC: false,
+      'All production middleboxes': false,
+    },
+    cpuImpactPct: '',
+    bandwidthImpact: '',
+    certStorageMultiplier: '',
+  }
+}
+
 export const InfraModernizationPlanner: React.FC = () => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const savedInputs = useSavedArtifactInputs<InfraModernizationState>('infra-modernization-plan')
   // Restore the user's last-saved plan so it round-trips across visits.
   const [state, setState] = useState<InfraModernizationState>(() => {
-    const base: InfraModernizationState = {
-      rootCaYears: '10',
-      intermediateCaYears: '5',
-      endEntityDays: '90',
-      dualStackCa: false,
-      trackingMtc: false,
-      hsmInventory: '',
-      firmwareUpgradeScheduled: false,
-      hardwareReplacementPlanned: false,
-      cloudKmsConfigured: false,
-      hsmReadyDate: '',
-      pkiCutoverDate: '',
-      protocols: {
-        'TLS 1.3': true,
-        'IKEv2/IPsec': false,
-        QUIC: false,
-        'All production middleboxes': false,
-      },
-      cpuImpactPct: '',
-      bandwidthImpact: '',
-      certStorageMultiplier: '',
-    }
+    const base = initialInfrastructureState()
     if (savedInputs) {
       return { ...base, ...savedInputs, protocols: { ...base.protocols, ...savedInputs.protocols } }
     }
@@ -275,6 +318,15 @@ export const InfraModernizationPlanner: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <ToolStartBar
+        loadSample={() => setState({ ...infraModernizationPlanState('general'), sample: true })}
+      />
+      {state.sample && (
+        <PreFilledBanner
+          summary="Sample data"
+          onClear={() => setState(initialInfrastructureState())}
+        />
+      )}
       <header className="flex items-start gap-3">
         <Server size={24} className="text-primary shrink-0 mt-0.5" />
         <div>
@@ -296,25 +348,25 @@ export const InfraModernizationPlanner: React.FC = () => {
             id: 'switches',
             label: 'Items planned',
             value: `${planned} of ${plannable}`,
-            origin: { word: 'Yours' },
+            origin: { word: state.sample ? 'Sample' : 'Yours' },
           },
           {
             id: 'protocols',
             label: 'Protocol topics',
             value: `${protocolCount} of ${PROTOCOL_OPTIONS.length}`,
-            origin: { word: 'Yours' },
+            origin: { word: state.sample ? 'Sample' : 'Yours' },
           },
           {
             id: 'dates',
             label: 'Dates recorded',
             value: `${[state.hsmReadyDate, state.pkiCutoverDate].filter((d) => (d ?? '').trim()).length} of 2`,
-            origin: { word: 'Yours' },
+            origin: { word: state.sample ? 'Sample' : 'Yours' },
           },
           {
             id: 'unknown',
             label: 'Not yet decided',
             value: String(plannable - planned + (PROTOCOL_OPTIONS.length - protocolCount)),
-            origin: { word: 'Yours' },
+            origin: { word: state.sample ? 'Sample' : 'Yours' },
           },
         ]}
       />

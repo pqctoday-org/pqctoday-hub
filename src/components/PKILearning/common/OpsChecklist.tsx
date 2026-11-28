@@ -11,7 +11,8 @@ import {
   slugify,
   useToolUrlParamOrLocal,
 } from '@/components/grammar'
-import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
+import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { useToolStart, useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import {
   ARTIFACT_STORE_NAME,
   downloadArtifact,
@@ -42,10 +43,12 @@ interface OpsChecklistProps {
   /** When provided, renders a "Save to Command Center" button that hands back the
    *  rendered markdown + the set of checked item ids so the caller can persist
    *  an executive artifact. Omit to hide the button (back-compat default). */
-  onSave?: (payload: { markdown: string; checkedItems: string[] }) => void
+  onSave?: (payload: { markdown: string; checkedItems: string[]; sample?: boolean }) => void
   /** Restore-on-mount half of the save/restore pair — the caller's own
    *  `useSavedArtifactInputs('<type>')` read-back. Omit to start unchecked
    *  (the pre-existing behavior for callers with no persistence at all). */
+  initialSample?: boolean
+  sampleItems?: string[]
   initialCheckedItems?: string[]
   extraDownloads?: RecordExportBarProps['downloads']
   onPrint?: () => void
@@ -78,6 +81,8 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
   sections,
   onSave,
   initialCheckedItems,
+  initialSample = false,
+  sampleItems,
   extraDownloads = [],
   onPrint,
 }) => {
@@ -85,6 +90,15 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
   const isOps = selectedPersona === 'ops'
 
   const [checkedItems, setCheckedItems] = useState<Set<string>>(() => new Set(initialCheckedItems))
+  const [sample, setSample] = useState(initialSample)
+  useToolStart({
+    loadSample: sampleItems
+      ? () => {
+          setCheckedItems(new Set(sampleItems))
+          setSample(true)
+        }
+      : undefined,
+  })
   // Inside the Business tool frame the open group is ?group=; elsewhere the part keeps it itself.
   const routed = useToolStartFrame()
   const [urlGroup, setUrlGroup] = useToolUrlParamOrLocal('group', undefined, routed)
@@ -113,10 +127,10 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
     })
   }, [])
 
-  const buildMarkdown = useCallback(
-    () => buildChecklistMarkdown(title, description, sections, checkedItems),
-    [title, description, sections, checkedItems]
-  )
+  const buildMarkdown = useCallback(() => {
+    const markdown = buildChecklistMarkdown(title, description, sections, checkedItems)
+    return sample ? 'Sample data\n\n' + markdown : markdown
+  }, [title, description, sections, checkedItems, sample])
 
   const handleCopyMarkdown = useCallback(async () => {
     const ok = await copyToClipboard(buildMarkdown())
@@ -125,16 +139,23 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
     setTimeout(() => setCopied(false), 2000)
   }, [buildMarkdown])
 
-  const currentKey = useMemo(() => Array.from(checkedItems).sort().join('|'), [checkedItems])
+  const currentKey = useMemo(
+    () => JSON.stringify([sample, Array.from(checkedItems).sort()]),
+    [checkedItems, sample]
+  )
   const editedSince = wasSaved && lastSavedKey !== null && currentKey !== lastSavedKey
 
   const handleSave = useCallback(() => {
     if (!onSave || (lastSavedKey !== null && currentKey === lastSavedKey)) return
-    onSave({ markdown: buildMarkdown(), checkedItems: Array.from(checkedItems) })
+    onSave({
+      markdown: buildMarkdown(),
+      checkedItems: Array.from(checkedItems),
+      ...(sample ? { sample: true } : {}),
+    })
     setLastSavedKey(currentKey)
     setWasSaved(true)
     setSavedAt(Date.now())
-  }, [onSave, buildMarkdown, checkedItems, currentKey, lastSavedKey])
+  }, [onSave, buildMarkdown, checkedItems, currentKey, lastSavedKey, sample])
 
   const handleDownload = useCallback(
     (format: ExportFormat) => {
@@ -151,6 +172,15 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
         isOps && 'border-l-2 border-l-primary bg-primary/5'
       )}
     >
+      {sample && (
+        <PreFilledBanner
+          summary="Sample data"
+          onClear={() => {
+            setCheckedItems(new Set())
+            setSample(false)
+          }}
+        />
+      )}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Wrench size={20} className="text-primary" aria-hidden="true" />
@@ -200,19 +230,19 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
             id: 'done',
             label: 'Done',
             value: `${checkedCount} of ${totalItems}`,
-            origin: { word: 'Yours' },
+            origin: { word: sample ? 'Sample' : 'Yours' },
           },
           {
             id: 'open',
             label: 'Still open',
             value: String(totalItems - checkedCount),
-            origin: { word: 'Yours' },
+            origin: { word: sample ? 'Sample' : 'Yours' },
           },
           {
             id: 'groups-done',
             label: 'Groups finished',
             value: `${sections.filter((x) => x.items.every((i) => checkedItems.has(i.id))).length} of ${sections.length}`,
-            origin: { word: 'Yours' },
+            origin: { word: sample ? 'Sample' : 'Yours' },
           },
           {
             id: 'critical-open',
@@ -223,7 +253,7 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
                 0
               )
             ),
-            origin: { word: 'Yours' },
+            origin: { word: sample ? 'Sample' : 'Yours' },
           },
         ]}
       />

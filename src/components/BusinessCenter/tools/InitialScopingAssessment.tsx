@@ -61,6 +61,7 @@ export interface ScopingState {
   estateInstances: string
   estate: EstateBreakdown
   seeded: boolean
+  sample?: boolean
 }
 
 const emptyEstate = (): EstateBreakdown => ({
@@ -105,6 +106,42 @@ export function normalizeState(s: unknown): ScopingState | null {
     estateInstances: typeof o.estateInstances === 'string' ? o.estateInstances : '',
     estate: { ...emptyEstate(), ...(o.estate ?? {}) },
     seeded: !!o.seeded,
+    ...(o.sample === true ? { sample: true } : {}),
+  }
+}
+
+export function initialScopingSample(): ScopingState {
+  return {
+    systems: [
+      {
+        name: 'Customer-facing TLS gateway',
+        priority: 'A',
+        ownership: 'Vendor',
+        notes: 'External TLS; RSA-2048 / ECDHE',
+      },
+      {
+        name: 'Core transaction database',
+        priority: 'B',
+        ownership: 'Internal',
+        notes: 'Long-lived secrecy data (>10 yr)',
+      },
+      {
+        name: 'Identity & access management',
+        priority: 'A',
+        ownership: 'Vendor',
+        notes: 'Trust anchor; ECDSA P-256',
+      },
+    ],
+    vendors: ['OpenSSL', 'Microsoft', 'F5'],
+    estateInstances: '2400',
+    estate: {
+      tlsEndpoints: '1200',
+      certificates: '800',
+      vpnTunnels: '150',
+      hsmKeys: '200',
+      codeSigningPipelines: '50',
+    },
+    seeded: false,
   }
 }
 
@@ -140,7 +177,8 @@ export function buildMarkdown(s: ScopingState, industry: string): string {
   lines.push('# Initial Scoping Assessment')
   lines.push('')
   lines.push('*Phase 0 — Executive Mandate (Activity 0.5). Rapid first-cut estate boundary.*')
-  if (industry) {
+  if (s.sample) lines.push('Sample data')
+  if (industry && !s.sample) {
     lines.push('')
     lines.push(`Industry context: ${industry}`)
   }
@@ -451,7 +489,22 @@ export const InitialScopingAssessment: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      {state.sample && (
+        <PreFilledBanner
+          summary="Sample data"
+          onClear={() =>
+            setState({
+              systems: [emptySystem()],
+              vendors: [''],
+              estateInstances: '',
+              estate: emptyEstate(),
+              seeded: false,
+            })
+          }
+        />
+      )}
       <ToolStartBar
+        loadSample={() => setState({ ...initialScopingSample(), sample: true })}
         seedFromAssessment={() =>
           setState({
             systems: seedSystems.length > 0 ? seedSystems : [emptySystem()],
@@ -469,25 +522,31 @@ export const InitialScopingAssessment: React.FC = () => {
             id: 'systems',
             label: 'Systems named',
             value: String(state.systems.filter((x) => x.name.trim()).length),
-            origin: state.seeded ? { word: 'Seeded', from: 'your selection' } : { word: 'Yours' },
+            origin: state.seeded
+              ? { word: 'Seeded', from: 'your selection' }
+              : { word: state.sample ? 'Sample' : 'Yours' },
           },
           {
             id: 'prioritised',
             label: 'Systems with a priority',
             value: String(state.systems.filter((x) => x.priority !== '—').length),
-            origin: { word: 'Yours' },
+            origin: { word: state.sample ? 'Sample' : 'Yours' },
           },
           {
             id: 'vendors',
             label: 'Vendors named',
             value: String(state.vendors.filter((v) => v.trim()).length),
-            origin: state.seeded ? { word: 'Seeded', from: 'your selection' } : { word: 'Yours' },
+            origin: state.seeded
+              ? { word: 'Seeded', from: 'your selection' }
+              : { word: state.sample ? 'Sample' : 'Yours' },
           },
           {
             id: 'instances',
             label: 'Instances in scope',
             value: state.estateInstances.trim() || 'Not recorded',
-            origin: state.seeded ? { word: 'Seeded', from: 'your selection' } : { word: 'Yours' },
+            origin: state.seeded
+              ? { word: 'Seeded', from: 'your selection' }
+              : { word: state.sample ? 'Sample' : 'Yours' },
           },
         ]}
       />

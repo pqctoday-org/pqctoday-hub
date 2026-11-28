@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { Chip, EvidenceChip, PairedSlider, StatTiles } from '@/components/grammar'
 import React, { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -242,9 +244,11 @@ export const ManagementToolsAudit: React.FC = () => {
   const savedInputs = useSavedArtifactInputs<{
     levels: Record<string, CoverageLevel>
     sysPct: Record<string, number>
+    sample?: boolean
     inventoryCounts?: Record<string, InventoryCounts>
   }>('management-tools-audit')
 
+  const [sample, setSample] = useState(savedInputs?.sample ?? false)
   const [levels, setLevels] = useState<Record<string, CoverageLevel>>(() => ({
     ...initLevels(),
     ...savedInputs?.levels,
@@ -304,6 +308,7 @@ export const ManagementToolsAudit: React.FC = () => {
   const exportMarkdown = useMemo(() => {
     const lines: string[] = []
     lines.push('# Management Tools Audit')
+    if (sample) lines.push('', 'Sample data')
     lines.push('')
     lines.push(`**Hub tool-category rating:** ${completeness}%`)
     const readiness = coverageAdjusted === null ? 'Unavailable' : `${coverageAdjusted}%`
@@ -363,16 +368,44 @@ export const ManagementToolsAudit: React.FC = () => {
       }
     }
     return lines.join('\n')
-  }, [levels, sysPct, inventoryCounts, missingCoverage, completeness, coverageAdjusted, gaps])
+  }, [
+    levels,
+    sysPct,
+    inventoryCounts,
+    missingCoverage,
+    completeness,
+    coverageAdjusted,
+    gaps,
+    sample,
+  ])
 
   return (
     <div className="space-y-6">
-      {savedInputs && (
+      <ToolStartBar
+        loadSample={() => {
+          setLevels({ ...initLevels(), 'crypto-scanner': 3 })
+          setEstimatedPct({ ...initPct(), 'crypto-scanner': 25 })
+          setInventoryCounts({})
+          setSample(true)
+        }}
+      />
+      {sample && (
+        <PreFilledBanner
+          summary="Sample data"
+          onClear={() => {
+            setLevels(initLevels())
+            setEstimatedPct(initPct())
+            setInventoryCounts({})
+            setSample(false)
+          }}
+        />
+      )}
+      {savedInputs && !sample && (
         <p role="status" className="text-sm text-foreground">
           Restored your last saved audit — adjust the controls below to update it.
         </p>
       )}
-      {!savedInputs && myProducts.length > 0 && (
+      {!sample && !savedInputs && myProducts.length > 0 && (
         <p role="status" className="text-sm text-foreground">
           {myProducts.length} selected catalogue product{myProducts.length === 1 ? '' : 's'}{' '}
           available for your review. No implementation ratings or systems coverage inferred.
@@ -666,6 +699,7 @@ export const ManagementToolsAudit: React.FC = () => {
               levels,
               sysPct: estimatedPct,
               inventoryCounts,
+              ...(sample ? { sample: true } : {}),
               completeness,
               coverageAdjusted,
             },

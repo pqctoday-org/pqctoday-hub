@@ -383,6 +383,12 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
     }
     if (mode === 'sbom') {
       lines.push(
+        activeSbom.id === 'user'
+          ? 'Pasted components draft'
+          : `Sample SBOM: ${activeSbom.filename}`,
+        ''
+      )
+      lines.push(
         `## CBOM slice — ${cbomSlice.length} component${cbomSlice.length !== 1 ? 's' : ''}`
       )
       lines.push('')
@@ -483,7 +489,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
       lines.push('')
     }
     return lines.join('\n')
-  }, [mode, cbomSlice, assessmentTransitions, myProducts])
+  }, [mode, cbomSlice, assessmentTransitions, myProducts, activeSbom])
 
   return (
     <div className="space-y-6">
@@ -499,7 +505,10 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
         or validity; check the original source for its standard, module and configuration scope.
       </p>
 
-      <ToolStartBar seedFromAssessment={() => setMode('assessment')} />
+      <ToolStartBar
+        loadSample={userSbom.trim() ? undefined : () => setMode('sbom')}
+        seedFromAssessment={() => setMode('assessment')}
+      />
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="CBOM inventory view">
         {(

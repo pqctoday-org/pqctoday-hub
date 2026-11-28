@@ -37,7 +37,7 @@ import {
 } from '@/components/BusinessCenter/tools/ProgramCharter'
 import {
   buildMarkdown as buildInitialScoping,
-  type ScopingState,
+  initialScopingSample,
 } from '@/components/BusinessCenter/tools/InitialScopingAssessment'
 import {
   buildMarkdown as buildSkillsTeamPlan,
@@ -46,8 +46,7 @@ import {
 } from '@/components/BusinessCenter/tools/SkillsTeamPlan'
 import {
   buildMarkdown as buildInfraModernizationPlan,
-  PROTOCOL_OPTIONS,
-  type InfraModernizationState,
+  infraModernizationPlanState,
 } from '@/components/BusinessCenter/tools/InfraModernizationPlanner'
 import {
   buildMarkdown as buildRefreshCycleAlignment,
@@ -63,13 +62,13 @@ import {
   type DataAtRestState,
 } from '@/components/BusinessCenter/tools/DataAtRestStrategy'
 import type { FrameworkRoleId } from '@/data/roleCrosswalk'
-import { HSM_VENDORS } from '@/components/PKILearning/modules/HsmPqc/data/hsmVendorData'
 import {
   renderContractPreview,
   CONTRACT_DEMO_FILL,
 } from '@/components/PKILearning/modules/VendorRisk/components/ContractClauseGenerator'
 import {
   DIMENSIONS as SCORECARD_DIMENSIONS,
+  SCORECARD_SAMPLE_PRODUCTS,
   resolveProductNames,
   computeVendorScorecards,
   buildScorecardMarkdown,
@@ -77,6 +76,8 @@ import {
 } from '@/components/PKILearning/modules/VendorRisk/components/VendorScorecardBuilder'
 import {
   computeDomainStats,
+  SUPPLY_CHAIN_SAMPLE_PRODUCTS,
+  SUPPLY_CHAIN_SAMPLE_INDUSTRY,
   computeMatrixEntries,
   computeNoRiskDomains,
   buildDependencyRelations,
@@ -118,6 +119,7 @@ import {
   DEPLOYMENT_PLAYBOOK_TITLE,
   DEPLOYMENT_PLAYBOOK_DESCRIPTION,
   DEPLOYMENT_PLAYBOOK_SECTIONS,
+  DEPLOYMENT_SAMPLE_ITEMS,
 } from '@/components/PKILearning/modules/MigrationProgram/components/DeploymentPlaybook'
 import { buildChecklistMarkdown } from '@/components/PKILearning/common/OpsChecklist'
 import { renderMTIMarkdown } from '@/components/PKILearning/modules/CryptoMgmtModernization/components/MTINegotiator'
@@ -131,19 +133,6 @@ import {
 } from '@/components/PKILearning/modules/MigrationProgram/components/RoadmapBuilder'
 import { TIMELINE_COUNTRY_DEADLINE_YEAR } from '@/data/timelineFacts.generated'
 import { CRQC_BAND_STANDARD } from '@/data/narrationFacts'
-
-/**
- * Thales Luna is the fleet vendor for this demo org. Derived from `HSM_VENDORS`
- * (itself catalog-derived, see that module's header) rather than re-typed here,
- * so a firmware/support update in the single source of truth doesn't leave this
- * sample input stating a stale fact.
- */
-const THALES_LUNA_VENDOR = HSM_VENDORS.find((v) => v.id === 'thales-luna')
-const thalesLunaInventoryLine = (): string => {
-  const v = THALES_LUNA_VENDOR
-  if (!v) return 'Thales Luna Network HSM 7; 4 units across 2 data centers'
-  return `${v.product} — the capability record lists ${v.supportedPQCAlgorithms.join(', ')} as available in firmware 7.9.0 or newer; 4 units across 2 data centers`
-}
 
 const ALL_ROLE_IDS: FrameworkRoleId[] = [
   'qrpm',
@@ -217,44 +206,6 @@ function programCharterState(sector: DemoSector): CharterState {
   }
 }
 
-function initialScopingState(sector: DemoSector): { state: ScopingState; industry: string } {
-  return {
-    state: {
-      systems: [
-        {
-          name: 'Customer-facing TLS gateway',
-          priority: 'A',
-          ownership: 'Vendor',
-          notes: 'External TLS; RSA-2048 / ECDHE',
-        },
-        {
-          name: 'Core transaction database',
-          priority: 'B',
-          ownership: 'Internal',
-          notes: 'Long-lived secrecy data (>10 yr)',
-        },
-        {
-          name: 'Identity & access management',
-          priority: 'A',
-          ownership: 'Vendor',
-          notes: 'Trust anchor; ECDSA P-256',
-        },
-      ],
-      vendors: ['OpenSSL', 'Microsoft', 'F5'],
-      estateInstances: '2400',
-      estate: {
-        tlsEndpoints: '1200',
-        certificates: '800',
-        vpnTunnels: '150',
-        hsmKeys: '200',
-        codeSigningPipelines: '50',
-      },
-      seeded: false,
-    },
-    industry: ORG[sector],
-  }
-}
-
 function skillsTeamPlanState(sector: DemoSector): PlanState {
   const sourcing = Object.fromEntries(ALL_ROLE_IDS.map((id) => [id, 'build'])) as Record<
     FrameworkRoleId,
@@ -268,27 +219,6 @@ function skillsTeamPlanState(sector: DemoSector): PlanState {
     estateInstances: '2400',
     sizingPhase: 'early',
     sourcing,
-  }
-}
-
-function infraModernizationPlanState(sector: DemoSector): InfraModernizationState {
-  return {
-    rootCaYears: '10',
-    intermediateCaYears: '5',
-    endEntityDays: '90',
-    dualStackCa: true,
-    trackingMtc: sector === 'telecom' || sector === 'financial',
-    hsmInventory: thalesLunaInventoryLine(),
-    firmwareUpgradeScheduled: true,
-    hardwareReplacementPlanned: false,
-    cloudKmsConfigured: sector !== 'government',
-    protocols: Object.fromEntries(PROTOCOL_OPTIONS.map((p) => [p, p !== 'QUIC'])) as Record<
-      (typeof PROTOCOL_OPTIONS)[number],
-      boolean
-    >,
-    cpuImpactPct: '15',
-    bandwidthImpact: 'Negligible (<2%) for TLS; +5-10% for IPsec under load',
-    certStorageMultiplier: '2.5',
   }
 }
 
@@ -384,7 +314,7 @@ function dataAtRestStrategyState(sector: DemoSector): DataAtRestState {
  * get a plausible manual read since no catalog field encodes them.
  */
 function vendorScorecardSample() {
-  const items = resolveProductNames(['aws-lc', 'bouncy-castle-java'])
+  const items = resolveProductNames(SCORECARD_SAMPLE_PRODUCTS)
   const checkedProducts: Record<string, Set<string>> = {}
   for (const d of SCORECARD_DIMENSIONS) {
     if (d.autoDetect) {
@@ -443,8 +373,8 @@ function vendorScorecardSample() {
  * rest of the hook.
  */
 function supplyChainMatrixSample() {
-  const industry = 'Financial Services / Banking'
-  const items = resolveProductNames(['aws-lc', 'entrust-nshield', 'microsoft-entra-id'])
+  const industry = SUPPLY_CHAIN_SAMPLE_INDUSTRY
+  const items = resolveProductNames(SUPPLY_CHAIN_SAMPLE_PRODUCTS)
 
   const vendorsByDomain = new Map<DomainId, SoftwareItem[]>()
   for (const item of items) {
@@ -723,8 +653,10 @@ export const REAL_DOC_GENERATORS: Partial<
     data: buildProgramCharter(programCharterState(sector)),
   }),
   'initial-scoping': (sector) => {
-    const { state, industry } = initialScopingState(sector)
-    return { title: 'Initial Scoping Assessment', data: buildInitialScoping(state, industry) }
+    return {
+      title: 'Initial Scoping Assessment',
+      data: buildInitialScoping(initialScopingSample(), ORG[sector]),
+    }
   },
   'skills-team-plan': (sector) => ({
     title: 'Skills & Team Plan',
@@ -917,9 +849,7 @@ export const REAL_DOC_GENERATORS: Partial<
   // shared OpsChecklist builder — first section complete, second mid-flight
   // (checked ids derive from the real section items, so a rename propagates).
   'deployment-playbook': () => {
-    const checked = new Set<string>()
-    DEPLOYMENT_PLAYBOOK_SECTIONS[0]?.items.forEach((i) => checked.add(i.id))
-    DEPLOYMENT_PLAYBOOK_SECTIONS[1]?.items.slice(0, 2).forEach((i) => checked.add(i.id))
+    const checked = new Set(DEPLOYMENT_SAMPLE_ITEMS)
     return {
       title: DEPLOYMENT_PLAYBOOK_TITLE,
       data: buildChecklistMarkdown(

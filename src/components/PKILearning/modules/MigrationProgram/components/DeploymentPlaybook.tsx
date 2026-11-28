@@ -235,6 +235,11 @@ interface DeploymentPlaybookProps {
   roadmapOutput?: RoadmapOutput | null
 }
 
+export const DEPLOYMENT_SAMPLE_ITEMS = [
+  ...DEPLOYMENT_PLAYBOOK_SECTIONS[0].items,
+  ...DEPLOYMENT_PLAYBOOK_SECTIONS[1].items.slice(0, 2),
+].map((item) => item.id)
+
 export const DeploymentPlaybook: React.FC<DeploymentPlaybookProps> = ({ roadmapOutput }) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
 
@@ -272,17 +277,27 @@ export const DeploymentPlaybook: React.FC<DeploymentPlaybookProps> = ({ roadmapO
   // same shape into inputs, but nothing ever read it back until this fix:
   // OpsChecklist always started checkedItems as an empty Set, so a saved
   // playbook looked reset on every remount despite the save succeeding.
-  const savedInputs = useSavedArtifactInputs<{ checkedItems: string[] }>('deployment-playbook')
+  const savedInputs = useSavedArtifactInputs<{ checkedItems: string[]; sample?: boolean }>(
+    'deployment-playbook'
+  )
 
   const handleSave = useCallback(
-    ({ markdown, checkedItems }: { markdown: string; checkedItems: string[] }) => {
+    ({
+      markdown,
+      checkedItems,
+      sample,
+    }: {
+      markdown: string
+      checkedItems: string[]
+      sample?: boolean
+    }) => {
       addExecutiveDocument({
         id: `deployment-playbook-${Date.now()}`,
         moduleId: 'migration-program',
         type: 'deployment-playbook',
         title: `PQC Deployment Playbook — ${formatDateStamp(new Date())}`,
         data: markdown,
-        inputs: { checkedItems },
+        inputs: { checkedItems, ...(sample ? { sample: true } : {}) },
         createdAt: Date.now(),
       })
     },
@@ -409,6 +424,8 @@ export const DeploymentPlaybook: React.FC<DeploymentPlaybookProps> = ({ roadmapO
             })
           },
         }))}
+        sampleItems={DEPLOYMENT_SAMPLE_ITEMS}
+        initialSample={savedInputs?.sample}
         initialCheckedItems={savedInputs?.checkedItems}
       />
     </div>

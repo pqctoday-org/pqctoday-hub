@@ -14,6 +14,7 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { useSelectedProductIds } from '@/store/useMigrateSelectionStore'
 import { useAssessmentStore } from '@/store/useAssessmentStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
+import { ToolSampleSession } from '@/components/BusinessCenter/widgets/ToolSampleSession'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { softwareData } from '@/data/migrateData'
@@ -301,16 +302,38 @@ export function buildScorecardMarkdown(
   return md
 }
 
-export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOutput) => void }> = ({
+export const SCORECARD_SAMPLE_PRODUCTS = ['aws-lc', 'bouncy-castle-java']
+
+export function VendorScorecardBuilder({
   onOutput,
-}) => {
-  const myProducts = useSelectedProductIds()
+}: {
+  onOutput?: (output: ScorecardOutput) => void
+}) {
+  return (
+    <ToolSampleSession>
+      {(sample) => <VendorWorksheet sample={sample} onOutput={sample ? undefined : onOutput} />}
+    </ToolSampleSession>
+  )
+}
+
+function VendorWorksheet({
+  sample,
+  onOutput,
+}: {
+  sample: boolean
+  onOutput?: (output: ScorecardOutput) => void
+}) {
+  const selectedProducts = useSelectedProductIds()
+  const myProducts = sample ? SCORECARD_SAMPLE_PRODUCTS : selectedProducts
   const { addExecutiveDocument } = useModuleStore()
   const hasProducts = myProducts.length > 0
   const { myFrameworks, industry } = useExecutiveModuleData()
   const vendorDependency = useAssessmentStore((s) => s.vendorDependency)
   const [seedCleared, setSeedCleared] = useState(false)
-  const savedInputs = useSavedArtifactInputs<SavedScorecardInputs>('vendor-scorecard')
+  const savedInputs = useSavedArtifactInputs<SavedScorecardInputs>(
+    'vendor-scorecard',
+    sample ? 'sample' : undefined
+  )
 
   const selectedItems = useMemo(
     () => (hasProducts ? resolveProductNames(myProducts) : []),
@@ -322,7 +345,14 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
   const [checkedProducts, setCheckedProducts] = useState<Record<string, Set<string>>>(() => {
     const initial: Record<string, Set<string>> = {}
     for (const d of DIMENSIONS) {
-      initial[d.id] = new Set<string>(savedInputs?.checkedProducts?.[d.id] ?? [])
+      initial[d.id] = new Set<string>(
+        savedInputs?.checkedProducts?.[d.id] ??
+          (sample && !d.autoDetect
+            ? d.id === 'crypto-agility'
+              ? ['aws-lc']
+              : SCORECARD_SAMPLE_PRODUCTS
+            : [])
+      )
     }
     return initial
   })
@@ -367,7 +397,7 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
   const [dimTouched, setDimTouched] = useState(false)
   const expandedDim =
     DIMENSIONS.find((d) => slugify(d.id) === openDim)?.id ??
-    (!dimTouched && vendorDependency === 'heavy-vendor' ? 'pqc-roadmap' : null)
+    (!sample && !dimTouched && vendorDependency === 'heavy-vendor' ? 'pqc-roadmap' : null)
   const setExpandedDim = (id: string | null) => {
     setDimTouched(true)
     setOpenDim(id === null ? null : slugify(id))
@@ -509,14 +539,18 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
               : `${assessedCount(d, selectedItems)}/${selectedItems.length} products assessed`
             : `${checkedProducts[d.id]?.size ?? 0}/${selectedItems.length} products`,
     }))
-    return buildScorecardMarkdown(
-      weightedTotal,
-      hasProducts ? selectedItems.length : null,
-      dimensionRows,
-      hasProducts ? vendorScorecards : [],
-      { scannerNotes, cveNotes, siemNotes, ztNotes }
+    return (
+      (sample ? 'Sample data\n\n' : '') +
+      buildScorecardMarkdown(
+        weightedTotal,
+        hasProducts ? selectedItems.length : null,
+        dimensionRows,
+        hasProducts ? vendorScorecards : [],
+        { scannerNotes, cveNotes, siemNotes, ztNotes }
+      )
     )
   }, [
+    sample,
     weightedTotal,
     getScore,
     useSlider,
@@ -538,13 +572,14 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
       checkedProductsForSave[dimId] = [...keys]
     }
     addExecutiveDocument({
-      id: `vendor-scorecard-${MODULE_ID}`,
+      id: `vendor-scorecard-${MODULE_ID}${sample ? '-sample' : ''}`,
       moduleId: MODULE_ID,
       type: 'vendor-scorecard',
-      title: `Vendor PQC Readiness Scorecard (${weightedTotal === null ? 'not assessed' : `${weightedTotal}/100`})`,
+      title: `${sample ? 'Sample · ' : ''}Vendor PQC Readiness Scorecard (${weightedTotal === null ? 'not assessed' : `${weightedTotal}/100`})`,
       data: exportMarkdown,
       createdAt: Date.now(),
       inputs: {
+        ...(sample ? { __artifactScope: 'sample' } : {}),
         checkedProducts: checkedProductsForSave,
         useSlider,
         sliderScores,
@@ -556,6 +591,7 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
       },
     })
   }, [
+    sample,
     addExecutiveDocument,
     weightedTotal,
     exportMarkdown,
@@ -570,7 +606,7 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
   ])
 
   const seedSources: string[] = []
-  if (!seedCleared) {
+  if (!sample && !seedCleared) {
     if (hasProducts)
       seedSources.push(
         `${myProducts.length} product${myProducts.length !== 1 ? 's' : ''} from /migrate`
