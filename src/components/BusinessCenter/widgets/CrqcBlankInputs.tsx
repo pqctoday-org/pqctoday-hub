@@ -61,9 +61,22 @@ export function CrqcBlankInputs({
             </details>
           </fieldset>
         </div>
-        <RoleButton type="submit" disabled={year === null || validCrqcYear(year) === undefined}>
-          Use these inputs
-        </RoleButton>
+        <div className="flex flex-wrap items-center gap-2">
+          <RoleButton type="submit" disabled={year === null || validCrqcYear(year) === undefined}>
+            Use these inputs
+          </RoleButton>
+          <RoleButton
+            type="button"
+            emphasis="quiet"
+            disabled={year === null && selected.length === 0}
+            onClick={() => {
+              setYear(null)
+              setSelected([])
+            }}
+          >
+            Clear all
+          </RoleButton>
+        </div>
       </form>
     </FramePanel>
   )
