@@ -494,6 +494,26 @@ describe('tool frame and tool components', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
     expect(screen.getByText('Question 2 of 2')).toBeInTheDocument()
   })
+  it('offers a retry for a rejected download and keeps the other formats available', async () => {
+    const pdf = vi.fn().mockRejectedValueOnce(new Error('unavailable')).mockResolvedValue(undefined)
+    render(
+      <RecordExportBar
+        downloads={[
+          { id: 'pdf', label: 'PDF', onSelect: pdf },
+          { id: 'markdown', label: 'Markdown', onSelect: vi.fn() },
+        ]}
+      />
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Download/ }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'PDF' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('PDF')
+    fireEvent.click(screen.getByRole('button', { name: /Download/ }))
+    expect(screen.getByRole('menuitem', { name: 'Markdown' })).toBeEnabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(pdf).toHaveBeenCalledTimes(2)
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.queryByText(/Saved to/)).toBeNull()
+  })
   it('the export bar names the store and the time of a save', () => {
     render(
       <RecordExportBar

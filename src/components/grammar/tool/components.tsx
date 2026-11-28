@@ -1177,6 +1177,20 @@ export function RecordExportBar({
   className,
 }: RecordExportBarProps) {
   const [menu, setMenu] = React.useState(false)
+  const [failedFormat, setFailedFormat] = React.useState<string>()
+  const attempt = React.useRef(0)
+  const failed = downloads.find((format) => format.id === failedFormat)
+  const download = async (format: (typeof downloads)[number]) => {
+    const current = ++attempt.current
+    setFailedFormat(undefined)
+    setMenu(false)
+    trigger.current?.focus()
+    try {
+      await format.onSelect()
+    } catch {
+      if (attempt.current === current) setFailedFormat(format.id)
+    }
+  }
   const pinFromFrame = React.useContext(PinSaveOnPhoneContext)
   const pinned = pinSave ?? pinFromFrame
   const root = React.useRef<HTMLDivElement>(null)
@@ -1252,16 +1266,21 @@ export function RecordExportBar({
                   key={d.id}
                   emphasis="quiet"
                   role="menuitem"
-                  onClick={() => {
-                    setMenu(false)
-                    d.onSelect()
-                  }}
+                  onClick={() => void download(d)}
                 >
                   {d.label}
                 </RoleButton>
               ))}
             </div>
           )}
+        </div>
+      )}
+      {failed && (
+        <div role="alert" className="flex flex-wrap items-center gap-2 type-small">
+          <span>The {failed.label} download could not be created.</span>
+          <RoleButton disabled={disabled} onClick={() => void download(failed)}>
+            Try again
+          </RoleButton>
         </div>
       )}
       {onPrint && (
