@@ -45,6 +45,8 @@ export interface RecordListProps<T> extends BlockBase {
   pageSize?: number
   /** How many rows show first, when that is not a whole page (a short list that opens with 12). */
   initialSize?: number
+  /** Label consecutive records when the list is sorted by this group. */
+  groupBy?: (row: T) => string
 }
 
 export function RecordList<T>({
@@ -55,16 +57,36 @@ export function RecordList<T>({
   openTag,
   pageSize = 25,
   initialSize,
+  groupBy,
   ...frame
 }: RecordListProps<T>) {
   const [shown, setShown] = React.useState(initialSize ?? pageSize)
   const visible = rows.slice(0, shown)
+  const counts = new Map<string, number>()
+  if (groupBy) {
+    for (const row of rows) {
+      const label = groupBy(row)
+      counts.set(label, (counts.get(label) ?? 0) + 1)
+    }
+  }
   return (
     <BlockFrame {...frame} status={frame.status ?? (rows.length === 0 ? 'empty' : 'ready')}>
       <ul className="flex flex-col gap-1.5">
-        {visible.map((r) => {
+        {visible.map((r, index) => {
           const p = toRow(r)
-          return <RecordRow key={p.tag} {...p} onOpen={onOpen} selected={openTag === p.tag} />
+          const label = groupBy?.(r)
+          return (
+            <React.Fragment key={p.tag}>
+              {label && (index === 0 || label !== groupBy?.(visible[index - 1])) && (
+                <li>
+                  <Heading className="type-block-title">
+                    {label} ({counts.get(label)})
+                  </Heading>
+                </li>
+              )}
+              <RecordRow {...p} onOpen={onOpen} selected={openTag === p.tag} />
+            </React.Fragment>
+          )
         })}
       </ul>
       <ListFooter
