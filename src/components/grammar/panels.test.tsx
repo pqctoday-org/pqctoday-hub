@@ -64,7 +64,7 @@ describe('ChoiceRows', () => {
     render(<ChoiceRows label="Lessons" options={options} value="a" onChange={() => {}} />)
     const row = screen.getByRole('button', { name: 'L1 First' })
     expect(row.className).not.toContain('truncate')
-    expect(row.className).toContain('max-md:min-h-[44px]')
+    expect(row.className).toContain('max-md:min-h-touch')
   })
 })
 

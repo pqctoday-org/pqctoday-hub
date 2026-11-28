@@ -413,7 +413,7 @@ export const AcvpSuiteWorkbench = () => {
             {CATEGORIES.map((cat) => (
               <label
                 key={cat.id}
-                className="flex min-h-11 items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-xs"
+                className="flex min-h-touch items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-xs"
               >
                 <input
                   type="checkbox"
@@ -458,7 +458,7 @@ export const AcvpSuiteWorkbench = () => {
         </div>
 
         <Button
-          className="min-h-11 w-full"
+          className="min-h-touch w-full"
           data-testid="acvp-run-selected"
           disabled={running || selectedCategories.size === 0}
           aria-busy={loading}

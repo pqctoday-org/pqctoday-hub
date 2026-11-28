@@ -76,8 +76,8 @@ describe('MobileMyPathView — long module titles', () => {
     expect(title.className).not.toMatch(/line-clamp/)
     expect(title).not.toHaveClass('truncate')
     const row = title.closest('[role="button"]')!
-    expect(row).toHaveClass('min-h-[44px]')
-    expect(row.className).not.toMatch(/(^|\s)h-11(\s|$)/)
+    expect(row).toHaveClass('min-h-touch')
+    expect(row.className).not.toMatch(/(^|\s)h-(11|touch)(\s|$)/)
   }
 
   it('wraps a long module title in full in the Essentials list instead of cutting it', () => {
@@ -153,7 +153,7 @@ describe('MobileMyPathView — Full track (phased, with checkpoint locking)', ()
     const takeQuiz = screen.getByRole('button', { name: 'Take quiz' })
     expect(takeQuiz).toBeEnabled()
     // 2026-08-24 audit R5: was h-8 (32px), under the 44px touch-target floor; a role button is 44 px.
-    expect(takeQuiz).toHaveClass('min-h-[44px]')
+    expect(takeQuiz).toHaveClass('min-h-touch')
   })
 
   it('shows "Review quiz", not locked, once the checkpoint is already passed — even without literal module completion', () => {

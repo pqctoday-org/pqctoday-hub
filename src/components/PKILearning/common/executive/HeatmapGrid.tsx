@@ -116,7 +116,7 @@ export const HeatmapGrid: React.FC<HeatmapGridProps> = ({
                               : (cell.label ?? cell.value)
                           }`}
                           onClick={() => onCellClick(rowIdx, colIdx)}
-                          className="min-h-[44px] w-full cursor-pointer rounded p-1 hover:opacity-80 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                          className="min-h-touch w-full cursor-pointer rounded p-1 hover:opacity-80 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                         >
                           {content}
                         </button>

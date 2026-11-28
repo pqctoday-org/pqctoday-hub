@@ -68,7 +68,7 @@ export const TLSComparisonTable: React.FC = () => {
             <span>Completed comparison baseline</span>
             {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
             <select
-              className="min-h-11 rounded-md border border-border bg-background px-2"
+              className="min-h-touch rounded-md border border-border bg-background px-2"
               value={baseline.id}
               onChange={(event) => setBaselineId(Number(event.target.value))}
             >

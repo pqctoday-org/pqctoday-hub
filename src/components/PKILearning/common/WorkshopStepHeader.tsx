@@ -153,7 +153,7 @@ export const WorkshopStepHeader: React.FC<WorkshopStepHeaderProps> = ({
           type="button"
           variant="outline"
           size="sm"
-          className="mt-3 min-h-11 scroll-mt-24"
+          className="mt-3 min-h-touch scroll-mt-24"
           aria-controls="production-evidence-worksheet"
           onClick={(event) => openWorksheet(event.currentTarget)}
         >

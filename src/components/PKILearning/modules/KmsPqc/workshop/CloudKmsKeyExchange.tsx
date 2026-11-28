@@ -312,7 +312,7 @@ export const CloudKmsKeyExchange: React.FC = () => {
                 )}
               </div>
               {showSenderChoice && (
-                <label className="flex min-h-[44px] cursor-pointer items-start gap-2 text-sm">
+                <label className="flex min-h-touch cursor-pointer items-start gap-2 text-sm">
                   <input
                     type="checkbox"
                     checked={senderV32}

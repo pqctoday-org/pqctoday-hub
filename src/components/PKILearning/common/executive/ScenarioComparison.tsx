@@ -107,7 +107,7 @@ export function ScenarioComparisonProvider({
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="min-h-11"
+                    className="min-h-touch"
                     onClick={() =>
                       downloadComparison(toolId, snapshot.baseline, note.after, note.decision)
                     }
@@ -118,7 +118,7 @@ export function ScenarioComparisonProvider({
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="min-h-11"
+                    className="min-h-touch"
                     onClick={() => clear(key)}
                   >
                     Clear saved comparison
@@ -218,7 +218,7 @@ export function ScenarioComparison({ reportId, report }: { reportId: string; rep
           type="button"
           variant="outline"
           size="sm"
-          className="min-h-11"
+          className="min-h-touch"
           onClick={() => state.capture(reportId, report)}
         >
           {baseline === undefined ? 'Keep this baseline' : 'Use current output as baseline'}
@@ -228,7 +228,7 @@ export function ScenarioComparison({ reportId, report }: { reportId: string; rep
             type="button"
             variant="ghost"
             size="sm"
-            className="min-h-11"
+            className="min-h-touch"
             onClick={() => state.clear(reportId)}
           >
             Clear comparison
@@ -276,7 +276,13 @@ export function ScenarioComparison({ reportId, report }: { reportId: string; rep
               }
             />
           </label>
-          <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={download}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="min-h-touch"
+            onClick={download}
+          >
             Download scenario comparison
           </Button>
         </div>

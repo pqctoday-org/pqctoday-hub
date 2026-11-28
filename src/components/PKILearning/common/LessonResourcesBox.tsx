@@ -139,7 +139,7 @@ function TermChip({ item, showKind }: { item: LessonResource; showKind: boolean 
       <ResourceLink
         link={item.link}
         to={term === null ? undefined : glossaryBesideLesson(where, term)}
-        className={cn('group inline-flex min-h-[44px] items-center rounded-full', focusRing)}
+        className={cn('group inline-flex min-h-touch items-center rounded-full', focusRing)}
       >
         <Chip className="group-hover:underline">
           {item.label}
@@ -162,7 +162,7 @@ function ResourceRow({ item }: { item: LessonResource }) {
       <ResourceLink
         link={item.link}
         className={cn(
-          'block min-h-[44px] space-y-1.5 rounded-2xl px-4 py-3 transition-colors hover:bg-muted',
+          'block min-h-touch space-y-1.5 rounded-2xl px-4 py-3 transition-colors hover:bg-muted',
           focusRing
         )}
       >

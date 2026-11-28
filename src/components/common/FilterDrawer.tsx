@@ -44,7 +44,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
         ref={triggerRef}
         variant="outline"
         onClick={() => setIsOpen(true)}
-        className={`flex h-auto min-h-[32px] max-md:min-h-[44px] items-center gap-1.5 shrink-0 rounded-full border-2 border-ink px-3.5 py-1 text-[12.5px] font-bold ${
+        className={`flex h-auto min-h-[32px] max-md:min-h-touch items-center gap-1.5 shrink-0 rounded-full border-2 border-ink px-3.5 py-1 text-[12.5px] font-bold ${
           activeFilterCount > 0 ? 'bg-highlight text-heading' : 'bg-card text-foreground'
         }`}
         aria-haspopup="dialog"

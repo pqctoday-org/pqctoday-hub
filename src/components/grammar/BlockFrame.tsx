@@ -166,7 +166,7 @@ export function BlockFrame({
                 aria-label={`About ${title}`}
                 onClick={() => setInfoOpen((v) => !v)}
                 data-block-info
-                className="ml-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full align-middle text-[14px] font-bold text-primary-legible hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid max-md:h-11 max-md:w-11"
+                className="ml-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full align-middle text-[14px] font-bold text-primary-legible hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid max-md:h-touch max-md:w-touch"
               >
                 <span aria-hidden="true">ⓘ</span>
               </button>

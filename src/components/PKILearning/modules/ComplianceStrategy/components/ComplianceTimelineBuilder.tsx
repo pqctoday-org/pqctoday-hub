@@ -1075,7 +1075,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                       <Button
                         variant="ghost"
                         type="button"
-                        className="flex h-auto min-h-11 min-w-0 items-center justify-start gap-3 rounded p-0 text-left hover:bg-transparent focus-visible:outline focus-visible:outline-2"
+                        className="flex h-auto min-h-touch min-w-0 items-center justify-start gap-3 rounded p-0 text-left hover:bg-transparent focus-visible:outline focus-visible:outline-2"
                         aria-expanded={expandedGapKey === item.key}
                         aria-controls={`${gapId}-record-${idx}`}
                         onClick={() =>
@@ -1119,7 +1119,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-11 w-11 p-0"
+                          className="h-touch w-touch p-0"
                           onClick={() => togglePinned(item.key)}
                           aria-pressed={pinnedDeadlines.has(item.key)}
                           aria-label={

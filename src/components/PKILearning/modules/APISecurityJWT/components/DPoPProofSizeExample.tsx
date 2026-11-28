@@ -108,7 +108,7 @@ export function DPoPProofSizeExample() {
         <Button
           onClick={generate}
           disabled={busy}
-          className="h-auto min-h-[44px] max-w-full whitespace-normal text-left"
+          className="h-auto min-h-touch max-w-full whitespace-normal text-left"
         >
           Generate and measure full proof
         </Button>

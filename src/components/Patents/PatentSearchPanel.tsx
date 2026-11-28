@@ -289,7 +289,7 @@ export function PatentSearchPanel({
             if (e.key === 'Enter') setDebouncedQuery(query)
           }}
           placeholder={'Search patents — e.g. “ML-KEM key management” or “IBM lattice hybrid”'}
-          className="min-h-[44px] w-full pl-9 pr-10"
+          className="min-h-touch w-full pl-9 pr-10"
           aria-label="Patent natural-language search"
           disabled={isBuilding}
           // eslint-disable-next-line jsx-a11y/no-autofocus -- search panel auto-focus is intentional UX

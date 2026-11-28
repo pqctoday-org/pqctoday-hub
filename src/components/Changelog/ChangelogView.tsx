@@ -648,7 +648,7 @@ export const ChangelogView = () => {
           <select
             value={release}
             onChange={(event) => setFilterParam('release', event.target.value)}
-            className="min-h-11 w-full rounded-full border-2 border-ink bg-card px-3 type-body"
+            className="min-h-touch w-full rounded-full border-2 border-ink bg-card px-3 type-body"
           >
             <option value="">All releases</option>
             {release && !ALL_CHANGELOG_VERSIONS.some((entry) => entry.version === release) && (

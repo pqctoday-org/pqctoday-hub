@@ -228,7 +228,7 @@ export function MobileBrowseAllView() {
                         <Link
                           to={`/learn/${m.id}`}
                           state={{ journeyOrigin: 'all-modules' }}
-                          className="flex min-h-[44px] min-w-0 flex-1 gap-2.5 rounded-l-xl px-3 py-2.5 text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                          className="flex min-h-touch min-w-0 flex-1 gap-2.5 rounded-l-xl px-3 py-2.5 text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                         >
                           <StatusIcon status={st} />
                           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -256,7 +256,7 @@ export function MobileBrowseAllView() {
                           aria-label={`Save ${m.title}`}
                           onClick={() => toggleSaved(m.id)}
                           className={cn(
-                            'h-auto min-h-[44px] w-11 shrink-0 rounded-l-none rounded-r-xl p-0',
+                            'h-auto min-h-touch w-touch shrink-0 rounded-l-none rounded-r-xl p-0',
                             saved ? 'text-status-warning' : 'text-muted-foreground'
                           )}
                         >
@@ -289,7 +289,7 @@ export function MobileBrowseAllView() {
             {BROWSE_STATUS_ITEMS.map((item) => (
               <label
                 key={item.id}
-                className="flex min-h-[44px] cursor-pointer items-center gap-3 text-[14px] text-foreground"
+                className="flex min-h-touch cursor-pointer items-center gap-3 text-[14px] text-foreground"
               >
                 <input
                   type="radio"
@@ -309,7 +309,7 @@ export function MobileBrowseAllView() {
             {BROWSE_SORT_ITEMS.map((item) => (
               <label
                 key={item.id}
-                className="flex min-h-[44px] cursor-pointer items-center gap-3 text-[14px] text-foreground"
+                className="flex min-h-touch cursor-pointer items-center gap-3 text-[14px] text-foreground"
               >
                 <input
                   type="radio"
@@ -324,7 +324,7 @@ export function MobileBrowseAllView() {
             ))}
           </fieldset>
 
-          <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-[14px] text-foreground">
+          <label className="flex min-h-touch cursor-pointer items-center gap-3 text-[14px] text-foreground">
             <input
               type="checkbox"
               checked={savedOnly}

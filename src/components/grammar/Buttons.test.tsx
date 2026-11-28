@@ -26,7 +26,7 @@ describe('RoleButton', () => {
   it('is 44 px high and its label wraps; dense is 36 px', () => {
     const { rerender } = render(<RoleButton>A long label that wraps onto a second line</RoleButton>)
     let cls = screen.getByRole('button').className
-    expect(cls).toContain('min-h-[44px]')
+    expect(cls).toContain('min-h-touch')
     expect(cls).toContain('whitespace-normal')
     expect(cls).not.toContain('whitespace-nowrap')
     expect(cls).toContain('h-auto')
@@ -68,6 +68,6 @@ describe('FacetPill', () => {
 
   it('grows to 44 px on phones', () => {
     render(<FacetPill label="Low" pressed={false} onToggle={() => {}} />)
-    expect(screen.getByRole('button').className).toContain('max-md:min-h-[44px]')
+    expect(screen.getByRole('button').className).toContain('max-md:min-h-touch')
   })
 })

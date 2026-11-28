@@ -112,7 +112,7 @@ describe('StepWizard step bar', () => {
   it('pins the next operation full width on a phone, in a tool page', () => {
     render(<Harness />)
     const run = screen.getByRole('button', { name: 'Run step' })
-    expect(run.className).toContain('max-md:[[data-tool-frame]_&]:min-h-12')
+    expect(run.className).toContain('max-md:[[data-tool-frame]_&]:min-h-[48px]')
     expect(run.className).toContain('max-md:[[data-tool-frame]_&]:w-full')
   })
 })

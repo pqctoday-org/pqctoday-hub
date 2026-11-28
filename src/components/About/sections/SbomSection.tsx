@@ -119,7 +119,7 @@ export function SbomSection({ openFromLink = false }: { openFromLink?: boolean }
                   type="search"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  className="mt-1 block min-h-11 w-full rounded-md border border-border bg-background px-3 text-sm"
+                  className="mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-3 text-sm"
                 />
               </label>
               {query && (

@@ -78,7 +78,7 @@ export function NotFoundView() {
               onChange={(event) => setQuery(event.target.value)}
               autoComplete="off"
               placeholder={NOT_FOUND_SEARCH.label}
-              className="min-h-[44px] min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-4 text-base text-foreground"
+              className="min-h-touch min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-4 text-base text-foreground"
             />
             <RoleButton type="submit" emphasis="primary">
               {NOT_FOUND_SEARCH.button}

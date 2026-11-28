@@ -55,7 +55,7 @@ function NextLessons({ moduleId, nextIds }: { moduleId: string; nextIds: string[
             aria-expanded={expanded}
             aria-controls={listId}
             onClick={() => setExpanded((open) => !open)}
-            className="-my-3 inline-flex h-auto min-h-[44px] px-1 py-0 align-baseline text-sm"
+            className="-my-3 inline-flex h-auto min-h-touch px-1 py-0 align-baseline text-sm"
           >
             {expanded ? 'Show fewer' : `+ ${hidden} more`}
           </Button>

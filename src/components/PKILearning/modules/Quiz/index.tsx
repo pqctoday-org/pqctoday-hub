@@ -100,7 +100,7 @@ function NoMatchingQuestions({
             variant="outline"
             onClick={onShowAllRoles}
             aria-describedby="quiz-all-roles-note"
-            className="h-auto min-h-11 whitespace-normal py-2 text-left"
+            className="h-auto min-h-touch whitespace-normal py-2 text-left"
           >
             Show questions for all roles
           </Button>
@@ -610,7 +610,7 @@ export const QuizModule: React.FC = () => {
             <Button
               variant="outline"
               onClick={() => handleAllRolesChange(false)}
-              className="h-auto min-h-11 whitespace-normal py-2 text-left"
+              className="h-auto min-h-touch whitespace-normal py-2 text-left"
             >
               Back to {persona.label} only
             </Button>

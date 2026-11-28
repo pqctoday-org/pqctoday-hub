@@ -32,11 +32,11 @@ import { cva } from 'class-variance-authority'
 
 /** 32px wide × 44px tall icon button — header Search/Share/Guide/⋯. */
 export const mobileIconButton =
-  'flex h-11 w-8 items-center justify-center rounded-[9px] border border-border bg-muted text-foreground'
+  'flex h-touch w-8 items-center justify-center rounded-[9px] border border-border bg-muted text-foreground'
 
 /** Role pill in the header — tinted accent background, accent text. */
 export const mobileRolePill =
-  'flex h-11 items-center gap-1.5 rounded-[9px] border border-primary/25 bg-primary/[0.08] px-[9px] text-[10.5px] font-bold text-primary'
+  'flex h-touch items-center gap-1.5 rounded-[9px] border border-primary/25 bg-primary/[0.08] px-[9px] text-[10.5px] font-bold text-primary'
 
 /** Track chips (Foundations / Strategy / …) and filter chips. */
 export const mobileChip =

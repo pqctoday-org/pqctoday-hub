@@ -107,7 +107,7 @@ export function SkillsTeamBlankInputs({
         <Button
           variant="link"
           type="button"
-          className="min-h-11 px-2 text-sm text-primary underline"
+          className="min-h-touch px-2 text-sm text-primary underline"
           onClick={() => {
             setInputs({})
             setRole('qrpm')

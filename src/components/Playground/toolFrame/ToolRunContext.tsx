@@ -63,7 +63,7 @@ export function ToolRunContext({ toolId }: { toolId: string }) {
             href={SANDBOX_ACCESS_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-1.5 type-small text-primary-legible underline underline-offset-2"
+            className="inline-flex min-h-touch items-center gap-1.5 type-small text-primary-legible underline underline-offset-2"
           >
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
             Container access required — request access

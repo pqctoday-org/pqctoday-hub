@@ -136,6 +136,11 @@ content }`. Keep all richness (decision 48): exposure clocks, more breakdowns, c
 | type styles                              | `src/styles/grammar-tokens.css` | classes `type-hero`, `type-section-title`, `type-block-title`, `type-eyebrow`, `type-body`, `type-small`, `type-button`, `type-chip`, `type-code`, `type-field` (the page title is not here)                    | 2.6      |
 | `recordTypes`, `labelFor`, `countryName` | `src/data/recordTypes.ts`       | the 46-type table, label dictionary (D6)                                                                                                                                                                        | 2.10, D6 |
 
+**Touch size.** A control's 44 px touch target is `h-touch`, `min-h-touch`, `w-touch`,
+`min-w-touch` or `size-touch` (with any variant, e.g. `max-md:min-h-touch`), from `sizes.touch` in
+`grammarTokens.json` (`--spacing-touch: 44px`). It is px, not rem, because the page's base text is
+14 px: `h-11` (2.75 rem) draws 38.5 px. Never write `h-11` or `min-h-[44px]` for a touch target.
+
 ## Page parts A to I (section 4.1)
 
 | Part | Export                  | Props (main ones)                                                                                                                      |
@@ -388,3 +393,4 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
 - 4.229.0 (grammar lane, requests from the steps-reading lane): verb `saveLink` ("Save link"); `Expander.compact` (one inline "Why we ask ▸" link that opens its text under it, 44 px on a phone). On a step page the progress bar and step pills may sit inside the step card through `WizardStep.header`: leave `StepPage.progress` empty then (the first-screen check does not require it).
 - 4.229.0 (Learn e2e fixes): `Heading` takes an optional `ref` (a part that moves focus to its heading, with `tabIndex={-1}`: the "Where do I start?" answer). The Filters sheet (`FilterDrawer`, the phone home of the facet groups) closes on Esc through the app's Escape stack, takes focus when it opens and gives it back to its button when it closes. `PageTabBar` keeps focus on the chosen tab after an arrow, Home or End move also when the page draws a new tab bar for the new tab (Learn draws the bar inside each tab's shape; focus fell to the page after the first arrow). No other prop changed.
 - 4.229.0 (Learn e2e fixes, owner decision 28 Nov 2026): `ClosedSection` opens on its `#id` also when the page controls it (`open` with `onOpenChange`): on arrival with the anchor it calls `onOpenChange(true)` once, so the page's state opens it and the reader can still close it. Learn's Your path opens its "Your objectives" section by itself while the learner has an active objective. No prop changed.
+- 4.229.0 (touch size): one touch size for every control, `h-touch` / `min-h-touch` / `w-touch` / `min-w-touch` / `size-touch` (44 px, `sizes.touch` in `grammarTokens.json`, see Element rules). It replaces `h-11` and `min-h-11` (38.5 px on the 14 px base text) and the ad-hoc `[44px]` sizes; `Button` size `lg` and `icon` are 44 px high again. `cn` merges the touch classes with the other sizes (`cn('h-touch', 'h-7')` is `h-7`). No prop changed.

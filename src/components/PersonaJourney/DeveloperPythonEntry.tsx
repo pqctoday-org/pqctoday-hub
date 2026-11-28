@@ -8,7 +8,7 @@ export function DeveloperPythonEntry() {
     <div className="mt-4 rounded-2xl border border-border bg-muted/30 p-3">
       <Link
         to={PYTHON_SIGNATURE_EXERCISE_PATH}
-        className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline underline-offset-2"
+        className="inline-flex min-h-touch items-center gap-2 text-sm font-semibold text-primary underline underline-offset-2"
       >
         <Code2 size={16} aria-hidden="true" />
         Run Python in your browser

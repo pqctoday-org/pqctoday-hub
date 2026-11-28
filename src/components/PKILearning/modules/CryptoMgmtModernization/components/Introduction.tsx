@@ -821,13 +821,13 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <Button
               variant="gradient"
               onClick={onNavigateToWorkshop}
-              className="px-6 py-3 min-h-[44px] font-bold rounded-lg transition-colors"
+              className="px-6 py-3 min-h-touch font-bold rounded-lg transition-colors"
             >
               Start the Workshop <ArrowRight size={16} className="inline ml-1" />
             </Button>
             <Link
               to="/learn/pqc-business-case"
-              className="px-6 py-3 min-h-[44px] font-bold rounded-lg border border-border hover:bg-muted transition-colors inline-flex items-center gap-2 text-foreground"
+              className="px-6 py-3 min-h-touch font-bold rounded-lg border border-border hover:bg-muted transition-colors inline-flex items-center gap-2 text-foreground"
             >
               <BookOpen size={16} />
               Pair with the Business Case module (LM-036)

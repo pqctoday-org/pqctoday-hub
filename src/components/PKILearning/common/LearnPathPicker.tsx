@@ -48,7 +48,7 @@ export const LearnPathPicker = ({ manifest, className, compact = false }: LearnP
 
   const option = (active: boolean) =>
     cn(
-      'h-auto min-h-[44px] whitespace-normal px-3 py-2 text-left text-sm',
+      'h-auto min-h-touch whitespace-normal px-3 py-2 text-left text-sm',
       active
         ? 'border-primary bg-primary/10 text-primary hover:bg-primary/15'
         : 'border-border text-foreground'

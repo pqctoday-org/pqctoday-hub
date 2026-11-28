@@ -142,7 +142,7 @@ export function StepExercise({ moduleId, stepId, className }: StepExerciseProps)
               type="button"
               size="sm"
               variant="outline"
-              className="min-h-11"
+              className="min-h-touch"
               onClick={() => setShowTransfer((current) => !current)}
             >
               {showTransfer ? 'Back to the first question' : 'Apply it to another case'}
@@ -152,7 +152,7 @@ export function StepExercise({ moduleId, stepId, className }: StepExerciseProps)
             type="button"
             size="sm"
             variant="ghost"
-            className="min-h-11"
+            className="min-h-touch"
             onClick={() => {
               updateAnswers()
               setShowTransfer(false)

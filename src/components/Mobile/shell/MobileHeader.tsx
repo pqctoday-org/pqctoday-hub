@@ -91,7 +91,7 @@ export function MobileHeader({ persona, onOpenPageActions, onOpenRoleSwitch }: M
                 size="icon"
                 onClick={() => navigate(-1)}
                 aria-label="Back"
-                className="h-11 w-8 shrink-0"
+                className="h-touch w-8 shrink-0"
               >
                 <ChevronLeft size={20} aria-hidden="true" />
               </Button>

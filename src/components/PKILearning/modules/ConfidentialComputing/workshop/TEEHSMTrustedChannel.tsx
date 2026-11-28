@@ -1507,7 +1507,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     value={expectedSigner}
                     aria-describedby={signerHintId}
                     disabled={liveRunning}
-                    className="min-h-[44px] max-w-full rounded-md border border-border bg-background px-2"
+                    className="min-h-touch max-w-full rounded-md border border-border bg-background px-2"
                     onChange={(event) => {
                       setExpectedSigner(
                         event.target.value === 'staging' ? 'staging' : 'provisioning'

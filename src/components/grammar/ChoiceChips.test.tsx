@@ -82,7 +82,7 @@ describe('ChoiceChips', () => {
 
   it('is 44 px high on phones', () => {
     render(<ChoiceChips label="Pick" options={options} value="a" onChange={() => {}} />)
-    expect(screen.getAllByRole('radio')[0].className).toContain('max-md:min-h-[44px]')
+    expect(screen.getAllByRole('radio')[0].className).toContain('max-md:min-h-touch')
   })
 
   it('carries a hover note and the page-given test ids', () => {

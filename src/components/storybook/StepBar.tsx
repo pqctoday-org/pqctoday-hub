@@ -37,7 +37,7 @@ export function StepBar({ steps, currentId, onSelect, label = 'Steps', className
                 aria-current={current ? 'step' : undefined}
                 className={cn(
                   chipVariants({ interactive: true }),
-                  'min-h-[44px] px-4 text-sm',
+                  'min-h-touch px-4 text-sm',
                   current && 'bg-highlight text-heading border-[3px] border-ink'
                 )}
               >

@@ -255,7 +255,7 @@ describe('CardGrid: a small Save toggle and a start action', () => {
     )
     const save = screen.getByRole('button', { name: 'Add to My tools' })
     expect(save).toHaveAttribute('aria-pressed', 'false')
-    expect(save.className).toContain('max-md:min-h-[44px]')
+    expect(save.className).toContain('max-md:min-h-touch')
     fireEvent.click(save)
     expect(onToggle).toHaveBeenCalledTimes(1)
     rerender(

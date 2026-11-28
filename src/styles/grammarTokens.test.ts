@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { loadTokens, tokenRatio, tokenRgb, toHex, type Mode } from './tokenContrast'
 import spec from './grammarTokens.json'
+import { cn } from '../lib/utils'
 
 const MODES: Mode[] = ['light', 'dark']
 const TONES = spec.chipTones.map((t) => t.tone)
@@ -80,5 +81,18 @@ describe('grammar type styles', () => {
   it('keeps small text at 12 px or more and form fields at 16 px on a phone', () => {
     expect(spec.typeStyles.small.phone).toBeGreaterThanOrEqual(12)
     expect(spec.typeStyles.field.phone).toBe(16)
+  })
+})
+
+describe('grammar sizes', () => {
+  const css = readFileSync(resolve(__dirname, 'grammar-tokens.css'), 'utf8')
+  it('defines the touch size as 44 px (px, so the 14 px base text does not shrink it)', () => {
+    expect(spec.sizes.touch.px).toBe(44)
+    expect(css).toContain('--spacing-touch: 44px;')
+  })
+  it('lets a later size win over the touch size when classes are merged', () => {
+    expect(cn('h-touch w-touch', 'h-7 w-7')).toBe('h-7 w-7')
+    expect(cn('max-md:min-h-touch', 'max-md:min-h-0')).toBe('max-md:min-h-0')
+    expect(cn('h-10', 'h-touch')).toBe('h-touch')
   })
 })

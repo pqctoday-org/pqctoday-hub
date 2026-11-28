@@ -25,7 +25,7 @@ export function MobileNextStepCard({ route }: { route: string }) {
       </p>
       <Link
         to={step.to}
-        className="mt-1 flex min-h-[44px] items-center gap-2 text-sm font-semibold text-foreground"
+        className="mt-1 flex min-h-touch items-center gap-2 text-sm font-semibold text-foreground"
       >
         <span className="min-w-0">{step.label}</span>
         <ArrowRight size={16} className="shrink-0 text-primary" aria-hidden="true" />

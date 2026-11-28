@@ -172,7 +172,7 @@ export function ModuleMigrateTab({ moduleId, itemFilter }: ModuleMigrateTabProps
                   <Link
                     to={migrateProductHref(product.productId)}
                     aria-label={`${verbLabel('open')} ${product.softwareName} in Migrate`}
-                    className="inline-flex min-h-[44px] items-center gap-1 type-button text-primary-legible hover:underline"
+                    className="inline-flex min-h-touch items-center gap-1 type-button text-primary-legible hover:underline"
                   >
                     {verbLabel('open')}
                     <ChevronRight size={14} aria-hidden="true" />

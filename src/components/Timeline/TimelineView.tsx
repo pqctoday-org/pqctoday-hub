@@ -628,7 +628,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
           aria-label={mine ? `Remove ${name} from My countries` : `Add ${name} to My countries`}
           aria-pressed={mine}
           onClick={() => toggleMyCountry(name)}
-          className="h-6 min-h-6 w-6 min-w-6 p-0 max-md:min-h-[44px] max-md:min-w-[44px]"
+          className="h-6 min-h-6 w-6 min-w-6 p-0 max-md:min-h-touch max-md:min-w-touch"
         >
           <Bookmark
             size={14}
@@ -649,7 +649,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
               rel="noopener noreferrer"
               aria-label={`Endorse ${name} timeline`}
               title={`Endorse ${name} timeline`}
-              className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-[44px] max-md:min-w-[44px]"
+              className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-touch max-md:min-w-touch"
             >
               <Stamp size={14} aria-hidden="true" />
             </a>
@@ -659,7 +659,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
               rel="noopener noreferrer"
               aria-label={`Flag ${name} timeline`}
               title={`Flag ${name} timeline`}
-              className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-[44px] max-md:min-w-[44px]"
+              className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-touch max-md:min-w-touch"
             >
               <Flag size={14} aria-hidden="true" />
             </a>
@@ -755,7 +755,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
                 setCopied(true)
                 setTimeout(() => setCopied(false), 2000)
               }}
-              className="h-auto px-1.5 py-1 max-md:min-h-[44px] max-md:min-w-[44px]"
+              className="h-auto px-1.5 py-1 max-md:min-h-touch max-md:min-w-touch"
             >
               {copied ? (
                 <Check size={14} className="text-accent" aria-hidden="true" />
@@ -772,7 +772,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
                 rel="noopener noreferrer"
                 aria-label={`Endorse ${countryFilter} timeline`}
                 title={`Endorse ${countryFilter} timeline`}
-                className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-[44px] max-md:min-w-[44px]"
+                className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-touch max-md:min-w-touch"
               >
                 <Stamp size={14} aria-hidden="true" />
               </a>
@@ -782,7 +782,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
                 rel="noopener noreferrer"
                 aria-label={`Flag ${countryFilter} timeline`}
                 title={`Flag ${countryFilter} timeline`}
-                className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-[44px] max-md:min-w-[44px]"
+                className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-touch max-md:min-w-touch"
               >
                 <Flag size={14} aria-hidden="true" />
               </a>

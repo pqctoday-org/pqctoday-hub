@@ -31,7 +31,7 @@ export function AppearanceSection() {
             onClick={() => setTheme(t)}
             aria-pressed={theme === t}
             className={clsx(
-              'px-4 py-2 min-h-[44px] rounded-md text-sm font-medium capitalize flex items-center gap-2',
+              'px-4 py-2 min-h-touch rounded-md text-sm font-medium capitalize flex items-center gap-2',
               theme === t
                 ? 'bg-primary/20 text-primary border border-primary/20'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted/10'

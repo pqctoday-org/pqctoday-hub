@@ -300,7 +300,7 @@ function BillingToggle({
             checked={mode === option}
             onChange={() => onChange(option)}
           />
-          <span className="inline-flex min-h-11 items-center rounded-full px-4 type-button text-muted-foreground peer-checked:bg-highlight peer-checked:text-heading peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-focus-visible:outline-solid">
+          <span className="inline-flex min-h-touch items-center rounded-full px-4 type-button text-muted-foreground peer-checked:bg-highlight peer-checked:text-heading peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-focus-visible:outline-solid">
             {option === 'monthly' ? 'Monthly' : 'One-time'}
           </span>
         </label>

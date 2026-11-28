@@ -49,7 +49,7 @@ function FAQAnswer({ item, onCopyLink }: { item: FAQItem; onCopyLink: () => void
       )}
       <Link
         to={item.deepLink}
-        className="mt-2 inline-flex min-h-[44px] items-center gap-1 type-body font-semibold text-primary-legible hover:underline"
+        className="mt-2 inline-flex min-h-touch items-center gap-1 type-body font-semibold text-primary-legible hover:underline"
       >
         {item.deepLinkLabel ?? 'Learn more'}
       </Link>
@@ -61,7 +61,7 @@ function FAQAnswer({ item, onCopyLink }: { item: FAQItem; onCopyLink: () => void
                 href={source.href}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-1 text-primary-legible underline"
+                className="inline-flex min-h-touch items-center gap-1 text-primary-legible underline"
               >
                 {source.label}
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />

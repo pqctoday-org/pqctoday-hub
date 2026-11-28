@@ -139,7 +139,7 @@ export function ChoiceRows({ options, value, onChange, label, className }: Choic
               data-testid={o.testId}
               onClick={() => onChange(o.value)}
               className={cn(
-                'flex min-h-[36px] w-full items-center gap-2 rounded-2xl border bg-card px-3 py-1.5 text-left type-small font-bold text-foreground max-md:min-h-[44px]',
+                'flex min-h-[36px] w-full items-center gap-2 rounded-2xl border bg-card px-3 py-1.5 text-left type-small font-bold text-foreground max-md:min-h-touch',
                 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
                 chosen
                   ? 'border-2 border-highlight-border bg-highlight'

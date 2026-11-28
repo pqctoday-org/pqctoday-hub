@@ -814,7 +814,7 @@ export const SimpleGanttChart = ({
                 value={filterText}
                 onChange={handleFilterTextChange}
                 onBlur={handleFilterBlur}
-                className="bg-muted/30 hover:bg-muted/50 border border-border rounded-lg pl-10 pr-4 py-2 min-h-[44px] text-sm focus:outline-none focus:border-primary/50 w-full transition-colors text-foreground placeholder:text-muted-foreground"
+                className="bg-muted/30 hover:bg-muted/50 border border-border rounded-lg pl-10 pr-4 py-2 min-h-touch text-sm focus:outline-none focus:border-primary/50 w-full transition-colors text-foreground placeholder:text-muted-foreground"
               />
             </div>
             <Button

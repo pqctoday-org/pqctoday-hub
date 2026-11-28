@@ -61,18 +61,22 @@ export function OperationsWorkedChecks() {
             <Button
               variant="secondary"
               key={id}
-              className="min-h-11"
+              className="min-h-touch"
               onClick={() => record(id, 'success')}
             >
               Record {id} success
             </Button>
           ))}
-          <Button variant="secondary" className="min-h-11" onClick={() => record('B', 'failure')}>
+          <Button
+            variant="secondary"
+            className="min-h-touch"
+            onClick={() => record('B', 'failure')}
+          >
             Record B failure
           </Button>
           <Button
             variant="secondary"
-            className="min-h-11"
+            className="min-h-touch"
             onClick={() => record('unknown', 'success')}
           >
             Try unknown item
@@ -104,14 +108,14 @@ export function OperationsWorkedChecks() {
         <div className="flex flex-wrap gap-2">
           <Button
             variant="secondary"
-            className="min-h-11"
+            className="min-h-touch"
             onClick={() => model({ result: 'error' })}
           >
             Model generation error
           </Button>
           <Button
             variant="secondary"
-            className="min-h-11"
+            className="min-h-touch"
             onClick={() =>
               model({
                 result: 'success',
@@ -125,14 +129,14 @@ export function OperationsWorkedChecks() {
           </Button>
           <Button
             variant="secondary"
-            className="min-h-11"
+            className="min-h-touch"
             onClick={() => model({ result: 'success', auditRecorded: true })}
           >
             Model audit record only
           </Button>
           <Button
             variant="secondary"
-            className="min-h-11"
+            className="min-h-touch"
             onClick={() => model({ result: 'success', custody: 'hsm', privateKeyHandle: 257 })}
           >
             Model restored HSM response
@@ -157,7 +161,7 @@ export function OperationsWorkedChecks() {
       </article>
       <Button
         variant="secondary"
-        className="min-h-11"
+        className="min-h-touch"
         onClick={() => {
           setInventory(REWRAP_INVENTORY)
           setLedgerMessage('No observations applied.')

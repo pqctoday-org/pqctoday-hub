@@ -531,7 +531,7 @@ const isValid = hsm_eddsaVerify(
                   ['message', 'Verify a changed message with the original signature'],
                 ] as const
               ).map(([id, label]) => (
-                <label key={id} className="flex min-h-11 items-center gap-3">
+                <label key={id} className="flex min-h-touch items-center gap-3">
                   <input
                     type="radio"
                     name="solana-verification-sample"

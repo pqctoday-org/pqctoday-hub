@@ -31,7 +31,7 @@ export function MobileUnderstandingCheckCard({
       </p>
       <Link
         to={`/learn/quiz?category=${quizCategory}`}
-        className="mt-1.5 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-primary"
+        className="mt-1.5 inline-flex min-h-touch items-center gap-1.5 text-sm font-medium text-primary"
       >
         Take the quiz
         <ArrowRight size={14} aria-hidden="true" />

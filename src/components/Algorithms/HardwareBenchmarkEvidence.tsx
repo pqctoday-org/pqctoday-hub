@@ -93,7 +93,7 @@ export function HardwareBenchmarkEvidence({ bare = false }: { bare?: boolean } =
   if (bare) return body
   return (
     <details className="rounded-lg border border-primary/25 bg-primary/5">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-semibold text-foreground">
+      <summary className="flex min-h-touch cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-semibold text-foreground">
         <Cpu size={16} className="text-primary" aria-hidden="true" />
         Measured hardware case study: signing throughput
       </summary>

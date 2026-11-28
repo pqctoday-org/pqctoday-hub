@@ -58,7 +58,7 @@ export function ContentsRail({
                 aria-current={current ? 'location' : undefined}
                 onClick={() => onSelect(it.id)}
                 className={cn(
-                  'flex min-h-[32px] max-md:min-h-[44px] w-full items-center gap-1.5 rounded-full px-2 py-1 text-left type-small focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                  'flex min-h-[32px] max-md:min-h-touch w-full items-center gap-1.5 rounded-full px-2 py-1 text-left type-small focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
                   current
                     ? 'border-[1.5px] border-chip-info-border bg-chip-info-bg font-bold text-chip-info-fg'
                     : 'border-[1.5px] border-transparent text-card-foreground'

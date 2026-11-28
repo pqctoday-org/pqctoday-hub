@@ -105,7 +105,7 @@ describe('LearnOrderStrip next lessons: show 3, then "+ N more"', () => {
 
   it('the button is a 44 px touch target', () => {
     renderStrip(many.id)
-    expect(screen.getByRole('button', { name: /more$/ }).className).toContain('min-h-[44px]')
+    expect(screen.getByRole('button', { name: /more$/ }).className).toContain('min-h-touch')
   })
 })
 

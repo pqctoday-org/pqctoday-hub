@@ -111,7 +111,7 @@ function NoticeActionLink({
 }
 
 const MORE_CLASS =
-  'shrink-0 rounded-full px-1 text-[12.5px] font-extrabold text-primary-legible hover:text-heading max-md:min-h-[44px] max-md:px-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
+  'shrink-0 rounded-full px-1 text-[12.5px] font-extrabold text-primary-legible hover:text-heading max-md:min-h-touch max-md:px-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
 
 /**
  * Part B, the notice band: a slim row with an ⓘ mark, "About this content: educational — not [what
@@ -281,7 +281,7 @@ export function Expander({
           aria-expanded={isOpen}
           aria-controls={id}
           onClick={toggle}
-          className="inline-flex min-h-[24px] items-center gap-1 self-start type-small font-semibold text-primary-legible underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-[44px]"
+          className="inline-flex min-h-[24px] items-center gap-1 self-start type-small font-semibold text-primary-legible underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-touch"
         >
           {title}
           <span
@@ -307,7 +307,7 @@ export function Expander({
         aria-expanded={isOpen}
         aria-controls={id}
         onClick={toggle}
-        className="flex w-full min-h-[44px] items-center justify-between gap-3 py-2 text-left type-body font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+        className="flex w-full min-h-touch items-center justify-between gap-3 py-2 text-left type-body font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
       >
         <span>{title}</span>
         <ChevronDown

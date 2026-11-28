@@ -374,7 +374,7 @@ export const PciEvidenceReview: FC<CertWorkshopStepProps> = ({ config }) => {
             <Button
               variant="outline"
               size="sm"
-              className="min-h-11"
+              className="min-h-touch"
               onClick={() =>
                 downloadBlob(
                   new Blob([memo], { type: 'text/markdown;charset=utf-8' }),

@@ -639,7 +639,7 @@ const isValid = hsm_ecdsaVerify(module, hSession, pubHandle, sighash, sig, CKM_E
           customControls: (
             <label
               htmlFor="bitcoin-verify-edited-output"
-              className="mb-4 flex min-h-11 items-center gap-3 rounded-lg border p-3 text-sm"
+              className="mb-4 flex min-h-touch items-center gap-3 rounded-lg border p-3 text-sm"
             >
               <Switch
                 id="bitcoin-verify-edited-output"

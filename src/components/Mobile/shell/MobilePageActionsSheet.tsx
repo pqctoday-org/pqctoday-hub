@@ -129,7 +129,7 @@ export function MobilePageActionsSheet({ open, onClose }: MobilePageActionsSheet
                 type="button"
                 variant="ghost"
                 onClick={() => handleSelect(id)}
-                className="flex h-auto min-h-[44px] w-full items-center justify-start gap-3 rounded-none px-1 py-2.5 text-left"
+                className="flex h-auto min-h-touch w-full items-center justify-start gap-3 rounded-none px-1 py-2.5 text-left"
               >
                 <Icon size={16} aria-hidden="true" className="shrink-0 text-foreground" />
                 <span className="min-w-0 flex-1">

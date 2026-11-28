@@ -55,7 +55,7 @@ function SizeBudget({
         <input
           type="text"
           inputMode="numeric"
-          className="mt-1 block min-h-11 w-full max-w-64 rounded-md border border-border bg-background px-3"
+          className="mt-1 block min-h-touch w-full max-w-64 rounded-md border border-border bg-background px-3"
           value={input}
           onChange={(event) => setInput(event.target.value)}
         />

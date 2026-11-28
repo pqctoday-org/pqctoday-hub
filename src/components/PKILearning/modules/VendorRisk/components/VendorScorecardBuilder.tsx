@@ -1112,7 +1112,7 @@ function VendorWorksheet({
           </label>
           <textarea
             id="cswp39-scanner-notes"
-            className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-[44px]"
+            className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-touch"
             placeholder="e.g., Keyfactor AgileSec covering code + traffic"
             value={scannerNotes}
             onChange={(e) => setScannerNotes(e.target.value)}
@@ -1127,7 +1127,7 @@ function VendorWorksheet({
           </label>
           <textarea
             id="cswp39-cve-notes"
-            className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-[44px]"
+            className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-touch"
             placeholder="e.g., NVD subscription + CISA KEV alerts; library-EoL tracker via Snyk"
             value={cveNotes}
             onChange={(e) => setCveNotes(e.target.value)}
@@ -1142,7 +1142,7 @@ function VendorWorksheet({
           </label>
           <textarea
             id="cswp39-siem-notes"
-            className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-[44px]"
+            className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-touch"
             placeholder="e.g., Splunk rule alerting on TLS handshakes negotiating non-CNSA suites"
             value={siemNotes}
             onChange={(e) => setSiemNotes(e.target.value)}
@@ -1157,7 +1157,7 @@ function VendorWorksheet({
           </label>
           <textarea
             id="cswp39-zt-notes"
-            className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-[44px]"
+            className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-touch"
             placeholder="e.g., Cloudflare Zero Trust policy denying RSA-PKCS#1 v1.5 inbound"
             value={ztNotes}
             onChange={(e) => setZtNotes(e.target.value)}

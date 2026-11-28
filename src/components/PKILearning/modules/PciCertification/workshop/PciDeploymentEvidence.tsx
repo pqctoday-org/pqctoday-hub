@@ -58,7 +58,7 @@ export function PciDeploymentEvidence({ onResult }: { onResult: (memo: string) =
           <span className="block">Deployed Orrin N7 firmware</span>
           {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
           <select
-            className="min-h-[44px] rounded-md border border-border bg-background px-2 text-sm"
+            className="min-h-touch rounded-md border border-border bg-background px-2 text-sm"
             value={firmware}
             onChange={(event) => {
               setFirmware(event.target.value)
@@ -71,7 +71,7 @@ export function PciDeploymentEvidence({ onResult }: { onResult: (memo: string) =
           </select>
         </label>
         {firmware === SAMPLE.fipsFirmware ? (
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-touch items-center gap-2 text-sm">
             <input
               type="checkbox"
               checked={fipsConfiguration}
@@ -84,7 +84,7 @@ export function PciDeploymentEvidence({ onResult }: { onResult: (memo: string) =
             Listed hardware and approved mode documented for this site
           </label>
         ) : (
-          <label className="flex items-center gap-2 min-h-[44px] text-sm">
+          <label className="flex items-center gap-2 min-h-touch text-sm">
             <input
               type="checkbox"
               checked={controlled}

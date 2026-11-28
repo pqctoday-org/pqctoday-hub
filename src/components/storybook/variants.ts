@@ -49,12 +49,12 @@ export const storyButtonVariants = cva(
   {
     variants: {
       variant: {
-        primary: `min-h-[44px] px-6 rounded-full border-2 border-ink bg-primary text-primary-foreground ${edgeUnderButton} active:translate-y-[3px] active:shadow-none`,
+        primary: `min-h-touch px-6 rounded-full border-2 border-ink bg-primary text-primary-foreground ${edgeUnderButton} active:translate-y-[3px] active:shadow-none`,
         secondary:
-          'min-h-[44px] px-6 rounded-full border-2 border-ink bg-card text-card-foreground active:translate-y-[1px]',
+          'min-h-touch px-6 rounded-full border-2 border-ink bg-card text-card-foreground active:translate-y-[1px]',
         /** Link-like action: no border, underlined, primary text. */
         quiet:
-          'min-h-[44px] px-2 rounded-md bg-transparent text-primary-legible underline underline-offset-4 hover:text-heading',
+          'min-h-touch px-2 rounded-md bg-transparent text-primary-legible underline underline-offset-4 hover:text-heading',
       },
     },
     defaultVariants: { variant: 'primary' },
@@ -104,5 +104,5 @@ export const eyebrowPillClass = `inline-flex items-center rounded-full border-2 
 
 /** Input and text area: card fill, 2px ink outline; 16px corners (the boards: radius 16). */
 const fieldBase = `w-full border-2 border-ink bg-card text-card-foreground font-sans text-sm placeholder:text-muted-foreground aria-[invalid=true]:border-destructive disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`
-export const storyInputClass = `${fieldBase} min-h-[44px] rounded-2xl px-4`
+export const storyInputClass = `${fieldBase} min-h-touch rounded-2xl px-4`
 export const storyTextareaClass = `${fieldBase} min-h-[96px] rounded-2xl px-4 py-3`

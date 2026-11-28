@@ -178,7 +178,7 @@ export function ProductionEvidenceWorksheet({
                 <span>Observation</span>
                 {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
                 <select
-                  className="block min-h-11 w-full rounded-md border border-input bg-background px-2 text-foreground"
+                  className="block min-h-touch w-full rounded-md border border-input bg-background px-2 text-foreground"
                   value={current?.result ?? ''}
                   disabled={!scope}
                   onChange={(event) => {
@@ -242,7 +242,7 @@ export function ProductionEvidenceWorksheet({
               <span>Baseline environment and build</span>
               {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
               <select
-                className="block min-h-11 w-full rounded-md border border-input bg-background px-2 text-foreground"
+                className="block min-h-touch w-full rounded-md border border-input bg-background px-2 text-foreground"
                 value={comparisonScope || ''}
                 onChange={(event) =>
                   save({ ...draft, comparisonScope: event.target.value || undefined })
@@ -271,7 +271,7 @@ export function ProductionEvidenceWorksheet({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="min-h-11"
+                  className="min-h-touch"
                   onClick={() => {
                     save({ ...draft, scope: comparisonScope, comparisonScope: scope })
                     scopeInput.current?.focus()
@@ -284,11 +284,23 @@ export function ProductionEvidenceWorksheet({
           </section>
         )}
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={download}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="min-h-touch"
+            onClick={download}
+          >
             Download evidence worksheet
           </Button>
           {onReturn && (
-            <Button type="button" variant="ghost" size="sm" className="min-h-11" onClick={onReturn}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="min-h-touch"
+              onClick={onReturn}
+            >
               Return to workshop
             </Button>
           )}

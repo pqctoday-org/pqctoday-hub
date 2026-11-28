@@ -110,7 +110,7 @@ function AuthorizationEvidencePractice() {
           Local card authentication
           {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
           <select
-            className="mt-1 block min-h-11 w-full rounded-md border border-border bg-background px-2"
+            className="mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-2"
             value={card}
             onChange={(event) => setCard(event.target.value)}
           >
@@ -123,7 +123,7 @@ function AuthorizationEvidencePractice() {
           Issuer response
           {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
           <select
-            className="mt-1 block min-h-11 w-full rounded-md border border-border bg-background px-2"
+            className="mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-2"
             value={issuer}
             onChange={(event) => setIssuer(event.target.value)}
           >
@@ -247,7 +247,7 @@ export const TransactionSimulator: React.FC = () => {
             variant={selectedMode === mode ? 'gradient' : 'outline'}
             size="sm"
             aria-pressed={selectedMode === mode}
-            className="min-h-11"
+            className="min-h-touch"
             onClick={() => handleModeChange(mode)}
           >
             {TRANSACTION_MODE_LABELS[mode]}

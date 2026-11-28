@@ -75,7 +75,7 @@ export function RecordStrip({
               aria-label={`${verbLabel('open')} ${r.title}`}
               onClick={() => onOpen(r.tag)}
               className={cn(
-                'flex h-full min-h-[44px] w-[215px] flex-col items-start gap-1 rounded-2xl border border-border bg-card p-2.5 text-left',
+                'flex h-full min-h-touch w-[215px] flex-col items-start gap-1 rounded-2xl border border-border bg-card p-2.5 text-left',
                 'hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
               )}
             >

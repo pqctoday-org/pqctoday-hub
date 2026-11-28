@@ -74,7 +74,7 @@ describe('StoryButton', () => {
       'border-2',
       'border-ink',
       'bg-primary',
-      'min-h-[44px]',
+      'min-h-touch',
       'shadow-[0_4px_0_hsl(var(--edge))]',
     ])
       expect(b.className).toContain(cls)
@@ -244,7 +244,7 @@ describe('StepBar', () => {
     const onSelect = vi.fn()
     render(<StepBar steps={steps} currentId="a" onSelect={onSelect} />)
     const check = screen.getByRole('button', { name: /Check/ })
-    expect(check.className).toContain('min-h-[44px]')
+    expect(check.className).toContain('min-h-touch')
     fireEvent.click(check)
     expect(onSelect).toHaveBeenCalledWith('c')
   })
