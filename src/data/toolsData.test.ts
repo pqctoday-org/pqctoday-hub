@@ -355,6 +355,10 @@ const PATCHED_4229 = [
   'api-security-jwt',
 ]
 
+// Sandbox scenarios whose text was reworded on purpose in release 4.229.0 (owner-approved): the JWT
+// scenario states its sizes in KiB and says it compares the token size against the header limits.
+const REWORDED_4229 = ['api-security-jwt']
+
 // The search-description rule of scripts/ci/gen-tool-route-meta.ts (cleanDescription), restated
 // here because that script writes its file when imported.
 function seoDescription(value: string): string {
@@ -403,9 +407,11 @@ describe('the move changed nothing a page shows', () => {
           )
           const full = scenario!.useCase
           const cut = full.length > 120 ? `${full.slice(0, 117)}...` : full
-          expect(tool.description, `${tool.id}: snapshot is the old cut of the scenario text`).toBe(
-            cut
-          )
+          if (!REWORDED_4229.includes(scenario!.id))
+            expect(
+              tool.description,
+              `${tool.id}: snapshot is the old cut of the scenario text`
+            ).toBe(cut)
           tool.description = full
         }
         // a changed lesson link is a change to the tool: its version goes up by a patch
@@ -502,9 +508,10 @@ describe('the move changed nothing a page shows', () => {
         if (scenario) {
           const full = scenario.useCase
           const cut = full.length > 120 ? `${full.slice(0, 117)}...` : full
-          expect(route.description, `${route.path}: snapshot is the old cut`).toBe(
-            seoDescription(cut)
-          )
+          if (!REWORDED_4229.includes(scenario.id))
+            expect(route.description, `${route.path}: snapshot is the old cut`).toBe(
+              seoDescription(cut)
+            )
           route.description = seoDescription(full)
         }
       }
