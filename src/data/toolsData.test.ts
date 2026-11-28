@@ -452,7 +452,9 @@ describe('the move changed nothing a page shows', () => {
       },
     }
     if (key === 'businessTools') {
-      for (const tool of snapshot as { id: string; description: string }[]) {
+      for (const tool of snapshot as { id: string; description: string; category: string }[]) {
+        // Owner decision 33 files both KPI tools under Governance & Policy.
+        if (tool.id === 'kpi-tracker') tool.category = 'Governance & Policy'
         if (kpiBriefs[tool.id]) tool.description = kpiBriefs[tool.id].brief // eslint-disable-line security/detect-object-injection
       }
     }
