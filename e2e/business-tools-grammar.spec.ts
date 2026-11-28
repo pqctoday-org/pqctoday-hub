@@ -86,6 +86,28 @@ test('all 37 Business tools are covered', () => {
   expect(BUSINESS_TOOL_ROUTES).toHaveLength(37)
 })
 
+for (const slug of ['board-pitch', 'policy-generator', 'contract-clause', 'stakeholder-comms']) {
+  test(`${slug}: an empty document accepts input, loads a sample, and reopens empty after clearing`, async ({
+    page,
+  }) => {
+    await page.goto(`/business/tools/${slug}`)
+    const blank = page.locator('[data-slot-part="empty-document"]')
+    await expect(blank).toContainText('The document is empty.')
+    const edit = page
+      .locator('main textarea:not([disabled]), main input[type=text]:not([disabled])')
+      .first()
+    await edit.fill('Document owner for this review')
+    await expect(blank).toHaveCount(0)
+    await page.getByRole('button', { name: 'Load sample', exact: true }).click()
+    await page.getByRole('button', { name: 'Start blank', exact: true }).click()
+    await expect(blank.getByRole('button', { name: 'Load sample' })).toBeVisible()
+    await page.getByRole('button', { name: 'Save', exact: true }).first().click()
+    await expect(page.getByText(/Saved to Command Center/).first()).toBeVisible()
+    await page.reload()
+    await expect(blank).toContainText('The document is empty.')
+  })
+}
+
 for (const scheme of ['light', 'dark'] as const) {
   for (const route of BUSINESS_TOOL_ROUTES) {
     test(`${route.path} follows the tool frame (${scheme})`, async ({ page }) => {

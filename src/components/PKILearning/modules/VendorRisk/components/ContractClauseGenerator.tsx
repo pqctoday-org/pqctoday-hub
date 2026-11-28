@@ -528,6 +528,7 @@ export const ContractClauseGenerator: React.FC<ContractClauseGeneratorProps> = (
       </div>
 
       <ArtifactBuilder
+        hasDocumentSeed={seedSources.length > 0}
         title="PQC Vendor Contract Requirements"
         description="Generated contract clauses for vendor PQC compliance."
         sections={CONTRACT_SECTIONS}

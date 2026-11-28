@@ -315,6 +315,10 @@ export const BoardPitchBuilder: React.FC<BoardPitchBuilderProps> = ({
       </div>
 
       <ArtifactBuilder
+        hasDocumentSeed={
+          sources.length > 0 ||
+          Boolean(effectiveRoiOutput || effectiveBreachOutput || effectiveInactionOutput)
+        }
         sampleFill={BOARD_PITCH_SAMPLE}
         key={selectedPersona ?? 'default'}
         title={variant.title}
