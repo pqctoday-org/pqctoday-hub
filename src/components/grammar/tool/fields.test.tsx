@@ -6,6 +6,41 @@ import { RecordExportBar, SeededFromLine, DOWNLOAD_FORMAT_LABELS } from './compo
 import { StatTiles } from '../blocks'
 
 describe('PairedSlider', () => {
+  it('keeps an unentered value distinct from an explicitly entered zero', () => {
+    const change = vi.fn()
+    const clear = vi.fn()
+    const { rerender } = render(
+      <PairedSlider
+        id="empty"
+        label="Exposure"
+        min={0}
+        max={100}
+        value={null}
+        onChange={change}
+        onClear={clear}
+      />
+    )
+    const exact = screen.getByRole('spinbutton', { name: 'Exposure' })
+    expect(exact).toHaveValue(null)
+    expect(screen.getByRole('slider')).toHaveAttribute('aria-valuetext', 'Not set')
+    fireEvent.change(exact, { target: { value: '0' } })
+    expect(change).toHaveBeenCalledWith(0)
+    rerender(
+      <PairedSlider
+        id="empty"
+        label="Exposure"
+        min={0}
+        max={100}
+        value={0}
+        onChange={change}
+        onClear={clear}
+      />
+    )
+    expect(exact).toHaveValue(0)
+    fireEvent.change(exact, { target: { value: '' } })
+    expect(clear).toHaveBeenCalledOnce()
+  })
+
   const setup = (value = 10) => {
     const onChange = vi.fn()
     render(

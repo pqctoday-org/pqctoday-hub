@@ -48,11 +48,13 @@ import { ChartPanel, PairedSlider, PickerField, SetupSheet, StatTiles } from '@/
 import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
 
 interface CostOfInactionAnalyzerProps {
+  initialModelInput?: string
   breachOutput?: BreachOutput | null
   onOutput?: (output: InactionOutput) => void
 }
 
 export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
+  initialModelInput,
   breachOutput,
   onOutput,
 }) => {
@@ -61,7 +63,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   // Restore the last-saved scenario so the tool round-trips instead of
   // resetting to defaults on every visit.
-  const savedInputs = useSavedArtifactInputs<{
+  const storedInputs = useSavedArtifactInputs<{
     selectedIndustry: string
     delayYears: number
     annualBreachProbPct: number
@@ -76,6 +78,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
     verifiedConsequenceSource?: string
     confirmedConsequenceScope?: string | null
   }>('cost-of-inaction')
+  const savedInputs = initialModelInput === undefined ? storedInputs : undefined
   // `||`, not `??`. When no industry is set, useExecutiveModuleData returns an
   // EMPTY STRING, which is not nullish — so the 'Finance & Banking' fallback was
   // unreachable for exactly the users who needed it. The export then titled
@@ -87,7 +90,9 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
   const [selectedIndustry, setSelectedIndustry] = useState<string>(
     savedInputs?.selectedIndustry || data.industry || 'Finance & Banking'
   )
-  const [delayYears, setDelayYears] = useState<number>(savedInputs?.delayYears ?? 2)
+  const [delayYears, setDelayYears] = useState<number>(
+    initialModelInput ? Number(initialModelInput) : (savedInputs?.delayYears ?? 2)
+  )
   const [annualBreachProbPct, setAnnualBreachProbPct] = useState<number>(
     savedInputs?.annualBreachProbPct ?? DELAY_MODEL_DEFAULTS.annualBreachProbPct
   )

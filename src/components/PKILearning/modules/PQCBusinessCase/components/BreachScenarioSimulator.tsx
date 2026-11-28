@@ -47,25 +47,17 @@ function fmtCurrency(n: number): string {
   return `$${n.toFixed(0)}`
 }
 
-const AVAILABLE_INDUSTRIES = [
-  'Finance & Banking',
-  'Healthcare',
-  'Government & Defense',
-  'Technology',
-  'Telecommunications',
-  'Energy & Utilities',
-  'Retail & E-Commerce',
-  'Aerospace',
-  'Automotive',
-  'Education',
-  'Other',
-]
+import { BREACH_INDUSTRIES as AVAILABLE_INDUSTRIES } from '@/components/BusinessCenter/lib/breachIndustries'
 
 interface BreachScenarioSimulatorProps {
+  initialModelInput?: string
   onOutput?: (output: BreachOutput) => void
 }
 
-export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = ({ onOutput }) => {
+export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = ({
+  initialModelInput,
+  onOutput,
+}) => {
   const data = useExecutiveModuleData()
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   // Restore the last-saved scenario so the tool round-trips instead of
@@ -75,9 +67,10 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
   // discount rate, migration duration, region) reset to defaults on every
   // remount even though `industry` correctly persisted, live-verified.
   type SavedBreachScenarioInputs = { selectedIndustry: string } & Partial<BreachScenarioInputs>
-  const savedInputs = useSavedArtifactInputs<SavedBreachScenarioInputs>('breach-scenario')
+  const storedInputs = useSavedArtifactInputs<SavedBreachScenarioInputs>('breach-scenario')
+  const savedInputs = initialModelInput === undefined ? storedInputs : undefined
   const [selectedIndustry, setSelectedIndustry] = useState(() => {
-    const initial = savedInputs?.selectedIndustry || data.industry
+    const initial = initialModelInput || savedInputs?.selectedIndustry || data.industry
     return (
       AVAILABLE_INDUSTRIES.find((industry) => industry === initial) ??
       AVAILABLE_INDUSTRIES.find((industry) => matchesIndustry(industry, initial)) ??

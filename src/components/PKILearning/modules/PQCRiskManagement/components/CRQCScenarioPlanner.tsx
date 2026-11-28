@@ -207,6 +207,7 @@ function deadlineStatus(d: ComplianceDeadline, crqcYear: number, currentYear: nu
 }
 
 interface CRQCScenarioPlannerProps {
+  initialModelInput?: string
   onCrqcYearChange?: (year: number) => void
 }
 
@@ -305,7 +306,10 @@ export function buildCrqcScenarioMarkdown({
   return md
 }
 
-export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({ onCrqcYearChange }) => {
+export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
+  initialModelInput,
+  onCrqcYearChange,
+}) => {
   const { migrationDeadlineYear, industry, country, hndlRiskWindow } = useExecutiveModuleData()
   // Default to the GRI 2025 survey's median CRQC arrival — the same curve the
   // Breach Scenario Simulator and Cost of Inaction Analyzer use.
@@ -320,10 +324,13 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({ onCrqc
   const defaultCrqcYear = Math.round(medianCrqcYear('consensus'))
   // Restore the user's last-saved slider position (if any) ahead of the
   // computed default — the read-back half of persisting `inputs` on export.
-  const savedInputs = useSavedArtifactInputs<{ crqcYear?: number; excludedDeadlines?: string[] }>(
+  const storedInputs = useSavedArtifactInputs<{ crqcYear?: number; excludedDeadlines?: string[] }>(
     'crqc-scenario'
   )
-  const [crqcYear, setCrqcYear] = useState(savedInputs?.crqcYear ?? defaultCrqcYear)
+  const savedInputs = initialModelInput === undefined ? storedInputs : undefined
+  const [crqcYear, setCrqcYear] = useState(
+    initialModelInput ? Number(initialModelInput) : (savedInputs?.crqcYear ?? defaultCrqcYear)
+  )
   // Which policy/guidance reference dates the learner selected as relevant
   // to their systems. Stored as the unticked set so every date starts selected.
   const [excludedDeadlines, setExcludedDeadlines] = useState<string[]>(() =>

@@ -272,12 +272,16 @@ function initialInfrastructureState(): InfraModernizationState {
   }
 }
 
-export const InfraModernizationPlanner: React.FC = () => {
+export const InfraModernizationPlanner: React.FC<{ initialModelInput?: string }> = ({
+  initialModelInput,
+}) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
-  const savedInputs = useSavedArtifactInputs<InfraModernizationState>('infra-modernization-plan')
+  const storedInputs = useSavedArtifactInputs<InfraModernizationState>('infra-modernization-plan')
+  const savedInputs = initialModelInput === undefined ? storedInputs : undefined
   // Restore the user's last-saved plan so it round-trips across visits.
   const [state, setState] = useState<InfraModernizationState>(() => {
     const base = initialInfrastructureState()
+    if (initialModelInput) return { ...base, hsmInventory: initialModelInput }
     if (savedInputs) {
       return { ...base, ...savedInputs, protocols: { ...base.protocols, ...savedInputs.protocols } }
     }
