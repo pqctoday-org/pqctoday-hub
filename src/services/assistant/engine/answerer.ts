@@ -880,6 +880,10 @@ export class Answerer {
    * Moves the rows that belong to the page earlier within their group: the page itself first, then what is linked to it. The rows are the
    * ones already chosen for the answer and the split between shown and more keeps its sizes, so nothing is added or removed and the answer
    * type is untouched. A row the intent pins (its first places) stays ahead, and quizzes stay after the lessons.
+   *
+   * The card shows only the shown rows, so a row linked to the page moves within its own part (shown or more) and never changes which
+   * resources the card holds. The one exception is the page itself: held among the more rows, it takes the first place of the shown rows,
+   * and the last shown row makes room for it.
    */
   orderByPage(group: string, reading: Reading & { question: string }, items: Item[], rows: Item[], shown: Item[], more: Item[], page: string): [Item[], Item[]] {
     const rank = new Map<Item, number>()
@@ -889,10 +893,15 @@ export class Answerer {
     const after: string[] = group === 'Learn' ? (this.data.finders.learn_after as string[]) : []
     const key = (r: Item): number[] =>
       pinned.has(r.link) ? [0, 0, 0] : [1, after.length && after.some((p) => String(r.link).startsWith(p)) ? 1 : 0, rank.get(r) ?? 2] // the pinned rows keep their own order, ahead of everything the page moves
-    const both = [...shown, ...more].map((r, i) => ({ r, i, k: key(r) }))
-    both.sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2] || a.i - b.i)
-    const sorted = both.map((x) => x.r)
-    return [sorted.slice(0, shown.length), sorted.slice(shown.length)]
+    const sortIn = (list: Item[]): Item[] =>
+      list
+        .map((r, i) => ({ r, i, k: key(r) }))
+        .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2] || a.i - b.i)
+        .map((x) => x.r)
+    const own = more.filter((r) => rank.get(r) === 0)
+    const front = sortIn([...shown, ...own])
+    const pushed = front.slice(shown.length)
+    return [front.slice(0, shown.length), [...pushed, ...sortIn(more.filter((r) => !own.includes(r)))]]
   }
   isOffTopic(reading: Reading & { forced?: boolean }): boolean {
     if (reading.forced || !this.scopeRx) return false
@@ -951,9 +960,10 @@ export class Answerer {
       const rows = items.map((x) => this.row(x, words))
       let shown = rows.slice(0, PER_GROUP), more = rows.slice(PER_GROUP)
       if (!first && shown.length) first = shown[0] // the closest source is read before the page moves anything: the page never changes it
+      // a question that asks for one kind of resource: another group takes its turn among the first rows only when its first row is a strong match;
+      // like the closest source, this is read before the page moves anything, so the page the question is asked from never hides a group
+      const head = shown.length ? items[0] : undefined
       if (page) [shown, more] = this.orderByPage(g, findReading, items, rows, shown, more, page)
-      // a question that asks for one kind of resource: another group takes its turn among the first rows only when its first row is a strong match
-      const head = shown.length ? items[rows.indexOf(shown[0])] : undefined
       const late = outGroups.length > 0 && this.lateGroup(intent, head)
       outGroups.push(late ? { name: g, rows: shown, more, late: true } : { name: g, rows: shown, more })
     }
@@ -998,8 +1008,8 @@ export class Answerer {
       if (items.length) {
         const rows = items.map((x) => this.row(x, words))
         let shown = rows.slice(0, PER_GROUP), more = rows.slice(PER_GROUP)
+        const head = shown.length ? items[0] : undefined // read before the page moves anything (see `ask`)
         if (page) [shown, more] = this.orderByPage(g, sub as any, items, rows, shown, more, page)
-        const head = shown.length ? items[rows.indexOf(shown[0])] : undefined
         const late = model.groups.length > 0 && this.lateGroup('concept', head)
         model.groups.push(late ? { name: g, rows: shown, more, late: true } : { name: g, rows: shown, more })
       }

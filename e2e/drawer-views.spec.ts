@@ -56,19 +56,42 @@ async function openView(page: Page, view: View): Promise<Locator> {
   return region
 }
 
-/** True when nothing in the drawer reaches past its right edge or scrolls sideways. */
+/**
+ * The one row of topic chips that scrolls sideways by design instead of wrapping (FAQ, owner decision 108): the
+ * filter group of a `FilterRow` with `scroll`.
+ */
+const CHIP_STRIP = '[data-page-part="E"] > [role="group"][aria-label="Filter"]'
+
+/**
+ * True when nothing in the drawer reaches past its right edge or scrolls sideways. The one exception is a chip strip
+ * that scrolls by design: the strip itself must fit the drawer, and scrolled to its end it must show its last chip
+ * whole, so no chip is out of reach.
+ */
 const noSideScroll = (region: Locator) =>
-  region.evaluate((el) => {
+  region.evaluate((el, strip) => {
     const edge = el.getBoundingClientRect().right + 1
-    return Array.from(el.querySelectorAll<HTMLElement>('*')).every((b) => {
-      const box = b.getBoundingClientRect()
-      if (box.width <= 1 || box.height <= 1) return true // clipped helpers such as screen-reader text
-      return (
-        box.right <= edge &&
-        !(b.scrollWidth > b.clientWidth + 1 && getComputedStyle(b).overflowX !== 'visible')
-      )
+    const strips = Array.from(el.querySelectorAll<HTMLElement>(strip))
+    const reachable = strips.every((s) => {
+      const last = s.lastElementChild as HTMLElement | null
+      if (!last) return true
+      const before = s.scrollLeft
+      s.scrollLeft = s.scrollWidth
+      const fits = last.getBoundingClientRect().right <= s.getBoundingClientRect().right + 1
+      s.scrollLeft = before
+      return fits
     })
-  })
+    return (
+      reachable &&
+      Array.from(el.querySelectorAll<HTMLElement>('*')).every((b) => {
+        const box = b.getBoundingClientRect()
+        if (box.width <= 1 || box.height <= 1) return true // clipped helpers such as screen-reader text
+        if (strips.some((s) => s !== b && s.contains(b))) return true // a chip inside the strip, reached by scrolling it
+        const scrolls =
+          b.scrollWidth > b.clientWidth + 1 && getComputedStyle(b).overflowX !== 'visible'
+        return box.right <= edge && (!scrolls || strips.includes(b))
+      })
+    )
+  }, CHIP_STRIP)
 
 for (const [name, viewport] of [
   ['wide screen', WIDE],

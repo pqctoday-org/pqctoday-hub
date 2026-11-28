@@ -64,7 +64,9 @@ test.describe('Assistant drawer, core', () => {
     const answer = await ask(page, drawer, FACT)
     await answer.getByRole('button', { name: 'Go to page: CNSA 2.0', exact: true }).click()
     await expect(page).toHaveURL(/\/compliance\?framework=CNSA-2/)
-    await expect(page.getByRole('dialog', { name: /CNSA 2\.0/ })).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByRole('complementary', { name: /^Record: .*CNSA 2\.0/ })).toBeVisible({
+      timeout: 30_000,
+    })
     const back = returnControl(page)
     await expect(back).toHaveAccessibleName('Back to your answer')
     const box = await back.boundingBox()

@@ -233,7 +233,7 @@ for (const [name, viewport] of [
       expect(stored).toHaveLength(1)
     })
 
-    test('Go to page opens the page and the way back is clicked with a real pointer, even under the page dialog', async ({
+    test('Go to page opens the page and the way back is clicked with a real pointer, even with the record open', async ({
       page,
     }) => {
       await page.goto('/learn')
@@ -242,8 +242,8 @@ for (const [name, viewport] of [
       await answer.getByRole('button', { name: 'Go to page: CNSA 2.0', exact: true }).click()
       await expect(page).toHaveURL(/\/compliance\?framework=CNSA-2/)
 
-      // The page opens its own detail dialog for the framework; the way back must still be reachable.
-      const detail = page.getByRole('dialog', { name: /CNSA 2\.0/ })
+      // The page opens the framework in its record viewer; the way back must still be reachable.
+      const detail = page.getByRole('complementary', { name: /^Record: .*CNSA 2\.0/ })
       await expect(detail).toBeVisible({ timeout: 30_000 })
       const back = returnControl(page)
       await expect(back).toHaveCount(1)
@@ -254,11 +254,16 @@ for (const [name, viewport] of [
         await expect(back).toHaveAccessibleName(/^Back to /)
       } else {
         await expect(back).toHaveAccessibleName('Back to your answer')
-        // The drawer stays beside the page.
+        // The drawer stays beside the page, behind the record that opened in front of it.
         await expect(drawerOf(page)).toBeVisible()
+        await expect(drawerOf(page)).toHaveClass(/z-panel-behind/)
       }
-      // It sits inside the open dialog, so assistive technology and the keyboard reach it too.
-      await expect(detail.getByRole('button', { name: /^Back to / })).toHaveCount(1)
+      // The record viewer is not modal: the way back stays in the page's own Return bar, outside the record, where
+      // assistive technology and the keyboard reach it.
+      await expect(
+        page.getByRole('navigation', { name: 'Return' }).getByRole('button')
+      ).toHaveCount(1)
+      await expect(detail.getByRole('button', { name: /^Back to / })).toHaveCount(0)
 
       const box = await back.boundingBox()
       expect(box).not.toBeNull()
@@ -320,13 +325,21 @@ for (const [name, viewport] of [
       await pressUntil(page, 'Tab', /^Go to page: CNSA 2\.0$/)
       await page.keyboard.press('Enter')
       await expect(page).toHaveURL(/\/compliance\?framework=CNSA-2/)
-      const detail = page.getByRole('dialog', { name: /CNSA 2\.0/ })
+      const detail = page.getByRole('complementary', { name: /^Record: .*CNSA 2\.0/ })
       await expect(detail).toBeVisible({ timeout: 30_000 })
+      // Focus goes into the record that opened.
+      await expect
+        .poll(() =>
+          page.evaluate(() => Boolean(document.activeElement?.closest('[data-record-viewer]')))
+        )
+        .toBe(true)
 
-      // The way back is a control of the open dialog, so the keyboard reaches it.
+      // The way back is in the page's Return bar; the keyboard reaches it from the record.
       await pressUntil(page, 'Tab', /^Back to /, 120)
       expect(
-        await page.evaluate(() => Boolean(document.activeElement?.closest('[aria-modal="true"]')))
+        await page.evaluate(() =>
+          Boolean(document.activeElement?.closest('[role="navigation"][aria-label="Return"]'))
+        )
       ).toBe(true)
       await page.keyboard.press('Enter')
       await expect(page).toHaveURL(/\/learn/)

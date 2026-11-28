@@ -56,14 +56,17 @@ test.describe('Assistant answers from the Hub records, with no network beyond th
     await earlier.getByRole('button', { name: /^Earlier answer/ }).click()
     await expect(earlier.getByRole('tabpanel')).toBeVisible()
 
-    // Words the records do not know are answered with the closest resources and no claim.
+    // Words the records do not know get a plain notice that the Hub does not hold an answer: no claim, and no loosely
+    // matched resources in place of one.
     const unknown = await ask(page, drawer, 'zxqvjwkpfrx zjqblwmvrqp zkvfhtjg')
     await expect(
-      unknown.getByText(
-        'Broad match: the Hub has no direct answer to this. These are the closest resources.'
-      )
+      unknown.getByText('The Hub does not hold an answer to this question.', { exact: true })
     ).toBeVisible()
     await expect(unknown.getByRole('group', { name: 'Direct answer' })).toHaveCount(0)
+    await expect(unknown.getByRole('tabpanel')).toHaveCount(0)
+    await expect(
+      unknown.getByRole('button', { name: /^(Read here|Go to \w+|Try it here):/ })
+    ).toHaveCount(0)
 
     expect(foreign, 'no request left the Hub').toEqual([])
     // The page offers no way to reach the old test hooks of the model chat.
