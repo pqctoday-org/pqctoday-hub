@@ -37,6 +37,7 @@ import { findUnresolvedPlaceholders } from '@/utils/unresolvedPlaceholders'
 import { CitedText } from '@/components/common/CitedText'
 import { formatDateStamp } from '@/lib/format'
 import { copyToClipboard } from '@/utils/clipboard'
+import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { withEducationNoticeMarkdown } from '@/data/educationNotice'
 
 export interface ArtifactField {
@@ -91,6 +92,8 @@ interface ArtifactBuilderProps {
   /** Auto-run only: demo values overlaid on field defaults when a playthrough is active
    *  (keyed sectionId → fieldId). Ignored in normal manual use. */
   demoFill?: Record<string, Record<string, string | string[]>>
+  /** Fictional form inputs used by a reader who explicitly chooses Load sample. */
+  sampleFill?: ArtifactFormData
   /** Restore a previously-saved form snapshot (e.g. from `useSavedArtifactInputs`).
    *  Takes priority over `demoFill` and `field.defaultValue` in the lazy initializer. */
   initialData?: Record<string, Record<string, string | string[]>>
@@ -122,6 +125,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   wideTable = false,
   layout: requestedLayout = 'panels',
   demoFill,
+  sampleFill = demoFill,
   initialData,
   saveRevision,
   controlledForm,
@@ -163,6 +167,21 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
     return initial
   })
 
+  const [sampleLoaded, setSampleLoaded] = useState(false)
+  // A sample or an empty form owns its values. Never mix it with stored reader inputs.
+  function replaceWithExample(example?: ArtifactFormData) {
+    const next: ArtifactFormData = {}
+    for (const section of sections) {
+      next[section.id] = {}
+      for (const field of section.fields) {
+        next[section.id][field.id] =
+          example?.[section.id]?.[field.id] ?? (field.type === 'checklist' ? [] : '')
+      }
+    }
+    setInternalFormData(next)
+    setSampleLoaded(Boolean(example))
+  }
+
   // "Seed from my assessment": every field back at the default the sections now carry, which the
   // tool computes from the reader's own assessment. A tool that holds the draft itself
   // (`controlledForm`) offers its own action.
@@ -174,8 +193,12 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
         next[section.id][field.id] = field.defaultValue ?? (field.type === 'checklist' ? [] : '')
     }
     setInternalFormData(next)
+    setSampleLoaded(false)
   }, [sections])
-  useToolStart({ seedFromAssessment: controlledForm ? undefined : seedFromDefaults })
+  useToolStart({
+    loadSample: sampleFill && !controlledForm ? () => replaceWithExample(sampleFill) : undefined,
+    seedFromAssessment: controlledForm ? undefined : seedFromDefaults,
+  })
 
   const formData = controlledForm?.value ?? internalFormData
   const mutateFormData = useCallback(
@@ -544,6 +567,9 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
 
   return (
     <div className="space-y-6">
+      {sampleLoaded && (
+        <PreFilledBanner summary="Sample data" onClear={() => replaceWithExample()} />
+      )}
       {unresolved.length > 0 && (
         <div
           role="status"

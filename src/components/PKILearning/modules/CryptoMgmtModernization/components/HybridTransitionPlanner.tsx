@@ -8,6 +8,7 @@
  * from inventory + constraint inputs, and emits an editable migration plan
  * markdown document grounded in NIST CSWP 39 §3.2.4 and Fig.1.
  */
+import { HYBRID_TRANSITION_SAMPLE } from '@/components/PKILearning/common/executive/toolSamples'
 import React, { useCallback, useMemo } from 'react'
 import { GitBranch, ShieldCheck, ArrowRight } from 'lucide-react'
 import { ArtifactBuilder } from '@/components/PKILearning/common/executive'
@@ -833,6 +834,7 @@ export const HybridTransitionPlanner: React.FC = () => {
       </div>
 
       <ArtifactBuilder
+        sampleFill={HYBRID_TRANSITION_SAMPLE}
         title="Hybrid Algorithm Transition Plan"
         layout="steps"
         description="Fill in the inventory and constraint sections, then preview the recommended pathway."

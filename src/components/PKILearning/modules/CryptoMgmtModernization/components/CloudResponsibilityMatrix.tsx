@@ -1,3 +1,4 @@
+import { CLOUD_MATRIX_SAMPLE } from '@/components/PKILearning/common/executive/toolSamples'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
@@ -1148,6 +1149,7 @@ export const CloudResponsibilityMatrix: React.FC = () => {
       </div>
 
       <ArtifactBuilder
+        sampleFill={CLOUD_MATRIX_SAMPLE}
         title="Cloud Shared-Responsibility Crypto Matrix"
         layout="steps"
         description="Fill in the cloud posture and crypto inventory; the engine returns a per-cell responsibility matrix with PQC availability + watch-outs."

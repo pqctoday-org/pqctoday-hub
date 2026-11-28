@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { GENERAL_POLICY_SAMPLE } from '@/components/PKILearning/common/executive/toolSamples'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useMemo, useCallback, useEffect } from 'react'
@@ -1035,6 +1036,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
 
       {/* ArtifactBuilder */}
       <ArtifactBuilder
+        sampleFill={GENERAL_POLICY_SAMPLE}
         key={activePolicyType}
         saveRevision={JSON.stringify(activeRuleDraft)}
         title={POLICY_TYPES.find((p) => p.id === activePolicyType)?.label || 'Policy'}

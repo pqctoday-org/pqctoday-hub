@@ -9,6 +9,13 @@
  * Only the sample inputs are authored here; the document-building logic is
  * imported from each tool, not re-implemented.
  */
+import {
+  CRYPTO_API_SAMPLE,
+  policySample,
+  STAKEHOLDER_COMMS_SAMPLE,
+  HYBRID_TRANSITION_SAMPLE,
+  CLOUD_MATRIX_SAMPLE,
+} from '@/components/PKILearning/common/executive/toolSamples'
 import type { ExecutiveDocumentType } from '@/services/storage/types'
 import { isExecutiveBankOverview } from './autoRunFill'
 import { DISCOVERY_CHARTER } from './discoveryCharter'
@@ -694,24 +701,7 @@ function auditChecklistSample(): string {
  *  options; the recommendation/checklist/watch-outs come from the real
  *  auditCryptoApi logic, not authored text. */
 function cryptoApiRefactorSample(): string {
-  return renderCryptoApiMarkdown({
-    stackInventory: {
-      applicationType: 'server-side service',
-      language: 'Java',
-      currentCryptoApi: ['jce-provider', 'bouncycastle'],
-      provider: ['software', 'hsm'],
-    },
-    refactorScope: {
-      targetAlgorithms: ['ML-KEM-768', 'ML-DSA-65'],
-      callSiteCount: 'medium',
-      cryptoAgilityNow: 'partially-hardcoded',
-      runtimeFallback: 'must-support',
-    },
-    plan: {
-      refactorPlan:
-        'Introduce a signing/KEM facade over the JCE provider seam first; migrate the 30-odd direct BouncyCastle call sites behind it service by service, TLS termination before data-at-rest; wire algorithm selection to configuration so the ML-DSA-87 upgrade is a config change, not a refactor.',
-    },
-  })
+  return renderCryptoApiMarkdown(CRYPTO_API_SAMPLE)
 }
 
 /** Real-tool generators for the Command Center tools that have no other
@@ -916,51 +906,12 @@ export const REAL_DOC_GENERATORS: Partial<
   // sample inputs.
   'policy-draft': (sector) => ({
     title: 'Cryptographic Algorithm Policy',
-    data: renderPolicyPreview('crypto-algorithm', {
-      general: {
-        'org-name': ORG[sector],
-        jurisdiction: sector === 'healthcare' ? 'Germany / EU' : 'United States',
-        industry: sector,
-        'policy-owner': 'Head of Cryptographic Engineering',
-        'policy-version': '1.0',
-        'effective-date': '2026-07-01',
-        'review-cadence': 'Annually',
-        approver: 'CISO',
-        frameworks: [],
-      },
-    }),
+    data: renderPolicyPreview('crypto-algorithm', policySample(sector, ORG[sector])),
   }),
   // stakeholder-comms: sample fill through the tool's own renderer.
   'stakeholder-comms': () => ({
     title: 'Stakeholder Communications Plan',
-    data: renderCommsPreview({
-      'stakeholder-map': {
-        'key-stakeholders':
-          'Board risk committee; CIO/CTO; platform engineering; procurement; external auditors',
-        'stakeholder-concerns':
-          'Cost and timing of migration; service stability during cutover; audit evidence',
-        'influence-level':
-          'Board: high influence, low detail. Engineering: high detail, execution-critical.',
-      },
-      'message-framework': {
-        'board-message':
-          'Quantum risk is a dated, budgetable program — here is the roadmap, the gates, and the quarterly KPI pack.',
-        'technical-leadership-message':
-          'Two-track migration: confidentiality (KEM) first for HNDL exposure, signatures on the PKI refresh cycle.',
-        'dev-teams-message':
-          'Crypto goes behind the facade — algorithm choice becomes configuration, not code change.',
-        'external-partners-message':
-          'Dated PQC commitments enter contracts at renewal; interop testing windows published per wave.',
-      },
-      'communication-cadence': {
-        'reporting-frequency': 'monthly',
-        'status-report-format': 'KPI pack + exceptions',
-      },
-      'escalation-criteria': {
-        'escalation-triggers':
-          'Slip > 1 quarter against a regulatory buffer; a Tier-1 vendor dropping PQC support; a deployed-algorithm vulnerability.',
-      },
-    }),
+    data: renderCommsPreview(STAKEHOLDER_COMMS_SAMPLE),
   }),
   // deployment-playbook: the tool's own real checklist content through the
   // shared OpsChecklist builder — first section complete, second mid-flight
@@ -1008,22 +959,7 @@ export const REAL_DOC_GENERATORS: Partial<
   // recommendTransitionPathway logic.
   'hybrid-transition': () => ({
     title: 'Hybrid Transition Pathway — TLS 1.3',
-    data: renderHybridTransitionMarkdown({
-      inventory: {
-        protocol: 'TLS 1.3',
-        currentAlgorithm: 'X25519',
-        function: 'kem',
-        dataLifetime: '5-15y',
-        deploymentMaturity: 'in-production-with-agility',
-      },
-      constraints: {
-        interoperabilityRequirement: ['classical-peers', 'fips-validated'],
-        bandwidthBudget: 'moderate',
-        cryptoAgility: 'medium',
-        complianceDeadline: String(TIMELINE_COUNTRY_DEADLINE_YEAR.US),
-      },
-      plan: {},
-    }),
+    data: renderHybridTransitionMarkdown(HYBRID_TRANSITION_SAMPLE),
   }),
   // cloud-responsibility-matrix: multi-cloud IaaS+SaaS estate with
   // customer-managed keys — matrix/watch-outs from the real
@@ -1032,20 +968,7 @@ export const REAL_DOC_GENERATORS: Partial<
   // Cloud").
   'cloud-responsibility-matrix': () => ({
     title: 'Cloud Shared-Responsibility Crypto Matrix',
-    data: renderCloudMatrixMarkdown({
-      cloudPosture: {
-        cloudProviders: ['aws', 'azure'],
-        serviceModelMix: ['iaas', 'saas'],
-        regulatoryOverlay: [],
-      },
-      cryptoInventory: {
-        assetClasses: [],
-        customerKeyControl: 'customer-managed',
-        dataResidency: 'multi-region',
-        crqcExposureHorizon: '5-15y',
-      },
-      plan: {},
-    }),
+    data: renderCloudMatrixMarkdown(CLOUD_MATRIX_SAMPLE),
   }),
   // DOCUMENTED EXCEPTIONS (Batch 4, 07192026) — deliberately NOT converted,
   // per the plan's no-force-fit rule; the authored demoDocs content stays as

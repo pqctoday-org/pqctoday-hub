@@ -13,6 +13,7 @@
  * current agility state, recommends a refactor
  * phase, and emits language-specific call-site guidance.
  */
+import { CRYPTO_API_SAMPLE } from '@/components/PKILearning/common/executive/toolSamples'
 import React, { useCallback, useMemo } from 'react'
 import { Code2, ShieldCheck, ArrowRight } from 'lucide-react'
 import { ArtifactBuilder } from '@/components/PKILearning/common/executive'
@@ -830,6 +831,7 @@ export const CryptoApiRefactorAudit: React.FC = () => {
       </div>
 
       <ArtifactBuilder
+        sampleFill={CRYPTO_API_SAMPLE}
         title="Crypto API Refactor Audit"
         layout="steps"
         description="Fill in the stack inventory and refactor scope; the engine returns a phased refactor plan with language-specific call-site checklist."
