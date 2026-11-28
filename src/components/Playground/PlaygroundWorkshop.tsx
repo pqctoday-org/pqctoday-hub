@@ -666,10 +666,17 @@ export const PlaygroundWorkshop = () => {
 
   /** Clears everything that narrows the list: the search, the difficulty and both run filters. */
   const clearFilters = () => {
-    setFilter('q', '')
-    setDifficulty('All')
-    setRunFilter('all')
-    setRunsHereOnly(false)
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous)
+        next.delete('q')
+        next.delete('difficulty')
+        next.set('runtime', 'all')
+        next.set('runs', '0')
+        return next
+      },
+      { replace: true, preventScrollReset: true }
+    )
   }
 
   // When most tools carry the role's tag the chip says nothing; the role's picks still sort first.
