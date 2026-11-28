@@ -81,8 +81,10 @@ test.describe('PQC SSH Simulator', () => {
   })
 
   test('shows the PKCS#11 calls tab', async ({ page }) => {
-    const pkcs11Tab = page.getByRole('tab', { name: /pkcs#?11/i })
-    await expect(pkcs11Tab).toBeVisible()
+    // The calls live in the tool frame's PKCS#11 panel, opened on its Calls tab.
+    await page.getByRole('button', { name: 'Show PKCS#11 calls' }).click()
+    const panel = page.locator('[data-pkcs11-panel]')
+    await expect(panel.getByRole('tab', { name: 'Calls' })).toBeVisible()
   })
 
   test('shows the wire packets tab unconditionally', async ({ page }) => {
@@ -152,9 +154,11 @@ test.describe('PQC SSH Simulator', () => {
 
     test('PKCS#11 log shows real ML-DSA + ML-KEM mechanisms after run', async ({ page }) => {
       await runComparison(page)
-      await page.getByRole('tab', { name: /pkcs#?11/i }).click()
+      await page.getByRole('button', { name: 'Show PKCS#11 calls' }).click()
+      const panel = page.locator('[data-pkcs11-panel]')
+      await expect(panel.getByRole('tab', { name: 'Calls' })).toBeVisible()
       await expect(
-        page.getByText(/C_GenerateKeyPair|C_Sign|C_EncapsulateKey/i).first()
+        panel.getByText(/C_GenerateKeyPair|C_Sign|C_EncapsulateKey/i).first()
       ).toBeVisible()
     })
 

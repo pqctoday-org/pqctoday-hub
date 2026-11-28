@@ -43,7 +43,10 @@ for (const fixture of [
       .last()
       .click()
     await expect(page.getByText(/Wrong-key control/)).toBeVisible()
-    await expect(page.getByText(/Result: \[FAIL\] MAC invalid/)).toBeVisible()
+    // The verdict uses the flows' verdict words: Invalid, with the reason.
+    await expect(
+      page.getByText(/Result: Invalid — MAC mismatch; envelope rejected by SIDF/)
+    ).toBeVisible()
     await expect(page.getByText(/Decrypting MSIN.*ABORTED/)).toBeVisible()
     await expect(page.getByText(/\[SUCCESS\] SUPI Recovered/)).toHaveCount(0)
     await page
