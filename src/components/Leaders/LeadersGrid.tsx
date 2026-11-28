@@ -601,8 +601,7 @@ export const LeadersGrid = ({
     {
       id: 'country',
       title: 'Country',
-      open: chartOpen,
-      onOpenChange: setChartOpen,
+      defaultOpen: false,
       active: selectedCountry !== 'All',
       items: countryFacets.map(([c, n]) => ({
         id: c,
