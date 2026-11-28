@@ -59,7 +59,7 @@ test.describe('Asking from a page', () => {
     expect(await tabCounts(here)).toEqual(awayTabs)
   })
 
-  test('the same question from the lesson page and from a page with no lesson differ only in order', async ({
+  test('the same question from the lesson page and from a page with no lesson differ only in order, and in the lesson itself taking a Learn place', async ({
     page,
   }) => {
     await seedHub(page)
@@ -79,7 +79,16 @@ test.describe('Asking from a page', () => {
     }
     const away = await tagsOn('/threats')
     const here = await tagsOn(LESSON_PAGE)
-    expect(here.all).toEqual(away.all)
+    // The card shows the strongest resources of each group. The lesson the question is asked from is put first in its
+    // group even when it is not among them: it takes the last Learn place, and nothing else is added or removed.
+    expect(away.all).not.toContain(LESSON_TAG)
+    expect(here.order[here.order.findIndex((t) => t.startsWith('LM-'))]).toBe(LESSON_TAG)
+    const added = here.all.filter((t) => !away.all.includes(t))
+    const dropped = away.all.filter((t) => !here.all.includes(t))
+    expect(added).toEqual([LESSON_TAG])
+    expect(dropped).toHaveLength(1)
+    expect(dropped[0]).toMatch(/^LM-/)
+    expect(here.order).toHaveLength(away.order.length)
     expect(here.order).not.toEqual(away.order)
   })
 })
@@ -195,6 +204,13 @@ test.describe('Suggested questions follow the learner', () => {
     await page.goto('/learn/tls-basics')
     const drawer = await openDrawer(page)
     const stored = () => page.evaluate(() => localStorage.getItem('pqc-journey'))
+    // Opening the lesson is a visit: the lesson's own journey header keeps the objective's place on its step (a-2),
+    // once it has loaded. That write belongs to the visit, so the journey is read after it.
+    await expect
+      .poll(
+        async () => JSON.parse((await stored()) ?? '{}').state?.objectives?.a?.checkpoint?.stepId
+      )
+      .toBe('a-2')
     const before = await stored()
     expect(before).not.toBeNull()
 
