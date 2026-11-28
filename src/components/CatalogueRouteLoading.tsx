@@ -12,6 +12,33 @@ import {
 import { ListPageLoading } from '@/components/grammar/ListPageLoading'
 import { PATENT_FILTER_PARAMS, resolvePatentTab } from '@/components/Patents/patentDeepLink'
 
+import { algorithmTabs, ALGORITHM_TAB_SLUGS, initialAlgorithmTab } from './Algorithms/algorithmTabs'
+
+export function AlgorithmsRouteLoading() {
+  const [params] = useSearchParams()
+  const tab = initialAlgorithmTab(params)
+  const active = ALGORITHM_TAB_SLUGS[tab]
+  const forYou = usePersonaForYou('/algorithms')
+  return (
+    <ListPageLoading
+      eyebrow="Algorithms"
+      title="Post-Quantum Algorithms & Protocols"
+      summary="Compare post-quantum algorithms and track their support across IETF protocols"
+      forYou={forYou}
+      filters={['Region', 'Search']}
+      tabs={{ items: algorithmTabs, active }}
+      sections={[
+        {
+          title:
+            tab === 'transition'
+              ? 'Algorithm transition'
+              : algorithmTabs.find((item) => item.slug === active)!.label,
+        },
+      ]}
+    />
+  )
+}
+
 export function ThreatsRouteLoading() {
   const isPhone = useIsBelowMdViewport()
   const forYou = usePersonaForYou('/threats')

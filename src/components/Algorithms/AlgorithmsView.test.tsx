@@ -4,6 +4,7 @@ import { render, screen, fireEvent, waitFor, act, type RenderResult } from '@tes
 import type { ReactElement } from 'react'
 import { MemoryRouter } from 'react-router'
 import { AlgorithmsView } from './AlgorithmsView'
+import { loadAlgorithmsData } from '../../data/algorithmsData'
 import '@testing-library/jest-dom'
 import * as useSemanticSearchModule from '@/services/search/useSemanticSearch'
 import { usePersonaStore } from '@/store/usePersonaStore'
@@ -118,6 +119,22 @@ describe('AlgorithmsView', () => {
       expect(await screen.findByText('Transition Guide')).toBeInTheDocument()
       expect(await screen.findByText('Detailed Comparison')).toBeInTheDocument()
       expect(await screen.findByTestId('algorithm-comparison')).toBeInTheDocument()
+    })
+
+    it('keeps the other catalogue usable and retries a failed transition load', async () => {
+      vi.mocked(loadAlgorithmsData).mockRejectedValueOnce(new Error('Unavailable'))
+      await renderSettled(
+        <MemoryRouter>
+          <AlgorithmsView />
+        </MemoryRouter>
+      )
+      expect(await screen.findByRole('button', { name: 'Try again' })).toBeVisible()
+      fireEvent.click(screen.getByRole('tab', { name: 'Detailed Comparison' }))
+      expect(await screen.findByTestId('algorithm-detailed')).toBeVisible()
+      fireEvent.click(screen.getByRole('tab', { name: 'Transition Guide' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+      expect(await screen.findByTestId('algorithm-comparison')).toBeVisible()
+      expect(loadAlgorithmsData).toHaveBeenCalledTimes(2)
     })
 
     it('switches to detailed view when tab is clicked', async () => {

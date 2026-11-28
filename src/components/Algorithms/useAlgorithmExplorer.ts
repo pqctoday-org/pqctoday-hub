@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { slugOfTab, IMPLIED_TAB_PARAMS, initialAlgorithmTab, tabIdOfParam } from './algorithmTabs'
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import {
@@ -79,22 +80,6 @@ const TAB_PINNING_PARAMS = [
   'matrixAvailability',
   'matrixSort',
 ] as const
-
-/**
- * A link carrying one of these without `?tab` implies the tab its resource
- * lives on (and the tab is pinned into the URL right after first paint).
- * `?algo` is deliberately absent: it opens a page-level drawer (and, on the
- * phone landing screen, a sheet that must not be pushed off that screen), so
- * it only seeds the initial tab and is never pinned.
- */
-const IMPLIED_TAB_PARAMS: ReadonlyArray<[string, AlgorithmTabId]> = [
-  ['protocol', 'support'],
-  ['usecase', 'landscape'],
-  ['attack', 'validation'],
-  ['kat', 'validation'],
-  ['polarity', 'validation'],
-  ['transition', 'transition'],
-]
 
 // True FIPS validation, grounded in the literal NIST FIPS numbering
 // convention: the algorithm's own standards-document field (`fipsStandard` on
@@ -317,29 +302,9 @@ export function planHighlightWidening<Row>(
   return { unknown, widenTo: WIDE_OPEN_FILTERS }
 }
 
-/** ?cmp after a tray change, which always closes the comparison panel: on
- *  the Transition tab with ≥2 left, cmp=0 so a reload keeps it closed
- *  (an absent cmp would reopen it); otherwise drop cmp. */
-/** The slug of each tab's visible label (handoff 3.2): the URL's `?tab=`. */
-export const ALGORITHM_TAB_SLUGS: Record<AlgorithmTabId, string> = {
-  transition: 'transition-guide',
-  detailed: 'detailed-comparison',
-  support: 'protocol-support',
-  landscape: 'industry-landscape',
-  validation: 'validation',
-}
-const slugOfTab = (t: AlgorithmTabId): string => ALGORITHM_TAB_SLUGS[t] // eslint-disable-line security/detect-object-injection
-/** The tab id a `?tab=` value names: the slug of its label, or an older key. Null for anything else. */
-export function tabIdOfParam(raw: string | null): AlgorithmTabId | null {
-  return (
-    (Object.keys(ALGORITHM_TAB_SLUGS) as AlgorithmTabId[]).find(
-      (k) => k === raw || slugOfTab(k) === raw
-    ) ?? null
-  )
-}
-const tabOfSlug = (slug: string | null): AlgorithmTabId | null =>
-  (Object.keys(ALGORITHM_TAB_SLUGS) as AlgorithmTabId[]).find((k) => slugOfTab(k) === slug) ?? null
+export { ALGORITHM_TAB_SLUGS, tabIdOfParam } from './algorithmTabs'
 
+/** Closing the tray preserves its closed state when at least two transition picks remain. */
 function trayCmp(tab: AlgorithmTabId, remaining: number): string | null {
   return tab === 'transition' && remaining >= 2 ? '0' : null
 }
@@ -387,31 +352,14 @@ export function useAlgorithmExplorer(
 
   // --- Active tab ---
   // The URL carries the slug of the visible tab label; the older keys still read as the same tab.
-  const isAlgorithmTab = (t: string | null): t is AlgorithmTabId =>
-    t === 'transition' ||
-    t === 'detailed' ||
-    t === 'support' ||
-    t === 'landscape' ||
-    t === 'validation'
-  const parseTab = (t: string | null): AlgorithmTabId | null =>
-    isAlgorithmTab(t) ? t : tabOfSlug(t)
 
-  const [activeTab, setActiveTab] = useState<AlgorithmTabId>(() => {
-    const tab = parseTab(searchParams.get('tab'))
-    if (tab) return tab
-    // ?protocol=<id> only means something on Protocol Support (its detail
-    // modal lives there), so a link carrying it without ?tab lands there.
-    // Same for ?usecase (Industry Landscape) and ?attack (Validation).
-    for (const [param, impliedTab] of IMPLIED_TAB_PARAMS) {
-      if (searchParams.get(param)) return impliedTab
-    }
-    if (searchParams.get('highlight') || searchParams.get('algo')) return 'detailed'
-    return personaDefaults.tab
-  })
+  const [activeTab, setActiveTab] = useState<AlgorithmTabId>(() =>
+    initialAlgorithmTab(searchParams, personaDefaults.tab)
+  )
 
   useEffect(() => {
     const tabRaw = searchParams.get('tab')
-    const tab = parseTab(tabRaw)
+    const tab = tabIdOfParam(tabRaw)
     const implied = tabRaw
       ? undefined
       : IMPLIED_TAB_PARAMS.find(([param]) => searchParams.get(param))?.[1]
@@ -465,20 +413,36 @@ export function useAlgorithmExplorer(
   const [transitionData, setTransitionData] = useState<AlgorithmTransition[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
+  const [failedSources, setFailedSources] = useState({ catalogue: false, transitions: false })
+  const [loadAttempt, setLoadAttempt] = useState(0)
+  function retrySources() {
+    setIsLoading(true)
+    setLoadAttempt((n) => n + 1)
+  }
   useEffect(() => {
-    Promise.all([
-      loadPQCAlgorithmsData().then((data) => {
-        setMetadata(loadedFileMetadata)
-        setAlgorithmData(data)
-      }),
-      loadAlgorithmsData().then((data) => {
-        setTransitionMetadata(loadedTransitionMetadata)
-        setTransitionData(data)
-      }),
-    ]).finally(() => {
-      setIsLoading(false)
-    })
-  }, [])
+    let active = true
+    Promise.allSettled([loadPQCAlgorithmsData(), loadAlgorithmsData()]).then(
+      ([catalogue, transitions]) => {
+        if (!active) return
+        if (catalogue.status === 'fulfilled') {
+          setMetadata(loadedFileMetadata)
+          setAlgorithmData(catalogue.value)
+        }
+        if (transitions.status === 'fulfilled') {
+          setTransitionMetadata(loadedTransitionMetadata)
+          setTransitionData(transitions.value)
+        }
+        setFailedSources({
+          catalogue: catalogue.status === 'rejected',
+          transitions: transitions.status === 'rejected',
+        })
+        setIsLoading(false)
+      }
+    )
+    return () => {
+      active = false
+    }
+  }, [loadAttempt])
 
   // --- Filter state (synced to URL). URL params win; otherwise the persona's
   //     filter preset applies on first paint — except under an explicit
@@ -1352,6 +1316,8 @@ export function useAlgorithmExplorer(
     algorithmData,
     transitionData,
     isLoading,
+    failedSources,
+    retrySources,
     // filter state
     filterCryptoFamily,
     filterFunction,

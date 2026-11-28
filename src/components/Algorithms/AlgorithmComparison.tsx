@@ -299,7 +299,9 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
       sortable: true,
       phone: 'title',
       phoneText: (r) =>
-        `${r.t.classical} → ${pathNames(r).join(', ') || 'no reviewed replacement'}`,
+        r.kids
+          ? [r.t.classical, r.t.keySize].filter(Boolean).join(' ')
+          : `${r.t.classical} → ${pqcNameOf(r.t) || 'no reviewed replacement'}`,
       render: (r) => (
         <span className="flex flex-col items-start gap-1">
           <span className="font-semibold">{r.t.classical}</span>
@@ -381,7 +383,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
             new Map(r.kids.filter((k) => k.t.status).map((k) => [k.t.statusTier, k.t])).values()
           )
           return (
-            <span className="flex flex-col items-start gap-1">
+            <span className="hidden flex-col items-start gap-1 md:flex">
               {tiers.map((t) => (
                 <Chip
                   key={t.statusTier}
@@ -394,14 +396,19 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
         }
         return r.t.status ? (
           isCertifiedTier(r.t.statusTier) && r.t.statusUrl ? (
-            <a
-              href={r.t.statusUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex"
-            >
-              <Chip {...tierChip(r.t.statusTier)} title={`Catalogue status: ${r.t.status}`} />
-            </a>
+            <>
+              <span className="md:hidden">
+                <Chip {...tierChip(r.t.statusTier)} title={r.t.status} />
+              </span>
+              <a
+                href={r.t.statusUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden md:inline-flex"
+              >
+                <Chip {...tierChip(r.t.statusTier)} title={`Catalogue status: ${r.t.status}`} />
+              </a>
+            </>
           ) : (
             <Chip {...tierChip(r.t.statusTier)} title={`Catalogue status: ${r.t.status}`} />
           )

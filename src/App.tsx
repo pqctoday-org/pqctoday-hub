@@ -20,6 +20,7 @@ import { EmbedLayout } from './components/Layout/EmbedLayout'
 import { EmbedRouteGuard } from './embed/EmbedRouteGuard'
 import { EmbedNavigationGuard } from './embed/EmbedNavigationGuard'
 import {
+  AlgorithmsRouteLoading,
   TimelineRouteLoading,
   CommunityRouteLoading,
   PatentsRouteLoading,
@@ -289,7 +290,9 @@ function App() {
         path="algorithms"
         element={
           <ErrorBoundary>
-            <AlgorithmsView />
+            <Suspense fallback={<AlgorithmsRouteLoading />}>
+              <AlgorithmsView />
+            </Suspense>
           </ErrorBoundary>
         }
       />

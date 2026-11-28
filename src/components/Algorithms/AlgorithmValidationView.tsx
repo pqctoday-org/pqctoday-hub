@@ -181,7 +181,7 @@ export function AlgorithmValidationView({
   const tiles: StatTile[] = [
     {
       id: 'attacks',
-      label: 'Implementation attacks',
+      label: 'Attack profiles',
       value: String(ATTACK_PROFILES.length),
     },
     {
@@ -205,6 +205,7 @@ export function AlgorithmValidationView({
         <StatTiles
           title="At a glance"
           hideTitle={false}
+          columns={3}
           info="Passing checks is evidence, not a CAVP or CMVP validation."
           tiles={tiles}
         />

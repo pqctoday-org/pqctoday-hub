@@ -210,14 +210,14 @@ export function useCatalogueSlots({
     value: x.searchQuery,
     onChange: x.handleSearchChange,
     label: 'Search algorithms',
-    placeholder: 'Search — try "lattice KEM" or "ML-DSA"',
+    placeholder: 'Search algorithms',
   }
   const regionRow = (withSearch: boolean) => (
     <FilterRow
       facetKey="region"
       label="Region"
       lens={withSearch ? lensBar : undefined}
-      maxVisible={VISIBLE_REGIONS}
+      maxVisible={withSearch ? undefined : VISIBLE_REGIONS}
       facets={regionFacets}
       value={filterRegion === 'All' ? null : filterRegion}
       onFacetChange={(slug) => x.handleRegionChange(slug ?? 'All')}

@@ -19,7 +19,8 @@ import { AlgorithmsTabFrame, type AlgorithmsShell } from './AlgorithmsTabFrame'
 import { useCatalogueSlots } from './catalogueSlots'
 import { TransitionWizardPanel } from './TransitionWizardPanel'
 import { HardwareBenchmarkEvidence } from './HardwareBenchmarkEvidence'
-import { Skeleton } from '../ui/skeleton'
+import { BlockFrame } from '@/components/grammar/BlockFrame'
+import { algorithmTabs } from './algorithmTabs'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { AlgorithmInfoModal } from './AlgorithmInfoModal'
@@ -60,7 +61,6 @@ import {
   PageTabBar,
   RoleButton,
   StatTiles,
-  type PageTab,
   type ShapeSection,
   type StatTile,
 } from '@/components/grammar'
@@ -503,33 +503,6 @@ export function AlgorithmsView({
   )
 
   // ── Tab bar (part C): the five tabs ──
-  const algorithmTabs: PageTab[] = [
-    {
-      slug: ALGORITHM_TAB_SLUGS.transition,
-      label: 'Transition Guide',
-      workshopTarget: 'tab-transition',
-    },
-    {
-      slug: ALGORITHM_TAB_SLUGS.detailed,
-      label: 'Detailed Comparison',
-      workshopTarget: 'tab-detailed',
-    },
-    {
-      slug: ALGORITHM_TAB_SLUGS.support,
-      label: 'Protocol Support',
-      workshopTarget: 'tab-support',
-    },
-    {
-      slug: ALGORITHM_TAB_SLUGS.landscape,
-      label: 'Industry Landscape',
-      workshopTarget: 'tab-landscape',
-    },
-    {
-      slug: ALGORITHM_TAB_SLUGS.validation,
-      label: 'Validation',
-      workshopTarget: 'tab-validation',
-    },
-  ]
   const tabs = (
     <PageTabBar
       tabs={algorithmTabs}
@@ -704,14 +677,38 @@ export function AlgorithmsView({
   // ── Loading: the shape's own skeleton ──
   if (isLoading) {
     return (
+      <AlgorithmsTabFrame shell={shell} main={<BlockFrame title="Algorithms" status="loading" />} />
+    )
+  }
+  if (
+    (activeTab === 'detailed' && explorer.failedSources.catalogue) ||
+    (activeTab === 'transition' && explorer.failedSources.transitions)
+  ) {
+    const title = activeTab === 'transition' ? 'Algorithm transition' : 'Detailed comparison'
+    return (
       <AlgorithmsTabFrame
         shell={shell}
         main={
-          <div className="space-y-4">
-            <Skeleton className="h-32 w-full rounded-lg" />
-            <Skeleton className="h-32 w-full rounded-lg" />
-            <Skeleton className="h-32 w-full rounded-lg" />
-          </div>
+          <BlockFrame
+            title={title}
+            status="error"
+            errorThing={title.toLowerCase()}
+            onRetry={explorer.retrySources}
+            onReport={() =>
+              window.open(
+                buildFlagUrl({
+                  category: 'algorithm-endorsement',
+                  title: 'Flag: ' + title,
+                  resourceType: 'Algorithms Page',
+                  resourceId: title,
+                  resourceDetails: 'The algorithm records could not load.',
+                  pageUrl: '/algorithms',
+                }),
+                '_blank',
+                'noopener,noreferrer'
+              )
+            }
+          />
         }
       />
     )

@@ -173,7 +173,7 @@ describe('AlgorithmValidationView — at a glance', () => {
     render(<AlgorithmValidationView />)
     const tiles = screen.getAllByRole('listitem').filter((li) => li.hasAttribute('data-stat-tile'))
     expect(tiles).toHaveLength(3)
-    expect(tiles[0]).toHaveTextContent(`${ATTACK_PROFILES.length}Implementation attacks`)
+    expect(tiles[0]).toHaveTextContent(`${ATTACK_PROFILES.length}Attack profiles`)
     expect(tiles[1]).toHaveTextContent(/^\d+Known-answer checks$/)
     expect(tiles[2]).toHaveTextContent('Coverage matrixC++ and Rust engines')
   })
