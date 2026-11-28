@@ -21,7 +21,7 @@
  */
 import { useMemo } from 'react'
 import { Link } from 'react-router'
-import { Scale, ArrowRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { PatentItem } from '@/types/PatentTypes'
 import { expandAlgorithmAliases } from '@/data/algorithmNameAliases'
@@ -72,6 +72,12 @@ export function patentTouchesPersonaAlgorithms(patent: PatentItem, families: str
   )
 }
 
+/** How many patents name the three standardised algorithms (the count of the section that explains it). */
+export function migrationRelevantCount(patents: PatentItem[]): number {
+  const families = relevantAlgorithmFamilies()
+  return patents.filter((p) => patentTouchesPersonaAlgorithms(p, families)).length
+}
+
 export function PatentsRoleLens({
   patents,
   onSelectAssignee,
@@ -105,15 +111,9 @@ export function PatentsRoleLens({
   if (summary.relevantCount === 0) return null
 
   return (
-    <section className="glass-panel p-4">
-      <div className="mb-2 flex items-center gap-2">
-        <Scale size={16} className="shrink-0 text-primary" aria-hidden="true" />
-        <h2 className="text-sm font-semibold font-display text-heading">
-          What this means for your migration
-        </h2>
-      </div>
-
-      <p className="text-sm leading-relaxed text-muted-foreground">
+    // The page's closed section "What this means for your migration" holds this: its row is the heading.
+    <div className="flex flex-col gap-2" data-testid="patents-migration-lens">
+      <p className="type-body text-muted-foreground">
         <span className="font-semibold text-foreground">{summary.relevantCount}</span> of the
         patents below name {families.join(', ')}
         {filingEraNames.length > 0 && <> (or the filing-era names {filingEraNames.join(', ')})</>} —
@@ -125,7 +125,7 @@ export function PatentsRoleLens({
         catalogue.
       </p>
 
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+      <p className="type-body text-muted-foreground">
         <span className="font-semibold text-foreground">What this does not tell you:</span> whether
         any of it is enforceable against you. We record assignees and claims; we do not record
         licensing terms, patent-pledge commitments, or any history of assertion, and we are not in a
@@ -134,10 +134,8 @@ export function PatentsRoleLens({
       </p>
 
       {summary.topHolders.length > 0 && (
-        <div className="mt-3">
-          <p className="mb-1.5 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-            Who holds the most of these
-          </p>
+        <div>
+          <p className="type-eyebrow mb-1.5">Who holds the most of these</p>
           <ul className="space-y-1">
             {summary.topHolders.map(([assignee, count]) => (
               <li key={assignee} className="flex flex-wrap items-baseline gap-x-2 text-sm">
@@ -176,6 +174,6 @@ export function PatentsRoleLens({
           </ul>
         </div>
       )}
-    </section>
+    </div>
   )
 }
