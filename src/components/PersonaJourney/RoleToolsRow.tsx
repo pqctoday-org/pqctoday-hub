@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Round 9, wave 1.3 (2026-09-19) — "Tools for this role", under the board's
+ * Round 9, wave 1.3 (2026-09-19) — the content of the board's closed "Tools for this role" section, under the board's
  * track strip: every playground and business tool the role can reach, from
  * `src/data/roleTools.ts`. The first six show inline (Start-here picks and the
  * role's business sequence first); the rest sit behind a disclosure so the
@@ -9,7 +9,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Wrench, Briefcase } from 'lucide-react'
-import { PageSection, RoleButton, roleButtonClass } from '@/components/grammar'
+import { RoleButton, roleButtonClass } from '@/components/grammar'
 import { toolsForRole } from '@/data/roleTools'
 import type { PersonaId } from '@/data/personaIds'
 
@@ -43,9 +43,8 @@ export function RoleToolsRow({ personaId }: RoleToolsRowProps) {
   const shown = open ? all : all.slice(0, INLINE)
   const hidden = all.length - INLINE
   return (
-    <PageSection
-      title="Tools for this role"
-      description={
+    <div className="flex flex-col gap-3">
+      <p className="type-small text-muted-foreground">
         <span data-testid="role-tools-counts">
           {playground.length} Playground {playground.length === 1 ? 'tool' : 'tools'}
           {businessNamingRole.length > 0
@@ -56,8 +55,7 @@ export function RoleToolsRow({ personaId }: RoleToolsRowProps) {
             ? ` ${suggested} ${businessNamingRole.length > 0 ? 'more ' : ''}Command Center ${suggested === 1 ? 'tool is a' : 'tools are'} suggested starting ${suggested === 1 ? 'point' : 'points'}.`
             : ''}
         </span>
-      }
-    >
+      </p>
       <div data-testid="role-tools-row" className="flex flex-col gap-2">
         <ul className="flex flex-wrap gap-2" aria-label="Tools for this role">
           {shown.map((t) => (
@@ -86,6 +84,6 @@ export function RoleToolsRow({ personaId }: RoleToolsRowProps) {
           </RoleButton>
         )}
       </div>
-    </PageSection>
+    </div>
   )
 }

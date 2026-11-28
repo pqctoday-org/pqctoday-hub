@@ -1,17 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, useEffect, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { motion } from 'framer-motion'
-import { ArrowRight, Save, Upload } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { StatTiles, roleButtonClass } from '@/components/grammar'
+import {
+  CardGrid,
+  ListPage,
+  PageHeader,
+  RoleButton,
+  StatTiles,
+  roleButtonClass,
+  type ShapeSection,
+} from '@/components/grammar'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import type { PersonaId } from '@/data/learningPersonas'
 import { loadPQCAlgorithmsData } from '@/data/pqcAlgorithmsData'
 import {
   ALGORITHM_COUNT_ESTIMATE,
   TIMELINE_EVENT_COUNT_ESTIMATE,
   LIBRARY_COUNT_ESTIMATE,
 } from '@/data/landingCounts.generated'
-import { usePersonaStore } from '@/store/usePersonaStore'
+import { usePersonaStore, type Region } from '@/store/usePersonaStore'
 import { useRoleBoardVariantStore } from '@/store/useRoleBoardVariantStore'
 import { resolveRoleBoardVariant, RESEARCHER_FIELD_WATCH_VARIANT_ID } from '@/data/personaConfig'
 import { UnifiedStorageService } from '@/services/storage/UnifiedStorageService'
@@ -34,16 +42,6 @@ import { useIsBelowLgViewport } from '@/hooks/useIsBelowLgViewport'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { MobileHomeBoard } from '@/components/Mobile/screens/MobileHomeBoard'
 import { MobileRoleSelection } from '@/components/Mobile/shell/MobileRoleSelection'
-import { BrandLogo } from '@/components/brand/BrandLogo'
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.4 },
-  },
-}
 
 const PERSONA_HERO_CTA: Record<
   string,
@@ -105,79 +103,45 @@ export const PERSONA_HERO_TAGLINE: Record<string, string> = {
     "No publicly known quantum computer can break today's encryption. But what runs the padlock icon is already changing — here's the short version.",
 }
 
-// Rendered until the live derivation below resolves (and if it ever can't find
-// a matching row) — both verified against their authoritative source as of
-// this writing (NSA CSI CNSA 2.0 FAQ v2.2; RFC 10082 / RFC Editor).
-const NSS_DEADLINE_FALLBACK = 'NSS acquisitions due January 2027'
-const LATEST_RFC_FALLBACK = 'RFC 10082 just landed'
-
-function resolveTagline(template: string, values: Record<string, string>): string {
-  return template.replace(/\{\{(\w+)\}\}/g, (_match, key: string) =>
-    // eslint-disable-next-line security/detect-object-injection -- guarded by the hasOwnProperty check above
-    Object.prototype.hasOwnProperty.call(values, key) ? values[key] : ''
-  )
-}
-
 const DEFAULT_HERO_CTA = {
   primary: { label: 'Start the Journey', path: '/learn' },
   secondary: { label: 'Explore the Timeline', path: '/timeline' },
 }
 
 /**
- * Progress export/import — collapsed by default, persona-independent.
- * Extracted so the persona-selected branch (persona-journeys A-grade
- * redesign, 2026-08-01) and the pre-redesign "Show me everything" branch
- * below don't hand-duplicate this ~80-line block.
+ * Progress export/import, persona-independent: two cards (Export, Import) in the Backup & Restore
+ * closed section. Shared by the persona board and the "Show me everything" page.
  */
-const BackupRestoreSection = () => (
-  <section className="pt-4">
-    <details className="group">
-      <summary className="text-lg font-bold text-foreground mb-3 flex items-center gap-2 cursor-pointer list-none select-none">
-        <Save size={20} className="text-primary" />
-        Backup &amp; Restore progress
-        <span className="text-xs font-normal text-muted-foreground ml-1 group-open:hidden">
-          — export or import your saved progress
-        </span>
-      </summary>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
-        <motion.button
-          type="button"
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          aria-label="Export backup — download all progress and settings"
-          className="glass-panel rounded-2xl p-3 flex items-center gap-3 hover:border-primary/50 transition-colors text-left w-full"
-          onClick={() => {
+const BackupRestoreCards = () => (
+  <CardGrid
+    title="Backup & Restore progress"
+    hideTitle
+    cards={[
+      {
+        id: 'export-backup',
+        title: 'Export Backup',
+        body: 'Downloads all progress — modules, assessment, persona, quiz mastery, artifacts, and settings.',
+        action: {
+          label: 'Export',
+          ariaLabel: 'Export backup — download all progress and settings',
+          onClick: () => {
             try {
               UnifiedStorageService.downloadSnapshot()
             } catch (error) {
               console.error('Failed to export backup:', error)
               toast.error('Failed to export backup')
             }
-          }}
-        >
-          <div className="p-2 shrink-0 rounded-full bg-chip text-chip-foreground">
-            <Save size={18} aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <h4 className="text-sm font-semibold font-display text-heading">Export Backup</h4>
-            <p className="text-xs text-muted-foreground leading-snug">
-              Downloads all progress — modules, assessment, persona, quiz mastery, artifacts, and
-              settings.
-            </p>
-          </div>
-        </motion.button>
-
-        <motion.button
-          type="button"
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          aria-label="Import backup — restore from a previously exported backup file"
-          className="glass-panel rounded-2xl p-3 flex items-center gap-3 hover:border-secondary/50 transition-colors text-left w-full"
-          onClick={() => {
+          },
+        },
+      },
+      {
+        id: 'import-backup',
+        title: 'Import Backup',
+        body: 'Restore from a previously exported backup file to resume all progress and settings.',
+        action: {
+          label: 'Import',
+          ariaLabel: 'Import backup — restore from a previously exported backup file',
+          onClick: () => {
             const input = document.createElement('input')
             input.type = 'file'
             input.accept = '.json'
@@ -195,22 +159,52 @@ const BackupRestoreSection = () => (
               }
             }
             input.click()
-          }}
-        >
-          <div className="p-2 shrink-0 rounded-full bg-chip text-chip-foreground">
-            <Upload size={18} aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <h4 className="text-sm font-semibold font-display text-heading">Import Backup</h4>
-            <p className="text-xs text-muted-foreground leading-snug">
-              Restore from a previously exported backup file to resume all progress and settings.
-            </p>
-          </div>
-        </motion.button>
-      </div>
-    </details>
-  </section>
+          },
+        },
+      },
+    ]}
+  />
 )
+
+/**
+ * What every Home page adds to its main block: the notice band (what this resource is, the
+ * "updated since your last visit" line, the resume link) and the closed sections after it (the
+ * doors, the learning journey and belt, Backup & Restore).
+ */
+function homeExtras(persona: PersonaId | null, region: Region | null) {
+  const notice = (
+    <>
+      <TransparencyBanner />
+      <UpdatedSinceLastVisit />
+      <div data-notice className="empty:hidden">
+        <ResumeBanner dismissKey="landing-persona-board" />
+      </div>
+    </>
+  )
+  const extraSections: ShapeSection[] = [
+    {
+      id: 'start',
+      title: 'Where would you like to start?',
+      summary: 'A guided tour, the workshops, or the learning modules',
+      count: 3,
+      content: <OnboardingCTAs persona={persona} region={region} />,
+    },
+    {
+      id: 'journey',
+      title: 'Learning journey',
+      summary: 'Your belt, your score and how scoring works',
+      content: <ScoreCard />,
+    },
+    {
+      id: 'backup',
+      title: 'Backup & Restore progress',
+      summary: 'Export or import your saved progress',
+      count: 2,
+      content: <BackupRestoreCards />,
+    },
+  ]
+  return { notice, extraSections }
+}
 
 export const LandingView = () => {
   const {
@@ -255,6 +249,7 @@ export const LandingView = () => {
   const isBelowLg = useIsBelowLgViewport()
   const isMobileShell = useIsMobileShell()
   const [homeRoleSwitchOpen, setHomeRoleSwitchOpen] = useState(false)
+  const forYou = usePersonaForYou('/')
 
   const moduleModules = useModuleStore((s) => s.modules)
 
@@ -292,97 +287,30 @@ export const LandingView = () => {
     TIMELINE_EVENT_COUNT_ESTIMATE
   )
   const [libraryCount, setLibraryCount] = useState<number | null>(LIBRARY_COUNT_ESTIMATE)
-  const [nssDeadline, setNssDeadline] = useState(NSS_DEADLINE_FALLBACK)
-  const [latestRfc, setLatestRfc] = useState(LATEST_RFC_FALLBACK)
-
-  const heroTagline = useMemo(() => {
-    if (!selectedPersona) return null
-    // eslint-disable-next-line security/detect-object-injection
-    const template = PERSONA_HERO_TAGLINE[selectedPersona]
-    if (!template) return null
-    return resolveTagline(template, { nssDeadline, latestRfc })
-  }, [selectedPersona, nssDeadline, latestRfc])
 
   useEffect(() => {
     loadPQCAlgorithmsData().then((data) => setAlgorithmCount(data.length))
     import('@/data/timelineData').then(({ timelineData }) => {
       setTimelineEventCount(timelineData.flatMap((c) => c.bodies.flatMap((b) => b.events)).length)
-
-      // The CSV loader buckets every NSA row (all CNSA 2.0 related) under a
-      // synthetic "United States (CNSA)" country so they get their own Gantt
-      // lane — see timelineData.ts. That means every event here is already
-      // CNSA-scoped; no extra region/org filter is needed.
-      const cnsaLane = timelineData.find((c) => c.countryName === 'United States (CNSA)')
-      const deadlineEvents =
-        cnsaLane?.bodies.flatMap((b) => b.events).filter((e) => e.phase === 'Deadline') ?? []
-      const currentYear = new Date().getFullYear()
-      const nextDeadline = deadlineEvents
-        .filter((e) => e.endYear >= currentYear)
-        .sort((a, b) => a.endYear - b.endYear)[0]
-      if (nextDeadline) {
-        setNssDeadline(`${nextDeadline.title} due ${nextDeadline.endYear}`)
-      }
     })
-    import('@/data/libraryData').then(({ libraryData }) => {
-      setLibraryCount(libraryData.length)
-
-      // Newest-by-publication-date RFC in the library, not gated on the 30-day
-      // "New" recency badge — a badge window this narrow would make the tagline
-      // fall back to generic text for most of a document's life, defeating the
-      // point of deriving it live at all.
-      const rfcItems = libraryData
-        .map((item) => ({
-          item,
-          rfcNumber: /\bRFC[ -]?(\d{3,5})\b/i.exec(item.referenceId)?.[1] ?? null,
-        }))
-        .filter(
-          (r): r is { item: (typeof libraryData)[number]; rfcNumber: string } => !!r.rfcNumber
-        )
-        .sort((a, b) => b.item.initialPublicationDate.localeCompare(a.item.initialPublicationDate))
-      if (rfcItems[0]) {
-        setLatestRfc(`RFC ${rfcItems[0].rfcNumber} just landed`)
-      }
-    })
+    import('@/data/libraryData').then(({ libraryData }) => setLibraryCount(libraryData.length))
   }, [])
 
-  // Mobile UX layer (design_handoff_pqc_mobile_ux/IMPLEMENTATION-PLAN.md
-  // Phase 4) — supersedes CuriousMobileBoard for ALL SIX personas, not just
-  // curious. Placed before every branch below so it wins whenever the flag
-  // is on; every branch below is completely unchanged for the flag-off path
-  // (Rule 1). The first-run case (no persona, not skipped) returns null
-  // here rather than <RoleHomeView> — MainLayout.tsx already renders that
-  // exact component full-screen for isMobileShell + isMobileFirstRun, and
-  // rendering it a second time here would mount two elements sharing
-  // RoleHomeView's own "role-home-heading" id.
-  //
-  // CuriousMobileBoard's branch below is intentionally NOT deleted — only
-  // made unreachable while the flag is on. Physical removal is Phase 11
-  // (go-live cleanup), the same treatment Phase 3 gave the legacy mobile nav
-  // row in MainLayout.tsx.
-  if (isMobileShell) {
-    if (!selectedPersona && !hasSkippedPersonalization) return null
-    // The phone Home carries the same utility sections as the desktop one
-    // (2026-11-14). Before, this early return dropped all of them: no resume
-    // link, no "updated since your last visit", no score card, no
-    // transparency note, and no Backup & Restore — the only place in the app
-    // to export or import saved progress, so a phone learner could do neither.
+  // The reader's role board: one list page at every width (the phone adds its role row on top).
+  // A reader who has not picked a role and has not skipped the choice sees the role chooser.
+  const { notice, extraSections } = homeExtras(selectedPersona, selectedRegion)
+
+  if (isMobileShell && selectedPersona) {
     return (
       <>
-        <div className="space-y-3 px-4 pt-3 empty:hidden">
-          <ResumeBanner dismissKey="landing-mobile-home" />
-          <UpdatedSinceLastVisit />
-        </div>
         <MobileHomeBoard
           persona={selectedPersona}
           variantId={activeVariantId}
           onSelectVariant={handleSelectVariant}
           onOpenRoleSwitch={() => setHomeRoleSwitchOpen(true)}
+          notice={notice}
+          extraSections={extraSections}
         />
-        <div className="space-y-6 px-4 pb-6" data-testid="mobile-home-utilities">
-          <ScoreCard />
-          <TransparencyBanner />
-          <BackupRestoreSection />
-        </div>
         <MobileRoleSelection
           variant="switch"
           open={homeRoleSwitchOpen}
@@ -391,286 +319,115 @@ export const LandingView = () => {
       </>
     )
   }
+  if (isMobileShell && !selectedPersona && !hasSkippedPersonalization) return null
 
-  // ── Persona-journeys A-grade redesign (2026-08-01) ─────────────────────────
-  // Role Home is the new pre-personalization front door
-  // (IMPLEMENTATION-PLAN-2026-08-01.md §3.2): shown exactly once, until the
-  // user either picks a role or explicitly skips ("Show me everything" →
-  // `skipPersonalization()`, which flips `hasSkippedPersonalization` so this
-  // screen never returns for that user — see usePersonaStore's own doc
-  // comment on that flag). The old Track → Role → Region → Industry wizard
-  // (`PersonalizationSection`) has since been retired (2026-08-01 top-bar
-  // pill follow-up) — Role Home replaced its Track/Role steps, and the top
-  // bar's RegionIndustryPill (MainLayout.tsx) replaced its Region/Industry
-  // steps.
+  // Role Home is the pre-personalization front door: shown until the reader either picks a role or
+  // explicitly skips ("Show me everything" sets `hasSkippedPersonalization`).
   if (!selectedPersona && !hasSkippedPersonalization) {
     return <RoleHomeView onSelectPersona={setPersona} onSkip={skipPersonalization} />
   }
 
-  // Curious · mobile (IMPLEMENTATION-PLAN-2026-08-01.md §3.4) — a standalone,
-  // structurally simpler layout with its OWN header/bottom-tab-bar, not a
-  // responsive variant of PersonaBoardView. Scoped to Curious + below-`lg`
-  // only; MainLayout.tsx suppresses its own header chrome for this exact same
-  // condition so the two never fight over the screen (see MainLayout.tsx's
-  // `isCuriousMobileTakeover`).
-  // Variant selection is passed through so mobile reaches every curious board,
-  // not just order 1 (2026-08-09). It uses the SAME `activeVariantId` and
-  // `handleSelectVariant` as the desktop board, so switching option on one
-  // surface and resizing into the other keeps the same board on screen.
+  // Curious on a narrow screen with the phone shell switched off: its own standalone board.
   if (selectedPersona === 'curious' && isBelowLg) {
     return <CuriousMobileBoard variantId={activeVariantId} onSelectVariant={handleSelectVariant} />
   }
 
-  // A persona is selected (and we're not in the Curious-mobile case above) —
-  // PersonaBoardView (§3.3) is the real per-persona experience now, replacing
-  // the old generic hero/CTA-buttons/stats-bar block entirely (not stacked
-  // alongside it). What stays, below the board, and why:
-  //  - OnboardingCTAs: a genuinely distinct feature (video tour / browse
-  //    workshops) the board skeleton doesn't cover.
-  //  - ScoreCard: the learning-progress/belt-rank summary — genuinely
-  //    separate from persona/region/industry selection (it tracks module
-  //    completion, quiz mastery, and artifact generation, not profile
-  //    fields). Previously rendered indirectly via PersonalizationSection's
-  //    collapsed "avatar + ScoreCard" state; rendered directly now that
-  //    PersonalizationSection (the Track→Role→Region→Industry wizard, plus
-  //    its avatar/"Change persona" framing) has been retired — Role Home +
-  //    the rail's role-switcher + the top bar's RegionIndustryPill fully
-  //    replace what that wizard did. See the build report for the removal's
-  //    full rationale, including the `?scroll=persona`/`?picker=open`
-  //    "Update profile" deep-link CTAs (PQC101Module, AboutNextStepCTA),
-  //    which now open the persona-switch modal via MainLayout instead.
-  //  - TransparencyBanner / CuriousGuide / Backup & Restore: generic,
-  //    persona-independent utility sections, unchanged from today.
   if (selectedPersona) {
     return (
-      <div className="w-full space-y-6 md:space-y-8">
-        {/* The persona-journeys redesign (PersonaBoardView, above) replaced the
-            old generic hero, which is where ResumeBanner used to live — the
-            redesign dropped it by omission, not by decision. Restored at the
-            top: this is the most-visited state (picking a role is the
-            encouraged path), so a returning visitor's "continue where I left
-            off" affordance needs to survive scanning, not require scrolling
-            past the whole board to find it. */}
-        {/* Grouped so the container's space-y-24 applies once, not per line.
-            `empty:hidden`: when neither shows (the usual case) the group has no
-            box, so its 96 px section gap does not become a blank band above the
-            board. */}
-        <div className="space-y-3 empty:hidden">
-          <ResumeBanner dismissKey="landing-persona-board" />
-          <UpdatedSinceLastVisit />
-        </div>
-
-        {/* The "What this means for you" strip belongs to the board under it: a
-            small gap, not the 96 px gap between page sections. */}
-        <div className="space-y-6">
-          <PersonaBoardView
-            personaId={selectedPersona}
-            variantId={activeVariantId}
-            onSelectVariant={handleSelectVariant}
-            customSideCard={
-              selectedPersona === 'researcher' &&
-              resolveRoleBoardVariant(selectedPersona, activeVariantId).id ===
-                RESEARCHER_FIELD_WATCH_VARIANT_ID ? (
-                <ResearcherFieldWatchCard />
-              ) : undefined
-            }
-          />
-        </div>
-
-        <OnboardingCTAs persona={selectedPersona} region={selectedRegion} />
-
-        <ScoreCard />
-
-        <TransparencyBanner />
-
+      <div className="w-full">
+        <PersonaBoardView
+          personaId={selectedPersona}
+          variantId={activeVariantId}
+          onSelectVariant={handleSelectVariant}
+          notice={notice}
+          extraSections={extraSections}
+          customSideCard={
+            selectedPersona === 'researcher' &&
+            resolveRoleBoardVariant(selectedPersona, activeVariantId).id ===
+              RESEARCHER_FIELD_WATCH_VARIANT_ID ? (
+              <ResearcherFieldWatchCard />
+            ) : undefined
+          }
+        />
         <CuriousGuide />
-
-        <BackupRestoreSection />
       </div>
     )
   }
 
-  // hasSkippedPersonalization === true && selectedPersona === null — "Show me
-  // everything": identical to today's pre-redesign Landing, unfiltered.
+  // hasSkippedPersonalization === true && selectedPersona === null: "Show me everything", unfiltered.
+  const count = (n: number | null) => (n !== null ? n.toLocaleString('en-GB') : '...')
   return (
-    <div className="w-full space-y-16 md:space-y-24">
-      {/* Hero Section */}
-      <section className="text-center pt-8 md:pt-16">
-        <UpdatedSinceLastVisit className="mx-auto mb-8 max-w-3xl text-left" />
-        <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={0}>
-          <BrandLogo variant="full" size={160} className="mx-auto mb-6" />
-          <p className="uppercase mb-4 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-            Prepare for the Quantum Era
-          </p>
-        </motion.div>
-
-        <motion.h1
-          initial="hidden"
-          animate="visible"
-          variants={fadeUp}
-          custom={1}
-          className="type-hero mb-6 text-heading"
-        >
-          The quantum era is <span className="text-heading">here.</span>
-          <br />
-          <span className="type-section-title mt-2 block font-normal text-muted-foreground">
-            Your transformation journey starts now.
-          </span>
-        </motion.h1>
-
-        <motion.p
-          initial="hidden"
-          animate="visible"
-          variants={fadeUp}
-          custom={2}
-          className="text-lg text-muted-foreground max-w-2xl mx-auto mb-3"
-        >
-          Quantum computers will break today's encryption. This free platform walks you from
-          understanding the threat to deploying quantum-resistant cryptography — step by step.
-        </motion.p>
-
-        {heroTagline && (
-          <motion.p
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            custom={2.2}
-            className="text-base text-foreground/85 max-w-2xl mx-auto mb-8 font-medium"
-          >
-            {heroTagline}
-          </motion.p>
-        )}
-        {!selectedPersona && <div className="mb-5" />}
-
-        {/* Resume banner — shared component reused on Landing, Report, Business Center */}
-        <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={2.4}>
-          <ResumeBanner dismissKey="landing-hero" />
-        </motion.div>
-
-        {/* Learning-progress summary — see the persona-selected branch above
-            for why this renders ScoreCard directly rather than through the
-            now-retired PersonalizationSection wizard. Region/industry/persona
-            selection for this "show me everything" visitor now happens via
-            the top bar's RegionIndustryPill and role-switcher (MainLayout),
-            reachable from every route, not just here. */}
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={fadeUp}
-          custom={2.5}
-          className="mb-6"
-        >
-          <ScoreCard />
-        </motion.div>
-
-        {/* Onboarding CTAs */}
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={fadeUp}
-          custom={2.8}
-          className="mb-8"
-        >
-          <OnboardingCTAs persona={selectedPersona} region={selectedRegion} />
-        </motion.div>
-
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={fadeUp}
-          custom={3}
-          className="flex flex-col sm:flex-row gap-4 justify-center"
-        >
-          <Link
-            to={heroCta.primary.path}
-            onClick={() =>
-              logEvent('Landing', 'Hero CTA Primary', personaLabel(heroCta.primary.path))
-            }
-            className={roleButtonClass('primary')}
-            data-workshop-target="landing-cta-primary"
-          >
-            {heroCta.primary.label}
-            <ArrowRight className="ml-2" size={18} aria-hidden="true" />
-          </Link>
-          <Link
-            to={heroCta.secondary.path}
-            onClick={() =>
-              logEvent('Landing', 'Hero CTA Secondary', personaLabel(heroCta.secondary.path))
-            }
-            className={roleButtonClass('secondary')}
-            data-workshop-target="landing-cta-secondary"
-          >
-            {heroCta.secondary.label}
-          </Link>
-          <AskAssistantButton
-            variant="text"
-            label="Ask the PQC Assistant"
-            className="block sm:inline-block"
-            question={
-              selectedPersona === 'developer'
-                ? 'How do I start integrating post-quantum cryptography into my applications?'
-                : selectedPersona === 'architect'
-                  ? 'What are the architectural considerations for migrating to post-quantum cryptography?'
-                  : selectedPersona === 'executive'
-                    ? 'What are the business risks and compliance deadlines for post-quantum cryptography?'
-                    : selectedPersona === 'researcher'
-                      ? 'What are the mathematical foundations of the NIST-standardized PQC algorithms?'
-                      : selectedPersona === 'cert-engineer'
-                        ? 'What does it take to get a module with ML-KEM and ML-DSA through FIPS 140-3 validation?'
-                        : selectedPersona === 'ops'
-                          ? 'What are the best infrastructure tools and configurations for deploying post-quantum cryptography?'
-                          : 'What should I know about post-quantum cryptography?'
+    <div className="w-full">
+      <ListPage
+        header={
+          <PageHeader
+            eyebrow="Prepare for the Quantum Era"
+            title="The quantum era is here."
+            titleClassName="page-title"
+            summary="Quantum computers will break today's encryption. This free platform walks you from understanding the threat to deploying quantum-resistant cryptography — step by step."
+            forYou={forYou}
+            actions={
+              <>
+                <Link
+                  to={heroCta.primary.path}
+                  onClick={() =>
+                    logEvent('Landing', 'Hero CTA Primary', personaLabel(heroCta.primary.path))
+                  }
+                  className={roleButtonClass('primary')}
+                  data-workshop-target="landing-cta-primary"
+                >
+                  {heroCta.primary.label}
+                </Link>
+                <Link
+                  to={heroCta.secondary.path}
+                  onClick={() =>
+                    logEvent('Landing', 'Hero CTA Secondary', personaLabel(heroCta.secondary.path))
+                  }
+                  className={roleButtonClass('secondary')}
+                  data-workshop-target="landing-cta-secondary"
+                >
+                  {heroCta.secondary.label}
+                </Link>
+                <AskAssistantButton
+                  variant="text"
+                  label="Ask the PQC Assistant"
+                  className="block sm:inline-block"
+                  question="What should I know about post-quantum cryptography?"
+                />
+                {isMobileShell && (
+                  <RoleButton emphasis="quiet" onClick={() => setHomeRoleSwitchOpen(true)}>
+                    Pick a role
+                  </RoleButton>
+                )}
+              </>
             }
           />
-        </motion.div>
-
-        {/* Stats bar */}
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={fadeUp}
-          custom={4}
-          className="mx-auto mt-12 max-w-3xl"
-        >
+        }
+        notice={notice}
+        tiles={
           <StatTiles
-            title="The Hub in numbers"
+            title="At a glance"
+            hideTitle={false}
+            aside="The Hub in numbers"
             tiles={[
-              {
-                id: 'algorithms',
-                label: 'Algorithms',
-                value: algorithmCount !== null ? algorithmCount.toLocaleString('en-GB') : '...',
-              },
-              {
-                id: 'events',
-                label: 'Timeline events',
-                value:
-                  timelineEventCount !== null ? timelineEventCount.toLocaleString('en-GB') : '...',
-              },
-              {
-                id: 'library',
-                label: 'Library documents',
-                value: libraryCount !== null ? libraryCount.toLocaleString('en-GB') : '...',
-              },
-              {
-                id: 'modules',
-                label: 'Learning modules',
-                value: String(LEARN_MODULE_COUNT),
-              },
+              { id: 'algorithms', label: 'Algorithms', value: count(algorithmCount) },
+              { id: 'events', label: 'Timeline events', value: count(timelineEventCount) },
+              { id: 'library', label: 'Library documents', value: count(libraryCount) },
+              { id: 'modules', label: 'Learning modules', value: String(LEARN_MODULE_COUNT) },
             ]}
           />
-        </motion.div>
-      </section>
-
-      {/* Transparency Banner */}
-      <TransparencyBanner />
-
-      {/* Curious-persona floating tour — auto-mounts on first Landing visit when
-          persona is curious. Dismiss persists via usePersonaStore v7 migration. */}
+        }
+        main={<OnboardingCTAs persona={null} region={selectedRegion} />}
+        sections={extraSections.filter((x) => x.id !== 'start')}
+      />
       <CuriousGuide />
-
-      {/* Progress Management — collapsed by default so housekeeping does not compete
-          with the hero/personalization content; the export/import feature is retained. */}
-      <BackupRestoreSection />
+      {isMobileShell && (
+        <MobileRoleSelection
+          variant="switch"
+          open={homeRoleSwitchOpen}
+          onClose={() => setHomeRoleSwitchOpen(false)}
+        />
+      )}
     </div>
   )
 }

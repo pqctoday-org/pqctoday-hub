@@ -1,27 +1,28 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useId, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate, Link } from 'react-router'
-import { ArrowRight, BookOpen, Briefcase, ChevronDown, Wrench } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { BookOpen, Briefcase, Wrench } from 'lucide-react'
 import {
   CardGrid,
   Chip,
   ChoiceChips,
+  ClosedSection,
+  ListPage,
   PageHeader,
-  PageSection,
   RecordList,
   RoleButton,
   StatTiles,
   roleButtonClass,
   verbLabel,
   type GridCard,
+  type ShapeSection,
 } from '@/components/grammar'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { useIsBelowMdViewport } from '@/hooks/useIsBelowMdViewport'
+import { toolsForRole } from '@/data/roleTools'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { RoleCardGrid } from '@/components/RoleHome/RoleHomeView'
 import { LEARN_MODULES } from '@/data/generated/learnModules.generated'
 import { MODULE_STEP_COUNTS, LEARN_MODULE_COUNT } from '@/components/PKILearning/moduleData'
-import { cn } from '@/lib/utils'
 import {
   PERSONA_JOURNEY_BOARD_VARIANTS,
   resolveRoleBoardVariant,
@@ -80,27 +81,13 @@ export interface PersonaBoardViewProps {
   variantId?: string
   /** Called when the visitor picks a different option from the chip row. */
   onSelectVariant?: (variantId: string) => void
+  /** The notice band (the page's one band, and any note that is only there sometimes). */
+  notice?: ReactNode
+  /** More closed sections after the board's own (the doors, the belt, Backup & Restore). */
+  extraSections?: ShapeSection[]
 }
 
-type SideCardTone = PersonaJourneyBoard['sideCard']['tone']
 type SideCardProvenance = PersonaJourneyBoard['sideCard']['provenance']
-
-/** bad -> critical, warn -> warning, info -> primary (NOT text-status-info —
- *  see IMPLEMENTATION-PLAN-2026-08-01.md §5 on the info/cyan vs --info hue
- *  distinction), accent -> accent. */
-const TONE_BORDER_BG: Record<SideCardTone, string> = {
-  bad: 'bg-critical/5',
-  warn: 'bg-warning/5',
-  info: 'bg-primary/5',
-  accent: 'bg-accent/5',
-}
-
-const TONE_TEXT: Record<SideCardTone, string> = {
-  bad: 'text-destructive-legible',
-  warn: 'text-warning',
-  info: 'text-primary',
-  accent: 'text-accent',
-}
 
 /**
  * What a side card's numbers ARE, said in the card's own chip.
@@ -158,8 +145,11 @@ export function PersonaBoardView({
   customSideCard,
   variantId,
   onSelectVariant,
+  notice,
+  extraSections = [],
 }: PersonaBoardViewProps) {
   const navigate = useNavigate()
+  const phone = useIsBelowMdViewport()
   // eslint-disable-next-line security/detect-object-injection -- personaId is the typed PersonaId union, not user input
   const variants = PERSONA_JOURNEY_BOARD_VARIANTS[personaId]
   const active = resolveRoleBoardVariant(personaId, variantId)
@@ -167,342 +157,21 @@ export function PersonaBoardView({
   const relatedLinks = boardRelatedLinks(active)
   const useCustomSideCard = personaId === 'researcher' && customSideCard !== undefined
   // Executive decision mode (design note 16 Oct 2026): one next step, one
-  // "after that" link, the rest folded under "More for this question".
+  // "after that" link; the rest of the board stays in its closed sections.
   const decision = executiveDecisionStep(personaId, active.id, useExecDecisionMode())
-  const [moreOpen, setMoreOpen] = useState(false)
-  const nextHeadingId = useId()
-  const moreRegionId = useId()
   const forYou = usePersonaForYou('/')
   const { setPersona } = usePersonaStore()
   const [stageFilter, setStageFilter] = useState<string | null>(null)
+  // eslint-disable-next-line security/detect-object-injection -- personaId is the typed PersonaId union, not user input
+  const persona = PERSONAS[personaId]
 
-  // Live region/industry badge (2026-09-03, home-scenarios remediation
-  // WS7.2). `board.heroBadge.text` used to be static per-board copy —
-  // e.g. every executive board read "Americas · Finance & Banking"
-  // regardless of what the visitor actually selected, while
-  // MobileHomeBoard.tsx already computed and rendered the real
-  // selectedRegion/selectedIndustries (see that file's own note on why
-  // desktop and mobile disagreed). This mirrors that computation so both
-  // shells show the same thing. Tone is always 'illustrative' now — the
-  // badge is the visitor's own stored input, not a repo-sourced fact, which
-  // is exactly what that provenance label means ("THIS USER'S INPUTS").
+  // Live region/industry badge (2026-09-03, home-scenarios remediation WS7.2): the visitor's own
+  // stored region and industry, shown beside the board's text.
   const { selectedRegion, selectedIndustries } = usePersonaStore()
   const regionLabel = selectedRegion ? REGION_LABELS[selectedRegion] : null
   const industryLabel = selectedIndustries.length > 0 ? selectedIndustries.join(', ') : null
   const liveBadgeText = [regionLabel, industryLabel].filter(Boolean).join(' · ')
 
-  const variantChips = (
-    <>
-      {/* Board option switcher — the role's top three use cases in a PQC
-      migration. Rendered as a real radio group rather than styled buttons
-      so the relationship (one of three, one selected) is announced, not
-      just implied by colour. */}
-      <ChoiceChips
-        className="mb-6"
-        label="Choose what you want to do"
-        testId="board-variant-chips"
-        value={active.id}
-        options={variants.map((v) => ({
-          value: v.id,
-          label: v.chipLabel,
-          title: v.chipDescription,
-          testId: `board-variant-chip-${v.id}`,
-        }))}
-        onChange={(id) => {
-          logRoleBoardVariantSelected(personaId, id)
-          onSelectVariant?.(id)
-        }}
-      />
-    </>
-  )
-
-  const heroText = (
-    <>
-      <p className="type-eyebrow">{board.heroEyebrow}</p>
-
-      {liveBadgeText && (
-        <div className="mt-2">
-          <Chip family="category" word={liveBadgeText} />
-        </div>
-      )}
-
-      <h1 className="type-hero mt-3 text-heading">{board.headline}</h1>
-
-      <p className="type-body mt-3 max-w-2xl text-muted-foreground">{board.sub}</p>
-    </>
-  )
-
-  const ctaRow = (
-    <div className="mt-5 flex flex-wrap items-center gap-3">
-      <RoleButton
-        emphasis="primary"
-        onClick={() => {
-          logRoleBoardCtaClick(personaId, active.id, 'cta_primary_href', board.ctaPrimaryHref)
-          navigate(board.ctaPrimaryHref)
-        }}
-      >
-        {board.ctaPrimary}
-      </RoleButton>
-      <RoleButton
-        onClick={() => {
-          logRoleBoardCtaClick(personaId, active.id, 'cta_secondary_href', board.ctaSecondaryHref)
-          navigate(board.ctaSecondaryHref)
-        }}
-      >
-        {board.ctaSecondary}
-      </RoleButton>
-    </div>
-  )
-
-  const proofChips = (
-    <ul className="mt-5 flex flex-wrap gap-2" aria-label="Proof points">
-      {board.proofChips.map((chip, i) => (
-        <li key={chip}>
-          <Chip family="category" word={i === 0 ? `\u2713 ${chip}` : chip} />
-        </li>
-      ))}
-    </ul>
-  )
-
-  const sideCard = (
-    <div className="w-full shrink-0 lg:w-[340px]" data-testid="side-card">
-      {useCustomSideCard ? (
-        customSideCard
-      ) : (
-        <div
-          className={cn(
-            'glass-panel flex h-full flex-col gap-3 p-5',
-            TONE_BORDER_BG[board.sideCard.tone]
-          )}
-          data-testid="default-side-card"
-        >
-          <ProvenanceChip label={PROVENANCE_LABEL[board.sideCard.provenance]} />
-
-          <h2 className={cn('type-section-title', TONE_TEXT[board.sideCard.tone])}>
-            {board.sideCard.title}
-          </h2>
-
-          <dl className="flex flex-col gap-2">
-            {board.sideCard.rows.map((row) => (
-              <div key={row.label} className="type-small flex items-baseline justify-between gap-3">
-                <dt className="text-muted-foreground">{row.label}</dt>
-                <dd className="text-right font-semibold text-foreground">
-                  {row.value}
-                  {row.source && (
-                    <Link
-                      to={row.source}
-                      aria-label={`Source for ${row.label}`}
-                      title="Open the source"
-                      className="ml-1.5 inline-flex align-middle text-primary hover:underline"
-                    >
-                      <BookOpen size={12} aria-hidden="true" />
-                    </Link>
-                  )}
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          <p className="type-body mt-1 font-bold text-foreground">{board.sideCard.punchline}</p>
-
-          {board.sideCard.footnote && (
-            <p className="type-small text-muted-foreground">{board.sideCard.footnote}</p>
-          )}
-        </div>
-      )}
-    </div>
-  )
-
-  const gridAndRelated = (
-    <div className="flex flex-col gap-6 md:gap-8">
-      {/* 3-card grid: the grammar's card grid, one action per linked card, the third card put forward */}
-      <PageSection title={board.gridTitle} description={board.gridSub}>
-        <CardGrid
-          title={board.gridTitle}
-          hideTitle
-          cards={board.gridCards.map((card, i): GridCard => ({
-            id: card.title,
-            title: card.title,
-            body: card.body,
-            emphasis: i === 2,
-            data: { testid: `grid-card-${i}`, highlighted: String(i === 2) },
-            action: card.href
-              ? {
-                  label: verbLabel('open'),
-                  ariaLabel: `${verbLabel('open')} ${card.title}`,
-                  href: card.href,
-                  onNavigate: () =>
-                    logRoleBoardCtaClick(personaId, active.id, `grid_card_href:${i}`, card.href!),
-                }
-              : undefined,
-          }))}
-        />
-      </PageSection>
-
-      {/* Related on this site — the variant's modules, workshops and Command
-        Center tools. Until round 9 (2026-09-19) only the workshops rendered;
-        the moduleIds and businessToolIds were validated metadata nobody could
-        reach from the board. See src/data/boardRelatedLinks.ts. */}
-      {relatedLinks.length > 0 && (
-        <PageSection title="Related on this site">
-          <ul className="flex flex-wrap gap-2" aria-label="Related on this site">
-            {relatedLinks.map((l) => (
-              <li key={l.to}>
-                <Link to={l.to} className={roleButtonClass('secondary', true)}>
-                  {l.kind === 'module' ? (
-                    <BookOpen size={12} aria-hidden="true" />
-                  ) : l.kind === 'business' ? (
-                    <Briefcase size={12} aria-hidden="true" />
-                  ) : (
-                    <Wrench size={12} aria-hidden="true" />
-                  )}
-                  {l.name}
-                  <span className="sr-only">
-                    {l.kind === 'module'
-                      ? ' (Learn module)'
-                      : l.kind === 'business'
-                        ? ' (Command Center tool)'
-                        : ' (Playground tool)'}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </PageSection>
-      )}
-    </div>
-  )
-
-  const toolsRow = (
-    <>
-      {/* Round 9, wave 1.3 (2026-09-19) — every tool the role can reach, so a
-        tool without a board card still has a board. See src/data/roleTools.ts. */}
-      <RoleToolsRow personaId={personaId} />
-    </>
-  )
-
-  if (decision) {
-    const fullPathCount = fullPathModuleCount(personaId)
-    // eslint-disable-next-line security/detect-object-injection -- personaId is the typed PersonaId union, not user input
-    const persona = PERSONAS[personaId]
-    return (
-      <div className="w-full" data-testid="exec-decision-mode">
-        <PersonaPageNote route="/" className="mb-6" />
-        {variantChips}
-
-        <div className="min-w-0">{heroText}</div>
-
-        {/* Your next step — the one thing this board asks of a sponsor. */}
-        <section
-          className="glass-panel mt-6 flex flex-col gap-3 bg-primary/5 p-5"
-          aria-labelledby={nextHeadingId}
-          data-testid="exec-next-step"
-        >
-          <h2 id={nextHeadingId} className="type-block-title">
-            Your next step
-          </h2>
-          <div>
-            <RoleButton
-              emphasis="primary"
-              data-testid="exec-next-step-link"
-              onClick={() => {
-                logRoleBoardCtaClick(personaId, active.id, 'decision_next_href', decision.nextHref)
-                navigate(decision.nextHref)
-              }}
-            >
-              {decision.nextLabel}
-              <ArrowRight size={16} aria-hidden="true" />
-            </RoleButton>
-          </div>
-          <p className="type-small text-muted-foreground">
-            After that:{' '}
-            <Link
-              to={decision.afterHref}
-              data-testid="exec-after-that-link"
-              className="font-semibold text-primary-legible underline underline-offset-4"
-              onClick={() =>
-                logRoleBoardCtaClick(
-                  personaId,
-                  active.id,
-                  'decision_after_href',
-                  decision.afterHref
-                )
-              }
-            >
-              {decision.afterLabel}
-            </Link>
-          </p>
-        </section>
-
-        {/* Track strip — the essentials only; the full path is optional. */}
-        <div className="mt-8 border-t border-border pt-6" data-testid="exec-essentials-track">
-          <h2 className="type-block-title">
-            Background, if you want it: {persona.essentials.length} essentials,{' '}
-            {formatTrackMinutes(persona.essentialsMinutes)}
-          </h2>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {essentialsTrackChips(personaId, board.trackChips).map((chip, i) => {
-              // eslint-disable-next-line security/detect-object-injection -- i is a small array index, not user input
-              const moduleId = persona.essentials[i]
-              return (
-                <li key={chip}>
-                  <Link to={`/learn/${moduleId}`} className={roleButtonClass('secondary', true)}>
-                    {chip}
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-          <Link
-            to={FULL_PATH_HREF}
-            data-testid="exec-full-path-link"
-            className="type-small mt-3 inline-block text-muted-foreground underline underline-offset-4 hover:text-foreground"
-          >
-            Full path, optional — {fullPathCount} modules
-          </Link>
-        </div>
-
-        {/* Everything else on this board, folded — nothing removed. */}
-        <div className="mt-8 border-t border-border pt-4">
-          <Button
-            type="button"
-            variant="ghost"
-            aria-expanded={moreOpen}
-            aria-controls={moreRegionId}
-            data-testid="exec-more-toggle"
-            onClick={() => setMoreOpen((o) => !o)}
-            className="h-auto w-full justify-between px-0 py-2 text-sm font-semibold text-foreground hover:bg-transparent"
-          >
-            More for this question
-            <ChevronDown
-              size={16}
-              aria-hidden="true"
-              className={cn('transition-transform', moreOpen && 'rotate-180')}
-            />
-          </Button>
-          <div id={moreRegionId} hidden={!moreOpen} data-testid="exec-more-region">
-            {moreOpen && (
-              <div className="mt-4">
-                <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-                  <div className="min-w-0 flex-1">
-                    {ctaRow}
-                    {proofChips}
-                  </div>
-                  {sideCard}
-                </div>
-                <hr className="my-8 border-border" />
-                {gridAndRelated}
-                {toolsRow}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  // ── The role's board: the mockup's page first, the board's live sections after it (decision 84).
-  const persona = PERSONAS[personaId]
   const steps = [...variants].sort(
     (x, y) => phaseNumber(x.phaseId) - phaseNumber(y.phaseId) || x.order - y.order
   )
@@ -525,104 +194,216 @@ export function PersonaBoardView({
     onSelect: () => setStageFilter(stage !== null && stageFilter === stage ? null : stage),
   })
 
-  return (
-    <div className="flex w-full flex-col gap-5">
-      <PageHeader
-        eyebrow={`Home · ${persona.label}`}
-        title={board.headline}
-        titleClassName="page-title"
-        summary="Your role board: what to do next, the background you need, and the tools for this role."
-        count={{ value: variants.length, unit: 'steps for your role' }}
-        forYou={forYou}
+  // The two actions of the selected step sit in the page header, beside the one-line summary.
+  const headerActions = (
+    <>
+      <RoleButton
+        emphasis="primary"
+        onClick={() => {
+          logRoleBoardCtaClick(personaId, active.id, 'cta_primary_href', board.ctaPrimaryHref)
+          navigate(board.ctaPrimaryHref)
+        }}
+      >
+        {board.ctaPrimary}
+      </RoleButton>
+      <RoleButton
+        onClick={() => {
+          logRoleBoardCtaClick(personaId, active.id, 'cta_secondary_href', board.ctaSecondaryHref)
+          navigate(board.ctaSecondaryHref)
+        }}
+      >
+        {board.ctaSecondary}
+      </RoleButton>
+    </>
+  )
+
+  // The one filter row: the role's steps, one chosen (they switch the whole board).
+  const stepChoice = (
+    <div data-filter-part className="flex flex-col gap-1.5">
+      <h2 className="type-block-title">Your path as {persona.label}</h2>
+      <ChoiceChips
+        arrows={!phone}
+        className="gap-x-1 gap-y-1 [&_button]:px-2 md:[&_button]:px-2.5"
+        label="Choose what you want to do"
+        testId="board-variant-chips"
+        value={active.id}
+        options={steps.map((v) => ({
+          value: v.id,
+          label: v.chipLabel,
+          suffix: phaseMark(v.phaseId),
+          title: v.chipDescription,
+          testId: `board-variant-chip-${v.id}`,
+        }))}
+        onChange={(id) => {
+          logRoleBoardVariantSelected(personaId, id)
+          onSelectVariant?.(id)
+        }}
       />
+      <p className="type-small text-muted-foreground">{active.chipDescription}</p>
+    </div>
+  )
 
-      <PageSection title={`Your path as ${persona.label}`} aside="role-board steps, by phase">
-        <ChoiceChips
-          arrows
-          label="Choose what you want to do"
-          testId="board-variant-chips"
-          value={active.id}
-          options={steps.map((v) => ({
-            value: v.id,
-            label: v.chipLabel,
-            suffix: phaseMark(v.phaseId),
-            title: v.chipDescription,
-            testId: `board-variant-chip-${v.id}`,
-          }))}
-          onChange={(id) => {
-            logRoleBoardVariantSelected(personaId, id)
-            onSelectVariant?.(id)
-          }}
-        />
-        <p className="type-small -mt-2 text-muted-foreground">{active.chipDescription}</p>
-      </PageSection>
+  const sideCard = useCustomSideCard ? (
+    <div data-testid="side-card">{customSideCard}</div>
+  ) : (
+    <div className="flex flex-col gap-3" data-testid="side-card">
+      <div className="flex flex-col gap-3" data-testid="default-side-card">
+        <ProvenanceChip label={PROVENANCE_LABEL[board.sideCard.provenance]} />
+        <h3 className="type-block-title">{board.sideCard.title}</h3>
+        <dl className="flex flex-col gap-2">
+          {board.sideCard.rows.map((row) => (
+            <div key={row.label} className="type-small flex items-baseline justify-between gap-3">
+              <dt className="text-muted-foreground">{row.label}</dt>
+              <dd className="text-right font-semibold text-foreground">
+                {row.value}
+                {row.source && (
+                  <Link
+                    to={row.source}
+                    aria-label={`Source for ${row.label}`}
+                    title="Open the source"
+                    className="ml-1.5 inline-flex align-middle text-primary-legible hover:underline"
+                  >
+                    <BookOpen size={12} aria-hidden="true" />
+                  </Link>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="type-body font-bold text-foreground">{board.sideCard.punchline}</p>
+        {board.sideCard.footnote && (
+          <p className="type-small text-muted-foreground">{board.sideCard.footnote}</p>
+        )}
+      </div>
+    </div>
+  )
 
-      <PageSection title="Your background" aside="modules tagged for this role">
-        <StatTiles
-          title="Your background"
-          tiles={[
-            tile('role-modules', 'modules for your role', roleModules.length, null),
-            tile('basics', 'at Basics', atStage('Basics'), 'Basics'),
-            tile('practitioner', 'at Practitioner', atStage('Practitioner'), 'Practitioner'),
-            {
-              id: 'all-modules',
-              label: 'modules in total',
-              value: LEARN_MODULE_COUNT.toLocaleString('en-GB'),
-              action: 'See the list ›',
-              onSelect: () => navigate('/learn?mode=browse'),
-            },
-          ]}
-        />
-      </PageSection>
+  const proofChips = (
+    <ul className="flex flex-wrap gap-2" aria-label="Proof points">
+      {board.proofChips.map((chip, i) => (
+        <li key={chip}>
+          <Chip family="category" word={i === 0 ? `\u2713 ${chip}` : chip} />
+        </li>
+      ))}
+    </ul>
+  )
 
-      <PageSection title="Start with these" aside="modules for your role, Basics first">
-        <RecordList
-          title="Start with these"
-          hideTitle
-          rows={listed}
-          initialSize={12}
-          emptyThing="modules"
-          toRow={(m) => ({
-            tag: m.id,
-            title: MODULE_TITLE(m.id),
-            before: <Chip family="category" word="Module" />,
-            meta: [`${m.meta?.stageName ?? ''} · ${MODULE_STEP_COUNTS[m.id] ?? 0} workshop steps`],
-          })}
-          onOpen={(id) => navigate(`/learn/${id}`)}
-        />
-      </PageSection>
-
-      {/* The selected step's own board: its why, the two actions, the proof and the side card. */}
-      <PageSection title={board.heroEyebrow}>
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-          <div className="min-w-0 flex-1">
-            {liveBadgeText && (
-              <div className="mb-2">
-                <Chip family="category" word={liveBadgeText} />
-              </div>
-            )}
-            <p className="type-body max-w-2xl text-muted-foreground">{board.sub}</p>
-            {personaId === 'developer' && <DeveloperPythonEntry />}
-            {ctaRow}
-            {proofChips}
-          </div>
-          {sideCard}
-        </div>
-      </PageSection>
-
-      {gridAndRelated}
-
-      <RoleToolsRow personaId={personaId} />
-
-      <PageSection title={board.trackTitle} description={board.trackNote}>
+  // ── The closed sections, in the order the board reads: the step's why, what you walk out with,
+  // related pages, tools, the background track, then the page-level extras (switch role, doors, belt).
+  const sections: ShapeSection[] = []
+  const roleAndRegion = [persona.label, liveBadgeText].filter(Boolean).join(' · ')
+  const stepEvidence = (
+    <ClosedSection
+      id="this-step"
+      title={phone ? `For you, ${roleAndRegion}` : board.heroEyebrow}
+      className="w-full"
+      summary={phone ? 'Step actions and evidence' : board.proofChips[0]}
+    >
+      <div className="flex flex-col gap-3">
+        {phone && (
+          <>
+            {forYou?.content}
+            <p>{board.sub}</p>
+          </>
+        )}
+        {liveBadgeText && <Chip family="category" word={liveBadgeText} />}
+        {personaId === 'developer' && <DeveloperPythonEntry />}
+        {(decision || phone) && <div className="flex flex-wrap gap-2">{headerActions}</div>}
+        {proofChips}
+        {sideCard}
+      </div>
+    </ClosedSection>
+  )
+  sections.push({
+    id: 'walk-out',
+    title: board.gridTitle,
+    summary: board.gridSub,
+    count: board.gridCards.length,
+    content: (
+      <CardGrid
+        title={board.gridTitle}
+        hideTitle
+        cards={board.gridCards.map((card, i): GridCard => ({
+          id: card.title,
+          title: card.title,
+          body: card.body,
+          emphasis: i === 2,
+          data: { testid: `grid-card-${i}`, highlighted: String(i === 2) },
+          action: card.href
+            ? {
+                label: verbLabel('open'),
+                ariaLabel: `${verbLabel('open')} ${card.title}`,
+                href: card.href,
+                onNavigate: () =>
+                  logRoleBoardCtaClick(personaId, active.id, `grid_card_href:${i}`, card.href!),
+              }
+            : undefined,
+        }))}
+      />
+    ),
+  })
+  if (relatedLinks.length > 0)
+    sections.push({
+      id: 'related',
+      title: 'Related on this site',
+      summary: 'Lessons, Playground tools and Command Center tools for this step',
+      count: relatedLinks.length,
+      content: (
+        <ul className="flex flex-wrap gap-2" aria-label="Related on this site">
+          {relatedLinks.map((l) => (
+            <li key={l.to}>
+              <Link to={l.to} className={roleButtonClass('secondary', true)}>
+                {l.kind === 'module' ? (
+                  <BookOpen size={12} aria-hidden="true" />
+                ) : l.kind === 'business' ? (
+                  <Briefcase size={12} aria-hidden="true" />
+                ) : (
+                  <Wrench size={12} aria-hidden="true" />
+                )}
+                {l.name}
+                <span className="sr-only">
+                  {l.kind === 'module'
+                    ? ' (Learn module)'
+                    : l.kind === 'business'
+                      ? ' (Command Center tool)'
+                      : ' (Playground tool)'}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ),
+    })
+  const tools = toolsForRole(personaId)
+  const toolCount = tools.playground.length + tools.business.length
+  if (toolCount > 0)
+    sections.push({
+      id: 'tools',
+      title: 'Tools for this role',
+      summary: 'Every Playground and Command Center tool the role can reach',
+      count: toolCount,
+      content: <RoleToolsRow personaId={personaId} />,
+    })
+  sections.push({
+    id: 'background',
+    // The executive's board names the background by its size, not by the long contrast the other roles read.
+    title: decision ? 'Background, if you want it' : board.trackTitle,
+    summary: decision
+      ? `${persona.essentials.length} essentials, ${formatTrackMinutes(persona.essentialsMinutes)}`
+      : (board.trackNote ?? 'The essentials for your role; the full path is optional'),
+    content: (
+      <div
+        className="flex flex-col gap-3"
+        data-testid={decision ? 'exec-essentials-track' : undefined}
+      >
         <ul className="flex flex-wrap gap-2">
           {essentialsTrackChips(personaId, board.trackChips).map((chip, i) => {
             // trackChips are persona-appropriate labels, not module titles (see
             // personaConfig.test.ts's drift guard) - but they're positionally
             // 1:1 with the persona's real essentials module ids, so each chip
             // can still link to its real /learn/:moduleId.
-            // eslint-disable-next-line security/detect-object-injection -- personaId is the typed PersonaId union, i is a small array index, neither is user input
-            const moduleId = PERSONAS[personaId].essentials[i]
+            // eslint-disable-next-line security/detect-object-injection -- i is a small array index, not user input
+            const moduleId = persona.essentials[i]
             return (
               <li key={chip}>
                 <Link to={`/learn/${moduleId}`} className={roleButtonClass('secondary', true)}>
@@ -631,20 +412,167 @@ export function PersonaBoardView({
               </li>
             )
           })}
-
           {/* Rendered only when the board defines one — never an empty chip. */}
-          {board.capstoneChip && (
+          {!decision && board.capstoneChip && (
             <li data-testid="capstone-chip">
               <Chip family="category" word={board.capstoneChip.label} />
             </li>
           )}
         </ul>
-      </PageSection>
-
+        {decision && (
+          <Link
+            to={FULL_PATH_HREF}
+            data-testid="exec-full-path-link"
+            className="type-small w-fit text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          >
+            Full path, optional — {fullPathModuleCount(personaId)} modules
+          </Link>
+        )}
+      </div>
+    ),
+  })
+  sections.push({
+    id: 'switch-role',
+    title: 'Switch role',
+    summary: 'The same board, led by another role',
+    count: Object.keys(PERSONAS).length,
+    content: (
       <RoleCardGrid
         title="Switch role"
-        aside={`${Object.keys(PERSONAS).length} roles`}
-        onSelect={(id) => setPersona(id)}
+        hideTitle
+        onSelect={(id) => {
+          setPersona(id)
+        }}
+      />
+    ),
+  })
+  sections.push(...extraSections)
+
+  // Executive decision mode: the next step is the page's main block, with its "after that" link.
+  const nextStep = decision ? (
+    <CardGrid
+      title="Your next step"
+      hideTitle={false}
+      aside={
+        <span>
+          {persona.essentials.length} essentials, {formatTrackMinutes(persona.essentialsMinutes)} of
+          background if you want it
+        </span>
+      }
+      cards={[
+        {
+          id: 'exec-next-step',
+          title: decision.nextLabel,
+          emphasis: true,
+          data: { testid: 'exec-next-step' },
+          body: (
+            <p>
+              After that:{' '}
+              <Link
+                to={decision.afterHref}
+                data-testid="exec-after-that-link"
+                className="font-semibold text-primary-legible underline underline-offset-4"
+                onClick={() =>
+                  logRoleBoardCtaClick(
+                    personaId,
+                    active.id,
+                    'decision_after_href',
+                    decision.afterHref
+                  )
+                }
+              >
+                {decision.afterLabel}
+              </Link>
+            </p>
+          ),
+          action: {
+            label: 'Start',
+            ariaLabel: decision.nextLabel,
+            dataAttrs: { 'data-testid': 'exec-next-step-link' },
+            onClick: () => {
+              logRoleBoardCtaClick(personaId, active.id, 'decision_next_href', decision.nextHref)
+              navigate(decision.nextHref)
+            },
+          },
+        },
+      ]}
+    />
+  ) : undefined
+
+  return (
+    <div data-testid={decision ? 'exec-decision-mode' : undefined}>
+      <ListPage
+        header={
+          <PageHeader
+            eyebrow={`Home · ${persona.label}`}
+            title={board.headline}
+            titleClassName="page-title"
+            summary={phone ? undefined : board.sub}
+            count={phone ? undefined : { value: variants.length, unit: 'steps for your role' }}
+            forYou={
+              !phone && forYou
+                ? {
+                    ...forYou,
+                    role: roleAndRegion,
+                  }
+                : undefined
+            }
+            meta={phone ? stepEvidence : undefined}
+            actions={
+              phone ? undefined : (
+                <>
+                  {!decision && headerActions}
+                  {stepEvidence}
+                </>
+              )
+            }
+          />
+        }
+        notice={notice}
+        filters={stepChoice}
+        tiles={
+          decision ? undefined : (
+            <StatTiles
+              title="Your background"
+              className="max-md:[&_ul]:grid-cols-2 max-md:[&_button]:grid max-md:[&_button]:grid-cols-[auto_1fr] max-md:[&_button]:items-baseline max-md:[&_button]:gap-x-2 max-md:[&_[data-tile-action]]:col-span-2 max-md:[&_[data-tile-action]]:inline"
+              hideTitle={false}
+              aside="modules tagged for this role"
+              tiles={[
+                tile('role-modules', 'modules for your role', roleModules.length, null),
+                tile('basics', 'at Basics', atStage('Basics'), 'Basics'),
+                tile('practitioner', 'at Practitioner', atStage('Practitioner'), 'Practitioner'),
+                {
+                  id: 'all-modules',
+                  label: 'modules in total',
+                  value: LEARN_MODULE_COUNT.toLocaleString('en-GB'),
+                  action: 'See the list ›',
+                  onSelect: () => navigate('/learn?mode=browse'),
+                },
+              ]}
+            />
+          )
+        }
+        main={
+          nextStep ?? (
+            <RecordList
+              title="Start with these"
+              aside="modules for your role, Basics first"
+              rows={listed}
+              initialSize={12}
+              emptyThing="modules"
+              toRow={(m) => ({
+                tag: m.id,
+                title: MODULE_TITLE(m.id),
+                before: <Chip family="category" word="Module" />,
+                meta: [
+                  `${m.meta?.stageName ?? ''} · ${MODULE_STEP_COUNTS[m.id] ?? 0} workshop steps`,
+                ],
+              })}
+              onOpen={(id) => navigate(`/learn/${id}`)}
+            />
+          )
+        }
+        sections={sections}
       />
     </div>
   )

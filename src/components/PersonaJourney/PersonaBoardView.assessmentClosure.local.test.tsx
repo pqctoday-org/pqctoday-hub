@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import '@testing-library/jest-dom/vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
+import { openClosedSections } from '@/test/openClosedSections'
 import { PersonaBoardView } from './PersonaBoardView'
 import { MobileHomeBoard } from '@/components/Mobile/screens/MobileHomeBoard'
 import { resolveRoleBoardVariant } from '@/data/personaConfig'
@@ -79,7 +80,7 @@ describe('assessment report and closure board contract', () => {
           )}
         </MemoryRouter>
       )
-      // The phone shows the same board as the desktop: the cards are on the page, with no toggle.
+      openClosedSections()
       const report = screen.getByText('Sample assessment report')
       expect(report).toBeInTheDocument()
       expect(
