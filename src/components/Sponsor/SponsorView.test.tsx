@@ -33,12 +33,15 @@ describe('SponsorView', () => {
 
   it('routes the sample-report CTA through the ephemeral example-report path, not a bare /report', () => {
     renderPage()
+    const enterprise = screen.getByRole('heading', { name: 'Enterprises' }).closest('li')!
+    fireEvent.click(within(enterprise).getByRole('button', { name: /Read more/ }))
     const cta = screen.getByRole('link', { name: 'See a sample assessment report' })
     expect(cta).toHaveAttribute('href', EXAMPLE_REPORT_URL)
   })
 
   it('labels benefits with no observable artifact as planned, not current', () => {
     renderPage()
+    for (const more of screen.getAllByRole('button', { name: /Read more/ })) fireEvent.click(more)
     expect(screen.getByText(/Engagement reports on listing traffic — planned/i)).toBeInTheDocument()
     expect(screen.getByText(/Named in the compliance digest — planned/i)).toBeInTheDocument()
     expect(screen.getByText(/Monthly compliance digest — planned/i)).toBeInTheDocument()

@@ -10,6 +10,8 @@ import { cn } from '@/lib/utils'
 import { StickerCard } from '@/components/storybook'
 import {
   CardGrid,
+  Expander,
+  NoticeLine,
   PageHeader,
   PageSection,
   PickerField,
@@ -175,10 +177,30 @@ function Hero() {
         forYou={forYou}
         summary="Help fund the independent reference platform for post-quantum cryptography migration."
       />
-      <p className="type-small max-w-3xl text-muted-foreground">
-        Designed for security architects, compliance officers, vendors and consultants comparing PQC
-        capabilities and planning against milestones that apply to their systems.
-      </p>
+      <NoticeLine
+        text="Sponsorship does not change catalogue positions or algorithm assessments."
+        more={
+          <>
+            <p className="type-small max-w-3xl text-muted-foreground">
+              Designed for security architects, compliance officers, vendors and consultants
+              comparing PQC capabilities and planning against milestones that apply to their
+              systems.
+            </p>
+            <nav aria-label="Sponsorship information" className="flex flex-wrap gap-3">
+              <Link to="#sponsorship-tiers" className={roleButtonClass('quiet')}>
+                Compare sponsorship tiers
+              </Link>
+              <Link
+                to="/editorial-independence#1-what-sponsorship-buys-and-what-it-does-not"
+                className={roleButtonClass('quiet')}
+              >
+                Editorial independence policy
+              </Link>
+            </nav>
+            <MarketContext />
+          </>
+        }
+      />
       <div className="flex flex-wrap items-center gap-3">
         <a
           href={GITHUB_SPONSORS_URL}
@@ -191,17 +213,6 @@ function Hero() {
         <a href={sponsorEnquiryHref()} className={roleButtonClass('secondary')}>
           Contact us
         </a>
-        <nav aria-label="Sponsorship information" className="flex flex-wrap gap-3">
-          <Link to="#sponsorship-tiers" className={roleButtonClass('quiet')}>
-            Compare sponsorship tiers
-          </Link>
-          <Link
-            to="/editorial-independence#1-what-sponsorship-buys-and-what-it-does-not"
-            className={roleButtonClass('quiet')}
-          >
-            Editorial independence policy
-          </Link>
-        </nav>
       </div>
     </section>
   )
@@ -254,10 +265,16 @@ function SponsorAudiences() {
           body: (
             <>
               <p className="mb-3 text-muted-foreground">{audience.description}</p>
-              {benefitList(audience.bullets)}
+              <Expander compact title="Read more">
+                {benefitList(audience.bullets)}
+                {audience.cta && (
+                  <Link className={roleButtonClass('quiet')} to={audience.cta.to}>
+                    {audience.cta.label}
+                  </Link>
+                )}
+              </Expander>
             </>
           ),
-          action: audience.cta ? { label: audience.cta.label, href: audience.cta.to } : undefined,
         }))}
       />
     </PageSection>
@@ -317,6 +334,7 @@ function Tiers() {
           return {
             id: tier.name,
             title: tier.name,
+            emphasis: tier.highlight,
             body: (
               <>
                 <p className="type-section-title mb-2">
@@ -435,7 +453,6 @@ export function SponsorView() {
   return (
     <div className={cn('flex flex-col gap-5 md:gap-6', phoneGutter)}>
       <Hero />
-      <MarketContext />
       <SponsorAudiences />
       <Tiers />
       <EditorialPromise />
