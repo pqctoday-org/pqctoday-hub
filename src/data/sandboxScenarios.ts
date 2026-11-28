@@ -263,7 +263,7 @@ export const SANDBOX_SCENARIOS: SandboxScenario[] = [
     title: 'Post-Quantum JWT Identity Constraints',
     emoji: '🛂',
     useCase:
-      'Sign JSON Web Tokens with ML-DSA-65 using OpenSSL raw signatures and measure the impact on HTTP request-header limits: the 4,595 B (4.5 KiB) token fits the 8 KiB nginx header limit but exceeds a 4 KiB cloud-WAF header cap.',
+      'Sign JSON Web Tokens with ML-DSA-65 using OpenSSL raw signatures and compare the token size against HTTP request-header limits: the 4,595 B (4.5 KiB) token fits within the 8 KiB nginx header limit but exceeds a 4 KiB cloud-WAF header cap.',
     algorithms: ['ML-DSA-65', 'Header bloat'],
     difficulty: 'advanced',
     trackId: 'applications',
