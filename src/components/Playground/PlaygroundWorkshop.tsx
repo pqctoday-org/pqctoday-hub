@@ -473,12 +473,12 @@ export const PlaygroundWorkshop = () => {
   )
 
   // Tool universe feeding search, categories and counts (nav narrows further):
-  //  • environments are surfaced as their own marquee cards, never as grid tools
+  //  • environments have their own marquee cards outside search
   //  • sandbox scenarios stay IN the grid while the runtime is off — they render
   //    dimmed/locked (via `isLocked`) rather than disappearing (Phase 9.4)
   //  • the run-context + difficulty filters narrow what remains
   const visibleTools = useMemo(() => {
-    let base = WORKSHOP_TOOLS.filter((t) => !isEnvironmentTool(t.id))
+    let base = WORKSHOP_TOOLS.filter((t) => searchActive || !isEnvironmentTool(t.id))
     if (runFilter !== 'all') base = base.filter((t) => runFor(t) === runFilter)
     if (difficulty !== 'All') base = base.filter((t) => t.difficulty === difficulty)
     // WS8c: sandbox scenarios keep their own separate lock/dim treatment
@@ -488,7 +488,7 @@ export const PlaygroundWorkshop = () => {
       base = base.filter((t) => t.sandbox || toolFitness(t.requires, caps) === 'runs')
     }
     return base
-  }, [difficulty, runFilter, runsHereOnly, caps])
+  }, [difficulty, runFilter, runsHereOnly, caps, searchActive])
 
   // Stable sort: recommended-for-role first, locked sandbox scenarios last.
   const sortTools = useCallback(
